@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -31,8 +32,8 @@ function drawCalendar()
     addCss('calendar_' . $size);
 
     YuiLib::load('base,dragdrop');
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar.js?v=' . filemtime(__DIR__ . '/calendar.js'), true, true);
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar_helper.js?v=' . filemtime(__DIR__ . '/calendar_helper.js'), true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/calendar/calendar.js?v=' . filemtime(__DIR__ . '/calendar.js'), true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/calendar/calendar_helper.js?v=' . filemtime(__DIR__ . '/calendar_helper.js'), true, true);
 
     //permissions = permissions granted to the logged user according to his/her level and role
     //	2 => can create/delete/modify all events
@@ -55,7 +56,7 @@ function drawCalendar()
         . '\'lms\', '
         . '\'edit\', '
         . '\'' . $permissions . '\', '
-        . '\'' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '\' '
+        . '\'' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '\' '
         . ');'
          . '</script>', 'page_head');
 

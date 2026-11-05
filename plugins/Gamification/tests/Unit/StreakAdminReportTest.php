@@ -16,7 +16,7 @@ final class StreakAdminReportTest extends TestCase
 {
     protected function setUp(): void
     {
-        defined('IN_FORMA') || define('IN_FORMA', true);
+        defined('IN_TANGERINE365') || define('IN_TANGERINE365', true);
         (new \ReflectionProperty(TerminologyService::class, 'current'))->setValue(null, new TerminologyService('XP', 'XP'));
     }
 

@@ -1,30 +1,31 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
-require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
 function outPageView($link)
 {
-    $lang = FormaLanguage::createInstance('statistic', 'lms');
+    $lang = Tangerine365Language::createInstance('statistic', 'lms');
     $for = importVar('for', false, 'week');
     $times = ['day', 'week', 'month', 'year'];
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
     $labels = [];
     $series = [];
@@ -111,18 +112,18 @@ function outPageView($link)
     $course_user = Man_Course::getIdUserOfLevel($idCourse);
 
     //apply sub admin filters, if needed
-    if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+    if (!$view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
         //filter users
         require_once _base_ . '/lib/lib.preference.php';
         $ctrlManager = new ControllerPreference();
-        $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+        $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         $course_user = array_intersect($course_user, $ctrl_users);
     }
 
     $query_stat = 'SELECT' . $select . ", COUNT(*) as count
 	FROM %lms_trackingeneral
 	WHERE idCourse='" . $idCourse . "'";
-    if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+    if (!$view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
         $query_stat .= ' AND idUser IN (' . implode(',', $course_user) . ') ';
     }
     if ($_REQUEST['op'] == 'userdetails' && isset($_REQUEST['id'])) {
@@ -142,9 +143,9 @@ function outPageView($link)
 
         $chartData[$row['from_time']]['y_axis'] = $number;
     }
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.js', true, true);
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist-plugin-pointlabels/chartist-plugin-pointlabels.min.js', true, true);
-    Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist-plugin-pointlabels/chartist-plugin-pointlabels.min.js', true, true);
+    Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
 
     cout('<canvas id="statistic_chart"></canvas>', 'content');
 
@@ -165,7 +166,7 @@ function outPageView($link)
 
     $chartString = '<script type="text/javascript">$(document).ready(function () {';
     $chartString .= '
-    var dataset = ' . \FormaLms\lib\Serializer\FormaSerializer::getInstance()->encode($dataset, 'json') . ";
+    var dataset = ' . \Tangerine365\lib\Serializer\Tangerine365Serializer::getInstance()->encode($dataset, 'json') . ";
     var backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary');
     var borderColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary');
 
@@ -178,7 +179,7 @@ function outPageView($link)
     const statsChart = new window.frontend.modules.Chart($(\"#statistic_chart\"), {
     type: 'bar',
     data: {
-        labels: " . \FormaLms\lib\Serializer\FormaSerializer::getInstance()->encode($labels, 'json') . ',
+        labels: " . \Tangerine365\lib\Serializer\Tangerine365Serializer::getInstance()->encode($labels, 'json') . ',
         datasets: [ dataset ]
     },
     options: {
@@ -213,22 +214,22 @@ function statistic()
 
     require_once _base_ . '/lib/lib.table.php';
     require_once _lms_ . '/lib/lib.course.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
     $view_all_perm = checkPerm('view_all', true);
 
-    $lang = FormaLanguage::createInstance('statistic', 'lms');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::createInstance('statistic', 'lms');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $course_man = new Man_Course();
     $course_user = Man_Course::getIdUserOfLevel($idCourse);
 
     //apply sub admin filters, if needed
-    if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+    if (!$view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
         //filter users
         require_once _base_ . '/lib/lib.preference.php';
         $ctrlManager = new ControllerPreference();
-        $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+        $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         $course_user = array_intersect($course_user, $ctrl_users);
     }
 
@@ -245,7 +246,7 @@ function statistic()
         . '</div>', 'content'
     );
 
-    if (FormaLms\lib\Get::sett('tracking') == 'on') {
+    if (Tangerine365\lib\Get::sett('tracking') == 'on') {
         $GLOBALS['page']->add('<div class="title">' . $lang->def('_PAGE_VIEW') . '</div>', 'content');
         outPageView('index.php?modname=statistic&amp;op=statistic');
     }
@@ -325,7 +326,7 @@ function getTable($tb, $title = null, $id = '')
 function userdetails()
 {
     checkPerm('view');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
     require_once _base_ . '/lib/lib.table.php';
 
@@ -334,8 +335,8 @@ function userdetails()
     $inv = importVar('inv', true, 0);
     $link = 'index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '';
 
-    $lang = FormaLanguage::createInstance('statistic', 'lms');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::createInstance('statistic', 'lms');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $user_info = &$acl_man->getUser($idst_user, false);
 
     $page_title = [
@@ -386,7 +387,7 @@ function userdetails()
             $image_sst = ($inv ? $img_down : $img_up);
             break;
     }
-    //$query_track .= " LIMIT " . $ini . ", " . FormaLms\lib\Get::sett('visuItem');
+    //$query_track .= " LIMIT " . $ini . ", " . Tangerine365\lib\Get::sett('visuItem');
     $re_tracks = sql_query($query_track);
 
     $GLOBALS['page']->add(
@@ -407,7 +408,7 @@ function userdetails()
         . $image_nop . ' ' . $lang->def('_NUMBER_OF_OP') . '</a>',
         $lang->def('_LAST_OP'),
     ];
-    if (FormaLms\lib\Get::sett('tracking') == 'on') {
+    if (Tangerine365\lib\Get::sett('tracking') == 'on') {
         $cont_h[] = '<img src="' . getPathImage() . 'standard/view.png" title="' . $lang->def('_VIEW_SESSION_DETAILS') . '" '
             . 'alt="' . $lang->def('_VIEW_SESSION_DETAILS_ALT') . '" />';
         $type_h[] = 'image';
@@ -440,7 +441,7 @@ function userdetails()
             $num_op,
             '<span class="text_bold">' . (isset($mods_names[$last_module]) ? $mods_names[$last_module] : $last_module) . '</span> [' . $last_op . ']',
         ];
-        if (FormaLms\lib\Get::sett('tracking') == 'on') {
+        if (Tangerine365\lib\Get::sett('tracking') == 'on') {
             $cont[] = '<a href="index.php?modname=statistic&amp;op=sessiondetails&amp;id=' . $idst_user . '&amp;id_enter=' . $id_enter
                 . '&amp;sid=' . $session_id . '" '
                 . 'title="' . $lang->def('_VIEW_SESSION_DETAILS') . ' : ' . $start . '">'
@@ -470,7 +471,7 @@ function userdetails()
 function sessiondetails()
 {
     checkPerm('view');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
     require_once _base_ . '/lib/lib.table.php';
 
@@ -479,12 +480,12 @@ function sessiondetails()
     $p_ini = importVar('p_ini');
     $link = 'index.php?modname=statistic&amp;op=sessiondetails&amp;id=' . $idst_user . '&amp;id_enter=' . $id_enter;
 
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0, 'link');
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0, 'link');
     $nav_bar->setLink($link . '&amp;p_ini=' . $p_ini);
     $ini = $nav_bar->getSelectedElement();
 
-    $lang = FormaLanguage::createInstance('statistic', 'lms');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::createInstance('statistic', 'lms');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $user_info = &$acl_man->getUser($idst_user, false);
 
     $query_track = "
@@ -493,7 +494,7 @@ function sessiondetails()
 	WHERE g.idCourse = '" . $idCourse . "' AND g.idUser = '" . $idst_user . "' AND " .
         " ( g.idEnter = '" . $id_enter . "' OR (  g.idEnter = 0 AND g.session_id = '" . importVar("sid") . "' ) ) "
         . " ORDER BY g.timeof
-	LIMIT " . $ini . ", " . FormaLms\lib\Get::sett("visuItem");
+	LIMIT " . $ini . ", " . Tangerine365\lib\Get::sett("visuItem");
     $re_tracks = sql_query($query_track);
 
     $query_tot_track = "
@@ -563,7 +564,7 @@ function sessiondetails()
 	SELECT g.".sql_format_column('function').", g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
 	WHERE g.idCourse = '" . (int) $idCourse . "' AND g.idUser = '" . $idst_user . "' AND g.idEnter = '" . $id_enter . "'
-	LIMIT " . ($ini + FormaLms\lib\Get::sett("visuItem")) . ", 1";
+	LIMIT " . ($ini + Tangerine365\lib\Get::sett("visuItem")) . ", 1";
     $re_track = sql_query($query_last_track);
     if (sql_num_rows($re_track) > 0) {
         $read = sql_fetch_assoc($re_track);

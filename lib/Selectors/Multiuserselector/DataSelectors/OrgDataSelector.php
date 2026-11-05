@@ -1,8 +1,8 @@
 <?php
-namespace FormaLms\lib\Selectors\Multiuserselector\DataSelectors;
+namespace Tangerine365\lib\Selectors\Multiuserselector\DataSelectors;
 
 
-use FormaLms\lib\FolderTree\Extension\OrgDataNode;
+use Tangerine365\lib\FolderTree\Extension\OrgDataNode;
 
 
 require_once _adm_ . '/models/UsermanagementAdm.php';
@@ -162,7 +162,7 @@ class OrgDataSelector extends DataSelector{
             return 0;
         }
         $arr = explode('_', $node_id);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $groupid = $acl_man->getGroupId((int) $arr[0]);
 
         return (int) str_replace('/oc_', '', $groupid);
@@ -171,7 +171,7 @@ class OrgDataSelector extends DataSelector{
 
     protected function _getRootNodeId()
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $arr_idst = $acl_man->getArrGroupST(['/oc_0', '/ocd_0']);
         return $arr_idst['/oc_0'] . '_' . $arr_idst['/ocd_0'];
 
@@ -179,7 +179,7 @@ class OrgDataSelector extends DataSelector{
 
 
     protected function getChartTitle() {
-        return \FormaLms\lib\Get::sett('title_organigram_chart');
+        return \Tangerine365\lib\Get::sett('title_organigram_chart');
     }
 
 

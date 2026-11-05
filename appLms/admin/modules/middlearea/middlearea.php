@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function view_area()
 {
@@ -19,7 +20,7 @@ function view_area()
 
     require_once _lms_ . '/lib/lib.middlearea.php';
 
-    $lang = FormaLanguage::createInstance('middlearea', 'lms');
+    $lang = Tangerine365Language::createInstance('middlearea', 'lms');
 
     $query_menu = "SELECT mo.idModule, mo.default_name, module_name
     FROM %lms_module as mo WHERE mo.module_info IN ('all','user')
@@ -239,12 +240,12 @@ HTML;
  */
 function middleAreaAudit($action, $summary, $eventType, $name, $ok = true, array $context = [])
 {
-    \FormaLms\lib\Audit\AuditLog::record($action, [
+    \Tangerine365\lib\Audit\AuditLog::record($action, [
         'summary' => $ok ? $summary : $summary . ' (operation failed)',
         'event_type' => $eventType,
         'category' => 'settings',
-        'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('middle_area_item', null, $name),
+        'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('middle_area_item', null, $name),
         'context' => array_filter($context),
     ]);
 }
@@ -257,7 +258,7 @@ function switch_active()
 
     $obj_index = importVar('obj_index', false, '');
 
-    $lang = FormaLanguage::createInstance('middlearea', 'lms');
+    $lang = Tangerine365Language::createInstance('middlearea', 'lms');
     $selected = $man_ma->getObjIdstList($obj_index);
     $man_ma->setObjIdstList($obj_index, $selected);
 
@@ -269,10 +270,10 @@ function switch_active()
 
 function switch_menu_active()
 {
-    $id = FormaLms\lib\Get::req('id', DOTY_INT);
+    $id = Tangerine365\lib\Get::req('id', DOTY_INT);
 
     $menu = CoreMenu::get($id);
-    switch (FormaLms\lib\Get::sett('home_page_option')) {
+    switch (Tangerine365\lib\Get::sett('home_page_option')) {
         case 'my_courses':
             $is_homepage = $menu->mvc_path == 'elearning/show';
             break;
@@ -319,14 +320,14 @@ function select_permission()
     require_once _base_ . '/lib/lib.userselector.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('middlearea', 'lms');
+    $lang = Tangerine365Language::createInstance('middlearea', 'lms');
 
     $obj_index = importVar('obj_index', false, '');
 
     // first step load selector
 
     $man_ma = new Man_MiddleArea();
-    $acl_manager = new FormaACLManager();
+    $acl_manager = new Tangerine365ACLManager();
     $user_select = new UserSelector();
 
     $user_select->show_user_selector = true;
@@ -374,14 +375,14 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
     require_once _base_ . '/lib/lib.userselector.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('middlearea', 'lms');
+    $lang = Tangerine365Language::createInstance('middlearea', 'lms');
 
-    $id = FormaLms\lib\Get::req('id', DOTY_INT);
+    $id = Tangerine365\lib\Get::req('id', DOTY_INT);
 
     // first step load selector
 
     $man_ma = new Man_MiddleArea();
-    $acl_manager = new FormaACLManager();
+    $acl_manager = new Tangerine365ACLManager();
     $user_select = new UserSelector();
 
     $user_select->show_user_selector = true;
@@ -391,7 +392,7 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
     //$user_select->multi_choice = TRUE;
 
     $menu = CoreMenu::get($id);
-    $am = \FormaLms\lib\Forma::getAclManager();;
+    $am = \Tangerine365\lib\Tangerine365::getAclManager();;
     $role_idst = $am->getRole(false, $menu->role)[0];
 
     $members = $am->getRoleMembers($role_idst);
@@ -410,7 +411,7 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
         foreach ($members as $member) {
             $am->removeFromRole($role_idst, $member);
         }
-        $all = FormaLms\lib\Get::req('all', DOTY_BOOL);
+        $all = Tangerine365\lib\Get::req('all', DOTY_BOOL);
         if ($all) {
             $selected = [1];
         } else {
@@ -456,7 +457,7 @@ JAVASCRIPT
 function view()
 {
     //addJs($GLOBALS['where_lms_relative'].'/admin/modules/middlearea/', 'middlearea.js');
-    cout(Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/middlearea/middlearea.js', true), 'scripts');
+    cout(Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/middlearea/middlearea.js', true), 'scripts');
 
     cout('<div class="std_block">');
 

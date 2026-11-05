@@ -1,20 +1,21 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Helpers\HelperTool;
-use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
+use Tangerine365\lib\Helpers\HelperTool;
+use Tangerine365\lib\Mailer\Handlers\MailTemplateHandler;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: lib.eventmanager.php 955 2007-02-03 15:19:40Z fabio $
@@ -23,7 +24,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 require_once _base_ . '/lib/lib.event.php';
 
-class FormaEventManager
+class Tangerine365EventManager
 {
     /**
      * Register a new event class.
@@ -35,7 +36,7 @@ class FormaEventManager
      **/
     public function registerEventClass($class_name)
     {
-        $class_id = FormaEventClass::getClassId($class_name);
+        $class_id = Tangerine365EventClass::getClassId($class_name);
         if ($class_id !== false) {
             return $class_id;
         } else {
@@ -59,7 +60,7 @@ class FormaEventManager
      * @param int    $priority    the priority of the event
      * @param string $description the description of the event
      *
-     * @return FormaEvent $event the event object
+     * @return Tangerine365Event $event the event object
      * @static
      *
      * @internal if you pass an int $class_id in the first parameter you can
@@ -67,7 +68,7 @@ class FormaEventManager
      **/
     public static function newEvent($class_name, $module, $section, $priority, $description)
     {
-        $class = new FormaEventClass($class_name);
+        $class = new Tangerine365EventClass($class_name);
         $istance = $class->createEvent($module, $section, $priority, $description);
 
         return $istance;
@@ -91,23 +92,23 @@ class FormaEventManager
      **/
     public static function registerEventConsumer($class_name, $consumer_class, $consumer_file)
     {
-        $idConsumer = FormaEventManager::_registerConsumer($consumer_class, $consumer_file);
+        $idConsumer = Tangerine365EventManager::_registerConsumer($consumer_class, $consumer_file);
         if ($idConsumer === false) {
             return false;
         }
         if (is_array($class_name)) {
             foreach ($class_name as $cn) {
-                $class_id = FormaEventClass::getClassId($cn);
+                $class_id = Tangerine365EventClass::getClassId($cn);
                 if ($class_id !== false) {
-                    FormaEventManager::_makeConsumerClassRelation($idConsumer, $class_id);
+                    Tangerine365EventManager::_makeConsumerClassRelation($idConsumer, $class_id);
                 } else {
                     return false;
                 }
             }
         } else {
-            $class_id = FormaEventClass::getClassId($class_name);
+            $class_id = Tangerine365EventClass::getClassId($class_name);
             if ($class_id !== false) {
-                FormaEventManager::_makeConsumerClassRelation($idConsumer, $class_id);
+                Tangerine365EventManager::_makeConsumerClassRelation($idConsumer, $class_id);
             } else {
                 return false;
             }
@@ -142,7 +143,7 @@ class FormaEventManager
      **/
     public static function _registerConsumer($consumer_class, $consumer_file)
     {
-        $consumer_id = FormaEventConsumer::getConsumerId($consumer_class);
+        $consumer_id = Tangerine365EventConsumer::getConsumerId($consumer_class);
         if ($consumer_id !== false) {
             return $consumer_id;
         } else {
@@ -196,15 +197,15 @@ class FormaEventManager
      * This method execute the dispatch of the event on all the consumer related
      *	to the class of the event.
      *
-     * @param FormaEvent $event the event to be dispatched
+     * @param Tangerine365Event $event the event to be dispatched
      * @static
      **/
     public static function dispatch(&$event)
     {
-        $arr_consumer = FormaEventManager::listConsumerFromClassId($event->getClassId());
+        $arr_consumer = Tangerine365EventManager::listConsumerFromClassId($event->getClassId());
 
         foreach ($arr_consumer as $consumer_id => $consumer_param) {
-            require_once \FormaLms\lib\Forma::inc(
+            require_once \Tangerine365\lib\Tangerine365::inc(
                 $GLOBALS['where_framework'] . $consumer_param[1]
             );
 
@@ -441,7 +442,7 @@ function createNewAlert($class,$module,$section,$priority,$description,
         return;
     }
 
-    $event = FormaEventManager::newEvent($class, $module, $section, $priority, $description);
+    $event = Tangerine365EventManager::newEvent($class, $module, $section, $priority, $description);
 
     $event->deleteOldProperty();
 
@@ -465,7 +466,7 @@ function createNewAlert($class,$module,$section,$priority,$description,
     $event->setProperty('MessageComposer', sanitizeData(rawurlencode(serialize($msg_composer))));
     $event->setProperty('force_email_send', ($force_email_send === false ? 'false' : 'true'));
     $event->setProperty('attachments', $msg_composer->getAttachments());
-    FormaEventManager::dispatch($event);
+    Tangerine365EventManager::dispatch($event);
 }
 
 function getEnabledEvent($class)
@@ -494,10 +495,10 @@ function getEnabledEvent($class)
  **/
 /*function createNewAlert(	$class,$module,$section,$priority,$description,
                             $recipients,$subject,$body ) {
-    $event =& FormaEventManager::newEvent($class, $module, $section, $priority, $description);
+    $event =& Tangerine365EventManager::newEvent($class, $module, $section, $priority, $description);
     $event->setProperty('recipientid',implode(',',$recipients));
     $event->setProperty('subject',$subject);
     $event->setProperty('body',$body);
-    FormaEventManager::dispatch($event);
+    Tangerine365EventManager::dispatch($event);
 }
 */

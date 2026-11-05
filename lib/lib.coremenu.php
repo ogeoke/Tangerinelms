@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CoreMenu
 {
@@ -82,7 +83,7 @@ SQL;
     public static function getTabsMenu()
     {
 
-        $url = FormaLms\lib\Get::abs_path('lms') . "index.php?r=";
+        $url = Tangerine365\lib\Get::abs_path('lms') . "index.php?r=";
 
         $conferenceMenu = [];
 
@@ -211,7 +212,7 @@ SQL;
                 break;
         }
 
-        $url = FormaLms\lib\Get::abs_path($to);
+        $url = Tangerine365\lib\Get::abs_path($to);
 
         $query_url = [];
         if ($mvc_path) {
@@ -391,7 +392,7 @@ SQL;
             }
 
             $role = self::role($menuUnder['ofPlatform'], $menuUnder['moduleName'], $menuUnder['associatedToken']);
-            $am = \FormaLms\lib\Forma::getAclManager();
+            $am = \Tangerine365\lib\Tangerine365::getAclManager();
             $role_info = $am->getRole(false, $role);
             if (empty($role_info)) {
                 $idst = $am->registerRole($role, '', $idPlugin);
@@ -438,7 +439,7 @@ SQL;
      */
     public static function grantMenuToEveryone($ofPlatform, $moduleName, $token = 'view', $idPlugin = null): void
     {
-        $am = \FormaLms\lib\Forma::getAclManager();
+        $am = \Tangerine365\lib\Tangerine365::getAclManager();
         $root = $am->getGroupST('/oc_0');
         if (!$root) {
             return;
@@ -598,19 +599,19 @@ SQL;
         $menu = self::get($idMenu);
 
         // the Service Account page is closed to operator sessions (the controller enforces it too): hide its entry
-        if (($menu->mvc_path ?? '') === 'adm/serviceaccount/show' && \FormaLms\lib\ServiceAccount\ServiceOperator::isOperatorSession()) {
+        if (($menu->mvc_path ?? '') === 'adm/serviceaccount/show' && \Tangerine365\lib\ServiceAccount\ServiceOperator::isOperatorSession()) {
             return false;
         }
 
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $roleIdst = $aclManager->getRole(false, $menu->role)[0];
         $menuMembers = $aclManager->getRoleMembers($roleIdst);
         $menu_groups = $aclManager->getAllGroupsFromSelection($menuMembers);
 
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
-        $user_Idsts = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
-        $acl = new \FormaACL();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
+        $user_Idsts = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
+        $acl = new \Tangerine365ACL();
         $all_user_groups = $acl->getUserGroupsST($userId);
         $user_groups = self::getUserGroupsIdsts($all_user_groups);
 

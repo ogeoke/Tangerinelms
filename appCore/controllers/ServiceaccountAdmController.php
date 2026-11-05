@@ -1,9 +1,9 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-use FormaLms\lib\Audit\AuditLog;
-use FormaLms\lib\ServiceAccount\ServiceOperator;
+use Tangerine365\lib\Audit\AuditLog;
+use Tangerine365\lib\ServiceAccount\ServiceOperator;
 
 /**
  * Super-admin page to flag a user as the vendor service account and manage its operators.
@@ -24,7 +24,7 @@ class ServiceaccountAdmController extends AdmController
                 'category' => 'security',
                 'result' => AuditLog::RESULT_DENIED,
                 'severity' => 'warning',
-                'userid' => \FormaLms\lib\Forma::getAclManager()->relativeId(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId()),
+                'userid' => \Tangerine365\lib\Tangerine365::getAclManager()->relativeId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId()),
             ]);
             http_response_code(403);
             exit("You can't access");
@@ -34,7 +34,7 @@ class ServiceaccountAdmController extends AdmController
     /** Lists the accounts, showing (once) the outcome of the action that redirected here. */
     public function show()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $flash = $session->get(self::FLASH);
         if ($flash !== null) {
             $session->remove(self::FLASH);
@@ -283,12 +283,12 @@ class ServiceaccountAdmController extends AdmController
 
     private function audit(string $action, string $eventType, int $idst, string $userid, array $context = []): void
     {
-        $actor = \FormaLms\lib\Forma::getAclManager()->relativeId(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId());
+        $actor = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId());
         AuditLog::record($action, [
-            'summary' => $action . ': ' . \FormaLms\lib\Forma::getAclManager()->relativeId($userid),
+            'summary' => $action . ': ' . \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userid),
             'event_type' => $eventType,
             'category' => 'security',
-            'resource' => AuditLog::resource('user', $idst, \FormaLms\lib\Forma::getAclManager()->relativeId($userid)),
+            'resource' => AuditLog::resource('user', $idst, \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userid)),
             'context' => $context,
             'userid' => $actor,
         ]);
@@ -300,7 +300,7 @@ class ServiceaccountAdmController extends AdmController
      */
     private function back(array $errors = [], array $old = [], string $notice = ''): void
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set(self::FLASH, ['errors' => $errors, 'old' => $old, 'notice' => $notice]);
         $session->save();
         Util::jump_to('index.php?r=adm/serviceaccount/show');
@@ -319,6 +319,6 @@ class ServiceaccountAdmController extends AdmController
             header('Pragma: no-cache');
             header('Expires: 0');
         }
-        $this->render('codes', ['userid' => \FormaLms\lib\Forma::getAclManager()->relativeId($userid), 'codes' => $codes]);
+        $this->render('codes', ['userid' => \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userid), 'codes' => $codes]);
     }
 }

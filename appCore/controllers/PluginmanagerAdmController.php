@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class PluginmanagerAdmController extends AdmController
 {
@@ -29,9 +30,9 @@ class PluginmanagerAdmController extends AdmController
     {
         $plugins = $this->model->getPlugins();
         $feedback = '';
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok': $feedback = Lang::t('_OPERATION_SUCCESSFUL', 'standard'); break;
-            case 'err': $feedback = Lang::t('_OPERATION_FAILURE', 'standard') . PHP_EOL . \FormaLms\lib\Forma::getFormattedErrors(true); break;
+            case 'err': $feedback = Lang::t('_OPERATION_FAILURE', 'standard') . PHP_EOL . \Tangerine365\lib\Tangerine365::getFormattedErrors(true); break;
             default:
         }
         $this->render('show', [
@@ -57,7 +58,7 @@ class PluginmanagerAdmController extends AdmController
 
     public function install()
     {
-        $plugin = FormaLms\lib\Get::req('plugin');
+        $plugin = Tangerine365\lib\Get::req('plugin');
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->installPlugin($plugin, 0);
         $this->auditPlugin('Plugin Installation', 'Plugin installed', 'plugin.installed', $pluginName, $res, []);
@@ -70,7 +71,7 @@ class PluginmanagerAdmController extends AdmController
 
     public function uninstall()
     {
-        $plugin = FormaLms\lib\Get::req('plugin');
+        $plugin = Tangerine365\lib\Get::req('plugin');
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->uninstallPlugin($plugin);
         $this->auditPlugin('Plugin Uninstallation', 'Plugin uninstalled', 'plugin.uninstalled', $pluginName, $res, []);
@@ -83,8 +84,8 @@ class PluginmanagerAdmController extends AdmController
 
     public function update()
     {
-        $plugin = FormaLms\lib\Get::req('plugin');
-        $online = FormaLms\lib\Get::req('online', DOTY_BOOL, false);
+        $plugin = Tangerine365\lib\Get::req('plugin');
+        $online = Tangerine365\lib\Get::req('online', DOTY_BOOL, false);
         $pluginName = $this->auditPluginName($plugin);
         if ($online) {
             // online update downloads and extracts a package into plugins/: code reaches the server only by deployment
@@ -102,7 +103,7 @@ class PluginmanagerAdmController extends AdmController
 
     public function activate()
     {
-        $plugin = FormaLms\lib\Get::req('plugin');
+        $plugin = Tangerine365\lib\Get::req('plugin');
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->setupPlugin($plugin, 1);
         $this->auditPlugin('Plugin Activation', 'Plugin enabled', 'plugin.enabled', $pluginName, $res, []);
@@ -115,7 +116,7 @@ class PluginmanagerAdmController extends AdmController
 
     public function deactivate()
     {
-        $plugin = FormaLms\lib\Get::req('plugin');
+        $plugin = Tangerine365\lib\Get::req('plugin');
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->setupPlugin($plugin, 0);
         $this->auditPlugin('Plugin Deactivation', 'Plugin disabled', 'plugin.disabled', $pluginName, $res, []);
@@ -128,8 +129,8 @@ class PluginmanagerAdmController extends AdmController
 
     public function set_priority()
     {
-        $plugin = FormaLms\lib\Get::req('plugin');
-        $priority = FormaLms\lib\Get::req('priority', DOTY_INT, 0);
+        $plugin = Tangerine365\lib\Get::req('plugin');
+        $priority = Tangerine365\lib\Get::req('priority', DOTY_INT, 0);
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->setPriority($plugin, $priority);
         $this->auditPlugin('Plugin Priority Change', 'Plugin load priority changed', 'plugin.priority_changed', $pluginName, $res, ['Priority' => $priority]);
@@ -142,7 +143,7 @@ class PluginmanagerAdmController extends AdmController
 
     public function showSettings()
     {
-        $plugin = FormaLms\lib\Get::req('plugin');
+        $plugin = Tangerine365\lib\Get::req('plugin');
         $settingAdm = new SettingAdm();
         $pg_adm = new PluginmanagerAdm();
         $plugin_info = $pg_adm->getPluginFromDB($plugin, 'name');
@@ -151,10 +152,10 @@ class PluginmanagerAdmController extends AdmController
         // an authenticated user, so it is shown as "Not recorded" rather than "System".
         $installedBy = 'Not recorded';
         if (!empty($plugin_info['installed_by'])) {
-            $installer = \FormaLms\lib\Forma::getAclManager()->getUser((int)$plugin_info['installed_by'], false);
+            $installer = \Tangerine365\lib\Tangerine365::getAclManager()->getUser((int)$plugin_info['installed_by'], false);
             if ($installer) {
                 $name = trim($installer[ACL_INFO_FIRSTNAME] . ' ' . $installer[ACL_INFO_LASTNAME]);
-                $username = \FormaLms\lib\Forma::getAclManager()->relativeId($installer[ACL_INFO_USERID]);
+                $username = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($installer[ACL_INFO_USERID]);
                 $installedBy = $name !== '' ? $name . ' (' . $username . ')' : $username;
             } else {
                 $installedBy = 'Deleted user #' . (int)$plugin_info['installed_by'];
@@ -188,7 +189,7 @@ class PluginmanagerAdmController extends AdmController
      */
     public function purge()
     {
-        $this->rejectPackageOperation('Blocked Plugin Delete Attempt', 'plugin.delete_blocked', $this->auditPluginName(FormaLms\lib\Get::req('plugin')));
+        $this->rejectPackageOperation('Blocked Plugin Delete Attempt', 'plugin.delete_blocked', $this->auditPluginName(Tangerine365\lib\Get::req('plugin')));
     }
 
     /**
@@ -196,12 +197,12 @@ class PluginmanagerAdmController extends AdmController
      */
     private function rejectPackageOperation($action, $eventType, $pluginName)
     {
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => 'Rejected: plugin code is managed through the deployment process',
             'event_type' => $eventType,
             'category' => 'plugin',
-            'result' => \FormaLms\lib\Audit\AuditLog::RESULT_DENIED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('plugin', null, $pluginName !== '' ? $pluginName : null, ['label' => 'Plugin']),
+            'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('plugin', null, $pluginName !== '' ? $pluginName : null, ['label' => 'Plugin']),
         ]);
         http_response_code(403);
         echo 'Plugin installation and removal are managed through the deployment process and are unavailable from the LMS interface.';
@@ -229,13 +230,13 @@ class PluginmanagerAdmController extends AdmController
         if ($version !== '' && !isset($context['Version'])) {
             $context = ['Version' => $version] + $context;
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => 'plugin',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('plugin', null, $pluginName, ['label' => 'Plugin']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('plugin', null, $pluginName, ['label' => 'Plugin']),
             'context' => $context,
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
     }
 }

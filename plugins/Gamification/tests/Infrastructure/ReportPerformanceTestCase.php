@@ -14,7 +14,7 @@ use Plugin\Gamification\Support\GamificationReports;
  * 110,000 ledger rows, 10,000 badge grants (1,000 revoked), 5,000
  * achievement unlocks, 4,000 challenge participations (2,000 completed),
  * 4,000 completed quiz attempts (2,000 passed), 2,000 named poll answers,
- * 3,000 anonymous poll answers and 10,000 Forma enrolments (5,000
+ * 3,000 anonymous poll answers and 10,000 Tangerine365 enrolments (5,000
  * completed). Times all eight reports - page 1, search, a sort, a deep
  * page, a filter - and their full CSV exports (plus Excel and a capped
  * PDF), and checks totals against the data.
@@ -215,7 +215,7 @@ abstract class ReportPerformanceTestCase extends M7IntegrationTestCase
         $this->assertSame([2001, 200], [$pp['total'], $ppDeep['page']]);
         $export(['report' => 'poll_participation'] + $march, 'polls', 2001);
 
-        // Engagement (10,009 learners; 5,000 Forma completions).
+        // Engagement (10,009 learners; 5,000 Tangerine365 completions).
         [$en, $ms['engagement page 1']] = $time(fn() => $run(['report' => 'engagement'] + $march));
         [$enDeep, $ms['engagement page 1001']] = $time(fn() => $run(['report' => 'engagement', 'page' => '1001'] + $march));
         [$enFind, $ms['engagement search']] = $time(fn() => $run(['report' => 'engagement', 'q' => 'Learner4320'] + $march));

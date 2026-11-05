@@ -1,8 +1,8 @@
 <?php
 
-/* FORMA - The E-Learning Suite */
+/* Tangerine365 - The E-Learning Suite */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /** Student-facing Knowledge Repository portal. */
 class KnowledgerepoLmsController extends LmsController
@@ -28,11 +28,11 @@ class KnowledgerepoLmsController extends LmsController
         $cssFile = _plugins_ . '/KnowledgeRepository/assets/knowledgerepo.css';
         $cssVersion = is_file($cssFile) ? (int)filemtime($cssFile) : 1;
         Util::get_css(
-            FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css?v=' . $cssVersion,
+            Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css?v=' . $cssVersion,
             true,
             true
         );
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.pagination.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.pagination.js', true, true);
     }
 
     public function viewPath()
@@ -43,9 +43,9 @@ class KnowledgerepoLmsController extends LmsController
     /** Portal landing page. Legacy query-string searches remain supported. */
     public function show()
     {
-        if ($this->requestTerm() !== '' || (int)\FormaLms\lib\Get::req('category', DOTY_INT, 0) > 0
-            || trim((string)\FormaLms\lib\Get::req('tag', DOTY_MIXED, '')) !== ''
-            || trim((string)\FormaLms\lib\Get::req('type', DOTY_ALPHANUM, '')) !== '') {
+        if ($this->requestTerm() !== '' || (int)\Tangerine365\lib\Get::req('category', DOTY_INT, 0) > 0
+            || trim((string)\Tangerine365\lib\Get::req('tag', DOTY_MIXED, '')) !== ''
+            || trim((string)\Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, '')) !== '') {
             return $this->search();
         }
 
@@ -69,12 +69,12 @@ class KnowledgerepoLmsController extends LmsController
     public function search()
     {
         $term = $this->requestTerm();
-        $type = trim((string)\FormaLms\lib\Get::req('type', DOTY_ALPHANUM, ''));
+        $type = trim((string)\Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, ''));
         if (!isset($this->typeLabels()[$type])) {
             $type = '';
         }
         $categoryId = $this->positiveFilterId('category');
-        $tagValue = trim((string)\FormaLms\lib\Get::req('tag', DOTY_MIXED, ''));
+        $tagValue = trim((string)\Tangerine365\lib\Get::req('tag', DOTY_MIXED, ''));
         $tagId = ctype_digit($tagValue) && (int)$tagValue > 0 ? (int)$tagValue : 0;
         if ($tagId === 0 && $tagValue !== '') {
             $tag = $this->model->getTagBySlug($tagValue);
@@ -95,7 +95,7 @@ class KnowledgerepoLmsController extends LmsController
 
     public function category()
     {
-        $categoryId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $categoryId = max(0, (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         $category = $this->model->getCategory($categoryId);
         if ($category === null || $category['status'] !== 'active') {
             return $this->render('notfound');
@@ -115,9 +115,9 @@ class KnowledgerepoLmsController extends LmsController
     public function categories()
     {
         $allowedPerPage = [10, 25, 50];
-        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
+        $requestedPerPage = (int)\Tangerine365\lib\Get::req('per_page', DOTY_INT, 25);
         $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
-        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $page = max(1, (int)\Tangerine365\lib\Get::req('page', DOTY_INT, 1));
         $term = $this->requestTerm();
 
         // Match the admin Categories page semantics: filter the depth-annotated
@@ -172,13 +172,13 @@ class KnowledgerepoLmsController extends LmsController
 
     public function tag()
     {
-        $tagId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $tagId = max(0, (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         $tag = $tagId > 0 ? $this->model->getTag($tagId) : null;
         if ($tag === null) {
             return $this->render('notfound');
         }
 
-        $type = trim((string)\FormaLms\lib\Get::req('type', DOTY_ALPHANUM, ''));
+        $type = trim((string)\Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, ''));
         if (!isset($this->typeLabels()[$type])) {
             $type = '';
         }
@@ -208,7 +208,7 @@ class KnowledgerepoLmsController extends LmsController
 
     public function download()
     {
-        $attachment = $this->model->getAttachment((int)\FormaLms\lib\Get::gReq('id', DOTY_INT, 0));
+        $attachment = $this->model->getAttachment((int)\Tangerine365\lib\Get::gReq('id', DOTY_INT, 0));
         if ($attachment === null || $this->model->getVisibleItem((int)$attachment['knowledge_item_id']) === null) {
             Util::jump_to('index.php?r=lms/knowledgerepo/show');
         }
@@ -225,7 +225,7 @@ class KnowledgerepoLmsController extends LmsController
 
     private function renderItem()
     {
-        $item = $this->model->getVisibleItem(\FormaLms\lib\Get::req('id', DOTY_MIXED, 0));
+        $item = $this->model->getVisibleItem(\Tangerine365\lib\Get::req('id', DOTY_MIXED, 0));
         if ($item === null) {
             return $this->render('notfound');
         }
@@ -261,10 +261,10 @@ class KnowledgerepoLmsController extends LmsController
     private function renderBrowse(string $title, string $breadcrumbLabel, string $term, array $filters, array $extra = [])
     {
         $allowedPerPage = [10, 25, 50];
-        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 10);
+        $requestedPerPage = (int)\Tangerine365\lib\Get::req('per_page', DOTY_INT, 10);
         $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 10;
-        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
-        $sort = trim((string)\FormaLms\lib\Get::req('sort', DOTY_ALPHANUM, 'relevance'));
+        $page = max(1, (int)\Tangerine365\lib\Get::req('page', DOTY_INT, 1));
+        $sort = trim((string)\Tangerine365\lib\Get::req('sort', DOTY_ALPHANUM, 'relevance'));
         if (!in_array($sort, ['relevance', 'updated', 'newest', 'title', 'popular'], true)) {
             $sort = 'relevance';
         }
@@ -331,7 +331,7 @@ class KnowledgerepoLmsController extends LmsController
 
     private function positiveFilterId(string $name): int
     {
-        $value = trim((string)\FormaLms\lib\Get::req($name, DOTY_MIXED, ''));
+        $value = trim((string)\Tangerine365\lib\Get::req($name, DOTY_MIXED, ''));
         if ($value === '' || $value === '0' || !ctype_digit($value)) {
             return 0;
         }
@@ -341,9 +341,9 @@ class KnowledgerepoLmsController extends LmsController
 
     private function requestTerm(): string
     {
-        $term = trim((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''));
+        $term = trim((string)\Tangerine365\lib\Get::req('q', DOTY_STRING, ''));
 
-        return $term !== '' ? $term : trim((string)\FormaLms\lib\Get::req('search', DOTY_STRING, ''));
+        return $term !== '' ? $term : trim((string)\Tangerine365\lib\Get::req('search', DOTY_STRING, ''));
     }
 
     private function typeLabels(bool $plural = true): array

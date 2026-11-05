@@ -152,7 +152,7 @@ abstract class ReadModelIntegrationTestCase extends M7IntegrationTestCase
         $s = $this->directory($t);
         $rows = array_column($s->directory($s->normalize([]))['rows'], null, 'id');
         $this->assertSame(['Active', true], [$rows[$on]['status'], $rows[$on]['active']]);
-        $this->assertSame(['Inactive', false], [$rows[$off]['status'], $rows[$off]['active']], 'valid = 0 (Forma suspended) is Inactive');
+        $this->assertSame(['Inactive', false], [$rows[$off]['status'], $rows[$off]['active']], 'valid = 0 (Tangerine365 suspended) is Inactive');
         $this->assertSame('Inactive', $s->profile($off)['status']);
         self::sql("UPDATE core_user SET lastenter = '2026-09-30 08:15:00' WHERE idst = " . $on);
         $this->assertSame('Sep 30, 2026', $s->profile($on)['last_active']);

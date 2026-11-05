@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CourseLms extends Model
 {
@@ -49,7 +50,7 @@ class CourseLms extends Model
     {
         // read order for the course from database
         if ($this->_t_order == false) {
-            $t_order = FormaLms\lib\Get::sett('tablist_mycourses', false);
+            $t_order = Tangerine365\lib\Get::sett('tablist_mycourses', false);
             if ($t_order != false) {
                 $arr_order_course = explode(',', $t_order);
                 $arr_temp = [];
@@ -100,7 +101,7 @@ class CourseLms extends Model
     public function findAll($conditions, $params)
     {
         $commonLabel = $this->session->get('id_common_label');
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $queryResult = $db->query(
             'SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.box_description, c.description, c.difficult, c.status AS course_status, c.course_edition, '
             . '	c.max_num_subscribe, c.create_date, '
@@ -157,9 +158,9 @@ class CourseLms extends Model
 
     public static function getCourseParsedData($course)
     {
-        $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
+        $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
         $levels = CourseLevel::getTranslatedLevels();
-        $infoEnroll = self::getInfoEnroll($course['idCourse'] ?? $course['idCourse'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $infoEnroll = self::getInfoEnroll($course['idCourse'] ?? $course['idCourse'], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         $parsedData = $course;
 
@@ -167,9 +168,9 @@ class CourseLms extends Model
         $parsedData['escaped_name'] = Util::purge($parsedData['name']); // and this for javascript calls
 
         if ($parsedData['use_logo_in_courselist']) {
-            $parsedData['img_course'] = $parsedData['img_course'] && is_file($path_course . $parsedData['img_course']) ? $path_course . $parsedData['img_course'] : FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
+            $parsedData['img_course'] = $parsedData['img_course'] && is_file($path_course . $parsedData['img_course']) ? $path_course . $parsedData['img_course'] : Tangerine365\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
         } else {
-            $parsedData['img_course'] = FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
+            $parsedData['img_course'] = Tangerine365\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
         }
 
         if (array_key_exists('nameCategory', $parsedData) && strlen($parsedData['nameCategory']) > 1) {
@@ -183,7 +184,7 @@ class CourseLms extends Model
         }
 
         //LRZ:  if validity day is setting
-        //$date_first_access = fromDatetimeToTimestamp(self::getDateFirstAccess($course['idCourse'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()));
+        //$date_first_access = fromDatetimeToTimestamp(self::getDateFirstAccess($course['idCourse'], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()));
         //if ($parsedData['valid_time'] > 0 && $date_first_access > 0) {
         //    $time_expired = $date_first_access + ($parsedData['valid_time'] * 24 * 3600);
         //    $parsedData['dateClosing_year'] = date('Y', $time_expired);
@@ -262,7 +263,7 @@ class CourseLms extends Model
 
         $parsedData['userCanUnsubscribe'] = self::userCanUnsubscribe($parsedData);
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if (!$parsedData['course_full'] && isset($parsedData['selling'])) {
             $parsedData['in_cart'] = ($session->has('lms_cart') && isset($session->get('lms_cart')[$parsedData['idCourse']]));
         }
@@ -364,7 +365,7 @@ class CourseLms extends Model
         require_once _lms_ . '/lib/lib.date.php';
         $dm = new DateManager();
         $cl = new ClassroomLms();
-        $course_editions = $cl->getUserEditionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course);
+        $course_editions = $cl->getUserEditionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_course);
         $out = [];
         $course_array['next_lesson'] = '-';
         $next_lesson_array = [];
@@ -457,10 +458,10 @@ class CourseLms extends Model
             . ' FROM %lms_courseuser'
             . ' WHERE idCourse = ' . $idCourse
             . ' AND idUser = ' . $idUser;
-        $result = \FormaLms\lib\Forma::db()->query($query);
+        $result = \Tangerine365\lib\Tangerine365::db()->query($query);
 
-        if (\FormaLms\lib\Forma::db()->affected_rows() > 0) {
-            $responseData = \FormaLms\lib\Forma::db()->fetch_assoc($result);
+        if (\Tangerine365\lib\Tangerine365::db()->affected_rows() > 0) {
+            $responseData = \Tangerine365\lib\Tangerine365::db()->fetch_assoc($result);
         }
 
         return $responseData;
@@ -472,10 +473,10 @@ class CourseLms extends Model
 
         $query = "SELECT idOrg, idCourse, objectType FROM learning_organization WHERE objectType != '' AND idCourse  = $idCourse ORDER BY path limit 1";
 
-        $result = \FormaLms\lib\Forma::db()->query($query);
+        $result = \Tangerine365\lib\Tangerine365::db()->query($query);
 
-        if (\FormaLms\lib\Forma::db()->affected_rows() > 0) {
-            $responseData = \FormaLms\lib\Forma::db()->fetch_assoc($result);
+        if (\Tangerine365\lib\Tangerine365::db()->affected_rows() > 0) {
+            $responseData = \Tangerine365\lib\Tangerine365::db()->fetch_assoc($result);
         }
 
         return $responseData;
@@ -553,9 +554,9 @@ class CourseLms extends Model
         $this->checkIdCourseOrThrow();
 
         $query = "SELECT textof FROM %lms_htmlfront WHERE id_course = '$this->idCourse'";
-        $result = \FormaLms\lib\Forma::db()->query($query);
+        $result = \Tangerine365\lib\Tangerine365::db()->query($query);
 
-        foreach (\FormaLms\lib\Forma::db()->fetch_assoc($result) as $item) {
+        foreach (\Tangerine365\lib\Tangerine365::db()->fetch_assoc($result) as $item) {
             return (string)$item['textof'];
         }
 
@@ -577,7 +578,7 @@ class CourseLms extends Model
             $query = "INSERT INTO %lms_htmlfront ( id_course, textof) VALUES ($this->idCourse,'" . sanitizeData($html) . "')";
         }
 
-        $result = \FormaLms\lib\Forma::db()->query($query);
+        $result = \Tangerine365\lib\Tangerine365::db()->query($query);
 
         if ($result === false) {
             return false;
@@ -592,7 +593,7 @@ class CourseLms extends Model
 
         $query = "DELETE FROM %lms_htmlfront WHERE id_course = $this->idCourse";
 
-        $result = \FormaLms\lib\Forma::db()->query($query);
+        $result = \Tangerine365\lib\Tangerine365::db()->query($query);
 
         if ($result === false) {
             return false;
@@ -609,7 +610,7 @@ class CourseLms extends Model
         $query = 'SELECT course_type, level from
             learning_course lc, learning_courseuser lcu
             where lc.idCourse=lcu.idCourse
-            and lc.idCourse=' . $idCourse . ' AND idUser=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            and lc.idCourse=' . $idCourse . ' AND idUser=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         list($course_type, $level) = sql_fetch_row(sql_query($query));
 
@@ -664,7 +665,7 @@ class CourseLms extends Model
         $query = 'SELECT lcd.id_date from %lms_course_date lcd, %lms_course_date_user lcdu
             where
             lcd.id_date = lcdu.id_date
-            and id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' AND lcd.id_course=' . $idCourse;
+            and id_user = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' AND lcd.id_course=' . $idCourse;
 
         list($id_date) = sql_fetch_row(sql_query($query));
 

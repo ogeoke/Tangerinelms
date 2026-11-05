@@ -1,22 +1,23 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id:$
  */
-class FormaCalEvent_lms_classroom extends FormaCalEvent_core
+class Tangerine365CalEvent_lms_classroom extends Tangerine365CalEvent_core
 {
     public $idCourse;
     /**
@@ -52,11 +53,11 @@ class FormaCalEvent_lms_classroom extends FormaCalEvent_core
 
         $this->_owner = importVar('_owner');
         if (!$this->_owner) {
-            $this->_owner == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $this->_owner == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         $this->category = importVar('category');
-        $this->idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $this->idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     }
 
     public function getForm()
@@ -169,7 +170,7 @@ class FormaCalEvent_lms_classroom extends FormaCalEvent_core
 
                 $query = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_classroom_calendar (owner,start_date,end_date,classroom_id,title,description)
                 VALUES(
-                    '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+                    '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "',
                     '" . $start_date . "',
                     '" . $end_date . "',
                     '" . (int) $this->classroom . "',
@@ -251,7 +252,7 @@ class FormaCalEvent_lms_classroom extends FormaCalEvent_core
         if ($permissions == 2) {
             return 1;
         }
-        if ($permissions == 1 and \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() == $this->_owner) {
+        if ($permissions == 1 and \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() == $this->_owner) {
             return 1;
         }
 

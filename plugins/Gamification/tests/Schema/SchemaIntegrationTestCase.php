@@ -5,7 +5,7 @@ namespace Plugin\Gamification\Tests\Schema;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Plugin\Gamification\Tests\Support\Database;
-use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 
@@ -58,8 +58,8 @@ abstract class SchemaIntegrationTestCase extends TestCase
     {
         $this->assertSame([], SqlFile::statements($this->db()->driver(), $step), "$step.sql executes nothing");
         if (in_array($step, ['install', 'update'], true)) {
-            if (!$this->db() instanceof FormaDriverDatabase) {
-                $this->markTestSkipped('The installer needs Forma\'s driver (GMF_TEST_MSSQL / GMF_TEST_MYSQL).');
+            if (!$this->db() instanceof Tangerine365DriverDatabase) {
+                $this->markTestSkipped('The installer needs Tangerine365\'s driver (GMF_TEST_MSSQL / GMF_TEST_MYSQL).');
             }
             $report = SchemaSetup::installer($this->db()->connection())->install();
             $this->assertTrue($report->ok, "$step:\n" . implode("\n", $report->messages()));

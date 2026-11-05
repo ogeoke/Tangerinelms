@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Here we will process the dynamic filter actions ...
@@ -21,13 +22,13 @@ require_once _base_ . '/lib/lib.json.php';
 require_once _adm_ . '/lib/lib.field.php';
 require_once _base_ . '/lib/lib.aclmanager.php';
 
-$db = \FormaLms\db\DbConn::getInstance();
+$db = \Tangerine365\db\DbConn::getInstance();
 
-$op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM);
+$op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM);
 
 switch ($op) {
     case 'checkuser':
-    $user_to_check = FormaLms\lib\Get::req('user', DOTY_INT, false);
+    $user_to_check = Tangerine365\lib\Get::req('user', DOTY_INT, false);
     $lib = new DynamicUserFilter('dynfilter');
     $output = $lib->chechUser($user_to_check);
     $x = ['response' => ($output ? 'true' : 'false'), '_value' => $output, '_test' => $_testvar];
@@ -52,13 +53,13 @@ switch($op) {
     case "checkuser": {
 
         $json	= new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $a_obj	= new FormaACLManager();
+        $a_obj	= new Tangerine365ACLManager();
         $fman	= new FieldList();
 
         $output		= false;
         $_testvar	= '';
-        $user_to_check = FormaLms\lib\Get::req('user', DOTY_INT, false);
-        $f_arr = urldecode( FormaLms\lib\Get::req("dynuserfilter", DOTY_MIXED, false) );
+        $user_to_check = Tangerine365\lib\Get::req('user', DOTY_INT, false);
+        $f_arr = urldecode( Tangerine365\lib\Get::req("dynuserfilter", DOTY_MIXED, false) );
 
         if ($user_to_check) {
 
@@ -147,11 +148,11 @@ switch($op) {
 
         $output		= array();
         $json		= new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $a_obj		= new FormaACLManager();
+        $a_obj		= new Tangerine365ACLManager();
         $fman		= new FieldList();
 
-        $user_to_check = FormaLms\lib\Get::req('user', DOTY_INT, false);
-        $f_arr = FormaLms\lib\Get::req("dynuserfilter", DOTY_MIXED, false);
+        $user_to_check = Tangerine365\lib\Get::req('user', DOTY_INT, false);
+        $f_arr = Tangerine365\lib\Get::req("dynuserfilter", DOTY_MIXED, false);
 
         $filter		= $json->decode(stripslashes($f_arr));
         $exclusive	= $filter['exclusive'];
@@ -268,7 +269,7 @@ switch($op) {
                     : ''
                 );
         } else {
-            $query = $base_query.' WHERE 0 '
+            $query = $base_query.' WHERE 1 = 0 '
                 .( !empty($std_condition)
                     ? ' OR  ( '.implode(" ) OR idst IN ( ", $std_condition).' ) '
                     : ''

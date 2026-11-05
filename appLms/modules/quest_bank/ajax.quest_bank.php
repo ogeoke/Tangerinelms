@@ -1,43 +1,44 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-if (!defined('IN_FORMA') && !defined('IN_AJAX')) {
+if (!defined('IN_TANGERINE365') && !defined('IN_AJAX')) {
     exit('You can\'t access directly');
 }
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You can\'t access');
 }
 
 $sortable = ['type_quest', 'title_quest', 'difficult', 'sequence'];
 
-$op = FormaLms\lib\Get::gReq('op', DOTY_ALPHANUM, '');
+$op = Tangerine365\lib\Get::gReq('op', DOTY_ALPHANUM, '');
 switch ($op) {
     case 'getselected':
         require_once _lms_ . '/lib/lib.quest_bank.php';
         $qbm = new QuestBankMan();
 
-        $quest_category = FormaLms\lib\Get::req('quest_category', DOTY_INT);
-        $quest_difficult = FormaLms\lib\Get::req('quest_difficult', DOTY_INT);
-        $quest_type = FormaLms\lib\Get::req('quest_type', DOTY_ALPHANUM);
+        $quest_category = Tangerine365\lib\Get::req('quest_category', DOTY_INT);
+        $quest_difficult = Tangerine365\lib\Get::req('quest_difficult', DOTY_INT);
+        $quest_type = Tangerine365\lib\Get::req('quest_type', DOTY_ALPHANUM);
         $params_extracat = [];
         $all_categories = $qbm->getExtraCategoriesList();
         foreach ($all_categories as $key => $value) {
-            $quest_extracategory = FormaLms\lib\Get::req('quest_extracategory_' . $key, DOTY_INT);
+            $quest_extracategory = Tangerine365\lib\Get::req('quest_extracategory_' . $key, DOTY_INT);
             $params_extracat[$key] = $quest_extracategory;
         }
 
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
         if (!in_array($sort, $sortable)) {
             $sort = 'idQuest';
         }
@@ -63,8 +64,8 @@ switch ($op) {
     case 'delquest':
         //require_once($GLOBALS['where_framework'].'/lib/lib.json.php');
 
-        $id_quest = FormaLms\lib\Get::pReq('id_quest', DOTY_INT);
-        $row_quest = FormaLms\lib\Get::pReq('row_quest', DOTY_ALPHANUM);
+        $id_quest = Tangerine365\lib\Get::pReq('id_quest', DOTY_INT);
+        $row_quest = Tangerine365\lib\Get::pReq('row_quest', DOTY_ALPHANUM);
 
         require_once _lms_ . '/lib/lib.quest_bank.php';
         $qman = new QuestBankMan();
@@ -80,18 +81,18 @@ switch ($op) {
         require_once _lms_ . '/lib/lib.quest_bank.php';
         $qbm = new QuestBankMan();
 
-        $quest_category = FormaLms\lib\Get::pReq('quest_category', DOTY_INT);
-        $quest_difficult = FormaLms\lib\Get::pReq('quest_difficult', DOTY_INT);
-        $quest_type = FormaLms\lib\Get::pReq('quest_type', DOTY_ALPHANUM);
+        $quest_category = Tangerine365\lib\Get::pReq('quest_category', DOTY_INT);
+        $quest_difficult = Tangerine365\lib\Get::pReq('quest_difficult', DOTY_INT);
+        $quest_type = Tangerine365\lib\Get::pReq('quest_type', DOTY_ALPHANUM);
         $params_extracat = [];
         $all_categories = $qbm->getExtraCategoriesList();
         foreach ($all_categories as $key => $value) {
-            $quest_extracategory = FormaLms\lib\Get::pReq('quest_extracategory_' . $key, DOTY_INT);
+            $quest_extracategory = Tangerine365\lib\Get::pReq('quest_extracategory_' . $key, DOTY_INT);
             $params_extracat[$key] = $quest_extracategory;
         }
 
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
         if (!in_array($sort, $sortable)) {
             $sort = 'sequence';
         }
@@ -100,8 +101,8 @@ switch ($op) {
             default:  $dir = 'asc'; break;
         }
 
-        $startIndex = FormaLms\lib\Get::pReq('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::pReq('results', DOTY_INT, 30);
+        $startIndex = Tangerine365\lib\Get::pReq('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::pReq('results', DOTY_INT, 30);
 
         $totalRecords = $qbm->totalQuestList($quest_category, $quest_difficult, $quest_type, $params_extracat);
         $re_quest = $qbm->resQuestList($quest_category, $quest_difficult, $quest_type, $params_extracat, $startIndex, $results, $sort, $dir);

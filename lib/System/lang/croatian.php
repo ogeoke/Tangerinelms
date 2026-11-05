@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Instalacija');
+define('_INSTALLER_TITLE', 'Tangerine365 - Instalacija');
 define('_NEXT', 'Sljedeći korak');
 define('_BACK', 'Nazad');
 define('_LOADING', 'Učitavanje');
@@ -19,22 +20,7 @@ define('_TRY_AGAIN', 'Pokušajte ponovo');
 //--------------------------------------
 define('_TITLE_STEP1', 'Korak 1: Odaberite jezik');
 define('_LANGUAGE', 'Jezik');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org je tvrtka koja je razvila open-source e-learning softver nazvan forma.lms koji je prigodan velikom organizacijama, korporativnom tržištu, vladama and zdravstvu.
-	<p><b>Osnovne karakteristike</b></p>
-	<ul>
-		<li>Podrška za Scorm 1.2 i 2004</li>
-		<li>Podešava se za razne modele učenja (samostalno, mješovito, zajedničko, društveno učenje)</li>
-		<li>Autorski alat koji omogućava upravljanje testovima, downloadom fajlova svih formata, internet stranicama, Faqom, Glosarom, kolekcijama linkova</li>
-		<li>Mehanizmi za suradnju <b>Forum</b>, <b>Wiki</b>, <b>Ćaskanje</b>, <b>Upravljanje projektima</b>, <b>Repozitorij</b></li>
-		<li>Upravljanje talentima i kompetencijama, analiza zaostajanja i planovi osobnog razvoja</li>
-		<li>Generisanje i štampanje pdf certifikata</li>
-		<li>Podrška za interes trećih lica sa softverom za menadžment ljudskih resursa (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) i drugih servisa (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> te drugih specijalno rađenih rješenja)</li>
-		<li>Društvene mreže kao npr. <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Potpuno prilagodljiv sustav izvješća i poslovnog obavještavanja</li>
-		<li>Namjenske podadministratorske mogućnosti. Mogućnosti menadžmenta na regionalnom i državnom nivou</li>
-		<li>Multijezička podrška i LTR(slijeva nadesno) i RTL (zdesna ulijevo) mogućnosti čitanja/pisanja. Podržano je 25 jezika</li>
-		<li>Podrška za mobilne uređaje</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Korak 2: Informacije');
 define('_SERVERINFO', 'Informacije o serveru');
@@ -59,7 +45,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'Inačica forma.lms-a');
+define('_VERSION', 'Inačica Tangerine365-a');
 define('_START', 'Početak');
 define('_END', 'Kraj');
 // -----------------------------------------
@@ -128,7 +114,7 @@ define('_DOWNLOAD_CONFIG', 'Download config-a');
 define('_CHECKED_DIRECTORIES', 'Neki direktorijumi za snimanje fajlova ne postoje ili nemaju odgovarajuća prava pristupa');
 define('_CHECKED_FILES', 'Neki fajlovi nemaju adekvatna prava pristupa');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Nadogradnja');
+define('_UPGRADER_TITLE', 'Tangerine365 - Nadogradnja');
 define('_UPGRADE_CONFIG', 'Nadogradnja fajla config.php');
 define('_UPG_CONFIG_OK', 'Config.php je nadograđen uspješno');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

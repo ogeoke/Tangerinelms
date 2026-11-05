@@ -1,20 +1,22 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
  * from FORMA 4.0.5 CE 2008-2012 (c) FORMA
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
- * This is the base library for import/export operations in Forma.
+ * This is the base library for import/export operations in Tangerine365.
  * You should import this library if you want to develop your own
  * source or destination connector. This file is also imported in
  * modules/ioTask.php
@@ -27,20 +29,20 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  **/
 
 /* Index for column name */
-define('FORMAIMPORT_COLNAME', 0);
+define('TANGERINE365IMPORT_COLNAME', 0);
 /* Index for column id */
-define('FORMAIMPORT_COLID', 1);
+define('TANGERINE365IMPORT_COLID', 1);
 /* Index for column data type */
-define('FORMAIMPORT_DATATYPE', 2);
+define('TANGERINE365IMPORT_DATATYPE', 2);
 /* Index for column mandatory flag */
-define('FORMAIMPORT_COLMANDATORY', 3);
+define('TANGERINE365IMPORT_COLMANDATORY', 3);
 /* Index for column default value */
-define('FORMAIMPORT_DEFAULT', 4);
+define('TANGERINE365IMPORT_DEFAULT', 4);
 
 /* Unknown data type */
-define('FORMAIMPORT_DATATYPE_UNKNOWN', -1);
+define('TANGERINE365IMPORT_DATATYPE_UNKNOWN', -1);
 /* This field should be ignored */
-define('FORMAIMPORT_IGNORE', 'ignorefield');
+define('TANGERINE365IMPORT_IGNORE', 'ignorefield');
 
 /**
  * abstract class for define the source of an import.
@@ -49,7 +51,7 @@ define('FORMAIMPORT_IGNORE', 'ignorefield');
  *
  * @author		Emanuele Sandri <emanuele (@) FORMA (.) com>
  **/
-class FormaImport_Source
+class Tangerine365Import_Source
 {
     /**
      * Return the number of columns.
@@ -76,8 +78,8 @@ class FormaImport_Source
 
     /**
      * @return array the array of columns descriptor
-     *               FORMAIMPORT_COLNAME => string the name of the column
-     *               FORMAIMPORT_DATATYPE => the data type of the column
+     *               TANGERINE365IMPORT_COLNAME => string the name of the column
+     *               TANGERINE365IMPORT_DATATYPE => the data type of the column
      **/
     public function get_cols_descripor()
     {
@@ -126,7 +128,7 @@ class FormaImport_Source
  *
  * @author		Emanuele Sandri <emanuele (@) FORMA (.) com>
  **/
-class FormaImport_Destination
+class Tangerine365Import_Destination
 {
     /**
      * execute the connection to source.
@@ -151,12 +153,12 @@ class FormaImport_Destination
 
     /**
      * @return array the array of columns descriptor
-     *               - FORMAIMPORT_COLNAME => string the name of the column
-     *               - FORMAIMPORT_COLID => string the id of the column (optional,
+     *               - TANGERINE365IMPORT_COLNAME => string the name of the column
+     *               - TANGERINE365IMPORT_COLID => string the id of the column (optional,
      *               same as COLNAME if not given)
-     *               - FORMAIMPORT_COLMANDATORY => bool TRUE if col is mandatory
-     *               - FORMAIMPORT_DATATYPE => the data type of the column
-     *               - FORMAIMPORT_DEFAULT => the default value for the column (Optional)
+     *               - TANGERINE365IMPORT_COLMANDATORY => bool TRUE if col is mandatory
+     *               - TANGERINE365IMPORT_DATATYPE => the data type of the column
+     *               - TANGERINE365IMPORT_DEFAULT => the default value for the column (Optional)
      **/
     public function get_cols_descripor()
     {
@@ -204,7 +206,7 @@ class FormaImport_Destination
  *
  * @author		Emanuele Sandri <emanuele (@) FORMA (.) com>
  **/
-class FormaImport_DestinationMySQL extends FormaImport_Destination
+class Tangerine365Import_DestinationMySQL extends Tangerine365Import_Destination
 {
     public $dbconn = null;
     public $table = null;
@@ -273,9 +275,9 @@ class FormaImport_DestinationMySQL extends FormaImport_Destination
                 $mandatory = in_array($field_info['Field'], $this->mandatory_cols);
             }
             $this->cols_descriptor[] =
-                        [FORMAIMPORT_COLNAME => $field_info['Field'],
-                                FORMAIMPORT_COLMANDATORY => $mandatory,
-                                FORMAIMPORT_DATATYPE => $field_info['Type'], ];
+                        [TANGERINE365IMPORT_COLNAME => $field_info['Field'],
+                                TANGERINE365IMPORT_COLMANDATORY => $mandatory,
+                                TANGERINE365IMPORT_DATATYPE => $field_info['Type'], ];
         }
         if ($this->mandatory_cols === null) {
             $this->mandatory_cols = $computed_mandatory_cols;
@@ -354,7 +356,7 @@ class FormaImport_DestinationMySQL extends FormaImport_Destination
  *
  * @author		Emanuele Sandri <emanuele (@) FORMA (.) com>
  **/
-class DeceboImport_SourceCSV extends FormaImport_Source
+class DeceboImport_SourceCSV extends Tangerine365Import_Source
 {
     public $filename = null;
     public $filehandle = null;
@@ -415,15 +417,15 @@ class DeceboImport_SourceCSV extends FormaImport_Source
         $this->cols_descriptor = [];
         if ($this->first_row_header) {
             foreach ($row as $col_name) {
-                $this->cols_descriptor[] = [FORMAIMPORT_COLNAME => $col_name,
-                                            FORMAIMPORT_DATATYPE => FORMAIMPORT_DATATYPE_UNKNOWN, ];
+                $this->cols_descriptor[] = [TANGERINE365IMPORT_COLNAME => $col_name,
+                                            TANGERINE365IMPORT_DATATYPE => TANGERINE365IMPORT_DATATYPE_UNKNOWN, ];
             }
             $this->row_index = 1;
         } else {
             // the column names will be the col number 0 ... n
             for ($name = 0; $name < count($row); ++$name) {
-                $this->cols_descriptor[] = [FORMAIMPORT_COLNAME => (string) $name,
-                                            FORMAIMPORT_DATATYPE => FORMAIMPORT_DATATYPE_UNKNOWN, ];
+                $this->cols_descriptor[] = [TANGERINE365IMPORT_COLNAME => (string) $name,
+                                            TANGERINE365IMPORT_DATATYPE => TANGERINE365IMPORT_DATATYPE_UNKNOWN, ];
             }
         }
 
@@ -519,8 +521,8 @@ class DeceboImport_SourceCSV extends FormaImport_Source
     }
 }
 
-define('FORMAIMPORT_TYPECSV', 0);
-define('FORMAIMPORT_TYPEMYSQL', 1);
+define('TANGERINE365IMPORT_TYPECSV', 0);
+define('TANGERINE365IMPORT_TYPEMYSQL', 1);
 /**
  * class to manage import.
  *
@@ -528,7 +530,7 @@ define('FORMAIMPORT_TYPEMYSQL', 1);
  *
  * @author		Emanuele Sandri <emanuele (@) FORMA (.) com>
  **/
-class FormaImport
+class Tangerine365Import
 {
     public $source = null;
     public $destination = null;
@@ -540,16 +542,16 @@ class FormaImport
      *
      * @static
      *
-     * @param int   $type   one of FORMAIMPORT_TYPEXXX constant
-     * @param array $params params for the FormaImport_Source constructor
+     * @param int   $type   one of TANGERINE365IMPORT_TYPEXXX constant
+     * @param array $params params for the Tangerine365Import_Source constructor
      *
-     * @return FormaImport_Source instance of FormaImport_Source; NULL if method
+     * @return Tangerine365Import_Source instance of Tangerine365Import_Source; NULL if method
      *                             fail
      **/
     public function createImport_Source($type, $params)
     {
         switch ($type) {
-            case FORMAIMPORT_TYPECSV:
+            case TANGERINE365IMPORT_TYPECSV:
                 return new DeceboImport_SourceCSV($params);
         }
 
@@ -561,17 +563,17 @@ class FormaImport
      *
      * @static
      *
-     * @param int   $type   one of FORMAIMPORT_TYPEXXX constant
-     * @param array $params params for the FormaImport_Destination constructor
+     * @param int   $type   one of TANGERINE365IMPORT_TYPEXXX constant
+     * @param array $params params for the Tangerine365Import_Destination constructor
      *
-     * @return FormaImport_Destination instance of FormaImport_Destination;
+     * @return Tangerine365Import_Destination instance of Tangerine365Import_Destination;
      *                                  NULL if method fail
      **/
     public function createImport_Destination($type, $params)
     {
         switch ($type) {
-            case FORMAIMPORT_MYSQL:
-                return new FormaImport_DestinationMySQL($params);
+            case TANGERINE365IMPORT_MYSQL:
+                return new Tangerine365Import_DestinationMySQL($params);
         }
 
         return null;
@@ -595,21 +597,21 @@ class FormaImport
     {
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('organization_chart', 'framework');
+        $lang = Tangerine365Language::createInstance('organization_chart', 'framework');
         $form = new Form();
-        $table = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_IMPORT_MAP'), $lang->def('_IMPORT_MAP'));
+        $table = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_IMPORT_MAP'), $lang->def('_IMPORT_MAP'));
 
         $src_cols = $this->source->get_cols_descripor();
         $dst_cols = $this->destination->get_cols_descripor();
 
         $combo_elements = [];
-        $combo_elements[FORMAIMPORT_IGNORE] = $lang->def('_IMPORT_IGNORE');
+        $combo_elements[TANGERINE365IMPORT_IGNORE] = $lang->def('_IMPORT_IGNORE');
 
         foreach ($dst_cols as $col) {
-            if (isset($col[FORMAIMPORT_COLID])) {
-                $combo_elements[$col[FORMAIMPORT_COLID]] = $col[FORMAIMPORT_COLNAME];
+            if (isset($col[TANGERINE365IMPORT_COLID])) {
+                $combo_elements[$col[TANGERINE365IMPORT_COLID]] = $col[TANGERINE365IMPORT_COLNAME];
             } else {
-                $combo_elements[$col[FORMAIMPORT_COLNAME]] = $col[FORMAIMPORT_COLNAME];
+                $combo_elements[$col[TANGERINE365IMPORT_COLNAME]] = $col[TANGERINE365IMPORT_COLNAME];
             }
         }
 
@@ -619,13 +621,13 @@ class FormaImport
         $table_src_labels_type = [];
         $count = 0;
         foreach ($src_cols as $col) {
-            $table_src_labels[] = $col[FORMAIMPORT_COLNAME];
+            $table_src_labels[] = $col[TANGERINE365IMPORT_COLNAME];
             $table_src_labels_type[] = '';
             $table_dst_labels[] = $form->getInputDropdown('dropdown_nowh',
                                                         'import_map_' . $count,
                                                         'import_map[' . $count . ']',
                                                         $combo_elements,
-                                                        FORMAIMPORT_IGNORE,
+                                                        TANGERINE365IMPORT_IGNORE,
                                                         '');
             $table_dst_tocompare[] = $form->getHidden('import_tocompare_' . $count, 'import_tocompare[' . $count . ']', '', true);
             ++$count;
@@ -695,7 +697,7 @@ class FormaImport
             $insrow = [];
             $tocompare = [];
             for ($index = 0; $index < count($this->import_map); ++$index) {
-                if ($this->import_map[$index] != FORMAIMPORT_IGNORE) {
+                if ($this->import_map[$index] != TANGERINE365IMPORT_IGNORE) {
                     $insrow[$this->import_map[$index]] = $row[$index];
                     if (in_array($index, array_keys($this->import_tocompare))) {
                         $tocompare[$this->import_map[$index]] = $row[$index];
@@ -704,14 +706,14 @@ class FormaImport
             }
 
             if ($i == 0) {
-                \FormaLms\lib\Forma::db()->start_transaction();
+                \Tangerine365\lib\Tangerine365::db()->start_transaction();
                 $open_transaction = true;
             }
             /*
             foreach( $dst_cols as $col ) {
-                $col_name = isset($col[FORMAIMPORT_COLID])?$col[FORMAIMPORT_COLID]:$col[FORMAIMPORT_COLNAME];
+                $col_name = isset($col[TANGERINE365IMPORT_COLID])?$col[TANGERINE365IMPORT_COLID]:$col[TANGERINE365IMPORT_COLNAME];
                 if( !isset($insrow[$col_name]) ) {
-                    $insrow[$col_name] = (isset($col[FORMAIMPORT_DEFAULT]) ? $col[FORMAIMPORT_DEFAULT] : '');
+                    $insrow[$col_name] = (isset($col[TANGERINE365IMPORT_DEFAULT]) ? $col[TANGERINE365IMPORT_DEFAULT] : '');
                 }
             }*/
             $this->destination->set_charset($this->source->get_charset());
@@ -722,7 +724,7 @@ class FormaImport
 
             if ($i == 100) {
                 $i = 0;
-                \FormaLms\lib\Forma::db()->commit();
+                \Tangerine365\lib\Tangerine365::db()->commit();
                 $open_transaction = false;
             } else {
                 ++$i;
@@ -730,11 +732,11 @@ class FormaImport
             $row = $this->source->get_next_row();
 
             // Increment the counter for users created by this admin:
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 $admin_pref = new AdminPreference();
-                $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if ($pref['admin_rules.limit_user_insert'] == 'on') {
-                    $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                     $user_created_count = (int) $user_pref->getPreference('user_created_count');
                     ++$user_created_count;
                     $user_pref->setPreference('user_created_count', $user_created_count);
@@ -742,7 +744,7 @@ class FormaImport
             }
         }
         if ($open_transaction) {
-            \FormaLms\lib\Forma::db()->commit();
+            \Tangerine365\lib\Tangerine365::db()->commit();
         }
         $out[0] = ($this->source->first_row_header ? $this->source->get_row_index() - 1 : $this->source->get_row_index());
 

@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -28,11 +29,11 @@ define('PUBLIC_FORUM_COURSE_NAME', 'Public Forum');
  */
 function publicForumAuditEvent($action, $summary, $eventType, $resourceType, $id, $name = null, array $context = [])
 {
-    \FormaLms\lib\Audit\AuditLog::record($action, [
+    \Tangerine365\lib\Audit\AuditLog::record($action, [
         'summary' => $summary,
         'event_type' => $eventType,
         'category' => 'forum',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource($resourceType, $id, $name !== null ? stripslashes(strip_tags((string) $name)) : null),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource($resourceType, $id, $name !== null ? stripslashes(strip_tags((string) $name)) : null),
         'context' => ['Public forum' => 'Yes'] + $context,
     ]);
 }
@@ -41,7 +42,7 @@ function loadUnreaded()
 {
     $id_course = PUBLIC_FORUM_COURSE_ID;
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $unreadedForum = $session->get('unreaded_forum');
     if (!isset($unreadedForum[$id_course])) {
         $session->remove('unreaded_forum');
@@ -50,7 +51,7 @@ function loadUnreaded()
         $no_entry = false;
         $reLast = sql_query('SELECT UNIX_TIMESTAMP(lastenter)' .
             ' FROM core_user' .
-            " WHERE idst = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'");
+            " WHERE idst = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'");
         if (sql_num_rows($reLast)) {
             list($last_forum_access_time) = sql_fetch_row($reLast);
         } else {
@@ -62,7 +63,7 @@ function loadUnreaded()
 		SELECT t.idThread, t.idForum, m.generator, COUNT(m.idMessage)
 		FROM %lms_forumthread AS t JOIN ' . $GLOBALS['prefix_lms'] . "_forummessage AS m
         ON t.idThread = m.idThread
-		WHERE m.author <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
+		WHERE m.author <> '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND UNIX_TIMESTAMP(m.posted) >= '" . $last_forum_access_time . "'
 		GROUP BY t.idThread, t.idForum, m.generator");
 
         while (list($id_thread, $id_forum, $is_generator, $how_much_mess) = sql_fetch_row($reUnreaded)) {
@@ -89,13 +90,13 @@ function loadUnreaded()
             INSERT INTO " . $GLOBALS['prefix_lms'] . "_forum_timing
             (last_access, idUser, idCourse)
             VALUES
-            (GETDATE(), '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . PUBLIC_FORUM_COURSE_ID . "')");
+            (GETDATE(), '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . PUBLIC_FORUM_COURSE_ID . "')");
 
         } else {
             sql_query('
 			UPDATE %lms_forum_timing
 			SET  last_access = NOW()
-			WHERE idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . " AND idCourse = '" . PUBLIC_FORUM_COURSE_ID . "'");
+			WHERE idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . " AND idCourse = '" . PUBLIC_FORUM_COURSE_ID . "'");
         }
     }
 }
@@ -104,18 +105,18 @@ function forum()
 {
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::CreateInstance('forum');
+    $lang = Tangerine365Language::CreateInstance('forum');
     $isAdmin = isAdmin();
     $mod_perm = $isAdmin || checkPerm('mod', true);
     $moderate = $isAdmin || checkPerm('moderate', true);
     $add_perm = $isAdmin ||checkPerm('add', true);
     $base_link = 'index.php?modname=public_forum&amp;op=forum';
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     // Find and set unreaded message
     loadUnreaded();
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), '', $lang->def('_ELEFORUM'), 'table-hover align-middle');
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), '', $lang->def('_ELEFORUM'), 'table-hover align-middle');
     $tb->initNavBar('ini', 'link');
     $tb->setLink($base_link);
 
@@ -129,15 +130,15 @@ function forum()
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' $tenant_query
 		ORDER BY f.sequence
-		LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem');
+		LIMIT $ini, " . Tangerine365\lib\Get::sett('visuItem');
 
         $query_num_view = '
 		SELECT COUNT(*) FROM ' . $GLOBALS['prefix_lms'] . "_forum AS f
 		WHERE f.idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' $tenant_query";
     } else {
-        $acl = \FormaLms\lib\Forma::getAcl();;
-        $all_user_idst = $acl->getSTGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $all_user_idst[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();;
+        $all_user_idst = $acl->getSTGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $all_user_idst[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $query_view_forum = '
 		SELECT DISTINCT f.idForum, f.title, f.description, f.num_thread, f.num_post, f.locked, f.emoticons,f.sequence
@@ -180,7 +181,7 @@ function forum()
         $authors_names = &$acl_man->getUsers($last_authors);
     }
     // switch to one of the 2 visualization method
-    if (FormaLms\lib\Get::sett('forum_as_table', 'on') == 'on') {
+    if (Tangerine365\lib\Get::sett('forum_as_table', 'on') == 'on') {
         // show forum list in a table -----------------------------------------
         // table header
         $type_h = ['title', 'thread', 'posts', 'last_msg'];
@@ -203,7 +204,7 @@ function forum()
 
         // table body
         $i = 1;
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $unreadedForum = $session->get('unreaded_forum');
 
         while (list($idF, $title, $descr, $num_thread, $num_post, $locked, $emoticons) = sql_fetch_row($re_forum)) {
@@ -625,7 +626,7 @@ function addforum()
     }
     closedir($templ->handle);*/
 
-    // Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
+    // Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
     // $emoticon_items = '';
     // $emoticons_arr = getEmoticonsArr();
 
@@ -655,12 +656,12 @@ function insforum()
     $isAdmin = isAdmin();
     $isAdmin || checkPerm('add');
 
-    $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
-    $title = FormaLms\lib\Get::pReq('title', DOTY_STRING, Lang::t('_NOTITLE'));
-    $description = FormaLms\lib\Get::pReq('description', DOTY_MIXED, '');
-    $emoticons = FormaLms\lib\Get::pReq('emoticons', DOTY_MIXED, '');
-    $maxThreads = FormaLms\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
-    $allThreadsPrivate = FormaLms\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
+    $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
+    $title = Tangerine365\lib\Get::pReq('title', DOTY_STRING, Lang::t('_NOTITLE'));
+    $description = Tangerine365\lib\Get::pReq('description', DOTY_MIXED, '');
+    $emoticons = Tangerine365\lib\Get::pReq('emoticons', DOTY_MIXED, '');
+    $maxThreads = Tangerine365\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
+    $allThreadsPrivate = Tangerine365\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
     $description = sql_encodeStringForDB($description);
     if ($undo !== false) {
         Util::jump_to('index.php?modname=public_forum&op=forum');
@@ -690,8 +691,8 @@ function insforum()
     list($idForum) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
     updateTenantIdAfterInsert( $GLOBALS['prefix_lms'] . "_forum", null, "idForum");
     publicForumAuditEvent('Forum Creation', 'Public forum created', 'forum.created', 'forum', $idForum, $title);
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $perm = [];
 
         $perm['view'] = [$id_user];
@@ -701,10 +702,10 @@ function insforum()
 
         saveForumPerm($idForum, $perm, []);
 
-        \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();
-        \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST();
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
     }
-    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $idForum]);
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(),'discussionId' => $idForum]);
     $recipients = '';
     if (!empty($recipients)) {
         require_once _base_ . '/lib/lib.eventmanager.php';
@@ -713,7 +714,7 @@ function insforum()
         $msg_composer = new EventMessageComposer();
 
         $msg_composer->setSubjectLangText('email', '_NEW_FORUM', false);
-        $msg_composer->setBodyLangText('email', '_NEW_FORUM_BODY', ['[url]' => FormaLms\lib\Get::site_url(),
+        $msg_composer->setBodyLangText('email', '_NEW_FORUM_BODY', ['[url]' => Tangerine365\lib\Get::site_url(),
             '[course]' => PUBLIC_FORUM_COURSE_NAME,
             '[title]' => $_POST['title'],
             '[text]' => $_POST['description'],
@@ -721,7 +722,7 @@ function insforum()
             '[course_end_date]' => $course_dates[1],
         ]);
 
-        $msg_composer->setBodyLangText('sms', '_NEW_FORUM_BODY_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
+        $msg_composer->setBodyLangText('sms', '_NEW_FORUM_BODY_SMS', ['[url]' => Tangerine365\lib\Get::site_url(),
             '[course]' => PUBLIC_FORUM_COURSE_NAME,
             '[title]' => $_POST['title'],
             '[text]' => $_POST['description'], ]);
@@ -738,12 +739,12 @@ function insforum()
     if (!empty($recipients)) {
         require_once _adm_ . '/lib/lib.usernotifier.php';
 
-        $can_notify = usernotifier_getUserEventStatus(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'ForumNewResponse');
+        $can_notify = usernotifier_getUserEventStatus(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'ForumNewResponse');
 
         if ($can_notify) {
             /* Abilito di default le notifiche per l'utente che sta inserendo il forum */
-            if (!issetNotify('forum', $idForum, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
-                setNotify('forum', $idForum, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            if (!issetNotify('forum', $idForum, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
+                setNotify('forum', $idForum, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             }
 
             /* Abilito di default le notifiche per gli utenti del corso*/
@@ -806,7 +807,7 @@ function modforum()
     }
     closedir($templ->handle); */
 
-    // Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
+    // Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/forum/forum.js', true, true);
     // $emoticon_items = '';
     // $emoticons_arr = getEmoticonsArr();
 
@@ -836,13 +837,13 @@ function upforum()
     $isAdmin = isAdmin();
     $isAdmin ||checkPerm('mod');
 
-    $idForum = FormaLms\lib\Get::pReq('idForum', DOTY_INT, 0);
-    $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
-    $title = FormaLms\lib\Get::pReq('title', DOTY_STRING, Lang::t('_NOTITLE'));
-    $description = FormaLms\lib\Get::pReq('description', DOTY_MIXED, '');
-    $emoticons = FormaLms\lib\Get::pReq('emoticons', DOTY_MIXED, '');
-    $maxThreads = FormaLms\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
-    $allThreadsPrivate = FormaLms\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
+    $idForum = Tangerine365\lib\Get::pReq('idForum', DOTY_INT, 0);
+    $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
+    $title = Tangerine365\lib\Get::pReq('title', DOTY_STRING, Lang::t('_NOTITLE'));
+    $description = Tangerine365\lib\Get::pReq('description', DOTY_MIXED, '');
+    $emoticons = Tangerine365\lib\Get::pReq('emoticons', DOTY_MIXED, '');
+    $maxThreads = Tangerine365\lib\Get::pReq('max_threads_per_user', DOTY_INT, 0);
+    $allThreadsPrivate = Tangerine365\lib\Get::pReq('all_threads_private', DOTY_INT, 0);
     $description = sql_encodeStringForDB($description);
     if ($undo !== false) {
         Util::jump_to('index.php?modname=public_forum&op=forum');
@@ -935,7 +936,7 @@ function delforum()
     $isAdmin ||checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('forum');
+    $lang = Tangerine365Language::createInstance('forum');
     $id_forum = importVar('idForum', true, 0);
     $idForum = sanitizeInt($_GET['idForum']);
 
@@ -1011,11 +1012,11 @@ function modforumaccess()
     $isAdmin ||checkPerm('mod');
 
     require_once _base_ . '/lib/lib.userselector.php';
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
     $out = &$GLOBALS['page'];
     $id_forum = importVar('idForum', true, 0);
 
-    $aclManager = new FormaACLManager();
+    $aclManager = new Tangerine365ACLManager();
     $user_select = new UserSelector();
     $user_select->show_user_selector = true;
     $user_select->show_group_selector = true;
@@ -1081,7 +1082,7 @@ function modforumaccess()
         }
         $user_select->resetSelection($users);
     }
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $unreadedForum = $session->get('unreaded_forum');
     $idCourse = $session->get('idCourse');
 
@@ -1116,7 +1117,7 @@ function modforumaccess_old()
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $lang = FormaLanguage::createInstance('public_forum', 'lms');
+    $lang = Tangerine365Language::createInstance('public_forum', 'lms');
 
     $idForum = (int) importVar('idForum');
 
@@ -1224,7 +1225,7 @@ function modforumaccess_old()
 function saveForumPerm($idForum, $selected_items, $database_items)
 {
     $pl = getForumPermList();
-    $acl_manager = \FormaLms\lib\Forma::getAclManager();;
+    $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();;
     foreach ($pl as $key => $val) {
         if ((isset($selected_items[$val])) && (is_array($selected_items[$val]))) {
             $role_id = '/lms/course/public/public_forum/' . $idForum . '/' . $val;
@@ -1268,7 +1269,7 @@ function loadForumSavedPerm($idForum)
 {
     $res = [];
     $pl = getForumPermList();
-    $acl_manager = \FormaLms\lib\Forma::getAclManager();;
+    $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();;
 
     foreach ($pl as $key => $val) {
         $role_id = '/lms/course/public/public_forum/' . $idForum . '/' . $val;
@@ -1293,7 +1294,7 @@ function thread()
         exit("You can't access'");
     }
 
-    $idForum = FormaLms\lib\Get::gReq('idForum', DOTY_INT, 0);
+    $idForum = Tangerine365\lib\Get::gReq('idForum', DOTY_INT, 0);
 
     $moderate = checkPublicForumPerm('moderate', $idForum);
     $canInsert = true;
@@ -1304,7 +1305,7 @@ function thread()
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND idForum = '" . $idForum . "'"));
 
-        $authorId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+        $authorId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
         $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE author=' . $authorId . ' AND idForum= ' . $idForum;
 
         list($numThread) = sql_fetch_row(sql_query($query));
@@ -1331,7 +1332,7 @@ function thread()
     require_once _base_ . '/lib/lib.navbar.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('forum');
+    $lang = Tangerine365Language::createInstance('forum');
 
     $mod_perm = checkPerm('mod', true);
     $id_forum = importVar('idForum', true, 0);
@@ -1340,11 +1341,11 @@ function thread()
 
     $ord = importVar('ord');
     $jump_url = 'index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $id_forum;
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $all_read = importVar('allread', true, 0);
 
     if ($all_read) {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $unreadedForum = $session->get('unreaded_forum');
         unset($unreadedForum[PUBLIC_FORUM_COURSE_ID]);
         $session->set('unreaded_forum', $unreadedForum);
@@ -1356,7 +1357,7 @@ function thread()
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND idForum = '$id_forum'"));
 
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), $tot_thread, 'link');
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), $tot_thread, 'link');
     $ini = $nav_bar->getSelectedElement();
     $ini_page = $nav_bar->getSelectedPage();
     $nav_bar->setLink($jump_url . '&amp;ord=' . $ord);
@@ -1394,7 +1395,7 @@ function thread()
             $query_thread .= ' , m.posted DESC ';
             break;
     }
-    $query_thread .= " LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem');
+    $query_thread .= " LIMIT $ini, " . Tangerine365\lib\Get::sett('visuItem');
     $re_thread = sql_query($query_thread);
 
     $re_last_post = sql_query('
@@ -1433,7 +1434,7 @@ function thread()
             </div>'
         . Form::closeForm(), 'content');
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'),
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'),
     '<span class="p-10">List of Threads</span>',
     '', 'table-hover align-middle');
     $img_up = '<i data-lucide="arrow-up" class="me-5" aria-hidden="true"></i>';
@@ -1466,7 +1467,7 @@ function thread()
     $tb->setColsStyle($type_h);
     $tb->addHead($cont_h);
 
-    $currentUserId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+    $currentUserId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
 
     while (list($idT, $t_author, $posted, $title, $num_post, $num_view, $locked, $erased, $important, $isPrivate) = sql_fetch_row($re_thread)) {
         $arr_levels_id = array_flip($acl_man->getAdminLevels());
@@ -1495,11 +1496,11 @@ function thread()
 
         $authorIsAdmin = ($user_level === ADMIN_GROUP_GODADMIN || $user_level === ADMIN_GROUP_ADMIN);
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $unreadedForum = $session->get('unreaded_forum');
 
         if ((int) $isPrivate === 0 || ((int) $isPrivate === 1 && ($t_author === $currentUserId || $authorIsAdmin) || $moderate)) {
-            $msg_for_page = FormaLms\lib\Get::sett('visuItem');
+            $msg_for_page = Tangerine365\lib\Get::sett('visuItem');
             if (isset($unreadedForum[PUBLIC_FORUM_COURSE_ID][$id_forum][$idT]) && $unreadedForum[PUBLIC_FORUM_COURSE_ID][$id_forum][$idT] != 'new_thread') {
                 $unread_message = $unreadedForum[PUBLIC_FORUM_COURSE_ID][$id_forum][$idT];
                 $first_unread_message = $num_post - $unread_message + 2;
@@ -1623,14 +1624,14 @@ $content[] = $num_post
     // NOTE: If notify request register it
     require_once _adm_ . '/lib/lib.usernotifier.php';
 
-    $can_notify = usernotifier_getUserEventStatus(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'ForumNewThread');
+    $can_notify = usernotifier_getUserEventStatus(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'ForumNewThread');
 
     if (isset($_GET['notify']) && $can_notify) {
-        if (issetNotify('forum', $id_forum, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
-            $re = unsetNotify('forum', $id_forum, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        if (issetNotify('forum', $id_forum, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
+            $re = unsetNotify('forum', $id_forum, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $is_notify = !$re;
         } else {
-            $re = setNotify('forum', $id_forum, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $re = setNotify('forum', $id_forum, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $is_notify = $re;
         }
         if ($re) {
@@ -1639,7 +1640,7 @@ $content[] = $num_post
             $GLOBALS['page']->add(getErrorUi($lang->def('_NOTIFY_CHANGE_STATUS_FAILED')), 'content');
         }
     } elseif ($can_notify) {
-        $is_notify = issetNotify('forum', $id_forum, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $is_notify = issetNotify('forum', $id_forum, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     }
 
    $text_inner = '';
@@ -1721,7 +1722,7 @@ if ($mod_perm || $moderate) {
 
 function addthread()
 {
-    $idForum = FormaLms\lib\Get::gReq('idForum', DOTY_INT, 0);
+    $idForum = Tangerine365\lib\Get::gReq('idForum', DOTY_INT, 0);
 
     checkPublicForumPerm('view', (int) $idForum);
 
@@ -1737,7 +1738,7 @@ function addthread()
 
     $canInsert = true;
     if ($moderate === false) {
-        $authorId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+        $authorId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
         $query = 'SELECT COUNT(*) AS numThread FROM %lms_forumthread WHERE author=' . $authorId . ' AND idForum= ' . $idForum;
 
         list($numThread) = sql_fetch_row(sql_query($query));
@@ -1810,7 +1811,7 @@ function save_file($file)
 {
     require_once _base_ . '/lib/lib.upload.php';
 
-    $path = '/appLms/' . FormaLms\lib\Get::sett('pathforum');
+    $path = '/appLms/' . Tangerine365\lib\Get::sett('pathforum');
 
     if ($file['name'] != '') {
         $savefile = PUBLIC_FORUM_COURSE_ID . '_' . rand(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
@@ -1832,7 +1833,7 @@ function delete_file($name)
 {
     require_once _base_ . '/lib/lib.upload.php';
 
-    $path = '/appLms/' . FormaLms\lib\Get::sett('pathforum');
+    $path = '/appLms/' . Tangerine365\lib\Get::sett('pathforum');
     if ($name != '') {
         return sl_unlink($path . $name);
     }
@@ -1842,9 +1843,9 @@ function insthread()
 {
     checkPublicForumPerm('write', (int) $_GET['idForum']);
 
-    $lang = FormaLanguage::createInstance('forum');
+    $lang = Tangerine365Language::createInstance('forum');
     $id_forum = importVar('idForum', true, 0);
-    $isPrivate = FormaLms\lib\Get::pReq('private', DOTY_INT, 0);
+    $isPrivate = Tangerine365\lib\Get::pReq('private', DOTY_INT, 0);
 
     if (isset($_POST['undo'])) {
         Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum);
@@ -1874,9 +1875,9 @@ function insthread()
     if (!isset($members)) {
         $continue = true;
     } else {
-        $acl = \FormaLms\lib\Forma::getAcl();;
-        $all_user_idst = $acl->getSTGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $all_user_idst[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();;
+        $all_user_idst = $acl->getSTGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $all_user_idst[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $can_access = [];
         $can_access = array_intersect($members, $all_user_idst);
@@ -1892,7 +1893,7 @@ function insthread()
     }
 
     $id_edition = PUBLIC_FORUM_EDITION_ID;
-    $author = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $author = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     
     if ($_POST['title'] == '') {
         if ($_POST['textof'] != '') {
@@ -1921,7 +1922,7 @@ function insthread()
         Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum . '&amp;result=err_ins');
     }
     list($id_thread) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $id_thread]);
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(),'discussionId' => $id_thread]);
     $name_file = '';
     if (($_FILES['attach']['name'] != '') && checkPublicForumPerm('upload', (int) $_GET['idForum'])) {
         $name_file = save_file($_FILES['attach']);
@@ -1971,7 +1972,7 @@ function insthread()
     $msg_composer = new EventMessageComposer();
 
     $msg_composer->setSubjectLangText('email', '_SUBJECT_NOTIFY_THREAD', false);
-    $msg_composer->setBodyLangText('email', '_NEW_THREAD_INSERT_IN_FORUM', ['[url]' => FormaLms\lib\Get::site_url(),
+    $msg_composer->setBodyLangText('email', '_NEW_THREAD_INSERT_IN_FORUM', ['[url]' => Tangerine365\lib\Get::site_url(),
         '[course]' => PUBLIC_FORUM_COURSE_NAME,
         '[forum_title]' => $forum_title,
         '[thread_title]' => $_POST['title'], 
@@ -1979,7 +1980,7 @@ function insthread()
         '[course_end_date]' => $course_dates[1],
     ]);
 
-    $msg_composer->setBodyLangText('sms', '_NEW_THREAD_INSERT_IN_FORUM_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
+    $msg_composer->setBodyLangText('sms', '_NEW_THREAD_INSERT_IN_FORUM_SMS', ['[url]' => Tangerine365\lib\Get::site_url(),
         '[course]' => PUBLIC_FORUM_COURSE_NAME,
         '[forum_title]' => $forum_title,
         '[thread_title]' => $_POST['title'], ]);
@@ -1995,12 +1996,12 @@ function insthread()
 function modthread()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
     $ini = importVar('ini');
 
     $mod_perm = checkPerm('mod', true);
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     // retrive info about message
     $mess_query = "
@@ -2018,7 +2019,7 @@ function modthread()
 
     $moderate = checkPublicForumPerm('moderate', $id_forum);
 
-    if (!$moderate && !$mod_perm && ($author != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+    if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
         exit("You can't access");
     }
 
@@ -2080,7 +2081,7 @@ function upthread()
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
 
-    $lang = FormaLanguage::createInstance('forum');
+    $lang = Tangerine365Language::createInstance('forum');
 
     // retrive info about message
     $mess_query = '
@@ -2096,7 +2097,7 @@ function upthread()
         }
     }
 
-    if (!$moderate && !$mod_perm && ($author != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+    if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
         exit("You can't access");
     }
 
@@ -2131,7 +2132,7 @@ function upthread()
 	SET title = '" . $title . "',
 		textof = " . sql_encodeStringForDB($_POST['textof']) . ",
 		attach = '" . $name_file . "',
-		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		modified_by = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
 	WHERE idMessage = '" . $id_message . "' AND idCourse = '" . $id_course . "'";
     if (!sql_query($upd_mess_query)) {
@@ -2161,7 +2162,7 @@ function upthread()
 function delthread()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
     $ini = importVar('ini');
 
@@ -2172,7 +2173,7 @@ function delthread()
     list($id_forum, $thread_title, $last_post) = sql_fetch_row(sql_query($thread_query));
 
     if (isset($_POST['undo'])) {
-        if (FormaLms\lib\Get::req('search', DOTY_INT) == 1) {
+        if (Tangerine365\lib\Get::req('search', DOTY_INT) == 1) {
             Util::jump_to('index.php?modname=public_forum&op=search&amp;ini=' . $ini);
         } else {
             Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum);
@@ -2180,7 +2181,7 @@ function delthread()
     }
     $confirm = isset($_POST['confirm']);
     if (!$confirm) {
-        $confirm = FormaLms\lib\Get::req('confirm', DOTY_INT, 0);
+        $confirm = Tangerine365\lib\Get::req('confirm', DOTY_INT, 0);
     }
     if ($confirm) {
         $forum_query = '
@@ -2204,7 +2205,7 @@ function delthread()
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
 		WHERE idThread = '" . $id_thread . "'")
         ) {
-            if (FormaLms\lib\Get::req('search', DOTY_INT) == 1) {
+            if (Tangerine365\lib\Get::req('search', DOTY_INT) == 1) {
                 Util::jump_to('index.php?modname=public_forum&op=search&amp;ini=' . $ini);
             } else {
                 Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum . '&amp;result=err_del');
@@ -2329,7 +2330,7 @@ function message()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.user_profile.php';
 
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
 
     $query_id_forum = 'SELECT idForum' .
@@ -2347,12 +2348,12 @@ function message()
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
     $write_perm = checkPublicForumPerm('view', $id_forum);
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $profile_man = new UserProfile(0);
     $profile_man->init('profile', 'framework', 'index.php?modname=public_forum&op=forum');
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), '<span class="p-10">Messages for this Thread</span>', '', 'table-hover align-middle');
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), '<span class="p-10">Messages for this Thread</span>', '', 'table-hover align-middle');
     $tb->initNavBar('ini', 'link');
     $tb->setLink('index.php?modname=public_forum&amp;op=message&amp;idThread=' . $id_thread);
     $ini = $tb->getSelectedElement();
@@ -2395,7 +2396,7 @@ function message()
     list($forum_title, $locked_f) = sql_fetch_row(sql_query($forum_query));
     ++$tot_message;
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $unreadedForum = $session->get('unreaded_forum');
     //set as readed if needed
     if (isset($unreadedForum[PUBLIC_FORUM_COURSE_ID][$id_forum][$id_thread])) {
@@ -2443,7 +2444,7 @@ function message()
 	FROM ' . $GLOBALS['prefix_lms'] . "_forummessage
 	WHERE idThread = '" . $id_thread . "'
 	ORDER BY posted
-	LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem'));
+	LIMIT $ini, " . Tangerine365\lib\Get::sett('visuItem'));
     while ($record = sql_fetch_assoc($re_message)) {
         $messages[$record['idMessage']] = $record;
         $authors[$record['author']] = $record['author'];
@@ -2473,7 +2474,7 @@ function message()
     $tb->addHead($cont_h);
 
     // Compose messagges display
-    $path = $GLOBALS['where_files_relative'] . '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+    $path = $GLOBALS['where_files_relative'] . '/appCore/' . Tangerine365\lib\Get::sett('pathphoto');
     $counter = 0;
     $output ='';
     foreach ($messages as $id_message => $message_info) {
@@ -2615,7 +2616,7 @@ function message()
                 . '<i data-lucide="quote" class="me-5" ></i> '
                 . $lang->def('_QUOTE') . '</a>';
         }
-        if ($moderate || $mod_perm || ($m_author == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+        if ($moderate || $mod_perm || ($m_author == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
             $action .= '<a class="primary-color me-10" href="index.php?modname=public_forum&amp;op=modmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                 . 'title="' . $lang->def('_MOD_MESSAGE') . ' : ' . strip_tags($message_info['title']) . '">'
                 . '<i data-lucide="pencil" class="me-5" ></i> '
@@ -2688,14 +2689,14 @@ function message()
     // NOTE: If notify request register it
     require_once _adm_ . '/lib/lib.usernotifier.php';
 
-    $can_notify = usernotifier_getUserEventStatus(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'ForumNewResponse');
+    $can_notify = usernotifier_getUserEventStatus(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'ForumNewResponse');
 
     if (isset($_GET['notify']) && $can_notify) {
-        if (issetNotify('thread', $id_thread, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
-            $re = unsetNotify('thread', $id_thread, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        if (issetNotify('thread', $id_thread, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
+            $re = unsetNotify('thread', $id_thread, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $is_notify = !$re;
         } else {
-            $re = setNotify('thread', $id_thread, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $re = setNotify('thread', $id_thread, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $is_notify = $re;
         }
         if ($re) {
@@ -2704,7 +2705,7 @@ function message()
             $GLOBALS['page']->add(getErrorUi($lang->def('_NOTIFY_CHANGE_STATUS_FAILED')), 'content');
         }
     } elseif ($can_notify) {
-        $is_notify = issetNotify('thread', $id_thread, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $is_notify = issetNotify('thread', $id_thread, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     }
 
     $text_inner = '<div class="mb-15">';
@@ -2868,11 +2869,11 @@ function changeerase()
 function showMessageForAdd($id_thread, $how_much)
 {
     require_once _base_ . '/lib/lib.table.php';
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CAPTION_FORUM_MESSAGE_ADD'), $lang->def('_CAPTION_FORUM_MESSAGE_ADD'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_CAPTION_FORUM_MESSAGE_ADD'), $lang->def('_CAPTION_FORUM_MESSAGE_ADD'));
 
     // Find post
     $messages = [];
@@ -2911,7 +2912,7 @@ function showMessageForAdd($id_thread, $how_much)
     $tb->addHead($cont_h);
 
     // Compose messagges display
-    $path = $GLOBALS['where_files_relative'] . '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+    $path = $GLOBALS['where_files_relative'] . '/appCore/' . Tangerine365\lib\Get::sett('pathphoto');
     foreach ($messages as $id_message => $message_info) {
         // sender info
         $m_author = $message_info['author'];
@@ -2982,7 +2983,7 @@ function showMessageForAdd($id_thread, $how_much)
 function addmessage()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini');
@@ -2997,7 +2998,7 @@ function addmessage()
         $moderate = checkPublicForumPerm('moderate', $id_forum);
     }
     $mod_perm = checkPerm('mod', true);
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     // Some info about forum and thread
     $thread_query = '
@@ -3095,7 +3096,7 @@ function insmessage()
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini);
     }
 
-    $lang = FormaLanguage::createInstance('forum');
+    $lang = Tangerine365Language::createInstance('forum');
 
     // Some info about forum and thread
     list($id_forum, $thread_title, $locked_t, $erased_t) = sql_fetch_row(sql_query('
@@ -3127,9 +3128,9 @@ function insmessage()
     if (!isset($members)) {
         $continue = true;
     } else {
-        $acl = \FormaLms\lib\Forma::getAcl();;
-        $all_user_idst = $acl->getSTGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $all_user_idst[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();;
+        $all_user_idst = $acl->getSTGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $all_user_idst[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $can_access = [];
         $can_access = array_intersect($members, $all_user_idst);
@@ -3170,7 +3171,7 @@ function insmessage()
 
     $idCourse = sanitizeInt(PUBLIC_FORUM_COURSE_ID);
     $title = sanitizeData($_POST['title']);
-    $author = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $author = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $textof = sql_encodeStringForDB($_POST['textof']);
 
     $ins_mess_query = '
@@ -3189,7 +3190,7 @@ function insmessage()
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=err_ins');
     }
     list($new_id_message) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),'discussionId' => $new_id_message]);
+    Events::trigger('core.tiga.discussion_initiated', ['userIdst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(),'discussionId' => $new_id_message]);
     sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET num_post = num_post + 1,
@@ -3208,7 +3209,7 @@ function insmessage()
     $msg_composer = new EventMessageComposer();
 
     $msg_composer->setSubjectLangText('email', '_SUBJECT_NOTIFY_MESSAGE', false);
-    $msg_composer->setBodyLangText('email', '_NEW_MESSAGE_INSERT_IN_THREAD', ['[url]' => FormaLms\lib\Get::site_url(),
+    $msg_composer->setBodyLangText('email', '_NEW_MESSAGE_INSERT_IN_THREAD', ['[url]' => Tangerine365\lib\Get::site_url(),
         '[course]' => PUBLIC_FORUM_COURSE_NAME,
         '[forum_title]' => $forum_title,
         '[thread_title]' => $_POST['title'], 
@@ -3216,7 +3217,7 @@ function insmessage()
         '[course_end_date]' => $course_dates[1],
     ]);
 
-    $msg_composer->setBodyLangText('sms', '_NEW_MESSAGE_INSERT_IN_THREAD_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
+    $msg_composer->setBodyLangText('sms', '_NEW_MESSAGE_INSERT_IN_THREAD_SMS', ['[url]' => Tangerine365\lib\Get::site_url(),
         '[course]' => PUBLIC_FORUM_COURSE_NAME,
         '[forum_title]' => $forum_title,
         '[thread_title]' => $_POST['title'], ]);
@@ -3232,11 +3233,11 @@ function insmessage()
 function modmessage()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini');
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     // retrive info about message
     $mess_query = '
@@ -3258,7 +3259,7 @@ function modmessage()
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
 
-    if (!$moderate && !$mod_perm && ($author != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+    if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
         exit("You can't access");
     }
 
@@ -3325,7 +3326,7 @@ function upmessage()
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini');
 
-    $lang = FormaLanguage::createInstance('forum');
+    $lang = Tangerine365Language::createInstance('forum');
 
     // retrive info about message
     $mess_query = '
@@ -3349,7 +3350,7 @@ function upmessage()
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
 
-    if (!$moderate && !$mod_perm && ($author != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+    if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
         exit("You can't access");
     }
 
@@ -3378,7 +3379,7 @@ function upmessage()
 	SET title = '" . $title . "',
 		textof = " . $textof . ",
 		attach = '" . $name_file . "',
-		modified_by = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		modified_by = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "',
 		modified_by_on = '" . $now . "'
 	WHERE idMessage = '" . $id_message . "' AND idCourse = '" . $idCourse . "'";
     if (!sql_query($upd_mess_query)) {
@@ -3401,7 +3402,7 @@ function upmessage()
 function delmessage()
 {
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
 
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini');
@@ -3425,7 +3426,7 @@ function delmessage()
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
 
-    if (!$moderate && !$mod_perm && ($author != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+    if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
         exit("You can't access");
     }
 
@@ -3438,7 +3439,7 @@ function delmessage()
     if (isset($_POST['undo'])) {
         Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini);
     }
-    if (isset($_POST['confirm']) || FormaLms\lib\Get::req('confirm', DOTY_INT)) {
+    if (isset($_POST['confirm']) || Tangerine365\lib\Get::req('confirm', DOTY_INT)) {
         $new_answer_tree = substr($answer_tree, 0, -21);
         if (!sql_query('
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
@@ -3530,8 +3531,8 @@ function viewprofile()
 {
     //checkPerm('view');
 
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
-    $lang = FormaLanguage::createInstance('forum');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
+    $lang = Tangerine365Language::createInstance('forum');
 
     $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini', true, 1);
@@ -3554,7 +3555,7 @@ function viewprofile()
 
     require_once _lms_ . '/lib/lib.lms_user_profile.php';
 
-    $lang = FormaLanguage::createInstance('profile', 'framework');
+    $lang = Tangerine365Language::createInstance('profile', 'framework');
 
     $profile = new LmsUserProfile($idst_user);
     $profile->init('profile', 'framework', 'modname=public_forum&op=viewprofile&idMessage=' . $id_message . '&ini=' . $ini, 'ap');
@@ -3574,7 +3575,7 @@ function viewprofile()
 
 function forumBackUrl()
 {
-    $lang = FormaLanguage::createInstance('profile', 'framework');
+    $lang = Tangerine365Language::createInstance('profile', 'framework');
     $id_user = importVar('id_user', true, 0);
     $ap = importVar('ap', true, 0);
     $ini = importVar('ini', true, 0);
@@ -3593,7 +3594,7 @@ function forumsearch()
 {
     //checkPerm('view');
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $unreadedForum = $session->get('unreaded_forum');
     $idCourse = $session->get('idCourse');
     $forum = $session->get('forum', []);
@@ -3613,9 +3614,9 @@ function forumsearch()
     require_once _base_ . '/lib/lib.navbar.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('forum');
+    $lang = Tangerine365Language::createInstance('forum');
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     if ($mod_perm) {
         $query_view_forum = '
@@ -3623,9 +3624,9 @@ function forumsearch()
 		FROM ' . $GLOBALS['prefix_lms'] . "_forum
 		WHERE idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "'";
     } else {
-        $acl = \FormaLms\lib\Forma::getAcl();;
-        $all_user_idst = $acl->getSTGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $all_user_idst[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();;
+        $all_user_idst = $acl->getSTGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $all_user_idst[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $query_view_forum = '
 		SELECT DISTINCT f.idForum
@@ -3664,7 +3665,7 @@ function forumsearch()
     list($tot_thread) = sql_fetch_row(sql_query($query_num_thread));
 
     $jump_url = 'index.php?modname=public_forum&amp;op=search';
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), $tot_thread, 'link');
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), $tot_thread, 'link');
     $nav_bar->setLink($jump_url . '&amp;ord=' . $ord);
     $ini = $nav_bar->getSelectedElement();
     $ini_page = $nav_bar->getSelectedPage();
@@ -3697,7 +3698,7 @@ function forumsearch()
             $query_thread .= ' ORDER BY m.posted DESC ';
             break;
     }
-    $query_thread .= " LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem');
+    $query_thread .= " LIMIT $ini, " . Tangerine365\lib\Get::sett('visuItem');
     $re_thread = sql_query($query_thread);
 
     $re_last_post = sql_query("
@@ -3736,7 +3737,7 @@ function forumsearch()
         . '</div>'
         . Form::closeForm(), 'content');
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_THREAD_CAPTION'), $lang->def('_THRAD_SUMMARY'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_THREAD_CAPTION'), $lang->def('_THRAD_SUMMARY'));
 
     $img_up = '<img src="' . getPathImage() . 'standard/ord_asc.png" alt="' . $lang->def('_ORD_ASC') . '" />';
     $img_down = '<img src="' . getPathImage() . 'standard/ord_desc.png" alt="' . $lang->def('_ORD_DESC') . '" />';
@@ -3831,14 +3832,14 @@ function forumsearch()
 
 function forumsearchmessage()
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $forum = $session->get('forum', []);
 
     $search_arg = $forum['search_arg'];
 
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('forum', 'lms');
+    $lang = Tangerine365Language::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
     $ini_thread = importVar('ini_thread');
 
@@ -3856,9 +3857,9 @@ function forumsearchmessage()
 
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CAPTION_FORUM_MESSAGE'), $lang->def('_CAPTION_FORUM_MESSAGE'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_CAPTION_FORUM_MESSAGE'), $lang->def('_CAPTION_FORUM_MESSAGE'));
     $tb->initNavBar('ini', 'link');
     $tb->setLink('index.php?modname=public_forum&amp;op=searchmessage&amp;idThread=' . $id_thread . '&amp;ini_thread=' . $ini_thread);
     $ini = $tb->getSelectedElement();
@@ -3877,7 +3878,7 @@ function forumsearchmessage()
     list($forum_title, $locked_f) = sql_fetch_row(sql_query($forum_query));
     ++$tot_message;
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $unreadedForum = $session->get('unreaded_forum');
 
     //set as readed if needed
@@ -3926,7 +3927,7 @@ function forumsearchmessage()
 	FROM " . $GLOBALS['prefix_lms'] . "_forummessage
 	WHERE idThread = '" . $id_thread . "'
 	ORDER BY posted
-	LIMIT $ini, " . FormaLms\lib\Get::sett('visuItem'));
+	LIMIT $ini, " . Tangerine365\lib\Get::sett('visuItem'));
     while ($record = sql_fetch_assoc($re_message)) {
         $messages[$record['idMessage']] = $record;
         $authors[$record['author']] = $record['author'];
@@ -3953,7 +3954,7 @@ function forumsearchmessage()
     $tb->addHead($cont_h);
 
     // Compose messagges display
-    $path = $GLOBALS['where_files_relative'] . '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+    $path = $GLOBALS['where_files_relative'] . '/appCore/' . Tangerine365\lib\Get::sett('pathphoto');
     foreach ($messages as $id_message => $message_info) {
         // sender info
         $m_author = $message_info['author'];
@@ -4069,7 +4070,7 @@ function forumsearchmessage()
                 . '<img src="' . getPathImage() . 'standard/reply.png" alt="' . $lang->def('_REPLY') . ' : ' . strip_tags($message_info['title']) . '" /> '
                 . $lang->def('_QUOTE') . '</a>';
         }
-        if ($moderate || $mod_perm || ($m_author == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+        if ($moderate || $mod_perm || ($m_author == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
             $action .= '<a href="index.php?modname=public_forum&amp;op=modmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '" '
                 . 'title="' . $lang->def('_MOD_MESSAGE') . ' : ' . strip_tags($message_info['title']) . '">'
                 . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . strip_tags($message_info['title']) . '" /> '
@@ -4247,7 +4248,7 @@ function launchNotify($notify_is_a, $id_notify, $description, &$msg_composer)
 	FROM " . $GLOBALS['prefix_lms'] . "_forum_notifier
 	WHERE id_notify = '" . $id_notify . "' AND
 		notify_is_a = '" . ($notify_is_a == 'forum' ? 'forum' : 'thread') . "' AND
-		id_user <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+		id_user <> '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
     if ($notify_is_a !== false) {
         $query_notify .= " AND notify_is_a = '" . ($notify_is_a == 'forum' ? 'forum' : 'thread') . "'";
     }
@@ -4273,7 +4274,7 @@ function moveThread($id_thread, $id_forum)
 {
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = &FormaLanguage::CreateInstance('forum');
+    $lang = &Tangerine365Language::CreateInstance('forum');
 
     $mod_perm = checkPerm('mod', true);
     $moderate = checkPublicForumPerm('moderate', $id_forum);
@@ -4434,9 +4435,9 @@ function export()
     require_once _base_ . '/lib/lib.download.php';
     require_once _adm_ . '/lib/lib.tags.php';
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $tags = new Tags('lms_forum');
-    $id_forum = FormaLms\lib\Get::req('idForum', DOTY_INT, 0);
+    $id_forum = Tangerine365\lib\Get::req('idForum', DOTY_INT, 0);
     $csv_string = '';
     $file_nme = '';
     $tag_list = [];
@@ -4645,8 +4646,8 @@ function checkPublicForumPerm_old($role, $id_forum)
 
     $res = false;
     $role_id = '';
-    $user = \FormaLms\lib\FormaUser::getCurrentUser();
-    $acl = new FormaACL();
+    $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+    $acl = new Tangerine365ACL();
 
     $role_id = '/lms/course/public/public_forum/' . $id_forum . '/' . $role;
 
@@ -4832,7 +4833,7 @@ function forumDispatch($op)
             $expFileName = explode('.', $attach);
             $totPart = count($expFileName) - 1;
 
-            $path = '/appLms/' . FormaLms\lib\Get::sett('pathforum');
+            $path = '/appLms/' . Tangerine365\lib\Get::sett('pathforum');
             //send file
             sendFile($path, $attach, $expFileName[$totPart]);
 

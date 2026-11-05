@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -37,13 +38,13 @@ $mask .= $_open_table;
 $mask .= $_open_row . $_open_cell;
 $mask .= Form::getInputCheckbox('multimod_sel_password', 'multimod_sel[password]', 1, false, '');
 $mask .= $_close_cell . $_open_cell;
-$mask .= Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 50, '');
+$mask .= Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 50, '', '', '', '', 'autocomplete="new-password"');
 $mask .= $_close_cell . $_close_row;
 
 $mask .= $_open_row . $_open_cell;
 $mask .= '&nbsp;';
 $mask .= $_close_cell . $_open_cell;
-$mask .= Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 50, '');
+$mask .= Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 50, '', '', '', '', 'autocomplete="new-password"');
 $mask .= $_close_cell . $_close_row;
 
 $mask .= $_open_row . $_open_cell;

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class TransactionAlms extends Model
 {
@@ -19,7 +20,7 @@ class TransactionAlms extends Model
 
     public function __construct()
     {
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         parent::__construct();
     }
 
@@ -79,8 +80,8 @@ class TransactionAlms extends Model
             $row['userid'] = $this->acl_man->relativeId($row['userid']);
             $row['date_creation'] = Format::date($row['date_creation'], 'datetime');
             $row['date_activated'] = Format::date($row['date_activated'], 'datetime');
-            $row['paid'] = ($row['paid'] == 1 ? FormaLms\lib\Get::img('standard/status_active.png', Lang::t('_ACTIVATED', 'transaction')) : FormaLms\lib\Get::img('standard/status_deactive.png', Lang::t('_NOT_ACTIVATED', 'transaction')));
-            $row['edit'] = '<a href="index.php?r=alms/transaction/mod&amp;id_trans=' . $row['id_trans'] . '" title="' . Lang::t('_MOD', 'transaction') . '">' . FormaLms\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'transaction')) . '</a>';
+            $row['paid'] = ($row['paid'] == 1 ? Tangerine365\lib\Get::img('standard/status_active.png', Lang::t('_ACTIVATED', 'transaction')) : Tangerine365\lib\Get::img('standard/status_deactive.png', Lang::t('_NOT_ACTIVATED', 'transaction')));
+            $row['edit'] = '<a href="index.php?r=alms/transaction/mod&amp;id_trans=' . $row['id_trans'] . '" title="' . Lang::t('_MOD', 'transaction') . '">' . Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'transaction')) . '</a>';
 
             $res[] = $row;
         }
@@ -199,7 +200,7 @@ class TransactionAlms extends Model
                 Events::trigger('lms.course_user.approved', [
                     'id_user' => (int) $id_user,
                     'id_course' => (int) $course_data[0],
-                    'approved_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                    'approved_by' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 ]);
 
                 $query = 'UPDATE %adm_transaction_info'
@@ -232,14 +233,14 @@ class TransactionAlms extends Model
 
         $courses = [];
         foreach ($product as $key => $i) {
-            $courses[] = \FormaLms\lib\Audit\AuditLog::course((int) explode('_', (string) $key)[0]);
+            $courses[] = \Tangerine365\lib\Audit\AuditLog::course((int) explode('_', (string) $key)[0]);
         }
-        \FormaLms\lib\Audit\AuditLog::record('Transaction Payment Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Transaction Payment Update', [
             'summary' => 'Transaction products activated and user enrollments confirmed',
             'event_type' => 'transaction.products_activated',
             'category' => 'enrollment',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('transaction', $id_trans),
-            'related' => array_merge([\FormaLms\lib\Audit\AuditLog::user((int) $id_user)], $courses),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('transaction', $id_trans),
+            'related' => array_merge([\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)], $courses),
             'related_label' => 'Buyer and courses',
             'context' => array_filter(['Marked as paid' => $paid ? 'Yes' : '']),
         ]);
@@ -271,7 +272,7 @@ class TransactionAlms extends Model
                     $id_course = $prod['id_course'];
                     $edition_id = $prod['id_edition'];
 
-                    $formaCourse = new FormaCourse($id_course);
+                    $formaCourse = new Tangerine365Course($id_course);
                     $group_levels = $formaCourse->getCourseLevel($id_course);
                     $waiting_users = $man_course->getWaitingSubscribed($id_course);
 
@@ -291,13 +292,13 @@ class TransactionAlms extends Model
         if ($q1 && $q2) {
             $res = true;
         }
-        \FormaLms\lib\Audit\AuditLog::record('Transaction Deletion', [
+        \Tangerine365\lib\Audit\AuditLog::record('Transaction Deletion', [
             'summary' => $res ? 'Transaction deleted' : 'Transaction deleted (operation failed)',
             'event_type' => 'transaction.deleted',
             'category' => 'enrollment',
-            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('transaction', $id_trans),
-            'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+            'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('transaction', $id_trans),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)],
             'related_label' => 'Buyer',
             'context' => array_filter(['Pending enrollments removed' => $rem_user_subscription ? 'Yes' : '']),
         ]);

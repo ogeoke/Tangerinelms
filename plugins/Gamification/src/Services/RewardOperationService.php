@@ -12,7 +12,7 @@ use Plugin\Gamification\Repositories\RewardWorkerRepository;
 
 /**
  * The after-commit work of a course redemption: enrolling the learner through
- * Forma's own, idempotent CourseSubscribe_Manager::subscribeUserToCourse().
+ * Tangerine365's own, idempotent CourseSubscribe_Manager::subscribeUserToCourse().
  *
  * attempt() is three steps and never holds a plugin transaction around the
  * LMS call (the LMS fires its own events and writes through its own code):
@@ -60,7 +60,7 @@ final class RewardOperationService
         return min(self::WAIT_CAP_MINUTES, self::WAIT_MINUTES[max(0, min($failed, count(self::WAIT_MINUTES)) - 1)]);
     }
 
-    /** Forma's idempotent subscription (level 3 = student); true when the learner is enrolled afterwards. */
+    /** Tangerine365's idempotent subscription (level 3 = student); true when the learner is enrolled afterwards. */
     public static function enrolInLms(int $userId, int $courseId): bool
     {
         require_once _lms_ . '/lib/lib.subscribe.php';

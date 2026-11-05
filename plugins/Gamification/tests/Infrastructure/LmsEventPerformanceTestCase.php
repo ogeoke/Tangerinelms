@@ -11,7 +11,7 @@ use Plugin\Gamification\Tests\Support\LmsBridge;
 /**
  * Phase 4B cost measurement - NOT part of the default suite (run with
  * GMF_PERF=1). Counts what Gamification adds per LMS event: SQL statements,
- * writes and time, through a counting proxy around Forma's driver, so the
+ * writes and time, through a counting proxy around Tangerine365's driver, so the
  * numbers are Gamification's alone (the LMS's own work is not included).
  * Each event type runs with two active rules (the realistic case), first
  * delivery and redelivery. The bulk case: 1,000 enrolments inside one
@@ -25,7 +25,7 @@ use Plugin\Gamification\Tests\Support\LmsBridge;
  */
 abstract class LmsEventPerformanceTestCase extends CatalogIntegrationTestCase
 {
-    /** @var object counting proxy around the Forma driver */
+    /** @var object counting proxy around the Tangerine365 driver */
     private static $counter;
 
     public static function setUpBeforeClass(): void
@@ -142,9 +142,9 @@ abstract class LmsEventPerformanceTestCase extends CatalogIntegrationTestCase
             'single test completion (completed + passed)' => ['lms.test.complete', ['object_test' => ['__test' => $test], 'idst' => $u]],
         ];
         fwrite(STDERR, "\n  Gamification cost per LMS event (" . static::label() . ", 2 active rules per normalized event)\n");
-        foreach ($cases as $what => [$formaEvent, $args]) {
-            $first = $this->measure(fn() => $this->lms($t)->deliver($formaEvent, $args));
-            $again = $this->measure(fn() => $this->lms($t)->deliver($formaEvent, $args));
+        foreach ($cases as $what => [$tangerine365Event, $args]) {
+            $first = $this->measure(fn() => $this->lms($t)->deliver($tangerine365Event, $args));
+            $again = $this->measure(fn() => $this->lms($t)->deliver($tangerine365Event, $args));
             self::report($what, $first);
             self::report($what . ' - redelivery (duplicate)', $again);
             $this->assertLessThan(150, $first[0], "$what: queries");

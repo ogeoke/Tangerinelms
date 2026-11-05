@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
 class MycertificateLmsController extends LmsController
 {
@@ -31,7 +32,7 @@ class MycertificateLmsController extends LmsController
 
     public function init()
     {
-        $this->id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $this->id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $this->json = new Services_JSON();
         $this->model = new MycertificateLms($this->id_user);
         $this->certificate = new Certificate();
@@ -46,10 +47,10 @@ class MycertificateLmsController extends LmsController
         //TODO: EVT_LAUNCH (&)
         //\appCore\Events\DispatcherManager::dispatch(\appLms\Events\Lms\MyCertificateTabLoading::EVENT_NAME, $event);
 
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jszip.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/FileSaver.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jszip.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/FileSaver.min.js', true, true,'text/javascript','defer');
 
         $metaCertificates = $this->model->getMyMetaCertificates();
         $totalMetaCertificates = count($metaCertificates);
@@ -73,11 +74,11 @@ class MycertificateLmsController extends LmsController
     {
         checkPerm('view', false, self::mod_name);
 
-        $startIndex = FormaLms\lib\Get::req('start', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 10));
-        $rowsPerPage = FormaLms\lib\Get::req('length', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'year');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('start', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 10));
+        $rowsPerPage = Tangerine365\lib\Get::req('length', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'year');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         $pagination = [
             'startIndex' => $startIndex,
@@ -89,7 +90,7 @@ class MycertificateLmsController extends LmsController
 
         $search = $_REQUEST['search'];
         if ($search) {
-            $pagination['search'] = FormaLms\lib\Get::filter($search['value'], DOTY_ALPHANUM);
+            $pagination['search'] = Tangerine365\lib\Get::filter($search['value'], DOTY_ALPHANUM);
         } else {
             $pagination['search'] = null;
         }

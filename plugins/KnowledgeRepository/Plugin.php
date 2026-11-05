@@ -2,7 +2,7 @@
 
 namespace Plugin\KnowledgeRepository;
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     /** Administrator Profile permissions, all enforced by KnowledgerepoAdmController. */
     public const ADMIN_PERMISSIONS = ['view', 'add', 'mod', 'del', 'publish', 'manage_categories', 'manage_tags'];
@@ -33,7 +33,7 @@ class Plugin extends \FormaPlugin
 
     public static function assetUrl(string $file): string
     {
-        return \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/' . ltrim($file, '/');
+        return \Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/' . ltrim($file, '/');
     }
 
     public static function adminView(string $file): string
@@ -122,7 +122,7 @@ class Plugin extends \FormaPlugin
     private static function registerRolesAndMenus(): void
     {
         self::adoptLegacyMenus();
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
 
         $adminMenu = \CoreMenu::getByMVC('adm/knowledgerepo/show');

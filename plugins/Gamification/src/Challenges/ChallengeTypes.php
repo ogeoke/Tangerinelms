@@ -20,7 +20,7 @@ use Plugin\Gamification\Streaks\StreakCalculator;
  *                      everyone who reaches it, or the first N)
  *   score              a test or quiz trigger with a score condition:
  *                      reach `target` distinct tests / quizzes passing that
- *                      condition (the score is always the server's: Forma's
+ *                      condition (the score is always the server's: Tangerine365's
  *                      stored test score, or the scored quiz attempt)
  *   streak             `target` consecutive days (LMS timezone) with at
  *                      least one qualifying event

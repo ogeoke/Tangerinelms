@@ -1,27 +1,28 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Session;
+namespace Tangerine365\lib\Session;
 
-use FormaLms\lib\Serializer\FormaSerializer;
-use FormaLms\lib\Session\Handlers\FilesystemHandler;
-use FormaLms\lib\Session\Handlers\MemcachedHandler;
-use FormaLms\lib\Session\Handlers\PdoHandler;
-use FormaLms\lib\Session\Handlers\RedisHandler;
+use Tangerine365\lib\Serializer\Tangerine365Serializer;
+use Tangerine365\lib\Session\Handlers\FilesystemHandler;
+use Tangerine365\lib\Session\Handlers\MemcachedHandler;
+use Tangerine365\lib\Session\Handlers\PdoHandler;
+use Tangerine365\lib\Session\Handlers\RedisHandler;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 
-\defined('IN_FORMA') or exit('Direct access is forbidden.');
+\defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class SessionManager
 {
@@ -56,14 +57,14 @@ class SessionManager
     {
         if (!$this->session) {
             try {
-                $config = FormaSerializer::getInstance()->denormalize($sessionConfig, SessionConfig::class);
+                $config = Tangerine365Serializer::getInstance()->denormalize($sessionConfig, SessionConfig::class);
             } catch (\Exception $exception) {
                 exit($exception->getMessage());
             }
 
             $this->setConfig($config);
 
-            $ttlSession = \FormaLms\lib\Get::sett('ttlSession', 0);
+            $ttlSession = \Tangerine365\lib\Get::sett('ttlSession', 0);
 
             if ($ttlSession > 0){
                 $this->config->setLifetime($ttlSession);
@@ -100,7 +101,41 @@ class SessionManager
             if (!$this->session->isStarted()) {
                 $this->session->start();
             }
+
+            $this->discardUnreadableSession();
         }
+    }
+
+    /**
+     * A session written before a class was renamed (FormaLms\... to Tangerine365\...) holds objects PHP can no longer
+     * rebuild, and calling any method on one is fatal. Start such a session over instead of failing every request.
+     */
+    private function discardUnreadableSession(): void
+    {
+        foreach ($this->session->all() as $value) {
+            if ($this->hasIncompleteObject($value)) {
+                $this->session->invalidate();
+
+                return;
+            }
+        }
+    }
+
+    private function hasIncompleteObject($value, int $depth = 0): bool
+    {
+        if ($value instanceof \__PHP_Incomplete_Class) {
+            return true;
+        }
+
+        if (is_array($value) && $depth < 5) {
+            foreach ($value as $item) {
+                if ($this->hasIncompleteObject($item, $depth + 1)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public function getConfig(): SessionConfig
@@ -123,7 +158,7 @@ class SessionManager
 
     public function isSessionExpired()
     {
-        $session_time = \FormaLms\lib\Get::sett('ttlSession', 3600);
+        $session_time = \Tangerine365\lib\Get::sett('ttlSession', 3600);
 
         if (!$this->session->has('session_timeout')) {
             $this->session->set('session_timeout', time());

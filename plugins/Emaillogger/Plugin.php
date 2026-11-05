@@ -11,7 +11,7 @@
 namespace Plugin\Emaillogger;
 
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     /**
      * Administrator Profile permissions, enforced by EmailloggerAlmsController:
@@ -29,7 +29,7 @@ class Plugin extends \FormaPlugin
         parent::addSetting('log_successful_emails', 'on_off', 10, 'on');
 
         // Other administrators get access through their Administrator Profile.
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
 
          // CORE MENU

@@ -1,20 +1,21 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-use FormaLms\lib\Interfaces\Accessible;
-use FormaLms\lib\Session\SessionManager;
+use Tangerine365\lib\Interfaces\Accessible;
+use Tangerine365\lib\Session\SessionManager;
 
 class GroupmanagementAdm extends Model implements Accessible
 {
@@ -23,8 +24,8 @@ class GroupmanagementAdm extends Model implements Accessible
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         parent::__construct();
     }
 
@@ -39,6 +40,19 @@ class GroupmanagementAdm extends Model implements Accessible
         ];
     }
 
+    /** Limits a group query to the groups in the current admin's tree; the list, its total and "select all" must agree. */
+    private function adminGroupScope()
+    {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+            return '';
+        }
+        require_once _base_ . '/lib/lib.preference.php';
+        $adminManager = new AdminPreference();
+        $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
+
+        return empty($admin_tree) ? ' AND 1 = 0 ' : ' AND g.idst IN (' . implode(',', array_map('intval', $admin_tree)) . ') ';
+    }
+
     public function getGroupsList($pagination = [], $filter = false, $learning_filter = 'none', $columnsFilter = [])
     {
         if (!is_array($pagination)) {
@@ -46,7 +60,7 @@ class GroupmanagementAdm extends Model implements Accessible
         }
 
         $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-        $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $results = (isset($pagination['results']) ? $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
 
         $sort = 'g.groupid';
         if (isset($pagination['sort'])) {
@@ -84,13 +98,7 @@ class GroupmanagementAdm extends Model implements Accessible
             . ' FROM %adm_group as g LEFT JOIN %adm_group_members AS gm ON gm.idst = g.idst '
             . " WHERE g.hidden = 'false' " . ($learning_filter === 'none' ? "AND g.type <> 'course' " : '');
 
-        $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        if ($ulevel != ADMIN_GROUP_GODADMIN) {
-            require_once _base_ . '/lib/lib.preference.php';
-            $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
-            $query .= ' AND g.idst IN (' . implode(',', $admin_tree) . ') ';
-        }
+        $query .= $this->adminGroupScope();
 
         if ($filter) {
             $query .= " AND (g.groupid LIKE '%" . $filter . "%' OR g.description LIKE '%" . $filter . "%') ";
@@ -115,7 +123,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 } else {
                     require_once _lms_ . '/lib/lib.course.php';
                     $course_man = new Man_Course();
-                    $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    $all_courses = $course_man->getUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                     $res = [];
                     foreach ($all_courses as $id_course => $name) {
                         $arr_idst_group = $this->acl_man->getGroupsIdstFromBasePath('/lms/course/' . $id_course . '/group/');
@@ -175,7 +183,7 @@ class GroupmanagementAdm extends Model implements Accessible
     public function getTotalGroups($filter = false, $learning_filter = 'none', $columnsFilter = [])
     {
         $query = 'SELECT COUNT(*) '
-            . " FROM %adm_group as g WHERE g.hidden = 'false' " . ($learning_filter === 'none' ? "AND g.type <> 'course' " : '');
+            . " FROM %adm_group as g WHERE g.hidden = 'false' " . ($learning_filter === 'none' ? "AND g.type <> 'course' " : '') . $this->adminGroupScope();
 
         switch ($learning_filter) {
             case 'message':
@@ -186,7 +194,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 } else {
                     require_once _lms_ . '/lib/lib.course.php';
                     $course_man = new Man_Course();
-                    $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    $all_courses = $course_man->getUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                     $res = [];
                     foreach ($all_courses as $id_course => $name) {
                         $arr_idst_group = $this->acl_man->getGroupsIdstFromBasePath('/lms/course/' . $id_course . '/group/');
@@ -228,7 +236,7 @@ class GroupmanagementAdm extends Model implements Accessible
 
     public function getAllGroups($filter, $admin_filter = false, $columnsFilter = [])
     {
-        $query = "SELECT idst FROM %adm_group as g WHERE g.hidden = 'false' AND g.type <> 'course' ";
+        $query = "SELECT idst FROM %adm_group as g WHERE g.hidden = 'false' AND g.type <> 'course' " . $this->adminGroupScope();
         if ($filter) {
             $query .= " AND (g.groupid LIKE '%" . $filter . "%' OR g.description LIKE '%" . $filter . "%') ";
         }
@@ -292,7 +300,7 @@ class GroupmanagementAdm extends Model implements Accessible
     public function deleteGroup($idst)
     {
         $output = false;
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $info_group = $this->getGroupInfo($idst);
 
@@ -363,7 +371,7 @@ class GroupmanagementAdm extends Model implements Accessible
     public function saveGroupInfo($idst, $info)
     {
         $output = false;
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
 
         Events::trigger('core.group.editing', ['id_group' => $idst, 'info_group' => $info]);
         $groupid ='';
@@ -429,7 +437,7 @@ class GroupmanagementAdm extends Model implements Accessible
     {
         $output = false;
 
-        $acl = \FormaLms\lib\Forma::getAcl()->getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl()->getAclManager();
 
         Events::trigger('core.group.creating', ['info_group' => $info]);
         $currentDate = sql_get_current_date();
@@ -511,7 +519,7 @@ class GroupmanagementAdm extends Model implements Accessible
                 $output = sql_query($query);
             }
 
-            $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+            $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
             if ($ulevel == ADMIN_GROUP_ADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $preference = new AdminPreference();
@@ -596,8 +604,8 @@ class GroupmanagementAdm extends Model implements Accessible
                 if (is_numeric($member) && $member > 0 && $member != $idst) {
                     $insert_list[] = '(' . (int) $idst . ', ' . (int) $member . ')';
                     $userIdsts[]=$member;
-                    $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($member, false);
-                    $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+                    $userRec = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($member, false);
+                    $userIds[] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
                 }
             }
             if (count($insert_list) > 0) {
@@ -611,12 +619,12 @@ class GroupmanagementAdm extends Model implements Accessible
                     $auditRemoved = array_values(array_diff($auditOld, $auditNewMembers));
                     if ($auditAdded || $auditRemoved) {
                         $auditGroupInfo = $this->getGroupInfo($idst);
-                        \FormaLms\lib\Audit\AuditLog::record('Group Members Update', [
+                        \Tangerine365\lib\Audit\AuditLog::record('Group Members Update', [
                             'summary' => 'Group members changed',
                             'event_type' => 'group.members_updated',
                             'category' => 'user',
-                            'resource' => \FormaLms\lib\Audit\AuditLog::resource('group', $idst, is_array($auditGroupInfo) ? \FormaLms\lib\Forma::getAclManager()->relativeId($auditGroupInfo['groupid'] ?? '') : null, ['label' => 'Group']),
-                            'related' => \FormaLms\lib\Audit\AuditLog::users(array_merge($auditAdded, $auditRemoved)),
+                            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('group', $idst, is_array($auditGroupInfo) ? \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($auditGroupInfo['groupid'] ?? '') : null, ['label' => 'Group']),
+                            'related' => \Tangerine365\lib\Audit\AuditLog::users(array_merge($auditAdded, $auditRemoved)),
                             'related_total' => count($auditAdded) + count($auditRemoved),
                             'related_label' => 'Added/Removed Members',
                             'context' => ['Members Added' => count($auditAdded), 'Members Removed' => count($auditRemoved), 'Total Members' => count($auditNewMembers)],
@@ -631,7 +639,7 @@ class GroupmanagementAdm extends Model implements Accessible
                                     implode("<br>", array_map(function($u_idst, $u_userid) {
                                         return "Userid: $u_idst, Username: $u_userid";
                                     }, $userIdsts, $userIds))  . "<br>".
-                                    "Assigned By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                                    "Assigned By: ". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                     'other_info' => ''
@@ -672,17 +680,17 @@ class GroupmanagementAdm extends Model implements Accessible
     public function searchGroupsByGroupid($query, $limit = false, $filter = false)
     {
         if ((int) $limit <= 0) {
-            $limit = FormaLms\lib\Get::sett('visuItem', 25);
+            $limit = Tangerine365\lib\Get::sett('visuItem', 25);
         }
         $output = [];
 
         $_qfilter = '';
         if ($filter) {
-            $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+            $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
             if ($ulevel != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                 //$admin_groups = $this->_extractGroupsFromMixedIdst($admin_tree);
                 $_qfilter .= ' AND idst IN (' . implode(',', $admin_tree) . ') ';
             }
@@ -808,7 +816,7 @@ class GroupmanagementAdm extends Model implements Accessible
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds))  . "<br>".
-                            "Imported By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                            "Imported By: ". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -829,7 +837,7 @@ class GroupmanagementAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 'userid';
         $_dir = 'ASC';
 
@@ -1043,8 +1051,8 @@ class GroupmanagementAdm extends Model implements Accessible
             while (list($id_user) = $this->db->fetch_row($res)) {
                 $to_delete[] = (int) $id_user;
                 $userIdsts[]=(int) $id_user;
-                $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
-                $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+                $userRec = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($id_user, false);
+                $userIds[] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
             }
             $output = true;
             if (!empty($to_delete)) {
@@ -1066,7 +1074,7 @@ class GroupmanagementAdm extends Model implements Accessible
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds))  . "<br>".
-                            "Removed By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                            "Removed By: ". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''

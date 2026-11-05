@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -29,7 +30,7 @@ return [
             'returnType' => 'redirect'
         ],
         'coursesubscription' => [
-            'includes' => 'FormaLms\lib\Services\Courses\\' ,
+            'includes' => 'Tangerine365\lib\Services\Courses\\' ,
             'className' => 'CourseSubscriptionService',
             'returnType' => 'render',
             'returnView' => 'level',
@@ -38,7 +39,7 @@ return [
             'useNamespace' =>  true
         ],
         'multiplecoursesubscription' => [
-            'includes' => 'FormaLms\lib\Services\Courses\\' ,
+            'includes' => 'Tangerine365\lib\Services\Courses\\' ,
             'className' => 'CourseSubscriptionService',
             'returnType' => 'render',
             'returnView' => 'multiple_subscription_2',
@@ -103,31 +104,31 @@ return [
             'returnType' => 'redirect'
             ],
         'newsletter' => [
-            'includes' => 'FormaLms\lib\Services\Newsletters\\' ,
+            'includes' => 'Tangerine365\lib\Services\Newsletters\\' ,
             'className' => 'NewsletterService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
         ],
         'reportuser' => [
-            'includes' => 'FormaLms\lib\Services\Reports\\' ,
+            'includes' => 'Tangerine365\lib\Services\Reports\\' ,
             'className' => 'ReportService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
         ],
         'reportschedule' => [
-            'includes' => 'FormaLms\lib\Services\Reports\\' ,
+            'includes' => 'Tangerine365\lib\Services\Reports\\' ,
             'className' => 'ReportScheduleService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
         ],
         'newslettercourse' => [
-            'includes' => 'FormaLms\lib\Services\Newsletters\\' ,
+            'includes' => 'Tangerine365\lib\Services\Newsletters\\' ,
             'className' => 'NewsletterService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
         ],
         'advicecourse' => [
-            'includes' => 'FormaLms\lib\Services\Advices\\' ,
+            'includes' => 'Tangerine365\lib\Services\Advices\\' ,
             'className' => 'AdviceService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
@@ -143,7 +144,7 @@ return [
             'returnType' => 'redirect'
             ],
         'learninggroup' => [
-            'includes' => 'FormaLms\lib\Services\Courses\\',
+            'includes' => 'Tangerine365\lib\Services\Courses\\',
             'className' => 'LearningGroupService',
             'returnType' => 'redirect',
             'useNamespace' =>  true

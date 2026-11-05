@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 
 class CourseAlms extends Model
@@ -41,7 +42,7 @@ class CourseAlms extends Model
         $this->classroom_man = new DateManager();
         $this->edition_man = new EditionManager();
 
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         parent::__construct();
     }
 
@@ -59,15 +60,15 @@ class CourseAlms extends Model
 
     public function getUserInOverbooking($idCourse)
     {
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
 
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
@@ -100,15 +101,15 @@ class CourseAlms extends Model
 
     public function getUserInWaiting($idCourse)
     {
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
 
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
@@ -128,15 +129,15 @@ class CourseAlms extends Model
 
     public function getUserInCourse($idCourse)
     {
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
 
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
@@ -200,11 +201,11 @@ class CourseAlms extends Model
             }
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
 
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $all_courses = false;
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
@@ -212,7 +213,7 @@ class CourseAlms extends Model
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -227,7 +228,7 @@ class CourseAlms extends Model
                             $admin_courses['course'][$id_course] = $id_course;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -253,7 +254,7 @@ class CourseAlms extends Model
 
             if (!$all_courses) {
                 if (empty($admin_courses['course'])) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
                 }
@@ -296,14 +297,14 @@ class CourseAlms extends Model
 
     public function loadCourse($start_index, $results, $sort, $dir, $filter = false)
     {
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
@@ -371,7 +372,7 @@ class CourseAlms extends Model
             } elseif (isset($admin_courses['course'][-1])) {
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
@@ -385,7 +386,7 @@ class CourseAlms extends Model
                             $admin_courses['course'][$id_course] = $id_course;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -413,7 +414,7 @@ class CourseAlms extends Model
 
             if (!$all_courses) {
                 if (empty($admin_courses['course'])) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND c.idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
                 }
@@ -524,7 +525,7 @@ class CourseAlms extends Model
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.manmenu.php';
 
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $array_lang[] = 'none';
 
         $id_custom = $data_params['selected_menu'];
@@ -532,14 +533,14 @@ class CourseAlms extends Model
         // calc quota limit
         $quota = (float)$data_params['course_quota'];
         if (isset($data_params['inherit_quota'])) {
-            $quota = FormaLms\lib\Get::sett('course_quota');
+            $quota = Tangerine365\lib\Get::sett('course_quota');
             $data_params['course_quota'] = COURSE_QUOTA_INHERIT;
         }
 
         $quota = (float)$quota * 1024 * 1024;
 
-        $path = FormaLms\lib\Get::sett('pathcourse');
-        $path = '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
+        $path = Tangerine365\lib\Get::sett('pathcourse');
+        $path = '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
 
         if ($data_params['course_name'] == '') {
             $data_params['course_name'] = Lang::t('_NO_NAME', 'course');
@@ -831,10 +832,10 @@ class CourseAlms extends Model
         $this->setDefaultCourseForTenants($data_params, $id_course);
 
         // add this corse to the pool of course visible by the user that have create it -----
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $adminManager->addAdminCourse($id_course, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $adminManager->addAdminCourse($id_course, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         }
 
         //if the scs exist create a room ----------------------------------------------------
@@ -848,7 +849,7 @@ class CourseAlms extends Model
             ];
             $re = insertRoom($rules);
         }
-        $course_idst = FormaCourse::createCourseLevel($id_course);
+        $course_idst = Tangerine365Course::createCourseLevel($id_course);
 
         // create the course menu -----------------------------------------------------------
         if (!createCourseMenuFromCustom($id_custom, $id_course, $course_idst)) {
@@ -872,7 +873,7 @@ class CourseAlms extends Model
 
             //AUTO SUBSCRIPTION
             if (isset($data_params['auto_subscription']) && $data_params['auto_subscription'] == 1) {
-                $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
                 if (!$this->autoUserRegister($userId, $id_course)) {
                     exit('Error during autosubscription');
@@ -881,15 +882,15 @@ class CourseAlms extends Model
             $res['res'] = '_ok_course';
         }
 
-        $course = new FormaCourse($id_course);
+        $course = new Tangerine365Course($id_course);
         Events::trigger('lms.course.created', ['id_course' => $id_course, 'course' => $course, 'parameters' => $data_params]);
         // Course Creation
         $courseInfo = $course->getAllInfo() ?: ['code' => $data_params['course_code'] ?? '', 'name' => $data_params['course_name'] ?? ''];
-        \FormaLms\lib\Audit\AuditLog::record('Course Creation', [
+        \Tangerine365\lib\Audit\AuditLog::record('Course Creation', [
             'summary' => 'New course created',
             'event_type' => 'course.created',
             'category' => 'course',
-            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $courseInfo),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, $courseInfo),
             'context' => ['Course Type' => $courseInfo['course_type'] ?? ($data_params['course_type'] ?? '')],
         ]);
 
@@ -929,7 +930,7 @@ class CourseAlms extends Model
 
         if (is_null($id_course)) {
             // Backward compatibility.
-            $id_course = sanitizeInt(FormaLms\lib\Get::req('id_course', DOTY_INT, 0));
+            $id_course = sanitizeInt(Tangerine365\lib\Get::req('id_course', DOTY_INT, 0));
         }
 
         require_once _base_ . '/lib/lib.upload.php';
@@ -937,10 +938,10 @@ class CourseAlms extends Model
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.manmenu.php';
 
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $array_lang[] = 'none';
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         require_once _lms_ . '/admin/models/LabelAlms.php';
         $label_model = new LabelAlms();
@@ -952,12 +953,12 @@ class CourseAlms extends Model
         // calc quota limit
         $quota = $data_params['course_quota'];
         if (isset($data_params['inherit_quota'])) {
-            $quota = FormaLms\lib\Get::sett('course_quota');
+            $quota = Tangerine365\lib\Get::sett('course_quota');
             $data_params['course_quota'] = COURSE_QUOTA_INHERIT;
         }
         $quota = (int)$quota * 1024 * 1024;
 
-        $course_man = new FormaCourse($id_course);
+        $course_man = new Tangerine365Course($id_course);
         $used = $course_man->getUsedSpace();
 
         if ($data_params['course_name'] == '') {
@@ -993,8 +994,8 @@ class CourseAlms extends Model
         $error = false;
         $quota_exceeded = false;
 
-        $path = FormaLms\lib\Get::sett('pathcourse');
-        $path = '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
+        $path = Tangerine365\lib\Get::sett('pathcourse');
+        $path = '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
 
         $old_file_size = 0;
         if ((is_array($_FILES) && !empty($_FILES)) || (is_array($data_params['file_to_del']))) {
@@ -1205,7 +1206,7 @@ class CourseAlms extends Model
         $extra_field->storeFieldsForObj($id_course);
 
         //AUTO SUBSCRIPTION
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $userSubscribed = $this->isUserSubscribedInCourse($userId, $id_course);
         if (intval($userSubscribed[0]) <= 0) {
             if (isset($data_params['auto_subscription']) && $data_params['auto_subscription'] == 1) {
@@ -1217,18 +1218,18 @@ class CourseAlms extends Model
 
         $res['res'] = '_ok_course';
 
-        $new_course = new FormaCourse($id_course);
+        $new_course = new Tangerine365Course($id_course);
         Events::trigger('lms.course.updated', ['id_course' => $id_course, 'old_course' => $course_man, 'new_course' => $new_course]);
 
         // Course Info Edit: $course_man was loaded before the UPDATE, $new_course after it.
         $oldCourseInfo = $course_man->getAllInfo() ?: [];
         $newCourseInfo = $new_course->getAllInfo() ?: [];
-        $changes = \FormaLms\lib\Audit\AuditLog::diff($oldCourseInfo, $newCourseInfo, self::auditCourseDiffOptions());
-        \FormaLms\lib\Audit\AuditLog::record('Course Info Edit', [
+        $changes = \Tangerine365\lib\Audit\AuditLog::diff($oldCourseInfo, $newCourseInfo, self::auditCourseDiffOptions());
+        \Tangerine365\lib\Audit\AuditLog::record('Course Info Edit', [
             'summary' => $changes ? 'Course information updated' : 'Course information saved (no field changes detected)',
             'event_type' => 'course.updated',
             'category' => 'course',
-            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $newCourseInfo ?: $oldCourseInfo),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, $newCourseInfo ?: $oldCourseInfo),
             'changes' => $changes,
         ]);
 
@@ -1273,7 +1274,7 @@ class CourseAlms extends Model
 
         if (($delete_old || $arr_new_file !== false) && $old_file != '') {
             // the flag for file delete is checked or a new file was uploaded ---------------------
-            $return['old_size'] = FormaLms\lib\Get::file_size(_files_ . $path . $old_file);
+            $return['old_size'] = Tangerine365\lib\Get::file_size(_files_ . $path . $old_file);
             if ($quota_available !== false) {
                 $quota_available -= $return['old_size'];
             }
@@ -1298,7 +1299,7 @@ class CourseAlms extends Model
                     $return['error'] = true;
                 } else {
                     // after resize check size ------------------------------------------------------------
-                    $size = FormaLms\lib\Get::file_size(_files_ . $path . $filename);
+                    $size = Tangerine365\lib\Get::file_size(_files_ . $path . $filename);
                     if ($quota_available != 0 && $size > $quota_available) {
                         $return['quota_exceeded'] = true;
                         sl_unlink($path . $filename);
@@ -1309,7 +1310,7 @@ class CourseAlms extends Model
                 }
             } else {
                 // check if the filesize don't exceed the quota ----------------------------------------
-                $size = FormaLms\lib\Get::file_size($arr_new_file['tmp_name']);
+                $size = Tangerine365\lib\Get::file_size($arr_new_file['tmp_name']);
 
                 if ($quota_available != 0 && $size > $quota_available) {
                     $return['quota_exceeded'] = true;
@@ -1339,7 +1340,7 @@ class CourseAlms extends Model
 
         $course_man = new Man_Course();
 
-        $course = new FormaCourse($id_course);
+        $course = new Tangerine365Course($id_course);
         if (!$course->getAllInfo()) {
             return false;
         }
@@ -1350,11 +1351,11 @@ class CourseAlms extends Model
 
         $levels = &$course_man->getCourseIdstGroupLevel($id_course);
         foreach ($levels as $lv => $idst) {
-            \FormaLms\lib\Forma::getAclManager()->deleteGroup($idst);
+            \Tangerine365\lib\Tangerine365::getAclManager()->deleteGroup($idst);
         }
 
         $alluser = getIDGroupAlluser($id_course);
-        \FormaLms\lib\Forma::getAclManager()->deleteGroup($alluser);
+        \Tangerine365\lib\Tangerine365::getAclManager()->deleteGroup($alluser);
         $course_man->removeCourseRole($id_course);
         $course_man->removeCourseMenu($id_course);
 
@@ -1374,7 +1375,7 @@ class CourseAlms extends Model
 
         require_once _base_ . '/lib/lib.upload.php';
 
-        $path = '/appLms/' . FormaLms\lib\Get::sett('pathcourse');
+        $path = '/appLms/' . Tangerine365\lib\Get::sett('pathcourse');
         if (substr($path, -1) != '/' && substr($path, -1) != '\\') {
             $path .= '/';
         }
@@ -1486,7 +1487,7 @@ class CourseAlms extends Model
         //--- end coursepath references --------------------------------------------
 
         //--- clear certificates assignments ---------------------------------------
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
         $cman = new Certificate();
         $cman->deleteCourseCertificateAssignments($id_course);
         //--- end certificates assignments -----------------------------------------
@@ -1527,11 +1528,11 @@ class CourseAlms extends Model
 
         // Course Deletion ($course was loaded before the delete, so the snapshot survives it)
         $courseData = $course->getAllInfo() ?: [];
-        \FormaLms\lib\Audit\AuditLog::record('Course Deletion', [
+        \Tangerine365\lib\Audit\AuditLog::record('Course Deletion', [
             'summary' => 'Course deleted',
             'event_type' => 'course.deleted',
             'category' => 'course',
-            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $courseData),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, $courseData),
             'context' => ['Course Type' => $courseData['course_type'] ?? ''],
         ]);
 
@@ -1774,7 +1775,7 @@ class CourseAlms extends Model
     {
         $usermanagementAdm = new UsermanagementAdm();
         $usersFilterIds = [];
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (ADMIN_GROUP_ADMIN == $currentUser->getUserLevelId()) {
 
             $nodes = $usermanagementAdm->getAdminFolders($currentUser->getIdSt(), true);
@@ -1791,7 +1792,7 @@ class CourseAlms extends Model
 
     public function getListTototalUserCertificate($id_course, $id_certificate, $cf)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
         $regset = Format::instance();
         $usermanagementAdm = new UsermanagementAdm();
         $date_format = $regset->date_token;
@@ -1863,7 +1864,7 @@ class CourseAlms extends Model
                                     </div>';
 
 
-                $cell_del_cert = FormaLms\lib\Get::sprite_link('subs_del', $url . '&op=del_report_certificate&from=' . FormaLms\lib\Get::req('from'), Lang::t('_DEL', 'certificate'));
+                $cell_del_cert = Tangerine365\lib\Get::sprite_link('subs_del', $url . '&op=del_report_certificate&from=' . Tangerine365\lib\Get::req('from'), Lang::t('_DEL', 'certificate'));
             } else {
                 $operation_url = $url . '&amp;op=print_certificate';
                 $generate = 'javascript:print_certificate(' . $id_user . ',' . $id_course . ',' . $id_certificate . ')';
@@ -2000,7 +2001,7 @@ class CourseAlms extends Model
             return;
         }
 
-        $courseMan = new FormaCourse($courseId);
+        $courseMan = new Tangerine365Course($courseId);
         $courseInfo = $courseMan->getAllInfo();
         $course_code = $courseInfo['code'];
 

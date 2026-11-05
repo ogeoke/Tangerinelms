@@ -1,14 +1,16 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 // Also loaded by Administrator Profiles (adminrules), outside this plugin's routes.
 require_once __DIR__ . '/../../../Plugin.php';
@@ -277,7 +279,7 @@ class KnowledgerepoAdm
 
     public function recordView($itemId, $action = 'view')
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $this->service->recordView((int)$itemId, $userId > 0 ? $userId : null, 'web', (string)$action);
     }
 

@@ -169,7 +169,7 @@ final class DbSqlGenerationTest extends TestCase
             }
         }
     }
-    /** A Forma-driver stand-in that records the SQL it is given. */
+    /** A Tangerine365-driver stand-in that records the SQL it is given. */
     private static function recorder(): object
     {
         return new class {

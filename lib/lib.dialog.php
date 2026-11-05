@@ -1,24 +1,25 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function addDialogLibraries()
 {
     YuiLib::load('container,selector');
 
     //add js file for courses
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.dialog.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.dialog.js', true, true);
 }
 
 /*
@@ -138,13 +139,13 @@ function setupSimpleFormDialogBox(
 //------------------------------------------------------------------------------
 
 /*
- * Initializer for Dialog widget (Forma 4.0).
+ * Initializer for Dialog widget (Tangerine365 4.0).
  * It loads the js file for dialogs and the standard language constants
  */
 function initDialogs()
 {
     require_once _base_ . '/lib/lib.json.php';
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
     $json = new Services_JSON();
     $script = 'YAHOO.dialogConstants.setProperties({'
         . 'CONFIRM: ' . $json->encode(Lang::t('_CONFIRM', 'standard')) . ', '
@@ -153,8 +154,8 @@ function initDialogs()
         . 'LOADING: ' . $json->encode(Lang::t('_LOADING', 'standard')) . ', '
         . 'ERROR: ' . $json->encode(Lang::t('_OPERATION_FAILURE', 'standard')) . ', '
         . 'SERVER_ERROR: ' . $json->encode(Lang::t('_CONNECTION_ERROR', 'standard')) . ', '
-        . 'loadingIcon: ' . $json->encode(FormaLms\lib\Get::tmpl_path() . 'images/standard/loadbar.gif') . ', '
-        . 'smallLoadingIcon: ' . $json->encode(FormaLms\lib\Get::tmpl_path() . 'images/standard/loading_circle.gif') . ', '
+        . 'loadingIcon: ' . $json->encode(Tangerine365\lib\Get::tmpl_path() . 'images/standard/loadbar.gif') . ', '
+        . 'smallLoadingIcon: ' . $json->encode(Tangerine365\lib\Get::tmpl_path() . 'images/standard/loading_circle.gif') . ', '
         . 'authentication: "' . Util::getSignature() . '" '
         . '});' . "\n";
     cout('<script type="text/javascript">' . $script . '</script>', 'scripts');

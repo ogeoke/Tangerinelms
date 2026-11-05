@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -57,7 +58,7 @@ interface PluginConferenceInterface
 
 /**
  * Base class of plugin conference.
- * The plugin must implement the FormaPluginConferenceInterface interface.
+ * The plugin must implement the Tangerine365PluginConferenceInterface interface.
  */
 abstract class PluginConference implements PluginConferenceInterface
 {
@@ -66,13 +67,13 @@ abstract class PluginConference implements PluginConferenceInterface
 /**
  * @deprecated
  */
-interface FormaPluginConferenceInterface extends PluginConferenceInterface
+interface Tangerine365PluginConferenceInterface extends PluginConferenceInterface
 {
 }
 
 /**
  * @deprecated
  */
-abstract class FormaPluginConference extends PluginConference
+abstract class Tangerine365PluginConference extends PluginConference
 {
 }

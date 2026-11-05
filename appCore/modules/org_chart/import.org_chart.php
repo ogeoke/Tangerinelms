@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version 	$Id: import.org_chart.php 977 2007-02-23 10:40:19Z fabio $
@@ -21,7 +22,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 require_once _adm_ . '/lib/lib.import.php';
 require_once _lms_ . '/admin/models/EnrollrulesAlms.php';
 
-class ImportUser extends FormaImport_Destination
+class ImportUser extends Tangerine365Import_Destination
 {
     public $last_error = null;
     public $mandatory_cols = ['userid'];
@@ -127,9 +128,9 @@ class ImportUser extends FormaImport_Destination
         require_once _base_ . '/lib/lib.eventmanager.php';
 
         // Load language for fields names
-        $lang_dir = FormaLanguage::createInstance('admin_directory', 'framework');
-        $acl = \FormaLms\lib\Forma::getAcl();
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $lang_dir = Tangerine365Language::createInstance('admin_directory', 'framework');
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $this->fl = new FieldList();
         $this->idst_group = $acl_manager->getGroupST('oc_' . (int) $this->tree);
@@ -157,35 +158,35 @@ class ImportUser extends FormaImport_Destination
                 if (isset($this->default_cols[$field_info['Field']])) {
                     $this->cols_descriptor[] =
                         [
-                            FORMAIMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
-                            FORMAIMPORT_COLID => $field_info['Field'],
-                            FORMAIMPORT_COLMANDATORY => $mandatory,
-                            FORMAIMPORT_DATATYPE => $field_info['Type'],
-                            FORMAIMPORT_DEFAULT => $this->default_cols[$field_info['Field']],
+                            TANGERINE365IMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
+                            TANGERINE365IMPORT_COLID => $field_info['Field'],
+                            TANGERINE365IMPORT_COLMANDATORY => $mandatory,
+                            TANGERINE365IMPORT_DATATYPE => $field_info['Type'],
+                            TANGERINE365IMPORT_DEFAULT => $this->default_cols[$field_info['Field']],
                         ];
                 } else {
                     $this->cols_descriptor[] =
                         [
-                            FORMAIMPORT_COLNAME => ucwords($lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field'])),
-                            FORMAIMPORT_COLID => $field_info['Field'],
-                            FORMAIMPORT_COLMANDATORY => $mandatory,
-                            FORMAIMPORT_DATATYPE => $field_info['Type'],
+                            TANGERINE365IMPORT_COLNAME => ucwords($lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field'])),
+                            TANGERINE365IMPORT_COLID => $field_info['Field'],
+                            TANGERINE365IMPORT_COLMANDATORY => $mandatory,
+                            TANGERINE365IMPORT_DATATYPE => $field_info['Type'],
                         ];
                 }
             }
         }
         $this->cols_descriptor[] = [
-            FORMAIMPORT_COLNAME => Lang::t('_FOLDER_NAME', 'standard'),
-            FORMAIMPORT_COLID => 'tree_name',
-            FORMAIMPORT_COLMANDATORY => false,
-            FORMAIMPORT_DATATYPE => 'text',
+            TANGERINE365IMPORT_COLNAME => Lang::t('_FOLDER_NAME', 'standard'),
+            TANGERINE365IMPORT_COLID => 'tree_name',
+            TANGERINE365IMPORT_COLMANDATORY => false,
+            TANGERINE365IMPORT_DATATYPE => 'text',
         ];
 
         // $this->cols_descriptor[] = [
-        //     FORMAIMPORT_COLNAME => Lang::t('_LANGUAGE', 'standard'),
-        //     FORMAIMPORT_COLID => 'language',
-        //     FORMAIMPORT_COLMANDATORY => false,
-        //     FORMAIMPORT_DATATYPE => 'text',
+        //     TANGERINE365IMPORT_COLNAME => Lang::t('_LANGUAGE', 'standard'),
+        //     TANGERINE365IMPORT_COLID => 'language',
+        //     TANGERINE365IMPORT_COLMANDATORY => false,
+        //     TANGERINE365IMPORT_DATATYPE => 'text',
         // ];
 
         sql_free_result($rs);
@@ -194,11 +195,11 @@ class ImportUser extends FormaImport_Destination
             if (in_array($field_info[FIELD_INFO_TYPE], $this->valid_filed_type)) {
                 $this->cols_descriptor[] =
                     [
-                        FORMAIMPORT_COLNAME => $field_info[FIELD_INFO_TRANSLATION],
-                        FORMAIMPORT_COLID => $field_id,
-                        FORMAIMPORT_COLMANDATORY => false,
-                        FORMAIMPORT_DATATYPE => 'text',
-                        FORMAIMPORT_DEFAULT => false,
+                        TANGERINE365IMPORT_COLNAME => $field_info[FIELD_INFO_TRANSLATION],
+                        TANGERINE365IMPORT_COLID => $field_id,
+                        TANGERINE365IMPORT_COLMANDATORY => false,
+                        TANGERINE365IMPORT_DATATYPE => 'text',
+                        TANGERINE365IMPORT_DEFAULT => false,
                     ];
             }
         }
@@ -238,7 +239,7 @@ class ImportUser extends FormaImport_Destination
     {
         $result = [];
         foreach ($this->cols_descriptor as $col) {
-            if ($col[FORMAIMPORT_COLMANDATORY]) {
+            if ($col[TANGERINE365IMPORT_COLMANDATORY]) {
                 $result[] = $col;
             }
         }
@@ -283,8 +284,8 @@ class ImportUser extends FormaImport_Destination
      **/
     public function add_row($row, $tocompare = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         foreach ($row as $k => $v) {
             if ($v !== false) {
@@ -296,8 +297,8 @@ class ImportUser extends FormaImport_Destination
         if (isCloudInstance() && !empty($this->tenant_id)) {
             $userid = TenantContext::formatUserId($userid, $this->tenant_id);
         }
-        $firstname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['firstname'])))) : sanitizeData($this->_convert_char($row['firstname'])));
-        $lastname = (FormaLms\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['lastname'])))) : sanitizeData($this->_convert_char($row['lastname'])));
+        $firstname = (Tangerine365\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['firstname'])))) : sanitizeData($this->_convert_char($row['firstname'])));
+        $lastname = (Tangerine365\lib\Get::sett('import_ucfirst', 'off') == 'on' ? ucfirst(strtolower(sanitizeData($this->_convert_char($row['lastname'])))) : sanitizeData($this->_convert_char($row['lastname'])));
         $pass = sanitizeData($this->_convert_char($row['pass']));
         $email = sanitizeData($this->_convert_char($row['email']));
         if (empty(trim($email)) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -370,7 +371,7 @@ class ImportUser extends FormaImport_Destination
         $force_change = '';
         switch ($this->pwd_force_change_policy) {
             case 'by_setting':
-                $force_change = FormaLms\lib\Get::sett('pass_change_first_login', 'off') == 'on' ? 1 : 0;
+                $force_change = Tangerine365\lib\Get::sett('pass_change_first_login', 'off') == 'on' ? 1 : 0;
                 break;
             case 'true':
                 $force_change = 1;
@@ -687,10 +688,10 @@ class ImportUser extends FormaImport_Destination
             }
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
+                '[url]' => Tangerine365\lib\Get::site_url(),
                 '[userid]' => $userid,
                 '[password]' => $pass,
-                '[dynamic_link]' => getCurrentDomain($this->tree) ?: FormaLms\lib\Get::site_url(),
+                '[dynamic_link]' => getCurrentDomain($this->tree) ?: Tangerine365\lib\Get::site_url(),
             ];
             //send email alert
             if (($this->send_alert && (!$is_an_update || $pass)) || $force_send_alert) {
@@ -754,7 +755,7 @@ class ImportUser extends FormaImport_Destination
     }
 }
 
-class ImportGroupUser extends FormaImport_Destination
+class ImportGroupUser extends Tangerine365Import_Destination
 {
     public $last_error = null;
     public $cols_id = ['userid', 'groupid'];
@@ -780,7 +781,7 @@ class ImportGroupUser extends FormaImport_Destination
     public function __construct($params)
     {
         $this->dbconn = $params['dbconn'];
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     }
 
     public function connect()
@@ -791,18 +792,18 @@ class ImportGroupUser extends FormaImport_Destination
 
             if (in_array($field_id, $this->cols_default)) {
                 $this->cols_descriptor[] = [
-                    FORMAIMPORT_COLNAME => Lang::t('_GROUPUSER_' . $field_id, 'organization_chart', 'framework'),
-                    FORMAIMPORT_COLID => $field_id,
-                    FORMAIMPORT_COLMANDATORY => in_array($field_id, $this->cols_mandatory),
-                    FORMAIMPORT_DATATYPE => $this->cols_type[$field_id],
-                    FORMAIMPORT_DEFAULT => $this->default_cols[$field_id],
+                    TANGERINE365IMPORT_COLNAME => Lang::t('_GROUPUSER_' . $field_id, 'organization_chart', 'framework'),
+                    TANGERINE365IMPORT_COLID => $field_id,
+                    TANGERINE365IMPORT_COLMANDATORY => in_array($field_id, $this->cols_mandatory),
+                    TANGERINE365IMPORT_DATATYPE => $this->cols_type[$field_id],
+                    TANGERINE365IMPORT_DEFAULT => $this->default_cols[$field_id],
                 ];
             } else {
                 $this->cols_descriptor[] = [
-                    FORMAIMPORT_COLNAME => Lang::t('_GROUPUSER_' . $field_id, 'organization_chart', 'framework'),
-                    FORMAIMPORT_COLID => $field_id,
-                    FORMAIMPORT_COLMANDATORY => in_array($field_id, $this->cols_mandatory),
-                    FORMAIMPORT_DATATYPE => $this->cols_type[$field_id],
+                    TANGERINE365IMPORT_COLNAME => Lang::t('_GROUPUSER_' . $field_id, 'organization_chart', 'framework'),
+                    TANGERINE365IMPORT_COLID => $field_id,
+                    TANGERINE365IMPORT_COLMANDATORY => in_array($field_id, $this->cols_mandatory),
+                    TANGERINE365IMPORT_DATATYPE => $this->cols_type[$field_id],
                 ];
             }
         }

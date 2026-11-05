@@ -1,7 +1,7 @@
 <?php
-namespace FormaLms\lib\Selectors\Multiuserselector\DataSelectors;
+namespace Tangerine365\lib\Selectors\Multiuserselector\DataSelectors;
 
-use FormaLms\lib\Interfaces\DataSelectable;
+use Tangerine365\lib\Interfaces\DataSelectable;
 use Symfony\Component\Serializer\Serializer;
 use Symfony\Component\Serializer\Encoder\JsonEncoder;
 use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;

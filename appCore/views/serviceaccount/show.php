@@ -6,7 +6,7 @@
 $h = static function ($v) {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 };
-$acl = \FormaLms\lib\Forma::getAclManager();
+$acl = \Tangerine365\lib\Tangerine365::getAclManager();
 $rows = !empty($old['operators']) ? array_values($old['operators']) : [['name' => '', 'email' => '']];
 
 echo getContentHeader(

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'Инсталляция forma.lms');
+define('_INSTALLER_TITLE', 'Инсталляция Tangerine365');
 define('_NEXT', 'Следующий шаг');
 define('_BACK', 'Вернуться');
 define('_LOADING', 'Загрузка');
@@ -19,22 +20,7 @@ define('_TRY_AGAIN', 'Попробуйте заново');
 //--------------------------------------
 define('_TITLE_STEP1', 'Шаг 1: Выберите язык');
 define('_LANGUAGE', 'Язык');
-define('_INSTALLER_INTRO_TEXT', 'Компания formalms.org разработала собственную обучающую систему с открытым кодом, forma.lms, пригодную для применения в курпных организациях, корпоративном секторе, правительстве и здравоохранении.
-	<p><b>Ключевые особенности</b></p>
-	<ul>
-		<li>поддержка Scorm 1.2 и 2004</li>
-		<li>Конфигурируется под различные модели обучения (самообучение, смешанное обучение, совместное обучение, общественные курсы)</li>
-		<li>Авторская система, которая позволяет управлять созданием тестов, загрузкой файлов различных форматов, веб-страниц, файлов FAQ, Словарей, Коллекций ссылок</li>
-		<li>Инструменты для сотрудничества, такие как <b>Форум</b>, <b>Wiki</b>, <b>Чат</b>, <b>Управление проектами</b>, <b>Репозитарий</b></li>
-		<li>План персонального развития, анализ профиля, управление талантами и способностями</li>
-		<li>Генерация и печать сертификатов в формате PDF</li>
-		<li>Поддержка интерфейсов сторонних систем управления человеческими ресурсами (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) и других служб компании (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> и других пользовательских решений)</li>
-		<li>Поддержка социальных сетей, таких как <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Полностью настраиваемая система Отчетов и бизнес-информации</li>
-		<li>Функциональные возможности для суб-администрирования, функции администрирования стран и областей</li>
-		<li>Много-языковая поддержка, поддержка письма LTR(слева-направо) и RTL (справа-налево). Поддерживаются 25 языков</li>
-		<li>Поддержка мобильных устройств</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Шаг 2: Информация');
 define('_SERVERINFO', 'Информация о сервере');
@@ -124,7 +110,7 @@ define('_DOWNLOAD_CONFIG', 'Конфигурация загрузки');
 define('_CHECKED_DIRECTORIES', 'Некоторые каталоги, в которых сохраняются файлы, не существуют или не имеют необходимых разрешений');
 define('_CHECKED_FILES', 'Отдельные файлы не имеют необходимых разрешений');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Обновление');
+define('_UPGRADER_TITLE', 'Tangerine365 - Обновление');
 define('_UPGRADE_CONFIG', 'Обновление файла config.php');
 define('_UPG_CONFIG_OK', 'Файл config.php успешно обновлен');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

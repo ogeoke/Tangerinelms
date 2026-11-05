@@ -5,16 +5,16 @@ namespace Plugin\Gamification\Repositories;
 use Plugin\Gamification\Infrastructure\Db;
 
 /**
- * The admin Learners directory (M8a): the Forma users of the Db's tenant,
+ * The admin Learners directory (M8a): the Tangerine365 users of the Db's tenant,
  * read from core_user, with their persisted gamification state.
  *
  * Eligible (documented in the plan, M8a): every core_user row of the tenant
- * (tenant column where Forma has one; IS NULL for Enterprise) except Forma's
+ * (tenant column where Tangerine365 has one; IS NULL for Enterprise) except Tangerine365's
  * system user "/Anonymous" - learners with no XP yet included (they have no
- * user_state row). A deleted Forma user has no core_user row and is absent.
+ * user_state row). A deleted Tangerine365 user has no core_user row and is absent.
  *
- * Status (core_user.valid, Forma's suspension flag - lib.aclmanager.php
- * suspendUser() sets 0, recoverUser() sets 1; FormaUser refuses a sign-in
+ * Status (core_user.valid, Tangerine365's suspension flag - lib.aclmanager.php
+ * suspendUser() sets 0, recoverUser() sets 1; Tangerine365User refuses a sign-in
  * unless it is 1): 1 = active, anything else = inactive. Installs without
  * the column read as active.
  *

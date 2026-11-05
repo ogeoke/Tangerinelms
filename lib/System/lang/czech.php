@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Instalace');
+define('_INSTALLER_TITLE', 'Tangerine365 - Instalace');
 define('_NEXT', 'Další krok');
 define('_BACK', 'Zpět');
 define('_LOADING', 'Načítám');
@@ -19,22 +20,7 @@ define('_TRY_AGAIN', 'Zkuste to znovu');
 //--------------------------------------
 define('_TITLE_STEP1', 'Krok 1: Zvolte jazyk');
 define('_LANGUAGE', 'Jazyk');
-define('_INSTALLER_INTRO_TEXT', "formalms.org je společnost vyvíjejicí svůj vlastní open-source e-vzdělávací systém nazvaný forma.lms vhodný pro komplexní organizace, firemní trh, vládu a zdravotnictví.
-	<p><b>Hlavní charakteristiky</b></p>
-	<ul>
-		<li>Podpora pro Scorm 1.2 a 2004</li>
-		<li>Přizpůsobitelnost pro několik typů školení (sebe-školení, smíšené školení, skupinové studium, socialní studium)</li>
-		<li>Vývojový nástroj dovolujicí spravovat testy, soubory ke stažení v jakémkoliv formátu, Internetové stránky, Často pokládané otázky, Vysvětlivky, Soubory odkazů</li>
-		<li>Funkce pro spolupráci <b>Fórum</b>, <b>Wiki</b>, <b>Chat</b>, <b>Správce projektů</b>, <b>Úschovna</b></li>
-		<li>Řízení talentů a kompetencí, diferenční analýza a plánování osobního rozvoje</li>
-		<li>Vytváření a tisk Pdf certifikátů</li>
-		<li>Podpora rozhraní třetích stran se softwarem pro řízení lidských zrojů (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) and other companies services (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> and other custom made solution)</li>
-		<li>Podpora sociálních sítí: <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Kompletně přizpůsobitelný zpravodajský systém a obchodní informační systém</li>
-		<li>Výhradní funkce pro sub-administrátora, správce oblasti a země</li>
-		<li>Podpora více jazyků, včetne podpory jazyků psaných jak 'zleva doprava' tak 'zprava doleva'. 25 podporovaných jazyků</li>
-		<li>Podpora mobilních zařízení</li>
-	</ul>");
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Krok 2: Informace');
 define('_SERVERINFO', 'Informace o serveru');
@@ -59,7 +45,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'Zapnuto ');
 define('_OFF', 'Vypnuto ');
 
-define('_VERSION', 'Verze forma.lms');
+define('_VERSION', 'Verze Tangerine365');
 define('_START', 'Start');
 define('_END', 'Konec');
 // -----------------------------------------
@@ -128,7 +114,7 @@ define('_DOWNLOAD_CONFIG', 'Stáhnout soubor s konfigurací');
 define('_CHECKED_DIRECTORIES', 'Některé složky s uloženými soubory neexistují nebo nemají správná oprávnění');
 define('_CHECKED_FILES', 'Některé soubory nemají adekvátní oprávnění');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Aktualizace');
+define('_UPGRADER_TITLE', 'Tangerine365 - Aktualizace');
 define('_UPGRADE_CONFIG', 'Aktualizuji config.php');
 define('_UPG_CONFIG_OK', 'Config.php byl úspěšně aktualizován');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

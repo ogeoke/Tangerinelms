@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id:$
@@ -35,10 +36,10 @@ function displayCourseList(&$url, $order_type)
     $classroom_man = new ClassroomManager();
     $classrooms = $classroom_man->getClassroomNameList();
 
-    $lang = FormaLanguage::createInstance('catalogue');
-    $lang_c = FormaLanguage::createInstance('course');
+    $lang = Tangerine365Language::createInstance('catalogue');
+    $lang_c = Tangerine365Language::createInstance('course');
 
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0);
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0);
     $man_course = new Man_Course();
 
     $id_parent = importVar('id_parent', false, 0);
@@ -47,7 +48,7 @@ function displayCourseList(&$url, $order_type)
     $nav_bar->setLink($nav_url);
     $ini = $nav_bar->getSelectedElement();
 
-    $profile = new UserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $profile = new UserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     $profile->init('profile', 'framework', '', 'ap');
     $profile->addStyleSheet('lms');
 
@@ -66,7 +67,7 @@ function displayCourseList(&$url, $order_type)
     . '		ON ( c.idCourse = u.idCourse ) ';
     $where_course = " c.status <> '" . CST_PREPARATION . "' ";
 
-    if (FormaLms\lib\Get::sett('catalogue_hide_ended') == 'on') {
+    if (Tangerine365\lib\Get::sett('catalogue_hide_ended') == 'on') {
         $where_course .= " AND ( c.date_end IS NULL"
                             . " OR c.date_end > '" . date('Y-m-d') . "' ) ";
     }
@@ -78,10 +79,10 @@ function displayCourseList(&$url, $order_type)
         case 'recent': $order_course = ' ORDER BY c.create_date DESC '; break;
         default: $order_course = ' ORDER BY c.name ';
     }
-    $limit_course = ' LIMIT ' . $ini . ', ' . FormaLms\lib\Get::sett('visuItem');
+    $limit_course = ' LIMIT ' . $ini . ', ' . Tangerine365\lib\Get::sett('visuItem');
     $where_course .= " AND c.course_type <> 'assessment'";
 
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $where_course .= ' AND c.show_rules = 0';
     } else {
         $where_course .= ' AND c.show_rules  NOT IN (2, 3)';
@@ -91,29 +92,29 @@ function displayCourseList(&$url, $order_type)
 
     // maybe a must apply some filter to remove from the list some courses --------------
     $cat_man = new Catalogue_Manager();
-    $catalogues = &$cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $catalogues = &$cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     // at least one catalogue is assigned to this user
     if (!empty($catalogues)) {
-        $cat_courses = $cat_man->getAllCourseOfUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $cat_courses = $cat_man->getAllCourseOfUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if (empty($cat_courses)) {
-            $where_course .= ' AND 0 ';
+            $where_course .= ' AND 1 = 0 ';
         } else {
             $where_course .= ' AND c.idCourse IN ( ' . implode(',', $cat_courses) . ' ) ';
         }
-    } elseif (FormaLms\lib\Get::sett('on_catalogue_empty') == 'off') {
-        $where_course .= ' AND 0 ';
+    } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty') == 'off') {
+        $where_course .= ' AND 1 = 0 ';
     }
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         if (!$session->has('cp_assessment_effect')) {
             $pa_man = new AssessmentList();
-            $arr_assessment = $pa_man->getUserAssessmentSubsription(\FormaLms\lib\FormaUser::getCurrentUser()->getArrSt());
+            $arr_assessment = $pa_man->getUserAssessmentSubsription(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt());
 
             $report = new CourseReportManager();
-            $user_result = $report->getAllUserFinalScore(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $arr_assessment['course_list']);
+            $user_result = $report->getAllUserFinalScore(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $arr_assessment['course_list']);
 
             $rule_man = new AssessmentRule();
             $ass_elem = $rule_man->getCompleteEffectListForAssessmentWithUserResult($arr_assessment['course_list'], $user_result);
@@ -142,7 +143,7 @@ function displayCourseList(&$url, $order_type)
         $filter_date_end = Format::dateDb($filter_date_end, 'date') . ' 00:00:00';
     }
 
-    $all_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $all_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
     if (must_search_filter()) {
         if (trim($s_searched) != '') {
@@ -223,8 +224,8 @@ function displayCourseList(&$url, $order_type)
 
     // retrive course subscription -----------------------------------------------------
     $man_courseuser = new Man_CourseUser();
-    $usercourses = $man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
-    $user_score = $man_courseuser->getUserCourseScored(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $usercourses = $man_courseuser->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
+    $user_score = $man_courseuser->getUserCourseScored(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     require_once _lms_ . '/lib/lib.orgchart.php';
     $first_is_scorm = OrganizationManagement::objectFilter(array_keys($usercourses), 'scormorg');
@@ -360,10 +361,10 @@ function displayCoursePathList(&$url, $selected_tab)
     require_once _lms_ . '/lib/lib.preassessment.php';
     require_once _lms_ . '/lib/lib.coursereport.php';
 
-    $lang = FormaLanguage::createInstance('catalogue');
-    $lang_c = FormaLanguage::createInstance('course');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0);
+    $lang = Tangerine365Language::createInstance('catalogue');
+    $lang_c = Tangerine365Language::createInstance('course');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0);
     $nav_bar->setLink($url->getUrl());
     $ini = $nav_bar->getSelectedElement();
 
@@ -372,29 +373,29 @@ function displayCoursePathList(&$url, $selected_tab)
     $cat_man = new Catalogue_Manager();
     $man_courseuser = new Man_CourseUser();
 
-    $profile = new UserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $profile = new UserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     $profile->init('profile', 'framework', '', 'ap');
     $profile->addStyleSheet('lms');
 
-    $catalogues = &$cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $catalogues = &$cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     if (!empty($catalogues)) {
         // at least one catalogue is assigned to this user
-        $cat_path = &$cat_man->getAllCoursepathOfUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $cat_path = &$cat_man->getAllCoursepathOfUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if (!empty($cat_path)) {
             $path_man->filterInPath($cat_path);
         }
-    } elseif (FormaLms\lib\Get::sett('on_catalogue_empty') == 'off') {
+    } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty') == 'off') {
         $path_man->filterInPath([0]);
     }
 
-    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+    if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if (!$session->has('cp_assessment_effect')) {
             $pa_man = new AssessmentList();
-            $arr_assessment = $pa_man->getUserAssessmentSubsription(\FormaLms\lib\FormaUser::getCurrentUser()->getArrSt());
+            $arr_assessment = $pa_man->getUserAssessmentSubsription(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt());
 
             $report = new CourseReportManager();
-            $user_result = $report->getAllUserFinalScore(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $arr_assessment['course_list']);
+            $user_result = $report->getAllUserFinalScore(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $arr_assessment['course_list']);
 
             $rule_man = new AssessmentRule();
             $ass_elem = $rule_man->getCompleteEffectListForAssessmentWithUserResult($arr_assessment['course_list'], $user_result);
@@ -411,7 +412,7 @@ function displayCoursePathList(&$url, $selected_tab)
     // retrive all the classroorm
 
     // search for the coursepath ------------------------------------------------------
-    $coursepath = $path_man->getCoursepathList($ini, FormaLms\lib\Get::sett('visuItem'));
+    $coursepath = $path_man->getCoursepathList($ini, Tangerine365\lib\Get::sett('visuItem'));
     if (empty($coursepath)) {
         // no path found for the criteria ---------------------------------------------
         $GLOBALS['page']->add('<p class="no_course_found">' . $lang->def('_NO_COURSE_FOUND') . '</p></div>', 'content');
@@ -423,8 +424,8 @@ function displayCoursePathList(&$url, $selected_tab)
     $path_slot = $path_man->getPathSlot(array_keys($coursepath));
 
     // fin user subscription needed ---------------------------------------------------
-    $user_paths = &$path_man->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
-    $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+    $user_paths = &$path_man->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
+    $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
 
     // find course basilar information ------------------------------------------------
     $course_info = $course_man->getAllCourses(false, false, $courses['all_items'], true);
@@ -549,7 +550,7 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
     $action = relationWithCourse($cinfo['idCourse'], $cinfo, $uc_status, false);
     $there_material = [];
 
-    $lang_c = FormaLanguage::createInstance('course', 'lms');
+    $lang_c = Tangerine365Language::createInstance('course', 'lms');
 
     if (!defined('_ECOM_CURRENCY')) {
         $currency_label = getPLSetting('ecom', 'currency_label', '');
@@ -568,7 +569,7 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
     }
 
     $html = '<div class="course_container'
-        . (FormaLms\lib\Get::sett('use_social_courselist') == 'on' ? ' double_height' : ' normal_height')
+        . (Tangerine365\lib\Get::sett('use_social_courselist') == 'on' ? ' double_height' : ' normal_height')
         . ($index == 0 ? ' course_container_first' : '') . '">';
     $html .= '<div class="course_info_container">'
             . '<h' . $h_number . '>' .
@@ -711,7 +712,7 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
             $html .= '</p>';*/
 
             // theacher list ----------------------------------------------------------
-            if (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+            if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
                 if (isset($ed_info['theacher_list']) && is_array($ed_info['theacher_list']) && !empty($ed_info['theacher_list'])) {
                     $html .= '<h3 class="course_teacher_list">' . $lang->def('_THEACER_LIST') . '</h3>'
                         . '<ul class="course_teacher_list">';
@@ -736,7 +737,7 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
 			YAHOO.util.Dom.get(\'course_edition_' . $cinfo['idCourse'] . '\').style.display = \'none\';
 			YAHOO.util.Dom.get(\'course_edition_' . $cinfo['idCourse'] . '_close\').style.display = \'none\';
 		</script>';
-    } elseif (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+    } elseif (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
         // theacher list ----------------------------------------------------------
         if (isset($cinfo['theacher_list']) && is_array($cinfo['theacher_list']) && !empty($cinfo['theacher_list'])) {
             $html .= '<h3 class="course_teacher_list">' . $lang->def('_THEACER_LIST') . '</h3>'
@@ -753,9 +754,9 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
         }
     }
     // course related extra option ---------------------------------------------
-    if (FormaLms\lib\Get::sett('use_social_courselist') == 'on' || !empty($there_material) || ($cinfo['course_demo'] != '')) {
+    if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on' || !empty($there_material) || ($cinfo['course_demo'] != '')) {
         $html .= '<ul class="course_related_actions">';
-        if (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+        if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
             $html .= '<li class="course_comment">'
                     . '<a href="javascript:;" onclick="openComment(\'' . $cinfo['idCourse'] . '\'); return false;">'
                     . '<span>' . $lang->def('_COMMENTS') . ' ('
@@ -780,7 +781,7 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
         if ($cinfo['course_demo'] != '') {
             require_once _base_ . '/lib/lib.multimedia.php';
             $ext = end(explode('.', $cinfo['course_demo']));
-            if (isPossibleEmbedPlay('/appLms/' . FormaLms\lib\Get::sett('pathcourse'), $cinfo['course_demo'], $ext)) {
+            if (isPossibleEmbedPlay('/appLms/' . Tangerine365\lib\Get::sett('pathcourse'), $cinfo['course_demo'], $ext)) {
                 // play demo in popup ---------------------------------------------------------
                 $html .= '<li class="course_demo">'
                     . '<a href="javascript:;" onclick="openWindowWithAction(\'' . $cinfo['idCourse'] . '\', \'play_demo\'); return false;">'
@@ -801,7 +802,7 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
         if ($has_edition) {
             list($edition_for_enter) = sql_fetch_row(sql_query('SELECT edition_id'
                                                                     . ' FROM %lms_courseuser'
-                                                                    . " WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'"
+                                                                    . " WHERE idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'"
                                                                     . " AND idCourse = '" . $cinfo['idCourse'] . "'"
                                                                     . ' ORDER BY edition_id DESC'
                                                                     . ' LIMIT 0,1'));
@@ -846,7 +847,7 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
                 . ($action[1] != false ? '</a>' : '')
                 . '</li>';
     }
-    if (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+    if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
         $html .= '<li class="current_score"><span>' . $lang->def('_SCORE') . '</span><br />'
             . '<strong id="course_score_' . $cinfo['idCourse'] . '">' . $cinfo['course_vote'] . '</strong></li>';
         if ($uc_status != false && $uc_status['waiting'] == 0) {
@@ -883,14 +884,14 @@ function dashcourse(&$url, &$lang, &$cinfo, $uc_status, $index, $enable_actions 
 
 function must_search_filter()
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $courseCatalogue = $session->get('coursecatalogue');
     return  $courseCatalogue && isset($courseCatalogue['in_search']) && $courseCatalogue['in_search'] == true;
 }
 
 function get_searched($var, $default)
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $prefix = 'coursecatalogue';
     if (isset($_POST['do_search'])) {
         $session->set($prefix,['in_search' => true]);
@@ -924,11 +925,11 @@ function searchForm(&$url, &$lang)
 {
     //$filter_type = get_searched('filter_type', array('free'=>1, 'editions'=>1, 'sale'=>1));
 
-    $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
     $all_lang = ['all' => $lang->def('_ALL_LANGUAGE')];
     $all_lang = array_merge($all_lang, $langs);
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $sessionData = $session->get('coursecatalogue');
     $html = '';
     $html .= Form::openForm('search_coursecatalogue', $url->getUrl())
@@ -993,7 +994,7 @@ function relationWithCourse($id_course, &$course, $uc_details, $edition_id = fal
 
     $course['enrolled'] = $enrolled;
 
-    $base_link = 'index.php?modname=' . (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() ? 'login' : 'coursecatalogue') . '&op=';
+    $base_link = 'index.php?modname=' . (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() ? 'login' : 'coursecatalogue') . '&op=';
 
     $bought_items = &getEcomItems();
     $product_type = ($edition_id !== false ? 'course_edition' : 'course');
@@ -1126,8 +1127,8 @@ function getCourseEditionList($course_id)
 
     require_once _lms_ . '/lib/lib.course.php';
 
-    $lang_c = FormaLanguage::createInstance('catalogue');
-    $lang = FormaLanguage::createInstance('course');
+    $lang_c = Tangerine365Language::createInstance('catalogue');
+    $lang = Tangerine365Language::createInstance('course');
 
     $man_course = new Man_Course();
     $course = $man_course->getCourseInfo($course_id);
@@ -1186,8 +1187,8 @@ function getCourseEditionTable($course_id)
     require_once _base_ . '/lib/lib.table.php';
     require_once _lms_ . '/lib/lib.course.php';
 
-    $lang_c = FormaLanguage::createInstance('catalogue');
-    $lang = FormaLanguage::createInstance('course');
+    $lang_c = Tangerine365Language::createInstance('catalogue');
+    $lang = Tangerine365Language::createInstance('course');
 
     /*
         $qtxt ="SELECT name FROM ".$GLOBALS["prefix_lms"]."_course ";
@@ -1275,7 +1276,7 @@ function getSubscribeActionLink($id_course, $course, &$lang, $edition_id = false
     $product_type = ($edition_id !== false ? 'course_edition' : 'course');
     $search_item = ($edition_id !== false ? $product_type . '_' . $edition_id : $product_type . '_' . $id_course);
 
-    if (isUserCourseSubcribed(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course, $edition_id)) {
+    if (isUserCourseSubcribed(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_course, $edition_id)) {
         $res .= $lang->def('_SUBSCRIBED_T');
     } elseif ($course['subscribe_method'] == 1 || $course['subscribe_method'] == 2 || $course['subscribe_method'] == 3) {
         $ecom_type = getPLSetting('ecom', 'ecom_type', 'none');
@@ -1329,7 +1330,7 @@ function loadEcomItems()
         require_once $GLOBALS['where_ecom'] . '/admin/modules/reservation/lib.reservation.php';
 
         $res = [];
-        $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         // --- Transactions:  ------------------------------------
 

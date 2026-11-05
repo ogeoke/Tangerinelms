@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class MiddleareaAdmController extends AdmController
 {
@@ -20,7 +21,7 @@ class MiddleareaAdmController extends AdmController
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->table = 'learning_middlearea';
     }
 
@@ -36,11 +37,11 @@ class MiddleareaAdmController extends AdmController
             }
             $order = $order + 1;
         }
-        \FormaLms\lib\Audit\AuditLog::record('Middle Area Order Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Middle Area Order Update', [
             'summary' => 'Learner area (middle area) blocks reordered',
             'event_type' => 'settings.updated',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('middle_area', null, 'Middle area order', ['label' => 'Middle Area']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('middle_area', null, 'Middle area order', ['label' => 'Middle Area']),
             'context' => ['New Order' => implode(', ', $elements)],
         ]);
         echo 'true';
@@ -57,11 +58,11 @@ class MiddleareaAdmController extends AdmController
 
             ++$order;
         }
-        \FormaLms\lib\Audit\AuditLog::record('Main Menu Order Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Main Menu Order Update', [
             'summary' => 'Main menu items reordered',
             'event_type' => 'settings.updated',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('menu', null, 'Main menu order', ['label' => 'Menu']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('menu', null, 'Main menu order', ['label' => 'Menu']),
             'context' => ['New Order' => implode(', ', $elements)],
         ]);
         echo 'true';

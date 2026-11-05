@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class AdminrulesAdmController extends AdmController
 {
@@ -26,12 +27,12 @@ class AdminrulesAdmController extends AdmController
 
         $this->model = new AdminrulesAdm();
         $this->json = new Services_JSON();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     }
 
     public function show()
     {
-        $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
         $result_message = '';
 
         switch ($res) {
@@ -46,10 +47,10 @@ class AdminrulesAdmController extends AdmController
 
     public function getGroups()
     {
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $total_group = $this->model->totalGroup();
         $array_group = $this->model->loadGroup($start_index, $results, $sort, $dir);
@@ -69,8 +70,8 @@ class AdminrulesAdmController extends AdmController
 
     public function addGroup()
     {
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
-            $name = FormaLms\lib\Get::req('name', DOTY_MIXED, '');
+        if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+            $name = Tangerine365\lib\Get::req('name', DOTY_MIXED, '');
             $output = [];
 
             if ($name == '') {
@@ -84,11 +85,11 @@ class AdminrulesAdmController extends AdmController
 
             if($result){
                 // Administrator Profile Creation
-                \FormaLms\lib\Audit\AuditLog::record('Administrator Profile Creation', [
+                \Tangerine365\lib\Audit\AuditLog::record('Administrator Profile Creation', [
                     'summary' => 'Administrator profile created',
                     'event_type' => 'admin_profile.created',
                     'category' => 'administration',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', is_numeric($result) ? $result : null, stripslashes($name), ['label' => 'Admin Profile']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', is_numeric($result) ? $result : null, stripslashes($name), ['label' => 'Admin Profile']),
                 ]);
             }
 
@@ -115,7 +116,7 @@ class AdminrulesAdmController extends AdmController
 
     public function delGroup()
     {
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
         $output = [];
         $name = $this->model->getGroupName($idst);
 
@@ -132,11 +133,11 @@ class AdminrulesAdmController extends AdmController
 
         if($result){
             // Administrator Profile deletion
-            \FormaLms\lib\Audit\AuditLog::record('Administrator Profile deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Administrator Profile deletion', [
                 'summary' => 'Administrator profile deleted',
                 'event_type' => 'admin_profile.deleted',
                 'category' => 'administration',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
             ]);
         }
 
@@ -150,22 +151,22 @@ class AdminrulesAdmController extends AdmController
         require_once _base_ . '/lib/lib.preference.php';
         $preference = new AdminPreference();
 
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
         $name = $this->model->getGroupName($idst);
         $output = [];
 
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+        if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
             $rules = $preference->getRules();
             $new_rules = [];
 
             foreach ($rules as $path => $info) {
                 switch ($info['type']) {
                     case 'enum':
-                        $new_rules[$path] = FormaLms\lib\Get::req(str_replace('.', '_', $path), DOTY_MIXED, 'off');
+                        $new_rules[$path] = Tangerine365\lib\Get::req(str_replace('.', '_', $path), DOTY_MIXED, 'off');
                     break;
 
                     case 'integer':
-                        $new_rules[$path] = FormaLms\lib\Get::req(str_replace('.', '_', $path), DOTY_INT, 0);
+                        $new_rules[$path] = Tangerine365\lib\Get::req(str_replace('.', '_', $path), DOTY_INT, 0);
                     break;
                 }
             }
@@ -175,12 +176,12 @@ class AdminrulesAdmController extends AdmController
 
             if($output['success']){
                 // Updated Admin Rules Special
-                \FormaLms\lib\Audit\AuditLog::record('Updated Admin Rules Special', [
+                \Tangerine365\lib\Audit\AuditLog::record('Updated Admin Rules Special', [
                     'summary' => 'Administrator profile rules updated',
                     'event_type' => 'admin_profile.rules_updated',
                     'category' => 'administration',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
-                    'changes' => \FormaLms\lib\Audit\AuditLog::diff(array_intersect_key($old_rules, $new_rules), $new_rules),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
+                    'changes' => \Tangerine365\lib\Audit\AuditLog::diff(array_intersect_key($old_rules, $new_rules), $new_rules),
                 ]);
             }
 
@@ -205,10 +206,10 @@ class AdminrulesAdmController extends AdmController
         require_once _base_ . '/lib/lib.preference.php';
         $preference = new AdminPreference();
 
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
         $output = [];
 
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+        if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
             $new_lang = [];
 
             if (isset($_POST['admin_lang'])) {
@@ -224,11 +225,11 @@ class AdminrulesAdmController extends AdmController
             $output['success'] = $preference->saveLangAdminRules($idst, $new_lang);
 
             if ($output['success']) {
-                \FormaLms\lib\Audit\AuditLog::record('Administrator Profile Languages Update', [
+                \Tangerine365\lib\Audit\AuditLog::record('Administrator Profile Languages Update', [
                     'summary' => 'Languages available to an administrator profile changed',
                     'event_type' => 'admin_profile.updated',
                     'category' => 'administration',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $this->model->getGroupName($idst), ['label' => 'Admin Profile']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $this->model->getGroupName($idst), ['label' => 'Admin Profile']),
                     'context' => ['Languages' => implode(', ', array_keys($_POST['admin_lang'] ?? []))],
                 ]);
             }
@@ -256,9 +257,9 @@ class AdminrulesAdmController extends AdmController
             Util::jump_to('index.php?r=adm/adminrules/show');
         }
 
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
         $name = $this->model->getGroupName($idst);
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_INT, 0);
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_INT, 0);
 
         $menu = CoreMenu::getList(['framework', 'alms']);
 
@@ -290,11 +291,11 @@ class AdminrulesAdmController extends AdmController
                         return $roleNames[$id] ?? ('#' . $id);
                     }, $ids));
                 };
-                \FormaLms\lib\Audit\AuditLog::record('Updated Admin Menu Permission', [
+                \Tangerine365\lib\Audit\AuditLog::record('Updated Admin Menu Permission', [
                     'summary' => ($granted || $revoked) ? 'Administrator profile permissions changed' : 'Administrator profile permissions saved (no changes)',
                     'event_type' => 'admin_profile.permissions_updated',
                     'category' => 'administration',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
                     'context' => [
                         'Permissions Granted' => $granted ? count($granted) . ': ' . $describe($granted) : '',
                         'Permissions Revoked' => $revoked ? count($revoked) . ': ' . $describe($revoked) : '',
@@ -320,7 +321,7 @@ class AdminrulesAdmController extends AdmController
 
     public function admin_manage()
     {
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
 
         $this->render('admin_manage',
                         [
@@ -331,12 +332,12 @@ class AdminrulesAdmController extends AdmController
 
     public function getAdmins()
     {
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
 
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $total_group = $this->model->totalAdmin($idst);
         $array_group = $this->model->loadAdmin($idst, $start_index, $results, $sort, $dir);
@@ -354,7 +355,7 @@ class AdminrulesAdmController extends AdmController
 
     public function add_admin()
     {
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.userselector.php';
@@ -383,12 +384,12 @@ class AdminrulesAdmController extends AdmController
                     $userIds[] = $this->acl_man->relativeId($userRec[ACL_INFO_USERID]);
                 }
                 // Added Users to admin profile
-                \FormaLms\lib\Audit\AuditLog::record('Added Users to admin profile', [
+                \Tangerine365\lib\Audit\AuditLog::record('Added Users to admin profile', [
                     'summary' => 'Users assigned to administrator profile',
                     'event_type' => 'admin_profile.members_added',
                     'category' => 'administration',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $profileName, ['label' => 'Admin Profile']),
-                    'related' => \FormaLms\lib\Audit\AuditLog::users(array_values($user_selected), $userIds),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $profileName, ['label' => 'Admin Profile']),
+                    'related' => \Tangerine365\lib\Audit\AuditLog::users(array_values($user_selected), $userIds),
                     'related_total' => count($user_selected),
                     'related_label' => 'Users',
                 ]);
@@ -420,9 +421,9 @@ class AdminrulesAdmController extends AdmController
 
     public function saveDataTask()
     {
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
-        $old_value = FormaLms\lib\Get::req('old_value', DOTY_STRING, '');
-        $new_value = FormaLms\lib\Get::req('new_value', DOTY_STRING, '');
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
+        $old_value = Tangerine365\lib\Get::req('old_value', DOTY_STRING, '');
+        $new_value = Tangerine365\lib\Get::req('new_value', DOTY_STRING, '');
 
         if ($this->model->isProtectedProfile($idst)) {
             echo $this->json->encode([
@@ -438,12 +439,12 @@ class AdminrulesAdmController extends AdmController
         $result = $this->model->renameProfile($idst, $new_value);
 
         if ($result) {
-            \FormaLms\lib\Audit\AuditLog::record('Administrator Profile Rename', [
+            \Tangerine365\lib\Audit\AuditLog::record('Administrator Profile Rename', [
                 'summary' => 'Administrator profile renamed',
                 'event_type' => 'admin_profile.updated',
                 'category' => 'administration',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $new_value, ['label' => 'Admin Profile']),
-                'changes' => ['name' => ['label' => 'Name', 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($new_value)]],
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $new_value, ['label' => 'Admin Profile']),
+                'changes' => ['name' => ['label' => 'Name', 'old' => \Tangerine365\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \Tangerine365\lib\Audit\AuditLog::scalarToString($new_value)]],
             ]);
         }
 
@@ -458,8 +459,8 @@ class AdminrulesAdmController extends AdmController
 
     public function delAdmin()
     {
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
-        $idst_member = FormaLms\lib\Get::req('idstMember', DOTY_INT, 0);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
+        $idst_member = Tangerine365\lib\Get::req('idstMember', DOTY_INT, 0);
 
         $res = false;
         if ($idst > 0 && $idst_member > 0) {
@@ -471,12 +472,12 @@ class AdminrulesAdmController extends AdmController
             $userRec = $this->acl_man->getUser($idst_member, false);
             $u_userid = $this->acl_man->relativeId($userRec[ACL_INFO_USERID]);
             // Remove Users from admin profile
-            \FormaLms\lib\Audit\AuditLog::record('Remove Users from admin profile', [
+            \Tangerine365\lib\Audit\AuditLog::record('Remove Users from admin profile', [
                 'summary' => 'User removed from administrator profile',
                 'event_type' => 'admin_profile.member_removed',
                 'category' => 'administration',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $profileName, ['label' => 'Admin Profile']),
-                'related' => [\FormaLms\lib\Audit\AuditLog::user($idst_member, $userRec ?: null)],
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $profileName, ['label' => 'Admin Profile']),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user($idst_member, $userRec ?: null)],
                 'related_label' => 'User',
             ]);
         }

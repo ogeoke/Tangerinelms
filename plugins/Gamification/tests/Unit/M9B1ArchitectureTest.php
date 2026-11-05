@@ -70,7 +70,7 @@ final class M9B1ArchitectureTest extends TestCase
 
     public function testRealDefinitionsHaveTheApprovedColumns(): void
     {
-        defined('IN_FORMA') || define('IN_FORMA', true);
+        defined('IN_TANGERINE365') || define('IN_TANGERINE365', true);
         (new \ReflectionProperty(\Plugin\Gamification\Services\TerminologyService::class, 'current'))->setValue(null, new \Plugin\Gamification\Services\TerminologyService('XP', 'XP'));
         $defs = \Plugin\Gamification\Support\GamificationReports::definitions();
         $columns = static fn(string $r): array => array_column($defs[$r]['columns'], 0);

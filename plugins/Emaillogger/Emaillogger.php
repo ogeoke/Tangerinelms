@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Plugin\Emaillogger;
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
 class Emaillogger{
 

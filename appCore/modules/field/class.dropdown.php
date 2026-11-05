@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: class.dropdown.php 987 2007-02-28 17:25:05Z giovanni $
@@ -20,7 +21,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @author   Fabio Pirovano <fabio@docebo.com>
  */
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/class.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/class.field.php');
 
 class Field_Dropdown extends Field
 {
@@ -49,9 +50,9 @@ class Field_Dropdown extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -731,8 +732,8 @@ class Field_Dropdown extends Field
 
     public function _show_son()
     {
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
         $out = &$GLOBALS['page'];
 
         $out->setWorkingZone('content');
@@ -744,8 +745,8 @@ class Field_Dropdown extends Field
         $img_up = '<img class="valing-middle" src="' . getPathImage() . 'standard/up.png" alt="' . $std_lang->def('_MOVE_UP') . '" />';
         $img_down = '<img class="valing-middle" src="' . getPathImage() . 'standard/down.png" alt="' . $std_lang->def('_MOVE_DOWN') . '" />';
 
-        $id_son = FormaLms\lib\Get::req('idSon', DOTY_INT, 0);
-        $iop = FormaLms\lib\Get::req('iop', DOTY_STRING, '');
+        $id_son = Tangerine365\lib\Get::req('idSon', DOTY_INT, 0);
+        $iop = Tangerine365\lib\Get::req('iop', DOTY_STRING, '');
 
         if ($iop == 'moveup') {
             $this->_move_up($id_son);
@@ -838,9 +839,9 @@ class Field_Dropdown extends Field
     public function _edit_field()
     {
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -976,9 +977,9 @@ class Field_Dropdown extends Field
     public function _add_son()
     {
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -1097,11 +1098,11 @@ class Field_Dropdown extends Field
     public function _mod_son()
     {
         $idSon = importVar('idSon', true, 0);
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
         $out = &$GLOBALS['page'];
         $array_lang = [];
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
         if (isset($_POST['undo'])) {
             Util::jump_to($this->getUrl() . '&id_common='
@@ -1220,8 +1221,8 @@ class Field_Dropdown extends Field
     public function _del_son()
     {
         $idSon = importVar('idSon');
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
         $out = &$GLOBALS['page'];
 
         require_once _base_ . '/lib/lib.form.php';
@@ -1290,7 +1291,7 @@ class Field_Dropdown extends Field
 
     public function getAllSon($language = false)
     {
-        $lang = FormaLanguage::createInstance('field');
+        $lang = Tangerine365Language::createInstance('field');
         if (!$language) {
             $language = Lang::get();
         }
@@ -1330,7 +1331,7 @@ class Field_Dropdown extends Field
 
     public function getFlatAllSon()
     {
-        $lang = FormaLanguage::createInstance('field');
+        $lang = Tangerine365Language::createInstance('field');
 
         $sons = [];
         //find available son

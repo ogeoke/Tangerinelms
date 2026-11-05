@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Historical completion protection, checked on the source:
- *  - every Forma adapter states the ORIGINAL completion time of what it
+ *  - every Tangerine365 adapter states the ORIGINAL completion time of what it
  *    reports (withCompletedAt), from the persisted LMS record;
  *  - RuleEngine applies the cutoff before frequency, limits and
  *    idempotency; achievements and challenges use the same times;
@@ -42,10 +42,10 @@ final class HistoricalProtectionArchitectureTest extends TestCase
         return $out;
     }
 
-    public function testEveryFormaAdapterStatesTheOriginalCompletionTime(): void
+    public function testEveryTangerine365AdapterStatesTheOriginalCompletionTime(): void
     {
-        foreach (glob(self::plugin() . '/src/Integration/Forma/*EventAdapter.php') as $file) {
-            $code = self::code('src/Integration/Forma/' . basename($file));
+        foreach (glob(self::plugin() . '/src/Integration/Tangerine365/*EventAdapter.php') as $file) {
+            $code = self::code('src/Integration/Tangerine365/' . basename($file));
             $created = substr_count($code, 'NormalizedEvent::create(');
             if ($created === 0) {
                 continue;
@@ -53,7 +53,7 @@ final class HistoricalProtectionArchitectureTest extends TestCase
             $this->assertSame($created, substr_count($code, '->withCompletedAt('), basename($file) . ': every event it builds carries its original completion time');
             $this->assertStringNotContainsString('withCompletedAt($observedAt', $code, basename($file) . ': the observation time is never passed off as the completion time');
         }
-        $lo = self::code('src/Integration/Forma/LearningObjectCompletionEventAdapter.php');
+        $lo = self::code('src/Integration/Tangerine365/LearningObjectCompletionEventAdapter.php');
         $this->assertStringContainsString("Payload::instant(\$row['completed_at'])", $lo, 'learning objects: first_complete');
         $this->assertStringNotContainsString("instant(\$row['last_completed_at'])", $lo, 'last_complete is never the original completion');
         $this->assertStringContainsString('t.first_complete AS completed_at', self::code('src/Repositories/LmsSourceRepository.php'));

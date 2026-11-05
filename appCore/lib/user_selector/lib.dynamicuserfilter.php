@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.json.php';
 require_once _adm_ . '/lib/lib.field.php';
@@ -39,23 +40,23 @@ class DynamicUserFilter
     public function __construct($id)
     {
         $this->id = $id;
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
     }
 
     public function init()
     {
         YuiLib::load('container,menu,button');
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/lib/user_selector/lib.common.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/lib/user_selector/lib.dynamicuserfilter.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/lib/user_selector/lib.common.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/lib/user_selector/lib.dynamicuserfilter.js', true, true);
         if ($this->_use_other_fields) {
-            Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/lib/user_selector/lib.otherfieldtypes.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/lib/user_selector/lib.otherfieldtypes.js', true, true);
         }
     }
 
     private function getStandardFieldsList()
     {
-        $lang = FormaLanguage::createInstance('standard', 'framework');
+        $lang = Tangerine365Language::createInstance('standard', 'framework');
 
         $fields = [
             ['id' => _STANDARD_FIELDS_PREFIX . '_0', 'name' => sanitizeData(Lang::t('_USERNAME', 'standard')),         'type' => _FIELD_TYPE_TEXT, 'standard' => true],
@@ -110,7 +111,7 @@ class DynamicUserFilter
 
         $temp = [];
         foreach ($types as $key => $val) {
-            require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/field/' , $val['type_file']);
+            require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/field/' , $val['type_file']);
             $quest_obj = new $val['type_class'](null);
             $temp[] = $quest_obj->getClientClassObject();
         }
@@ -153,7 +154,7 @@ class DynamicUserFilter
 
     public function get($domready = true, $tags = true)
     {
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
         $output = [];
 
         $js_initsel = '';
@@ -213,7 +214,7 @@ class DynamicUserFilter
     {
         $output = false;
         $_testvar = '';
-        $f_arr = ($param ? $param : FormaLms\lib\Get::req($this->id . '_input', DOTY_MIXED, false));
+        $f_arr = ($param ? $param : Tangerine365\lib\Get::req($this->id . '_input', DOTY_MIXED, false));
 
         if (!$user_to_check) {
             return $output;
@@ -222,7 +223,7 @@ class DynamicUserFilter
             return $output;
         }
 
-        $a_obj = \FormaLms\lib\Forma::getAclManager();
+        $a_obj = \Tangerine365\lib\Tangerine365::getAclManager();
         $fman = new FieldList();
 
         $filter = $this->json->decode(stripslashes($f_arr));
@@ -312,7 +313,7 @@ class DynamicUserFilter
     {
         $json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
 
-        $f_arr = ($param ? $param : urldecode(stripslashes(FormaLms\lib\Get::req($this->id . '_input', DOTY_STRING, false))));
+        $f_arr = ($param ? $param : urldecode(stripslashes(Tangerine365\lib\Get::req($this->id . '_input', DOTY_STRING, false))));
 
         $filter = is_string($f_arr) ? $json->decode(stripslashes($f_arr)) : $f_arr;
         $conds = $filter['filters'];
@@ -326,11 +327,11 @@ class DynamicUserFilter
 
         $output = [];
         $json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $a_obj = new FormaACLManager();
+        $a_obj = new Tangerine365ACLManager();
         $fman = new FieldList();
 
-        $user_to_check = FormaLms\lib\Get::req('user', DOTY_INT, false);
-        $f_arr = ($param ? $param : urldecode(stripslashes(FormaLms\lib\Get::req($this->id . '_input', DOTY_STRING, false))));
+        $user_to_check = Tangerine365\lib\Get::req('user', DOTY_INT, false);
+        $f_arr = ($param ? $param : urldecode(stripslashes(Tangerine365\lib\Get::req($this->id . '_input', DOTY_STRING, false))));
 
         $filter = is_string($f_arr) ? $json->decode(stripslashes($f_arr)) : $f_arr;
         $exclusive = $filter['exclusive'];
@@ -480,7 +481,7 @@ class DynamicUserFilter
                     : ''
                 );
         } else {
-            $query = $base_query . ' WHERE 0 '
+            $query = $base_query . ' WHERE 1 = 0 '
                 . (!empty($std_condition)
                     ? ' OR  ( ' . implode(' ) OR idst IN ( ', $std_condition) . ' ) '
                     : ''

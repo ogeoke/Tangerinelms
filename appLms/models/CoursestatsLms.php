@@ -1,19 +1,20 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CoursestatsLms extends Model
 {
@@ -23,7 +24,7 @@ class CoursestatsLms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->tables = [
             'organization' => '%lms_organization',
             'commontrack' => '%lms_commontrack',
@@ -92,7 +93,7 @@ class CoursestatsLms extends Model
     {
         if (is_array($pagination)) {
             $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-            $results = (isset($pagination['rowsPerPage']) ? $pagination['rowsPerPage'] : FormaLms\lib\Get::sett('visuItem', 25));
+            $results = (isset($pagination['rowsPerPage']) ? $pagination['rowsPerPage'] : Tangerine365\lib\Get::sett('visuItem', 25));
 
             // Default order
             $sort = 'u.userid';
@@ -222,7 +223,7 @@ class CoursestatsLms extends Model
 
         if (is_array($pagination)) {
             $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-            $rowsPerPage = (isset($pagination['rowsPerPage']) ? $pagination['rowsPerPage'] : FormaLms\lib\Get::sett('visuItem', 10));
+            $rowsPerPage = (isset($pagination['rowsPerPage']) ? $pagination['rowsPerPage'] : Tangerine365\lib\Get::sett('visuItem', 10));
 
             if (isset($pagination['order_column'])) {
                 switch ($pagination['order_column']) {
@@ -284,7 +285,7 @@ class CoursestatsLms extends Model
         if ($res) {
             $scores = $this->getLOScores($id_course, $id_user); //actually only tests can be scored
 
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
 
             foreach ($res as $obj) {
                 if (((bool) $obj['visible'] === false) && $export) {
@@ -369,7 +370,7 @@ class CoursestatsLms extends Model
 
         if (is_array($pagination)) {
             $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-            $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 10));
+            $results = (isset($pagination['results']) ? $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 10));
 
             if (isset($pagination['dir'])) {
                 switch (strtolower($pagination['dir'])) {
@@ -857,7 +858,7 @@ class CoursestatsLms extends Model
             list($type) = $this->db->fetch_row($res);
         }
         if (is_array($types) && isset($types[$type])) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $types[$type]->fileName);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $types[$type]->fileName);
             $classname = $types[$type]->className;
             $output = new $classname($id_lo);
         }
@@ -886,7 +887,7 @@ class CoursestatsLms extends Model
             list($type) = $this->db->fetch_row($res);
         }
         if (is_array($types) && isset($types[$type])) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $types[$type]->fileNameTrack);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $types[$type]->fileNameTrack);
             $classname = $types[$type]->classNameTrack;
             if($idResource !==false){
                 $output = new $classname($id_track,$idResource);

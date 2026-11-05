@@ -1201,3 +1201,60 @@ document.addEventListener('click', function (e) {
         }
     });
 });
+
+// The learning object manager (compiled bundle) asks "Are you sure you want to delete ..." with the browser's confirm().
+// Show the same dialog as the other deletes instead: cancel the native call, ask in confirmAction, then replay the click
+// that started it and let that one confirm() answer yes.
+(function () {
+    var nativeConfirm = window.confirm;
+    var lastClicked = null;
+    var approved = false;
+
+    document.addEventListener('mousedown', function (e) {
+        lastClicked = e.target;
+    }, true);
+    document.addEventListener('click', function (e) {
+        lastClicked = e.target;
+    }, true);
+
+    window.confirm = function (message) {
+        var text = String(message || '');
+        if (approved) {
+            approved = false;
+
+            return true;
+        }
+        if (text.indexOf('Are you sure you want to delete') !== 0 || typeof window.confirmAction !== 'function'
+            || !lastClicked || !lastClicked.isConnected) {
+            return nativeConfirm.call(window, message);
+        }
+        var target = lastClicked;
+        var named = text.match(/"(.*)"/);
+        window.confirmAction({
+            isDelete: true,
+            message: named ? 'Are you sure you want to delete "' + named[1] + '"? This action cannot be reversed.' : undefined,
+            onConfirm: function () {
+                approved = true;
+                target.click();
+                approved = false;
+            }
+        });
+
+        return false;
+    };
+})();
+
+// A dropdown that opens below the visible area (e.g. "Create new" in a short window) is scrolled into view,
+// so its last items are not hidden until the page is scrolled by hand.
+document.addEventListener('click', function (e) {
+    var toggle = e.target.closest && e.target.closest('[data-bs-toggle="dropdown"], [data-toggle="dropdown"], .dropdown-toggle');
+    if (!toggle) {
+        return;
+    }
+    setTimeout(function () {
+        var menu = (toggle.parentElement && toggle.parentElement.querySelector('.dropdown-menu.show')) || null;
+        if (menu && menu.getBoundingClientRect().bottom > window.innerHeight) {
+            menu.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        }
+    }, 80);
+});

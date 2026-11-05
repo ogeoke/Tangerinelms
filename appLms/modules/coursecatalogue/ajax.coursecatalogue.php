@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package course management
@@ -19,22 +20,22 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * @category ajax server
  */
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     require_once _lms_ . '/lib/lib.course.php';
     require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
-    $lang = FormaLanguage::createInstance('standard', 'framework');
+    $lang = Tangerine365Language::createInstance('standard', 'framework');
 
 
-    $lang = FormaLanguage::createInstance('catalogue', 'lms');
-    $lang = FormaLanguage::createInstance('course', 'lms');
+    $lang = Tangerine365Language::createInstance('catalogue', 'lms');
+    $lang = Tangerine365Language::createInstance('course', 'lms');
 
-    $man_course = new FormaCourse(importVar('id_course', true, 0));
+    $man_course = new Tangerine365Course(importVar('id_course', true, 0));
     $course_name = $man_course->getValue('name');
 
     $string = $lang->def('_THANKS_LOGIN_OR_REGISTER');
     $string = substr($string, strpos($string, '<a'));
 
-    $subst = ['[name]' => $course_name, '[link_register]' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_];
+    $subst = ['[name]' => $course_name, '[link_register]' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _register_];
     $value = [
         'next_op' => '',
         'id' => 'course_editions',
@@ -47,16 +48,16 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     $output = $json->encode($value);
     aout($output);
 } else {
-    $op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
+    $op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
     switch ($op) {
         case 'getLang':
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('cart', 'ecom');
+            $lang = Tangerine365Language::createInstance('cart', 'ecom');
 
-            $idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+            $idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+            $userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
             $user_info = $acl_man->getUser($idst, false);
 
             $user_email = $user_info[ACL_INFO_EMAIL];
@@ -71,9 +72,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
          break;
 
         case 'getCartSummary':
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('cart', 'ecom');
+            $lang = Tangerine365Language::createInstance('cart', 'ecom');
 
             require_once $GLOBALS['where_ecom'] . '/lib/lib.cart.php';
             $cart = Cart::createInstance();
@@ -105,14 +106,14 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             require_once _lms_ . '/lib/lib.course.php';
             require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
 
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('course', 'lms');
+            $lang = Tangerine365Language::createInstance('course', 'lms');
 
             $id_course = importVar('id_course', true, 0);
             $normal_subs = importVar('normal_subs', true, 0);
 
-            $man_course = new FormaCourse($id_course);
+            $man_course = new Tangerine365Course($id_course);
             $cinfo = $man_course->getAllInfo();
 
             require_once _lms_ . '/lib/lib.classroom.php';
@@ -123,7 +124,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $cinfo['classrooms'] = (isset($classrooms[$cinfo['classrooms']]) ? $classrooms[$cinfo['classrooms']] : false);
 
             $man_courseuser = new Man_CourseUser();
-            $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+            $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
 
             $select_edition = ' SELECT * ';
             $from_edition = ' FROM %lms_course_edition';
@@ -182,10 +183,10 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $id_course = importVar('id_course', true, 0);
             $evaluation = importVar('evaluation');
 
-            $man_course = new FormaCourse($id_course);
+            $man_course = new Tangerine365Course($id_course);
             $man_courseuser = new Man_CourseUser();
 
-            $user_score = $man_courseuser->getUserCourseScored(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $user_score = $man_courseuser->getUserCourseScored(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
             $score = 0;
             switch ($evaluation) {
@@ -213,7 +214,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                  break;
             }
 
-            $new_score = $man_course->voteCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $score, $userscore_to_save);
+            $new_score = $man_course->voteCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $score, $userscore_to_save);
 
             $value = ['id_course' => importVar('id_course', true, 0),
                         'evaluation' => $evaluation,
@@ -232,20 +233,20 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         case 'course_action_confirm':
             require_once _lms_ . '/lib/lib.course.php';
             require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-                $lang = FormaLanguage::createInstance('catalogue', 'lms');
-                $lang = FormaLanguage::createInstance('course', 'lms');
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
+                $lang = Tangerine365Language::createInstance('catalogue', 'lms');
+                $lang = Tangerine365Language::createInstance('course', 'lms');
 
-                $man_course = new FormaCourse(importVar('id_course', true, 0));
+                $man_course = new Tangerine365Course(importVar('id_course', true, 0));
                 $course_name = $man_course->getValue('name');
 
                 $string = $lang->def('_THANKS_LOGIN_OR_REGISTER');
                 $string = substr($string, strpos($string, '<a'));
 
-                $subst = ['[name]' => $course_name, '[link_register]' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_];
+                $subst = ['[name]' => $course_name, '[link_register]' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _register_];
                 $value = [
                     'next_op' => '',
                     'id' => 'course_editions',
@@ -258,15 +259,15 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     define('_ECOM_CURRENCY', $currency_label);
                 }
 
-                $lang = FormaLanguage::createInstance('course', 'lms');
+                $lang = Tangerine365Language::createInstance('course', 'lms');
 
                 $id_course = importVar('id_course', true, 0);
 
-                $man_course = new FormaCourse($id_course);
+                $man_course = new Tangerine365Course($id_course);
                 $cinfo = $man_course->getAllInfo();
 
                 $man_courseuser = new Man_CourseUser();
-                $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+                $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
 
                 // retrive subscribed -----------------------------------------------------
                 $select_count = 'SELECT COUNT(*) as user_count ';
@@ -314,20 +315,20 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         case 'course_action_confirm_edition':
             require_once _lms_ . '/lib/lib.course.php';
             require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-                $lang = FormaLanguage::createInstance('catalogue', 'lms');
-                $lang = FormaLanguage::createInstance('course', 'lms');
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
+                $lang = Tangerine365Language::createInstance('catalogue', 'lms');
+                $lang = Tangerine365Language::createInstance('course', 'lms');
 
-                $man_course = new FormaCourse(importVar('id_course', true, 0));
+                $man_course = new Tangerine365Course(importVar('id_course', true, 0));
                 $course_name = $man_course->getValue('name');
 
                 $string = $lang->def('_THANKS_LOGIN_OR_REGISTER');
                 $string = substr($string, strpos($string, '<a'));
 
-                $subst = ['[name]' => $course_name, '[link_register]' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_];
+                $subst = ['[name]' => $course_name, '[link_register]' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _register_];
                 $value = [
                     'next_op' => '',
                     'id' => 'course_editions',
@@ -335,7 +336,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     'content' => str_replace(array_keys($subst), $subst, $string),
                 ];
             } else {
-                $lang = FormaLanguage::createInstance('catalogue', 'lms');
+                $lang = Tangerine365Language::createInstance('catalogue', 'lms');
 
                 $value = [
                     'next_op' => '',
@@ -362,7 +363,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $comment_data = [
                 AJCOMM_EXTKEY => $id_course,
-                AJCOMM_AUTHOR => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                AJCOMM_AUTHOR => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 AJCOMM_POSTED => date('Y-m-d H:i:s'),
                 AJCOMM_TEXTOF => importVar('text_of'),
                 AJCOMM_TREE => '',
@@ -372,16 +373,16 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $ax_comm->addComment($comment_data);
 
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('catalogue', 'lms');
+            $lang = Tangerine365Language::createInstance('catalogue', 'lms');
 
             $ax_rend = new AjaxCommentRender('catalogue', 'lms');
 
             $man_courseuser = new Man_CourseUser();
-            $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+            $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 $ax_comm->canReply(false);
             } else {
                 $ax_comm->canReply(isset($usercourses[$id_course]));
@@ -417,9 +418,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             require_once _adm_ . '/lib/lib.ajax_comment.php';
             require_once _lms_ . '/lib/lib.course.php';
 
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('catalogue', 'lms');
+            $lang = Tangerine365Language::createInstance('catalogue', 'lms');
 
             $comment_id = importVar('comment_id', true, 0);
             $id_course = importVar('id_course', true, 0);
@@ -429,9 +430,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $ax_rend = new AjaxCommentRender('catalogue', 'lms');
 
             $man_courseuser = new Man_CourseUser();
-            $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+            $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 $ax_comm->canReply(false);
             } else {
                 $ax_comm->canReply(isset($usercourses[$id_course]));
@@ -467,18 +468,18 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             require_once _adm_ . '/lib/lib.ajax_comment.php';
             require_once _lms_ . '/lib/lib.course.php';
 
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('catalogue', 'lms');
+            $lang = Tangerine365Language::createInstance('catalogue', 'lms');
 
             $id_course = importVar('id_course', true, 0);
             $ax_comm = new AjaxComment('course', 'lms');
             $ax_rend = new AjaxCommentRender('catalogue', 'lms');
 
             $man_courseuser = new Man_CourseUser();
-            $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+            $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 $ax_comm->canReply(false);
             } else {
                 $ax_comm->canReply(isset($usercourses[$id_course]));
@@ -510,19 +511,19 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
          break;
         case 'course_materials':
             require_once _lms_ . '/lib/lib.course.php';
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('course', 'lms');
+            $lang = Tangerine365Language::createInstance('course', 'lms');
 
             $id_course = importVar('id_course', true);
-            $course_man = new FormaCourse($id_course);
+            $course_man = new Tangerine365Course($id_course);
             $course_mat = $course_man->getValue('img_material');
 
             $html = '<ul class="course_editions">';
             if ($course_mat != '') {
                 $html .= '<li><b>[' . $course_man->getValue('code') . '] ' . $course_man->getValue('name') . ' ' . $course_mat . '</b>'
                     . '<div class="align_right">'
-                    . '<a href="index.php?modname=' . (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()
+                    . '<a href="index.php?modname=' . (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()
                                 ? 'login'
                                 : 'coursecatalogue') . '&amp;op=donwloadmaterials'
                             . '&amp;id_course=' . $id_course . '">'
@@ -549,7 +550,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                                                 $lang->def('_EDTION_TIME'));
                     }
                     $html .= '<div class="popup_materials">'
-                            . '<a href="index.php?modname=' . (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()
+                            . '<a href="index.php?modname=' . (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()
                                 ? 'login'
                                 : 'coursecatalogue') . '&amp;op=donwloadmaterials'
                                 . '&amp;id_course=' . $ed_info['idCourse'] . '&amp;edition_id=' . $ed_info['idCourseEdition'] . '">'
@@ -578,12 +579,12 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             require_once _lms_ . '/lib/lib.course.php';
             require_once _base_ . '/lib/lib.multimedia.php';
 
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('course', 'lms');
+            $lang = Tangerine365Language::createInstance('course', 'lms');
 
             $id_course = importVar('id_course', true);
-            $course_man = new FormaCourse($id_course);
+            $course_man = new Tangerine365Course($id_course);
             $course_demo = $course_man->getValue('course_demo');
 
             $ext = end(explode('.', $course_demo));
@@ -592,7 +593,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 'next_op' => '',
                 'id' => 'course_materials',
                 'title' => $lang->def('_DEMO'),
-                'content' => getEmbedPlay('/appLms/' . FormaLms\lib\Get::sett('pathcourse'), $course_demo, $ext, '450', '450', false, false, '../../' . $GLOBALS['where_files_relative']),
+                'content' => getEmbedPlay('/appLms/' . Tangerine365\lib\Get::sett('pathcourse'), $course_demo, $ext, '450', '450', false, false, '../../' . $GLOBALS['where_files_relative']),
             ];
             require_once _base_ . '/lib/lib.json.php';
 
@@ -601,9 +602,9 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             aout($output);
          break;
         default:
-            $lang = FormaLanguage::createInstance('standard', 'framework');
+            $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-            $lang = FormaLanguage::createInstance('catalogue', 'framework');
+            $lang = Tangerine365Language::createInstance('catalogue', 'framework');
 
             $value = [
                 'next_op' => 'prova',

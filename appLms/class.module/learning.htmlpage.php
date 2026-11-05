@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/learning.object.php';
 
@@ -74,7 +75,7 @@ class Learning_Htmlpage extends Learning_Object
     {
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/htmlpage/htmlpage.php';
         addpage($this);
@@ -94,7 +95,7 @@ class Learning_Htmlpage extends Learning_Object
         $this->id = $id;
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/htmlpage/htmlpage.php';
         modpage($this);
@@ -110,15 +111,18 @@ class Learning_Htmlpage extends Learning_Object
      **/
     public function del($id, $back_url = null)
     {
-        checkPerm('view', false, 'storage');
+        // the admin area (course deletion) already checked the admin's permissions
+        if (!defined('CORE')) {
+            checkPerm('view', false, 'storage');
+        }
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         $delete_query = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage
 		WHERE idPage = '" . $id . "'";
         if (!sql_query($delete_query)) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage'));
 
             return false;
         }
@@ -126,7 +130,7 @@ class Learning_Htmlpage extends Learning_Object
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_htmlpage_attachment
 		WHERE idpage = '" . $id . "'";
         if (!sql_query($delete_query)) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage'));
 
             return false;
         }
@@ -209,7 +213,7 @@ class Learning_Htmlpage extends Learning_Object
         // NOTE: Track only if $idReference is present
         if ($idReference !== false) {
             require_once _lms_ . '/class.module/track.htmlpage.php';
-            list($exist, $idTrack) = Track_Htmlpage::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $this->id, true);
+            list($exist, $idTrack) = Track_Htmlpage::getIdTrack($idReference, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $this->id, true);
             if ($exist) {
                 $ti = new Track_Htmlpage($idTrack);
                 $ti->setDate(date('Y-m-d H:i:s'));
@@ -219,7 +223,7 @@ class Learning_Htmlpage extends Learning_Object
                 $ti->update();
             } else {
                 $ti = new Track_Htmlpage(false);
-                $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'in-progress', 'htmlpage');
+                $ti->createTrack($idReference, $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'in-progress', 'htmlpage');
             }
         }
 
@@ -253,7 +257,7 @@ class Learning_Htmlpage extends Learning_Object
             . getBackUi(str_replace('&', '&amp;', $this->back_url), Lang::t('_BACK'))
             . '</div>', 'content');
 
-            Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/htmlpage/htmlpage.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/htmlpage/htmlpage.js', true, true);
     }
 
     /**
@@ -314,14 +318,14 @@ class Learning_Htmlpage extends Learning_Object
         // NOTE: Track only if $idReference is present
         if ($idReference !== false) {
             require_once _lms_ . '/class.module/track.htmlpage.php';
-            list($exist, $idTrack) = Track_Htmlpage::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $this->id, true);
+            list($exist, $idTrack) = Track_Htmlpage::getIdTrack($idReference, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $this->id, true);
             if ($exist) {
                 $ti = new Track_Htmlpage($idTrack);
                 $ti->status = 'completed';
                 $ti->update();
             } else {
                 $ti = new Track_Htmlpage(false);
-                $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'htmlpage');
+                $ti->createTrack($idReference, $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'htmlpage');
             }
         }
         Util::jump_to($back_url);

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category 	interaction
@@ -561,11 +562,15 @@ class Form
       $date_format = $regset->date_token;
     }
 
-    $_lang = \FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.lang_code');
+    $_lang = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.lang_code');
     $date_format = str_replace(['%d', '%m', '%Y', '-'], ['dd', 'mm', 'yyyy', '-'], $date_format);
     $date_picker_other_param = ' data-provide="datepicker"
     								 data-date-autoclose=true data-date-language="' . $_lang .
       '" data-date-format="' . $date_format . '" ' . $other_param;
+    // show the expected format, so a date typed in another order (2026-10-26) is not silently misread
+    if (strpos($other_param, 'placeholder=') === false) {
+      $date_picker_other_param .= ' placeholder="' . $date_format . '"';
+    }
 
     $iso = Format::dateDb($value, 'date');
 
@@ -661,7 +666,7 @@ class Form
       . "\n\t" . 'name="' . $name . '" '
       . "\n\t" . 'maxlength="' . $maxlenght . '" '
       . "\n\t" . 'value="' . $value . '" '
-      . "\n\t" . 'autocomplete="off" '
+      . "\n\t" . (strpos((string) $other_param, 'autocomplete=') === false ? 'autocomplete="off" ' : '')
       . "\n\t" . 'alt="' . $alt_name . '"' . ($other_param != '' ? ' ' . $other_param : '') . ' />';
   }
 
@@ -947,7 +952,7 @@ class Form
     $i = 0;
     if (is_array($all_value)) {
       foreach ($all_value as $key => $value) {
-        $img = ($value['image'] !== '' ? $GLOBALS['where_files_relative'] . '/appLms/label/' . $value['image'] : FormaLms\lib\Get::tmpl_path('base') . 'images/course/label_image.png');
+        $img = ($value['image'] !== '' ? $GLOBALS['where_files_relative'] . '/appLms/label/' . $value['image'] : Tangerine365\lib\Get::tmpl_path('base') . 'images/course/label_image.png');
         $data_content = ' data-content="<img src=' . $img . ' height=25 width=25>&nbsp;' . $value['title'] . '"';
         $s = ($selected == $key) ? ' selected ' : '';
         $html_code .= '<option' . $data_content . ' value=' . $key . $s . '></option>' . "\n";

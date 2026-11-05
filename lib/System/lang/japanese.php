@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - インストール');
+define('_INSTALLER_TITLE', 'Tangerine365 - インストール');
 define('_NEXT', '進む');
 define('_BACK', '戻る');
 define('_LOADING', 'ローディング');
@@ -19,22 +20,7 @@ define('_TRY_AGAIN', 'もう一度試す');
 //--------------------------------------
 define('_TITLE_STEP1', 'ステップ1: 言語を選ぶ');
 define('_LANGUAGE', '言語');
-define('_INSTALLER_INTRO_TEXT', 'formalms.orgは複雑な組織、企業市場、政府、医療等のためのオープンソースのE-ラーニングフレームワークであるforma.lmsを開発している会社です。
-	<p><b>主要機能</b></p>
-	<ul>
-		<li>Scorm 1.2と2004のサポート</li>
-		<li>各種トレーニングモデルに設定可能 (セルフトレーニング, ブレンドラーニング, コラボレートラーニング, ソーシャルラーニング)</li>
-		<li>テスト、各種フォーマットによるファイルダウンロード、 ウェブページ、FAQ、用語集、リンクコレクションに対応したオーサリングツール</li>
-		<li><b>フォーラム</b>, <b>Wiki</b>, <b>チャット</b>, <b>プロジェクト管理</b>, <b>リポジトリ</b>などのコラボレーション機能</li>
-		<li>才能や能力の管理、ギャップ解析や自己開発計画</li>
-		<li>PDF証明の生成や印刷</li>
-		<li>人的資源管理ソフトウェア(<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...)や他企業のサービス(<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> などのカスタムメイドソリューション)のサードパーティインターフェイスのサポート</li>
-		<li><b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b>, <b>Linkedin</b>などのソーシャル機能サポート</li>
-		<li>フルカスタマイズ可能なリポートシステムとビジネスインテリジェンス</li>
-		<li>作りこまれたサブ管理者機能、地域や国の管理機能</li>
-		<li>多言語サポートとLTR(左から右)とRTL(右から左)のサポート。25の言語をサポート</li>
-		<li>モバイル機器のサポート</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'ステップ2: 情報');
 define('_SERVERINFO', 'サーバ情報');
@@ -59,7 +45,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'forma.lmsバージョン');
+define('_VERSION', 'Tangerine365バージョン');
 define('_START', '開始');
 define('_END', '終了');
 // -----------------------------------------
@@ -129,7 +115,7 @@ define('_DOWNLOAD_CONFIG', 'configをダウンロード');
 define('_CHECKED_DIRECTORIES', 'ファイルが保存されるディレクトリが存在しないか必要なパーミッションがありません');
 define('_CHECKED_FILES', '一部のファイルに適切なパーミッションがありません');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - アップグレード');
+define('_UPGRADER_TITLE', 'Tangerine365 - アップグレード');
 define('_UPGRADE_CONFIG', 'config.phpをアップグレード中');
 define('_UPG_CONFIG_OK', 'config.phpは無事アップデートされました');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

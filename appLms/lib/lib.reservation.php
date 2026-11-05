@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * Variable to read the array returned by the viewEvents() function
@@ -111,7 +112,7 @@ class Man_Reservation
      */
     public function getCategoryName($id_category)
     {
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         if ($id_category == 0) {
             return $lang->def('_UNDEFINITED');
@@ -179,7 +180,7 @@ class Man_Reservation
      */
     public function getCategory($id_course = false)
     {
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
         $tenant_query = getTenantQuery($this->getTableCategory());
         $query = 'SELECT idCategory, name' .
                 ' FROM ' . $this->getTableCategory() . '';
@@ -222,7 +223,7 @@ class Man_Reservation
      */
     public function getLaboratories()
     {
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
         $tenant_query = getTenantQuery($this->getTableClassroom());
         $query = 'SELECT idClassroom, name' .
                 ' FROM ' . $this->getTableClassroom() . ' WHERE 1 ' . $tenant_query;
@@ -342,7 +343,7 @@ class Man_Reservation
         $idst_user = [];
         $idst_user = $this->getSubscribedUserIdst($id_event);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $user_info = [];
         $user_info = &$acl_man->getUsers($idst_user);
@@ -692,30 +693,30 @@ class Man_Reservation
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => 'reservation',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource($resourceType, $id, $name !== null ? stripslashes((string) $name) : null),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource($resourceType, $id, $name !== null ? stripslashes((string) $name) : null),
             'context' => $context,
         ];
         $related = [];
         if ($idCourse) {
-            $related[] = \FormaLms\lib\Audit\AuditLog::course((int) $idCourse);
-        } elseif ($course = \FormaLms\lib\Audit\AuditLog::currentCourse()) {
+            $related[] = \Tangerine365\lib\Audit\AuditLog::course((int) $idCourse);
+        } elseif ($course = \Tangerine365\lib\Audit\AuditLog::currentCourse()) {
             $related[] = $course;
         }
         if ($idUser) {
-            $related[] = \FormaLms\lib\Audit\AuditLog::user((int) $idUser);
+            $related[] = \Tangerine365\lib\Audit\AuditLog::user((int) $idUser);
         }
         if ($related) {
             $event['related'] = $related;
             $event['related_label'] = $idUser ? 'Course and user' : 'Course';
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, $event);
+        \Tangerine365\lib\Audit\AuditLog::record($action, $event);
     }
 
     public function addEvents($id_course, $id_laboratory, $id_category, $title, $description, $date, $max_user, $deadline, $from_time, $to_time)
     {
         $control = $this->controlLaboratoryStatus($id_laboratory, $from_time, $to_time, $date);
-        $db =\FormaLms\db\DbConn::getInstance();
+        $db =\Tangerine365\db\DbConn::getInstance();
 
         if (!$control) {
             return false;
@@ -818,7 +819,7 @@ class Man_Reservation
      */
     public function viewEvents($id_course = false, $order_by = false)
     {
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
         $tenant_query = getTenantQuery($this->getTableEvents(), 'e');
 
         if ($id_course) {
@@ -892,7 +893,7 @@ class Man_Reservation
      */
     public function viewEventsForSubscribedTab($id_course = false, $order_by = false)
     {
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
         $tenant_query = getTenantQuery($this->getTableEvents(), 'e');
         if ($id_course) {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name, l.name' .
@@ -963,7 +964,7 @@ class Man_Reservation
      */
     public function viewPastEvents($id_course = false, $id_user, $order_by = false)
     {
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
         $tenant_query = getTenantQuery($this->getTableEvents(), 'e');
         if ($id_course) {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name' .
@@ -1041,7 +1042,7 @@ class Man_Reservation
      */
     public function viewMyEvents($id_course = false, $id_user, $order_by = false)
     {
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         if ($id_course) {
             $query = 'SELECT e.idEvent, e.idCourse, e.idLaboratory, e.idCategory, e.title, e.description, e.date, e.maxUser, e.deadLine, e.fromTime, e.toTime, c.name, l.name' .
@@ -1210,7 +1211,7 @@ class Man_Reservation
 
     public function viewCategory($id_course = false)
     {
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
         $tenant_query = getTenantQuery($this->getTableCategory());
         $query = 'SELECT idCategory, name, idCourse, maxSubscription' .
                 ' FROM ' . $this->getTableCategory() . '';

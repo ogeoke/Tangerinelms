@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class CoursereminderAlmsController extends AlmsController
 {
@@ -36,8 +36,8 @@ class CoursereminderAlmsController extends AlmsController
         $this->requestObj = $this->request->request->all();
         $this->queryString = $this->request->query->all();
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.css?v='.time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.js?v='.time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.css?v='.time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.js?v='.time();
 
     }
 
@@ -106,7 +106,7 @@ class CoursereminderAlmsController extends AlmsController
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
-        switch (FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '')) {
             case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
             case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
         }
@@ -181,11 +181,11 @@ class CoursereminderAlmsController extends AlmsController
             }
             $ok = $this->model->setCourseReminder($courseId, $enabled) && $this->model->setCourseIntervalMode($courseId, $custom);
             if ($ok) {
-                \FormaLms\lib\Audit\AuditLog::record('Course Reminder Intervals Choice', [
+                \Tangerine365\lib\Audit\AuditLog::record('Course Reminder Intervals Choice', [
                     'summary' => 'Reminders of a course updated',
                     'event_type' => 'course.reminder_updated',
                     'category' => 'course',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::course($courseId),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::course($courseId),
                     'context' => ['Reminders' => $enabled ? 'on' : 'off', 'Intervals' => $custom ? 'own' : 'default'],
                 ]);
             }
@@ -208,11 +208,11 @@ class CoursereminderAlmsController extends AlmsController
         $res = false;
 
         if ($this->model->saveReminder($reminderType, $message, $subject, $isActive)) {
-            \FormaLms\lib\Audit\AuditLog::record('Course Reminder Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Reminder Update', [
                 'summary' => 'Course reminder message and status updated',
                 'event_type' => 'course_reminder.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_reminder', null, (string) $reminderType, ['label' => 'Course Reminder']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_reminder', null, (string) $reminderType, ['label' => 'Course Reminder']),
                 'context' => ['Subject' => (string) $subject, 'Active' => $isActive ? 'yes' : 'no'],
             ]);
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=ok');
@@ -250,11 +250,11 @@ class CoursereminderAlmsController extends AlmsController
         }
 
         if ($this->model->saveReminderInterval($reminderType, $intervalId, $days, $hours, $mins, $courseId)) {
-            \FormaLms\lib\Audit\AuditLog::record(empty($intervalId) ? 'Course Reminder Interval Creation' : 'Course Reminder Interval Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record(empty($intervalId) ? 'Course Reminder Interval Creation' : 'Course Reminder Interval Edit', [
                 'summary' => empty($intervalId) ? 'Course reminder interval added' : 'Course reminder interval updated',
                 'event_type' => empty($intervalId) ? 'course_reminder.interval_created' : 'course_reminder.interval_updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_reminder', null, (string) $reminderType, ['label' => 'Course Reminder']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_reminder', null, (string) $reminderType, ['label' => 'Course Reminder']),
                 'context' => ['Days' => (string) $days, 'Hours' => (string) $hours, 'Minutes' => (string) $mins, 'Course' => $courseId > 0 ? (string) $courseId : 'all (default)'],
             ]);
             $this->finish(true, $back . '&res=ok');
@@ -276,11 +276,11 @@ class CoursereminderAlmsController extends AlmsController
         $res = false;
 
         if ($this->model->deleteReminderInterval($intervalId)) {
-            \FormaLms\lib\Audit\AuditLog::record('Course Reminder Interval Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Reminder Interval Deletion', [
                 'summary' => 'Course reminder interval deleted',
                 'event_type' => 'course_reminder.interval_deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_reminder', $intervalId, 'Reminder interval', ['label' => 'Course Reminder']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_reminder', $intervalId, 'Reminder interval', ['label' => 'Course Reminder']),
             ]);
             $this->finish(true, $courseId > 0 ? 'index.php?r=alms/course/show&res=ok' : 'index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=ok');
         } else {
@@ -295,18 +295,18 @@ class CoursereminderAlmsController extends AlmsController
             echo 'Access denied.';
             exit;
         }
-        $courseId = FormaLms\lib\Get::req('courseid', DOTY_INT, -1);
-        $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
+        $courseId = Tangerine365\lib\Get::req('courseid', DOTY_INT, -1);
+        $action = Tangerine365\lib\Get::req('action', DOTY_INT, -1);
         $output = [];
 
         if ($courseId > 0 && in_array($action, [0, 1])) {
             $resp = $this->model->setCourseReminder($courseId, $action);
             if ($resp) {
-                \FormaLms\lib\Audit\AuditLog::record($action == 1 ? 'Course Reminders Enabled' : 'Course Reminders Disabled', [
+                \Tangerine365\lib\Audit\AuditLog::record($action == 1 ? 'Course Reminders Enabled' : 'Course Reminders Disabled', [
                     'summary' => $action == 1 ? 'Reminders enabled for a course' : 'Reminders disabled for a course',
                     'event_type' => 'course.reminder_updated',
                     'category' => 'course',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::course($courseId),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::course($courseId),
                 ]);
             }
 

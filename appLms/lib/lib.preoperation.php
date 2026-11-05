@@ -1,62 +1,63 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-$request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+$request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
 
 $session = $request->getSession();
 
 $eventData = Events::trigger('lms.index.preoperation');
 
 // access granted only if user is logged in
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) { // !isset($_GET['no_redirect']) && !isset($_POST['no_redirect']) XXX: redirection???
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) { // !isset($_GET['no_redirect']) && !isset($_POST['no_redirect']) XXX: redirection???
     // save requested page in session to call it after login
     $loginRedirect = $_SERVER['REQUEST_URI'];
 
     // redirect to index
-    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?login_redirect=' . urlencode($loginRedirect));
+    Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?login_redirect=' . urlencode($loginRedirect));
 }
 
 // get maintenence setting
 
-$maintenance = \FormaLms\lib\Get::sett('maintenance');
+$maintenance = \Tangerine365\lib\Get::sett('maintenance');
 
 // handling maintenece
-if ($maintenance == 'on' && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+if ($maintenance == 'on' && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
     // only god admins can access maintenence - logout the user
-    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_);
+    Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _logout_);
 }
 
 //handle concurrent user login restriction
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-    $stopConcurrentUser = \FormaLms\lib\Get::sett('stop_concurrent_user') === 'on';
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
+    $stopConcurrentUser = \Tangerine365\lib\Get::sett('stop_concurrent_user') === 'on';
 
     if ($stopConcurrentUser && !validateUserSession()) {
-        $redirectUrl = \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _stopconcurrency_;
+        $redirectUrl = \Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _stopconcurrency_;
         Util::jump_to($redirectUrl);
         exit;
     }
 }
 
 // handling access from multiple sessions
-if (FormaLms\lib\Get::sett('stop_concurrent_user') == 'on' && $session->has('idCourse')) {
+if (Tangerine365\lib\Get::sett('stop_concurrent_user') == 'on' && $session->has('idCourse')) {
     // two user logged at the same time
-    if (!TrackUser::checkSession(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
-        TrackUser::resetUserSession(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _stopconcurrency_);
+    if (!TrackUser::checkSession(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
+        TrackUser::resetUserSession(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _stopconcurrency_);
     }
 }
 
@@ -80,10 +81,10 @@ elseif ($session->has('first_time_ldap_user') && $session->get('first_time_ldap_
     $GLOBALS['req'] = 'lms/ldapuser/setup';
 }
 elseif ($session->has('validateoperator')) {
-    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=adm/homepage/operatorcode');
+    Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?r=adm/homepage/operatorcode');
 }
 elseif ($session->has('validateotp')) {
-    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _otp_url_);
+    Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _otp_url_);
 }
 
 $eventData = Events::trigger('lms.index.beforenavigation');
@@ -107,15 +108,15 @@ if ($GLOBALS['modname'] == '' && $GLOBALS['op'] == '' && $GLOBALS['req'] == '') 
         }
     } else {
         // select default home page
-        $GLOBALS['req'] = FormaLms\lib\Get::home_page_req();
+        $GLOBALS['req'] = Tangerine365\lib\Get::home_page_req();
     }
 }
 
-$next_action = FormaLms\lib\Get::req('act', DOTY_STRING, false);
-if ($next_action != false && FormaLms\lib\Get::sett('sco_direct_play', 'off') == 'on') {
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-    $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, '');
-    $chapter = FormaLms\lib\Get::req('chapter', DOTY_MIXED, false);
+$next_action = Tangerine365\lib\Get::req('act', DOTY_STRING, false);
+if ($next_action != false && Tangerine365\lib\Get::sett('sco_direct_play', 'off') == 'on') {
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_item = Tangerine365\lib\Get::req('id_item', DOTY_INT, '');
+    $chapter = Tangerine365\lib\Get::req('chapter', DOTY_MIXED, false);
     if ($id_course) {
         // if we have a id_course setted we will log the user into the course,
         // if no specific action are required we will redirect the user into the first page
@@ -137,7 +138,7 @@ if ($next_action != false && FormaLms\lib\Get::sett('sco_direct_play', 'off') ==
 switch ($GLOBALS['op']) {
     case 'aula':
         require_once _lms_ . '/lib/lib.course.php';
-        $idCourse = FormaLms\lib\Get::req('idCourse', DOTY_ALPHANUM);
+        $idCourse = Tangerine365\lib\Get::req('idCourse', DOTY_ALPHANUM);
         if (!logIntoCourse($idCourse, true)) {
             $session->set('current_main_menu', '1');
             $session->set('sel_module_id', '1');
@@ -174,7 +175,7 @@ switch ($GLOBALS['op']) {
 
         break;
     case 'selectMain':
-        $idMain = FormaLms\lib\Get::req('idMain');
+        $idMain = Tangerine365\lib\Get::req('idMain');
         $session->set('current_main_menu', $idMain);
         $session->save();
         $firstPage = firstPage($idMain);
@@ -185,12 +186,12 @@ switch ($GLOBALS['op']) {
         break;
     //change language for register user
     case 'registerconfirm':
-        $language = FormaLms\lib\Get::pReq('language', DOTY_STRING);
+        $language = Tangerine365\lib\Get::pReq('language', DOTY_STRING);
 
         Lang::set($language);
         break;
     case 'registerme':
-        $randomCode = FormaLms\lib\Get::req('random_code', DOTY_STRING);
+        $randomCode = Tangerine365\lib\Get::req('random_code', DOTY_STRING);
         list($language_reg) = sql_fetch_row(sql_query(' SELECT language FROM ' . $GLOBALS['prefix_lms'] . "_user_temp  WHERE random_code = '" . $randomCode . "'"));
         if ($language_reg !== '') {
             Lang::set($language_reg);
@@ -208,7 +209,7 @@ if ($sop) {
     }
     switch ($sop) {
         case 'setcourse':
-            $id_c = FormaLms\lib\Get::req('sop_idc', DOTY_INT, 0);
+            $id_c = Tangerine365\lib\Get::req('sop_idc', DOTY_INT, 0);
 
             if ($session->has('idCourse') && $session->get('idCourse') != $id_c) {
                 TrackUser::closeSessionCourseTrack();
@@ -242,7 +243,7 @@ if ($sop) {
             $session->save();
             break;
         case 'changelang':
-            Lang::set(FormaLms\lib\Get::req('new_lang', DOTY_MIXED));
+            Lang::set(Tangerine365\lib\Get::req('new_lang', DOTY_MIXED));
             $session->set('changed_lang', true);
             $session->save();
             break;
@@ -254,5 +255,5 @@ if ($sop) {
 // istance the course description class
 if ($session->has('idCourse') && !isset($GLOBALS['course_descriptor'])) {
     require_once _lms_ . '/lib/lib.course.php';
-    $GLOBALS['course_descriptor'] = new FormaCourse($session->get('idCourse'));
+    $GLOBALS['course_descriptor'] = new Tangerine365Course($session->get('idCourse'));
 }

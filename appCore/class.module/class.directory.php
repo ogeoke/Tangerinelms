@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/class.definition.php';
 require_once __DIR__ . '/../lib/lib.directory.php';
@@ -54,12 +55,12 @@ class Module_Directory extends Module
   public function __construct()
   {
     parent::__construct();
-    $this->aclManager = new FormaACLManager();
-    $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
+    $this->aclManager = new Tangerine365ACLManager();
+    $this->lang = Tangerine365Language::createInstance('admin_directory', 'framework');
 
     require_once _adm_ . '/lib/lib.selextend.php';
     $this->sel_extend = new ExtendSelector();
-    $this->multi_choice = FormaLms\lib\Get::sett('use_org_chart_multiple_choice');
+    $this->multi_choice = Tangerine365\lib\Get::sett('use_org_chart_multiple_choice');
   }
 
   public function directory_save_state(&$data, &$selection, &$selection_alt)
@@ -431,10 +432,10 @@ class Module_Directory extends Module
   {
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('profile', 'framework');
+    $lang = Tangerine365Language::createInstance('profile', 'framework');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $max_row = 10;
     $tb = new Table($max_row);
@@ -515,7 +516,7 @@ class Module_Directory extends Module
     checkPerm('view_org_chart', false, 'directory', 'framework');
     require_once _base_ . '/lib/lib.user_profile.php';
 
-    $lang = FormaLanguage::createInstance('profile', 'framework');
+    $lang = Tangerine365Language::createInstance('profile', 'framework');
 
     $profile = new UserProfile(importVar('id_user', true, 0));
     $profile->init('profile', 'framework', 'modname=directory&op=org_manageuser&id_user=' . importVar('id_user', true, 0), 'ap');
@@ -657,7 +658,7 @@ class Module_Directory extends Module
           $this->tab->setActiveTab(GROUPVIEW_TAB);
           $GLOBALS['page']->add($this->tab->printTabView_Begin('', false), 'content');
           $this->loadGroupView();
-        } elseif ($this->show_orgchart_selector && FormaLms\lib\Get::sett('use_org_chart') == '1') {
+        } elseif ($this->show_orgchart_selector && Tangerine365\lib\Get::sett('use_org_chart') == '1') {
           $this->tab->setActiveTab(ORGVIEW_TAB);
           $GLOBALS['page']->add($this->tab->printTabView_Begin('', false), 'content');
           $this->loadOrgChartView();
@@ -684,7 +685,7 @@ class Module_Directory extends Module
   {
     //checkPerm('view_user', false, 'directory', 'framework');
     $data = new PeopleDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
-    $rend = new Table(FormaLms\lib\Get::sett('visuUser'));
+    $rend = new Table(Tangerine365\lib\Get::sett('visuUser'));
     $lv = new PeopleListView('', $data, $rend, 'pepledirectory');
 
     if ($this->nFields !== false) {
@@ -758,11 +759,11 @@ class Module_Directory extends Module
           $data->setGroupFilter($idstGroup);
         }
       } else {
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
           require_once _adm_ . '/lib/lib.adminmanager.php';
           $adminManager = new AdminManager();
-          $data->intersectGroupFilter($adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()));
+          $data->intersectGroupFilter($adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()));
         }
       }
       // print out the listview
@@ -825,7 +826,7 @@ class Module_Directory extends Module
     $arr_levels_id = array_flip($arr_levels_id);
     $arr_levels_translation = [];
     foreach ($arr_levels_id as $lev_idst => $lev_id) {
-      if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+      if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         if ($lev_id == ADMIN_GROUP_USER) {
           $arr_levels_translation[$lev_idst] = $this->lang->def('_DIRECTORY_' . $lev_id);
         }
@@ -944,7 +945,7 @@ class Module_Directory extends Module
     require_once _adm_ . '/lib/lib.field.php';
     $fields = new FieldList();
     if ($arr_idst_groups != false) {
-      $acl = \FormaLms\lib\Forma::getAcl();
+      $acl = \Tangerine365\lib\Tangerine365::getAcl();
       $arr_idst_all = $acl->getArrSTGroupsST(array_values($arr_idst_groups));
     } else {
       $arr_idst_all = false;
@@ -972,7 +973,7 @@ class Module_Directory extends Module
   public function loadGroupView()
   {
     $data = new GroupDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
-    $rend = new Table(FormaLms\lib\Get::sett('visuItem'));
+    $rend = new Table(Tangerine365\lib\Get::sett('visuItem'));
     $lv = new GroupListView('', $data, $rend, 'groupdirectory');
     $lv->aclManager = &$this->aclManager;
     $lv->selector_mode = $this->selector_mode;
@@ -987,7 +988,7 @@ class Module_Directory extends Module
     if (isset($this->group_filter['platform'])) {
       $data->addPlatformFilter($this->group_filter['platform']);
     } else {
-      $data->addPlatformFilter([FormaLms\lib\Get::cur_plat()]);
+      $data->addPlatformFilter([Tangerine365\lib\Get::cur_plat()]);
     }
     if (isset($this->group_filter['group'])) {
       $data->addGroupFilter($this->group_filter['group']);
@@ -1150,7 +1151,7 @@ class Module_Directory extends Module
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
     require_once _adm_ . '/lib/lib.field.php';
-    $acl = \FormaLms\lib\Forma::getAcl();;
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();;
     $groupLabel = $groupid;
     if ($groupid != '') {
       $arrGroup = $this->aclManager->getGroup(false, $groupid);
@@ -1273,7 +1274,7 @@ class Module_Directory extends Module
       $GLOBALS['page']->add(Form::openElementSpace(), 'content');
     }
     $data = new GroupMembersDataRetriever($idst, $GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
-    $rend = new Table(FormaLms\lib\Get::sett('visuItem'));
+    $rend = new Table(Tangerine365\lib\Get::sett('visuItem'));
     $lv = new GroupMembersListView($idst, '', $data, $rend, 'groupmembersdirectory');
     $lv->aclManager = &$this->aclManager;
     $lv->parsePositionData($_POST);
@@ -1444,7 +1445,7 @@ class Module_Directory extends Module
     $dst = new ImportGroupUser(['dbconn' => $GLOBALS['dbConn']]);
     $src->connect();
     $dst->connect();
-    $importer = new FormaImport();
+    $importer = new Tangerine365Import();
     $importer->setSource($src);
     $importer->setDestination($dst);
 
@@ -1487,7 +1488,7 @@ class Module_Directory extends Module
     $dst = new ImportGroupUser(['dbconn' => $GLOBALS['dbConn']]);
     $src->connect();
     $dst->connect();
-    $importer = new FormaImport();
+    $importer = new Tangerine365Import();
     $importer->setSource($src);
     $importer->setDestination($dst);
 
@@ -1506,7 +1507,7 @@ class Module_Directory extends Module
     if (count($result) > 1) {
       require_once _base_ . '/lib/lib.table.php';
       $tree .= $this->lang->def('_ERRORS') . ': <b>' . (count($result) - 1) . '</b><br/>';
-      $table = new Table(FormaLms\lib\Get::sett('visuItem'), $this->lang->def('_ERRORS'), $this->lang->def('_ERRORS'));
+      $table = new Table(Tangerine365\lib\Get::sett('visuItem'), $this->lang->def('_ERRORS'), $this->lang->def('_ERRORS'));
       $table->setColsStyle(['', '']);
       $table->addHead([
         $this->lang->def('_ROW'),
@@ -1536,7 +1537,7 @@ class Module_Directory extends Module
   {
     require_once dirname(__FILE__) . '/../modules/org_chart/tree.org_chart.php';
     $orgDb = new TreeDb_OrgDb($GLOBALS['prefix_fw'] . '_org_chart_tree');
-    $treeView = new TreeView_OrgView($orgDb, 'organization_chart', FormaLms\lib\Get::sett('title_organigram_chart'));
+    $treeView = new TreeView_OrgView($orgDb, 'organization_chart', Tangerine365\lib\Get::sett('title_organigram_chart'));
     $treeView->aclManager = &$this->aclManager;
 
     return $treeView;
@@ -1545,7 +1546,7 @@ class Module_Directory extends Module
   public function &getPeopleView()
   {
     $lv_data = new PeopleDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
-    $rend = new Table(FormaLms\lib\Get::sett('visuUser'));
+    $rend = new Table(Tangerine365\lib\Get::sett('visuUser'));
     $lv_view = new PeopleListView('', $lv_data, $rend, 'usersmembersdirectory');
     $lv_view->aclManager = &$this->aclManager;
 
@@ -1555,19 +1556,19 @@ class Module_Directory extends Module
   public function loadOrgChartView()
   {
     require_once dirname(__FILE__) . '/../modules/org_chart/tree.org_chart.php';
-    $lang = FormaLanguage::createInstance('organization_chart', 'framework');
-    $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+    $lang = Tangerine365Language::createInstance('organization_chart', 'framework');
+    $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 
     $repoDb = new TreeDb_OrgDb($GLOBALS['prefix_fw'] . '_org_chart_tree');
 
-    $treeView = new TreeView_OrgView($repoDb, 'organization_chart', FormaLms\lib\Get::sett('title_organigram_chart'));
+    $treeView = new TreeView_OrgView($repoDb, 'organization_chart', Tangerine365\lib\Get::sett('title_organigram_chart'));
     $treeView->setLanguage($lang);
     $treeView->aclManager = &$this->aclManager;
 
     if ($userlevelid != ADMIN_GROUP_GODADMIN) {
       require_once _adm_ . '/lib/lib.adminmanager.php';
       $adminManager = new AdminManager();
-      $treeView->setFilterNodes($adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()));
+      $treeView->setFilterNodes($adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()));
     }
 
     $treeView->loadState();
@@ -1679,7 +1680,7 @@ class Module_Directory extends Module
         }
 
         $treeView->lv_data = new PeopleDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
-        $rend = new Table(FormaLms\lib\Get::sett('visuUser'));
+        $rend = new Table(Tangerine365\lib\Get::sett('visuUser'));
         $treeView->lv_view = new PeopleListView('', $treeView->lv_data, $rend, 'usersmembersdirectory');
         $treeView->lv_view->hide_suspend = false;
         $treeView->lv_view->setLinkPagination('index.php?modname=directory&amp;op=org_chart');
@@ -1707,11 +1708,11 @@ class Module_Directory extends Module
           }
           $GLOBALS['page']->add(Form::openForm('directory_org_chart', 'index.php?modname=directory&amp;op=org_chart'));
           $GLOBALS['page']->addEnd(Form::closeForm());
-          if (FormaLms\lib\Get::sett('use_org_chart') == '1') {
+          if (Tangerine365\lib\Get::sett('use_org_chart') == '1') {
             $GLOBALS['page']->add($treeView->load());
             $GLOBALS['page']->add($treeView->loadActions());
           }
-          if (FormaLms\lib\Get::sett('use_org_chart') == '1') {
+          if (Tangerine365\lib\Get::sett('use_org_chart') == '1') {
             $id_org = $treeView->getSelectedFolderId();
             if ($id_org > 0 && $treeView->isFolderAccessible()) {
               if ($treeView->lv_view->flat_mode) {
@@ -1728,7 +1729,7 @@ class Module_Directory extends Module
           } elseif ($id_org == 0) {
             $this->membersTree('', $treeView);
           }
-          if (FormaLms\lib\Get::sett('use_org_chart') != '1') {
+          if (Tangerine365\lib\Get::sett('use_org_chart') != '1') {
             $GLOBALS['page']->add($treeView->loadActions());
           }
         }
@@ -1744,8 +1745,8 @@ class Module_Directory extends Module
   public function membersTree($groupid, &$treeView)
   {
     require_once _base_ . '/lib/lib.form.php';
-    if (FormaLms\lib\Get::sett('register_deleted_user') == 'on') {
-      $lang = FormaLanguage::createInstance('profile', 'framework');
+    if (Tangerine365\lib\Get::sett('register_deleted_user') == 'on') {
+      $lang = Tangerine365Language::createInstance('profile', 'framework');
       $GLOBALS['page']->add('<br />' . '<a href="index.php?modname=directory&amp;op=view_deleted_user">' . $lang->def('_DELETED_USER_LIST') . '</a>');
     }
     $data = &$treeView->lv_data;
@@ -1785,11 +1786,11 @@ class Module_Directory extends Module
     if ($groupid != '') {
       $data->setGroupFilter($idst, $lv->flat_mode);
     }
-    $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+    $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
     if ($userlevelid != ADMIN_GROUP_GODADMIN) {
       require_once _adm_ . '/lib/lib.adminmanager.php';
       $adminManager = new AdminManager();
-      $data->intersectGroupFilter($adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()));
+      $data->intersectGroupFilter($adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()));
     }
     $GLOBALS['page']->add($lv->printOut(), 'content');
   }
@@ -1852,7 +1853,7 @@ class Module_Directory extends Module
     $control_view = 1;
 
     $data = new GroupDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
-    $rend = new Table(FormaLms\lib\Get::sett('visuItem'));
+    $rend = new Table(Tangerine365\lib\Get::sett('visuItem'));
     $lv = new GroupListView('', $data, $rend, 'groupdirectory');
 
     $group_count = $lv->getTotalRows();
@@ -1869,7 +1870,7 @@ class Module_Directory extends Module
     $GLOBALS['page']->add(getTitleArea($title_page, 'directory_people')
       . '<div class="std_block">');
 
-    if ($control_view && (FormaLms\lib\Get::sett('use_org_chart') == '1' || $GLOBALS['use_groups'] == '1')) {
+    if ($control_view && (Tangerine365\lib\Get::sett('use_org_chart') == '1' || $GLOBALS['use_groups'] == '1')) {
       if (isset($_POST['okselector'])) {
         // go to user creation with folders selected
         require_once dirname(__FILE__) . '/../modules/org_chart/tree.org_chart.php';
@@ -1908,19 +1909,19 @@ class Module_Directory extends Module
           $this->show_group_selector = true;
         }
 
-        if (FormaLms\lib\Get::sett('use_org_chart') == '1' && $number_of_folder != 0) {
+        if (Tangerine365\lib\Get::sett('use_org_chart') == '1' && $number_of_folder != 0) {
           $this->show_orgchart_selector = true;
           $this->show_orgchart_simple_selector = true;
         } else {
           $this->show_orgchart_selector = false;
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === '/framework/level/admin') {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === '/framework/level/admin') {
           require_once _adm_ . '/lib/lib.adminmanager.php';
 
           $adminManager = new AdminManager();
 
-          $this->setGroupFilter('group', $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()));
+          $this->setGroupFilter('group', $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()));
         }
 
         $this->loadSelector(
@@ -1944,7 +1945,7 @@ class Module_Directory extends Module
     require_once _base_ . '/lib/lib.form.php';
     require_once _adm_ . '/lib/lib.field.php';
     require_once _base_ . '/lib/lib.table.php';
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
 
     if (isset($_POST['ok_waiting'])) {
       $user_man = new UserManager();
@@ -2006,7 +2007,7 @@ class Module_Directory extends Module
       /*
             if(!empty($refused)) {
 
-                $array_subst = array('[url]' => FormaLms\lib\Get::site_url());
+                $array_subst = array('[url]' => Tangerine365\lib\Get::site_url());
 
                 $msg_composer = new EventMessageComposer('admin_directory', 'framework');
 
@@ -2034,8 +2035,8 @@ class Module_Directory extends Module
         }
 
         $array_subst = [
-          '[url]' => FormaLms\lib\Get::site_url(),
-          '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+          '[url]' => Tangerine365\lib\Get::site_url(),
+          '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
         ];
 
         $msg_composer2 = new EventMessageComposer('admin_directory', 'framework');
@@ -2240,7 +2241,7 @@ class Module_Directory extends Module
 
     $form = new Form();
     $fl = new FieldList();
-    $acl = \FormaLms\lib\Forma::getAcl();
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
     $GLOBALS['page']->setWorkingZone('content');
     $GLOBALS['page']->add(getTitleArea($this->lang->def('_GROUPS')
@@ -2476,7 +2477,7 @@ class Module_Directory extends Module
     }
     if (isset($stats_required['now_online'])) {
       $data->resetFieldFilter();
-      $data->addFieldFilter(\FormaLms\lib\FormaUser::getOnlineUserField(), \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>=');
+      $data->addFieldFilter(\Tangerine365\lib\Tangerine365User::getOnlineUserField(), \Tangerine365\lib\Tangerine365User::getOnlineUserCutoff(), '>=');
       $users['now_online'] = $data->getTotalRows();
       if (($arr_users !== false) && (is_array($arr_users)) && (count($arr_users) > 0)) {
         $data->setUserFilter($arr_users);

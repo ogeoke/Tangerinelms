@@ -1,20 +1,21 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/class.module/track.object.php';
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.test.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.test.php');
 
 class Track_Test extends Track_Object
 {
@@ -36,7 +37,7 @@ class Track_Test extends Track_Object
         $this->objectType = 'test';
         parent::__construct($idTrack);
 
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         if ($idTrack !== null) {
             $res = sql_query("SELECT idTest,idUser,idReference, number_of_attempt FROM %lms_testtrack WHERE idTrack = '" . (int) $idTrack . "'");
             if ($res && $this->db->num_rows($res) > 0) {
@@ -264,7 +265,7 @@ class Track_Test extends Track_Object
      **/
     public function loadReport($idUser = false, $mvc = false)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/do.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/do.test.php');
         if ($idUser) {
             $output = user_report($idUser, $this->idResource, $this->idParams, false, $mvc);
             if ($mvc) {

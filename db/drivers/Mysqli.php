@@ -1,21 +1,22 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\db\drivers;
+namespace Tangerine365\db\drivers;
 
-use FormaLms\db\DbConn;
+use Tangerine365\db\DbConn;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Mysqli extends DbConn
 {
@@ -84,7 +85,7 @@ class Mysqli extends DbConn
 
         // change charset for utf8 (or other if user config in another way)
         // connection with the server
-        $charset = \FormaLms\lib\Get::cfg('db_charset', 'utf8mb4');
+        $charset = \Tangerine365\lib\Get::cfg('db_charset', 'utf8mb4');
         $this->query("SET NAMES '" . $charset . "'", $this->conn);
         $this->query("SET CHARACTER SET '" . $charset . "'", $this->conn);
         //TODO NO_Strict_MODE: to be confirmed
@@ -98,7 +99,7 @@ class Mysqli extends DbConn
     {
         // set connection timezone according to php settings
 
-        if (\FormaLms\lib\Get::cfg('set_mysql_tz', false)) {
+        if (\Tangerine365\lib\Get::cfg('set_mysql_tz', false)) {
             $dt = new \DateTime();
             $offset = $dt->format('P');        // get current timezone offeset
             $this->query("SET time_zone='" . $offset . "'", $this->conn);

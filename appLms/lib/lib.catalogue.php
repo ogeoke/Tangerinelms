@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: lib.catalogue.php 635 2006-09-15 07:28:40Z fabio $
@@ -134,14 +135,14 @@ class Selector_Catalogue
             */
             cout('<div class="quick_search_form">'
                 . '<div>'
-                . Form::getInputTextfield('search_t', 'cat_filter_name', 'cat_filter_name', FormaLms\lib\Get::req('cat_filter_name', DOTY_MIXED, ''), '', 255, '')
+                . Form::getInputTextfield('search_t', 'cat_filter_name', 'cat_filter_name', Tangerine365\lib\Get::req('cat_filter_name', DOTY_MIXED, ''), '', 255, '')
                 . Form::getButton('catalogue_filter', 'catalogue_filter', Lang::t('_SEARCH', 'standard'), 'search_b')
                 . '</div>'
                 . '</div>', 'content');
         }
         // End Filter
 
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_CATALOGUE', 'catalogue', 'lms'), Lang::t('_CATALOGUE_SUMMARY', 'catalogue', 'lms'));
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), Lang::t('_CATALOGUE', 'catalogue', 'lms'), Lang::t('_CATALOGUE_SUMMARY', 'catalogue', 'lms'));
 
         $tb->initNavBar('ini_cat', 'button');
         $ini = $tb->getSelectedElement();
@@ -152,12 +153,12 @@ class Selector_Catalogue
 		FROM %lms_catalogue AS c
 		WHERE 1';
         // Retriving data
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $all_courses = false;
 
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
             }
@@ -165,16 +166,16 @@ class Selector_Catalogue
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $admin_courses['catalogue'] = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $admin_courses['catalogue'] = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
-                if (count($admin_courses['catalogue']) == 0 && FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                if (count($admin_courses['catalogue']) == 0 && Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             }
 
             if (!$all_courses) {
                 if (empty($admin_courses['catalogue'])) {
-                    $query_catalogue .= ' AND 0 ';
+                    $query_catalogue .= ' AND 1 = 0 ';
                 } else {
                     $query_catalogue .= ' AND c.idCatalogue IN (0,' . implode(',', $admin_courses['catalogue']) . ') ';
                 }
@@ -185,7 +186,7 @@ class Selector_Catalogue
         }
         list($tot_catalogue) = sql_fetch_row(sql_query('SELECT COUNT(*) ' . $query_catalogue));
         $query_catalogue .= ' ORDER BY c.name
-							LIMIT ' . $ini . ',' . (int) FormaLms\lib\Get::sett('visuItem');
+							LIMIT ' . $ini . ',' . (int) Tangerine365\lib\Get::sett('visuItem');
 
         $re_catalogue = sql_query($select . $query_catalogue);
 
@@ -244,7 +245,7 @@ class Catalogue_Manager
      */
     public function __construct()
     {
-        $this->acl = new FormaACL();
+        $this->acl = new Tangerine365ACL();
         $this->aclManager = $this->acl->getACLManager();
     }
 
@@ -352,8 +353,8 @@ class Catalogue_Manager
     public function getAllCourseOfUser($id_user)
     {
         $courses = [];
-        if ($id_user == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
-            $user_groups = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        if ($id_user == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
+            $user_groups = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
         } else {
             $user_groups = $this->acl->getSTGroupsST($id_user);
         }

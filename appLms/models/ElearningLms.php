@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 class ElearningLms extends Model
 {
@@ -36,7 +37,7 @@ class ElearningLms extends Model
     {
         // read order for the course from database
         if ($this->_t_order === false) {
-            $t_order = FormaLms\lib\Get::sett("tablist_mycourses", false);
+            $t_order = Tangerine365\lib\Get::sett("tablist_mycourses", false);
             if ($t_order !== false) {
                 $arr_order_course = explode(",", $t_order);
                 $arr_temp = [];
@@ -89,7 +90,7 @@ class ElearningLms extends Model
      */
     public function findAll($conditions, $params, $orderBy='', $limit='')
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         if(!empty($orderBy)){
             if(is_array($orderBy)){
@@ -103,7 +104,7 @@ class ElearningLms extends Model
         $exclude_pathcourse = "";
         if (
             count($learning_path_enroll) > 1 &&
-            FormaLms\lib\Get::sett("on_path_in_mycourses") == "off"
+            Tangerine365\lib\Get::sett("on_path_in_mycourses") == "off"
         ) {
             $exclude_path_course =
                 "select idCourse from learning_courseuser where idUser=" .
@@ -214,7 +215,7 @@ class ElearningLms extends Model
     public function getFilterYears($id_user): array
     {
         $output = [0 => Lang::t("_ALL_YEARS", "course")];
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $query =
             "SELECT DISTINCT YEAR(cu.date_inscr) AS inscr_year " .
@@ -244,7 +245,7 @@ class ElearningLms extends Model
     {
         $output["all"] = Lang::t("_ALL_OPEN", "course");
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $query = getQuery('ElearningLms','getFilterStatusCourse', ['id_user' => $id_user]);
 
@@ -278,7 +279,7 @@ class ElearningLms extends Model
     // LR: list category of subscription
     public function getListCategory($idUser, $completePath = true): array
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $query =
             'SELECT idCategory,path from %lms_category where idCategory in (
@@ -326,7 +327,7 @@ class ElearningLms extends Model
 
     private function getCategory($idCat)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $query = "select path from %lms_category where idCategory=" . $idCat;
         $res = $db->query($query);
         $path = "";
@@ -347,7 +348,7 @@ class ElearningLms extends Model
 
     public function getCourseList($conditions=[], $limit= ''): array
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $top = !empty($limit) ? " TOP $limit " : "";
 
         require_once _lms_ . '/lib/lib.catalogue.php';
@@ -355,7 +356,7 @@ class ElearningLms extends Model
 
         //filter by user catalogue if user is assigned to a catalogue
         $user_catalog_query = "";
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if(!empty($user_catalogue)){
             $usr_catCourse= [];
             foreach($user_catalogue as $catalog_id){
@@ -409,7 +410,7 @@ class ElearningLms extends Model
         ];
 
         $params = [
-            ':id_user' => $userId ?? (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => $userId ?? (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
         ];
 
         $orderBy = ' cu.date_inscr DESC ';
@@ -429,7 +430,7 @@ class ElearningLms extends Model
         ];
 
         $params = [
-            ':id_user' => $userId ?? (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => $userId ?? (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
         ];
 
         $orderBy = ' cu.date_inscr DESC ';
@@ -446,7 +447,7 @@ class ElearningLms extends Model
         $cat_man = new Catalogue_Manager();
 
         $user_catalog_query = "";
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if(!empty($user_catalogue)){
             $usr_catCourse= [];
             foreach($user_catalogue as $catalog_id){
@@ -461,7 +462,7 @@ class ElearningLms extends Model
         //recommend based on most subscribed courses
         $query = "SELECT TOP $count lc.idCourse, COUNT(lcu.idUser) AS total_subscribed FROM learning_courseuser lcu JOIN learning_course lc ON lcu.idCourse = lc.idCourse $user_catalog_query GROUP BY lc.idCourse ORDER BY total_subscribed DESC";
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $res = $db->query($query);
         $courseids = [];
 

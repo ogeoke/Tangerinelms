@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.json.php';
 
@@ -50,24 +51,24 @@ class DashboardLmsController extends LmsController
     public function show()
     {
         checkPerm('view', true, $this->_mvc_name);
-//        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/dist/toastui-calendar.min.css', true, true);
+//        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/dist/toastui-calendar.min.css', true, true);
 //        Util::get_js('https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.3/moment.min.js', true, true);
 //        Util::get_js('https://cdnjs.cloudflare.com/ajax/libs/chance/1.1.8/chance.min.js', true, true);
-//        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/dist/toastui-calendar.ie11.min.js', true, true);
+//        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/dist/toastui-calendar.ie11.min.js', true, true);
 //        Util::get_js('https://cdn.daypilot.org/daypilot-all.min.js', true, true);
-//        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/scripts/mock-data.js', true, true);
-//        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/scripts/utils.js', true, true);
-//        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/reset.css', true, true);
-//        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/app.css', true, true);
-//        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/icons.css', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/apexcharts-bundle/dist/apexcharts.js', true, true);
+//        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/scripts/mock-data.js', true, true);
+//        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/scripts/utils.js', true, true);
+//        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/reset.css', true, true);
+//        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/app.css', true, true);
+//        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/tui.calendar-calendar/styles/icons.css', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/apexcharts-bundle/dist/apexcharts.js', true, true);
 
 
         $blocks = [];
         $blockPaths = [];
         $defaultLayout = null;
 
-        if (FormaLms\lib\Get::req('mycourses_tab', DOTY_STRING, null)) {
+        if (Tangerine365\lib\Get::req('mycourses_tab', DOTY_STRING, null)) {
             $this->widget('lms_tab', [
                 'active' => 'dashboard',
                 'close' => false,
@@ -77,7 +78,7 @@ class DashboardLmsController extends LmsController
         $layouts = $this->model->getLayouts();
         /** @var DashboardLayoutLms $layout */
         foreach ($layouts as $layout) {
-            if (!$layout->isDefault() && $layout->userCanAccess(\FormaLms\lib\FormaUser::getCurrentUser())) {
+            if (!$layout->isDefault() && $layout->userCanAccess(\Tangerine365\lib\Tangerine365User::getCurrentUser())) {
                 $defaultLayout = $layout;
                 break;
             }
@@ -110,7 +111,7 @@ class DashboardLmsController extends LmsController
             $tigaEnabled = true;
         }
 
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         $this->render(
             'dashboard',
@@ -132,9 +133,9 @@ class DashboardLmsController extends LmsController
     {
         $result = ['status' => 200];
         $result['response'] = [];
-        $blockParameter = FormaLms\lib\Get::req('block', DOTY_MIXED);
-        $actionParameter = FormaLms\lib\Get::req('blockAction', DOTY_MIXED);
-        $dashboardLayoutIdParameter = FormaLms\lib\Get::req('dashboardLayoutId', DOTY_MIXED);
+        $blockParameter = Tangerine365\lib\Get::req('block', DOTY_MIXED);
+        $actionParameter = Tangerine365\lib\Get::req('blockAction', DOTY_MIXED);
+        $dashboardLayoutIdParameter = Tangerine365\lib\Get::req('dashboardLayoutId', DOTY_MIXED);
 
         $block = $this->model->getRegisteredBlock($dashboardLayoutIdParameter, $blockParameter);
         if (null !== $block) {

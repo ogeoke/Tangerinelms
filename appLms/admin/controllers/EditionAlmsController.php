@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -32,7 +33,7 @@ class EditionAlmsController extends AlmsController
         require_once _base_ . '/lib/lib.json.php';
 
         $this->json = new Services_JSON();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $this->base_link_course = 'alms/course';
         $this->base_link_edition = 'alms/edition';
@@ -72,7 +73,7 @@ class EditionAlmsController extends AlmsController
     protected function show()
     {
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         $model = new EditionAlms($id_course);
         $this->render('show', [
@@ -87,13 +88,13 @@ class EditionAlmsController extends AlmsController
     protected function geteditionlist()
     {
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         //Datatable info
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $model = new EditionAlms($id_course);
 
@@ -127,7 +128,7 @@ class EditionAlmsController extends AlmsController
         require_once _lms_ . '/lib/lib.course.php';
 
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         $course_info = Man_Course::getCourseInfo($id_course);
 
@@ -137,7 +138,7 @@ class EditionAlmsController extends AlmsController
             Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse());
         } elseif (isset($_POST['ins'])) {
             $ok = (bool)$model->addEdition(); // returns the insert result, not the new id
-            $this->auditEdition('Edition Creation', 'Course edition created', 'edition.created', $id_course, $course_info, 0, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), $ok);
+            $this->auditEdition('Edition Creation', 'Course edition created', 'edition.created', $id_course, $course_info, 0, Tangerine365\lib\Get::req('code', DOTY_MIXED, ''), Tangerine365\lib\Get::req('name', DOTY_MIXED, ''), $ok);
             if ($ok) {
                 Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse() . '&result=ok');
             }
@@ -164,8 +165,8 @@ class EditionAlmsController extends AlmsController
         }
 
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
 
         $model = new EditionAlms($id_course, $id_edition);
 
@@ -175,7 +176,7 @@ class EditionAlmsController extends AlmsController
             Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse());
         } elseif (isset($_POST['mod'])) {
             $ok = (bool)$model->modEdition();
-            $this->auditEdition('Edition Edit', 'Course edition updated', 'edition.updated', $id_course, null, $id_edition, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), $ok, \FormaLms\lib\Audit\AuditLog::diff((array)$edition_info, ['code' => FormaLms\lib\Get::req('code', DOTY_MIXED, ''), 'name' => FormaLms\lib\Get::req('name', DOTY_MIXED, ''), 'date_begin' => FormaLms\lib\Get::req('date_begin', DOTY_MIXED, ''), 'date_end' => FormaLms\lib\Get::req('date_end', DOTY_MIXED, ''), 'max_par' => FormaLms\lib\Get::req('max_par', DOTY_INT, 0), 'status' => FormaLms\lib\Get::req('status', DOTY_INT, 0)]));
+            $this->auditEdition('Edition Edit', 'Course edition updated', 'edition.updated', $id_course, null, $id_edition, Tangerine365\lib\Get::req('code', DOTY_MIXED, ''), Tangerine365\lib\Get::req('name', DOTY_MIXED, ''), $ok, \Tangerine365\lib\Audit\AuditLog::diff((array)$edition_info, ['code' => Tangerine365\lib\Get::req('code', DOTY_MIXED, ''), 'name' => Tangerine365\lib\Get::req('name', DOTY_MIXED, ''), 'date_begin' => Tangerine365\lib\Get::req('date_begin', DOTY_MIXED, ''), 'date_end' => Tangerine365\lib\Get::req('date_end', DOTY_MIXED, ''), 'max_par' => Tangerine365\lib\Get::req('max_par', DOTY_INT, 0), 'status' => Tangerine365\lib\Get::req('status', DOTY_INT, 0)]));
             if ($ok) {
                 Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse() . '&result=ok');
             }
@@ -199,13 +200,13 @@ class EditionAlmsController extends AlmsController
             return;
         }
 
-        if (FormaLms\lib\Get::cfg('demo_mode')) {
+        if (Tangerine365\lib\Get::cfg('demo_mode')) {
             exit('Cannot del course during demo mode.');
         }
 
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
 
         $model = new EditionAlms($id_course, $id_edition);
 
@@ -224,12 +225,12 @@ class EditionAlmsController extends AlmsController
     private function auditEdition($action, $summary, $eventType, $id_course, $course_info, $id_edition, $code, $name, $ok, array $changes = [])
     {
         require_once _lms_ . '/lib/lib.course.php';
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => 'course',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $course_info ?: (Man_Course::getCourseInfo($id_course) ?: [])),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, $course_info ?: (Man_Course::getCourseInfo($id_course) ?: [])),
             'context' => array_filter(['Edition ID' => (int)$id_edition ?: '', 'Edition Code' => $code, 'Edition Name' => $name]),
             'changes' => $changes,
         ]);

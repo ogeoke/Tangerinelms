@@ -1,21 +1,22 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
 define("LMS", true);
-define("IN_FORMA", true);
+define("IN_TANGERINE365", true);
 define("_deeppath_", '../../../');
 //require(dirname(__FILE__).'/../base.php');
 
@@ -26,10 +27,10 @@ ob_start();
 require_once(_base_.'/lib/lib.bootstrap.php');
 Boot::init(BOOT_TEMPLATE);
 */
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/config.scorm.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_utils.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn()) {
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/config.scorm.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_utils.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
 
     setScormLastInteractionAt();
 
@@ -42,7 +43,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
     if (!empty($GLOBALS['chapter'])) {
         $start_from_chapter = $GLOBALS['chapter'];
     } else {
-        $start_from_chapter = FormaLms\lib\Get::req('start_from_chapter', DOTY_MIXED, false);
+        $start_from_chapter = Tangerine365\lib\Get::req('start_from_chapter', DOTY_MIXED, false);
     }
 
     if ($autoplay == '') {
@@ -76,7 +77,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
         break;
 }
 
-    $idUser = (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $idUser = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
     /*Start database connection***********************************************/
 
@@ -96,8 +97,8 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
 
     $arrItemTrack = sql_fetch_assoc($rsItemTrack);
     // with id_item_track of organization|user|reference create an entry in commontrack table
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.scorm.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.scorm.php');
     $track_so = new Track_ScormOrg($arrItemTrack['idscorm_item_track'], false, false, null, $environment);
     if ($track_so->idReference === null) {
         $track_so->createTrack($idReference, $arrItemTrack['idscorm_item_track'], $idUser, date('Y-m-d H:i:s'), 'in-progress', 'scormorg');
@@ -113,7 +114,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
         $class_extension = $nItem > 1 ? '' : '_hiddentree';
     }
 
-    $lms_base_url = FormaLms\lib\Get::abs_path();
+    $lms_base_url = Tangerine365\lib\Get::abs_path();
 
     $lms_url = $lms_base_url . $scormws;
     $xmlTreeUrl = $lms_base_url . $scormxmltree . '?idscorm_organization=' . $idscorm_organization . '&idReference=' . $idReference . '&environment=' . $environment;
@@ -121,7 +122,7 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
 
     // support for setting keepalive tmo
 $gc_maxlifetime = ini_get('session.gc_maxlifetime');	// seconds
-$cfg_keepalivetmo = FormaLms\lib\Get::cfg('keepalivetmo', 0);	// minumum : 60 sec.
+$cfg_keepalivetmo = Tangerine365\lib\Get::cfg('keepalivetmo', 0);	// minumum : 60 sec.
 
 if ($cfg_keepalivetmo > 0) {
     $keepalivetmo = $cfg_keepalivetmo;
@@ -144,19 +145,19 @@ if ($cfg_keepalivetmo > 0) {
     echo '<html xmlns="http://www.w3.org/1999/xhtml">' . "\n";
     echo '<head>';
     echo '	<title>' . $lo_title . '</title>';
-    echo '	<link href="' . FormaLms\lib\Get::tmpl_path() . '/style/lms-scormplayer.css" rel="stylesheet" type="text/css" />';
+    echo '	<link href="' . Tangerine365\lib\Get::tmpl_path() . '/style/lms-scormplayer.css" rel="stylesheet" type="text/css" />';
 
     if (trim($playertemplate) != '') {
-        echo '	<link href="' . FormaLms\lib\Get::tmpl_path() . '/player_scorm/' . $playertemplate . '/def_style.css" rel="stylesheet" type="text/css" />';
+        echo '	<link href="' . Tangerine365\lib\Get::tmpl_path() . '/player_scorm/' . $playertemplate . '/def_style.css" rel="stylesheet" type="text/css" />';
     }
 
     $rnd = 2007101900;
-    echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/prototype.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
-    echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/ScormTypes.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
-    echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/ScormCache.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
-    echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/ScormApi.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
-    echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/player.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
-    echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/StdPlayer.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
+    echo '<SCRIPT type="text/javascript" src="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/scorm/prototype.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
+    echo '<SCRIPT type="text/javascript" src="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/scorm/ScormTypes.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
+    echo '<SCRIPT type="text/javascript" src="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/scorm/ScormCache.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
+    echo '<SCRIPT type="text/javascript" src="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/scorm/ScormApi.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
+    echo '<SCRIPT type="text/javascript" src="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/scorm/player.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
+    echo '<SCRIPT type="text/javascript" src="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/scorm/StdPlayer.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
     echo '<SCRIPT type="text/javascript" >' . "\n";
     echo '<!--' . "\n";
 
@@ -183,7 +184,7 @@ if ($cfg_keepalivetmo > 0) {
     echo " auth_request: '" . Util::getSignature() . "',\n";
 
     echo " environment: '$environment',\n";
-    echo " useWaitDialog: '" . FormaLms\lib\Get::sett('use_wait_dialog', 'off') . "',\n";
+    echo " useWaitDialog: '" . Tangerine365\lib\Get::sett('use_wait_dialog', 'off') . "',\n";
 
     echo ' startFromChapter: ' . ($start_from_chapter ? "'" . $start_from_chapter . "'" : 'false') . "\n";
 

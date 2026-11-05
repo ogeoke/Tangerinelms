@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Telepítés');
+define('_INSTALLER_TITLE', 'Tangerine365 - Telepítés');
 define('_NEXT', 'Következő lépés');
 define('_BACK', 'Vissza');
 define('_LOADING', 'Betöltés');
@@ -19,22 +20,7 @@ define('_TRY_AGAIN', 'Próbáld újra');
 //--------------------------------------
 define('_TITLE_STEP1', '1. lépés: nyelv választás');
 define('_LANGUAGE', 'Nyelv');
-define('_INSTALLER_INTRO_TEXT', 'A formalms.org egy cég, amely kifejlesztette a saját, nyílt forráskódú e-tanulási keretrendszerét, a forma.lms-t, összetett szervezetek, vállalatok, valamint a közigazgatás és egészségügy számára.
-	<p><b>A legfontosabb jellemzői</b></p>
-	<ul>
-		<li>Scorm 1.2 és 2004 támogatás</li>
-		<li>Konfigurálhatóság különböző képzési módoknak megfelelően (önképzés, kevert tanulás, együttműködő tanulás, közösségi tanulás)</li>
-		<li>Szerzői Eszköz melynek segítségével kezelhetőek a Tesztek, Fájl letöltések (bármilyen típusú), Weboldalak, GYIK (Gyakran Ismételt Kérdések), Fogalomtárak, Linkgyűjtemények</li>
-		<li>Közös együttműködéses szolgáltatások, mint <b>Fórum</b>, <b>Wiki</b>, <b>Csevegés</b>, <b>Projekt kezelés</b>, <b>Adattár</b></li>
-		<li>Tehetség és készség kezelés, hiányosság elemzés, és egyéni fejlesztési terv</li>
-		<li>PDF bizonyítvány generálás és nyomtatás</li>
-		<li>Támogatja egy harmadik fél interfészt, humán erőforrás kezelő szoftverrel (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) és más cégek szolgáltatásait (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> és egyéb egyéni megoldásokat)</li>
-		<li>Közösségi szolgáltatások támogatása, mint <b>Google Alkalmazások</b>, <b>Facebook</b>, <b>Twitter</b> és <b>Linkedin</b></li>
-		<li>Teljes mértékben testreszabható Jelentés készítő rendszer és üzleti intelligencia</li>
-		<li>Egyedi (al-)adminisztrátor szolgáltatás, terület és ország kezelés</li>
-		<li>Több nyelvű, valamint LTR (balról jobbra) és RTL (jobbról balra) támogatás. 25 támogatott nyelv</li>
-		<li>Mobil eszközök támogatása</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', '2. lépés: Információ');
 define('_SERVERINFO', 'Szerver információ');
@@ -59,7 +45,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'forma.lms verzió');
+define('_VERSION', 'Tangerine365 verzió');
 define('_START', 'Kezdés');
 define('_END', 'Vége');
 // -----------------------------------------
@@ -128,7 +114,7 @@ define('_DOWNLOAD_CONFIG', 'Konfig letöltése');
 define('_CHECKED_DIRECTORIES', 'Néhány mappa, ahol a fájlok tárolódnak, nem létezik, vagy nem rendelkezik megfelelő engedéllyel');
 define('_CHECKED_FILES', 'Bizonyos fájlok nem rendelkeznek megfelelő engedéllyel');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Frissítés');
+define('_UPGRADER_TITLE', 'Tangerine365 - Frissítés');
 define('_UPGRADE_CONFIG', 'Config.php fájl frissítése');
 define('_UPG_CONFIG_OK', 'Config.php fájl sikeresen frissítve');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LomanagerorganizationLmsController extends LomanagerLmsController
 {
@@ -63,7 +64,7 @@ class LomanagerorganizationLmsController extends LomanagerLmsController
     public static function formatLoData($loData)
     {
         $results = [];
-        $site_url = \FormaLms\lib\Get::site_url();
+        $site_url = getCurrentSiteUrl(); // the tenant host, not the main site the url setting points at
         foreach ($loData as $lo) {
             $type = $lo['typeId'];
             $id = $lo['id'];

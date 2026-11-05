@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\lib\Interfaces;
+namespace Tangerine365\lib\Interfaces;
 
 // Declare the interface 'DataSelector'
 interface Accessible

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/modules/question_poll/class.question.php';
 
@@ -52,7 +53,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function _lineAnswer($i)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         $template = '<tr class="line_answer">'
             . '<td class="image">'
@@ -82,7 +83,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function _lineModAnswer($i)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         $GLOBALS['page']->add('<tr class="line_answer">'
             . '<td class="image">', 'content');
@@ -123,7 +124,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function create($id_poll, $back_poll)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_poll));
@@ -244,7 +245,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function edit($back_poll)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_poll));
@@ -475,7 +476,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         $shuffle_answer = (bool) $shuffle_answer;
         $freeze = (bool) $freeze;
@@ -524,7 +525,7 @@ class Choice_QuestionPoll extends QuestionPoll
                 . ($find_prev && $freeze ? ' disabled="disabled"' : '') . ' /> '
                 . '<label class="text_answer" for="quest_' . $id_quest . '_' . $id_answer . '">' . $answer . '</label><br />';
         }
-        if (FormaLms\lib\Get::sett('no_answer_in_poll') == 'on') {
+        if (Tangerine365\lib\Get::sett('no_answer_in_poll') == 'on') {
             $content .= '<input type="radio" id="quest_' . $id_quest . '_0" '
                     . 'name="quest[' . $id_quest . ']" value="0" '
                     . ($find_prev ? ($id_answer == $id_answer_do ? ' checked="checked"' : '') : ' checked="checked"')
@@ -548,7 +549,7 @@ class Choice_QuestionPoll extends QuestionPoll
      */
     public function playReport($num_quest, $tot_tracks, &$valid_track)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _lms_ . '/lib/lib.course.php';
 
@@ -605,7 +606,7 @@ class Choice_QuestionPoll extends QuestionPoll
             }
         }
 
-        if (FormaLms\lib\Get::sett('no_answer_in_test') == 'on') {
+        if (Tangerine365\lib\Get::sett('no_answer_in_test') == 'on') {
             $content .= '<tr><td>' . $lang->def('_NO_ANSWER') . '</td><td>'
                 . ($max != 0
                     ? '<div class="colored_row" style="width: ' . round($not_answer / $max * 90, 2) . '%;">' . ($not_answer != 0 ? $not_answer : '') . '</div>'
@@ -690,7 +691,7 @@ class Choice_QuestionPoll extends QuestionPoll
 
     public function export_CSV($num_quest, $tot_tracks, &$valid_track)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _lms_ . '/lib/lib.course.php';
 
@@ -740,7 +741,7 @@ class Choice_QuestionPoll extends QuestionPoll
             }
         }
 
-        if (FormaLms\lib\Get::sett('no_answer_in_test') == 'on') {
+        if (Tangerine365\lib\Get::sett('no_answer_in_test') == 'on') {
             $content .= $this->csvRow(['', $lang->def('_NO_ANSWER'), $not_answer != 0 ? $not_answer : '']);
         }
 

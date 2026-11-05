@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/table_view/class.tableview.php';
 
@@ -21,7 +22,7 @@ class CourseTableView extends TableView
     {
         parent::__construct($id);
 
-        $this->serverUrl = FormaLms\lib\Get::rel_path('lms') . '/ajax.adm_server.php?plf=lms&file=coursetableview&sf=table_view';
+        $this->serverUrl = Tangerine365\lib\Get::rel_path('lms') . '/ajax.adm_server.php?plf=lms&file=coursetableview&sf=table_view';
         $this->addFormatter('man_subscr', 'courseFormatters.man_subscr');
 
         $this->addFormatter('classroom', 'courseFormatters.classroom');
@@ -43,25 +44,25 @@ class CourseTableView extends TableView
         $array_columns[] = ['key' => 'waiting', 'label' => Lang::t('_WAITING_USERS', 'course', 'lms'), 'className' => 'img-cell'];
 
         if (checkPerm('subscribe', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'subscriptions', 'label' => FormaLms\lib\Get::img('course/subscribe.png', Lang::t('_SUBSCRIBE', 'course', 'lms')), 'sortable' => true, 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('man_subscr')];
+            $array_columns[] = ['key' => 'subscriptions', 'label' => Tangerine365\lib\Get::img('course/subscribe.png', Lang::t('_SUBSCRIBE', 'course', 'lms')), 'sortable' => true, 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('man_subscr')];
         }
         if (checkPerm('mod', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'classroom', 'label' => FormaLms\lib\Get::img('course/classroom-cal.png', Lang::t('_CLASSROOM', 'course', 'lms')), 'className' => 'img-cell'];
-            $array_columns[] = ['key' => 'certificate', 'label' => FormaLms\lib\Get::img('course/certificate.png', Lang::t('_CERTIFICATE', 'certificate', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('certificate')];
-            $array_columns[] = ['key' => 'competence', 'label' => FormaLms\lib\Get::img('course/competences.png', Lang::t('_COMPETENCES', 'competences', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('competence')];
-            $array_columns[] = ['key' => 'menu', 'label' => FormaLms\lib\Get::img('course/menu.png', Lang::t('_ASSIGN_MENU', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('menu')];
+            $array_columns[] = ['key' => 'classroom', 'label' => Tangerine365\lib\Get::img('course/classroom-cal.png', Lang::t('_CLASSROOM', 'course', 'lms')), 'className' => 'img-cell'];
+            $array_columns[] = ['key' => 'certificate', 'label' => Tangerine365\lib\Get::img('course/certificate.png', Lang::t('_CERTIFICATE', 'certificate', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('certificate')];
+            $array_columns[] = ['key' => 'competence', 'label' => Tangerine365\lib\Get::img('course/competences.png', Lang::t('_COMPETENCES', 'competences', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('competence')];
+            $array_columns[] = ['key' => 'menu', 'label' => Tangerine365\lib\Get::img('course/menu.png', Lang::t('_ASSIGN_MENU', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('menu')];
         }
 
         if (checkPerm('add', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'dup', 'label' => FormaLms\lib\Get::img('standard/dup.png', Lang::t('_MAKE_A_COPY', 'course', 'lms')), 'className' => 'img-cell'];
+            $array_columns[] = ['key' => 'dup', 'label' => Tangerine365\lib\Get::img('standard/dup.png', Lang::t('_MAKE_A_COPY', 'course', 'lms')), 'className' => 'img-cell'];
         }
 
         if (checkPerm('mod', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'mod', 'label' => FormaLms\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('mod')];
+            $array_columns[] = ['key' => 'mod', 'label' => Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('mod')];
         }
 
         if (checkPerm('del', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'del', 'label' => FormaLms\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('delete')];
+            $array_columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('delete')];
         }
 
         $this->columns = $array_columns;
@@ -117,7 +118,7 @@ class CourseTableView extends TableView
         $filter = $courseCategory['filter_status'];
 
         $this->addOption('baseUrl', 'index.php');
-        $this->addOption('imageUrl', FormaLms\lib\Get::tmpl_path('base') . 'images/');
+        $this->addOption('imageUrl', Tangerine365\lib\Get::tmpl_path('base') . 'images/');
 
         $this->addOption('initialFilter', [
                 'c_category' => ['operator' => '', 'value' => $filter['c_category']],

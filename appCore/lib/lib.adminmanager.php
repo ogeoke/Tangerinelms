@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id:$
@@ -33,7 +34,7 @@ class AdminManager
      */
     public function __construct($dbconn = false, $prefix = false)
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->dbconn = ($dbconn === false) ? $GLOBALS['dbConn'] : $dbconn;
         $this->prefix = ($prefix === false) ? $GLOBALS['prefix_fw'] : $prefix;
     }
@@ -122,7 +123,7 @@ class AdminManager
 
     public function &getAdminPermission($adminidst)
     {
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $permission = $acl_manager->getRolesContainer($adminidst, true);
 
         return $permission;
@@ -130,7 +131,7 @@ class AdminManager
 
     public function &fromRolePathToIdst($base_path, $module_tokens, $flip = false)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $map = [];
         foreach ($module_tokens as $k => $token) {
             $code = $token['code'];
@@ -164,7 +165,7 @@ class AdminManager
 
     public function &convertTokenToIdst($token_to_convert, $map_convert, $flip = false)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $map = [];
         foreach ($token_to_convert as $code => $v) {
             $id_role = $map_convert[$code];
@@ -180,7 +181,7 @@ class AdminManager
 
     public function addRoleToAdmin($token_to_add, $adminidst)
     {
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $re = true;
         foreach ($token_to_add as $code => $idst_role) {
             $re = $re && $acl_manager->addToRole($idst_role, $adminidst);
@@ -191,7 +192,7 @@ class AdminManager
 
     public function delRoleToAdmin($token_to_remove, $adminidst)
     {
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $re = true;
         foreach ($token_to_remove as $code => $idst_role) {
             $re = $re && $acl_manager->removeFromRole($idst_role, $adminidst);

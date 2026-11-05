@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('USER_SAVED', 1);
 define('PWD_ELAPSED', 2);
@@ -82,7 +83,7 @@ class AuthenticationManager
 
         Events::trigger('core.user.logging_in', ['user' => $user]);
 
-        if (!($user instanceof \FormaLms\lib\FormaUser)) {
+        if (!($user instanceof \Tangerine365\lib\Tangerine365User)) {
             return $user;
         }
         $lastEnter = $user->getLastEnter();
@@ -98,18 +99,18 @@ class AuthenticationManager
 
         // tell the user about a new device or network, but only once the sign-in is really complete
         if (!$user->required2FA() && !in_array($saveUser, [REQUIRE_OPERATOR_CODE, FIRST_TIME_LDAP_USER], true)) {
-            \FormaLms\lib\Auth\LoginDeviceNotifier::onSignIn((int)$user->getIdSt());
+            \Tangerine365\lib\Auth\LoginDeviceNotifier::onSignIn((int)$user->getIdSt());
         }
 
         // User Login
         $userIdst = $user->getIdSt();
-        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($user->getUserId());
+        $userid = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($user->getUserId());
 
-        \FormaLms\lib\Audit\AuditLog::record('User Logged in', [
+        \Tangerine365\lib\Audit\AuditLog::record('User Logged in', [
             'summary' => 'User signed in',
             'event_type' => 'auth.login',
             'category' => 'security',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', $userIdst, $userid),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', $userIdst, $userid),
             'context' => ['Authentication Method' => $plugin],
             'userid' => $userid,
         ]);
@@ -123,10 +124,10 @@ class AuthenticationManager
         // TODO: controllo isAnonymous prima del richiamo della funzione
         // TODO: lingua
 
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         // User Logout (captured before the session is invalidated)
         $userIdst = (int)$user->getIdSt();
-        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($user->getUserId());
+        $userid = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($user->getUserId());
         $isAnonymous = $user->isAnonymous();
 
         Events::trigger('core.user.logging_out', ['user' => $user]);
@@ -134,15 +135,15 @@ class AuthenticationManager
         require_once _lms_ . '/lib/lib.track_user.php';
         TrackUser::logoutSessionCourseTrack();
 
-        \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
+        \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
         setcookie('tenant_data', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 
         if (!$isAnonymous) {
-            \FormaLms\lib\Audit\AuditLog::record('User LogOut', [
+            \Tangerine365\lib\Audit\AuditLog::record('User LogOut', [
                 'summary' => 'User signed out',
                 'event_type' => 'auth.logout',
                 'category' => 'security',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', $userIdst, $userid),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', $userIdst, $userid),
                 'userid' => $userid,
             ]);
         }
@@ -150,16 +151,16 @@ class AuthenticationManager
         Events::trigger('core.user.logged_out', ['user' => $user]);
     }
 
-    public function saveUser(\FormaLms\lib\FormaUser $user)
+    public function saveUser(\Tangerine365\lib\Tangerine365User $user)
     {
-        //FormaUser::setupUser($user); // TODO: secondo me meglio tenere la funzione qui ma valutare
+        //Tangerine365User::setupUser($user); // TODO: secondo me meglio tenere la funzione qui ma valutare
         //////////////////////////////////
         $user->loadUserSectionST();
         $user->saveInSession();
-        \FormaLms\lib\FormaUser::loadUserFromSession();
+        \Tangerine365\lib\Tangerine365User::loadUserFromSession();
         resetTemplate();
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('logged_in', true);
         $session->set('last_enter', $user->getLastEnter());
         $user->setLastEnter(date('Y-m-d H:i:s'));
@@ -183,7 +184,7 @@ class AuthenticationManager
         }
         $session->save();
         updateUserSessionToken();
-        if (\FormaLms\lib\ServiceAccount\ServiceOperator::requiresOperator($user->getIdSt())) {
+        if (\Tangerine365\lib\ServiceAccount\ServiceOperator::requiresOperator($user->getIdSt())) {
             return REQUIRE_OPERATOR_CODE;
         }
         if($user->isFirstTimeLdapUser()){
@@ -204,7 +205,7 @@ class AuthenticationManager
 
     private static function _checkPwdElapsed()
     {
-        return \FormaLms\lib\FormaUser::getCurrentUser()->isPasswordElapsed() > 0;
+        return \Tangerine365\lib\Tangerine365User::getCurrentUser()->isPasswordElapsed() > 0;
     }
 
     private static function _checkMandatoryFields()

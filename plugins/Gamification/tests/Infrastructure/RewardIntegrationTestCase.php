@@ -28,7 +28,7 @@ use Plugin\Gamification\Services\RewardStatus;
 /**
  * Reward catalogue, points redemption (separate spend records), the course
  * enrolment outbox and challenge gift awards on a real server through
- * Forma's driver (docs/gamification-rewards-design.md).
+ * Tangerine365's driver (docs/gamification-rewards-design.md).
  */
 abstract class RewardIntegrationTestCase extends CatalogIntegrationTestCase
 {

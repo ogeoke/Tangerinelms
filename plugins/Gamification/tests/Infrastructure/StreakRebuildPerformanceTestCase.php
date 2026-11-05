@@ -14,7 +14,7 @@ use Plugin\Gamification\Streaks\StreakCategory;
  * interleave with it (the worst case for a keyset over user ids), every
  * learner with GMF_PERF_DAYS qualifying days in mixed categories and a
  * stale cached summary. Counts SQL statements and writes through a
- * counting proxy around Forma's driver, the elapsed time and PHP's peak
+ * counting proxy around Tangerine365's driver, the elapsed time and PHP's peak
  * memory, for: a first tenant-wide rebuild (everything stale), a repeated
  * one (nothing to write), the larger batch size, and one learner.
  *
@@ -27,7 +27,7 @@ abstract class StreakRebuildPerformanceTestCase extends CatalogIntegrationTestCa
     private const NEIGHBOUR = 9002;
     private const FIRST = 200000;
 
-    /** @var object counting proxy around the Forma driver */
+    /** @var object counting proxy around the Tangerine365 driver */
     private static $counter;
     private static int $learners = 0;
     private static int $days = 0;

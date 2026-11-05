@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 const CERT_ID = 0;
 const CERT_NAME = 1;
@@ -72,11 +73,11 @@ class Certificate
         }
 
         //apply sub admin filters, if needed
-        $userLevelId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        if ($userLevelId != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        $userLevelId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        if ($userLevelId != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_users = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_users = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $whereConditions .= ' AND cu.idUser IN (' . implode(',', $admin_users) . ')';
         }
 
@@ -236,10 +237,10 @@ class Certificate
             $query .= ' )';
         }
         if (!isset($filter['id_user'])) {
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'idUser');
+                $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'idUser');
             }
         }
 
@@ -319,10 +320,10 @@ class Certificate
             $query .= ' )';
         }
         if (!isset($filter['id_user'])) {
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'idUser');
+                $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'idUser');
             }
         }
 
@@ -679,7 +680,7 @@ class Certificate
 
     public function updateCertificateCourseAssign($id_course, $list_of_assign, $list_of_assign_ex, $point_required, $minutes_required)
     {
-        $course = new FormaCourse($id_course);
+        $course = new Tangerine365Course($id_course);
 
         $query = 'DELETE FROM %lms_certificate_course WHERE id_course = ' . $id_course;
 
@@ -919,11 +920,11 @@ class Certificate
 
     public function getPdf($html, $name, $img = false, $orientation = 'P', $download = true, $facs_simile = false, $for_saving = false)
     {
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/pdf/lib.pdf.php');
 
         $pdf = new PDF($orientation);
-        $pdf->setEncrypted(FormaLms\lib\Get::cfg('certificate_encryption', true));
-        $pdf->setPassword(FormaLms\lib\Get::cfg('certificate_password', null));
+        $pdf->setEncrypted(Tangerine365\lib\Get::cfg('certificate_encryption', true));
+        $pdf->setPassword(Tangerine365\lib\Get::cfg('certificate_password', null));
 
         if ($for_saving) {
             return $pdf->getPdf($html, $name, $img, $download, $facs_simile, $for_saving);
@@ -953,9 +954,9 @@ class Certificate
      */
     public function send_certificate($id_certificate, $id_user, $id_course, $array_substituton = false, $download = true, $from_multi = false, $id_association = 0)
     {
-        $isAggregatedCert = FormaLms\lib\Get::req('aggCert', DOTY_INT, 0);
+        $isAggregatedCert = Tangerine365\lib\Get::req('aggCert', DOTY_INT, 0);
         if ($isAggregatedCert) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/' . _folder_lib_ . '/lib.aggregated_certificate.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/' . _folder_lib_ . '/lib.aggregated_certificate.php');
             $aggCertLib = new AggregatedCertificate();
         }
 
@@ -1058,17 +1059,17 @@ class Certificate
      */
     private function auditCertificateIssue($action, $summary, $eventType, $id_certificate, $name, $id_user, $id_course, $isAggregatedCert, $id_association)
     {
-        $related = [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)];
+        $related = [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)];
         $label = 'User';
         if ((int) $id_course > 0) {
-            $related[] = \FormaLms\lib\Audit\AuditLog::course((int) $id_course);
+            $related[] = \Tangerine365\lib\Audit\AuditLog::course((int) $id_course);
             $label = 'User and course';
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $summary,
             'event_type' => $eventType,
             'category' => 'certificate',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $name),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate, $name),
             'related' => $related,
             'related_label' => $label,
             'context' => array_filter(['Aggregated certificate' => $isAggregatedCert ? 'Yes' : '', 'Association ID' => $isAggregatedCert ? (int) $id_association : '']),
@@ -1077,9 +1078,9 @@ class Certificate
 
     public function generate_certificate($id_certificate, $id_user, $id_course, $array_substituton = false, $from_multi = false, $id_association = 0)
     {
-        $isAggregatedCert = FormaLms\lib\Get::req('aggCert', DOTY_INT, 0);
+        $isAggregatedCert = Tangerine365\lib\Get::req('aggCert', DOTY_INT, 0);
         if ($isAggregatedCert) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/' . _folder_lib_ . '/lib.aggregated_certificate.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/' . _folder_lib_ . '/lib.aggregated_certificate.php');
             $aggCertLib = new AggregatedCertificate();
         }
 

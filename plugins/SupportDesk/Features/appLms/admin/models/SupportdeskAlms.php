@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/../../../../lib/TicketAuditLogger.php';
 require_once dirname(__FILE__) . '/../../../../lib/SupportdeskHelper.php';
@@ -25,10 +25,10 @@ class SupportdeskAlms extends Model
     public function __construct()
     {
         parent::__construct();
-        $this->acl = \FormaLms\lib\Forma::getAcl();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->curUserIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $this->mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $this->acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->curUserIdst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $this->mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
     }
 
     /**
@@ -661,7 +661,7 @@ class SupportdeskAlms extends Model
                 'pdf' => 'application/pdf',
             ];
 
-            if (!isset($extToMime[$ext]) || !in_array($mime, $allowedTypes, true) || (int) $attachments['size'][$index] <= 0 || (int) $attachments['size'][$index] > $maxFileSize) {
+            if (!isset($extToMime[$ext]) || !in_array($mime, $allowedTypes, true) || \Validator::uploadRejection($tmpName, $fileName) !== null || (int) $attachments['size'][$index] <= 0 || (int) $attachments['size'][$index] > $maxFileSize) {
                 $result['rejected']++;
                 continue;
             }
@@ -711,7 +711,7 @@ class SupportdeskAlms extends Model
         if (is_array($files)) {
             foreach ($files as $file) {
                 if (is_file($file)) {
-                    \FormaLms\lib\Helpers\SafeFile::delete($file);
+                    \Tangerine365\lib\Helpers\SafeFile::delete($file);
                 }
             }
         }
@@ -1014,8 +1014,8 @@ class SupportdeskAlms extends Model
         }
 
         $ticketDetails = $this->getTicket($ticketId, false);
-        $supportEmail = \FormaLms\lib\Get::sett('supportdesk_supportmail', 'info@tangerine365.com');
-        $supportCCEmail = \FormaLms\lib\Get::sett('supportdesk_supportcc', '');
+        $supportEmail = \Tangerine365\lib\Get::sett('supportdesk_supportmail', 'info@tangerine365.com');
+        $supportCCEmail = \Tangerine365\lib\Get::sett('supportdesk_supportcc', '');
 
         $supportEmails = $this->getSupportMails();
         $sendTo = !empty($supportEmails) ? $supportEmails : [$supportEmail];
@@ -1123,7 +1123,7 @@ class SupportdeskAlms extends Model
                 break;
         }
 
-        $supportCCEmail = \FormaLms\lib\Get::sett('supportdesk_supportcc', '');
+        $supportCCEmail = \Tangerine365\lib\Get::sett('supportdesk_supportcc', '');
         $params = [];
         if (!empty($supportCCEmail)) {
             $params['recipientscc'] = trim($supportCCEmail);

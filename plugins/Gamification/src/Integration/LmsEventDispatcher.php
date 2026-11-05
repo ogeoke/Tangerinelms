@@ -36,7 +36,7 @@ final class LmsEventDispatcher
     /** Rows a request processes itself; the rest wait for the worker. */
     public const INLINE_LIMIT = 25;
 
-    /** @var callable(): Db the request's Db (Forma's connection) */
+    /** @var callable(): Db the request's Db (Tangerine365's connection) */
     private $connect;
     /** @var callable(Db): OutboxProcessor */
     private $processor;
@@ -86,7 +86,7 @@ final class LmsEventDispatcher
         $ids = [];
         foreach ($events as $event) {
             try {
-                $id = $outbox->enqueue($event, $pending->formaEvent, ($this->clock)());
+                $id = $outbox->enqueue($event, $pending->tangerine365Event, ($this->clock)());
             } catch (\Throwable $e) {
                 ($this->log)('LMS event could not be queued (' . $e->getMessage() . '): ' . $event->identity());
                 continue;

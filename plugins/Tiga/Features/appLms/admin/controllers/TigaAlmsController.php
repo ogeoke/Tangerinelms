@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2022 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2022 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class TigaAlmsController extends AlmsController
 {
@@ -36,10 +37,10 @@ class TigaAlmsController extends AlmsController
 
         $this->queryString = $this->request->query->all();
 
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js?v=' . time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js?v=' . time();
 
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
@@ -68,7 +69,7 @@ class TigaAlmsController extends AlmsController
 
         $settingsData = $this->model->getSettings();
         $badges = $this->model->getBadges();
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 'points');
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, 'points');
         $this->gamificationHandler(['action' => 'login']);
         $notifydata = $this->getnotifications();
         $params = [
@@ -100,19 +101,19 @@ class TigaAlmsController extends AlmsController
         $tab_name = $this->queryString['type'];
         switch ($tab_name) {
             case 'points':
-                $login_points = FormaLms\lib\Get::req('login_points', DOTY_STRING, 1);
-                $enable_login_points = FormaLms\lib\Get::req('enable_login_points', DOTY_STRING, 'false');
-                $course_points = FormaLms\lib\Get::req('course_points', DOTY_STRING, 1);
-                $enable_course_points = FormaLms\lib\Get::req('enable_course_points', DOTY_STRING, 'false');
-                $certificate_points = FormaLms\lib\Get::req('certificate_points', DOTY_STRING, 1);
-                $enable_certificate_points = FormaLms\lib\Get::req('enable_certificate_points', DOTY_STRING, 'false');
-                $test_points = FormaLms\lib\Get::req('test_points', DOTY_STRING, 1);
-                $enable_test_points = FormaLms\lib\Get::req('enable_test_points', DOTY_STRING, 'false');
-                $discussion_points = FormaLms\lib\Get::req('discussion_points', DOTY_STRING, 1);
-                $enable_discussion_points = FormaLms\lib\Get::req('enable_discussion_points', DOTY_STRING, 'false');
-                $competence_points = FormaLms\lib\Get::req('competence_points', DOTY_STRING, 1);
-                $enable_competence_points = FormaLms\lib\Get::req('enable_competence_points', DOTY_STRING, 'false');
-                $enable_points = FormaLms\lib\Get::req('enable_points', DOTY_STRING, 'false');
+                $login_points = Tangerine365\lib\Get::req('login_points', DOTY_STRING, 1);
+                $enable_login_points = Tangerine365\lib\Get::req('enable_login_points', DOTY_STRING, 'false');
+                $course_points = Tangerine365\lib\Get::req('course_points', DOTY_STRING, 1);
+                $enable_course_points = Tangerine365\lib\Get::req('enable_course_points', DOTY_STRING, 'false');
+                $certificate_points = Tangerine365\lib\Get::req('certificate_points', DOTY_STRING, 1);
+                $enable_certificate_points = Tangerine365\lib\Get::req('enable_certificate_points', DOTY_STRING, 'false');
+                $test_points = Tangerine365\lib\Get::req('test_points', DOTY_STRING, 1);
+                $enable_test_points = Tangerine365\lib\Get::req('enable_test_points', DOTY_STRING, 'false');
+                $discussion_points = Tangerine365\lib\Get::req('discussion_points', DOTY_STRING, 1);
+                $enable_discussion_points = Tangerine365\lib\Get::req('enable_discussion_points', DOTY_STRING, 'false');
+                $competence_points = Tangerine365\lib\Get::req('competence_points', DOTY_STRING, 1);
+                $enable_competence_points = Tangerine365\lib\Get::req('enable_competence_points', DOTY_STRING, 'false');
+                $enable_points = Tangerine365\lib\Get::req('enable_points', DOTY_STRING, 'false');
                 $requestData[$tab_name] = [
                     'login_points' => $login_points,
                     'enable_login_points' => $enable_login_points,
@@ -130,12 +131,12 @@ class TigaAlmsController extends AlmsController
                 $requestData['global'] = ['enable_points' => $enable_points];
                 break;
             case 'badges':
-                $login_badge = FormaLms\lib\Get::req('login_badge', DOTY_STRING, 'false');
-                $course_badge = FormaLms\lib\Get::req('course_badge', DOTY_STRING, 'false');
-                $certificate_badge = FormaLms\lib\Get::req('certificate_badge', DOTY_STRING, 'false');
-                $test_badge = FormaLms\lib\Get::req('test_badge', DOTY_STRING, 'false');
-                $discussion_badge = FormaLms\lib\Get::req('discussion_badge', DOTY_STRING, 'false');
-                $enable_badges = FormaLms\lib\Get::req('enable_badges', DOTY_STRING, 'false');
+                $login_badge = Tangerine365\lib\Get::req('login_badge', DOTY_STRING, 'false');
+                $course_badge = Tangerine365\lib\Get::req('course_badge', DOTY_STRING, 'false');
+                $certificate_badge = Tangerine365\lib\Get::req('certificate_badge', DOTY_STRING, 'false');
+                $test_badge = Tangerine365\lib\Get::req('test_badge', DOTY_STRING, 'false');
+                $discussion_badge = Tangerine365\lib\Get::req('discussion_badge', DOTY_STRING, 'false');
+                $enable_badges = Tangerine365\lib\Get::req('enable_badges', DOTY_STRING, 'false');
                 $requestData[$tab_name] = [
                     'login_badge' => $login_badge,
                     'course_badge' => $course_badge,
@@ -146,13 +147,13 @@ class TigaAlmsController extends AlmsController
                 $requestData['global'] = ['enable_badges' => $enable_badges];
                 break;
             case 'levels':
-                $point_level = FormaLms\lib\Get::req('point_level', DOTY_STRING, 1);
-                $enable_point_level = FormaLms\lib\Get::req('enable_point_level', DOTY_STRING, 'false');
-                $course_level = FormaLms\lib\Get::req('course_level', DOTY_STRING, 1);
-                $enable_course_level = FormaLms\lib\Get::req('enable_course_level', DOTY_STRING, 'false');
-                $badge_level = FormaLms\lib\Get::req('badge_level', DOTY_STRING, 1);
-                $enable_badge_level = FormaLms\lib\Get::req('enable_badge_level', DOTY_STRING, 'false');
-                $enable_levels = FormaLms\lib\Get::req('enable_levels', DOTY_STRING, 'false');
+                $point_level = Tangerine365\lib\Get::req('point_level', DOTY_STRING, 1);
+                $enable_point_level = Tangerine365\lib\Get::req('enable_point_level', DOTY_STRING, 'false');
+                $course_level = Tangerine365\lib\Get::req('course_level', DOTY_STRING, 1);
+                $enable_course_level = Tangerine365\lib\Get::req('enable_course_level', DOTY_STRING, 'false');
+                $badge_level = Tangerine365\lib\Get::req('badge_level', DOTY_STRING, 1);
+                $enable_badge_level = Tangerine365\lib\Get::req('enable_badge_level', DOTY_STRING, 'false');
+                $enable_levels = Tangerine365\lib\Get::req('enable_levels', DOTY_STRING, 'false');
                 $requestData[$tab_name] = [
                     'point_level' => $point_level,
                     'enable_point_level' => $enable_point_level,
@@ -164,10 +165,10 @@ class TigaAlmsController extends AlmsController
                 $requestData['global'] = ['enable_levels' => $enable_levels];
                 break;
             case 'leaderboard':
-                $enable_leaderboard = FormaLms\lib\Get::req('enable_leaderboard', DOTY_STRING, 'false');
-                $show_levels = FormaLms\lib\Get::req('show_levels', DOTY_STRING, 'false');
-                $show_points = FormaLms\lib\Get::req('show_points', DOTY_STRING, 'false');
-                $show_badges = FormaLms\lib\Get::req('show_badges', DOTY_STRING, 'false');
+                $enable_leaderboard = Tangerine365\lib\Get::req('enable_leaderboard', DOTY_STRING, 'false');
+                $show_levels = Tangerine365\lib\Get::req('show_levels', DOTY_STRING, 'false');
+                $show_points = Tangerine365\lib\Get::req('show_points', DOTY_STRING, 'false');
+                $show_badges = Tangerine365\lib\Get::req('show_badges', DOTY_STRING, 'false');
                 $requestData['global'] = [
                     'enable_leaderboard' => $enable_leaderboard,
                     'show_levels' => $show_levels,
@@ -203,7 +204,7 @@ class TigaAlmsController extends AlmsController
             echo 'Access denied.';
             exit;
         }
-        require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.upload.php');
 
         $badgeid = $this->requestObj['badgeid'];
         $badgetype = $this->requestObj['badgetype'];
@@ -227,6 +228,10 @@ class TigaAlmsController extends AlmsController
         $saveFile = $currentBadgeFileName;
 
         if ($badgefile && is_uploaded_file($badgefile['tmp_name'])) {
+            if (!in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)
+                || \Validator::uploadRejection($badgefile['tmp_name'], $badgefile['name']) !== null) {
+                Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&res=err');
+            }
             $timestamp = time();
             $saveFile = "{$newBaseName}_{$timestamp}.{$extension}";
             $fullPath = $path . $saveFile;
@@ -294,11 +299,11 @@ class TigaAlmsController extends AlmsController
         $action = $badgeType = $requestData['action'];
         $userIdst = $requestData['userIdst'] ?? '';
         if (empty($userIdst)) {
-            $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $curUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $userIdst = $curUser->getIdSt();
         } else {
             $user = $this->acl_man->getUser($userIdst, null);
-            $curUser = new \FormaLms\lib\FormaUser($user[1]);
+            $curUser = new \Tangerine365\lib\Tangerine365User($user[1]);
         }
 
         switch ($action) {
@@ -435,12 +440,12 @@ class TigaAlmsController extends AlmsController
 
     public function getTigaImagePath()
     {
-        return FormaLms\lib\Get::abs_path('') . _folder_plugins_ . '/Tiga/Features/appLms/admin/views/tiga/images/';
+        return Tangerine365\lib\Get::abs_path('') . _folder_plugins_ . '/Tiga/Features/appLms/admin/views/tiga/images/';
     }
 
     public function getGamificationDashboardGui()
     {
-        $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userIdst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $user = $this->acl_man->getUser($userIdst, null);
 
         $fullname = ucwords($user[2] . ' ' . $user[3]);
@@ -471,7 +476,7 @@ class TigaAlmsController extends AlmsController
 
     public function mybadges()
     {
-        $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userIdst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         // var_dump("My Badges Collection");
 
         $badges = $this->model->getUserBadge($userIdst);
@@ -481,7 +486,7 @@ class TigaAlmsController extends AlmsController
 
     public function create_notification()
     {
-        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
+        $msg_code = Tangerine365\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
         $msg = '';
         if (!empty($msg_code)) {
             if ($msg_code == 'title_empty') {
@@ -492,7 +497,7 @@ class TigaAlmsController extends AlmsController
                 $msg = 'Body cannot be empty';
             }
         }
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok':
                 UIFeedback::info(!empty($msg) ? $msg : Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -517,7 +522,7 @@ class TigaAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=notification');
             return;
         }
-        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
+        $msg_code = Tangerine365\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
         $msg = '';
         if (!empty($msg_code)) {
             if ($msg_code == 'title_empty') {
@@ -528,7 +533,7 @@ class TigaAlmsController extends AlmsController
                 $msg = 'Body cannot be empty';
             }
         }
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok':
                 UIFeedback::info(!empty($msg) ? $msg : Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -699,7 +704,7 @@ class TigaAlmsController extends AlmsController
         }
 
         $option_texts = isset($this->requestObj['option_text']) ? $this->requestObj['option_text'] : [];
-        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $created_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $msg_code = '';
 
@@ -735,7 +740,7 @@ class TigaAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=polls');
             return;
         }
-        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $created_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $res = $this->model->clonePoll($pollid, $created_by);
         if ($res) {
@@ -800,7 +805,7 @@ class TigaAlmsController extends AlmsController
     {
         $this->parseMessage();
 
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $pollId = isset($this->requestObj['pollId']) ? $this->requestObj['pollId'] : null;
         $optionId = isset($this->requestObj['optionId']) ? $this->requestObj['optionId'] : null;
 
@@ -854,7 +859,7 @@ class TigaAlmsController extends AlmsController
 
     public function parseMessage()
     {
-        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
+        $msg_code = Tangerine365\lib\Get::req('msg_code', DOTY_ALPHANUM, '');
         $msg = '';
 
         // Define message mapping
@@ -883,7 +888,7 @@ class TigaAlmsController extends AlmsController
         }
 
         // Determine the result if $res is not set
-        $res = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         if (empty($res) && !empty($msg_code)) {
             $res = strpos($msg_code, '_err') !== false ? 'err' : 'ok';
         }
@@ -979,7 +984,7 @@ class TigaAlmsController extends AlmsController
             }
         }
 
-        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $created_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $msg_code = '';
 
@@ -1026,7 +1031,7 @@ class TigaAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=quiz');
             return;
         }
-        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $created_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $res = $this->model->cloneQuiz($quizid, $created_by);
         if ($res) {
@@ -1230,25 +1235,25 @@ class TigaAlmsController extends AlmsController
 
     public function getPollToRender()
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         return $this->model->getPollToRender($userId);
     }
 
     public function getQuizToRender()
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         return $this->model->getQuizToRender($userId);
     }
 
     public function getItemToRender()
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         return $this->model->getItemToRender($userId);
     }
 
     public function loadquiz()
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $quizId = isset($this->requestObj['quizid']) ? $this->requestObj['quizid'] : null;
         $userQuiz = $this->model->loadUserQuiz($userId, $quizId);
 
@@ -1259,7 +1264,7 @@ class TigaAlmsController extends AlmsController
 
     public function save_user_quiz()
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $userQuizId = $this->requestObj['userQuizId'];
         $quizId = $this->requestObj['quizId'];
         $quizAnswers = $this->json->decode($this->requestObj['quizAnswers']);
@@ -1274,7 +1279,7 @@ class TigaAlmsController extends AlmsController
         if ($resp) {
             $resp['trophy_image'] = $this->getTigaImagePath() . 'trophy.png';
             $resp['quizData'] = $this->getQuiz($quizId);
-            $resp['dashboardUrl'] = FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?r=lms/mycourses/show&mycourses_tab=tb_dashboard&sop=unregistercourse';
+            $resp['dashboardUrl'] = Tangerine365\lib\Get::site_url() . _folder_lms_ . '/index.php?r=lms/mycourses/show&mycourses_tab=tb_dashboard&sop=unregistercourse';
         }
 
         echo $this->json->encode($resp);
@@ -1313,13 +1318,13 @@ class TigaAlmsController extends AlmsController
             return [];
         }
 
-        $userIdst = $userIdst ?: \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userIdst = $userIdst ?: \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $debug = true;
         $user = $this->acl_man->getUser($userIdst, null);
 
         if ($this->model->userHasBadge($userIdst, $badgeId) || $debug) {
             return [
-                'siteUrl' => FormaLms\lib\Get::site_url(),
+                'siteUrl' => Tangerine365\lib\Get::site_url(),
                 'badgeData' => $this->model->getBadges($badgeId),
                 'user_firstname' => $user['firstname'],
                 'user_lastname' => $user['lastname'],

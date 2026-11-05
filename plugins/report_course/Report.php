@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2022 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2022 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
 namespace Plugin\report_course;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/lib/lib.course.php';
 
@@ -28,8 +29,8 @@ define('_SUBSTEP_COLUMNS', 1);
 use AdminPreference;
 use Catalogue_Manager;
 use Forma;
-use FormaACLManager;
-use FormaLanguage;
+use Tangerine365ACLManager;
+use Tangerine365Language;
 use Form;
 use Format;
 use Get;
@@ -50,12 +51,12 @@ class Report extends \ReportPlugin
 
     public function __construct()
     {
-        $this->lang = FormaLanguage::createInstance('report', 'framework');
+        $this->lang = Tangerine365Language::createInstance('report', 'framework');
 
         $this->usestandardtitle_rows = true;
         //$this->usestandardtitle_cols = false;
 
-        $lang = &FormaLanguage::CreateInstance('course', 'lms');
+        $lang = &Tangerine365Language::CreateInstance('course', 'lms');
 
         $this->_set_columns_category(_RCS_CATEGORY_USERS, $this->lang->def('_RCS_CAT_USER'), 'get_user_filter', 'show_report_user', '_get_users_query', false);
         $this->_set_columns_category(_RCS_CATEGORY_DOC_VAL, $this->lang->def('_RCS_CAT_DOC_VAL'), 'get_doc_val_filter', 'show_report_doc_val', '_get_doc_val_query', false);
@@ -69,7 +70,7 @@ class Report extends \ReportPlugin
             CST_CANCELLED => $lang->def('_CST_CANCELLED'), //, 'course', 'lms')
         ];
 
-        $lang = &FormaLanguage::CreateInstance('course', 'lms');
+        $lang = &Tangerine365Language::CreateInstance('course', 'lms');
         $this->status_u = [
             _CUS_CONFIRMED => $lang->def('_USER_STATUS_CONFIRMED'), //, 'subscribe', 'lms'),
 
@@ -99,7 +100,7 @@ class Report extends \ReportPlugin
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.course_managment.php';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         $reportTempData = $this->session->get('report_tempdata');
 
@@ -119,7 +120,7 @@ class Report extends \ReportPlugin
 
         if (isset($_POST['update_tempdata'])) {
             $selector->parseForState($_POST);
-            $ref->set('all_courses', (FormaLms\lib\Get::req('all_courses', DOTY_INT, 1) == 1 ? true : false));
+            $ref->set('all_courses', (Tangerine365\lib\Get::req('all_courses', DOTY_INT, 1) == 1 ? true : false));
             $ref->save();
         } else {
             $selector->resetSelection($ref['selected_courses']);
@@ -139,7 +140,7 @@ class Report extends \ReportPlugin
         $box->title = $this->lang->def('_COURSES_SELECTION_TITLE');
         $box->description = false;
 
-        $boxlang = FormaLanguage::createInstance('report', 'framework');
+        $boxlang = Tangerine365Language::createInstance('report', 'framework');
         $box->body .= '<div class="fc_filter_line filter_corr">';
         $box->body .= '<input id="all_courses" name="all_courses" type="radio" value="1" ' . ($ref['all_courses'] ? 'checked="checked"' : '') . ' />';
         $box->body .= ' <label for="all_courses">' . $boxlang->def('_ALL_COURSES') . '</label>';
@@ -152,7 +153,7 @@ class Report extends \ReportPlugin
         $box->footer = $boxlang->def('_CURRENT_SELECTION') . ': <span id="csel_foot">' . ($ref['all_courses'] ? $boxlang->def('_ALL') : ($temp != '' ? $temp : '0')) . '</span>';
 
         YuiLib::load('datasource');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/report/courses_filter.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/report/courses_filter.js', true, true);
 
         cout('<script type="text/javascript"> ' . "\n" .
             'var courses_count="' . ($temp != '' ? $temp : '0') . '";' . "\n" .
@@ -183,13 +184,13 @@ class Report extends \ReportPlugin
         require_once _adm_ . '/class.module/class.directory.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
         $org_chart_subdivision = importVar('org_chart_subdivision', true, 0);
 
         $reportTempData = $this->session->get('report_tempdata');
         //detect the step in which we are
         $substep = _SUBSTEP_USERS; //first substep
-        switch (FormaLms\lib\Get::req('substep', DOTY_STRING, 'no_step')) {
+        switch (Tangerine365\lib\Get::req('substep', DOTY_STRING, 'no_step')) {
             case 'users_selection': $substep = _SUBSTEP_USERS; break;
             case 'columns_selection':$substep = _SUBSTEP_COLUMNS; break;
         }
@@ -213,9 +214,9 @@ class Report extends \ReportPlugin
         switch ($substep) {
             case _SUBSTEP_COLUMNS:
                 //set session data
-                if (FormaLms\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
-                    $ref->set('showed_cols', FormaLms\lib\Get::req('cols', DOTY_MIXED, []));
-                    $ref->set('show_percent', (FormaLms\lib\Get::req('show_percent', DOTY_INT, 0) > 0 ? true : false));
+                if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
+                    $ref->set('showed_cols', Tangerine365\lib\Get::req('cols', DOTY_MIXED, []));
+                    $ref->set('show_percent', (Tangerine365\lib\Get::req('show_percent', DOTY_INT, 0) > 0 ? true : false));
                     $ref->set('time_belt', [
                         'time_range' => $_POST['time_belt'],
                         'start_date' => Format::dateDb($_POST['start_time'], 'date'),
@@ -223,9 +224,9 @@ class Report extends \ReportPlugin
                     ]);
                     $ref->set('org_chart_subdivision', (isset($_POST['org_chart_subdivision']) ? 1 : 0));
                     $ref->set('show_classrooms_editions', (isset($_POST['show_classrooms_editions']) ? true : false));
-                    $ref->set('show_suspended', FormaLms\lib\Get::req('show_suspended', DOTY_INT, 0) > 0);
-                    $ref->set('only_students', FormaLms\lib\Get::req('only_students', DOTY_INT, 0) > 0);
-                    $ref->set('show_assessment', FormaLms\lib\Get::req('show_assessment', DOTY_INT, 0) > 0);
+                    $ref->set('show_suspended', Tangerine365\lib\Get::req('show_suspended', DOTY_INT, 0) > 0);
+                    $ref->set('only_students', Tangerine365\lib\Get::req('only_students', DOTY_INT, 0) > 0);
+                    $ref->set('show_assessment', Tangerine365\lib\Get::req('show_assessment', DOTY_INT, 0) > 0);
                     $ref->save();
                 } else {
                     //...
@@ -259,7 +260,7 @@ class Report extends \ReportPlugin
                 }
 
                 /*$go_to_second_step = (isset($_POST['go_to_second_step']) ? true : false);
-                $we_are_in_second_step = FormaLms\lib\Get::req('second_step', DOTY_INT, false);*/
+                $we_are_in_second_step = Tangerine365\lib\Get::req('second_step', DOTY_INT, false);*/
 
                 $time_belt = [
                     0 => $lang->def('_CUSTOM_BELT'),
@@ -300,7 +301,7 @@ class Report extends \ReportPlugin
 
                 cout($box->get() . Form::getBreakRow(), 'content');
 
-                $glang = FormaLanguage::createInstance('course', 'lms');
+                $glang = Tangerine365Language::createInstance('course', 'lms');
                 $show_classrooms_editions = $ref['show_classrooms_editions'];
                 cout('<script type="text/javascript">
 						function activateClassrooms() {
@@ -393,12 +394,12 @@ class Report extends \ReportPlugin
              break;
 
             case _SUBSTEP_USERS:
-                //$aclManager = new FormaACLManager();
+                //$aclManager = new Tangerine365ACLManager();
                 $user_select = new UserSelector();
                 $user_select->use_suspended = true;
 
-                if (FormaLms\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
-                    $ref['all_users'] = (FormaLms\lib\Get::req('all_users', DOTY_INT, 0) > 0 ? true : false);
+                if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
+                    $ref['all_users'] = (Tangerine365\lib\Get::req('all_users', DOTY_INT, 0) > 0 ? true : false);
                 } else { //maybe redoundant
                     if (!isset($ref['all_users'])) {
                         $ref['all_users'] = false;
@@ -415,7 +416,7 @@ class Report extends \ReportPlugin
                     Util::jump_to($back_url);
                 } elseif (isset($_POST['okselector'])) {
                     $elem_selected = $user_select->getSelection($_POST);
-                    $ref['all_users'] = (FormaLms\lib\Get::req('all_users', DOTY_INT, 0) > 0 ? true : false);
+                    $ref['all_users'] = (Tangerine365\lib\Get::req('all_users', DOTY_INT, 0) > 0 ? true : false);
                     $ref['users'] = $elem_selected;
                     Util::jump_to($jump_url . '&substep=columns_selection');
                 }
@@ -432,7 +433,7 @@ class Report extends \ReportPlugin
                 //$user_select->show_orgchart_simple_selector = FALSE;
                 //$user_select->multi_choice = TRUE;
 
-                if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+                if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $user_select->addFormInfo(
                         Form::getCheckbox($lang->def('_REPORT_FOR_ALL'), 'all_users', 'all_users', 1, ($ref['all_users'] ? 1 : 0)) .
                         Form::getBreakRow() .
@@ -466,8 +467,8 @@ class Report extends \ReportPlugin
         require_once _adm_ . '/class.module/class.directory.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
-        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
+        $glang = Tangerine365Language::createInstance('admin_course_managment', 'lms');
 
         $reportTempData = $this->session->get('report_tempdata');
         if (!isset($reportTempData['columns_filter'])) {
@@ -476,8 +477,8 @@ class Report extends \ReportPlugin
 
         $ref = $reportTempData['columns_filter'];
 
-        if (FormaLms\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
-            $ref->set('showed_cols', FormaLms\lib\Get::req('cols', DOTY_MIXED, []));
+        if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
+            $ref->set('showed_cols', Tangerine365\lib\Get::req('cols', DOTY_MIXED, []));
             $ref->save();
         }
 
@@ -542,8 +543,8 @@ class Report extends \ReportPlugin
         require_once _adm_ . '/class.module/class.directory.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
-        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
+        $glang = Tangerine365Language::createInstance('admin_course_managment', 'lms');
 
         $reportTempData = $this->session->get('report_tempdata');
 
@@ -554,8 +555,8 @@ class Report extends \ReportPlugin
 
         $ref = $reportTempData['columns_filter'];
 
-        if (FormaLms\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
-            $ref->set('showed_cols', FormaLms\lib\Get::req('cols', DOTY_MIXED, []));
+        if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
+            $ref->set('showed_cols', Tangerine365\lib\Get::req('cols', DOTY_MIXED, []));
             $ref->save();
         }
 
@@ -644,7 +645,7 @@ class Report extends \ReportPlugin
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         if ($report_data == null) {
             $ref = $this->session->get('report_tempdata');
@@ -670,7 +671,7 @@ class Report extends \ReportPlugin
             $admin_allcourses = false;
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $course_selected = array_intersect($admin_courses['course'], $course_selected);
         }
 
@@ -701,7 +702,7 @@ class Report extends \ReportPlugin
             //filter users
             require_once _base_ . '/lib/lib.preference.php';
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         }
 
         if (empty($question_id)) {
@@ -737,7 +738,7 @@ class Report extends \ReportPlugin
         checkPerm('view');
         $view_all_perm = checkPerm('view_all', true);
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         if ($report_data == null) {
             $ref = $this->session->get('report_tempdata');
@@ -763,7 +764,7 @@ class Report extends \ReportPlugin
             $admin_allcourses = false;
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $course_selected = array_intersect($admin_courses['course'], $course_selected);
         }
 
@@ -792,7 +793,7 @@ class Report extends \ReportPlugin
             //filter users
             require_once _base_ . '/lib/lib.preference.php';
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         }
 
         if (empty($question_id)) {
@@ -861,16 +862,16 @@ class Report extends \ReportPlugin
 
         $output = '';
 
-        $lang = FormaLanguage::createInstance('course', 'framework');
+        $lang = Tangerine365Language::createInstance('course', 'framework');
 
         require_once _adm_ . '/lib/lib.directory.php';
         require_once _base_ . '/lib/lib.userselector.php';
 
-        $acl_man = new FormaACLManager();
+        $acl_man = new Tangerine365ACLManager();
         $acl_man->include_suspended = true;
         $course_man = new Man_Course();
 
-        $user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $user_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 
         if ($alluser == 0) {
             $user_selected = &$acl_man->getAllUsersFromSelection($ref['columns_filter']['users']);
@@ -884,13 +885,13 @@ class Report extends \ReportPlugin
             $alluser = 0;
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_users = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_users = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromSelection($admin_users);
             $user_selected = array_intersect($user_selected, $admin_users);
             unset($admin_users);
 
             //filter courses
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             if ($all_courses) {
                 $all_courses = false;
                 $rs = sql_query('SELECT idCourse FROM %lms_course');
@@ -906,7 +907,7 @@ class Report extends \ReportPlugin
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -921,7 +922,7 @@ class Report extends \ReportPlugin
                             $admin_courses['course'][$id_course] = $id_course;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     //No filter
                 }
 
@@ -966,9 +967,9 @@ class Report extends \ReportPlugin
             require_once _adm_ . '/lib/lib.orgchart.php';
             $org_man = new OrgChartManager();
             if ($alluser == 1) {
-                $user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+                $user_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 
-                if ($user_level != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+                if ($user_level != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $elem_selected = $user_selected;
                 } else {
                     $elem_selected = $org_man->getAllGroupIdFolder();
@@ -978,10 +979,10 @@ class Report extends \ReportPlugin
             }
             $org_name = $org_man->getFolderFormIdst($elem_selected);
 
-            if ($user_level != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            if ($user_level != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
 
                 $org_name_temp = $org_name;
                 $org_name = [];
@@ -1532,9 +1533,9 @@ class Report extends \ReportPlugin
 
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = FormaLanguage::createInstance('course', 'lms');
-        $course_lang = FormaLanguage::createInstance('course', 'lms');
-        $rg_lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('course', 'lms');
+        $course_lang = Tangerine365Language::createInstance('course', 'lms');
+        $rg_lang = Tangerine365Language::createInstance('report', 'framework');
 
         $colspan_course = 0;
         if (in_array('_CODE_COURSE', $filter_cols)) {
@@ -2120,8 +2121,8 @@ class Report extends \ReportPlugin
 
         $output = '';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
-        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
+        $glang = Tangerine365Language::createInstance('admin_course_managment', 'lms');
 
         $query = 'SELECT idCategory, path'
             . ' FROM %lms_category';
@@ -2251,8 +2252,8 @@ class Report extends \ReportPlugin
 
         $output = '';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
-        $glang = FormaLanguage::createInstance('admin_course_managment', 'lms');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
+        $glang = Tangerine365Language::createInstance('admin_course_managment', 'lms');
 
         $query = 'SELECT idCategory, path'
             . ' FROM %lms_category';

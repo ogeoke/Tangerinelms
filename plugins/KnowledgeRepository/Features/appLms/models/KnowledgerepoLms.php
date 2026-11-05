@@ -1,11 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  */
 
 use Plugin\KnowledgeRepository\KnowledgeService;
@@ -105,14 +107,14 @@ class KnowledgerepoLms
      */
     public function recordView($itemId, $platform = 'web')
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $this->service->recordView((int)$itemId, (int)$userId > 0 ? (int)$userId : null, $platform === 'mobile' ? 'mobile' : 'web');
     }
 
     public function recordDownload($itemId)
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $this->service->recordView((int)$itemId, (int)$userId > 0 ? (int)$userId : null, 'web', 'download');
     }

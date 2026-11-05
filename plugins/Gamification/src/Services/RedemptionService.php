@@ -37,7 +37,7 @@ final class RedemptionService
     private $isEnrolled;
     /** @var callable(): \DateTimeImmutable */
     private $clock;
-    /** @var callable(int, int): bool|null the LMS enrolment call handed to RewardOperationService (null = Forma's own) */
+    /** @var callable(int, int): bool|null the LMS enrolment call handed to RewardOperationService (null = Tangerine365's own) */
     private $enrol;
 
     public function __construct(Db $db, ?callable $isEnrolled = null, ?callable $clock = null, ?callable $enrol = null)

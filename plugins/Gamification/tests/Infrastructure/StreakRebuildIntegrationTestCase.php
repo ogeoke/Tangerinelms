@@ -564,7 +564,7 @@ abstract class StreakRebuildIntegrationTestCase extends CatalogIntegrationTestCa
         self::$raw->exec($mssql ? "IF OBJECT_ID('core_domain_configs', 'U') IS NOT NULL DROP TABLE core_domain_configs" : 'DROP TABLE IF EXISTS core_domain_configs');
         self::$raw->exec('CREATE TABLE core_domain_configs (id INT NOT NULL PRIMARY KEY, title VARCHAR(255) NULL, domain VARCHAR(255) NULL, orgId INT NULL)');
         self::$raw->exec("INSERT INTO core_domain_configs (id, title, domain, orgId) VALUES (1, 'A', 'a', " . self::A . "), (2, 'B', 'b', " . self::B . '), (3, NULL, NULL, NULL)');
-        $registry = new \Plugin\Gamification\Infrastructure\FormaTenantRegistry(self::db(null));
+        $registry = new \Plugin\Gamification\Infrastructure\Tangerine365TenantRegistry(self::db(null));
         $this->assertTrue($registry->exists(self::A));
         $this->assertTrue($registry->exists(self::B));
         $this->assertFalse($registry->exists(7099), 'not provisioned');

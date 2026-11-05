@@ -1,5 +1,5 @@
 <?php
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 class DbHelper
 {
@@ -7,7 +7,7 @@ class DbHelper
 
 function sql_query($query, $conn = false)
 {
-    $db = \FormaLms\db\DbConn::getInstance($conn);
+    $db = \Tangerine365\db\DbConn::getInstance($conn);
 
     return $db->query($query);
 }
@@ -15,7 +15,7 @@ function sql_query($query, $conn = false)
 
 function sql_limit_query($query, $from, $results, $conn = false)
 {
-    $db = \FormaLms\db\DbConn::getInstance($conn);
+    $db = \Tangerine365\db\DbConn::getInstance($conn);
     $re = $db->query_limit($query, $from, $results);
 
     return $re;
@@ -23,7 +23,7 @@ function sql_limit_query($query, $from, $results, $conn = false)
 
 function sql_insert_id($conn = false)
 {
-    $db = \FormaLms\db\DbConn::getInstance($conn);
+    $db = \Tangerine365\db\DbConn::getInstance($conn);
     $re = $db->insert_id();
 
     return $re;
@@ -31,7 +31,7 @@ function sql_insert_id($conn = false)
 
 function sql_num_rows($res)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->num_rows($res);
 
     return $re;
@@ -39,7 +39,7 @@ function sql_num_rows($res)
 
 function sql_fetch_row($res)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->fetch_row($res);
 
     return $re;
@@ -47,7 +47,7 @@ function sql_fetch_row($res)
 
 function sql_fetch_assoc($res)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->fetch_assoc($res);
 
     return $re;
@@ -55,7 +55,7 @@ function sql_fetch_assoc($res)
 
 function sql_fetch_array($res)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->fetch_array($res);
 
     return $re;
@@ -63,7 +63,7 @@ function sql_fetch_array($res)
 
 function sql_fetch_object($res, $class_name = null, $params = null)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->fetch_obj($res, $class_name, $params);
 
     return $re;
@@ -71,7 +71,7 @@ function sql_fetch_object($res, $class_name = null, $params = null)
 
 function sql_escape_string($res)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->escape_string($res);
 
     return $re;
@@ -79,7 +79,7 @@ function sql_escape_string($res)
 
 function sql_error($link = null)
 {
-    $db = \FormaLms\db\DbConn::getInstance($link);
+    $db = \Tangerine365\db\DbConn::getInstance($link);
     $re = $db->error();
 
     return $re;
@@ -87,7 +87,7 @@ function sql_error($link = null)
 
 function sql_free_result($res)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->free_result($res);
 
     return $re;
@@ -95,7 +95,7 @@ function sql_free_result($res)
 
 function sql_get_client_info($link = null)
 {
-    $db = \FormaLms\db\DbConn::getInstance($link);
+    $db = \Tangerine365\db\DbConn::getInstance($link);
     $re = $db->get_client_info();
 
     return $re;
@@ -103,7 +103,7 @@ function sql_get_client_info($link = null)
 
 function sql_get_server_info($link = null)
 {
-    $db = \FormaLms\db\DbConn::getInstance($link);
+    $db = \Tangerine365\db\DbConn::getInstance($link);
     $re = $db->get_server_info();
 
     return $re;
@@ -111,7 +111,7 @@ function sql_get_server_info($link = null)
 
 function sql_get_server_version($link = null)
 {
-    $db = \FormaLms\db\DbConn::getInstance($link);
+    $db = \Tangerine365\db\DbConn::getInstance($link);
     $re = $db->query("SELECT VERSION() as version");
 
     $result = $db->fetch_assoc($re);
@@ -121,7 +121,7 @@ function sql_get_server_version($link = null)
 
 function sql_data_seek($result, $row_number)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->data_seek($result, $row_number);
 
     return $re;
@@ -129,7 +129,7 @@ function sql_data_seek($result, $row_number)
 
 function sql_errno($link = null)
 {
-    $db = \FormaLms\db\DbConn::getInstance($link);
+    $db = \Tangerine365\db\DbConn::getInstance($link);
     $re = $db->errno();
 
     return $re;
@@ -137,7 +137,7 @@ function sql_errno($link = null)
 
 function sql_affected_rows($link = null)
 {
-    $db = \FormaLms\db\DbConn::getInstance($link);
+    $db = \Tangerine365\db\DbConn::getInstance($link);
     $re = $db->affected_rows();
 
     return $re;
@@ -145,7 +145,7 @@ function sql_affected_rows($link = null)
 
 function sql_field_seek($result, $fieldnr)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->field_seek($result, $fieldnr);
 
     return $re;
@@ -153,7 +153,7 @@ function sql_field_seek($result, $fieldnr)
 
 function sql_num_field($res)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->num_fields($res);
 
     return $re;
@@ -161,7 +161,7 @@ function sql_num_field($res)
 
 function sql_fetch_field($result)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->fetch_field($result);
 
     return $re;
@@ -169,7 +169,7 @@ function sql_fetch_field($result)
 
 function sql_real_escape_string($res)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->real_escape_string($res);
 
     return $re;
@@ -177,7 +177,7 @@ function sql_real_escape_string($res)
 
 function sql_connect($db_host, $db_user, $db_pass, $db_name = false)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->connect($db_host, $db_user, $db_pass, $db_name);
 
     return $re;
@@ -185,7 +185,7 @@ function sql_connect($db_host, $db_user, $db_pass, $db_name = false)
 
 function sql_select_db($db_name, $link = false)
 {
-    $db = \FormaLms\db\DbConn::getInstance($link);
+    $db = \Tangerine365\db\DbConn::getInstance($link);
     $re = $db->select_db($db_name);
 
     return $re;
@@ -193,7 +193,7 @@ function sql_select_db($db_name, $link = false)
 
 function sql_close()
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $re = $db->close();
 
     return $re;
@@ -322,7 +322,7 @@ function sql_convert_to_datetime($dateString): string
 function sql_column_exists($tableName, $columnName): bool
 {
     $dbDriver = getDatabaseDriver();
-    $dbName = \FormaLms\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? '');
+    $dbName = \Tangerine365\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? '');
 
     switch ($dbDriver) {
         case 'mssql':
@@ -528,18 +528,18 @@ function sql_encodeStringForDB($value) {
 
 function sql_start_transaction()
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
 
     $db->start_transaction();
 }
 function sql_commit()
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $db->commit();
 }
 function sql_rollback()
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $db->rollback();
 }
 

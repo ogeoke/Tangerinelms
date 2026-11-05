@@ -1,4 +1,4 @@
-<?php FormaLms\lib\Get::title([
+<?php Tangerine365\lib\Get::title([
     'index.php?r=alms/enrollrules/show' => Lang::t('_ENROLLRULES', 'enrollrules'),
     'index.php?r=alms/enrollrules/showlog' => Lang::t('_SHOW_LOGS', 'enrollrules'),
     Lang::t('_DETAILS', 'enrollrules'),
@@ -19,7 +19,7 @@ $tb->addHead(
 
 foreach ($data as $obj) {
     $row = [
-        \FormaLms\lib\Forma::getAclManager()->relativeId($obj->userid),
+        \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($obj->userid),
         $obj->lastname,
         $obj->firstname,
         $obj->code,

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('ACL_SEPARATOR', '/');
 define('ACL_TABLE_ST', '_st');
@@ -69,7 +70,7 @@ define('ADMIN_GROUP_USER', '/framework/level/user');
  *
  * @version  $Id: lib.aclmanager.php 1000 2007-03-23 16:03:43Z fabio $
  */
-class FormaACLManager
+class Tangerine365ACLManager
 {
     /** the actual context for acl management */
     public $context = '';
@@ -210,7 +211,7 @@ class FormaACLManager
      */
     public function __construct($dbconn = false, $prefix = false)
     {
-        $this->dbconn = ($dbconn === false) ? \FormaLms\db\DbConn::getInstance() : $dbconn;
+        $this->dbconn = ($dbconn === false) ? \Tangerine365\db\DbConn::getInstance() : $dbconn;
         $this->prefix = ($prefix === false) ? $GLOBALS['prefix_fw'] : $prefix;
         $this->context = ACL_SEPARATOR;
     }
@@ -242,7 +243,7 @@ class FormaACLManager
 
     /**
      * An userid/groupid/roleid can be absolute (if start with ACL_SEPARATOR charater) or
-     * relative to actual FormaACLManager context.
+     * relative to actual Tangerine365ACLManager context.
      * This function return always the absolute id of the given id. ( If it's
      *    an absolute id return it unchanged).
      *
@@ -264,7 +265,7 @@ class FormaACLManager
 
     /**
      * An userid/groupid/roleid can be absolute (if start with ACL_SEPARATOR charater) or
-     * relative to actual FormaACLManager context.
+     * relative to actual Tangerine365ACLManager context.
      * This function return always the relative id of the given id; normally
      *    remove the context from $id if it's absolute.
      * If it's an relative id return it unchanged.
@@ -536,8 +537,8 @@ class FormaACLManager
         }
 
         $userid = $this->absoluteId($userid);
-        if (FormaLms\lib\Get::sett('pass_max_time_valid') != 0) {
-            $pwd_expire_at = date('Y-m-d H:i:s', time() + FormaLms\lib\Get::sett('pass_max_time_valid') * 24 * 3600);
+        if (Tangerine365\lib\Get::sett('pass_max_time_valid') != 0) {
+            $pwd_expire_at = date('Y-m-d H:i:s', time() + Tangerine365\lib\Get::sett('pass_max_time_valid') * 24 * 3600);
         }
 
         $userdata = [
@@ -618,7 +619,7 @@ class FormaACLManager
             // Store password history
             $hashedPass = $alredy_encripted ? $pass : $this->encrypt($pass);
             $query_h = "INSERT INTO " . $GLOBALS['prefix_fw'] . "_password_history (idst_user, pwd_date, passw, changed_by) "
-                . "VALUES (" . (int)$idst . ", '" . date("Y-m-d H:i:s") . "','" . $hashedPass . "', " . (int)FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ")";
+                . "VALUES (" . (int)$idst . ", '" . date("Y-m-d H:i:s") . "','" . $hashedPass . "', " . (int)Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ")";
             $this->_executeQuery($query_h);
 
             Events::triggerDeprecated('core.user.registered', ['idst' => $idst]);
@@ -628,11 +629,11 @@ class FormaACLManager
             if ($userdata) {
                 Events::trigger('core.user.created', ['idst' => $idst, 'userdata' => $userdata]);
                 //New user creation
-                \FormaLms\lib\Audit\AuditLog::record('New User Creation', [
+                \Tangerine365\lib\Audit\AuditLog::record('New User Creation', [
                     'summary' => 'User account created',
                     'event_type' => 'user.created',
                     'category' => 'user',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::user($idst, $userdata),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::user($idst, $userdata),
                     'context' => ['Active' => !empty($userdata['valid']) ? 'Yes' : 'No'],
                 ]);
 
@@ -692,11 +693,11 @@ class FormaACLManager
 
         $this->_executeQuery($query);
 
-        \FormaLms\lib\Audit\AuditLog::record('User Registration Pending', [
+        \Tangerine365\lib\Audit\AuditLog::record('User Registration Pending', [
             'summary' => $create_by_admin == 0 ? 'User self-registration submitted (awaiting confirmation)' : 'User registration created by an administrator (awaiting confirmation)',
             'event_type' => 'user.registration_requested',
             'category' => 'user',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', $idst, trim($firstname . ' ' . $lastname), ['username' => $this->relativeId($userid), 'email' => $email]),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', $idst, trim($firstname . ' ' . $lastname), ['username' => $this->relativeId($userid), 'email' => $email]),
             'userid' => $this->relativeId($userid),
         ]);
 
@@ -717,11 +718,11 @@ class FormaACLManager
         $result = $this->_executeQuery($query);
         // only an actual status change is audited (the API sends "valid" on every user update)
         if ($result && $wasValid !== null && $wasValid !== false) {
-            \FormaLms\lib\Audit\AuditLog::record('User Suspension', [
+            \Tangerine365\lib\Audit\AuditLog::record('User Suspension', [
                 'summary' => 'User suspended',
                 'event_type' => 'user.suspended',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $idst),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $idst),
             ]);
         }
 
@@ -741,11 +742,11 @@ class FormaACLManager
         $result = $this->_executeQuery($query);
         // only an actual status change is audited (the API sends "valid" on every user update)
         if ($result && $wasValid !== null && $wasValid !== true) {
-            \FormaLms\lib\Audit\AuditLog::record('User Reactivation', [
+            \Tangerine365\lib\Audit\AuditLog::record('User Reactivation', [
                 'summary' => 'User reactivated',
                 'event_type' => 'user.reactivated',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $idst),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $idst),
             ]);
         }
 
@@ -991,8 +992,8 @@ class FormaACLManager
         }
         if ($pass !== false) {
             $new_userdata[ACL_INFO_PASS] = $pass;
-            if (FormaLms\lib\Get::sett('pass_max_time_valid') != 0) {
-                $new_userdata[ACL_INFO_PWD_EXPIRE_AT] = date('Y-m-d H:i:s', time() + FormaLms\lib\Get::sett('pass_max_time_valid') * 24 * 3600);
+            if (Tangerine365\lib\Get::sett('pass_max_time_valid') != 0) {
+                $new_userdata[ACL_INFO_PWD_EXPIRE_AT] = date('Y-m-d H:i:s', time() + Tangerine365\lib\Get::sett('pass_max_time_valid') * 24 * 3600);
             }
         }
         if ($email !== false) {
@@ -1047,7 +1048,7 @@ class FormaACLManager
         if (array_key_exists(ACL_INFO_LASTNAME, $new_userdata)) {
             $arrSET['lastname'] = $new_userdata[ACL_INFO_LASTNAME];
         }
-        if (array_key_exists(ACL_INFO_PASS, $new_userdata) && !FormaLms\lib\Get::cfg('demo_mode')) {
+        if (array_key_exists(ACL_INFO_PASS, $new_userdata) && !Tangerine365\lib\Get::cfg('demo_mode')) {
             $hashedPass = $this->encrypt($new_userdata[ACL_INFO_PASS]);
             $arrSET['pass'] = $hashedPass;
 
@@ -1099,7 +1100,7 @@ class FormaACLManager
         $result = $this->_executeQuery($query);
         if ($result && $pass !== false) {
             $query_h = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_password_history (idst_user, pwd_date, passw, changed_by) '
-                . 'VALUES (' . (int)$idst . ", '" . date('Y-m-d H:i:s') . "', '" . $hashedPass . "', " . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ')';
+                . 'VALUES (' . (int)$idst . ", '" . date('Y-m-d H:i:s') . "', '" . $hashedPass . "', " . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ')';
             $this->_executeQuery($query_h);
         }
 
@@ -1114,14 +1115,14 @@ class FormaACLManager
             // written on every login) are not profile edits and are not audited.
             $olduserdata = filterAssociativeRecords($old_userdata);
             $newuserdata = filterAssociativeRecords($new_userdata);
-            $changes = \FormaLms\lib\Audit\AuditLog::diff($olduserdata, $newuserdata, [
+            $changes = \Tangerine365\lib\Audit\AuditLog::diff($olduserdata, $newuserdata, [
                 'ignore' => ['idst', 'pass', 'pwd_expire_at', 'register_date'],
                 'html' => ['signature'],
                 'values' => ['valid' => ['0' => 'Inactive', '1' => 'Active'], 'force_change' => ['0' => 'No', '1' => 'Yes']],
             ]);
-            $auditUser = \FormaLms\lib\Audit\AuditLog::user($idst, $newuserdata ?: $olduserdata);
+            $auditUser = \Tangerine365\lib\Audit\AuditLog::user($idst, $newuserdata ?: $olduserdata);
             if ($changes) {
-                \FormaLms\lib\Audit\AuditLog::record('User Profile Info Edit', [
+                \Tangerine365\lib\Audit\AuditLog::record('User Profile Info Edit', [
                     'summary' => 'User profile updated',
                     'event_type' => 'user.updated',
                     'category' => 'user',
@@ -1130,7 +1131,7 @@ class FormaACLManager
                 ]);
             }
             if ($pass !== false) {
-                $actor = \FormaLms\lib\FormaUser::getCurrentUser();
+                $actor = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                 $anonymous = $actor->isAnonymous();
                 $byOther = !$anonymous && (int)$actor->getIdSt() !== (int)$idst;
                 if ($anonymous) {
@@ -1138,7 +1139,7 @@ class FormaACLManager
                 } else {
                     $summary = $byOther ? 'Password set by another user (administrator reset)' : 'User changed their own password';
                 }
-                \FormaLms\lib\Audit\AuditLog::record($byOther ? 'User Password Reset' : 'User Password Changed', [
+                \Tangerine365\lib\Audit\AuditLog::record($byOther ? 'User Password Reset' : 'User Password Changed', [
                     'summary' => $summary,
                     'event_type' => $byOther ? 'user.password_reset' : 'user.password_changed',
                     'category' => 'security',
@@ -1232,7 +1233,7 @@ class FormaACLManager
      */
     public function deleteUser($idst)
     {
-        //if ($idst == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) return FALSE;
+        //if ($idst == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) return FALSE;
 
         $userdata = $this->getUser($idst, null);
 
@@ -1241,7 +1242,7 @@ class FormaACLManager
             'userdata' => $userdata,
         ]);
 
-        if (FormaLms\lib\Get::sett('register_deleted_user') == 'on') {
+        if (Tangerine365\lib\Get::sett('register_deleted_user') == 'on') {
             $control = $this->insertIntoDeleteUserTable($idst);
         } else {
             $control = true;
@@ -1275,11 +1276,11 @@ class FormaACLManager
                     'userdata' => $userdata,
                 ]);
                 // User Deletion (userdata was loaded before the delete)
-                \FormaLms\lib\Audit\AuditLog::record('User Deletion', [
+                \Tangerine365\lib\Audit\AuditLog::record('User Deletion', [
                     'summary' => 'User account deleted',
                     'event_type' => 'user.deleted',
                     'category' => 'user',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::user($idst, is_array($userdata) ? $userdata : []),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::user($idst, is_array($userdata) ? $userdata : []),
                 ]);
             }
 
@@ -1334,7 +1335,7 @@ class FormaACLManager
             $pwdExpireAt . ", " .
             "'" . $row['register_date'] . "', " .
             "'" . date('Y-m-d H:i:s') . "', " .
-            "'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', " .
+            "'" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', " .
             "'" . $extraInfo . "'" .
             ($tenantColumn ? ', ' . (empty($row['tenant_id']) ? 'NULL' : (int)$row['tenant_id']) : '') .
             ")";
@@ -1365,7 +1366,7 @@ class FormaACLManager
     public function insertIntoDeleteUserCourseTable($idst_user)
     {
         $currentDate = date('Y-m-d H:i:s');
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         if (empty($idst_user)) {
             return false;
         }
@@ -1422,7 +1423,7 @@ class FormaACLManager
                 $extra_field = new FieldList();
                 $extra_field->quickRemoveUserEntry($idst);
                 //remove also from courseuser if neeeded
-                \FormaLms\db\DbConn::getInstance()->query('DELETE FROM %lms_courseuser WHERE idUser = ' . (int)$idst . ' ');
+                \Tangerine365\db\DbConn::getInstance()->query('DELETE FROM %lms_courseuser WHERE idUser = ' . (int)$idst . ' ');
             }
             $query = 'DELETE FROM ' . $this->_getTableTempUser()
                 . " WHERE idst = '" . $idst . "'";
@@ -1797,9 +1798,9 @@ class FormaACLManager
 
     public function &getUserMappedData($user)
     {
-        $path = $GLOBALS['where_files_relative'] . '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+        $path = $GLOBALS['where_files_relative'] . '/appCore/' . Tangerine365\lib\Get::sett('pathphoto');
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $responseUser['idst'] = $user[ACL_INFO_IDST];
         $responseUser['name'] = $acl_man->getConvertedUserName($user);
@@ -2158,7 +2159,7 @@ class FormaACLManager
     public function &getAllGroupsId($arr_type = false, $find_text = false, $also_image = true)
     {
         if ($also_image) {
-            $lang = FormaLanguage::createInstance('admin_directory', 'framework');
+            $lang = Tangerine365Language::createInstance('admin_directory', 'framework');
         }
 
         $query = ' SELECT g.idst, g.groupid, g.description, g.type '
@@ -2742,7 +2743,7 @@ class FormaACLManager
             . '   AND NOT ISNULL(tu.idst)';
 
         if (!$this->include_suspended) {
-            if (FormaLms\lib\Get::req('modname', DOTY_ALPHANUM, '') !== 'directory') {
+            if (Tangerine365\lib\Get::req('modname', DOTY_ALPHANUM, '') !== 'directory') {
                 $query .= " AND tu.valid = '1'";
             }
         }
@@ -2786,7 +2787,7 @@ class FormaACLManager
             . '   AND NOT ISNULL(tu.idst)';
 
         if (!$this->include_suspended) {
-            if (FormaLms\lib\Get::req('modname', DOTY_ALPHANUM, '') !== 'directory') {
+            if (Tangerine365\lib\Get::req('modname', DOTY_ALPHANUM, '') !== 'directory') {
                 $query .= " AND tu.valid = '1'";
             }
         }
@@ -3343,7 +3344,7 @@ class FormaACLManager
         if ($owned_directly) {
             $all_roles = $this->getRolesContainer($user_idst);
         } else {
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $all_roles = $acl->getUserAllST(false, '', $user_idst);
         }
 
@@ -3537,7 +3538,7 @@ class FormaACLManager
 
     public function &getGroupsIdByPaths($paths = false)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $temp = false;
 
@@ -3625,7 +3626,7 @@ class FormaACLManager
 
     public function registerLdapUser($userData)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         $response = [
             "success" => false,
             "message" => "An error occured while saving your data",
@@ -3698,7 +3699,7 @@ class FormaACLManager
                         false
                     );
                     $msg_c_new->setBodyLangText("email", "_TO_NEW_USER_TEXT", [
-                        "[url]" => FormaLms\lib\Get::site_url(),
+                        "[url]" => Tangerine365\lib\Get::site_url(),
                     ]);
                     $idst_approve = $acl->getRoleST(
                         "/framework/admin/directory/approve_waiting_user"
@@ -3847,7 +3848,7 @@ class PeopleDataRetriever extends DataRetriever
     public function __construct($dbconn = false, $prefix = false)
     {
         parent::__construct($dbconn, $prefix);
-        $this->aclManager = new FormaACLManager($dbconn, $prefix);
+        $this->aclManager = new Tangerine365ACLManager($dbconn, $prefix);
     }
 
     public function setUserFilter($arr_users)
@@ -3941,7 +3942,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';
@@ -3976,7 +3977,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';
@@ -4014,7 +4015,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';
@@ -4058,7 +4059,7 @@ class GroupDataRetriever extends DataRetriever
     public function __construct($dbconn = false, $prefix = false)
     {
         parent::__construct($dbconn, $prefix);
-        $this->aclManager = new FormaACLManager($dbconn, $prefix);
+        $this->aclManager = new Tangerine365ACLManager($dbconn, $prefix);
     }
 
     public function getFieldCount()
@@ -4179,7 +4180,7 @@ class GroupMembersDataRetriever extends DataRetriever
     {
         $this->idstGroup = $idstGroup;
         parent::__construct($dbconn, $prefix);
-        $this->aclManager = new FormaACLManager($dbconn, $prefix);
+        $this->aclManager = new Tangerine365ACLManager($dbconn, $prefix);
     }
 
     public function getFieldCount()
@@ -4189,7 +4190,7 @@ class GroupMembersDataRetriever extends DataRetriever
 
     public function getRows($startRow, $numRows)
     {
-        $id_filter = FormaLms\lib\Get::req('user_id', DOTY_MIXED, '');
+        $id_filter = Tangerine365\lib\Get::req('user_id', DOTY_MIXED, '');
 
         $query = 'SELECT tgm.idstMember, tu.userid, tu.firstname, tu.lastname, tu.email '
             . ' FROM ' . $this->aclManager->_getTableGroupMembers() . ' AS tgm  '
@@ -4208,7 +4209,7 @@ class GroupMembersDataRetriever extends DataRetriever
 
     public function getTotalRows()
     {
-        $id_filter = FormaLms\lib\Get::req('user_id', DOTY_MIXED, '');
+        $id_filter = Tangerine365\lib\Get::req('user_id', DOTY_MIXED, '');
 
         $query = 'SELECT COUNT(*)'
             . ' FROM ' . $this->aclManager->_getTableGroupMembers() . ' AS tgm  '

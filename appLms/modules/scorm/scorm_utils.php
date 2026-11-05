@@ -1,19 +1,20 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @module sorm_utils.php
@@ -25,7 +26,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  **/
 
 //include_once( $GLOBALS['where_lms'] . '/config.php' );
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/config.scorm.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/config.scorm.php');
 
 /*
  * Cerca tra gli elementi del nodo il primo elemento che ha tag $name
@@ -58,7 +59,7 @@ function todelete_getelementbynameattrib($node, $name, $attribname = '', $attrib
         soap__dbgOut("-getelementbynameattrib");
         return $elem;*/
     soap__dbgOut('+getelementbynameattrib node=' . print_r($node, true) . ", name=$name, attribname=" . print_r($attribname, true) . ", attribvalue=$attribvalue");
-    $xpath = new FormaDOMXPath($node->ownerDocument);
+    $xpath = new Tangerine365DOMXPath($node->ownerDocument);
     $result = $xpath->query('*', $node);
     $elem = null;
     for ($iResult = 0; $iResult < $result->length; ++$iResult) {
@@ -84,7 +85,7 @@ function todelete_getelementbynameattrib($node, $name, $attribname = '', $attrib
     return $elem;
     soap__dbgOut('-getelementbynameattrib');
 
-    /*$xpath = new FormaDOMXPath($node->ownerDocument);
+    /*$xpath = new Tangerine365DOMXPath($node->ownerDocument);
     $query = "child::".$name;
     if( $attribname != "" ) {
         $query .= '[@'.$attribname.' = "'.$attribvalue.'"]';
@@ -117,7 +118,7 @@ function getXmlDocTrackingTemplate($scormVersion)
     //$pathToFile = stripslashes(substr($pathToFile, 0, strrpos($pathToFile, '\\')+1));
     //$pathToFile = 'trackingdatamodel-1.2.xml';
     //$pathToFile = 'modules/scorm/trackingdatamodel-1.2.xml';
-    $pathToFile = \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/trackingdatamodel-' . $scormVersion . '.xml');
+    $pathToFile = \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/trackingdatamodel-' . $scormVersion . '.xml');
     $xmldoc = new DDOMDocument();
     $xmldoc->loadXML(file_get_contents($pathToFile));
     /*or die("Error opening template file: $pathToFile<br/>"

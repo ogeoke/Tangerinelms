@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class SubscriptionAlms extends Model implements Accessible
 {
@@ -37,8 +38,8 @@ class SubscriptionAlms extends Model implements Accessible
 
     public function __construct($id_course = false, $id_edition = false, $id_date = false)
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->setCourseData($id_course, $id_edition, $id_date);
         parent::__construct();
     }
@@ -68,17 +69,17 @@ class SubscriptionAlms extends Model implements Accessible
     public function loadUser($start_index = false, $results = false, $sort = false, $dir = false, $filter = false, $adminFilter = true)
     {
         if ($this->id_edition != 0) {
-            require_once \FormaLms\lib\Forma::include(_lms_ . '/lib/', 'lib.edition.php');
+            require_once \Tangerine365\lib\Tangerine365::include(_lms_ . '/lib/', 'lib.edition.php');
             $edition_man = new EditionManager();
 
             return $edition_man->getCourseEditionSubscription($this->id_course, $this->id_edition, $start_index, $results, $sort, $dir, $filter, $adminFilter);
         } elseif ($this->id_date != 0) {
-            require_once \FormaLms\lib\Forma::include(_lms_ . '/lib/', 'lib.date.php');
+            require_once \Tangerine365\lib\Tangerine365::include(_lms_ . '/lib/', 'lib.date.php');
             $date_man = new DateManager();
 
             return $date_man->getCourseEditionSubscription($this->id_course, $this->id_date, $start_index, $results, $sort, $dir, $filter, $adminFilter);
         } else {
-            require_once \FormaLms\lib\Forma::include(_lms_ . '/lib/', 'lib.subscribe.php');
+            require_once \Tangerine365\lib\Tangerine365::include(_lms_ . '/lib/', 'lib.subscribe.php');
             $subscribe_man = new CourseSubscribe_Manager();
 
             return $subscribe_man->getCourseSubscription($this->id_course, $start_index, $results, $sort, $dir, $filter, $adminFilter);
@@ -346,7 +347,7 @@ class SubscriptionAlms extends Model implements Accessible
                     require_once _lms_ . '/lib/lib.levels.php';
                     require_once _base_ . '/lib/lib.eventmanager.php';
 
-                    $acl_man = \FormaLms\lib\Forma::getAclManager();
+                    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
                     $event = $status < 0 ? 'UserCourseInsertModerate' : 'UserCourseInserted';
                     $isEventEnabled = getEnabledEvent($event);
@@ -365,7 +366,7 @@ class SubscriptionAlms extends Model implements Accessible
                             $body_key = '_NEW_USER_SUBSCRIBED_TEXT_MODERATORS';
                         }
                         $array_subst = [
-                            '[url]' => FormaLms\lib\Get::site_url(),
+                            '[url]' => Tangerine365\lib\Get::site_url(),
                             '[course]' => $course_info['name'],
                             '[firstname]' => $userinfo[ACL_INFO_FIRSTNAME], //istantiate user_info with the user to enroll if you want to enable this
                             '[lastname]' => $userinfo[ACL_INFO_LASTNAME],
@@ -378,7 +379,7 @@ class SubscriptionAlms extends Model implements Accessible
                         $msg_composer->setBodyLangText('email', $body_key, $array_subst);
                         // message to user that is waiting
 
-                        $acl = \FormaLms\lib\Forma::getAcl();;
+                        $acl = \Tangerine365\lib\Tangerine365::getAcl();;
                         $acl_man = &$this->acl_man;
 
                         $recipients = [];
@@ -406,13 +407,13 @@ class SubscriptionAlms extends Model implements Accessible
                             $array_user = &$acl_manager->getAllUsersFromIdst($idst_associated);
                             $array_user = array_unique($array_user);
 
-                            $control_user = array_search(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $array_user);
+                            $control_user = array_search(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $array_user);
                             if ($control_user === 0) {
                                 $control_user = true;
                             }
 
                             $query = 'SELECT COUNT(*)'
-                                . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                                . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                                 . " WHERE idst_user = '" . $id_user . "'"
                                 . " AND type_of_entry = 'course'"
                                 . ' AND id_entry in (-1,0,' . $id_course . ')';
@@ -420,26 +421,26 @@ class SubscriptionAlms extends Model implements Accessible
                             list($control_course) = sql_fetch_row(sql_query($query));
 
                             $query = 'SELECT COUNT(*)'
-                                . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                                . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                                 . " WHERE idst_user = '" . $id_user . "'"
                                 . " AND type_of_entry = 'coursepath'"
                                 . ' AND id_entry IN'
                                 . ' ('
                                 . ' SELECT id_path'
-                                . ' FROM ' . FormaLms\lib\Get::cfg('prefix_lms') . '_coursepath_courses'
+                                . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_lms') . '_coursepath_courses'
                                 . " WHERE id_item = '" . $id_course . "'"
                                 . ' )';
 
                             list($control_coursepath) = sql_fetch_row(sql_query($query));
 
                             $query = 'SELECT COUNT(*)'
-                                . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                                . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                                 . " WHERE idst_user = '" . $id_user . "'"
                                 . " AND type_of_entry = 'catalogue'"
                                 . ' AND id_entry IN'
                                 . ' ('
                                 . ' SELECT idCatalogue'
-                                . ' FROM ' . FormaLms\lib\Get::cfg('prefix_lms') . '_catalogue_entry'
+                                . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_lms') . '_catalogue_entry'
                                 . " WHERE idEntry = '" . $id_course . "'"
                                 . ' )';
 
@@ -459,7 +460,7 @@ class SubscriptionAlms extends Model implements Accessible
 
                     $user_info = $acl_man->getUser($user_to_enroll, false);
                     $array_subst = [
-                        '[url]' => FormaLms\lib\Get::site_url(),
+                        '[url]' => Tangerine365\lib\Get::site_url(),
                         '[course]' => $course_info['name'],
                         '[firstname]' => $user_info[ACL_INFO_FIRSTNAME],
                         '[lastname]' => $user_info[ACL_INFO_LASTNAME],
@@ -470,7 +471,7 @@ class SubscriptionAlms extends Model implements Accessible
 
                     $recipients = [$user_info[ACL_INFO_EMAIL]];
                     require_once _adm_ . '/lib/lib.usernotifier.php';
-                    $user_notification = new FormaUserNotifier('');
+                    $user_notification = new Tangerine365UserNotifier('');
                     $attachments = false;
                     $user_info_arr = [$user_info];
                     if ($status < 0) { // Waiting
@@ -592,16 +593,16 @@ class SubscriptionAlms extends Model implements Accessible
     public function getFastSubscribeList($filter, $limit = false)
     {
         if (!$limit || !is_numeric($limit)) {
-            $limit = FormaLms\lib\Get::sett('visuItem', 25);
+            $limit = Tangerine365\lib\Get::sett('visuItem', 25);
         }
         $already_subscribed = $this->loadUserSelectorSelection();
 
         $is_admin = false;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_query = $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST(), 'idst');
+            $admin_query = $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST(), 'idst');
             $is_admin = true;
         }
 
@@ -703,7 +704,7 @@ class SubscriptionAlms extends Model implements Accessible
         return $this->delUser($id_user);
 
         /* require_once(_lms_ . '/lib/lib.course.php');
-        $formaCourse = new FormaCourse($id_course);
+        $formaCourse = new Tangerine365Course($id_course);
 
         $level_idst = & $formaCourse->getCourseLevel($id_course);
         //$level = $this->getUserLevel($id_user);
@@ -755,8 +756,8 @@ class SubscriptionAlms extends Model implements Accessible
     public function countPendingUnsubscribeRequests()
     {
         $output = 0;
-        $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        $id_admin = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        $id_admin = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $filter = false;
         $admin_query_course = '';
@@ -773,7 +774,7 @@ class SubscriptionAlms extends Model implements Accessible
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -788,7 +789,7 @@ class SubscriptionAlms extends Model implements Accessible
                             $view['course'][$id_course] = $id_course;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -1131,7 +1132,7 @@ class SubscriptionAlms extends Model implements Accessible
         if (($res) && (int) $cinfo['auto_unsubscribe'] == 1) {
             //moderated self unsubscribe
             $userinfo = $this->acl_man->getUser($id_user, false);
-            $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
+            $array_subst = ['[url]' => Tangerine365\lib\Get::site_url(),
                 '[course]' => $cinfo['name'],
                 '[firstname]' => $userinfo[ACL_INFO_FIRSTNAME],
                 '[lastname]' => $userinfo[ACL_INFO_LASTNAME],
@@ -1150,7 +1151,7 @@ class SubscriptionAlms extends Model implements Accessible
             $msg_composer->setSubjectLangText('sms', '_NEW_USER_UNSUBS_WAITING_SUBJECT_SMS', false);
             $msg_composer->setBodyLangText('sms', '_NEW_USER_UNSUBS_WAITING_TEXT_SMS', $array_subst);
 
-            $acl = \FormaLms\lib\Forma::getAcl();;
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();;
             $acl_man = &$this->acl_man;
 
             $recipients = [];
@@ -1174,10 +1175,10 @@ class SubscriptionAlms extends Model implements Accessible
                 $array_user[] = $array_user[0];
                 unset($array_user[0]);
 
-                $control_user = array_search(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $array_user);
+                $control_user = array_search(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $array_user);
 
                 $query = 'SELECT COUNT(*)'
-                            . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                            . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                             . " WHERE idst_user = '" . $id_user . "'"
                             . " AND type_of_entry = 'course'"
                             . " AND id_entry = '" . $id_course . "'";
@@ -1185,26 +1186,26 @@ class SubscriptionAlms extends Model implements Accessible
                 list($control_course) = sql_fetch_row(sql_query($query));
 
                 $query = 'SELECT COUNT(*)'
-                            . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                            . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                             . " WHERE idst_user = '" . $id_user . "'"
                             . " AND type_of_entry = 'coursepath'"
                             . ' AND id_entry IN'
                             . ' ('
                             . ' SELECT id_path'
-                            . ' FROM ' . FormaLms\lib\Get::cfg('prefix_lms') . '_coursepath_courses'
+                            . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_lms') . '_coursepath_courses'
                             . " WHERE id_item = '" . $id_course . "'"
                             . ' )';
 
                 list($control_coursepath) = sql_fetch_row(sql_query($query));
 
                 $query = 'SELECT COUNT(*)'
-                            . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                            . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                             . " WHERE idst_user = '" . $id_user . "'"
                             . " AND type_of_entry = 'catalogue'"
                             . ' AND id_entry IN'
                             . ' ('
                             . ' SELECT idCatalogue'
-                            . ' FROM ' . FormaLms\lib\Get::cfg('prefix_lms') . '_catalogue_entry'
+                            . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_lms') . '_catalogue_entry'
                             . " WHERE idEntry = '" . $id_course . "'"
                             . ' )';
 
@@ -1402,10 +1403,10 @@ class SubscriptionAlms extends Model implements Accessible
             }
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $this->acl_man->getAllUsersFromSelection($admin_tree);
 
             $query .= ' AND s.idUser IN (' . implode(',', $admin_users) . ')';
@@ -1416,7 +1417,7 @@ class SubscriptionAlms extends Model implements Accessible
         ($start_index === false ? '' : $query .= ' LIMIT ' . $start_index . ', ' . $results);
 
         $result = sql_query($query);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $res = [];
         while ($obj = sql_fetch_object($result)) {
             $res[] = $obj;
@@ -1493,11 +1494,11 @@ class SubscriptionAlms extends Model implements Accessible
             }
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
-            $acl_man = new FormaACLManager();
+            $acl_man = new Tangerine365ACLManager();
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $admin_users = $acl_man->getAllUsersFromSelection($admin_tree);
 
             $query .= ' AND s.idUser IN (' . implode(',', $admin_users) . ')';
@@ -1576,11 +1577,11 @@ class SubscriptionAlms extends Model implements Accessible
             }
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
-            $acl_man = new FormaACLManager();
+            $acl_man = new Tangerine365ACLManager();
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $admin_users = $acl_man->getAllUsersFromSelection($admin_tree);
             $query .= ' AND s.idUser IN (' . implode(',', $admin_users) . ')';
         }
@@ -1691,7 +1692,7 @@ class SubscriptionAlms extends Model implements Accessible
         }
 
          //2 - check if there are any editions or classrooms
-         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
          $course_man = new Man_Course();
 
          $classroom = $course_man->getAllCourses(false, 'classroom', $courses);
@@ -1702,13 +1703,13 @@ class SubscriptionAlms extends Model implements Accessible
             $result = 'ok_subcribe';
 
              $path_man->subscribeUserToCoursePath($resourceId, $_to_add);
-             require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+             require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
              foreach ($courses as $id_course) {
-                 $formaCourse = new FormaCourse($id_course);
+                 $formaCourse = new Tangerine365Course($id_course);
                  $level_idst = $formaCourse->getCourseLevel($id_course);
                  if (count($level_idst) == 0 || $level_idst[1] == '') {
-                     $level_idst = FormaCourse::createCourseLevel($id_course);
+                     $level_idst = Tangerine365Course::createCourseLevel($id_course);
                  }
                  foreach ($_to_add as $id_user) {
                      $level = 3; //student
@@ -1752,7 +1753,7 @@ class SubscriptionAlms extends Model implements Accessible
 
     public function _addToCourseGroup($id_group, $id_user)
     {
-        \FormaLms\lib\Forma::getAclManager()->addToGroup($id_group, $id_user);
+        \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($id_group, $id_user);
     }
 
 

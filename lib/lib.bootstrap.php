@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -14,12 +15,12 @@ error_reporting(0);
 ini_set("display_errors", 0);
 require_once _base_ . "/vendor/autoload.php";
 
-use FormaLms\lib\Domain\DomainHandler;
-use FormaLms\lib\System\SystemManager;
+use Tangerine365\lib\Domain\DomainHandler;
+use Tangerine365\lib\System\SystemManager;
 
 use function GuzzleHttp\default_ca_bundle;
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 /**
  * This class manage the startup operation needed.
@@ -100,10 +101,10 @@ class Boot
      */
     public static function finalize()
     {
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
-            \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn()) {
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
         }
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $db->close();
     }
 
@@ -416,7 +417,7 @@ class Boot
         if (!isset($cfg) || !is_array($cfg)) {
             $configExist = false;
 
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             // i'm in installer
             if ($session->has("setValues")) {
                 $values = $session->get("setValues");
@@ -434,10 +435,10 @@ class Boot
 
         // utf8 support
         self::log("Connect to database.");
-        \FormaLms\db\DbConn::getInstance(null, $cfg);
+        \Tangerine365\db\DbConn::getInstance(null, $cfg);
 
         $dbIsEmpty = true;
-        if (\FormaLms\db\DbConn::$connected) {
+        if (\Tangerine365\db\DbConn::$connected) {
             try {
                 $dbIsEmpty = !(bool)sql_query("SELECT * FROM core_setting");
             } catch (\Exception $exception) {
@@ -468,18 +469,18 @@ class Boot
     {
         self::log(" Load settings from database.");
         Util::load_setting(
-            FormaLms\lib\Get::cfg("prefix_fw") . "_setting",
+            Tangerine365\lib\Get::cfg("prefix_fw") . "_setting",
             "framework"
         );
 
-        if (FormaLms\lib\Get::sett("do_debug") === "on") {
+        if (Tangerine365\lib\Get::sett("do_debug") === "on") {
             @error_reporting(E_ALL);
         }
     }
 
     private static function request()
     {
-        $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
         if (!$request->hasSession()) {
             if (file_exists(dirname(__DIR__, 1) . "/config.php")) {
                 require dirname(__DIR__, 1) . "/config.php";
@@ -488,11 +489,11 @@ class Boot
             if (!empty($cfg)) {
                 $config = $cfg["session"] ?? [];
             }
-            FormaLms\lib\Session\SessionManager::getInstance()->initSession(
+            Tangerine365\lib\Session\SessionManager::getInstance()->initSession(
                 $config
             );
 
-            $session = FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             self::log(" Start session '" . $session->getName() . "'");
             $request->setSession($session);
         }
@@ -501,15 +502,15 @@ class Boot
     private static function sessionCheck()
     {
         if (
-            FormaLms\lib\Session\SessionManager::getInstance()->isSessionExpired()
+            Tangerine365\lib\Session\SessionManager::getInstance()->isSessionExpired()
         ) {
-            $session = \FormaLms\lib\Request\RequestManager::getInstance()
+            $session = \Tangerine365\lib\Request\RequestManager::getInstance()
                 ->getRequest()
                 ->getSession();
             $session->invalidate();
             $session->save();
             \Util::jump_to(
-                FormaLms\lib\Get::rel_path("base") . "/index.php?msg=103"
+                Tangerine365\lib\Get::rel_path("base") . "/index.php?msg=103"
             );
         }
     }
@@ -526,12 +527,12 @@ class Boot
     private static function user()
     {
         // load current user from session
-        $session = FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         self::log("Load user from session '" . $session->getName() . "'");
 
         // ip coerency check
         self::log("Ip coerency check.");
-        if (FormaLms\lib\Get::sett("session_ip_control", "on") == "on") {
+        if (Tangerine365\lib\Get::sett("session_ip_control", "on") == "on") {
             $fallbackIp = array_key_exists("REMOTE_ADDR", $_SERVER)
                 ? $_SERVER["REMOTE_ADDR"]
                 : "::1";
@@ -544,16 +545,16 @@ class Boot
                 $ip = substr($ip, 0, strpos($ip, ","));
             }
             if (
-                \FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() &&
-                \FormaLms\lib\FormaUser::getCurrentUser()->getLogIp() != $ip
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn() &&
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getLogIp() != $ip
             ) {
-                \FormaLms\lib\Session\SessionManager::getInstance()
+                \Tangerine365\lib\Session\SessionManager::getInstance()
                     ->getSession()
                     ->invalidate();
                 Util::jump_to(
-                    FormaLms\lib\Get::rel_path("base") . "/index.php?msg=104"
+                    Tangerine365\lib\Get::rel_path("base") . "/index.php?msg=104"
                 );
-                //Util::fatal("logip: ".\FormaLms\lib\FormaUser::getCurrentUser()->getLogIp()."<br/>"."addr: ".$_SERVER['REMOTE_ADDR']."<br/>".'Ip incoherent!');
+                //Util::fatal("logip: ".\Tangerine365\lib\Tangerine365User::getCurrentUser()->getLogIp()."<br/>"."addr: ".$_SERVER['REMOTE_ADDR']."<br/>".'Ip incoherent!');
                 //unlog the user
                 exit();
             }
@@ -569,7 +570,7 @@ class Boot
 
         // todo: check if we can do in other way the same thing
         // save login password from modification
-        $ldap_used = FormaLms\lib\Get::sett("ldap_used");
+        $ldap_used = Tangerine365\lib\Get::sett("ldap_used");
         if (
             $ldap_used === "on" &&
             isset($_POST["modname"]) &&
@@ -583,7 +584,7 @@ class Boot
         self::log("Sanitize the input.");
 
         if (
-            \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() ==
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() ==
             ADMIN_GROUP_GODADMIN
         ) {
             $filter_input = new FilterInput();
@@ -591,11 +592,11 @@ class Boot
             $filter_input->sanitize();
         } else {
             $filter_input = new FilterInput();
-            $filter_input->tool = FormaLms\lib\Get::cfg(
+            $filter_input->tool = Tangerine365\lib\Get::cfg(
                 "filter_tool",
                 "htmlpurifier"
             );
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             // Whitelist some tags if we're a teacher in a course:
             if (
                 $session->has("idCourse") &&
@@ -626,7 +627,7 @@ class Boot
                 stripslashes($password_login)
             );
         }
-        $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
 
         if (
             !defined("IS_API") &&
@@ -648,14 +649,14 @@ class Boot
     {
         self::log("Loading session language functions");
 
-        require_once \FormaLms\lib\Forma::inc(_i18n_ . "/lib.lang.php");
-        $sop = FormaLms\lib\Get::req("sop", DOTY_ALPHANUM, false);
+        require_once \Tangerine365\lib\Tangerine365::inc(_i18n_ . "/lib.lang.php");
+        $sop = Tangerine365\lib\Get::req("sop", DOTY_ALPHANUM, false);
         if (!$sop) {
-            $sop = FormaLms\lib\Get::req("special", DOTY_ALPHANUM, false);
+            $sop = Tangerine365\lib\Get::req("special", DOTY_ALPHANUM, false);
         }
         switch ($sop) {
             case "changelang":
-                $new_lang = FormaLms\lib\Get::req(
+                $new_lang = Tangerine365\lib\Get::req(
                     "new_lang",
                     DOTY_ALPHANUM,
                     false
@@ -668,7 +669,7 @@ class Boot
                 break;
         }
 
-        //$glang =& FormaLanguage::createInstance( 'standard', 'framework');
+        //$glang =& Tangerine365Language::createInstance( 'standard', 'framework');
         //$glang->setGlobal();
     }
 
@@ -806,7 +807,7 @@ class Boot
 
     public static function checkSystemStatus()
     {
-        $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
 
         if (
             count(self::$checkStatusFlags) &&
@@ -823,7 +824,7 @@ class Boot
 
     public static function customRedirect($route, $params = [])
     {
-        $baseRoute = FormaLms\lib\Get::rel_path("base");
+        $baseRoute = Tangerine365\lib\Get::rel_path("base");
         if (substr($baseRoute, -1) === "/") {
             $baseRoute = substr($baseRoute, 0, -1);
         }
@@ -842,7 +843,7 @@ class Boot
 
     public static function checkPhpVersion()
     {
-        if (\FormaLms\lib\Version\VersionChecker::comparePhpVersion()) {
+        if (\Tangerine365\lib\Version\VersionChecker::comparePhpVersion()) {
             self::$checkStatusFlags[] = array_search(
                 __FUNCTION__,
                 self::$_boot_seq

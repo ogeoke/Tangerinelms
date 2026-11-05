@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // One learner quiz card (Quizzes page, and the card the server re-renders
 // after a submission). $q: a QuizAttemptService card view model - it never
 // contains questions or answers: the runner fetches the questions (without

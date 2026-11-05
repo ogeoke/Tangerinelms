@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class GroupTestManagement
 {
@@ -70,7 +71,7 @@ class GroupTestManagement
         $max_score = 0;
         $question_number = 0;
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
 
             $max_score += $quest_obj->getMaxScore();
@@ -347,7 +348,7 @@ class GroupTestManagement
 
     public function editReview($id_test, $id_user, $number_time = null, $edit_new_score = true)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/do.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/do.test.php');
 
         $query = '
 		SELECT idTrack
@@ -362,7 +363,7 @@ class GroupTestManagement
 
     public function saveReview($id_test, $id_user)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/do.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/do.test.php');
 
         $query = '
 		SELECT idTrack
@@ -376,7 +377,7 @@ class GroupTestManagement
 
     public function deleteReview($id_test, $id_user, $id_track, $number_time)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/do.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/do.test.php');
 
         return deleteUserReport($id_user, $id_test, $id_track, $number_time);
     }
@@ -409,7 +410,7 @@ class GroupTestManagement
 		ORDER BY q.sequence";
         $re_quest = sql_query($query_question);
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
 
             if (!$quest_obj->deleteAnswer($id_track)) {
@@ -669,7 +670,7 @@ class TestManagement
 
         $max_score = 0;
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_quest)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
 
             $max_score += $quest_obj->getMaxScore();
@@ -683,14 +684,14 @@ class TestManagement
         require_once _base_ . '/lib/lib.domxml.php';
 
         // initialize DOM class
-        $xml_doc = new FormaDOMDocument();
+        $xml_doc = new Tangerine365DOMDocument();
         if (!$xml_doc) {
             return false;
         }
         if (!$xml_doc->load($filename)) {
             return false;
         }
-        if (!$xpath = new FormaDOMXPath($xml_doc)) {
+        if (!$xpath = new Tangerine365DOMXPath($xml_doc)) {
             return false;
         }
 
@@ -1218,8 +1219,8 @@ class PlayTestManagement
         $query_question = $this->getQuestionsForPage($page_to_save);
         $re_question = sql_query($query_question);
         while (list($id_quest, $type_quest, $type_file, $type_class) = sql_fetch_row($re_question)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.test.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.test.php');
             $trackTest = new Track_Test($this->id_track);
             $quest_obj = new $type_class($id_quest);
             $storing = $quest_obj->storeAnswer($trackTest, $_POST, $can_overwrite);

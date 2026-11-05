@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -37,17 +38,17 @@ if (is1GovAccountLocked($is_editing ? (int)$idst : null)) {
     // passwords and sign-in are managed by Gov Workspace
     echo '<div class="alert alert-info py-2 mb-2" role="note">This user is managed in Gov Workspace. Their password and sign-in details cannot be changed here.</div>';
 } elseif ($is_editing) {
-    echo Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 255, '');
-    echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 255, '');
+    echo Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 255, '', '', '', '', 'autocomplete="new-password"');
+    echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 255, '', '', '', '', 'autocomplete="new-password"');
     echo Form::getCheckBox(Lang::t('_FORCE_PASSWORD_CHANGE', 'admin_directory'), 'force_changepwd', 'force_changepwd', 1, $info->force_change > 0);
 } else {
-    echo Form::getPassword(Lang::t('_PASSWORD', 'standard'), 'password', 'password', 255, '');
-    echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'password_confirm', 'password_confirm', 255, '');
+    echo Form::getPassword(Lang::t('_PASSWORD', 'standard'), 'password', 'password', 255, '', '', '', '', 'autocomplete="new-password"');
+    echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'password_confirm', 'password_confirm', 255, '', '', '', '', 'autocomplete="new-password"');
     echo Form::getCheckBox(Lang::t('_FORCE_PASSWORD_CHANGE', 'admin_directory'), 'force_changepwd', 'force_changepwd', 1, false);
 }
 
 
-$userLevelId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+$userLevelId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 if (in_array($userLevelId, [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], true)) {
     echo Form::getDropdown(
         Lang::t('_LEVEL', 'admin_directory'),

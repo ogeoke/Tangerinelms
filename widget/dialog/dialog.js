@@ -180,7 +180,8 @@ var CreateDialog = function(id, oParams) {
 
 		var centerAtLoad = true; //TO DO: make it optional
 
-		var messageDiv = '<div id="'+id+'_dialog_message"></div>';
+		// the line is reserved, so an error or success message does not push the form fields down under the cursor
+		var messageDiv = '<div id="'+id+'_dialog_message" style="min-height:1.5em"></div>';
 		// lucide replaces <i data-lucide> tags only at page load, so icons in later dialog content need a pass
 		var refreshLucide = function() {
 			var el = YAHOO.util.Dom.get(id);

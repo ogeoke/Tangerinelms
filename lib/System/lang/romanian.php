@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'Instalare forma.lms ');
+define('_INSTALLER_TITLE', 'Instalare Tangerine365 ');
 define('_NEXT', 'Pasul urmator');
 define('_BACK', 'Inapoi');
 define('_LOADING', 'Incarcare');
@@ -19,22 +20,7 @@ define('_TRY_AGAIN', 'Incearca din nou');
 //--------------------------------------
 define('_TITLE_STEP1', 'Pasul 1: Selecteaza limba');
 define('_LANGUAGE', 'Limba');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org este o companie care a dezvoltat propria platforma de e-learning open-source numita forma.lms potrivita pentru organizatiile complexe, piata corporativa, guvern si sanatate.
-	<p><b>Trasaturi cheie</b></p>
-	<ul>
-		<li>Suport Scorm 1.2 and 2004 </li>
-		<li>Configurare corespunzatoare catorva modele de training (auto-educare, invatare amestecata, invatare coborativa, invatare sociala)</li>
-		<li>Instrument care permite managementul Testelor, fisiere descarcare in orice format,pagini Web, Faq, Glossar, legaturi</li>
-		<li>Aspecte de colaborare precum <b>Forum</b>, <b>Wiki</b>, <b>Chat</b>, <b>Project Management</b>, <b>Repository</b></li>
-		<li>Managementul talentelor si competentelor, analiza discrepantelor si plan de dezvoltare personala</li>
-		<li>Generare certificate Pdf si printare</li>
-		<li>Suport pentru a treia parte a interfetei cu softul de management a resurselor umane (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) si alte servicii (<b>LDAP</b>, <b>Activeaza director</b>, <b>CRM</b>, <b>Erp</b> si alte and solutii oferite de dezvoltator)</li>
-		<li>Caracteristici de socializare ca <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Sistem complet de raportare si intelligence privat</li>
-		<li>Caracteristici de dicate de sub-administrator, caracteristici de management locale si zonale</li>
-		<li>Suport multi-lingvistic si suport LTR(de la stanga la dreapta) si RTL (de la dreapta la stanga) . Suporta 25 limbi straine</li>
-		<li>Suporta dispozitive mobile</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Pasul 2: Informatii');
 define('_SERVERINFO', 'Informatii Server');
@@ -124,7 +110,7 @@ define('_DOWNLOAD_CONFIG', 'Configurare Download');
 define('_CHECKED_DIRECTORIES', 'Unele directoare unde sunt stocate fisiere nu exista sau nu au permisiunile corecte');
 define('_CHECKED_FILES', 'Fisiere certe nu au permisiuni adecvate');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'Upgrade forma.lms ');
+define('_UPGRADER_TITLE', 'Upgrade Tangerine365 ');
 define('_UPGRADE_CONFIG', 'Upgradare fisier config.php ');
 define('_UPG_CONFIG_OK', 'Fisierul Config.php updatat cu succes');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Tests\Infrastructure;
 
 use Plugin\Gamification\Tests\Support\TestConnection;
 
-/** Db on SQL Server through Forma's real Mssql driver (pdo_sqlsrv). */
+/** Db on SQL Server through Tangerine365's real Mssql driver (pdo_sqlsrv). */
 final class MssqlDbTest extends DbIntegrationTestCase
 {
     protected static function open(): ?TestConnection

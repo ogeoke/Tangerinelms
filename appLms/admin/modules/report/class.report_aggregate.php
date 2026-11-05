@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/lib/lib.course.php';
 require_once dirname(__FILE__) . '/class.report.php';
@@ -32,9 +33,9 @@ class Report_Aggregate extends Report
 
     public function __construct($id_report, $report_name = false)
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
 
-        $this->lang = FormaLanguage::createInstance('report', 'framework');
+        $this->lang = Tangerine365Language::createInstance('report', 'framework');
         $this->_set_columns_category(_RA_CATEGORY_COURSES, Lang::t('_RU_CAT_COURSES', 'report'), 'get_courses_filter', 'show_report_courses', '_get_courses_query');
         $this->_set_columns_category(_RA_CATEGORY_COURSECATS, Lang::t('_RA_CAT_COURSECATS', 'report'), 'get_coursecategories_filter', 'show_report_coursecategories', '_get_coursecategories_query');
         $this->_set_columns_category(_RA_CATEGORY_TIME, Lang::t('_RA_CAT_TIME', 'report'), 'get_time_filter', 'show_report_time', '_get_time_query');
@@ -57,10 +58,10 @@ class Report_Aggregate extends Report
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.course_managment.php';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         //update session
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $reportTempData = $session->get(self::_REPORT_SESSION);
         if (!array_key_exists('rows_filter', $reportTempData) || empty($reportTempData['rows_filter'])) {
             $reportTempData['rows_filter'] = [ //default values
@@ -70,7 +71,7 @@ class Report_Aggregate extends Report
             ];
         }
 
-        $step = FormaLms\lib\Get::req('step', DOTY_ALPHANUM, 'sel_type');
+        $step = Tangerine365\lib\Get::req('step', DOTY_ALPHANUM, 'sel_type');
         switch ($step) {
             case 'sel_type':
                 $values = ['users' => $this->lang->def('_USERS'), 'groups' => $this->lang->def('_GROUPS')];
@@ -93,13 +94,13 @@ class Report_Aggregate extends Report
                 break;
 
             case 'sel_data':
-                $type = FormaLms\lib\Get::req('selection_type', DOTY_ALPHANUM, 'users');
+                $type = Tangerine365\lib\Get::req('selection_type', DOTY_ALPHANUM, 'users');
 
-                //$aclManager = new FormaACLManager();
+                //$aclManager = new Tangerine365ACLManager();
                 $user_select = new UserSelector();
 
-                if (FormaLms\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
-                    $reportTempData['rows_filter']['select_all'] = (FormaLms\lib\Get::req('select_all', DOTY_INT, 0) > 0 ? true : false);
+                if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, 0) > 0) {
+                    $reportTempData['rows_filter']['select_all'] = (Tangerine365\lib\Get::req('select_all', DOTY_INT, 0) > 0 ? true : false);
                     $reportTempData['rows_filter']['selection_type'] = $type;
                 //$reportTempData['rows_filter']['selection'] = $user_select->getSelection($_POST);
                 } else { //maybe redoundant
@@ -143,7 +144,7 @@ class Report_Aggregate extends Report
                 //$user_select->show_orgchart_simple_selector = FALSE;
                 //$user_select->multi_choice = TRUE;
 
-                if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+                if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $user_select->addFormInfo(
                         ($type == 'users' ? Form::getCheckbox($lang->def('_REPORT_FOR_ALL'), 'select_all', 'select_all', 1, $reportTempData['rows_filter']['select_all']) : '') .
                         Form::getBreakRow() .
@@ -175,7 +176,7 @@ class Report_Aggregate extends Report
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.course_managment.php';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         //$sel = new Course_Manager();
         //$sel->setLink('index.php?modname=report&op=report_rows_filter');
@@ -198,12 +199,12 @@ class Report_Aggregate extends Report
             $selector->parseForState($_POST);
             $temp = $selector->getSelection();
             $reportTempData['columns_filter']['selected_courses'] = $temp;
-            $reportTempData['columns_filter']['all_courses'] = (FormaLms\lib\Get::req('all_courses', DOTY_INT, 1) == 1 ? true : false);
+            $reportTempData['columns_filter']['all_courses'] = (Tangerine365\lib\Get::req('all_courses', DOTY_INT, 1) == 1 ? true : false);
             $reportTempData['columns_filter']['showed_columns'] = [
-                'completed' => (FormaLms\lib\Get::req('cols_completed', DOTY_INT, 0) > 0 ? true : false),
-                'initinere' => (FormaLms\lib\Get::req('cols_initinere', DOTY_INT, 0) > 0 ? true : false),
-                'notstarted' => (FormaLms\lib\Get::req('cols_notstarted', DOTY_INT, 0) > 0 ? true : false),
-                'show_percentages' => (FormaLms\lib\Get::req('cols_show_percentages', DOTY_INT, 0) > 0 ? true : false), ];
+                'completed' => (Tangerine365\lib\Get::req('cols_completed', DOTY_INT, 0) > 0 ? true : false),
+                'initinere' => (Tangerine365\lib\Get::req('cols_initinere', DOTY_INT, 0) > 0 ? true : false),
+                'notstarted' => (Tangerine365\lib\Get::req('cols_notstarted', DOTY_INT, 0) > 0 ? true : false),
+                'show_percentages' => (Tangerine365\lib\Get::req('cols_show_percentages', DOTY_INT, 0) > 0 ? true : false), ];
             $this->session->set(self::_REPORT_SESSION, $reportTempData);
             $this->session->save();
         } else {
@@ -233,7 +234,7 @@ class Report_Aggregate extends Report
         $box->title = $this->lang->def('_COURSES_SELECTION_TITLE');
         $box->description = false;
 
-        $boxlang = FormaLanguage::createInstance('report', 'framework');
+        $boxlang = Tangerine365Language::createInstance('report', 'framework');
         $box->body .= '<div class="fc_filter_line filter_corr">';
         $box->body .= '<input id="all_courses" name="all_courses" type="radio" value="1" ' . ($reportTempData['columns_filter']['all_courses'] ? 'checked="checked"' : '') . ' />';
         $box->body .= ' <label for="all_courses">' . $boxlang->def('_ALL_COURSES') . '</label>';
@@ -256,7 +257,7 @@ class Report_Aggregate extends Report
         ], [
             '/assets/skins/sam' => 'skin.css',
         ]);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/report/courses_filter.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/report/courses_filter.js', true, true);
 
         cout('<script type="text/javascript"> ' . "\n" .
             'var courses_count="' . ($temp != '' ? $temp : '0') . '";' . "\n" .
@@ -313,7 +314,7 @@ class Report_Aggregate extends Report
         $courses = $reportTempData['columns_filter']['selected_courses'];
         $cols = $reportTempData['columns_filter']['showed_columns'];
 
-        $acl = new FormaACLManager();
+        $acl = new Tangerine365ACLManager();
         $html = '';
 
         $man = new Man_Course();
@@ -325,12 +326,12 @@ class Report_Aggregate extends Report
             }
         }
         /*
-                if(\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+                if(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
 
                     // if the usre is a subadmin with only few course assigned
                     require_once(_base_.'/lib/lib.preference.php');
                     $adminManager = new AdminPreference();
-                    $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                    $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                     $courses = array_intersect($courses, $admin_tree['courses']);
                 }
         */
@@ -349,27 +350,27 @@ class Report_Aggregate extends Report
         }
         /*
                 //admin users filter
-                $acl_man = \FormaLms\lib\Forma::getAclManager();;
-                $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+                $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
+                $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
                 if ( $userlevelid != ADMIN_GROUP_GODADMIN ) {
                     require_once(_base_.'/lib/lib.preference.php');
                     $adminManager = new AdminPreference();
-                    $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                    $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                     $admin_users = $acl_man->getAllUsersFromSelection($admin_tree);
                     $admin_users = array_unique($admin_users);
                 }*/
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             //filter users
             $alluser = false;
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_users = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_users = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             //$user_selected = array_intersect($user_selected, $admin_users);
             //unset($admin_users);
 
             //filter courses
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             if ($all_courses) {
                 $all_courses = false;
                 $rs = sql_query('SELECT idCourse FROM %lms_course');
@@ -385,7 +386,7 @@ class Report_Aggregate extends Report
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -400,7 +401,7 @@ class Report_Aggregate extends Report
                             $admin_courses['course'][$id_course] = $id_course;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     //No filter
                 }
 
@@ -515,7 +516,7 @@ class Report_Aggregate extends Report
                 //for each group, retrieve label and user statistics
                 foreach ($selection as $dir_id => $group_id) {
                     $group_users = $acl->getGroupAllUser($group_id);
-                    if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+                    if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                         $group_users = array_intersect($group_users, $admin_users);
                     }
                     $users_num = count($group_users);
@@ -679,10 +680,10 @@ class Report_Aggregate extends Report
                     require_once _base_ . '/lib/lib.userselector.php';
                     require_once _base_ . '/lib/lib.preference.php';
 
-                    $acl_man = new FormaACLManager();
+                    $acl_man = new Tangerine365ACLManager();
                     $adminManager = new AdminPreference();
 
-                    $admin_users = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                    $admin_users = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                     $admin_users = $acl_man->getAllUsersFromSelection($admin_users);
                     $users = array_intersect($users, $admin_users);
                     unset($admin_users);
@@ -691,7 +692,7 @@ class Report_Aggregate extends Report
                     $temp = [];
                     // resolve the user selection
                     $users = $acl->getAllUsersFromIdst($selection);
-                    if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+                    if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                         $users = array_intersect($users, $admin_users);
                     }
                     if (count($users) <= 0) {
@@ -928,13 +929,13 @@ class Report_Aggregate extends Report
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/category/lib.categorytree.php';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         if (isset($_POST['undo_filter'])) {
             Util::jump_to($back_url);
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $reportTempData = $session->get(self::_REPORT_SESSION);
         if (!array_key_exists('columns_filter', $reportTempData) || empty($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
@@ -986,7 +987,7 @@ class Report_Aggregate extends Report
         $box->title = $this->lang->def('_COURSES_SELECTION_TITLE');
         $box->description = false;
 
-        $boxlang = FormaLanguage::createInstance('report', 'framework');
+        $boxlang = Tangerine365Language::createInstance('report', 'framework');
         $box->body .= '<div class="">' . $output['html'] . '</div>';
         $box->body .= Form::getHidden('update_tempdata', 'update_tempdata', 1);
         $box->body .= Form::openButtonSpace();
@@ -1023,16 +1024,16 @@ class Report_Aggregate extends Report
             return;
         }
 
-        $acl = new FormaACLManager();
+        $acl = new Tangerine365ACLManager();
         $acl->include_suspended = true;
         $html = '';
 
         //admin users filter
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl->getAllUsersFromIdst($admin_tree);
             $admin_users = array_unique($admin_users);
         }
@@ -1048,11 +1049,11 @@ class Report_Aggregate extends Report
         }
 
         $user_courses = false;
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             // if the usre is a subadmin with only few course assigned
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
 
             if (isset($admin_courses['course'][0])) {
                 $user_course = false;
@@ -1060,7 +1061,7 @@ class Report_Aggregate extends Report
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -1075,7 +1076,7 @@ class Report_Aggregate extends Report
                             $admin_courses['course'][$id_course] = $id_course;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $user_course = false;
                 }
 
@@ -1343,7 +1344,7 @@ class Report_Aggregate extends Report
 
                 foreach ($selection as $dir_id => $group_id) {
                     $group_users = $acl->getGroupAllUser($group_id);
-                    if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+                    if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                         $group_users = array_intersect($group_users, $admin_users);
                     }
                     $users_num = count($group_users);
@@ -1406,7 +1407,7 @@ class Report_Aggregate extends Report
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         //$sel = new Course_Manager();
         //$sel->setLink('index.php?modname=report&op=report_rows_filter');
@@ -1425,7 +1426,7 @@ class Report_Aggregate extends Report
         }
 
         if (isset($_POST['update_tempdata'])) {
-            $reportTempData['columns_filter']['years'] = FormaLms\lib\Get::req('years', DOTY_INT, 1);
+            $reportTempData['columns_filter']['years'] = Tangerine365\lib\Get::req('years', DOTY_INT, 1);
         }
         $this->session->save(self::_REPORT_SESSION, $reportTempData);
         $this->session->save();
@@ -1503,15 +1504,15 @@ class Report_Aggregate extends Report
             return;
         }
 
-        $acl = new FormaACLManager();
+        $acl = new Tangerine365ACLManager();
         $acl->include_suspended = true;
 
         //admin users filter
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl->getAllUsersFromIdst($admin_tree);
             $admin_users = array_unique($admin_users);
         }
@@ -1536,14 +1537,14 @@ class Report_Aggregate extends Report
 
                 $users_list = ($sel_all ? $acl->getAllUsersIdst() : $acl->getAllUsersFromIdst($selection));
                 $users_list = array_unique($users_list);
-                if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+                if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $users_list = array_intersect($users_list, $admin_users);
                 }
 
                 $query = 'SELECT idUser, YEAR(date_complete) as yearComplete '
                     . ' FROM ' . $lms . '_courseuser '
                     . ' WHERE status=2 '
-                    . ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() ? ' AND idUser IN (' . implode(',', $users_list) . ') ' : '');
+                    . ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() ? ' AND idUser IN (' . implode(',', $users_list) . ') ' : '');
 
                 $res = sql_query($query);
                 while ($row = sql_fetch_assoc($res)) {
@@ -1716,7 +1717,7 @@ class Report_Aggregate extends Report
                 $buffer->openBody();
                 foreach ($selection as $group) {
                     $group_users = $acl->getGroupAllUser($group);
-                    if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+                    if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                         $group_users = array_intersect($group_users, $admin_users);
                     }
                     $users_num = count($group_users);
@@ -1809,10 +1810,10 @@ class Report_Aggregate extends Report
         }
 
         if (isset($_POST['update_tempdata'])) {
-            $reportTempData['columns_filter']['all_communications'] = FormaLms\lib\Get::req('all_communications', DOTY_INT, 0) > 0;
-            $reportTempData['columns_filter']['comm_selection'] = FormaLms\lib\Get::req('comm_selection', DOTY_MIXED, []);
-            $reportTempData['columns_filter']['comm_start_date'] = Format::dateDb(FormaLms\lib\Get::req('comm_start_date', DOTY_STRING, ''), 'date');
-            $reportTempData['columns_filter']['comm_end_date'] = Format::datedb(FormaLms\lib\Get::req('comm_end_date', DOTY_STRING, ''), 'date');
+            $reportTempData['columns_filter']['all_communications'] = Tangerine365\lib\Get::req('all_communications', DOTY_INT, 0) > 0;
+            $reportTempData['columns_filter']['comm_selection'] = Tangerine365\lib\Get::req('comm_selection', DOTY_MIXED, []);
+            $reportTempData['columns_filter']['comm_start_date'] = Format::dateDb(Tangerine365\lib\Get::req('comm_start_date', DOTY_STRING, ''), 'date');
+            $reportTempData['columns_filter']['comm_end_date'] = Format::datedb(Tangerine365\lib\Get::req('comm_end_date', DOTY_STRING, ''), 'date');
             $this->session->set(self::_REPORT_SESSION, $reportTempData);
             $this->session->save();
         }
@@ -1908,7 +1909,7 @@ class Report_Aggregate extends Report
         }
 
         //instantiate an acl manager
-        $acl_man = new FormaACLManager();
+        $acl_man = new Tangerine365ACLManager();
         $acl_man->include_suspended = true;
 
         //extract user idst from selection
@@ -1919,11 +1920,11 @@ class Report_Aggregate extends Report
         }
 
         //admin users filter
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
             $admin_users = array_unique($admin_users);
             //filter users selection by admin visible users
@@ -2052,7 +2053,7 @@ class Report_Aggregate extends Report
 
         /*
                 //user details buffer
-                $acl_man = \FormaLms\lib\Forma::getAclManager();
+                $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
                 $user_details = array();
                 $query = "SELECT idst, userid FROM %adm_user WHERE idst IN (".implode(",", $_all_users).")";
                 $res = sql_query($query);
@@ -2151,10 +2152,10 @@ class Report_Aggregate extends Report
         }
 
         if (isset($_POST['update_tempdata'])) {
-            $reportTempData['columns_filter']['all_games'] = FormaLms\lib\Get::req('all_games', DOTY_INT, 0) > 0;
-            $reportTempData['columns_filter']['comp_selection'] = FormaLms\lib\Get::req('comp_selection', DOTY_MIXED, []);
-            $reportTempData['columns_filter']['comp_start_date'] = Format::dateDb(FormaLms\lib\Get::req('comp_start_date', DOTY_STRING, ''), 'date');
-            $reportTempData['columns_filter']['comp_end_date'] = Format::datedb(FormaLms\lib\Get::req('comp_end_date', DOTY_STRING, ''), 'date');
+            $reportTempData['columns_filter']['all_games'] = Tangerine365\lib\Get::req('all_games', DOTY_INT, 0) > 0;
+            $reportTempData['columns_filter']['comp_selection'] = Tangerine365\lib\Get::req('comp_selection', DOTY_MIXED, []);
+            $reportTempData['columns_filter']['comp_start_date'] = Format::dateDb(Tangerine365\lib\Get::req('comp_start_date', DOTY_STRING, ''), 'date');
+            $reportTempData['columns_filter']['comp_end_date'] = Format::datedb(Tangerine365\lib\Get::req('comp_end_date', DOTY_STRING, ''), 'date');
             $this->session->set(self::_REPORT_SESSION, $reportTempData);
             $this->session->save();
         }
@@ -2247,7 +2248,7 @@ class Report_Aggregate extends Report
         }
 
         //instantiate acl manager
-        $acl_man = new FormaACLManager();
+        $acl_man = new Tangerine365ACLManager();
         $acl_man->include_suspended = true;
 
         //extract user idst from selection
@@ -2258,11 +2259,11 @@ class Report_Aggregate extends Report
         }
 
         //admin users filter
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
             $admin_users = array_unique($admin_users);
             //filter users selection by admin visible users
@@ -2393,7 +2394,7 @@ class Report_Aggregate extends Report
 
         /*
                 //user details buffer
-                $acl_man = \FormaLms\lib\Forma::getAclManager();
+                $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
                 $user_details = array();
                 $query = "SELECT idst, userid FROM %adm_user WHERE idst IN (".implode(",", $_all_users).")";
                 $res = sql_query($query);

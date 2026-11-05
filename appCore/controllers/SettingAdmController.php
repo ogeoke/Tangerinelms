@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class SettingAdmController extends AdmController
 {
@@ -36,7 +37,7 @@ class SettingAdmController extends AdmController
 
     public function showTask()
     {
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok':
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -48,7 +49,7 @@ class SettingAdmController extends AdmController
         $model = new SettingAdm();
         $regroup = $model->getRegroupUnit();
 
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, 1);
         $this->render('show', [
                 'model' => $model,
                 'regroup' => $regroup,
@@ -58,7 +59,7 @@ class SettingAdmController extends AdmController
 
     public function sysvariablesTask()
     {
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok':
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -70,7 +71,7 @@ class SettingAdmController extends AdmController
         $model = new SettingAdm();
         $regroup = $model->getSystemVariablesGroup();
 
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, !empty($regroup) ? array_key_first($regroup) : 1);
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, !empty($regroup) ? array_key_first($regroup) : 1);
         $this->render('systemvariables', [
                 'model' => $model,
                 'regroup' => $regroup,
@@ -98,12 +99,12 @@ class SettingAdmController extends AdmController
         $auditOld = !empty($id) ? (array) $this->model->getSystemVariable($id) : [];
         $response = $this->model->saveSysVariables($requestData);
         if (!empty($response['success'])) {
-            \FormaLms\lib\Audit\AuditLog::record(!empty($id) ? 'System Variable Edit' : 'System Variable Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record(!empty($id) ? 'System Variable Edit' : 'System Variable Creation', [
                 'summary' => !empty($id) ? 'System variable updated' : 'System variable created',
                 'event_type' => !empty($id) ? 'system_variable.updated' : 'system_variable.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('system_variable', !empty($id) ? $id : null, $code !== '' ? $code : $description, ['label' => 'System Variable']),
-                'changes' => !empty($id) ? \FormaLms\lib\Audit\AuditLog::diff(
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system_variable', !empty($id) ? $id : null, $code !== '' ? $code : $description, ['label' => 'System Variable']),
+                'changes' => !empty($id) ? \Tangerine365\lib\Audit\AuditLog::diff(
                     ['code' => $auditOld['code'] ?? null, 'description' => $auditOld['description'] ?? null],
                     ['code' => $code !== '' ? $code : ($auditOld['code'] ?? null), 'description' => $description]
                 ) : [],
@@ -123,11 +124,11 @@ class SettingAdmController extends AdmController
         $auditOld = !empty($id) ? (array) $this->model->getSystemVariable($id) : [];
         $res = $this->model->deleteSysVariables($id);
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('System Variable Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('System Variable Deletion', [
                 'summary' => 'System variable deleted',
                 'event_type' => 'system_variable.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('system_variable', $id, $auditOld['code'] ?? ($auditOld['description'] ?? null), ['label' => 'System Variable']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system_variable', $id, $auditOld['code'] ?? ($auditOld['description'] ?? null), ['label' => 'System Variable']),
             ]);
             $response = [
                 'success' => true,
@@ -197,13 +198,13 @@ class SettingAdmController extends AdmController
 
         $result = $this->model->importSysVariables($parentId, $rows);
 
-        \FormaLms\lib\Audit\AuditLog::record('System Variables Import', [
+        \Tangerine365\lib\Audit\AuditLog::record('System Variables Import', [
             'summary' => 'System variables imported from CSV',
             'event_type' => 'system_variable.imported',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system_variable', null, 'System variables import', ['label' => 'System Variable']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system_variable', null, 'System variables import', ['label' => 'System Variable']),
             'context' => ['Parent Id' => (string) $parentId, 'Imported' => (int) ($result['imported'] ?? 0), 'Skipped' => (int) ($result['skipped'] ?? 0), 'File' => (string) ($_FILES['csv_file']['name'] ?? '')],
-            'result' => !empty($result['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => !empty($result['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         $message = 'Import completed: ' . $result['imported'] . ' imported, ' . $result['skipped'] . ' skipped.';
@@ -225,7 +226,7 @@ class SettingAdmController extends AdmController
         $model = new SettingAdm();
 
         $active_tab = importVar('active_tab', false, 1);
-        $plugin = FormaLms\lib\Get::req('plugin');
+        $plugin = Tangerine365\lib\Get::req('plugin');
 
         if (isset($_POST['undo'])) {
             if ($plugin) {
@@ -250,7 +251,7 @@ class SettingAdmController extends AdmController
 
     public function clearTwigCache()
     {
-        $twigCacheDir = FormaLms\appCore\Template\TwigManager::getCacheDir();
+        $twigCacheDir = Tangerine365\appCore\Template\TwigManager::getCacheDir();
 
         $this->rrmdir($twigCacheDir);
 
@@ -267,7 +268,7 @@ class SettingAdmController extends AdmController
      */
     private function canManageApplicationLogs(): bool
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         return $user->getUserLevelId() === ADMIN_GROUP_GODADMIN && !$user->isTenantUser();
     }
@@ -299,17 +300,17 @@ class SettingAdmController extends AdmController
 
         require_once _base_ . '/lib/logging/ApplicationLogger.php';
 
-        $type = FormaLms\lib\Get::req('type', DOTY_ALPHANUM, 'all');
+        $type = Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, 'all');
         $type = in_array($type, ['all', 'errors', 'requests'], true) ? $type : 'all';
         $dateOrToday = static function (string $name): string {
-            $value = (string) FormaLms\lib\Get::req($name, DOTY_MIXED, '');
+            $value = (string) Tangerine365\lib\Get::req($name, DOTY_MIXED, '');
 
             return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : date('Y-m-d');
         };
         $from = $dateOrToday('from');
         $to = $dateOrToday('to');
-        $filter = mb_substr(trim((string) FormaLms\lib\Get::req('q', DOTY_MIXED, '')), 0, 200);
-        $limit = (int) FormaLms\lib\Get::req('limit', DOTY_INT, 200);
+        $filter = mb_substr(trim((string) Tangerine365\lib\Get::req('q', DOTY_MIXED, '')), 0, 200);
+        $limit = (int) Tangerine365\lib\Get::req('limit', DOTY_INT, 200);
         if (!in_array($limit, [50, 100, 200, 500, 1000], true)) {
             $limit = 200;
         }
@@ -341,14 +342,14 @@ class SettingAdmController extends AdmController
 
         require_once _base_ . '/lib/logging/ApplicationLogger.php';
 
-        $type = FormaLms\lib\Get::req('type', DOTY_ALPHANUM, 'all');
+        $type = Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, 'all');
         $type = in_array($type, ['all', 'errors', 'requests'], true) ? $type : 'all';
         $dateOrToday = static function (string $name): string {
-            $value = (string) FormaLms\lib\Get::req($name, DOTY_MIXED, '');
+            $value = (string) Tangerine365\lib\Get::req($name, DOTY_MIXED, '');
 
             return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : date('Y-m-d');
         };
-        $filter = mb_substr(trim((string) FormaLms\lib\Get::req('q', DOTY_MIXED, '')), 0, 200);
+        $filter = mb_substr(trim((string) Tangerine365\lib\Get::req('q', DOTY_MIXED, '')), 0, 200);
 
         try {
             $export = ApplicationLogger::exportLogRange($type, $dateOrToday('from'), $dateOrToday('to'), $filter);
@@ -387,7 +388,7 @@ class SettingAdmController extends AdmController
             return;
         }
 
-        $scope = (string) FormaLms\lib\Get::req('scope', DOTY_ALPHANUM, '');
+        $scope = (string) Tangerine365\lib\Get::req('scope', DOTY_ALPHANUM, '');
         if (!in_array($scope, ['errors', 'requests', 'all'], true)) {
             $this->logsJson(['success' => false, 'message' => 'Choose which logs to clear'], 422);
 
@@ -397,13 +398,13 @@ class SettingAdmController extends AdmController
         require_once _base_ . '/lib/logging/ApplicationLogger.php';
         $success = ApplicationLogger::clearLogs($scope);
 
-        \FormaLms\lib\Audit\AuditLog::record('Application Logs Cleared', [
+        \Tangerine365\lib\Audit\AuditLog::record('Application Logs Cleared', [
             'summary' => $success ? 'Application log files cleared (' . $scope . ')' : 'Clearing application log files failed (' . $scope . ')',
             'event_type' => 'system.logs_cleared',
             'category' => 'security',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Application logs', ['label' => 'System']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system', null, 'Application logs', ['label' => 'System']),
             'context' => ['Scope' => $scope],
-            'result' => $success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $success ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         $this->logsJson(['success' => $success, 'message' => $success ? 'Logs cleared' : 'Some log files could not be deleted'], $success ? 200 : 500);
@@ -424,12 +425,12 @@ class SettingAdmController extends AdmController
             $success = false;
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('Application Logs Cleared', [
+        \Tangerine365\lib\Audit\AuditLog::record('Application Logs Cleared', [
             'summary' => $success ? 'Application and error log files cleared' : 'Clearing application and error log files failed',
             'event_type' => 'system.logs_cleared',
             'category' => 'security',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Application logs', ['label' => 'System']),
-            'result' => $success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system', null, 'Application logs', ['label' => 'System']),
+            'result' => $success ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         $this->redirectToSettingsShow($success);
@@ -439,8 +440,8 @@ class SettingAdmController extends AdmController
     {
         require_once _lms_ . '/lib/lib.manmenu.php';
 
-        $tenantId = (int) FormaLms\lib\Get::req('tenant_id', DOTY_INT, 0);
-        $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
+        $tenantId = (int) Tangerine365\lib\Get::req('tenant_id', DOTY_INT, 0);
+        $dryRun = (bool) Tangerine365\lib\Get::req('dry_run', DOTY_INT, 0);
 
         if ($tenantId <= 0) {
             UIFeedback::error('A valid tenant ID is required.');
@@ -452,13 +453,13 @@ class SettingAdmController extends AdmController
         $message = $result['message'] ?? 'Course menu correction completed.';
 
         if (!$dryRun) {
-            \FormaLms\lib\Audit\AuditLog::record('Tenant Course Menus Correction', [
+            \Tangerine365\lib\Audit\AuditLog::record('Tenant Course Menus Correction', [
                 'summary' => 'Course menus corrected for a tenant',
                 'event_type' => 'tenant.updated',
                 'category' => 'tenant',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('tenant', $tenantId, null, ['label' => 'Tenant']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('tenant', $tenantId, null, ['label' => 'Tenant']),
                 'context' => ['Result' => (string) $message],
-                'result' => !empty($result['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'result' => !empty($result['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             ]);
         }
 
@@ -476,18 +477,18 @@ class SettingAdmController extends AdmController
     {
         require_once _lms_ . '/lib/lib.manmenu.php';
 
-        $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
+        $dryRun = (bool) Tangerine365\lib\Get::req('dry_run', DOTY_INT, 0);
         $result = correctAllTenantCoursesMenu($dryRun, true);
         $message = $result['summary'] ?? 'Batch course menu correction completed.';
 
         if (!$dryRun) {
-            \FormaLms\lib\Audit\AuditLog::record('All Tenants Course Menus Correction', [
+            \Tangerine365\lib\Audit\AuditLog::record('All Tenants Course Menus Correction', [
                 'summary' => 'Course menus corrected for all tenants',
                 'event_type' => 'tenant.updated',
                 'category' => 'tenant',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('tenant', null, 'All tenants', ['label' => 'Tenant']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('tenant', null, 'All tenants', ['label' => 'Tenant']),
                 'context' => ['Result' => (string) $message],
-                'result' => !empty($result['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'result' => !empty($result['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             ]);
         }
 
@@ -525,7 +526,7 @@ class SettingAdmController extends AdmController
 
     private function resolveSettingsActiveTab(int $default = 1): int
     {
-        $activeTab = (int) FormaLms\lib\Get::req('active_tab', DOTY_INT, 0);
+        $activeTab = (int) Tangerine365\lib\Get::req('active_tab', DOTY_INT, 0);
 
         if ($activeTab > 0) {
             return $activeTab;
@@ -564,7 +565,7 @@ class SettingAdmController extends AdmController
 
     public function downloadbulkimporttemplate()
     {
-        $templateKey = FormaLms\lib\Get::req('template', DOTY_ALPHANUM, '');
+        $templateKey = Tangerine365\lib\Get::req('template', DOTY_ALPHANUM, '');
         $templates = $this->getBulkImportTemplates();
 
         if (!isset($templates[$templateKey])) {
@@ -647,7 +648,7 @@ class SettingAdmController extends AdmController
     public function banners()
     {
         $banners = $this->model->getBanners();
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_STRING, '')) {
             case 'ok':
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -666,8 +667,8 @@ class SettingAdmController extends AdmController
 
     public function manage_banner()
     {
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
-        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_STRING, '');
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
+        $msg_code = Tangerine365\lib\Get::req('msg_code', DOTY_STRING, '');
         $message = '';
         if (!empty($msg_code)) {
             switch ($msg_code) {
@@ -754,7 +755,7 @@ class SettingAdmController extends AdmController
         } else {
             $oldBannerData = $this->model->getBannerById($bannerid);
             $oldBannerFile = $oldBannerData['image_path'] ?? '';
-            $path = (fsMethod()) ? \FormaLms\lib\Get::cfg("fsfilepath") . '/common/banners/' :_files_ . '/common/banners/';
+            $path = (fsMethod()) ? \Tangerine365\lib\Get::cfg("fsfilepath") . '/common/banners/' :_files_ . '/common/banners/';
 
             // Banner ID is not empty, so the banner image is not required
             if (!empty($_FILES['image_path']['tmp_name'])) {
@@ -774,11 +775,11 @@ class SettingAdmController extends AdmController
         }
 
         if ($this->model->saveBanner($bannerid, $title, $bannerFilename, $link, $status)) {
-            \FormaLms\lib\Audit\AuditLog::record(empty($bannerid) ? 'Application Banner Creation' : 'Application Banner Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record(empty($bannerid) ? 'Application Banner Creation' : 'Application Banner Edit', [
                 'summary' => empty($bannerid) ? 'Application banner created' : 'Application banner updated',
                 'event_type' => empty($bannerid) ? 'banner.created' : 'banner.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('banner', empty($bannerid) ? null : $bannerid, $title, ['label' => 'Banner']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('banner', empty($bannerid) ? null : $bannerid, $title, ['label' => 'Banner']),
                 'context' => ['Link' => $link, 'Status' => $status, 'Image Replaced' => $bannerFilename !== '' ? 'yes' : 'no'],
             ]);
             Util::jump_to("index.php?r=adm/setting/banners&result=ok");
@@ -850,7 +851,7 @@ class SettingAdmController extends AdmController
 
     public function getBanner()
     {
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
         $banner = $this->model->getBannerById($bannerId);
 
         echo $this->json->encode($banner);
@@ -859,15 +860,15 @@ class SettingAdmController extends AdmController
 
     public function delete_banner()
     {
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
 
         $bannerData = $this->model->getBannerById($bannerId);
         if ($this->model->deleteBanner($bannerId)) {
-            \FormaLms\lib\Audit\AuditLog::record('Application Banner Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Application Banner Deletion', [
                 'summary' => 'Application banner deleted',
                 'event_type' => 'banner.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('banner', $bannerId, is_array($bannerData) ? ($bannerData['title'] ?? null) : null, ['label' => 'Banner']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('banner', $bannerId, is_array($bannerData) ? ($bannerData['title'] ?? null) : null, ['label' => 'Banner']),
             ]);
             Util::jump_to("index.php?r=adm/setting/banners&result=ok");
         } else {
@@ -882,11 +883,11 @@ class SettingAdmController extends AdmController
 
         sql_query($query);
 
-        \FormaLms\lib\Audit\AuditLog::record('Appearance Settings Reset', [
+        \Tangerine365\lib\Audit\AuditLog::record('Appearance Settings Reset', [
             'summary' => 'Appearance, logo/favicon and background settings reset to defaults',
             'event_type' => 'settings.updated',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'appearance', 'Appearance settings', ['label' => 'Settings']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'appearance', 'Appearance settings', ['label' => 'Settings']),
         ]);
 
         $this->clearTwigCache();
@@ -894,8 +895,8 @@ class SettingAdmController extends AdmController
 
     public function restore_user_courses()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $courses = [];
         $uniqueUsers = [];
         $totalAssignments = 0;
@@ -940,11 +941,11 @@ class SettingAdmController extends AdmController
                     $subscribe_method = $course_info['subscribe_method'];
 
                     if ($can_subscribe) {
-                        $formaCourse = new FormaCourse($id_course);
+                        $formaCourse = new Tangerine365Course($id_course);
 
                         $level_idst = $formaCourse->getCourseLevel($id_course);
                         if (count($level_idst) == 0 || $level_idst[1] == '') {
-                            $level_idst = FormaCourse::createCourseLevel($id_course);
+                            $level_idst = Tangerine365Course::createCourseLevel($id_course);
                         }
 
                         $waiting = 0;
@@ -971,11 +972,11 @@ class SettingAdmController extends AdmController
             }
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('Restore User Course Enrollments', [
+        \Tangerine365\lib\Audit\AuditLog::record('Restore User Course Enrollments', [
             'summary' => 'Missing course enrollments restored from tracking data',
             'event_type' => 'enrollment.restored',
             'category' => 'enrollment',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Course enrollments restore', ['label' => 'System']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system', null, 'Course enrollments restore', ['label' => 'System']),
             'context' => ['Users Affected' => count($uniqueUsers), 'Enrollments Restored' => $totalAssignments],
         ]);
 
@@ -986,8 +987,8 @@ class SettingAdmController extends AdmController
     }
 
     public function restore_user_group_role(){
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $idst_user = FormaLms\lib\Get::req('idst', DOTY_INT);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $idst_user = Tangerine365\lib\Get::req('idst', DOTY_INT);
         $arrUserGroups = $acl_man->getGroupsContainer($idst_user);
         $allUserRoles = $acl_man->getRolesContainer($idst_user);
 
@@ -1005,11 +1006,11 @@ class SettingAdmController extends AdmController
 
         if(!empty($usersToUpdate) && !empty($arrUserGroups)){
             $acl_man->addToGroups($arrUserGroups,$usersToUpdate);
-            \FormaLms\lib\Audit\AuditLog::record('Restore User Group Membership', [
+            \Tangerine365\lib\Audit\AuditLog::record('Restore User Group Membership', [
                 'summary' => 'Group memberships of a user copied to users missing them',
                 'event_type' => 'group.members_added',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::user($idst_user),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user($idst_user),
                 'context' => ['Groups' => count($arrUserGroups), 'Users Updated' => count($usersToUpdate)],
             ]);
         }
@@ -1035,13 +1036,13 @@ class SettingAdmController extends AdmController
             exit;
         };
 
-        $ldap_host = trim(FormaLms\lib\Get::req('ldap_host', DOTY_STRING));
-        $ldap_port = (int)FormaLms\lib\Get::req('ldap_port', DOTY_INT);
-        $base_dn = trim(FormaLms\lib\Get::req('base_dn', DOTY_STRING));
-        $bind_dn = trim(FormaLms\lib\Get::req('bind_dn', DOTY_STRING));
-        $bind_password = FormaLms\lib\Get::req('bind_password', DOTY_STRING);
-        $ldap_uid = trim(FormaLms\lib\Get::req('ldap_uid', DOTY_STRING));
-        $test_user = trim(FormaLms\lib\Get::req('test_user', DOTY_STRING));
+        $ldap_host = trim(Tangerine365\lib\Get::req('ldap_host', DOTY_STRING));
+        $ldap_port = (int)Tangerine365\lib\Get::req('ldap_port', DOTY_INT);
+        $base_dn = trim(Tangerine365\lib\Get::req('base_dn', DOTY_STRING));
+        $bind_dn = trim(Tangerine365\lib\Get::req('bind_dn', DOTY_STRING));
+        $bind_password = Tangerine365\lib\Get::req('bind_password', DOTY_STRING);
+        $ldap_uid = trim(Tangerine365\lib\Get::req('ldap_uid', DOTY_STRING));
+        $test_user = trim(Tangerine365\lib\Get::req('test_user', DOTY_STRING));
 
         if ($ldap_host === '') {
             $respond(false, [

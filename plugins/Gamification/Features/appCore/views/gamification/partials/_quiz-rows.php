@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // The Quizzes table rows (also re-rendered by the server after a write).
 // $quizzes: QuizPresenter::rows() - admin-only, so each row's JSON carries
 // the answer key for Edit / Duplicate; $perPage: rows shown on page one.

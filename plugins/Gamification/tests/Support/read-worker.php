@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Concurrency worker for the M8a read-model tests: on its own Forma driver
+ * Concurrency worker for the M8a read-model tests: on its own Tangerine365 driver
  * connection, in its own process, awards XP inside a transaction, signals
  * that the uncommitted reward exists (creates <ready file>), holds it for
  * two seconds while the test reads, then rolls it back. Arguments: <kind>

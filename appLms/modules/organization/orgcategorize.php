@@ -1,22 +1,23 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function organization_categorize(&$treeView, $idItem)
 {
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $language = (isset($idCourse) && defined('LMS') ? \FormaLms\lib\Forma::course()->getValue('lang_code') : false);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $language = (isset($idCourse) && defined('LMS') ? \Tangerine365\lib\Tangerine365::course()->getValue('lang_code') : false);
 
     $folder = $treeView->tdb->getFolderById($idItem);
     $data = $folder->otherValues;
@@ -49,13 +50,13 @@ function organization_categorize(&$treeView, $idItem)
 
 function organization_categorize_sco()
 {
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $language = (isset($idCourse) && defined('LMS') ? \FormaLms\lib\Forma::course()->getValue('lang_code') : false);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $language = (isset($idCourse) && defined('LMS') ? \Tangerine365\lib\Tangerine365::course()->getValue('lang_code') : false);
 
-    $idResource = FormaLms\lib\Get::req('idResource', DOTY_INT, 0);
-    $sco_id = FormaLms\lib\Get::req('sco_id', DOTY_INT, 0);
-    $idItem = FormaLms\lib\Get::req('idItem', DOTY_INT, 0);
-    $scormorg_title = FormaLms\lib\Get::req('scormorg_title', DOTY_STRING, '');
+    $idResource = Tangerine365\lib\Get::req('idResource', DOTY_INT, 0);
+    $sco_id = Tangerine365\lib\Get::req('sco_id', DOTY_INT, 0);
+    $idItem = Tangerine365\lib\Get::req('idItem', DOTY_INT, 0);
+    $scormorg_title = Tangerine365\lib\Get::req('scormorg_title', DOTY_STRING, '');
 
     $back_url = 'index.php?modname=storage&amp;op=org_select_sco
 		&amp;idResource=' . $idResource . '&amp;title=' . $scormorg_title;
@@ -95,23 +96,23 @@ function organization_categorize_save(&$treeView, $idItem)
     $folder = $treeView->tdb->getFolderById($idItem);
     $data = $folder->otherValues;
 
-    $res_id = FormaLms\lib\Get::req('res_id', DOTY_INT, 0);
-    $name = FormaLms\lib\Get::req('r_name', DOTY_STRING, '');
-    $original_name = FormaLms\lib\Get::req('original_name', DOTY_STRING, '');
-    $desc = FormaLms\lib\Get::req('r_desc', DOTY_STRING, '');
-    $r_item_id = FormaLms\lib\Get::req('r_item_id', DOTY_INT, 0);
-    $type = FormaLms\lib\Get::req('r_type', DOTY_STRING, '');
-    $env = FormaLms\lib\Get::req('r_env', DOTY_STRING, '');
-    $env_parent_id = FormaLms\lib\Get::req('r_env_parent_id', DOTY_INT, 0);
-    $param = ''; //FormaLms\lib\Get::req('', DOTY_STRING, "");
+    $res_id = Tangerine365\lib\Get::req('res_id', DOTY_INT, 0);
+    $name = Tangerine365\lib\Get::req('r_name', DOTY_STRING, '');
+    $original_name = Tangerine365\lib\Get::req('original_name', DOTY_STRING, '');
+    $desc = Tangerine365\lib\Get::req('r_desc', DOTY_STRING, '');
+    $r_item_id = Tangerine365\lib\Get::req('r_item_id', DOTY_INT, 0);
+    $type = Tangerine365\lib\Get::req('r_type', DOTY_STRING, '');
+    $env = Tangerine365\lib\Get::req('r_env', DOTY_STRING, '');
+    $env_parent_id = Tangerine365\lib\Get::req('r_env_parent_id', DOTY_INT, 0);
+    $param = ''; //Tangerine365\lib\Get::req('', DOTY_STRING, "");
     $alt_desc = '';
-    $lang_id = FormaLms\lib\Get::req('r_lang', DOTY_INT, '');
-    $lang_arr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $lang_id = Tangerine365\lib\Get::req('r_lang', DOTY_INT, '');
+    $lang_arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
     $lang = $lang_arr[$lang_id];
-    $force_visible = FormaLms\lib\Get::req('force_visible', DOTY_INT, 0);
-    $is_mobile = FormaLms\lib\Get::req('is_mobile', DOTY_INT, 0);
-    $folders = FormaLms\lib\Get::req('h_selected_folders', DOTY_STRING, '');
-    $json_tags = Util::strip_slashes(FormaLms\lib\Get::req('tag_list', DOTY_STRING, '[]'));
+    $force_visible = Tangerine365\lib\Get::req('force_visible', DOTY_INT, 0);
+    $is_mobile = Tangerine365\lib\Get::req('is_mobile', DOTY_INT, 0);
+    $folders = Tangerine365\lib\Get::req('h_selected_folders', DOTY_STRING, '');
+    $json_tags = Util::strip_slashes(Tangerine365\lib\Get::req('tag_list', DOTY_STRING, '[]'));
 
     $kbres = new KbRes();
     $res_id = $kbres->saveResource($res_id, $name, $original_name, $desc, $r_item_id,
@@ -128,7 +129,7 @@ function organization_categorize_save(&$treeView, $idItem)
         $kbres->setResourceTags($res_id, $tags_arr);
         $kbres->assignToFolders($res_id, explode(',', $folders));
 
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Learning Object Categorization Update', 'Learning object categorization updated', 'learning_object.updated', (string) $data[REPOFIELDOBJECTTYPE], $idItem, $data[REPOFIELDTITLE], [
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Learning Object Categorization Update', 'Learning object categorization updated', 'learning_object.updated', (string) $data[REPOFIELDOBJECTTYPE], $idItem, $data[REPOFIELDTITLE], [
             'context' => ['Knowledge Base Resource ID' => $res_id, 'Resource Name' => $name],
         ]);
     }
@@ -146,9 +147,9 @@ function organization_jump_select_sco(&$treeView, $idItem, $folder = false, $dat
 function organization_select_sco()
 {
     $form_url = '';
-    $idResource = FormaLms\lib\Get::req('idResource', DOTY_INT, 0);
-    $idItem = FormaLms\lib\Get::req('idItem', DOTY_INT, 0);
-    $scormorg_title = FormaLms\lib\Get::req('scormorg_title', DOTY_STRING, '');
+    $idResource = Tangerine365\lib\Get::req('idResource', DOTY_INT, 0);
+    $idItem = Tangerine365\lib\Get::req('idItem', DOTY_INT, 0);
+    $scormorg_title = Tangerine365\lib\Get::req('scormorg_title', DOTY_STRING, '');
 
     $title_arr = [];
     $title_arr['index.php?modname=storage&amp;op=display'] = stripslashes($scormorg_title);
@@ -195,7 +196,7 @@ function organization_select_sco()
 function getScoItemsTable($id_org, $scormorg_title, $idItem)
 {
     require_once _base_ . '/lib/lib.table.php';
-    $tb = new Table(FormaLms\lib\Get::sett('visu_course'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
 
     $id_org = (int) $id_org;
 
@@ -287,7 +288,7 @@ function organization_categorize_switch_subcat(&$treeView, $idItem)
     $type = $data[REPOFIELDOBJECTTYPE];
     $r_data = $kbres->getResourceFromItem($data[REPOFIELDIDRESOURCE], $type, 'course_lo');
 
-    $cat_sub_items = FormaLms\lib\Get::pReq('subcategorize_switch', DOTY_INT);
+    $cat_sub_items = Tangerine365\lib\Get::pReq('subcategorize_switch', DOTY_INT);
     $res_id = (int) $r_data['res_id'];
     $r_env_parent_id = (int) $r_data['r_env_parent_id'];
 

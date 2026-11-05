@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function decodeSessionTime($stime)
 {
@@ -70,7 +71,7 @@ function getCompilationTable($id_user, $id_test)
 
     if (sql_num_rows($result) > 0) {
         $track_info = sql_fetch_assoc($result);
-        $play_man = new PlayTestManagement($id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $track_info['idTrack'], $test_man);
+        $play_man = new PlayTestManagement($id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $track_info['idTrack'], $test_man);
         $test_info = $test_man->getTestAllInfo();
         $score_status = $play_man->getScoreStatus();
 
@@ -155,7 +156,7 @@ function getCompilationTable($id_user, $id_test)
             $quest_sequence_number = 1;
 
             while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
                 $quest_obj = new $type_class($idQuest);
 
                 $review = $quest_obj->displayUserResult($track_info['idTrack'],
@@ -200,9 +201,9 @@ function getCompilationTable($id_user, $id_test)
 function getTrackingTable($id_user, $id_org)
 {
     require_once _base_ . '/lib/lib.table.php';
-    $tb = new Table(FormaLms\lib\Get::sett('visu_course'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
 
-    $lang = FormaLanguage::CreateInstance('organization', 'lms');
+    $lang = Tangerine365Language::CreateInstance('organization', 'lms');
 
     $h_type = ['', '', 'image', 'image', '', 'nowrap', 'image', 'image nowrap'];
     $h_content = [
@@ -288,11 +289,11 @@ function getTrackingTable($id_user, $id_org)
 function getHistoryTable($id_user, $id_obj)
 {
     require_once _base_ . '/lib/lib.table.php';
-    $tb = new Table(FormaLms\lib\Get::sett('visu_course'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
 
-    $id_org = FormaLms\lib\Get::req('id_org', DOTY_INT, 0);
+    $id_org = Tangerine365\lib\Get::req('id_org', DOTY_INT, 0);
 
-    $lang = FormaLanguage::CreateInstance('organization', 'lms');
+    $lang = Tangerine365Language::CreateInstance('organization', 'lms');
 
     $h_type = ['', '', '', '', ''];
     $h_content = [
@@ -344,11 +345,11 @@ function getInteractionsTable($id_user, $idtrack)
 {
     require_once _base_ . '/lib/lib.domxml.php';
     require_once _base_ . '/lib/lib.table.php';
-    $tb = new Table(FormaLms\lib\Get::sett('visu_course'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
 
-    $lang = FormaLanguage::CreateInstance('organization', 'lms');
+    $lang = Tangerine365Language::CreateInstance('organization', 'lms');
 
-    $id_org = FormaLms\lib\Get::req('id_org', DOTY_INT, 0);
+    $id_org = Tangerine365\lib\Get::req('id_org', DOTY_INT, 0);
 
     $h_type = ['', '', ''];
     $h_content = [
@@ -364,10 +365,10 @@ function getInteractionsTable($id_user, $idtrack)
     $res = sql_query($qry);
     $row = sql_fetch_array($res);
 
-    $doc = new FormaDOMDocument();
+    $doc = new Tangerine365DOMDocument();
     $doc->loadXML($row['xmldata']);
 
-    $context = new FormaDOMXPath($doc);
+    $context = new Tangerine365DOMXPath($doc);
     $root = $doc->documentElement;
 
     $temp = $context->query('//interactions');

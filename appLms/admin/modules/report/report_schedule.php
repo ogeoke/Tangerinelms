@@ -1,27 +1,28 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 //users selector
 function schedule_recipients($idrep)
 {
     checkPerm('mod');
 
-    $lang = FormaLanguage::createInstance('report', 'framework');
+    $lang = Tangerine365Language::createInstance('report', 'framework');
 
-    if (FormaLms\lib\Get::req('schedule_undo', DOTY_MIXED, false)) {
-        //$back_op = FormaLms\lib\Get::req()
+    if (Tangerine365\lib\Get::req('schedule_undo', DOTY_MIXED, false)) {
+        //$back_op = Tangerine365\lib\Get::req()
         $back_url = 'index.php?modname=report&op=schedulelist&idrep=' . $idrep;
         Util::jump_to($back_url);
     }
@@ -36,12 +37,12 @@ function schedule_recipients($idrep)
     require_once _lms_ . '/lib/lib.report.php';
     //require_once($GLOBALS['where_lms'].'/lib/lib.course.php');
 
-    $aclManager = new FormaACLManager();
+    $aclManager = new Tangerine365ACLManager();
     $user_select = new UserSelector();
 
-    $lang = FormaLanguage::createInstance('report', 'framework');
+    $lang = Tangerine365Language::createInstance('report', 'framework');
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if (!isset($_POST['is_updating'])) {
         //save filter, if needed
         require_once _lms_ . '/lib/lib.report.php';
@@ -157,8 +158,8 @@ function schedule_set($idrep, $checkperm = 'mod')
     }
 
     $ref = [];
-    $lang = FormaLanguage::createInstance('report', 'framework');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $lang = Tangerine365Language::createInstance('report', 'framework');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     //initialize session data for schedulation, if not updating
     $scheduleTempData = $session->get('schedule_tempdata');
     if (empty($scheduleTempData)) {
@@ -199,7 +200,7 @@ function schedule_set($idrep, $checkperm = 'mod')
         $year_months[$i] = $i; //TO DO : format with 2 digits filling with 0
     }
 
-    $lang_days = FormaLanguage::createInstance('calendar', 'lms');
+    $lang_days = Tangerine365Language::createInstance('calendar', 'lms');
     $week_days = [
             '0' => $lang_days->def('_SUNDAY'),
             '1' => $lang_days->def('_MONDAY'),
@@ -274,9 +275,9 @@ function modify_schedulation()
     checkPerm('mod');
     //preload schedulation data in session
     require_once _lms_ . '/lib/lib.report.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
-    if ($id_sched = FormaLms\lib\Get::req('id_sched', DOTY_INT, false)) {
+    if ($id_sched = Tangerine365\lib\Get::req('id_sched', DOTY_INT, false)) {
         $qry = 'SELECT * FROM ' . $GLOBALS['prefix_lms'] . "_report_schedule WHERE id_report_schedule=$id_sched";
         $row = sql_fetch_assoc(sql_query($qry));
 
@@ -310,8 +311,8 @@ function modify_schedulation()
 
 function schedule_report()
 {
-    $idrep = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
-    $step = FormaLms\lib\Get::req('next_step', DOTY_STRING, '');
+    $idrep = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
+    $step = Tangerine365\lib\Get::req('next_step', DOTY_STRING, '');
     checkReport($idrep);
     if ($step == 'sched_setrecipients') {
         schedule_recipients($idrep);
@@ -334,7 +335,7 @@ function get_period_text($period, $time)
 {
     $output = '';
 
-    $lang = FormaLanguage::createInstance('report', 'framework');
+    $lang = Tangerine365Language::createInstance('report', 'framework');
     $texts = [
         'day' => $lang->def('_REPORT_DAILY'),
         'now' => $lang->def('_REPORT_NOW'),
@@ -342,7 +343,7 @@ function get_period_text($period, $time)
         'month' => $lang->def('_REPORT_MONTHLY'),
     ];
 
-    $lang_days = FormaLanguage::createInstance('calendar', 'lms');
+    $lang_days = Tangerine365Language::createInstance('calendar', 'lms');
     $week_days = [
         '0' => $lang_days->def('_SUNDAY'),
         '1' => $lang_days->def('_MONDAY'),
@@ -377,11 +378,11 @@ function get_schedulations_table($idrep = false)
     $can_mod = checkPerm('mod', true);
 
     require_once _base_ . '/lib/lib.table.php';
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
     YuiLib::load('selector');
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();;
-    $level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
+    $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $admin_cond = '';
     switch ($level) {
@@ -390,9 +391,9 @@ function get_schedulations_table($idrep = false)
         case ADMIN_GROUP_ADMIN: break;
         case ADMIN_GROUP_USER:;
         // no break
-        default: $admin_cond .= ' AND schedule.id_creator=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); break;
+        default: $admin_cond .= ' AND schedule.id_creator=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); break;
     }
-    $groupByColumns = \FormaLms\lib\Helpers\MssqlHelper::getTableColumnList( $GLOBALS['prefix_lms'] . '_report_schedule','schedule',['idCourse']);
+    $groupByColumns = \Tangerine365\lib\Helpers\MssqlHelper::getTableColumnList( $GLOBALS['prefix_lms'] . '_report_schedule','schedule',['idCourse']);
     $query = 'SELECT schedule.*, [user].userid as report_owner, report_filter.filter_name as report_name, ' .
         'COUNT(recipients.id_user) as num_users FROM ' .
         $GLOBALS['prefix_lms'] . '_report_schedule as schedule, ' .
@@ -403,10 +404,10 @@ function get_schedulations_table($idrep = false)
         ($idrep ? "AND schedule.id_report_filter=$idrep " : '') .
         'GROUP BY schedule.id_report_schedule, [user].userid, report_filter.filter_name'. (!empty($groupByColumns) ? ", ".$groupByColumns : '');
 
-    $lang = FormaLanguage::createInstance('report', 'framework');
+    $lang = Tangerine365Language::createInstance('report', 'framework');
     $output = '';
 
-    $tb = new Table(FormaLms\lib\Get::sett('visu_course'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
     $tb->initNavBar('ini', 'button');
     $col_type = ['align_center', 'align_center', 'align_center', 'align_center', 'align_center', 'align_center']; //,'image','image');
     $col_content = [

@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\ServiceAccount;
+namespace Tangerine365\lib\ServiceAccount;
 
 /**
  * Vendor service account: the shared login (core_user.is_service_account = 1) must be followed by a
@@ -64,7 +64,7 @@ final class ServiceOperator
     /** @return array{secret:string,qrCode:string} a fresh secret (kept in session) and its QR image */
     public static function startSetup(array $operator): array
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $secret = $session->get(self::SESSION_SETUP_SECRET);
         $tfa = new \RobThree\Auth\TwoFactorAuth(self::ISSUER);
         if (!$secret) {
@@ -72,9 +72,9 @@ final class ServiceOperator
             $session->set(self::SESSION_SETUP_SECRET, $secret);
             $session->save();
         }
-        $label = (\FormaLms\lib\Get::site_title() ?? self::ISSUER) . ':' . $operator['email'];
+        $label = (\Tangerine365\lib\Get::site_title() ?? self::ISSUER) . ':' . $operator['email'];
         try {
-            require_once \FormaLms\lib\Forma::inc(_lib_ . '/phpqrcode/qrlib.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/phpqrcode/qrlib.php');
             ob_start();
             \QRcode::png($tfa->getQRText($label, $secret), null, QR_ECLEVEL_M, 6);
             $image = ob_get_clean();
@@ -89,7 +89,7 @@ final class ServiceOperator
     /** Confirms the first authenticator code against the session secret and saves it for the operator. */
     public static function finishSetup(array $operator, string $code): bool
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $secret = (string)$session->get(self::SESSION_SETUP_SECRET);
         if ($secret === '' || !preg_match('/^\d{6}$/', trim($code)) || !(new \RobThree\Auth\TwoFactorAuth(self::ISSUER))->verifyCode($secret, trim($code))) {
             return false;
@@ -121,13 +121,13 @@ final class ServiceOperator
     /** Only super admins may be service accounts. */
     public static function isSuperAdmin(int $idst): bool
     {
-        return \FormaLms\lib\Forma::getAclManager()->getUserLevelId($idst) === ADMIN_GROUP_GODADMIN;
+        return \Tangerine365\lib\Tangerine365::getAclManager()->getUserLevelId($idst) === ADMIN_GROUP_GODADMIN;
     }
 
     /** @return array<int,array{userid:string,name:string,operators:int}> super admins whose username contains $query, with their active operator count */
     public static function suggestSuperAdmins(string $query, int $limit = 20): array
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $godadmin = (int)$acl->getGroupST(ADMIN_GROUP_GODADMIN);
         $res = sql_query('SELECT u.idst, u.userid, u.firstname, u.lastname FROM core_user u JOIN ' . $acl->_getTableGroupMembers()
             . ' g ON g.idstMember = u.idst AND g.idst = ' . $godadmin
@@ -178,7 +178,7 @@ final class ServiceOperator
         $body = "<p>Dear $name,</p><p>Use this code to finish signing in to the service account:</p>"
             . "<p style='font-size: 24px; letter-spacing: 2px;text-align:center;'><strong>{$otp['otp']}</strong></p>"
             . '<p>If you did not just enter your operator code, contact the account administrator immediately. Do not share this code.</p>';
-        $sent = \FormaLms\lib\Mailer\FormaMailer::getInstance()->SendMail([$operator['email']], 'Your service account sign-in code', $body, null, [], [], false);
+        $sent = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$operator['email']], 'Your service account sign-in code', $body, null, [], [], false);
 
         return ['success' => (bool)$sent, 'message' => $sent ? 'Code sent' : 'The code could not be emailed. Please try again.'];
     }
@@ -305,7 +305,7 @@ final class ServiceOperator
     /** @return array{idst:int,userid:string,is_service_account:mixed}|null */
     public static function findUser(string $username): ?array
     {
-        $userid = \FormaLms\lib\Forma::getAclManager()->absoluteId(trim($username));
+        $userid = \Tangerine365\lib\Tangerine365::getAclManager()->absoluteId(trim($username));
         $res = sql_query("SELECT idst, userid, is_service_account FROM core_user WHERE userid = '" . sql_escape_string($userid) . "'" . getTenantQuery('core_user'));
         $row = $res ? sql_fetch_assoc($res) : null;
 
@@ -335,7 +335,7 @@ final class ServiceOperator
     public static function current(): ?array
     {
         try {
-            $op = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get(self::SESSION_OPERATOR);
+            $op = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get(self::SESSION_OPERATOR);
         } catch (\Throwable $e) {
             return null;
         }

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class SubscriptionAlmsController extends AlmsController
 {
@@ -35,17 +36,17 @@ class SubscriptionAlmsController extends AlmsController
   {
     checkPerm('subscribe', false, 'course', 'lms');
     require_once _base_ . '/lib/lib.json.php';
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
 
     //Course info
-    $this->id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-    $this->id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
-    $this->id_date = FormaLms\lib\Get::req('id_date', DOTY_INT, 0);
+    $this->id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    $this->id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
+    $this->id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
 
     $this->model = new SubscriptionAlms($this->id_course, $this->id_edition, $this->id_date);
     $this->json = new \Services_JSON();
-    $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-    $this->db = \FormaLms\db\DbConn::getInstance();
+    $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+    $this->db = \Tangerine365\db\DbConn::getInstance();
 
     $this->permissions = [
       'subscribe_course' => checkPerm('subscribe', true, 'course', 'lms'),
@@ -72,9 +73,9 @@ class SubscriptionAlmsController extends AlmsController
 
     if ($this->reached_max_user_subscribed) {
       $res = false;
-    } elseif (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+    } elseif (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
       $admin_pref = new AdminPreference();
-      $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+      $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
       /*
              * Array ( [admin_rules.direct_course_subscribe] => on
              * [admin_rules.direct_user_insert] => on
@@ -85,7 +86,7 @@ class SubscriptionAlmsController extends AlmsController
              */
 
       if ($pref['admin_rules.limit_course_subscribe'] == 'on') {
-        $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $subscribed_count = $user_pref->getPreference('user_subscribed_count');
         if ($subscribed_count >= $pref['admin_rules.max_course_subscribe']) {
           // $this->permissions['subscribe_course']=false;
@@ -109,8 +110,8 @@ class SubscriptionAlmsController extends AlmsController
   {
     $id_course = (int)($id_course ?: $this->id_course);
     if (!isset($this->auditCourses[$id_course])) {
-      require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-      $this->auditCourses[$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, Man_Course::getCourseInfo($id_course) ?: []);
+      require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+      $this->auditCourses[$id_course] = \Tangerine365\lib\Audit\AuditLog::course($id_course, Man_Course::getCourseInfo($id_course) ?: []);
     }
 
     return $this->auditCourses[$id_course];
@@ -145,7 +146,7 @@ class SubscriptionAlmsController extends AlmsController
     foreach ($idsts as $idst) {
       $users[(int)$idst] = '';
     }
-    $known = $this->acl_man->getArrUserST(array_slice(array_keys($users), 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED), true);
+    $known = $this->acl_man->getArrUserST(array_slice(array_keys($users), 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED), true);
     foreach ((array)$known as $idst => $userid) {
       $users[(int)$idst] = ltrim((string)$userid, '/');
     }
@@ -182,14 +183,14 @@ class SubscriptionAlmsController extends AlmsController
     if (!$users) {
       // no identifiable users (e.g. every CSV row named an unknown user): the context carries the counts
     } elseif (count($users) === 1) {
-      $event['related'] = [\FormaLms\lib\Audit\AuditLog::user(key($users))];
+      $event['related'] = [\Tangerine365\lib\Audit\AuditLog::user(key($users))];
       $event['related_label'] = 'User';
     } else {
-      $event['related'] = \FormaLms\lib\Audit\AuditLog::users(array_keys($users), array_values($users));
+      $event['related'] = \Tangerine365\lib\Audit\AuditLog::users(array_keys($users), array_values($users));
       $event['related_total'] = count($users);
       $event['related_label'] = 'Users';
     }
-    \FormaLms\lib\Audit\AuditLog::record($action, $event);
+    \Tangerine365\lib\Audit\AuditLog::record($action, $event);
   }
 
   /**
@@ -217,7 +218,7 @@ class SubscriptionAlmsController extends AlmsController
           }
           $seen[$item['idst']] = true;
           // usernames are only needed for the items that will be stored
-          if (!isset($item['username']) && count($groups[$key]) < \FormaLms\lib\Audit\AuditLog::MAX_RELATED) {
+          if (!isset($item['username']) && count($groups[$key]) < \Tangerine365\lib\Audit\AuditLog::MAX_RELATED) {
             $lookup[$item['idst']] = true;
           }
         }
@@ -260,18 +261,18 @@ class SubscriptionAlmsController extends AlmsController
         'items' => array_map(static function (array $item) use ($usernames) {
           $username = $item['username'] ?? ($item['idst'] !== null ? ($usernames[$item['idst']] ?? '') : '');
 
-          return \FormaLms\lib\Audit\AuditLog::resource('user', $item['idst'], $item['name'] ?? null, array_filter([
+          return \Tangerine365\lib\Audit\AuditLog::resource('user', $item['idst'], $item['name'] ?? null, array_filter([
             'username' => ltrim((string)$username, '/'),
             'reason' => $item['reason'],
           ], 'strlen'));
-        }, array_slice($items, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED)),
+        }, array_slice($items, 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED)),
       ];
     }
 
     if ($success && $failed) {
-      $result = \FormaLms\lib\Audit\AuditLog::RESULT_PARTIAL;
+      $result = \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL;
     } else {
-      $result = $failed ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS;
+      $result = $failed ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS;
     }
     // users are listed in "outcomes", so no separate related list
     $this->auditEnrollment($action, $summary, $eventType, [], $context, $id_course, [
@@ -291,13 +292,13 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
     $users = $this->auditUsernames($idsts);
-    \FormaLms\lib\Audit\AuditLog::record($action, [
+    \Tangerine365\lib\Audit\AuditLog::record($action, [
       'summary' => $ok ? $summary : $summary . ' (operation failed)',
       'event_type' => $eventType,
       'category' => 'enrollment',
-      'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-      'resource' => \FormaLms\lib\Audit\AuditLog::resource('coursepath', (int)$id_path, $this->model->getCoursepathNameForSubscription($id_path), ['label' => 'Curriculum']),
-      'related' => \FormaLms\lib\Audit\AuditLog::users(array_keys($users), array_values($users)),
+      'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+      'resource' => \Tangerine365\lib\Audit\AuditLog::resource('coursepath', (int)$id_path, $this->model->getCoursepathNameForSubscription($id_path), ['label' => 'Curriculum']),
+      'related' => \Tangerine365\lib\Audit\AuditLog::users(array_keys($users), array_values($users)),
       'related_total' => count($idsts),
       'related_label' => 'Users',
       'context' => $context + ['Users' => count($idsts)],
@@ -337,9 +338,9 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/subscription/subscription.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/views/subscription/subscription.js', true, true);
 
     if (isset($_GET['res']) && $_GET['res'] !== '') {
       UIFeedback::info(Lang::t(strtoupper($_GET['res']), 'subscription'));
@@ -349,8 +350,8 @@ class SubscriptionAlmsController extends AlmsController
       UIFeedback::error(Lang::t(strtoupper($_GET['err']), 'subscription'));
     }
 
-    if (\FormaLms\lib\Forma::errorsExists()) {
-      UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+    if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+      UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
     }
 
     Form::loadDatefieldScript(); //some dialogs use date inputs
@@ -372,7 +373,7 @@ class SubscriptionAlmsController extends AlmsController
       'language' => Lang::t('_LANGUAGE', 'standard'),
     ];
     $f_list = $f_list + $fields;
-    $f_selected = $this->json->decode(\FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.directory.custom_columns'));
+    $f_selected = $this->json->decode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.directory.custom_columns'));
     if ($f_selected == false) {
       $f_selected = ['email'];
     }
@@ -439,9 +440,9 @@ class SubscriptionAlmsController extends AlmsController
     $cman = new CourseAlms();
 
     //Course info
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-    $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
-    $id_date = FormaLms\lib\Get::req('id_date', DOTY_INT, 0);
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
+    $id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
 
     if (isset($_POST['cancelselector'])) {
       Util::jump_to('index.php?r=' . $this->link . '/show&id_course=' . $id_course . '&id_edition=' . $id_edition . '&id_date=' . $id_date);
@@ -451,19 +452,19 @@ class SubscriptionAlmsController extends AlmsController
     $course_info = [];
     if (isset($_POST['okselector'])) {
       $_selection = $user_selector->getSelection();
-      $acl_man = \FormaLms\lib\Forma::getAclManager();
+      $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
       $user_selected = $acl_man->getAllUsersFromSelection($_selection); //$acl_man->getAllUsersFromIdst($_selection);
 
       $user_alredy_subscribed = $model->loadUserSelectorSelection();
       $user_selected = array_diff($user_selected, $user_alredy_subscribed);
 
-      if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+      if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         $to_subscribe = count($user_selected);
 
         $admin_pref = new AdminPreference();
-        $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if ($pref['admin_rules.limit_course_subscribe'] == 'on') {
-          $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+          $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
           $subscribed_count = $user_pref->getPreference('user_subscribed_count');
           if ($subscribed_count + $to_subscribe > $pref['admin_rules.max_course_subscribe']) {
             $this->render('invalid', [
@@ -476,10 +477,10 @@ class SubscriptionAlmsController extends AlmsController
         }
       }
 
-      if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+      if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         require_once _base_ . '/lib/lib.preference.php';
         $adminManager = new AdminPreference();
-        $admin_users = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+        $admin_users = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         $user_selected = array_intersect($user_selected, $admin_users);
       }
 
@@ -488,10 +489,10 @@ class SubscriptionAlmsController extends AlmsController
         Util::jump_to('index.php?r=' . $this->link . '/add&id_course=' . $id_course . '&id_edition=' . $id_edition . '&id_date=' . $id_date . '&err=_empty_selection');
       }
 
-      $sel_date_begin_validity = FormaLms\lib\Get::req('sel_date_begin_validity', DOTY_INT, 0) > 0;
-      $sel_date_expire_validity = FormaLms\lib\Get::req('sel_date_expire_validity', DOTY_INT, 0) > 0;
-      $date_begin_validity = $sel_date_begin_validity ? FormaLms\lib\Get::req('set_date_begin_validity', DOTY_STRING, '') : false;
-      $date_expire_validity = $sel_date_expire_validity ? FormaLms\lib\Get::req('set_date_expire_validity', DOTY_STRING, '') : false;
+      $sel_date_begin_validity = Tangerine365\lib\Get::req('sel_date_begin_validity', DOTY_INT, 0) > 0;
+      $sel_date_expire_validity = Tangerine365\lib\Get::req('sel_date_expire_validity', DOTY_INT, 0) > 0;
+      $date_begin_validity = $sel_date_begin_validity ? Tangerine365\lib\Get::req('set_date_begin_validity', DOTY_STRING, '') : false;
+      $date_expire_validity = $sel_date_expire_validity ? Tangerine365\lib\Get::req('set_date_expire_validity', DOTY_STRING, '') : false;
       if ($date_begin_validity) {
         $date_begin_validity = Format::dateDb($date_begin_validity, 'date');
       }
@@ -499,20 +500,20 @@ class SubscriptionAlmsController extends AlmsController
         $date_expire_validity = Format::dateDb($date_expire_validity, 'date');
       }
 
-      $select_level_mode = FormaLms\lib\Get::req('select_level_mode', DOTY_STRING, '');
+      $select_level_mode = Tangerine365\lib\Get::req('select_level_mode', DOTY_STRING, '');
       switch ($select_level_mode) {
         case 'students':
           // subscribe the selection with the students level
-          require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+          require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
           $course_info = $model->getCourseInfoForSubscription();
 
           //check if the subscriber is a sub admin and, if true check it's limitation
           $can_subscribe = true;
           $subscribe_method = $course_info['subscribe_method'];
-          if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-            $limited_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
-            $max_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
-            $direct_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
+          if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            $limited_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
+            $max_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
+            $direct_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
 
             if ($limited_subscribe == 'on') {
               $limited_subscribe = true;
@@ -531,12 +532,12 @@ class SubscriptionAlmsController extends AlmsController
           }
 
           if ($can_subscribe) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-            $formaCourse = new FormaCourse($id_course);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+            $formaCourse = new Tangerine365Course($id_course);
 
             $level_idst = $formaCourse->getCourseLevel($id_course);
             if (count($level_idst) == 0 || $level_idst[1] == '') {
-              $level_idst = FormaCourse::createCourseLevel($id_course);
+              $level_idst = Tangerine365Course::createCourseLevel($id_course);
             }
 
             $waiting = 0;
@@ -566,7 +567,7 @@ class SubscriptionAlmsController extends AlmsController
             $this->db->commit();
 
             // Save limit preference for admin
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
               $to_subscribe = count($user_selected);
 
               if ($pref['admin_rules.limit_course_subscribe'] == 'on') {
@@ -575,7 +576,7 @@ class SubscriptionAlmsController extends AlmsController
             }
 
             reset($user_selected);
-            $send_alert = FormaLms\lib\Get::req('send_alert', DOTY_INT, 0);
+            $send_alert = Tangerine365\lib\Get::req('send_alert', DOTY_INT, 0);
             //basically we will consider the alert as a checkbox, the initial state of the checkbox will be setted according to the alert status
             if (!empty($user_selected) && $send_alert) {
               $course_info['id_date'] = $this->id_date;
@@ -603,7 +604,7 @@ class SubscriptionAlmsController extends AlmsController
         'model' => $model,
         'course_info' => $cman->getInfo($id_course, $id_edition, $id_date),
         'num_subscribed' => count($user_selected),
-        'send_alert' => FormaLms\lib\Get::req('send_alert', DOTY_INT, 0),
+        'send_alert' => Tangerine365\lib\Get::req('send_alert', DOTY_INT, 0),
         'date_begin_validity' => $date_begin_validity,
         'date_expire_validity' => $date_expire_validity,
         'course_name' => $course_name,
@@ -659,12 +660,12 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
     //Course info
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-    $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
-    $id_date = FormaLms\lib\Get::req('id_date', DOTY_INT, 0);
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
+    $id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
 
     if (isset($_POST['undo'])) {
       Util::jump_to('index.php?r=' . $this->link . '/show&id_course=' . $id_course . '&id_edition=' . $id_edition . '&id_date=' . $id_date);
@@ -674,15 +675,15 @@ class SubscriptionAlmsController extends AlmsController
 
     $course_info = $model->getCourseInfoForSubscription();
 
-    $date_begin_validity = FormaLms\lib\Get::req('set_date_begin_validity', DOTY_STRING, '');
-    $date_expire_validity = FormaLms\lib\Get::req('set_date_expire_validity', DOTY_STRING, '');
+    $date_begin_validity = Tangerine365\lib\Get::req('set_date_begin_validity', DOTY_STRING, '');
+    $date_expire_validity = Tangerine365\lib\Get::req('set_date_expire_validity', DOTY_STRING, '');
 
     $can_subscribe = true;
     $subscribe_method = $course_info['subscribe_method'];
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-      $limited_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
-      $max_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
-      $direct_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+      $limited_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
+      $max_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
+      $direct_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
 
       if ($limited_subscribe == 'on') {
         $limited_subscribe = true;
@@ -702,13 +703,13 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     if ($can_subscribe) {
-      require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-      $formaCourse = new FormaCourse($id_course);
+      require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+      $formaCourse = new Tangerine365Course($id_course);
 
       $level_idst = &$formaCourse->getCourseLevel($id_course);
 
       if (count($level_idst) == 0 || $level_idst[1] == '') {
-        $level_idst = FormaCourse::createCourseLevel($id_course);
+        $level_idst = Tangerine365Course::createCourseLevel($id_course);
       }
 
       $waiting = 0;
@@ -777,20 +778,20 @@ class SubscriptionAlmsController extends AlmsController
       ], $id_course, $waiting);
 
       // Save limit preference for admin
-      if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+      if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         $to_subscribe = count($user_selected);
 
         $admin_pref = new AdminPreference();
-        $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if ($pref['admin_rules.limit_course_subscribe'] == 'on') {
-          $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+          $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
           $subscribed_count = $user_pref->getPreference('user_subscribed_count');
           $user_pref->setPreference('user_subscribed_count', $subscribed_count + $to_subscribe);
         }
       }
 
       reset($user_selected);
-      $send_alert = FormaLms\lib\Get::req('send_alert', DOTY_INT, 0);
+      $send_alert = Tangerine365\lib\Get::req('send_alert', DOTY_INT, 0);
       //basically we will consider the alert as a checkbox, the initial state of the checkbox will be setted according to the alert status
       if (!empty($user_selected) && $send_alert) {
         $course_info['id_date'] = $this->id_date;
@@ -809,7 +810,7 @@ class SubscriptionAlmsController extends AlmsController
           $username = str_replace('/', '', $userData->userid);
 
           $array_subst = [
-            '[url]' => FormaLms\lib\Get::site_url(),
+            '[url]' => Tangerine365\lib\Get::site_url(),
             '[firstname]' => $userData->firstname,
             '[lastname]' => $userData->lastname,
             '[course]' => $course_info['name'],
@@ -844,10 +845,10 @@ class SubscriptionAlmsController extends AlmsController
   protected function _selectall()
   {
     $filter = [
-      'text' => FormaLms\lib\Get::req('filter_text', DOTY_STRING, ''),
-      'orgchart' => FormaLms\lib\Get::req('filter_orgchart', DOTY_INT, 0),
-      'descendants' => FormaLms\lib\Get::req('filter_descendants', DOTY_INT, 0),
-      'date_valid' => FormaLms\lib\Get::req('filter_date_valid', DOTY_STRING, ''),
+      'text' => Tangerine365\lib\Get::req('filter_text', DOTY_STRING, ''),
+      'orgchart' => Tangerine365\lib\Get::req('filter_orgchart', DOTY_INT, 0),
+      'descendants' => Tangerine365\lib\Get::req('filter_descendants', DOTY_INT, 0),
+      'date_valid' => Tangerine365\lib\Get::req('filter_date_valid', DOTY_STRING, ''),
     ];
     $output = array_values($this->model->getSubscriptionsList($filter));
     echo $this->json->encode($output);
@@ -855,7 +856,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function getlist()
   {
-    $op = FormaLms\lib\Get::req('op', DOTY_MIXED, false);
+    $op = Tangerine365\lib\Get::req('op', DOTY_MIXED, false);
     switch ($op) {
       case 'selectall':
         $this->_selectall();
@@ -865,19 +866,19 @@ class SubscriptionAlmsController extends AlmsController
         break;
     }
 
-    $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-    $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-    $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-    $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+    $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+    $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+    $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+    $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
-    $dyn_fields = FormaLms\lib\Get::req('_dyn_field', DOTY_MIXED, []);
+    $dyn_fields = Tangerine365\lib\Get::req('_dyn_field', DOTY_MIXED, []);
 
     $filter = [
-      'text' => FormaLms\lib\Get::req('filter_text', DOTY_STRING, ''),
-      'orgchart' => FormaLms\lib\Get::req('filter_orgchart', DOTY_INT, 0),
-      'descendants' => FormaLms\lib\Get::req('filter_descendants', DOTY_INT, 0),
-      'date_valid' => FormaLms\lib\Get::req('filter_date_valid', DOTY_STRING, ''),
-      'show' => FormaLms\lib\Get::req('filter_show', DOTY_INT, 0),
+      'text' => Tangerine365\lib\Get::req('filter_text', DOTY_STRING, ''),
+      'orgchart' => Tangerine365\lib\Get::req('filter_orgchart', DOTY_INT, 0),
+      'descendants' => Tangerine365\lib\Get::req('filter_descendants', DOTY_INT, 0),
+      'date_valid' => Tangerine365\lib\Get::req('filter_date_valid', DOTY_STRING, ''),
+      'show' => Tangerine365\lib\Get::req('filter_show', DOTY_INT, 0),
     ];
 
     $total_user = $this->model->totalUser($filter);
@@ -957,10 +958,10 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-    $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
-    $formaCourse = new FormaCourse($this->id_course);
+    $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+    $formaCourse = new Tangerine365Course($this->id_course);
 
     $level_idst = &$formaCourse->getCourseLevel($this->id_course);
     $level = $this->model->getUserLevel($id_user);
@@ -978,7 +979,7 @@ class SubscriptionAlmsController extends AlmsController
     } else {
       $res = ['success' => false];
       $this->auditEnrollment('Unsubscribe User from a course', 'User could not be unenrolled from course', 'enrollment.deleted', [(int)$id_user => ''], [], null, [
-        'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
       ]);
     }
 
@@ -995,10 +996,10 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-    $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
-    $formaCourse = new FormaCourse($this->id_course);
+    $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
+    $formaCourse = new Tangerine365Course($this->id_course);
     $output = [];
 
     if ($users == '') {
@@ -1031,21 +1032,21 @@ class SubscriptionAlmsController extends AlmsController
 
       $failed = array_values(array_diff(array_map('intval', $list_users), array_map('intval', $deleted)));
       $removed = array_values(array_diff(array_map('intval', $deleted), $notEnrolled));
-      $cap = \FormaLms\lib\Audit\AuditLog::MAX_RELATED;
+      $cap = \Tangerine365\lib\Audit\AuditLog::MAX_RELATED;
       $lookup = array_merge(array_slice($removed, 0, $cap), array_slice($notEnrolled, 0, $cap), array_slice($failed, 0, $cap));
       $names = $lookup ? (array)$this->acl_man->getArrUserST($lookup, true) : [];
       $items = static function (array $ids, $reason) use ($names, $cap) {
         return array_map(static function ($id) use ($names, $reason) {
-          return \FormaLms\lib\Audit\AuditLog::resource('user', (int)$id, null, array_filter([
+          return \Tangerine365\lib\Audit\AuditLog::resource('user', (int)$id, null, array_filter([
             'username' => ltrim((string)($names[$id] ?? ''), '/'),
             'reason' => $reason,
           ], 'strlen'));
         }, array_slice($ids, 0, $cap));
       };
       if ($removed && $failed) {
-        $result = \FormaLms\lib\Audit\AuditLog::RESULT_PARTIAL;
+        $result = \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL;
       } else {
-        $result = $failed ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS;
+        $result = $failed ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS;
       }
       if ($removed) {
         $summary = 'Users unenrolled from course' . ($failed ? '; some could not be unenrolled' : '');
@@ -1083,7 +1084,7 @@ class SubscriptionAlmsController extends AlmsController
     };
 
     // the global signature check does not stop ajax requests, so it is enforced here
-    $signature = $_SERVER['HTTP_X_SIGNATURE'] ?? FormaLms\lib\Get::req('authentic_request', DOTY_STRING, '');
+    $signature = $_SERVER['HTTP_X_SIGNATURE'] ?? Tangerine365\lib\Get::req('authentic_request', DOTY_STRING, '');
     if (!$this->request->isMethod('post') || !hash_equals((string)Util::getSignature(), (string)$signature)) {
       return $fail(Lang::t('_OPERATION_FAILURE', 'standard'));
     }
@@ -1095,7 +1096,7 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     // same course scope (sub-admin courses, tenant) as the course list
-    $isGodAdmin = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN;
+    $isGodAdmin = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN;
     if ((int)(new CourseAlms())->getCourseNumber(['idCourse' => $this->id_course]) < 1) {
       return $fail($this->_getMessage('no permission'));
     }
@@ -1104,7 +1105,7 @@ class SubscriptionAlmsController extends AlmsController
     if (!$isGodAdmin) {
       require_once _base_ . '/lib/lib.preference.php';
       $adminManager = new AdminPreference();
-      $scope = (array)$this->acl_man->getAllUsersFromSelection($adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST()));
+      $scope = (array)$this->acl_man->getAllUsersFromSelection($adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST()));
     }
 
     // ponytail: file lock, one web server only; use a DB lock if the app runs on several servers
@@ -1137,12 +1138,12 @@ class SubscriptionAlmsController extends AlmsController
     $usernames = $out['completed'] || $failedIds ? $this->auditUsernames(array_merge($out['completed'], $failedIds)) : [];
     $items = static function (array $ids, $reason, array $errors = []) use ($usernames) {
       return array_map(static function ($id) use ($usernames, $reason, $errors) {
-        return \FormaLms\lib\Audit\AuditLog::resource('user', $id, null, array_filter([
+        return \Tangerine365\lib\Audit\AuditLog::resource('user', $id, null, array_filter([
           'username' => $usernames[$id] ?? '',
           'reason' => $reason,
           'error' => $errors[$id] ?? '',
         ], 'strlen'));
-      }, array_slice($ids, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED));
+      }, array_slice($ids, 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED));
     };
     // usually one cause for every failure: "reason (N users)"
     $failureReasons = [];
@@ -1151,14 +1152,14 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     if ($counts['completed'] && $counts['failed']) {
-      $result = \FormaLms\lib\Audit\AuditLog::RESULT_PARTIAL;
+      $result = \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL;
     } else {
-      $result = $counts['failed'] ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS;
+      $result = $counts['failed'] ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS;
     }
     $this->auditEnrollment('Course Completion Recheck', $counts['completed']
       ? 'Course completion rechecked: learners marked as completed'
       : 'Course completion rechecked: no learner to mark as completed', 'enrollment.completion_rechecked', [], [
-      'Triggered By ID' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdST(),
+      'Triggered By ID' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST(),
       'Users Evaluated' => $counts['evaluated'],
       'Newly Completed' => $counts['completed'],
       'Already Completed' => $counts['already'],
@@ -1185,7 +1186,7 @@ class SubscriptionAlmsController extends AlmsController
       // shown in the result dialog
       'completed_users' => array_values(array_map(static function ($id) use ($usernames) {
         return $usernames[$id] ?? ('#' . $id);
-      }, array_slice($out['completed'], 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED))),
+      }, array_slice($out['completed'], 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED))),
     ]);
   }
 
@@ -1198,7 +1199,7 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+    $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
     if ($id_user <= 0) {
       echo $this->json->encode(['succes' => true]);
 
@@ -1206,9 +1207,9 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     //Update info
-    $new_value = FormaLms\lib\Get::req('new_value', DOTY_STRING, ''); //DOTY_MIXED  DOTY_INT
-    $old_value = FormaLms\lib\Get::req('old_value', DOTY_STRING, ''); //DOTY_MIXED  DOTY_INT
-    $col = FormaLms\lib\Get::req('col', DOTY_STRING, '');
+    $new_value = Tangerine365\lib\Get::req('new_value', DOTY_STRING, ''); //DOTY_MIXED  DOTY_INT
+    $old_value = Tangerine365\lib\Get::req('old_value', DOTY_STRING, ''); //DOTY_MIXED  DOTY_INT
+    $col = Tangerine365\lib\Get::req('col', DOTY_STRING, '');
 
     if ($new_value === $old_value) {
       echo $this->json->encode(['succes' => true]);
@@ -1217,7 +1218,7 @@ class SubscriptionAlmsController extends AlmsController
       $user = $userModel->getProfileData($id_user);
 
       require_once _lms_ . '/lib/lib.course.php';
-      $formaCourse = new FormaCourse($this->id_course);
+      $formaCourse = new Tangerine365Course($this->id_course);
 
       switch ($col) {
         case 'level':
@@ -1225,7 +1226,7 @@ class SubscriptionAlmsController extends AlmsController
 
           $level_idst = &$formaCourse->getCourseLevel($this->id_course);
           if (count($level_idst) == 0 || $level_idst[1] == '') {
-            $level_idst = FormaCourse::createCourseLevel($this->id_course);
+            $level_idst = Tangerine365Course::createCourseLevel($this->id_course);
           }
 
           $level = $this->model->getUserLevel($id_user);
@@ -1266,14 +1267,14 @@ class SubscriptionAlmsController extends AlmsController
 
             switch ((int)$new_value) {
               case _CUS_SUSPEND:
-                require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
 
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+                $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($id_user, false);
 
-                $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+                $userid = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
 
                 $array_subst = [
-                  '[url]' => FormaLms\lib\Get::site_url(),
+                  '[url]' => Tangerine365\lib\Get::site_url(),
                   '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                   '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                   '[username]' => $userid,
@@ -1290,7 +1291,7 @@ class SubscriptionAlmsController extends AlmsController
 
                 $msg_composer->setBodyLangText('sms', '_EVENT_COURSE_EVENT_SUSPENDED_USER_TEXT_SMS', $array_subst);
 
-                $acl_manager = \FormaLms\lib\Forma::getAclManager();
+                $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
                 $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
                 $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -1355,7 +1356,7 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     //Filter on user
-    $filter = str_replace('?query=', '', FormaLms\lib\Get::req('filter', DOTY_MIXED, ''));
+    $filter = str_replace('?query=', '', Tangerine365\lib\Get::req('filter', DOTY_MIXED, ''));
 
     //$this->model->setCourseData($id_course, $id_edition, $id_date);
     $list = $this->model->getFastSubscribeList($filter);
@@ -1394,14 +1395,14 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    $id_user = FormaLms\lib\Get::req('idst', DOTY_INT, 0); //user idst
-    $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, ''); //user username
+    $id_user = Tangerine365\lib\Get::req('idst', DOTY_INT, 0); //user idst
+    $userid = Tangerine365\lib\Get::req('userid', DOTY_STRING, ''); //user username
     $result = false;
 
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
       require_once _base_ . '/lib/lib.preference.php';
       $adminManager = new AdminPreference();
-      $admin_users = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+      $admin_users = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
       $is_admin = true;
     }
 
@@ -1409,7 +1410,7 @@ class SubscriptionAlmsController extends AlmsController
     if ($id_user <= 0) {
       $id_user = false;
       if ($userid != '') {
-        $id_user = \FormaLms\lib\Forma::getAclManager()->getUserST($userid);
+        $id_user = \Tangerine365\lib\Tangerine365::getAclManager()->getUserST($userid);
       }
     }
 
@@ -1420,7 +1421,7 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    if (isset($admin_users) && array_search($id_user, $admin_users, false) === false && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() !== ADMIN_GROUP_GODADMIN) {
+    if (isset($admin_users) && array_search($id_user, $admin_users, false) === false && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() !== ADMIN_GROUP_GODADMIN) {
       $output = ['success' => false, 'message' => $this->_getMessage('invalid user')];
       echo $this->json->encode($output);
 
@@ -1436,38 +1437,38 @@ class SubscriptionAlmsController extends AlmsController
       }
 
       if ($result) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-        $formaCourse = new FormaCourse($this->id_course);
+        $formaCourse = new Tangerine365Course($this->id_course);
 
         $level_idst = $formaCourse->getCourseLevel($this->model->getIdCourse());
 
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-          $level_idst = FormaCourse::createCourseLevel($this->id_course);
+          $level_idst = Tangerine365Course::createCourseLevel($this->id_course);
         }
 
         //$this->acl_man->addToGroup($level_idst[$level], $id_user);
         $this->model->_addToCourseGroup($level_idst[$level], $id_user);
 
         // Save limit preference for admin
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
           $admin_pref = new AdminPreference();
-          $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+          $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
           if ($pref['admin_rules.limit_course_subscribe'] == 'on') {
-            $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $subscribed_count = $user_pref->getPreference('user_subscribed_count');
             $user_pref->setPreference('user_subscribed_count', $subscribed_count + 1);
           }
         }
 
         //check if we have selected send alert checkbox
-        $send_alert = FormaLms\lib\Get::req('send_alert', DOTY_INT, 0) > 0;
+        $send_alert = Tangerine365\lib\Get::req('send_alert', DOTY_INT, 0) > 0;
 
         require_once _base_ . '/lib/lib.eventmanager.php';
         $userModel = new UsermanagementAdm();
 
         $course_info = $formaCourse->getAllInfo();
-        $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
+        $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($id_user, false);
 
         if ($send_alert) {
           $course_info['id_date'] = $this->id_date;
@@ -1486,19 +1487,19 @@ class SubscriptionAlmsController extends AlmsController
         }
 
         $array_subst = [
-          '[url]' => FormaLms\lib\Get::site_url(),
-          '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+          '[url]' => Tangerine365\lib\Get::site_url(),
+          '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
           '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
           '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
           '[course]' => $course_info['name'],
-          '[username]' => \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
+          '[username]' => \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
           '[course_start_date]' => $course_info['date_begin'],
           '[course_end_date]' => $course_info['date_end'],
-          '[userid]' => \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
+          '[userid]' => \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]),
         ];
 
         // User Subscribe to course
-        $this->auditCourses[(int)$this->id_course] = \FormaLms\lib\Audit\AuditLog::course($this->id_course, $course_info);
+        $this->auditCourses[(int)$this->id_course] = \Tangerine365\lib\Audit\AuditLog::course($this->id_course, $course_info);
         $this->auditSubscription('Subscribe User to a course', 'enrollment.created', [($already ? 'skipped' : 'success') => [(int)$id_user]], [
           'Source' => 'Quick subscription',
           'Level' => $this->model->getUserLevelList()[$level] ?? $level,
@@ -1584,7 +1585,7 @@ class SubscriptionAlmsController extends AlmsController
 
     $output = [];
 
-    if (FormaLms\lib\Get::req('count_sel', DOTY_INT, 0) <= 0) {
+    if (Tangerine365\lib\Get::req('count_sel', DOTY_INT, 0) <= 0) {
       $output['success'] = true;
       $output['header'] = Lang::t('_MOD', 'subscribe') . '&nbsp;';
       $output['body'] = '<p>' . Lang::t('_EMPTY_SELECTION', 'admin_directory') . '</p>';
@@ -1640,17 +1641,17 @@ class SubscriptionAlmsController extends AlmsController
 
     $output = [];
 
-    $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
+    $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
     if ($users == '') {
       $output['success'] = false;
       $output['message'] = Lang::t('_NO_USER_SELECTED', 'subscribe');
     } else {
-      $set_level = FormaLms\lib\Get::req('multimod_level_set', DOTY_INT, 0);
-      $set_status = FormaLms\lib\Get::req('multimod_status_set', DOTY_INT, 0);
-      $set_date_begin = FormaLms\lib\Get::req('multimod_date_begin_set', DOTY_INT, 0);
-      $set_date_expire = FormaLms\lib\Get::req('multimod_date_expire_set', DOTY_INT, 0);
-      $reset_date_begin = FormaLms\lib\Get::req('multimod_date_begin_reset', DOTY_INT, 0);
-      $reset_date_expire = FormaLms\lib\Get::req('multimod_date_expire_reset', DOTY_INT, 0);
+      $set_level = Tangerine365\lib\Get::req('multimod_level_set', DOTY_INT, 0);
+      $set_status = Tangerine365\lib\Get::req('multimod_status_set', DOTY_INT, 0);
+      $set_date_begin = Tangerine365\lib\Get::req('multimod_date_begin_set', DOTY_INT, 0);
+      $set_date_expire = Tangerine365\lib\Get::req('multimod_date_expire_set', DOTY_INT, 0);
+      $reset_date_begin = Tangerine365\lib\Get::req('multimod_date_begin_reset', DOTY_INT, 0);
+      $reset_date_expire = Tangerine365\lib\Get::req('multimod_date_expire_reset', DOTY_INT, 0);
 
       if ($set_level <= 0 && $set_status <= 0 && $set_date_begin <= 0 && $set_date_expire <= 0 && $reset_date_begin <= 0 && $reset_date_expire <= 0) {
         $output['success'] = false;
@@ -1663,7 +1664,7 @@ class SubscriptionAlmsController extends AlmsController
 
         $res1 = true;
         if ($set_level > 0) {
-          $new_level = FormaLms\lib\Get::req('multimod_level', DOTY_INT, -1);
+          $new_level = Tangerine365\lib\Get::req('multimod_level', DOTY_INT, -1);
           if ($new_level > 0) {
             $res1 = $sman->updateUserLeveInCourse($users_list, $this->id_course, $new_level);
           }
@@ -1671,9 +1672,9 @@ class SubscriptionAlmsController extends AlmsController
 
         $res2 = true;
         if ($set_status > 0) {
-          $new_date_complete = FormaLms\lib\Get::req('multimod_date_complete', DOTY_STRING, '');
+          $new_date_complete = Tangerine365\lib\Get::req('multimod_date_complete', DOTY_STRING, '');
           $new_date_complete = Format::dateDb($new_date_complete, 'date');
-          $new_status = FormaLms\lib\Get::req('multimod_status', DOTY_INT, -999);
+          $new_status = Tangerine365\lib\Get::req('multimod_status', DOTY_INT, -999);
           if (in_array($new_status, array_keys($this->model->getUserStatusList()))) {
             $res2 = $sman->updateUserStatusInCourse($users_list, $this->id_course, $new_status, $new_date_complete);
           }
@@ -1682,16 +1683,16 @@ class SubscriptionAlmsController extends AlmsController
             switch ((int)$new_status) {
               case _CUS_SUSPEND:
                 require_once _lms_ . '/lib/lib.course.php';
-                $formaCourse = new FormaCourse($this->id_course);
+                $formaCourse = new Tangerine365Course($this->id_course);
 
-                require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
 
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user, false);
+                $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($user, false);
 
-                $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+                $userid = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
 
                 $array_subst = [
-                  '[url]' => FormaLms\lib\Get::site_url(),
+                  '[url]' => Tangerine365\lib\Get::site_url(),
                   '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                   '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                   '[username]' => $userid,
@@ -1706,7 +1707,7 @@ class SubscriptionAlmsController extends AlmsController
 
                 $msg_composer->setBodyLangText('sms', '_EVENT_COURSE_EVENT_SUSPENDED_USER_TEXT_SMS', $array_subst);
 
-                $acl_manager = \FormaLms\lib\Forma::getAclManager();
+                $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
                 $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
                 $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -1735,13 +1736,13 @@ class SubscriptionAlmsController extends AlmsController
 
         $res3 = true;
         if ($set_date_begin > 0) {
-          $new_date_begin = FormaLms\lib\Get::req('multimod_date_begin', DOTY_STRING, '');
+          $new_date_begin = Tangerine365\lib\Get::req('multimod_date_begin', DOTY_STRING, '');
           $res3 = $sman->updateUserDateBeginValidityInCourse($users_list, $this->id_course, Format::dateDb($new_date_begin, 'date'));
         }
 
         $res4 = true;
         if ($set_date_expire > 0) {
-          $new_date_expire = FormaLms\lib\Get::req('multimod_date_expire', DOTY_STRING, '');
+          $new_date_expire = Tangerine365\lib\Get::req('multimod_date_expire', DOTY_STRING, '');
           $res4 = $sman->updateUserDateExpireValidityInCourse($users_list, $this->id_course, Format::dateDb($new_date_expire, 'date'));
         }
 
@@ -1779,7 +1780,7 @@ class SubscriptionAlmsController extends AlmsController
         }
         $failed = array_keys(array_filter(['Level' => !$res1, 'Status' => !$res2, 'Validity Start' => !$res3 || !$res5, 'Validity End' => !$res4 || !$res6]));
         $this->auditEnrollment('Bulk Enrollment Update', $success ? 'Enrollments updated in bulk' : 'Bulk enrollment update partially failed', 'enrollment.bulk_updated', $this->auditUsernames($users_list), $applied + ($failed ? ['Failed Changes' => implode(', ', $failed)] : []), null, [
-          'result' => $success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+          'result' => $success ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
           'severity' => $success ? 'success' : 'warning',
         ]);
         if (!$success) {
@@ -1824,14 +1825,14 @@ class SubscriptionAlmsController extends AlmsController
 
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.userselector.php';
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
     $course_selector = new Selector_Course();
     //$user_selector = new Module__Directory();
     $user_selector = new UserSelector();
 
     //Step info
-    $step = FormaLms\lib\Get::req('step', DOTY_INT, 1);
+    $step = Tangerine365\lib\Get::req('step', DOTY_INT, 1);
 
     $model = new SubscriptionAlms();
 
@@ -1869,10 +1870,10 @@ class SubscriptionAlmsController extends AlmsController
         $user_selector->show_orgchart_selector = true;
         $user_selector->show_orgchart_simple_selector = true;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
           require_once _base_ . '/lib/lib.preference.php';
           $adminManager = new AdminPreference();
-          $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+          $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
           $admin_users = $this->acl_man->getAllUsersFromIdst($admin_tree);
 
           $user_selector->setUserFilter('user', $admin_users);
@@ -1893,29 +1894,29 @@ class SubscriptionAlmsController extends AlmsController
         break;
 
       case '2':
-        $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+        $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
         if (isset($_POST['okselector'])) {
           $_selection = $user_selector->getSelection();
-          $acl_man = \FormaLms\lib\Forma::getAclManager();
+          $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
           $user_selected = $acl_man->getAllUsersFromSelection($_selection); //$acl_man->getAllUsersFromIdst($_selection);
           //$user_selected = $user_selector->getSelection();
 
-          if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+          if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $this->acl_man->getAllUsersFromIdst($admin_tree);
 
             $user_selected = array_intersect($user_selected, $admin_users);
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
               $to_subscribe = count($user_selected);
 
               $admin_pref = new AdminPreference();
-              $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+              $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
               if ($pref['admin_rules.limit_course_subscribe'] == 'on') {
-                $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 $subscribed_count = $user_pref->getPreference('user_subscribed_count');
                 if ($subscribed_count + $to_subscribe > $pref['admin_rules.max_course_subscribe']) {
                   $this->render('invalid', [
@@ -1979,7 +1980,7 @@ class SubscriptionAlmsController extends AlmsController
 
       case '4':
         //Start case 4
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
         if (isset($_POST['undo'])) {
           Util::jump_to('index.php?r=' . $this->link . '/show&id_course=' . $id_course . '&id_edition=' . $id_edition . '&id_date=' . $id_date);
@@ -1993,10 +1994,10 @@ class SubscriptionAlmsController extends AlmsController
         $course_selected = Util::unserialize(urldecode($course_selection));
         $edition_selected = Util::unserialize(urldecode($edition_selected));
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-          $limited_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
-          $max_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
-          $direct_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+          $limited_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
+          $max_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
+          $direct_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
 
           if ($limited_subscribe == 'on') {
             $limited_subscribe = true;
@@ -2022,7 +2023,7 @@ class SubscriptionAlmsController extends AlmsController
           $course_man = new Man_Course();
 
           $course_info = $course_man->getCourseInfo($id_course);
-          $this->auditCourses[(int)$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
+          $this->auditCourses[(int)$id_course] = \Tangerine365\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
 
           $user_selected = [];
           if ($_POST['subs']) {
@@ -2043,13 +2044,13 @@ class SubscriptionAlmsController extends AlmsController
             $subscribe_method = $course_info['subscribe_method'];
 
             if ($can_subscribe) {
-              require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+              require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-              $formaCourse = new FormaCourse($id_course);
+              $formaCourse = new Tangerine365Course($id_course);
 
               $level_idst = $formaCourse->getCourseLevel($id_course);
               if (count($level_idst) == 0 || $level_idst[1] == '') {
-                $level_idst = FormaCourse::createCourseLevel($id_course);
+                $level_idst = Tangerine365Course::createCourseLevel($id_course);
               }
 
               $waiting = 0;
@@ -2095,14 +2096,14 @@ class SubscriptionAlmsController extends AlmsController
               $subscribe_method = $course_info['subscribe_method'];
 
               if ($can_subscribe) {
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-                $formaCourse = new FormaCourse($id_course);
+                $formaCourse = new Tangerine365Course($id_course);
 
                 $level_idst = &$formaCourse->getCourseLevel($id_course);
 
                 if (count($level_idst) == 0 || $level_idst[1] == '') {
-                  $level_idst = FormaCourse::createCourseLevel($id_course);
+                  $level_idst = Tangerine365Course::createCourseLevel($id_course);
                 }
 
                 $waiting = 0;
@@ -2146,14 +2147,14 @@ class SubscriptionAlmsController extends AlmsController
               $subscribe_method = $course_info['subscribe_method'];
 
               if ($can_subscribe) {
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-                $formaCourse = new FormaCourse($id_course);
+                $formaCourse = new Tangerine365Course($id_course);
 
                 $level_idst = &$formaCourse->getCourseLevel($id_course);
 
                 if (count($level_idst) == 0 || $level_idst[1] == '') {
-                  $level_idst = FormaCourse::createCourseLevel($id_course);
+                  $level_idst = Tangerine365Course::createCourseLevel($id_course);
                 }
 
                 $waiting = 0;
@@ -2195,11 +2196,11 @@ class SubscriptionAlmsController extends AlmsController
         }
 
         // Save limit preference for admin
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
           $admin_pref = new AdminPreference();
-          $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+          $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
           if ($pref['admin_rules.limit_course_subscribe'] == 'on') {
-            $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $subscribed_count = $user_pref->getPreference('user_subscribed_count');
             $user_pref->setPreference('user_subscribed_count', $subscribed_count + $just_subscribed_count);
           }
@@ -2225,7 +2226,7 @@ class SubscriptionAlmsController extends AlmsController
     require_once _base_ . '/lib/lib.form.php';
 
     //Step info
-    $step = FormaLms\lib\Get::req('step', DOTY_INT, 1);
+    $step = Tangerine365\lib\Get::req('step', DOTY_INT, 1);
 
     if (isset($_POST['next'])) {
       ++$step;
@@ -2262,21 +2263,21 @@ class SubscriptionAlmsController extends AlmsController
         break;
 
       case '2':
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
         require_once _adm_ . '/lib/lib.import.php';
 
-        $separator = FormaLms\lib\Get::req('import_separator', DOTY_MIXED, ',');
-        $first_row_header = FormaLms\lib\Get::req('import_first_row_header', DOTY_BOOL, false);
-        $sendAlert = FormaLms\lib\Get::req('send_alert', DOTY_BOOL, false);
-        $import_charset = FormaLms\lib\Get::req('import_charset', DOTY_MIXED, 'UTF-8');
+        $separator = Tangerine365\lib\Get::req('import_separator', DOTY_MIXED, ',');
+        $first_row_header = Tangerine365\lib\Get::req('import_first_row_header', DOTY_BOOL, false);
+        $sendAlert = Tangerine365\lib\Get::req('send_alert', DOTY_BOOL, false);
+        $import_charset = Tangerine365\lib\Get::req('import_charset', DOTY_MIXED, 'UTF-8');
 
-        $formaCourse = new FormaCourse($this->id_course);
+        $formaCourse = new Tangerine365Course($this->id_course);
 
         $level_idst = $formaCourse->getCourseLevel($this->id_course);
 
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-          $level_idst = FormaCourse::createCourseLevel($this->id_course);
+          $level_idst = Tangerine365Course::createCourseLevel($this->id_course);
         }
 
         $back_url = 'index.php?r=' . $this->link . '/show&id_course=' . $this->id_course . '&id_edition=' . $this->id_edition . '&id_date=' . $this->id_date;
@@ -2317,10 +2318,10 @@ class SubscriptionAlmsController extends AlmsController
 
         $course_info = $this->model->getCourseInfoForSubscription();
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-          $limited_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe') == 'on';
-          $max_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
-          $direct_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe') == 'on';
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+          $limited_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe') == 'on';
+          $max_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
+          $direct_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe') == 'on';
         } else {
           $limited_subscribe = false;
           $max_subscribe = 0;
@@ -2338,6 +2339,13 @@ class SubscriptionAlmsController extends AlmsController
           // idst stays null unless the LMS user record is found; reason is a machine-readable outcome code
           $result = ['username' => $userid, 'lastname' => '', 'firstname' => '', 'status' => 'failed', 'message' => '', 'idst' => null, 'reason' => ''];
           $user_info = $userid !== '' ? $this->acl_man->getUser(false, $userid) : false;
+          // User Management shows tenant users without their prefix: retry a short username with the importing admin's own prefix
+          if (!$user_info && $userid !== '' && strpos($userid, '/') === false) {
+            $adminParts = explode('/', trim((string) $this->acl_man->getUserid(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()), '/'));
+            if (count($adminParts) > 1) {
+              $user_info = $this->acl_man->getUser(false, $adminParts[0] . '/' . $userid);
+            }
+          }
 
           if ($userid === '') {
             $result['message'] = 'Row has no username.';
@@ -2409,7 +2417,7 @@ class SubscriptionAlmsController extends AlmsController
           'File Name' => basename((string) $_FILES['file_import']['name']),
           'Notification Sent' => $sendAlert && $user_subscribed ? 'Yes' : 'No',
         ], null, $waiting);
-        $current_user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $current_user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $file_code = trim(preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $course_info['code']), '-') ?: 'course-' . $this->id_course;
 
         $params = [
@@ -2449,11 +2457,11 @@ class SubscriptionAlmsController extends AlmsController
   {
     foreach (['css', 'js'] as $type) {
       $file = '/appLms/admin/views/subscription/import_csv.' . $type;
-      $url = FormaLms\lib\Get::rel_path('base') . $file . '?v=' . filemtime(_base_ . $file);
+      $url = Tangerine365\lib\Get::rel_path('base') . $file . '?v=' . filemtime(_base_ . $file);
       $type === 'css' ? Util::get_css($url, true, true) : Util::get_js($url, true, true);
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
     $course_row = Man_Course::getCourseInfo($this->id_course) ?: [];
     $category = !empty($course_row['idCategory']) ? (new Man_Course())->getCategory($course_row['idCategory']) : null;
     $status_list = [
@@ -2472,7 +2480,7 @@ class SubscriptionAlmsController extends AlmsController
       'status' => $status_list[$course_row['status'] ?? ''] ?? '',
       'status_key' => (int) ($course_row['status'] ?? -1),
       'image' => !empty($course_row['img_course'])
-        ? $GLOBALS['where_files_relative'] . '/appLms/' . rtrim(FormaLms\lib\Get::sett('pathcourse'), '/') . '/' . $course_row['img_course']
+        ? $GLOBALS['where_files_relative'] . '/appLms/' . rtrim(Tangerine365\lib\Get::sett('pathcourse'), '/') . '/' . $course_row['img_course']
         : '',
     ];
   }
@@ -2516,7 +2524,7 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
     $course_selector = new Selector_Course();
     $course_selector->parseForState($_POST);
@@ -2532,13 +2540,13 @@ class SubscriptionAlmsController extends AlmsController
         Util::jump_to('index.php?r=' . $this->link . '/import_course&amp;load=1&amp;id_course=' . $this->model->getIdCourse() . '&err=_no_course_sel');
       }
 
-      require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+      require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-      $formaCourse = new FormaCourse($this->id_course);
+      $formaCourse = new Tangerine365Course($this->id_course);
 
       $level_idst = $formaCourse->getCourseLevel($this->id_course);
       if (count($level_idst) == 0 || $level_idst[1] == '') {
-        $level_idst = FormaCourse::createCourseLevel($this->id_course);
+        $level_idst = Tangerine365Course::createCourseLevel($this->id_course);
       }
 
       $query = 'SELECT idUser, MIN(level) AS level'
@@ -2548,10 +2556,10 @@ class SubscriptionAlmsController extends AlmsController
 
       $result = sql_query($query);
 
-      if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-        $limited_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
-        $max_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
-        $direct_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
+      if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        $limited_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
+        $max_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
+        $direct_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
 
         if ($limited_subscribe == 'on') {
           $limited_subscribe = true;
@@ -2570,14 +2578,14 @@ class SubscriptionAlmsController extends AlmsController
         $direct_subscribe = true;
       }
 
-      require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+      require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-      $formaCourse = new FormaCourse($this->id_course);
+      $formaCourse = new Tangerine365Course($this->id_course);
 
       $level_idst = $formaCourse->getCourseLevel($this->id_course);
 
       if (count($level_idst) == 0 || $level_idst[1] == '') {
-        $level_idst = FormaCourse::createCourseLevel($this->id_course);
+        $level_idst = Tangerine365Course::createCourseLevel($this->id_course);
       }
 
       $waiting = 0;
@@ -2610,7 +2618,7 @@ class SubscriptionAlmsController extends AlmsController
 
       Util::jump_to('index.php?r=' . $this->link . '/show&amp;id_course=' . $this->model->getIdCourse() . '&res=_import_ok');
     } else {
-      $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+      $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
       if (isset($_GET['load']) && $_GET['load'] == 1) {
         $course_selector->resetSelection([]);
@@ -2637,8 +2645,8 @@ class SubscriptionAlmsController extends AlmsController
 
   public function copy_course()
   {
-    $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
-    $move = FormaLms\lib\Get::req('move', DOTY_STRING, '');
+    $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
+    $move = Tangerine365\lib\Get::req('move', DOTY_STRING, '');
 
     if (!$this->permissions['subscribe_course']) {
       $this->render('invalid', [
@@ -2649,7 +2657,7 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
     $course_selector = new Selector_Course();
     $course_selector->parseForState($_POST);
@@ -2665,17 +2673,17 @@ class SubscriptionAlmsController extends AlmsController
         Util::jump_to('index.php?r=' . $this->link . '/copy_course&amp;load=1&amp;id_course=' . $this->model->getIdCourse() . '&err=_no_course_sel');
       }
 
-      require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+      require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
       $arr_users = array_filter(array_map('sanitizeInt', explode(',', $users)));
       $moved_from = [];
 
       foreach ($course_selected as $id_course) {
-        $formaCourse = new FormaCourse($id_course);
+        $formaCourse = new Tangerine365Course($id_course);
 
         $level_idst = &$formaCourse->getCourseLevel($id_course);
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-          $level_idst = FormaCourse::createCourseLevel($id_course);
+          $level_idst = Tangerine365Course::createCourseLevel($id_course);
         }
 
         $query = 'SELECT idUser, MIN(level) AS level'
@@ -2685,10 +2693,10 @@ class SubscriptionAlmsController extends AlmsController
 
         $result = sql_query($query);
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-          $limited_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
-          $max_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
-          $direct_subscribe = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+          $limited_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_course_subscribe');
+          $max_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_course_subscribe');
+          $direct_subscribe = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_course_subscribe');
 
           if ($limited_subscribe == 'on') {
             $limited_subscribe = true;
@@ -2707,14 +2715,14 @@ class SubscriptionAlmsController extends AlmsController
           $direct_subscribe = true;
         }
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-        $formaCourse = new FormaCourse($id_course);
+        $formaCourse = new Tangerine365Course($id_course);
 
         $level_idst = $formaCourse->getCourseLevel($id_course);
 
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-          $level_idst = FormaCourse::createCourseLevel($id_course);
+          $level_idst = Tangerine365Course::createCourseLevel($id_course);
         }
 
         $waiting = 0;
@@ -2749,7 +2757,7 @@ class SubscriptionAlmsController extends AlmsController
         ], $id_course, $waiting);
 
         if ($move && $old_id_course !== null) {
-          $db = \FormaLms\db\DbConn::getInstance();
+          $db = \Tangerine365\db\DbConn::getInstance();
           if (!empty($arr_users)) {
               $sql = "
                   DELETE FROM learning_courseuser
@@ -2773,7 +2781,7 @@ class SubscriptionAlmsController extends AlmsController
 
       ////////////////////////////////
     } else {
-      $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+      $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
       if (isset($_GET['load']) && $_GET['load'] == 1) {
         $course_selector->resetSelection([]);
@@ -2807,7 +2815,7 @@ class SubscriptionAlmsController extends AlmsController
   {
     $output = [];
 
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $entries = [];
     $query = 'SELECT idEntry FROM %lms_catalogue_entry '
       . " WHERE idCatalogue = '" . $id_catalogue . "' AND  type_of_entry = 'course'";
@@ -2837,7 +2845,7 @@ class SubscriptionAlmsController extends AlmsController
     if ((int)$id_catalogue <= 0) {
       return false;
     }
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $query = "SELECT name, description FROM %lms_catalogue WHERE idCatalogue='" . (int)$id_catalogue . "'";
     $res = $db->query($query);
     list($name, $description) = $db->fetch_row($res);
@@ -2853,21 +2861,21 @@ class SubscriptionAlmsController extends AlmsController
     require_once _lms_ . '/lib/lib.edition.php';
     require_once _lms_ . '/lib/lib.date.php';
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $edition_man = new EditionManager();
     $date_man = new DateManager();
 
-    $id_catalogue = FormaLms\lib\Get::req('id_catalogue', DOTY_INT, 0);
+    $id_catalogue = Tangerine365\lib\Get::req('id_catalogue', DOTY_INT, 0);
 
     $back_url = 'index.php?modname=catalogue&op=catlist&of_platform=lms';
     $jump_url = 'index.php?r=' . $this->link . '/cataloguesubscribeusers';
 
     //if we are a subadmin, check which courses/catalogues we can see
     $can_see_catalogue = true;
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
       require_once _base_ . '/lib/lib.preference.php';
       $adminManager = new AdminPreference();
-      $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+      $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
       $all_courses = false;
       if (isset($admin_courses['course'][0])) {
         $all_courses = true;
@@ -2876,9 +2884,9 @@ class SubscriptionAlmsController extends AlmsController
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
 
-        $admin_courses['catalogue'] = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $admin_courses['catalogue'] = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
-        if (count($admin_courses['catalogue']) == 0 && FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+        if (count($admin_courses['catalogue']) == 0 && Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
           $all_courses = true;
         }
       }
@@ -3095,16 +3103,16 @@ class SubscriptionAlmsController extends AlmsController
       //$user_select->show_orgchart_simple_selector = TRUE;
       //filter selectable user by sub-admin permission
       $user_select->setUserFilter('exclude', [$this->acl_man->getAnonymousId()]);
-      if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+      if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         require_once _base_ . '/lib/lib.preference.php';
         $adminManager = new AdminPreference();
-        $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+        $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         $admin_users = $this->acl_man->getAllUsersFromIdst($admin_tree);
         $user_select->setUserFilter('user', $admin_users);
         $user_select->setUserFilter('group', $admin_tree);
       }
 
-      if (FormaLms\lib\Get::req('is_updating', DOTY_INT, false)) {
+      if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, false)) {
         //...
       } else {
         $user_select->requested_tab = PEOPLEVIEW_TAB;
@@ -3141,7 +3149,7 @@ class SubscriptionAlmsController extends AlmsController
     $back_url = 'index.php?modname=catalogue&op=catlist&of_platform=lms';
 
     //invalid specified catalog
-    $id_catalogue = FormaLms\lib\Get::req('id_catalogue', DOTY_INT, 0);
+    $id_catalogue = Tangerine365\lib\Get::req('id_catalogue', DOTY_INT, 0);
     if ($id_catalogue <= 0) {
       $this->render('invalid', [
         'message' => Lang::t('_INVALID_CATALOGUE', 'subscribe'),
@@ -3153,19 +3161,19 @@ class SubscriptionAlmsController extends AlmsController
 
     $courses_list = $this->_getCatalogueCourses($id_catalogue);
 
-    $editions = FormaLms\lib\Get::req('sel_editions', DOTY_MIXED, []);
+    $editions = Tangerine365\lib\Get::req('sel_editions', DOTY_MIXED, []);
     if (count($editions) <= 0) {
       //...
     }
 
-    $classrooms = FormaLms\lib\Get::req('sel_classrooms', DOTY_MIXED, []);
+    $classrooms = Tangerine365\lib\Get::req('sel_classrooms', DOTY_MIXED, []);
     if (count($classrooms) <= 0) {
       //...
     }
 
     //"unzip" user selection from user selector
     $json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
-    $user_selection = $json->decode(FormaLms\lib\Get::req('user_selection', DOTY_STRING, '[]'));
+    $user_selection = $json->decode(Tangerine365\lib\Get::req('user_selection', DOTY_STRING, '[]'));
 
     if (!is_array($user_selection) || count($user_selection) <= 0) {
       $this->render('invalid', [
@@ -3273,10 +3281,10 @@ class SubscriptionAlmsController extends AlmsController
       $outcomes[$id_course][$_u_already ? 'skipped' : ($_u_subscribed ? 'success' : 'failed')][] = (int)$id_user;
       if ($_u_subscribed) {
         // user subscribed
-        $formaCourse = new FormaCourse($id_course);
+        $formaCourse = new Tangerine365Course($id_course);
         $level_idst = &$formaCourse->getCourseLevel($id_course);
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-          $level_idst = FormaCourse::createCourseLevel($id_course);
+          $level_idst = Tangerine365Course::createCourseLevel($id_course);
         }
         $this->model->_addToCourseGroup($level_idst[$lv_user], $id_user);
       }
@@ -3315,19 +3323,19 @@ class SubscriptionAlmsController extends AlmsController
 
   public function fast_subscribe_dialog_action()
   {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
     $man_course = new Man_Course();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-    $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
-    $id_course = FormaLms\lib\Get::Req('id_course', DOTY_INT, 0);
-    $level = FormaLms\lib\Get::Req('level', DOTY_INT, 3); //default: student level
+    $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+    $id_course = Tangerine365\lib\Get::Req('id_course', DOTY_INT, 0);
+    $level = Tangerine365\lib\Get::Req('level', DOTY_INT, 3); //default: student level
 
-    $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, '');
+    $userid = Tangerine365\lib\Get::req('userid', DOTY_STRING, '');
     if (isCloudInstance()) {
       $userid = TenantContext::formatUserId($userid);
     }
-    $course = FormaLms\lib\Get::req('course', DOTY_STRING, '');
+    $course = Tangerine365\lib\Get::req('course', DOTY_STRING, '');
     if ($course != '') {
       $course = trim(preg_replace('|^\[([^\]]*)\][\s]*|i', '', $course));
     } //eliminates che code from the course name
@@ -3345,8 +3353,8 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     //check if there are any edition/classroom selected
-    $edition = FormaLms\lib\Get::req('edition', DOTY_INT, 0);
-    $classroom = FormaLms\lib\Get::Req('classroom', DOTY_INT, 0);
+    $edition = Tangerine365\lib\Get::req('edition', DOTY_INT, 0);
+    $classroom = Tangerine365\lib\Get::Req('classroom', DOTY_INT, 0);
     $cinfo = $man_course->getCourseInfo($id_course);
     if ($cinfo['course_edition'] > 0) {
       $classroom = 0;
@@ -3366,7 +3374,7 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     $_model = new SubscriptionAlms($id_course, ($edition > 0 ? $edition : false), ($classroom > 0 ? $classroom : false));
-    $this->auditCourses[(int)$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, $cinfo ?: []);
+    $this->auditCourses[(int)$id_course] = \Tangerine365\lib\Audit\AuditLog::course($id_course, $cinfo ?: []);
     $audit_context = ['Source' => 'Fast subscription dialog'];
     if ($edition > 0) {
       $audit_context['Edition ID'] = $edition;
@@ -3390,10 +3398,10 @@ class SubscriptionAlmsController extends AlmsController
       'Level' => $this->model->getUserLevelList()[$level] ?? $level,
     ], $id_course);
     if ($res) {
-      $formaCourse = new FormaCourse($id_course);
+      $formaCourse = new Tangerine365Course($id_course);
       $level_idst = &$formaCourse->getCourseLevel($id_course);
       if (count($level_idst) == 0 || $level_idst[1] == '') {
-        $level_idst = FormaCourse::createCourseLevel($id_course);
+        $level_idst = Tangerine365Course::createCourseLevel($id_course);
       }
       //$this->acl_man->addToGroup($level_idst[$level], $id_user);
       $this->model->_addToCourseGroup($level_idst[$level], $id_user);
@@ -3410,11 +3418,11 @@ class SubscriptionAlmsController extends AlmsController
 
   public function show_inline_editorTask()
   {
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-    $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
-    $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
-    $acl_man = new FormaACLManager();
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
+    $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+    $acl_man = new Tangerine365ACLManager();
 
     require_once _lms_ . '/lib/lib.course.php';
     require_once _lms_ . '/lib/lib.subscribe.php';
@@ -3426,9 +3434,9 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     //Update info
-    $new_value = FormaLms\lib\Get::req('new_value', DOTY_MIXED, '');
-    $old_value = FormaLms\lib\Get::req('old_value', DOTY_MIXED, '');
-    $col = FormaLms\lib\Get::req('col', DOTY_STRING, '');
+    $new_value = Tangerine365\lib\Get::req('new_value', DOTY_MIXED, '');
+    $old_value = Tangerine365\lib\Get::req('old_value', DOTY_MIXED, '');
+    $col = Tangerine365\lib\Get::req('col', DOTY_STRING, '');
 
     // Get courses from path
     if ($id_path > 0) {
@@ -3561,9 +3569,9 @@ class SubscriptionAlmsController extends AlmsController
 
   public function reset_validity_datesTask()
   {
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-    $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
-    $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
+    $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
     if ($id_course <= 0 || $id_user <= 0) {
       //...
       return;
@@ -3581,15 +3589,15 @@ class SubscriptionAlmsController extends AlmsController
 
   public function show_coursepathTask()
   {
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
     if ($id_path <= 0) {
       //...
       return;
     }
 
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
 
-    $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+    $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
     $message = false;
     switch ($res) {
       case 'ok':
@@ -3623,10 +3631,10 @@ class SubscriptionAlmsController extends AlmsController
   protected function _selectall_coursepath()
   {
     $filter = [
-      'text' => FormaLms\lib\Get::req('filter_text', DOTY_STRING, ''),
-      'orgchart' => FormaLms\lib\Get::req('filter_orgchart', DOTY_INT, 0),
-      'descendants' => FormaLms\lib\Get::req('filter_descendants', DOTY_INT, 0),
-      'date_valid' => FormaLms\lib\Get::req('filter_date_valid', DOTY_STRING, ''),
+      'text' => Tangerine365\lib\Get::req('filter_text', DOTY_STRING, ''),
+      'orgchart' => Tangerine365\lib\Get::req('filter_orgchart', DOTY_INT, 0),
+      'descendants' => Tangerine365\lib\Get::req('filter_descendants', DOTY_INT, 0),
+      'date_valid' => Tangerine365\lib\Get::req('filter_date_valid', DOTY_STRING, ''),
     ];
     $output = array_values($this->model->getCoursePathSubscriptionsList($filter));
     echo $this->json->encode($output);
@@ -3634,7 +3642,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function getlist_coursepathTask()
   {
-    $op = FormaLms\lib\Get::req('op', DOTY_MIXED, false);
+    $op = Tangerine365\lib\Get::req('op', DOTY_MIXED, false);
     switch ($op) {
       case 'selectall':
         $this->_selectall_coursepath();
@@ -3644,23 +3652,23 @@ class SubscriptionAlmsController extends AlmsController
         break;
     }
 
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
     if ($id_path <= 0) {
       //...
       return;
     }
 
-    $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-    $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-    $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-    $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+    $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+    $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+    $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+    $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
     $filter = [
-      'text' => FormaLms\lib\Get::req('filter_text', DOTY_STRING, ''),
-      'orgchart' => FormaLms\lib\Get::req('filter_orgchart', DOTY_INT, 0),
-      'descendants' => FormaLms\lib\Get::req('filter_descendants', DOTY_INT, 0),
-      'date_valid' => FormaLms\lib\Get::req('filter_date_valid', DOTY_STRING, ''),
-      'show' => FormaLms\lib\Get::req('filter_show', DOTY_INT, 0),
+      'text' => Tangerine365\lib\Get::req('filter_text', DOTY_STRING, ''),
+      'orgchart' => Tangerine365\lib\Get::req('filter_orgchart', DOTY_INT, 0),
+      'descendants' => Tangerine365\lib\Get::req('filter_descendants', DOTY_INT, 0),
+      'date_valid' => Tangerine365\lib\Get::req('filter_date_valid', DOTY_STRING, ''),
+      'show' => Tangerine365\lib\Get::req('filter_show', DOTY_INT, 0),
     ];
 
     $total_user = $this->model->getCoursePathUsersTotal($id_path, $filter);
@@ -3699,7 +3707,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function multimod_dialog_coursepathTask()
   {
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
     if ($id_path <= 0) {
       //...
       return;
@@ -3707,7 +3715,7 @@ class SubscriptionAlmsController extends AlmsController
 
     $output = [];
 
-    if (FormaLms\lib\Get::req('count_sel', DOTY_INT, 0) <= 0) {
+    if (Tangerine365\lib\Get::req('count_sel', DOTY_INT, 0) <= 0) {
       $output['success'] = true;
       $output['header'] = Lang::t('_MOD', 'subscribe') . '&nbsp;';
       $output['body'] = '<p>' . Lang::t('_EMPTY_SELECTION', 'admin_directory') . '</p>';
@@ -3737,8 +3745,8 @@ class SubscriptionAlmsController extends AlmsController
 
   public function reset_validity_dates_coursepathTask()
   {
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
-    $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
+    $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
     if ($id_path <= 0 || $id_user <= 0) {
       //...
       return;
@@ -3750,7 +3758,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function multimod_coursepath()
   {
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
     if ($id_path <= 0) {
       //...
       return;
@@ -3758,13 +3766,13 @@ class SubscriptionAlmsController extends AlmsController
 
     $output = [];
 
-    $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
+    $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
     if ($users == '') {
       $output['success'] = false;
       $output['message'] = Lang::t('_NO_USER_SELECTED', 'subscribe');
     } else {
-      $set_date_begin = FormaLms\lib\Get::req('multimod_date_begin_set', DOTY_INT, 0);
-      $set_date_expire = FormaLms\lib\Get::req('multimod_date_expire_set', DOTY_INT, 0);
+      $set_date_begin = Tangerine365\lib\Get::req('multimod_date_begin_set', DOTY_INT, 0);
+      $set_date_expire = Tangerine365\lib\Get::req('multimod_date_expire_set', DOTY_INT, 0);
 
       if ($set_date_begin <= 0 && $set_date_expire <= 0) {
         $output['success'] = false;
@@ -3777,13 +3785,13 @@ class SubscriptionAlmsController extends AlmsController
 
         $res1 = true;
         if ($set_date_begin > 0) {
-          $new_date_begin = FormaLms\lib\Get::req('multimod_date_begin', DOTY_STRING, '');
+          $new_date_begin = Tangerine365\lib\Get::req('multimod_date_begin', DOTY_STRING, '');
           $res3 = $sman->updateUserDateBeginValidityInCourse($users_list, $id_path, Format::dateDb($new_date_begin, 'date'));
         }
 
         $res2 = true;
         if ($set_date_expire > 0) {
-          $new_date_expire = FormaLms\lib\Get::req('multimod_date_expire', DOTY_STRING, '');
+          $new_date_expire = Tangerine365\lib\Get::req('multimod_date_expire', DOTY_STRING, '');
           $res4 = $sman->updateUserDateExpireValidityInCourse($users_list, $id_path, Format::dateDb($new_date_expire, 'date'));
         }
 
@@ -3811,7 +3819,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function multidel_coursepath()
   {
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
     if ($id_path <= 0) {
       $output = ['success' => false];
       echo $this->json->encode($output);
@@ -3819,7 +3827,7 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
 
-    $users = trim(FormaLms\lib\Get::req('users', DOTY_STRING, ''));
+    $users = trim(Tangerine365\lib\Get::req('users', DOTY_STRING, ''));
     $output = [];
 
     if ($users == '') {
@@ -3836,8 +3844,8 @@ class SubscriptionAlmsController extends AlmsController
 
   public function del_coursepathTask()
   {
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
-    $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
+    $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
 
     $output = [];
     if ($id_path <= 0 || $id_user <= 0) {
@@ -3855,7 +3863,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function sel_users_coursepathTask()
   {
-    $id_path = FormaLms\lib\Get::Req('id_path', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::Req('id_path', DOTY_INT, 0);
     if ($id_path <= 0) {
       //...
       return;
@@ -3871,13 +3879,13 @@ class SubscriptionAlmsController extends AlmsController
 
   public function sel_users_coursepath_actionTask()
   {
-    $id_path = FormaLms\lib\Get::Req('id_path', DOTY_INT, 0);
+    $id_path = Tangerine365\lib\Get::Req('id_path', DOTY_INT, 0);
     if ($id_path <= 0) {
       //...
       return;
     }
 
-    $selection = FormaLms\lib\Get::req('userselector_input', DOTY_MIXED, true);
+    $selection = Tangerine365\lib\Get::req('userselector_input', DOTY_MIXED, true);
     $new_selection = $selection['coursepath_subscriptions'];
     $old_selection = $this->model->getCoursePathSubscriptionsList($id_path);
 
@@ -3905,7 +3913,7 @@ class SubscriptionAlmsController extends AlmsController
     }
 
     //2 - check if there are any editions or classrooms
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
     $course_man = new Man_Course();
 
     $classroom = $course_man->getAllCourses(false, 'classroom', $courses);
@@ -3974,13 +3982,13 @@ class SubscriptionAlmsController extends AlmsController
       ]);
     } else {
       $path_man->subscribeUserToCoursePath($id_path, $_to_add);
-      require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+      require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
       foreach ($courses as $id_course) {
-        $formaCourse = new FormaCourse($id_course);
+        $formaCourse = new Tangerine365Course($id_course);
         $level_idst = &$formaCourse->getCourseLevel($id_course);
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-          $level_idst = FormaCourse::createCourseLevel($id_course);
+          $level_idst = Tangerine365Course::createCourseLevel($id_course);
         }
         foreach ($_to_add as $id_user) {
           $level = 3; //student
@@ -4002,24 +4010,24 @@ class SubscriptionAlmsController extends AlmsController
       Util::jump_to('index.php?r=' . $this->link . '/show_coursepath&id_path=' . (int)$_POST['id_path']);
     }
 
-    $courses = explode(',', FormaLms\lib\Get::req('courses_list', DOTY_MIXED, ''));
-    $_to_add = explode(',', FormaLms\lib\Get::req('users_to_add', DOTY_MIXED, ''));
-    $_to_del = explode(',', FormaLms\lib\Get::req('users_to_del', DOTY_MIXED, ''));
-    $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
-    $classrooms = FormaLms\lib\Get::req('classrooms', DOTY_MIXED, []);
-    $editions = FormaLms\lib\Get::req('editions', DOTY_MIXED, []);
+    $courses = explode(',', Tangerine365\lib\Get::req('courses_list', DOTY_MIXED, ''));
+    $_to_add = explode(',', Tangerine365\lib\Get::req('users_to_add', DOTY_MIXED, ''));
+    $_to_del = explode(',', Tangerine365\lib\Get::req('users_to_del', DOTY_MIXED, ''));
+    $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
+    $classrooms = Tangerine365\lib\Get::req('classrooms', DOTY_MIXED, []);
+    $editions = Tangerine365\lib\Get::req('editions', DOTY_MIXED, []);
 
     require_once _lms_ . '/lib/lib.coursepath.php';
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
     $path_man = new CoursePath_Manager();
 
     foreach ($courses as $id_course) {
       $res = true;
 
-      $formaCourse = new FormaCourse($id_course);
+      $formaCourse = new Tangerine365Course($id_course);
       $level_idst = &$formaCourse->getCourseLevel($id_course);
       if (count($level_idst) == 0 || $level_idst[1] == '') {
-        $level_idst = FormaCourse::createCourseLevel($id_course);
+        $level_idst = Tangerine365Course::createCourseLevel($id_course);
       }
 
       foreach ($_to_add as $id_user) {
@@ -4064,25 +4072,25 @@ class SubscriptionAlmsController extends AlmsController
       exit("You can't access");
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
     require_once _adm_ . '/lib/lib.field.php';
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.user_profile.php';
 
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
     $man_course = new Man_Course();
     $course_info = $man_course->getCourseInfo($id_course);
 
     $is_classroom = $course_info['course_type'] == 'classroom';
 
-    $edition_id = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
+    $edition_id = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
     $ed_url_param = '&id_edition=' . $edition_id;
 
     $out = $GLOBALS['page'];
-    $lang = FormaLanguage::CreateInstance('course', 'lms');
-    $lang = FormaLanguage::CreateInstance('subscribe', 'lms');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::CreateInstance('course', 'lms');
+    $lang = Tangerine365Language::CreateInstance('subscribe', 'lms');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $levels = CourseLevel::getTranslatedLevels();
 
     $waiting_users = $man_course->getWaitingSubscribed($id_course, $edition_id);
@@ -4195,7 +4203,7 @@ class SubscriptionAlmsController extends AlmsController
       $bulk_row .= '</tr>';
       $tb->addHeadCustom($bulk_row);
 
-      Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/subscription/waitinguser.js', true, true);
+      Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/views/subscription/waitinguser.js', true, true);
     }
 
     if (is_array($waiting_users['users_info'])) {
@@ -4294,7 +4302,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function removeSubscription($id_course, $id_user, $lv_group, $edition_id = 0)
   {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $acl_man->removeFromGroup($lv_group, $id_user);
 
     if ($edition_id > 0) {
@@ -4303,7 +4311,7 @@ class SubscriptionAlmsController extends AlmsController
       $acl_man->removeFromGroup($group_idst, $id_user);
     }
 
-    $classroom_type = \FormaLms\lib\Get::req('is_classroom', DOTY_INT);
+    $classroom_type = \Tangerine365\lib\Get::req('is_classroom', DOTY_INT);
     if ($classroom_type) {
       require_once _lms_ . '/lib/lib.date.php';
       $date_man = new DateManager();
@@ -4325,14 +4333,14 @@ class SubscriptionAlmsController extends AlmsController
       exit("You can't access");
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
     require_once _base_ . '/lib/lib.preference.php';
 
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
     $id_course = sanitizeInt($id_course);
     $course_info = Man_Course::getCourseInfo($id_course);
 
-    $edition_id = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
+    $edition_id = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
 
     $re = true;
     $approve_user = [];
@@ -4345,11 +4353,11 @@ class SubscriptionAlmsController extends AlmsController
       require_once _lms_ . '/lib/lib.course.php';
       //require_once (_lms_.'/admin/modules/subscribe/subscribe.php');
 
-      $formaCourse = new FormaCourse($id_course);
+      $formaCourse = new Tangerine365Course($id_course);
 
       $group_levels = $formaCourse->getCourseLevel($id_course);
       if (count($group_levels) == 0 || $group_levels[1] == '') {
-        $group_levels = FormaCourse::createCourseLevel($id_course);
+        $group_levels = Tangerine365Course::createCourseLevel($id_course);
       }
         $waitingUsers = $_POST['waiting_user'] ?? [];
 
@@ -4381,7 +4389,7 @@ class SubscriptionAlmsController extends AlmsController
                     Events::trigger('lms.course_user.approved', [
                         'id_user' => $id_user,
                         'id_course' => $id_course,
-                        'approved_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                        'approved_by' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                     ]);
                 }
                 $re = $re && $result;
@@ -4391,7 +4399,7 @@ class SubscriptionAlmsController extends AlmsController
                 Events::trigger('lms.course_user.refused', [
                     'id_user' => $id_user,
                     'id_course' => $id_course,
-                    'refused_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                    'refused_by' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 ]);
 
                 $level = $waiting_users['users_info'][$id_user]['level'] ?? null;
@@ -4424,7 +4432,7 @@ class SubscriptionAlmsController extends AlmsController
     }
     require_once _base_ . '/lib/lib.eventmanager.php';
     $array_subst = [
-      '[url]' => FormaLms\lib\Get::site_url(),
+      '[url]' => Tangerine365\lib\Get::site_url(),
       '[course]' => $course_info['name'],
       '[course_start_date]' => $course_info['date_begin'],
       '[course_end_date]' => $course_info['date_end'],
@@ -4450,14 +4458,14 @@ class SubscriptionAlmsController extends AlmsController
       );
 
       // Approved User Course Subscription
-      $this->auditCourses[(int)$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
+      $this->auditCourses[(int)$id_course] = \Tangerine365\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
       $this->auditEnrollment('Approve User Course Subscription', 'Enrollment requests approved', 'enrollment.approved', $this->auditUsernames($approve_user), [
         'Previous Status' => 'Waiting for approval',
         'New Status' => 'Subscribed',
       ], $id_course);
 
       if ($course_info['sendCalendar'] && $course_info['course_type'] == 'classroom') {
-        $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($approve_user, false);
+        $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($approve_user, false);
         $calendar = CalendarManager::getCalendarDataContainerForDateDays((int)$this->id_course, (int)$this->id_date, (int)$uinfo[ACL_INFO_IDST]);
         $msg_composer->setAttachments([$calendar->getFile()]);
       }
@@ -4482,7 +4490,7 @@ class SubscriptionAlmsController extends AlmsController
       );
 
       // Denied User Course Subscription
-      $this->auditCourses[(int)$id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
+      $this->auditCourses[(int)$id_course] = \Tangerine365\lib\Audit\AuditLog::course($id_course, $course_info ?: []);
       $this->auditEnrollment('Deny User Course Subscription', 'Enrollment requests denied', 'enrollment.denied', $this->auditUsernames($deny_user), [
         'Previous Status' => 'Waiting for approval',
         'New Status' => 'Removed (request denied)',
@@ -4493,8 +4501,8 @@ class SubscriptionAlmsController extends AlmsController
 
   public function unsubscriberequestsTask()
   {
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/subscription/unsubscriberequests.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/views/subscription/unsubscriberequests.js', true, true);
 
     $this->render('unsubscriberequests', [
       'filter_text' => '',
@@ -4504,20 +4512,20 @@ class SubscriptionAlmsController extends AlmsController
 
   public function getunsubscribetabledataTask()
   {
-    $op = FormaLms\lib\Get::req('op', DOTY_STRING, '');
+    $op = Tangerine365\lib\Get::req('op', DOTY_STRING, '');
     if ($op == 'selectall') {
       $this->_getUnsubscribeSelectAll();
 
       return;
     }
 
-    $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-    $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-    $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-    $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+    $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+    $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+    $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+    $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
-    $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-    $filter_course = FormaLms\lib\Get::req('filter_course', DOTY_INT, 0);
+    $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+    $filter_course = Tangerine365\lib\Get::req('filter_course', DOTY_INT, 0);
 
     $filter = [];
     if ($filter_text != '') {
@@ -4526,11 +4534,11 @@ class SubscriptionAlmsController extends AlmsController
 
     $courses_filter = false;
 
-    $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+    $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
     if ($ulevel != ADMIN_GROUP_GODADMIN) {
       require_once _base_ . '/lib/lib.preference.php';
       $preference = new AdminPreference();
-      $view = $preference->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+      $view = $preference->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
       $all_courses = false;
       if (isset($view['course'][0])) {
         $all_courses = true;
@@ -4538,7 +4546,7 @@ class SubscriptionAlmsController extends AlmsController
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
 
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if (count($user_catalogue) > 0) {
           $courses = [0];
 
@@ -4553,7 +4561,7 @@ class SubscriptionAlmsController extends AlmsController
               $view['course'][$id_course] = $id_course;
             }
           }
-        } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+        } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
           $all_courses = true;
         }
       } else {
@@ -4580,7 +4588,7 @@ class SubscriptionAlmsController extends AlmsController
       if (!$all_courses) {
         $courses_filter = $view['course'];
       }
-      $filter['user_q'] = $preference->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), 'user_id');
+      $filter['user_q'] = $preference->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), 'user_id');
     }
 
     if ($filter_course > 0) {
@@ -4651,16 +4659,16 @@ class SubscriptionAlmsController extends AlmsController
 
   protected function _getUnsubscribeSelectAll()
   {
-    $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-    $filter_course = FormaLms\lib\Get::req('filter_course', DOTY_INT, 0);
+    $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+    $filter_course = Tangerine365\lib\Get::req('filter_course', DOTY_INT, 0);
 
     $courses_filter = false;
 
-    $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+    $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
     if ($ulevel != ADMIN_GROUP_GODADMIN) {
       require_once _base_ . '/lib/lib.preference.php';
       $preference = new AdminPreference();
-      $view = $preference->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+      $view = $preference->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
       $all_courses = false;
       if (isset($view['course'][0])) {
         $all_courses = true;
@@ -4668,7 +4676,7 @@ class SubscriptionAlmsController extends AlmsController
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
 
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if (count($user_catalogue) > 0) {
           $courses = [0];
 
@@ -4683,7 +4691,7 @@ class SubscriptionAlmsController extends AlmsController
               $view['course'][$id_course] = $id_course;
             }
           }
-        } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+        } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
           $all_courses = true;
         }
       } else {
@@ -4738,7 +4746,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function accept_unsubscribe_requestTask()
   {
-    $_id = FormaLms\lib\Get::req('id', DOTY_ALPHANUM, '');
+    $_id = Tangerine365\lib\Get::req('id', DOTY_ALPHANUM, '');
     if (!$_id) {
       //...
     }
@@ -4769,7 +4777,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function deny_unsubscribe_requestTask()
   {
-    $_id = FormaLms\lib\Get::req('id', DOTY_ALPHANUM, '');
+    $_id = Tangerine365\lib\Get::req('id', DOTY_ALPHANUM, '');
     if (!$_id) {
       //...
     }
@@ -4801,7 +4809,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function accept_unsubscribe_request_multiTask()
   {
-    $_requests = FormaLms\lib\Get::req('requests', DOTY_MIXED, false);
+    $_requests = Tangerine365\lib\Get::req('requests', DOTY_MIXED, false);
     if (!$_requests) {
       //...
     }
@@ -4840,7 +4848,7 @@ class SubscriptionAlmsController extends AlmsController
 
   public function deny_unsubscribe_request_multiTask()
   {
-    $_requests = FormaLms\lib\Get::req('requests', DOTY_MIXED, false);
+    $_requests = Tangerine365\lib\Get::req('requests', DOTY_MIXED, false);
     if (!$_requests) {
       //...
     }

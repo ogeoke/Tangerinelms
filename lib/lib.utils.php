@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 /*
  * Utils file, basic function for the nowadays use
@@ -74,7 +75,7 @@ class Util
     public static function get_css($css, $is_abspath = false, $print = false)
     {
         if (!$is_abspath) {
-            $css = FormaLms\lib\Get::tmpl_path("base") . "style/" . $css;
+            $css = Tangerine365\lib\Get::tmpl_path("base") . "style/" . $css;
         }
 
         if ($print && function_exists("cout")) {
@@ -102,7 +103,7 @@ class Util
     )
     {
         if (!$is_abspath) {
-            $js = FormaLms\lib\Get::rel_path("base") . $js;
+            $js = Tangerine365\lib\Get::rel_path("base") . $js;
         }
         if (empty($type)) {
             $type = "text/javascript";
@@ -137,7 +138,7 @@ class Util
 
         $url = $relative_url;
         if (!$absolute_url) {
-            $url = FormaLms\lib\Get::abs_path($folder) . $relative_url . $anchor;
+            $url = Tangerine365\lib\Get::abs_path($folder) . $relative_url . $anchor;
         }
         header("Location: $url");
 
@@ -186,7 +187,7 @@ class Util
             );
         }
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $db->close();
 
         ob_end_clean();
@@ -202,7 +203,7 @@ class Util
         //sending creation time
         header("Expires: " . gmdate("D, d M Y H:i:s") . " GMT");
         //content type
-        if (FormaLms\lib\Get::scheme() === "https") {
+        if (Tangerine365\lib\Get::scheme() === "https") {
             header("Pragma: private");
         }
         header('Content-Disposition: attachment; filename="' . $sendname . '"');
@@ -242,7 +243,7 @@ class Util
         if ($addendum == false) {
             $addendum = time();
         }
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if (!$session->has("mdsign")) {
             $session->set(
                 "mdsign",
@@ -260,7 +261,7 @@ class Util
      */
     public static function getSignature($for_link = false)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if (!$session->has("mdsign")) {
             Util::generateSignature();
         }
@@ -277,19 +278,19 @@ class Util
     public static function checkSignature()
     {
         //signature from a post or get
-        $authentic_request = FormaLms\lib\Get::req(
+        $authentic_request = Tangerine365\lib\Get::req(
             "authentic_request",
             DOTY_STRING,
             ""
         );
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         // signature from a ajax request
         if (!$authentic_request && isset($_SERVER["HTTP_X_SIGNATURE"])) {
             $authentic_request = $_SERVER["HTTP_X_SIGNATURE"];
         }
         // signature from SAML request
         if (!$authentic_request) {
-            $authentic_request = FormaLms\lib\Get::req(
+            $authentic_request = Tangerine365\lib\Get::req(
                 "RelayState",
                 DOTY_STRING,
                 ""
@@ -303,7 +304,7 @@ class Util
             // Invalid request
             if (!defined("IS_AJAX")) {
                 Util::jump_to(
-                    FormaLms\lib\Get::rel_path("base") .
+                    Tangerine365\lib\Get::rel_path("base") .
                     "/index.php?r=" .
                     _logout_
                 ); // TODO: msg 101
@@ -331,7 +332,7 @@ class Util
 
             exit($json->encode($response));
         } else {
-            $errorIcon = \FormaLms\lib\Get::tmpl_path() . '/images/standard/error_32.png';
+            $errorIcon = \Tangerine365\lib\Get::tmpl_path() . '/images/standard/error_32.png';
 
             $html = '
             <div style="
@@ -360,7 +361,7 @@ class Util
             return;
         }
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $settings = [];
 
@@ -506,7 +507,7 @@ class Util
         $quota = $quota * 1024 * 1024;
 
         if ($manual_file_size === false) {
-            $filesize = FormaLms\lib\Get::dir_size($file_path);
+            $filesize = Tangerine365\lib\Get::dir_size($file_path);
         } else {
             $filesize = $manual_file_size;
         }
@@ -641,7 +642,7 @@ class Util
      */
     public static function serialize($string)
     {
-        return \FormaLms\lib\Serializer\FormaSerializer::getInstance()->serialize(
+        return \Tangerine365\lib\Serializer\Tangerine365Serializer::getInstance()->serialize(
             $string,
             "json"
         );
@@ -767,7 +768,7 @@ class UIFeedback
  */
 function getSiteBaseUrl()
 {
-    $current_pl = FormaLms\lib\Get::cur_plat();
+    $current_pl = Tangerine365\lib\Get::cur_plat();
     $url = substr(getPLSetting($current_pl, "url"), 0, -1);
 
     $search = str_replace("\\", "/", $GLOBALS["where_" . $current_pl]);
@@ -820,11 +821,11 @@ function getPLSetting($platform, $param_name, $default = false)
     $res = $default;
     if ($pl_man->isLoaded($platform)) {
         /*
-        if(!defined("LMS")) Util::load_setting(FormaLms\lib\Get::cfg('prefix_lms').'_setting', 'lms');
-        elseif(!defined("CMS")) Util::load_setting(FormaLms\lib\Get::cfg('prefix_cms').'_setting', 'cms');
-        elseif(!defined("SCS")) Util::load_setting(FormaLms\lib\Get::cfg('prefix_scs').'_setting', 'scs');
+        if(!defined("LMS")) Util::load_setting(Tangerine365\lib\Get::cfg('prefix_lms').'_setting', 'lms');
+        elseif(!defined("CMS")) Util::load_setting(Tangerine365\lib\Get::cfg('prefix_cms').'_setting', 'cms');
+        elseif(!defined("SCS")) Util::load_setting(Tangerine365\lib\Get::cfg('prefix_scs').'_setting', 'scs');
         */
-        $res = FormaLms\lib\Get::sett($param_name);
+        $res = Tangerine365\lib\Get::sett($param_name);
     }
 
     return $res;
@@ -846,7 +847,7 @@ function addCss($name, $platform = false, $folder = false, $add_start = false)
         return;
     }
     if ($platform === false) {
-        $platform = FormaLms\lib\Get::cur_plat();
+        $platform = Tangerine365\lib\Get::cur_plat();
     }
 
     $clean_name = getCleanTitle($name);
@@ -861,7 +862,7 @@ function addCss($name, $platform = false, $folder = false, $add_start = false)
         $GLOBALS["_css_cache"][] = $css_id;
 
         $css =
-            FormaLms\lib\Get::tmpl_path($platform) .
+            Tangerine365\lib\Get::tmpl_path($platform) .
             "style" .
             ($folder !== false ? $folder : "") .
             "/" .
@@ -1014,10 +1015,10 @@ function getCleanTitle($title, $max_length = false)
 function importVar($var, $cast_int = false, $default_value = "")
 {
     if ($cast_int) {
-        return FormaLms\lib\Get::req($var, DOTY_INT, $default_value);
+        return Tangerine365\lib\Get::req($var, DOTY_INT, $default_value);
     }
 
-    return FormaLms\lib\Get::req($var, DOTY_MIXED, $default_value);
+    return Tangerine365\lib\Get::req($var, DOTY_MIXED, $default_value);
 }
 
 function fromDatetimeToTimestamp($datetime)
@@ -1259,7 +1260,7 @@ function recursiveRmdir($dir)
 
 function doDebug($text)
 {
-    if (FormaLms\lib\Get::sett("do_debug") == "on") {
+    if (Tangerine365\lib\Get::sett("do_debug") == "on") {
     }
 }
 
@@ -1270,7 +1271,7 @@ function errorCommunication($text)
 
 function logDebugData($data, $title = "", $die = false, $userid = null)
 {
-    $currentUserId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $currentUserId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
     if (!empty($userid) && $userid != $currentUserId) {
         return false;
@@ -1321,11 +1322,11 @@ function getSpecialUsersArray()
 function getProfileModifyUrl()
 {
     if (
-        FormaLms\lib\Get::sett("profile_modify") == "redirect" &&
-        FormaLms\lib\Get::sett("profile_modify_url")
+        Tangerine365\lib\Get::sett("profile_modify") == "redirect" &&
+        Tangerine365\lib\Get::sett("profile_modify_url")
     ) {
-        return FormaLms\lib\Get::sett("profile_modify_url");
-    } elseif (FormaLms\lib\Get::sett("profile_modify") != "disallow") {
+        return Tangerine365\lib\Get::sett("profile_modify_url");
+    } elseif (Tangerine365\lib\Get::sett("profile_modify") != "disallow") {
         return "index.php?r=lms/profile/show";
     } else {
         return "";
@@ -1340,7 +1341,7 @@ function getSpecialUsersMenu()
 function getHiddenMenuItems()
 {
     $hidden = ["_TRANSACTION"];
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         $hidden[] = '_MOBILE_APP_SETTINGS';
     }
     return $hidden;
@@ -1348,13 +1349,13 @@ function getHiddenMenuItems()
 
 function isSpecialUser($userid = null)
 {
-    $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    $cur_userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
     $special_users_array = getSpecialUsersArray();
     if (!empty($userid)) {
         $cur_userid = $userid;
     }
 
-    $aclman = \FormaLms\lib\Forma::getAclManager();
+    $aclman = \Tangerine365\lib\Tangerine365::getAclManager();
     $cur_userid = $aclman->relativeId($cur_userid);
     return in_array($cur_userid, $special_users_array);
 }
@@ -1373,7 +1374,7 @@ function getViewSwitch(): ?array
     }
 
     $multiTier = isMultiTier();
-    $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
     if (defined('CORE')) {
         $home = $GLOBALS['where_lms_relative'];
         if ($multiTier) {
@@ -1394,18 +1395,18 @@ function getViewSwitch(): ?array
         return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => $adminUrl, 'target' => '_blank'];
     }
 
-    return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => \FormaLms\lib\Get::rel_path('adm'), 'target' => ''];
+    return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => \Tangerine365\lib\Get::rel_path('adm'), 'target' => ''];
 }
 
 function isSuperAdmin()
 {
-    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
     return $currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN;
 }
 
 function isAdmin()
 {
-    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
     return in_array($currentUser->getUserLevelId(), [ADMIN_GROUP_ADMIN, ADMIN_GROUP_GODADMIN]);
 }
@@ -1547,7 +1548,7 @@ function normalize_utf8($str)
 
 function sanitizeData($str)
 {
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $dbDriver = getDatabaseDriver();
 
     if (empty($str)) {
@@ -1716,6 +1717,47 @@ class Validator
     {
         $text = trim($text);
         return preg_match('/^[\w\s-]+$/u', $text);
+    }
+
+    /**
+     * Allowed characters per kind of plain (non rich text) field.
+     * Rich text / WYSIWYG fields are deliberately not covered: they exist to hold any character.
+     */
+    private const FIELD_PATTERNS = [
+        // given names and surnames: letters in any script, space, apostrophe, dot, hyphen (O'Neil, Jean-Luc)
+        'person_name' => "/^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u",
+        // usernames: letters, digits, the separators of e-mail style ids and the tenant / prefix
+        'username' => '/^[\p{L}\p{M}\p{N}._@\/-]+$/u',
+        'phone' => '/^\+?[0-9 ()-]{4,20}$/',
+        // short codes: letters, digits, dot, underscore, hyphen, slash
+        'code' => '/^[\p{L}\p{N}._\/-]+$/u',
+        // titles and labels: letters, digits, space and everyday punctuation only
+        'label' => "/^[\p{L}\p{M}\p{N} _.,:;'()&\/+-]+$/u",
+        // free plain text (descriptions, messages): anything but markup brackets and control characters
+        'plain_text' => '/^[^<>\x00-\x08\x0B\x0C\x0E-\x1F]*$/u',
+    ];
+
+    /** True when a plain text field only uses the characters its kind allows; empty is left to required checks. */
+    public static function isValidField($value, string $kind): bool
+    {
+        // request data arrives slash-escaped and entity-encoded by FilterInput; check what the user typed
+        $value = trim(html_entity_decode(stripslashes((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        return $value === '' || preg_match(self::FIELD_PATTERNS[$kind], $value) === 1;
+    }
+
+    public static function fieldError(string $label, string $kind): string
+    {
+        $allowed = [
+            'person_name' => 'letters, spaces, apostrophes, dots and hyphens',
+            'username' => 'letters, numbers, dots, underscores, hyphens, @ and /',
+            'phone' => 'digits, spaces, brackets, hyphens and a leading +',
+            'code' => 'letters, numbers, dots, underscores, hyphens and slashes',
+            'label' => 'letters, numbers, spaces and the punctuation . , : ; \' ( ) & / + - _',
+            'plain_text' => 'any text except < and >',
+        ];
+
+        return $label . ' contains characters that are not allowed. Use only ' . $allowed[$kind] . '.';
     }
 
     public static function validateNumber($input)
@@ -2027,6 +2069,69 @@ class Validator
     }
 
     /**
+     * Check an uploaded file by its content, not only its name.
+     * Rejects blocked extensions anywhere in the name (chide.exe.pdf), executable or script
+     * content whatever the name says, and files whose leading bytes do not match their extension.
+     *
+     * @return string|null reason the file must be rejected, or null when it is acceptable
+     */
+    public static function uploadRejection(string $srcFile, string $fileName): ?string
+    {
+        if (self::isDangerousPackagedFile($fileName)) {
+            return 'The file name contains a blocked extension';
+        }
+        if (!is_file($srcFile)) {
+            return null;
+        }
+
+        $head = (string) file_get_contents($srcFile, false, null, 0, 16);
+        $mime = class_exists('finfo') ? (string) (new finfo(FILEINFO_MIME_TYPE))->file($srcFile) : (string) mime_content_type($srcFile);
+
+        $executableSignatures = ['MZ', "\x7FELF", "\xCF\xFA\xED\xFE", "\xCE\xFA\xED\xFE", "\xCA\xFE\xBA\xBE", '#!', '<?php', '<?='];
+        foreach ($executableSignatures as $signature) {
+            if (strncmp($head, $signature, strlen($signature)) === 0) {
+                return 'The file content is an executable or a script';
+            }
+        }
+        $executableMimeTypes = [
+            'application/x-msdownload', 'application/x-msdos-program', 'application/x-ms-dos-executable',
+            'application/x-dosexec', 'application/x-executable', 'application/x-mach-binary', 'application/x-sharedlib',
+            'application/x-msi', 'application/x-sh', 'application/x-csh', 'text/x-shellscript',
+            'text/x-php', 'application/x-php', 'application/x-httpd-php',
+        ];
+        if (in_array($mime, $executableMimeTypes, true)) {
+            return 'The file content is an executable or a script';
+        }
+
+        // magic bytes expected for the extension the file claims
+        $extension = strtolower(pathinfo(rtrim(basename($fileName), '. '), PATHINFO_EXTENSION));
+        $ole = "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1";
+        $signatures = [
+            'pdf' => ['%PDF-'],
+            'zip' => ["PK\x03\x04", "PK\x05\x06"],
+            'docx' => ["PK\x03\x04"], 'xlsx' => ["PK\x03\x04"], 'pptx' => ["PK\x03\x04"],
+            'odt' => ["PK\x03\x04"], 'ods' => ["PK\x03\x04"], 'odp' => ["PK\x03\x04"],
+            'doc' => [$ole], 'xls' => [$ole], 'ppt' => [$ole],
+            'rar' => ["Rar!\x1A\x07"],
+        ];
+        if (in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'ico'], true)) {
+            if (@getimagesize($srcFile) === false || strpos($mime, 'image/') !== 0) {
+                return 'The file content is not a valid image';
+            }
+        } elseif (isset($signatures[$extension])) {
+            $matches = false;
+            foreach ($signatures[$extension] as $signature) {
+                $matches = $matches || strncmp($head, $signature, strlen($signature)) === 0;
+            }
+            if (!$matches) {
+                return 'The file content does not match its extension';
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Inspect a SCORM zip before anything is extracted.
      *
      * @return string|null reason the package must be rejected, or null when it is clean
@@ -2161,7 +2266,7 @@ class Tangerine2FA
 
     public static function init()
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $query = getQuery("Utils", "TwoFAInit");
         $res = $db->query($query);
         return $res;
@@ -2170,7 +2275,7 @@ class Tangerine2FA
     // Generate a 6-digit OTP
     public static function generateOtp($useridst, $email)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         if (empty($useridst) || empty($email)) {
             return [
                 "success" => false,
@@ -2211,7 +2316,7 @@ class Tangerine2FA
      */
     public static function hasOtpRateLimitExceeded($useridst, $email, $windowSeconds = 600, $maxAttempts = 5)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $since = gmdate('Y-m-d H:i:s', time() - $windowSeconds);
         $useridst = (int)$useridst;
         $query = "SELECT COUNT(*) AS cnt FROM core_auth_tokens "
@@ -2224,7 +2329,7 @@ class Tangerine2FA
 
     public static function deleteOtp($useridst, $email)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $delQuery = "DELETE FROM core_auth_tokens WHERE useridst='$useridst' OR email ='$email'";
         $delRes = $db->query($delQuery);
 
@@ -2253,7 +2358,7 @@ class Tangerine2FA
         ";
 
         $sender = null;
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
         $emails = [$email];
         if (isSpecialUser()) {
@@ -2281,7 +2386,7 @@ class Tangerine2FA
     // Generate and send OTP
     public static function generateAndSendOtp($useridst)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (empty($useridst)) {
             return [
                 "success" => false,
@@ -2302,7 +2407,7 @@ class Tangerine2FA
                 "message" => "User not found",
             ];
         }
-        $curUser = new \FormaLms\lib\FormaUser($user[1]);
+        $curUser = new \Tangerine365\lib\Tangerine365User($user[1]);
         $email = $curUser->getEmail();
         $username = $curUser->getFirstName();
         if (empty($email) || empty($username)) {
@@ -2380,7 +2485,7 @@ class Tangerine2FA
 
     public static function is2FAEnabled($userid = null)
     {
-        return FormaLms\lib\Get::sett("enable_2fa", "off") === "on" ||
+        return Tangerine365\lib\Get::sett("enable_2fa", "off") === "on" ||
             isSpecialUser($userid);
     }
 
@@ -2390,7 +2495,7 @@ class Tangerine2FA
             return true;
         }
 
-        $appliedtolevel = FormaLms\lib\Get::sett("apply_2fa_to", "admins");
+        $appliedtolevel = Tangerine365\lib\Get::sett("apply_2fa_to", "admins");
         if ($appliedtolevel == "all") {
             return true;
         }
@@ -2412,19 +2517,19 @@ class Tangerine2FA
 
     public static function get2FAExpiryTime()
     {
-        return FormaLms\lib\Get::sett("2fa_expiry_time", 600);
+        return Tangerine365\lib\Get::sett("2fa_expiry_time", 600);
     }
 
     public static function get2FAConfig($userid = null)
     {
-        $twofaExpiryTime = FormaLms\lib\Get::sett("2fa_expiry_time", 600);
-        $twofaEnabled = FormaLms\lib\Get::sett("enable_2fa", "off") === "on";
-        $defaultTwofaMethod = FormaLms\lib\Get::sett("twofa_method", "email");
+        $twofaExpiryTime = Tangerine365\lib\Get::sett("2fa_expiry_time", 600);
+        $twofaEnabled = Tangerine365\lib\Get::sett("enable_2fa", "off") === "on";
+        $defaultTwofaMethod = Tangerine365\lib\Get::sett("twofa_method", "email");
 
         $twofaSecret = "";
         $userTwofaMethod = "";
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $useridst = $userid ? (int)$userid : $currentUser->getIdSt();
 
         $hasSecret = sql_column_exists('core_user', 'twofa_secret');
@@ -2480,9 +2585,9 @@ class Tangerine2FA
 
     public static function getQRCode($useridst, $email)
     {
-        require_once \FormaLms\lib\Forma::inc(_lib_ . "/phpqrcode/qrlib.php");
+        require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . "/phpqrcode/qrlib.php");
 
-        $label = \FormaLms\lib\Get::site_title() ?? self::ISSUER;
+        $label = \Tangerine365\lib\Get::site_title() ?? self::ISSUER;
         $tfa = new TwoFactorAuth(self::ISSUER);
         $secret = self::generateSecret($useridst);
 
@@ -2548,7 +2653,7 @@ class Tangerine2FA
 
     public static function verifyAuthenticatorOTP($otp, $useridst)
     {
-        $aclman = \FormaLms\lib\Forma::getAclManager();
+        $aclman = \Tangerine365\lib\Tangerine365::getAclManager();
         $otp = (string)$otp;
 
         $user = $aclman->getUser($useridst, null);
@@ -2581,7 +2686,7 @@ class Tangerine2FA
         if (!function_exists('is1Gov') || !is1Gov() || empty($userid)) {
             return false;
         }
-        $user = \FormaLms\lib\Forma::getAclManager()->getUser(false, $userid);
+        $user = \Tangerine365\lib\Tangerine365::getAclManager()->getUser(false, $userid);
 
         return !empty($user) && function_exists('is1GovImportedUsers') && !empty(is1GovImportedUsers([(int)$user[ACL_INFO_IDST]]));
     }
@@ -2635,12 +2740,12 @@ function tokenizeWords($string, $minLength = 4)
 
 function getClientID()
 {
-    return FormaLms\lib\Get::sett("client_id", "");
+    return Tangerine365\lib\Get::sett("client_id", "");
 }
 
 function setLastEnter(string $lastEnter)
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if ($lastEnter) {
         $session->set("last_enter", $lastEnter);
     } else {
@@ -2650,20 +2755,20 @@ function setLastEnter(string $lastEnter)
 
 function getLastEnter()
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     return $session->get("last_enter");
 }
 
 function getSuperAdminEmails($includeAdmins = false)
 {
-    $acl = \FormaLms\lib\Forma::getAcl();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $idst_superadmin = $acl_man->getGroupMembers(
         $acl->getGroupST(ADMIN_GROUP_GODADMIN)
     );
     $superAdminEmails = [];
-    $user_manager = new \FormaACLManager();
+    $user_manager = new \Tangerine365ACLManager();
 
     //for super admins emails
     foreach ($idst_superadmin as $idst) {
@@ -2701,10 +2806,10 @@ function getSuperAdminEmails($includeAdmins = false)
  */
 function sendCourseSubscriptionRequest($userId, $courseId): array
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . "/lib/lib.course.php");
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . "/lib/lib.course.php");
 
-    $acl = \FormaLms\lib\Forma::getAcl();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $result = [
         "success" => false,
@@ -2719,7 +2824,7 @@ function sendCourseSubscriptionRequest($userId, $courseId): array
     }
 
     //Fetch user and course details
-    $formaCourse = new FormaCourse($courseId);
+    $formaCourse = new Tangerine365Course($courseId);
     $user_info = $acl_man->getUser($userId, false);
     $course_info = $formaCourse->getAllInfo();
     $adminEmails = getSuperAdminEmails(true);
@@ -2733,7 +2838,7 @@ function sendCourseSubscriptionRequest($userId, $courseId): array
 
     //get email template
     $templateCode = "AUTOMATIC_COURSE_SUBSCRIPTION_REQUEST";
-    $mailTemplateHandler = new \FormaLms\lib\Mailer\Handlers\MailTemplateHandler();
+    $mailTemplateHandler = new \Tangerine365\lib\Mailer\Handlers\MailTemplateHandler();
     $template = $mailTemplateHandler->getTemplate($templateCode);
 
     if (empty($template)) {
@@ -2749,7 +2854,7 @@ function sendCourseSubscriptionRequest($userId, $courseId): array
     $subject =
         "Automated Course Subscription Request for " . ucwords($user_fullname);
     $array_subst = [
-        "[site_name]" => \FormaLms\lib\Get::site_title(),
+        "[site_name]" => \Tangerine365\lib\Get::site_title(),
         "[user_fullname]" => $user_fullname,
         "[user_email]" => $usermail,
         "[course_name]" => ucwords($course_info["name"]),
@@ -2757,12 +2862,12 @@ function sendCourseSubscriptionRequest($userId, $courseId): array
         "[request_date]" => date("l dS F, Y"),
     ];
 
-    $body = \FormaLms\lib\Helpers\HelperTool::shortCodeReplacer(
+    $body = \Tangerine365\lib\Helpers\HelperTool::shortCodeReplacer(
         $body,
         $array_subst
     );
 
-    $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
     $mailer->addReplyTo(strip_tags($usermail));
 
     if ($mailer->SendMail($adminEmails, $subject, $body)) {
@@ -2786,7 +2891,7 @@ function sendCourseSubscriptionRequest($userId, $courseId): array
 function getCourseImage($imgCourse)
 {
     $defaultImageUrl =
-        FormaLms\lib\Get::site_url() .
+        Tangerine365\lib\Get::site_url() .
         _folder_files_ .
         "/appLms/course/course_nologo.png";
     $courseImageBasepath =
@@ -2794,14 +2899,14 @@ function getCourseImage($imgCourse)
         "/" .
         _folder_lms_ .
         "/" .
-        FormaLms\lib\Get::sett("pathcourse");
+        Tangerine365\lib\Get::sett("pathcourse");
     $courseImageBaseUrl =
-        FormaLms\lib\Get::site_url() .
+        Tangerine365\lib\Get::site_url() .
         _folder_files_ .
         "/" .
         _folder_lms_ .
         "/" .
-        FormaLms\lib\Get::sett("pathcourse");
+        Tangerine365\lib\Get::sett("pathcourse");
 
     if (empty($imgCourse)) {
         return $defaultImageUrl;
@@ -2818,7 +2923,7 @@ function getCourseImage($imgCourse)
 
 function getDatabaseDriver()
 {
-    return \FormaLms\lib\Get::cfg("db_type") ?: $cfg["db_type"] ?? "";
+    return \Tangerine365\lib\Get::cfg("db_type") ?: $cfg["db_type"] ?? "";
 }
 
 function isMssql()
@@ -2835,7 +2940,7 @@ function isMysql()
 
 function fsMethod()
 {
-    $fsmethod = \FormaLms\lib\Get::cfg("fsmethod");
+    $fsmethod = \Tangerine365\lib\Get::cfg("fsmethod");
     if ($fsmethod === 'fs') {
         return true;
     }
@@ -2865,7 +2970,7 @@ function getQuery($class = "SmtpHandler", $method = "fetchData", $params = [])
     $dbDriver = getDatabaseDriver();
 
     $className =
-        "\\FormaLms\\db\\queries\\" . $dbDriver . "\\" . $class . "Query";
+        "\\Tangerine365\\db\\queries\\" . $dbDriver . "\\" . $class . "Query";
 
     if (!class_exists($className)) {
         throw new \Exception("Class $className not found");
@@ -3050,8 +3155,8 @@ function timeAgo_old($datetime)
 
 function getUserProfilePicture($idst = null, $userid = null)
 {
-    $imagePath = "/appCore/" . \FormaLms\lib\Get::sett("pathphoto");
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $imagePath = "/appCore/" . \Tangerine365\lib\Get::sett("pathphoto");
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $user = null;
 
@@ -3148,10 +3253,10 @@ if (!function_exists('isUsernameBlacklisted')) {
 if (!function_exists('getCurrentUserIdSt')) {
     function getCurrentUserIdSt()
     {
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             return null;
         }
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         return $currentUser ? $currentUser->getIdSt() : null;
     }
 }
@@ -3159,7 +3264,7 @@ if (!function_exists('getCurrentUserIdSt')) {
 if (!function_exists('isLdapUser')) {
     function isLdapUser($userId = null)
     {
-        $useridst = !empty($userId) ? (int)$userId : (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $useridst = !empty($userId) ? (int)$userId : (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $sql = "SELECT is_ldap FROM core_user WHERE idst = {$useridst}";
         $result = sql_query($sql);
         if ($row = sql_fetch_assoc($result)) {
@@ -3172,7 +3277,7 @@ if (!function_exists('isLdapUser')) {
 if (!function_exists('logOutOfCourse')) {
     function logOutOfCourse()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         //if a course is selected the selection is deleted
         if ($session->has('idCourse')) {
             TrackUser::closeSessionCourseTrack();

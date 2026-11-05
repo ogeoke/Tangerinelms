@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 //require_once( 'core/class/class.listview.php' );
 //require_once( 'core/class/class.treedb.php' );
@@ -508,7 +509,7 @@ class HomeDirDb extends TreeDb
         $this->table = $GLOBALS['prefix_lms'] . '_homerepo_dir';
         $this->fields = ['id' => 'id', 'idParent' => 'idParent', 'path' => 'path', 'lev' => 'lev'];
         if ($idUser === null) {
-            $this->hd_idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $this->hd_idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         } else {
             $this->hd_idUser = $idUser;
         }
@@ -679,8 +680,8 @@ function manHomerepo_saveIdResource($idFolder, $idResource, $objectType, $title,
             . " VALUES ( '"
             . (int) $idFolder . "','" . (int) $idResource . "','"
             . (int) (isset($arrParam['idCategory']) ? ($arrParam['idCategory']) : '') . "','"
-            . (int) (isset($arrParam['idUser']) ? ($arrParam['idUser']) : (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) . "','"
-            . (int) (isset($arrParam['idAuthor']) ? ($arrParam['idAuthor']) : (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) . "','"
+            . (int) (isset($arrParam['idUser']) ? ($arrParam['idUser']) : (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) . "','"
+            . (int) (isset($arrParam['idAuthor']) ? ($arrParam['idAuthor']) : (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) . "','"
             . $objectType . "','"
             . sanitizeData($title) . "','"
             . (isset($arrParam['version']) ? (sanitizeData($arrParam['version'])) : '') . "','"
@@ -700,7 +701,7 @@ function manHomerepo_update($idFolder, $idObject, &$arrParam)
     $query = 'UPDATE %lms_homerepo'
             . " SET idFolder = '" . (int) $idFolder . "',"
             . " idCategory = '" . (int) (isset($arrParam['idCategory']) ? ($arrParam['idCategory']) : '') . "',"
-            . " idAuthor = '" . (int) (isset($arrParam['idAuthor']) ? ($arrParam['idAuthor']) : (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) . "',"
+            . " idAuthor = '" . (int) (isset($arrParam['idAuthor']) ? ($arrParam['idAuthor']) : (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) . "',"
             . " version = '" . (isset($arrParam['version']) ? (sanitizeData($arrParam['version'])) : '') . "',"
             . " difficult = '" . (isset($arrParam['difficult']) ? ($arrParam['difficult']) : '') . "',"
             . " description = '" . (isset($arrParam['description']) ? (sanitizeData($arrParam['description'])) : '') . "',"
@@ -850,7 +851,7 @@ function &manHomerepo_CreateTreeView($withContents = true, $multiSelect = false,
         //$listView->cancel = $treeView->cancel;
 
         $dataRetriever->setFilterTypes($lotypes);
-        $dataRetriever->setUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $dataRetriever->setUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $dataRetriever->setFolder($treeView->selectedFolder);
         $dataRetriever->setOpShowId($listView->_getOpShowItemId());
         $dataRetriever->setOpPlayId($listView->_getOpPlayItemId());

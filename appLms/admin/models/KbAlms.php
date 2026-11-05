@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class KbAlms extends Model
 {
@@ -22,7 +23,7 @@ class KbAlms extends Model
     public function __construct()
     {
         require_once _base_ . '/lib/lib.json.php';
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->json = new Services_JSON();
         parent::__construct();
     }
@@ -594,7 +595,7 @@ class KbAlms extends Model
     public function getFolderTranslations($node_id, $array = false)
     {
         if ($node_id == 0) {
-            $node_title = FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', ''));
+            $node_title = Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', ''));
         }
 
         $query = 'SELECT * FROM %lms_kb_tree_info WHERE id_dir=' . (int) $node_id;
@@ -686,7 +687,7 @@ class KbAlms extends Model
      */
     public function deleteFolder($node_id, $onlyLeaf = false)
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();;
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();;
         $folder = $this->getFolderById($node_id);
 
         if (!$folder) {
@@ -849,7 +850,7 @@ class KbAlms extends Model
     {
         require_once _lms_ . '/lib/lib.subscribe.php';
         $res = [];
-        $user_id = ($user_id > 0 ? $user_id : \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_id = ($user_id > 0 ? $user_id : \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         $allowed_status = [
             _CUS_SUBSCRIBED,
@@ -877,9 +878,9 @@ class KbAlms extends Model
         $res = [];
 
         if (empty($user_id)) {
-            $arr_st = \FormaLms\lib\FormaUser::getCurrentUser()->getArrst();
+            $arr_st = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrst();
         } else {
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $arr_st = $acl->getUserAllST($user_id);
         }
         if (empty($arr_st)) {
@@ -904,12 +905,12 @@ class KbAlms extends Model
         $res = [];
 
         if (empty($user_id)) {
-            $arr_st = \FormaLms\lib\FormaUser::getCurrentUser()->getArrst();
+            $arr_st = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrst();
         } else {
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $arr_st = $acl->getUserAllST($user_id);
         }
-        $arr_st = \FormaLms\lib\FormaUser::getCurrentUser()->getArrst();
+        $arr_st = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrst();
         if (empty($arr_st)) {
             $arr_st = [0];
         }
@@ -930,8 +931,8 @@ class KbAlms extends Model
     public function getSearchFilter($user_id = false, $filter_text = false, $course_filter = false, $res_id = false)
     {
         $res = [
-            'show_what' => (FormaLms\lib\Get::sett('kb_show_uncategorized') == 'on' ? 'all' : 'categorized'),
-            'show_only_visible_by_user' => (FormaLms\lib\Get::sett('kb_filter_by_user_access') == 'on' ? true : false),
+            'show_what' => (Tangerine365\lib\Get::sett('kb_show_uncategorized') == 'on' ? 'all' : 'categorized'),
+            'show_only_visible_by_user' => (Tangerine365\lib\Get::sett('kb_filter_by_user_access') == 'on' ? true : false),
             'where' => false,
             'search' => '',
         ];
@@ -984,15 +985,15 @@ class KbAlms extends Model
 
     public function checkResourcePerm($res_id, $user_id = false, $course_filter = false)
     {
-        $user_id = (empty($user_id) ? \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() : $user_id);
+        $user_id = (empty($user_id) ? \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() : $user_id);
 
         $filter = $this->getSearchFilter(false, false, $course_filter, $res_id);
 
         $fields = 'COUNT(*) as tot';
         $qtxt = 'SELECT ' . $fields . ' FROM %lms_kb_res as kr WHERE ' . $filter['where'];
 
-        $q = \FormaLms\lib\Forma::db()->query($qtxt);
-        $row = \FormaLms\lib\Forma::db()->fetch_assoc($q);
+        $q = \Tangerine365\lib\Tangerine365::db()->query($qtxt);
+        $row = \Tangerine365\lib\Tangerine365::db()->fetch_assoc($q);
 
         return $row['tot'] > 0 ? true : false;
     }

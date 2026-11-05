@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 require_once _adm_ . '/lib/lib.sessionsave.php';
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -41,7 +42,7 @@ define('TEST_CREATE_TOKENS_MAX', 20);
 
 function issueTestCreateToken()
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $tokens = $session->get(TEST_CREATE_TOKENS, []);
 
     $token = bin2hex(random_bytes(16));
@@ -59,9 +60,9 @@ function addtest($object_test)
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
     if (!is_a($object_test, 'Learning_Test')) {
-        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+        \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
         Util::jump_to('' . $object_test->back_url . '&amp;create_result=0');
     }
 
@@ -127,9 +128,9 @@ function instest()
 {
     checkPerm('view', false, 'storage');
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.test.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.test.php');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     if (trim($_REQUEST['title']) == '') {
         $_REQUEST['title'] = $lang->def('_NOTITLE');
@@ -137,8 +138,8 @@ function instest()
 
     // a creation form already processed (double submit, replayed request) must not create another test:
     // answer with the outcome of the first submission instead
-    $create_token = FormaLms\lib\Get::req('create_token', DOTY_ALPHANUM, '');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $create_token = Tangerine365\lib\Get::req('create_token', DOTY_ALPHANUM, '');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $create_tokens = $session->get(TEST_CREATE_TOKENS, []);
     if ($create_token !== '' && !empty($create_tokens[$create_token])) {
         Util::jump_to('' . urldecode($_REQUEST['back_url']) . '&id_lo=' . (int)$create_tokens[$create_token] . '&create_result=1');
@@ -148,10 +149,10 @@ function instest()
     INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
     ( author, title, description, obj_type)
         VALUES
-    ( '" . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . sanitizeData($_REQUEST['title']) . "', '" . sanitizeData($_REQUEST['textof']) . "', '" . $_REQUEST['obj_type'] . "' )";
+    ( '" . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . sanitizeData($_REQUEST['title']) . "', '" . sanitizeData($_REQUEST['textof']) . "', '" . $_REQUEST['obj_type'] . "' )";
 
     if (!sql_query($ins_query)) {
-        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+        \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
         Util::jump_to('' . urldecode($_REQUEST['back_url']) . '&create_result=0');
     }
 
@@ -165,7 +166,7 @@ function instest()
         $session->save();
     }
 
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Object Creation', 'Test created', 'learning_object.created', 'test', $id_test, $_REQUEST['title'] ?? null);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Object Creation', 'Test created', 'learning_object.created', 'test', $id_test, $_REQUEST['title'] ?? null);
 
     $test = Learning_Test::load($id_test);
 
@@ -182,7 +183,7 @@ function instest()
 function modtest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $id_test = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -195,7 +196,7 @@ function modtest()
 function uptest(?Learning_Test $obj_test = null)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $id_test = isset($obj_test) && is_object($obj_test) ? $obj_test->getId() : importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -219,7 +220,7 @@ function uptest(?Learning_Test $obj_test = null)
             return;
         }
 
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Object Update', 'Test title/description updated', 'learning_object.updated', 'test', $id_test, $_REQUEST['title'] ?? null);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Object Update', 'Test title/description updated', 'learning_object.updated', 'test', $id_test, $_REQUEST['title'] ?? null);
 
         if (isset($obj_test) && is_object($obj_test)) {
             require_once _lms_ . '/class.module/track.object.php';
@@ -272,15 +273,15 @@ function getTestHeaderData($idTest, $back_url, $active_tab = 'questions')
 function modtestgui($object_test)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     if (!is_a($object_test, 'Learning_Test')) {
-        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+        \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
         Util::jump_to('' . $object_test->back_url . '&amp;create_result=0');
     }
 
-    if (\FormaLms\lib\Forma::errorsExists()) {
-        UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+    if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+        UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
     }
 
     $url_encode = urlencode($object_test->back_url);
@@ -304,7 +305,7 @@ function modtestgui($object_test)
     $correct_sequence = 1;
     $seq_error_detected = false;
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
     $all_canonical_types = Question::getAllTypes();
 
     $type_acronyms = [
@@ -380,7 +381,7 @@ function modtestgui($object_test)
     }
 
     // Enqueue test.js
-    cout(Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/test/test.js', true, true), 'page_head');
+    cout(Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/test/test.js', true, true), 'page_head');
 
     // Operation feedback message
     if (isset($_GET['mod_operation'])) {
@@ -406,7 +407,7 @@ function modtestgui($object_test)
         'authentic_request' => Util::getSignature(),
     ]);
 
-    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+    $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
         'test_questions_list.html.twig',
         $template_data,
         _templates_ . '/standard/layout/appLms/test'
@@ -419,7 +420,7 @@ function modtestgui($object_test)
 function movequestion($direction)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idQuest = importVar('idQuest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -459,7 +460,7 @@ function movequestion($direction)
 function movequest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -529,7 +530,7 @@ function fixQuestSequence($redirect = true)
 function fixPageSequence($id_test)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     list($tot_quest) = sql_fetch_row(sql_query('
     SELECT COUNT(*)
@@ -564,7 +565,7 @@ function fixPageSequence($id_test)
 function istanceQuest($type_of_quest, $id)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $re_quest = sql_query('
     SELECT type_file, type_class
@@ -575,7 +576,7 @@ function istanceQuest($type_of_quest, $id)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
     $quest_obj = new $type_class($id);
 
     return $quest_obj;
@@ -585,7 +586,7 @@ function istanceQuest($type_of_quest, $id)
 function addquest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
 
@@ -615,7 +616,7 @@ function addquest()
         $type_quest = $var_loaded['type_quest'];
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/question.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/question.php');
 
     quest_create($type_quest, $idTest, 'index.php?modname=test&op=modtestgui&test_saved=' . $var_save);
 }
@@ -624,7 +625,7 @@ function addquest()
 function modquest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idQuest = importVar('idQuest', true, 0);
 
@@ -659,7 +660,7 @@ function modquest()
         $type_quest = $var_loaded['type_quest'];
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/question.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/question.php');
 
     quest_edit($type_quest, $idQuest, 'index.php?modname=test&op=modtestgui&test_saved=' . $var_save);
 }
@@ -669,7 +670,7 @@ function delquest()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idQuest = importVar('idQuest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -708,7 +709,7 @@ function defmodality()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     require_once _base_ . '/lib/lib.json.php';
 
@@ -816,7 +817,7 @@ function defmodality()
         'extra_html' => $eventResult['htmlData'] ?? '',
     ]);
 
-    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+    $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
         'test_options.html.twig',
         $template_data,
         _templates_ . '/standard/layout/appLms/test'
@@ -832,7 +833,7 @@ function updatemodality()
 
     require_once _base_ . '/lib/lib.json.php';
     $json = new Services_JSON();
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -895,11 +896,11 @@ function updatemodality()
         retain_answers_history = '" . ($_REQUEST['retain_answers_history'] ? 1 : 0) . "',
         max_attempt = '" . (int)$_REQUEST['max_attempt'] . "'"
         . ($time_dependent == 2 && $_REQUEST['display_type'] == 0 ? ' ,time_dependent = 0 ' : '')
-        . ' ,use_suspension = ' . FormaLms\lib\Get::req('use_suspension', DOTY_INT, 0) .
-        " ,suspension_num_attempts = '" . FormaLms\lib\Get::req('suspension_num_attempts', DOTY_INT, 0) . "' " .
-        " ,suspension_num_hours = '" . FormaLms\lib\Get::req('suspension_num_hours', DOTY_INT, 0) . "' " .
-        ' ,suspension_prerequisites = ' . FormaLms\lib\Get::req('suspension_prerequisites', DOTY_INT, 0) . ' ' .
-        ' ,mandatory_answer = ' . FormaLms\lib\Get::req('mandatory_answer', DOTY_INT, 0) . $proctoringQuery .
+        . ' ,use_suspension = ' . Tangerine365\lib\Get::req('use_suspension', DOTY_INT, 0) .
+        " ,suspension_num_attempts = '" . Tangerine365\lib\Get::req('suspension_num_attempts', DOTY_INT, 0) . "' " .
+        " ,suspension_num_hours = '" . Tangerine365\lib\Get::req('suspension_num_hours', DOTY_INT, 0) . "' " .
+        ' ,suspension_prerequisites = ' . Tangerine365\lib\Get::req('suspension_prerequisites', DOTY_INT, 0) . ' ' .
+        ' ,mandatory_answer = ' . Tangerine365\lib\Get::req('mandatory_answer', DOTY_INT, 0) . $proctoringQuery .
         " WHERE idTest = '$idTest'";
 
     Events::trigger('lms.defmodality.updated', ['idTest' => $idTest, 'tutorComment' => $_REQUEST['tutor_comment'], 'showTutorComment' => $_REQUEST['show_tutor_comment']]);
@@ -916,7 +917,7 @@ function deftime()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     require_once _base_ . '/lib/lib.form.php';
 
@@ -973,7 +974,7 @@ function deftime()
                     'seconds' => $seconds,
                 ]);
 
-                $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+                $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
                     'test_time_management.html.twig',
                     $template_data,
                     _templates_ . '/standard/layout/appLms/test'
@@ -1002,7 +1003,7 @@ function deftime()
                     'seconds' => $seconds,
                 ]);
 
-                $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+                $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
                     'test_time_management.html.twig',
                     $template_data,
                     _templates_ . '/standard/layout/appLms/test'
@@ -1019,7 +1020,7 @@ function deftime()
             'time_dependent' => (int)$time_dependent,
         ]);
 
-        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
             'test_time_management.html.twig',
             $template_data,
             _templates_ . '/standard/layout/appLms/test'
@@ -1032,7 +1033,7 @@ function deftime()
 // XXX: updatetime
 function updatetime()
 {
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -1058,7 +1059,7 @@ function updatetime()
 
     $error = false;
     if (!sql_query($update_query)) {
-        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+        \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
         $error = true;
     }
     auditTestSettings($idTest, $before, 'Test Time Limit Update', 'Test time limit updated', !$error);
@@ -1080,7 +1081,7 @@ function modassigntime()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
@@ -1235,7 +1236,7 @@ function defpoint()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     require_once _base_ . '/lib/lib.form.php';
 
@@ -1258,7 +1259,7 @@ function defpoint()
 
     $max_score = 0;
     while (list($idQuest, $type_quest, $type_file, $type_class, $title_quest, $difficult) = sql_fetch_row($re_quest)) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
         $quest_obj = new $type_class($idQuest);
 
         $max_score += $quest_obj->getMaxScore();
@@ -1271,7 +1272,7 @@ function defpoint()
         'max_score' => $max_score,
     ]);
 
-    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+    $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
         'test_scores_management.html.twig',
         $template_data,
         _templates_ . '/standard/layout/appLms/test'
@@ -1285,7 +1286,7 @@ function updatepoint()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -1315,7 +1316,7 @@ function modassignpoint()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
@@ -1346,7 +1347,7 @@ function modassignpoint()
             SET difficult = '" . (int)$_REQUEST['new_difficult_quest'][$idQuest] . "'
             WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int)$idQuest . "'");
 
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
             $score_assign[$idQuest] = $quest_obj->setMaxScore($_REQUEST['new_score_quest'][$idQuest]);
         }
@@ -1400,7 +1401,7 @@ function modassignpoint()
     //table body--------------------------------------------------------
 
     while (list($idQuest, $type_quest, $type_file, $type_class, $title_quest, $difficult) = sql_fetch_row($re_quest)) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
         $quest_obj = new $type_class($idQuest);
 
         if (isset($_REQUEST['new_score_quest'][$idQuest])) {
@@ -1533,7 +1534,7 @@ function modassignpoint()
 function importquest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -1550,7 +1551,7 @@ function importquest()
         'authentic_request' => Util::getSignature(),
     ]);
 
-    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+    $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
         'test_import.html.twig',
         $template_data,
         _templates_ . '/standard/layout/appLms/test'
@@ -1562,7 +1563,7 @@ function importquest()
 function doimportquest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -1572,13 +1573,13 @@ function doimportquest()
 
     $qb_man = new QuestBankMan();
 
-    $file_format = FormaLms\lib\Get::req('file_format', DOTY_INT, 0);
-    $file_encode = FormaLms\lib\Get::req('file_encode', DOTY_ALPHANUM, 'utf-8');
-    $autocreate_categories = FormaLms\lib\Get::req('autocreate_categories', DOTY_BOOL, false);
+    $file_format = Tangerine365\lib\Get::req('file_format', DOTY_INT, 0);
+    $file_encode = Tangerine365\lib\Get::req('file_encode', DOTY_ALPHANUM, 'utf-8');
+    $autocreate_categories = Tangerine365\lib\Get::req('autocreate_categories', DOTY_BOOL, false);
     $import_file = !empty($_FILES['import_file']['tmp_name']) ? $_FILES['import_file']['tmp_name'] : null;
 
     if (!isset($_FILES['import_file']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
-        \FormaLms\lib\Forma::addError('Please select a valid file to upload.');
+        \Tangerine365\lib\Tangerine365::addError('Please select a valid file to upload.');
         Util::jump_to('index.php?modname=test&op=importquest&idTest=' . $idTest . '&back_url=' . $back_coded);
     }
 
@@ -1595,7 +1596,7 @@ function doimportquest()
     fixQuestSequence();
 
     if (isset($import_result['error']) && $import_result['error'] === true) {
-        \FormaLms\lib\Forma::addError(htmlspecialchars($import_result['message']));
+        \Tangerine365\lib\Tangerine365::addError(htmlspecialchars($import_result['message']));
         Util::jump_to('index.php?modname=test&op=importquest&idTest=' . $idTest . '&back_url=' . $back_coded);
     } else {
         $total_success = 0;
@@ -1618,7 +1619,7 @@ function doimportquest()
 function exportquest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -1627,7 +1628,7 @@ function exportquest()
     require_once _lms_ . '/lib/lib.quest_bank.php';
     $qb_man = new QuestBankMan();
 
-    $file_format = FormaLms\lib\Get::req('export_quest_select', DOTY_INT, 0);
+    $file_format = Tangerine365\lib\Get::req('export_quest_select', DOTY_INT, 0);
 
     $quests = [];
 
@@ -1651,7 +1652,7 @@ function exportquest()
 function exportquestqb()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -1706,13 +1707,13 @@ function doexportquestqb()
 {
     require_once _lms_ . '/lib/lib.quest_bank.php';
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
     $back_url = urldecode(importVar('back_url'));
     $back_coded = htmlentities(urlencode($back_url));
     $qb_man = new QuestBankMan();
 
-    $quest_category = FormaLms\lib\Get::req('quest_category', DOTY_INT, 0);
-    $id_test = FormaLms\lib\Get::pReq('idTest', DOTY_INT);
+    $quest_category = Tangerine365\lib\Get::req('quest_category', DOTY_INT, 0);
+    $id_test = Tangerine365\lib\Get::pReq('idTest', DOTY_INT);
 
     if (isset($_REQUEST['undo'])) {
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $id_test . '&back_url=' . $back_coded);
@@ -1734,7 +1735,7 @@ function doexportquestqb()
                         WHERE q.idQuest IN (' . implode(',', $quest_selection) . ')');
 
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
             $new_id = $quest_obj->copy(0);
         }
@@ -1757,7 +1758,7 @@ function _getTestMaxScore($idTest)
 
     $max_score = 0;
     while (list($idQuest, $type_quest, $type_file, $type_class, $title_quest, $difficult) = sql_fetch_row($re_quest)) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
         $quest_obj = new $type_class($idQuest);
         $max_score += $quest_obj->getMaxScore();
     }
@@ -1792,8 +1793,8 @@ function feedbackman()
     require_once _lms_ . '/lib/lib.questcategory.php';
     require_once _lms_ . '/lib/lib.assessment_rule.php';
 
-    $id_test = FormaLms\lib\Get::gReq('idTest', DOTY_INT, 0);
-    $back_url = urldecode(FormaLms\lib\Get::gReq('back_url', DOTY_STRING));
+    $id_test = Tangerine365\lib\Get::gReq('idTest', DOTY_INT, 0);
+    $back_url = urldecode(Tangerine365\lib\Get::gReq('back_url', DOTY_STRING));
     $url_encode = htmlentities(urlencode($back_url));
     $back_link_url = 'index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $id_test . '&amp;back_url=' . $url_encode;
     $url_base = 'index.php?modname=test&idTest=' . $id_test . '&back_url=' . $url_encode . '&op=';
@@ -1836,7 +1837,7 @@ function feedbackman()
         'categories' => $categories_data,
     ]);
 
-    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+    $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
         'test_feedback_management.html.twig',
         $template_data,
         _templates_ . '/standard/layout/appLms/test'
@@ -1849,7 +1850,7 @@ function coursereportMan()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.json.php';
@@ -1889,14 +1890,14 @@ function coursereportMan()
 
 function updatecoursereport()
 {
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
     $url_coded = htmlentities(urlencode($back_url));
 
     if (!$queryResponse) {
-        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+        \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
     }
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
@@ -1910,16 +1911,16 @@ function addfbkrule()
     require_once _lms_ . '/lib/lib.questcategory.php';
     require_once _lms_ . '/lib/lib.assessment_rule.php';
 
-    $id_test = FormaLms\lib\Get::gReq('idTest', DOTY_INT, 0);
-    $cat_id = FormaLms\lib\Get::gReq('cat_id', DOTY_INT, 0);
-    $back_url = urldecode(FormaLms\lib\Get::gReq('back_url', DOTY_STRING));
+    $id_test = Tangerine365\lib\Get::gReq('idTest', DOTY_INT, 0);
+    $cat_id = Tangerine365\lib\Get::gReq('cat_id', DOTY_INT, 0);
+    $back_url = urldecode(Tangerine365\lib\Get::gReq('back_url', DOTY_STRING));
     $url_encode = htmlentities(urlencode($back_url));
     $url_base = 'index.php?modname=test&idTest=' . $id_test . '&back_url=' . $url_encode . '&op=';
     $back_link_url = $url_base . 'feedbackman';
 
     $asrule = new AssessmentRuleManager($id_test);
 
-    $save = FormaLms\lib\Get::pReq('save', DOTY_INT, 0);
+    $save = Tangerine365\lib\Get::pReq('save', DOTY_INT, 0);
     if ($save) {
         $asrule->save();
         auditTest($id_test, 'Test Feedback Rule Creation', 'Feedback rule added to test', 'learning_object.updated');
@@ -1958,17 +1959,17 @@ function editfbkrule()
     require_once _lms_ . '/lib/lib.questcategory.php';
     require_once _lms_ . '/lib/lib.assessment_rule.php';
 
-    $rule_id = FormaLms\lib\Get::gReq('item_id', DOTY_INT, 0);
-    $id_test = FormaLms\lib\Get::gReq('idTest', DOTY_INT, 0);
-    $cat_id = FormaLms\lib\Get::gReq('cat_id', DOTY_INT, 0);
-    $back_url = urldecode(FormaLms\lib\Get::gReq('back_url', DOTY_STRING));
+    $rule_id = Tangerine365\lib\Get::gReq('item_id', DOTY_INT, 0);
+    $id_test = Tangerine365\lib\Get::gReq('idTest', DOTY_INT, 0);
+    $cat_id = Tangerine365\lib\Get::gReq('cat_id', DOTY_INT, 0);
+    $back_url = urldecode(Tangerine365\lib\Get::gReq('back_url', DOTY_STRING));
     $url_encode = htmlentities(urlencode($back_url));
     $url_base = 'index.php?modname=test&idTest=' . $id_test . '&back_url=' . $url_encode . '&op=';
     $back_link_url = $url_base . 'feedbackman';
 
     $asrule = new AssessmentRuleManager($id_test);
 
-    $save = FormaLms\lib\Get::pReq('save', DOTY_INT, 0);
+    $save = Tangerine365\lib\Get::pReq('save', DOTY_INT, 0);
     if ($save) {
         $asrule->save();
         auditTest($id_test, 'Test Feedback Rule Update', 'Feedback rule updated', 'learning_object.updated', ['context' => ['Rule ID' => $rule_id]]);
@@ -2003,15 +2004,15 @@ function delfbkrule()
     require_once _lms_ . '/lib/lib.questcategory.php';
     require_once _lms_ . '/lib/lib.assessment_rule.php';
 
-    $rule_id = FormaLms\lib\Get::gReq('item_id', DOTY_INT, 0);
-    $id_test = FormaLms\lib\Get::gReq('idTest', DOTY_INT, 0);
-    $back_url = urldecode(FormaLms\lib\Get::gReq('back_url', DOTY_STRING));
+    $rule_id = Tangerine365\lib\Get::gReq('item_id', DOTY_INT, 0);
+    $id_test = Tangerine365\lib\Get::gReq('idTest', DOTY_INT, 0);
+    $back_url = urldecode(Tangerine365\lib\Get::gReq('back_url', DOTY_STRING));
     $url_encode = htmlentities(urlencode($back_url));
     $url_base = 'index.php?modname=test&idTest=' . $id_test . '&back_url=' . $url_encode . '&op=';
 
     $asrule = new AssessmentRuleManager($id_test);
 
-    if (FormaLms\lib\Get::gReq('confirm', DOTY_INT, 0)) { //TODO: change me
+    if (Tangerine365\lib\Get::gReq('confirm', DOTY_INT, 0)) { //TODO: change me
         $asrule->delete($rule_id);
         auditTest($id_test, 'Test Feedback Rule Deletion', 'Feedback rule removed from test', 'learning_object.updated', ['context' => ['Rule ID' => $rule_id]]);
         Util::jump_to($url_base . 'feedbackman');
@@ -2023,7 +2024,7 @@ function deleteSelectedQuestions()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
     $getIdQuest = importVar('idQuest');
     $idQuestArray = (explode(",", $getIdQuest));
     $idQuestList = implode(',', array_map('intval', $idQuestArray));
@@ -2058,7 +2059,7 @@ function deleteSelectedQuestions()
 function triggerEvent($idTest, $operation)
 {
     $test_title = sql_fetch_row(sql_query("SELECT title FROM %lms_test WHERE idTest = '" . (int)$idTest . "'"));
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Question Deletion', 'Questions removed from test', 'learning_object.question_deleted', 'test', (int)$idTest, $test_title[0] ?? null, [
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Question Deletion', 'Questions removed from test', 'learning_object.question_deleted', 'test', (int)$idTest, $test_title[0] ?? null, [
         'context' => ['Operation' => $operation],
     ]);
 
@@ -2074,12 +2075,12 @@ function getTestSnapshot($idTest)
 function auditTest($idTest, $action, $summary, $eventType, array $event = [])
 {
     list($testTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int)$idTest));
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'test', (int)$idTest, $testTitle, $event);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'test', (int)$idTest, $testTitle, $event);
 }
 
 function auditTestSettings($idTest, array $before, $action, $summary, $saved = true)
 {
-    $changes = \FormaLms\lib\Audit\AuditLog::diff($before, getTestSnapshot($idTest), ['html' => ['description']]);
+    $changes = \Tangerine365\lib\Audit\AuditLog::diff($before, getTestSnapshot($idTest), ['html' => ['description']]);
     if ($saved && !$changes) {
         return;
     }
@@ -2090,7 +2091,7 @@ function deleteAllQuestions()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -2121,7 +2122,7 @@ function downloadCSV()
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
     $back_coded = htmlentities(urlencode($back_url));
-    $file = FormaLms\lib\Get::rel_path('files_lms') . "/templates/test_question_template.csv";
+    $file = Tangerine365\lib\Get::rel_path('files_lms') . "/templates/test_question_template.csv";
     if (file_exists($file)) {
         require_once _base_ . '/lib/lib.download.php';
         $csv = file_get_contents($file);
@@ -2157,7 +2158,7 @@ switch ($GLOBALS['op']) {
         break;
     case 'uptest':
         $idTest = importVar('idTest', true, 0);
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int)$idTest . "'");
         $test_type = $db->fetch_row($res);
         $object_test = createLO($test_type[0], $idTest);
@@ -2166,7 +2167,7 @@ switch ($GLOBALS['op']) {
         break;
 
     case 'modtestgui':
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
         if (isset($_GET['test_saved']) || isset($_REQUEST['test_saved'])) {
             //other enter
             $var_save = importVar('test_saved');
@@ -2180,7 +2181,7 @@ switch ($GLOBALS['op']) {
             $back_url = importVar('back_url');
         }
         $test_type = importVar('test_type', false, 'test');
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int)$idTest . "'");
         $test_type = $db->fetch_row($res);
         $object_test = createLO($test_type[0], $idTest);

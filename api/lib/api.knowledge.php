@@ -1,18 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  */
 
-use FormaLms\lib\FormaUser;
-use FormaLms\lib\Get;
+use Tangerine365\lib\Tangerine365User;
+use Tangerine365\lib\Get;
 use Plugin\KnowledgeRepository\KnowledgeService;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
@@ -402,7 +404,7 @@ class Knowledge_API extends API
             return ['success' => false, 'message' => 'Item not found'];
         }
 
-        $currentUser = FormaUser::getCurrentUser();
+        $currentUser = Tangerine365User::getCurrentUser();
         $this->service->recordView((int)$item['id'], $currentUser ? (int)$currentUser->getIdSt() : null, 'mobile');
 
         $grouped = $this->service->getAttachmentsGroupedByContent((int)$item['id']);

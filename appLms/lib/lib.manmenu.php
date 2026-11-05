@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: lib.manmenu.php 813 2006-11-27 15:45:33Z fabio $
@@ -22,7 +23,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 function createCourseMenuFromCustom($id_custom, $id_course, $group_idst)
 {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $menucustom_course_upquery = 'UPDATE %lms_course SET id_menucustom=' . $id_custom . ' WHERE idCourse=' . $id_course;
     sql_query($menucustom_course_upquery);
@@ -119,10 +120,10 @@ function getFirstCustomMenuIdByTenant($tenantId = null)
 		FROM %lms_menucustom
 		WHERE 1=1" . $tenantFilter . "
 		ORDER BY title";
-    $re_custom = \FormaLms\db\DbConn::getInstance()->query($query);
+    $re_custom = \Tangerine365\db\DbConn::getInstance()->query($query);
 
-    if ($re_custom && \FormaLms\db\DbConn::getInstance()->num_rows($re_custom)) {
-        list($res) = \FormaLms\db\DbConn::getInstance()->fetch_row($re_custom);
+    if ($re_custom && \Tangerine365\db\DbConn::getInstance()->num_rows($re_custom)) {
+        list($res) = \Tangerine365\db\DbConn::getInstance()->fetch_row($re_custom);
     }
 
     return $res;
@@ -178,10 +179,10 @@ function getCustomMenuIdByName($name, $tenantId = null)
 		SELECT idCustom
 		FROM %lms_menucustom
 		WHERE title='" . sanitizeData($name) . "'" . $tenantFilter . " LIMIT 0,1";
-    $re_custom = \FormaLms\db\DbConn::getInstance()->query($query);
+    $re_custom = \Tangerine365\db\DbConn::getInstance()->query($query);
 
-    if ($re_custom && \FormaLms\db\DbConn::getInstance()->num_rows($re_custom)) {
-        list($res) = \FormaLms\db\DbConn::getInstance()->fetch_row($re_custom);
+    if ($re_custom && \Tangerine365\db\DbConn::getInstance()->num_rows($re_custom)) {
+        list($res) = \Tangerine365\db\DbConn::getInstance()->fetch_row($re_custom);
     }
 
     return $res;
@@ -293,7 +294,7 @@ function courseMenuMatchesCustom($idCustom, $idCourse)
  */
 function courseMenuPermissionsMatchCustom($idCustom, $idCourse)
 {
-    $aclManager = \FormaLms\lib\Forma::getAclManager();
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
     $levels = CourseLevel::getTranslatedLevels();
     $roleBasePath = '/lms/course/private/';
 
@@ -434,7 +435,7 @@ function correctTenantCoursesMenu($tenantId, $dryRun = false)
                 if (!$dryRun) {
                     $courseLevels = $courseMan->getCourseIdstGroupLevel($courseId);
                     if (empty($courseLevels) || implode('', $courseLevels) === '') {
-                        $courseLevels = FormaCourse::createCourseLevel($courseId);
+                        $courseLevels = Tangerine365Course::createCourseLevel($courseId);
                     }
 
                     $courseMan->removeCourseRole($courseId);
@@ -639,7 +640,7 @@ function &getCustomLevelSt($id_custom)
 {
     $map = [];
     $levels = CourseLevel::getTranslatedLevels();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     // find all the group created for this menu custom for permission management
     foreach ($levels as $level => $levelName) {
@@ -664,7 +665,7 @@ function &getModuleRoleSt($module_name, $all_token, $flip = false)
 {
     $map = [];
     $levels = CourseLevel::getTranslatedLevels();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     // find the idst of all the role of the selected module
     foreach ($all_token as $token) {
@@ -693,7 +694,7 @@ function createPermForCourse($group_idst, $id_course)
     $basePerm = '/lms/course/private/';
     $map = [];
     $levels = CourseLevel::getTranslatedLevels();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $cut_at = strlen($basePerm);
 
     // find the idst of all the role of the selected module
@@ -727,7 +728,7 @@ function createPermForCourse($group_idst, $id_course)
 function createModuleRoleForCourse($id_course, $module_name, $tokens)
 {
     $basePerm = '/lms/course/private/';
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $role_and_id = [];
     if (!is_array($tokens)) {
@@ -761,7 +762,7 @@ function getAllModulesPermissionSt($group_idst, $idst_cast = false)
 {
     $old_perm = [];
     $levels = CourseLevel::getTranslatedLevels();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     // find all the roles associated to the main groups
     foreach ($levels as $level => $levelName) {
@@ -841,7 +842,7 @@ function &fromStToToken(&$map_idst_roles, &$token)
      $basePerm = '/lms/course/private/' . $id_principale . '/';
      $map = [];
      $levels = CourseLevel::getTranslatedLevels();
-     $acl_man = \FormaLms\lib\Forma::getAclManager();
+     $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
      $cut_at = strlen($basePerm);
      // find the idst of all the role of the selected module
      foreach ($levels as $level => $levelName) {

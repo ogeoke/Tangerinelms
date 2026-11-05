@@ -14,7 +14,7 @@ if (php_sapi_name() !== 'cli') {
 }
 
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../../../');
 
 require_once dirname(__DIR__, 3) . '/base.php';

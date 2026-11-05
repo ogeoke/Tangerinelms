@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class GroupmanagementAdmController extends AdmController
 {
@@ -25,7 +26,7 @@ class GroupmanagementAdmController extends AdmController
     {
         parent::init();
         require_once _base_ . '/lib/lib.json.php';
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->model = new GroupmanagementAdm();
         $this->json = new Services_JSON();
         $this->permissions = [
@@ -57,9 +58,9 @@ class GroupmanagementAdmController extends AdmController
      */
     public function show()
     {
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/groupmanagement/groupmanagement.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/groupmanagement/groupmanagement.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
 
         $this->render('show', [
             'permissions' => $this->permissions,
@@ -89,12 +90,12 @@ class GroupmanagementAdmController extends AdmController
      */
     public function getdata()
     {
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
 
         //get total from database and validate the results count
         $total = $this->model->getTotalGroups($filter);
@@ -117,7 +118,7 @@ class GroupmanagementAdmController extends AdmController
 
         //format models' data
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             foreach ($list as $record) {
                 $_groupid = $acl_man->relativeId($record->groupid);
@@ -160,7 +161,7 @@ class GroupmanagementAdmController extends AdmController
             return;
         }
 
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         $output['success'] = ($id > 0 ? $this->model->deleteGroup($id) : false);
         echo $this->json->encode($output);
     }
@@ -179,7 +180,7 @@ class GroupmanagementAdmController extends AdmController
         }
 
         $output = [];
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
 
         if ($id > 0) {
             $action = 'ajax.adm_server.php?r=adm/groupmanagement/moddata&id=' . $id;
@@ -207,15 +208,15 @@ class GroupmanagementAdmController extends AdmController
             return;
         }
 
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
 
         $output = [];
         if ($id > 0) {
             $types = $this->model->getGroupTypes(true);
 
-            $groupid = FormaLms\lib\Get::req('groupid', DOTY_STRING, '');
-            $description = FormaLms\lib\Get::req('description', DOTY_STRING, '');
-            $type = FormaLms\lib\Get::req('type', DOTY_ALPHANUM, '');
+            $groupid = Tangerine365\lib\Get::req('groupid', DOTY_STRING, '');
+            $description = Tangerine365\lib\Get::req('description', DOTY_STRING, '');
+            $type = Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, '');
             if (!in_array($type, $types)) {
                 $type = $types['free'];
             }
@@ -267,7 +268,7 @@ class GroupmanagementAdmController extends AdmController
      */
     public function assignmembers()
     {
-        $id = FormaLms\lib\Get::req('id_group', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id_group', DOTY_INT, -1);
 
         $base_url = 'index.php?r=adm/groupmanagement/';
         $back_url = $base_url . 'show_users&id=' . (int) $id;
@@ -280,11 +281,11 @@ class GroupmanagementAdmController extends AdmController
         }
 
         if ($id > 0) {
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $selector = new UserSelector();
 
-            $cancel = FormaLms\lib\Get::req('cancelselector', DOTY_MIXED, false);
-            $save = FormaLms\lib\Get::req('okselector', DOTY_MIXED, false);
+            $cancel = Tangerine365\lib\Get::req('cancelselector', DOTY_MIXED, false);
+            $save = Tangerine365\lib\Get::req('okselector', DOTY_MIXED, false);
 
             if ($cancel) {
                 Util::jump_to($back_url);
@@ -304,7 +305,7 @@ class GroupmanagementAdmController extends AdmController
 
                 $group = $this->model->getGroupInfo($id, true);
 
-                if (FormaLms\lib\Get::req('is_updating', DOTY_INT, false)) {
+                if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, false)) {
                 } else {
                     $members = $this->model->getGroupMembers($id);
                     $selector->requested_tab = PEOPLEVIEW_TAB;
@@ -316,7 +317,7 @@ class GroupmanagementAdmController extends AdmController
                 );
                 $sel_title = [
                     'index.php?r=adm/groupmanagement/show' => Lang::t('_GROUPS', 'admin_directory'),
-                    'index.php?r=adm/groupmanagement/show_users&amp;id=' . $id => Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . \FormaLms\lib\Forma::getAclManager()->relativeId($group->groupid),
+                    'index.php?r=adm/groupmanagement/show_users&amp;id=' . $id => Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($group->groupid),
                     Lang::t('_ADD', 'admin_directory'),
                 ];
                 $selector->loadSelector(Util::str_replace_once('&', '&amp;', $jump_url),
@@ -332,7 +333,7 @@ class GroupmanagementAdmController extends AdmController
     {
         require_once _base_ . '/lib/lib.form.php';
         $group_types = $this->model->getGroupTypes(true);
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         if ($idst > 0) {
             $group_info = $this->model->getGroupInfo($idst);
             $action = 'ajax.adm_server.php?r=adm/groupmanagement/moddata&id=' . $idst;
@@ -392,14 +393,14 @@ class GroupmanagementAdmController extends AdmController
         $output = [];
         $types = $this->model->getGroupTypes(true);
 
-        $groupid = FormaLms\lib\Get::req('groupid', DOTY_STRING, '');
+        $groupid = Tangerine365\lib\Get::req('groupid', DOTY_STRING, '');
         if (strlen($groupid) > 30) {
             $output = ['success' => false, 'message' => Lang::t('_ERROR', 'standard') . ': ' . Lang::t('_NAME', 'standard') . ' ' . Lang::t('_MAX_LENGTH_30', 'standard')];
             echo $this->json->encode($output);
             return;
         }
-        $description = FormaLms\lib\Get::req('description', DOTY_STRING, '');
-        $type = FormaLms\lib\Get::req('type', DOTY_ALPHANUM, '');
+        $description = Tangerine365\lib\Get::req('description', DOTY_STRING, '');
+        $type = Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, '');
         if (!in_array($type, $types)) {
             $type = $types['free'];
         }
@@ -449,12 +450,12 @@ class GroupmanagementAdmController extends AdmController
 
     public function groups_autocompleteTask()
     {
-        $query = FormaLms\lib\Get::req('query', DOTY_STRING, '');
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
+        $query = Tangerine365\lib\Get::req('query', DOTY_STRING, '');
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
         $output = ['groups' => []];
         if ($query != '') {
             $groups = $this->model->searchGroupsByGroupid($query, $results, true);
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             foreach ($groups as $group) {
                 $_groupid = $acl_man->relativeId($group->groupid);
                 $output['groups'][] = [
@@ -469,7 +470,7 @@ class GroupmanagementAdmController extends AdmController
 
     public function importusers_step1Task()
     {
-        $id_group = FormaLms\lib\Get::req('id_group', DOTY_INT, 0);
+        $id_group = Tangerine365\lib\Get::req('id_group', DOTY_INT, 0);
 
         $back_url = 'index.php?r=adm/groupmanagement/show';
 
@@ -487,15 +488,15 @@ class GroupmanagementAdmController extends AdmController
 
     public function importusers_step2Task()
     {
-        $id_group = FormaLms\lib\Get::req('id_group', DOTY_INT, 0);
+        $id_group = Tangerine365\lib\Get::req('id_group', DOTY_INT, 0);
 
         if (isset($_POST['import_groupcancel'])) {
             Util::jump_to('index.php?r=adm/groupmanagement/show_users&id=' . $id_group);
         }
 
-        $separator = FormaLms\lib\Get::req('import_separator', DOTY_STRING, ',');
-        $first_row_header = FormaLms\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true';
-        $import_charset = FormaLms\lib\Get::req('import_charset', DOTY_STRING, 'UTF-8');
+        $separator = Tangerine365\lib\Get::req('import_separator', DOTY_STRING, ',');
+        $first_row_header = Tangerine365\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true';
+        $import_charset = Tangerine365\lib\Get::req('import_charset', DOTY_STRING, 'UTF-8');
         if (trim($import_charset) === '') {
             $import_charset = 'UTF-8';
         }
@@ -524,13 +525,13 @@ class GroupmanagementAdmController extends AdmController
 
     public function show_usersTask()
     {
-        $id_group = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id_group = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
         if ($id_group <= 0) {
             return;
         }
 
-        $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
         switch ($res) {
             case 'ok_assignuser': $message = getResultUi(Lang::t('_OPERATION_SUCCESSFUL', 'admin_directory')); break;
             case 'err_assignuser': $message = getErrorUi(Lang::t('_GROUP_USERASSIGN_ERROR', 'admin_directory')); break;
@@ -540,7 +541,7 @@ class GroupmanagementAdmController extends AdmController
         $group = $this->model->getGroupInfo($id_group, true);
         $this->render('show_users', [
             'id_group' => $id_group,
-            'groupid' => \FormaLms\lib\Forma::getAclManager()->relativeId($group->groupid),
+            'groupid' => \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($group->groupid),
             'filter_text' => '',
             'result_message' => $message,
             'permissions' => $this->permissions,
@@ -550,15 +551,15 @@ class GroupmanagementAdmController extends AdmController
     public function getusertabledataTask()
     {
         //read from input and prepare filter and pagination variables
-        $id_group = FormaLms\lib\Get::req('id_group', DOTY_INT, 0);
+        $id_group = Tangerine365\lib\Get::req('id_group', DOTY_INT, 0);
         //TO DO: if $id_group <= 0 ...
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = [
             'text' => $filter_text,
@@ -586,7 +587,7 @@ class GroupmanagementAdmController extends AdmController
         $list = $this->model->getGroupUsersList($id_group, $pagination, $searchFilter);
 
         //prepare the data for sending
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $output_results = [];
         if (is_array($list) && count($list) > 0) {
             foreach ($list as $idst => $record) {
@@ -626,8 +627,8 @@ class GroupmanagementAdmController extends AdmController
         }
 
         //read input and validate it
-        $id_group = FormaLms\lib\Get::req('id_group', DOTY_INT, 0);
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_group = Tangerine365\lib\Get::req('id_group', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
         if (!$id_group || !$id_user) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('invalid input')];
             echo $this->json->encode($output);

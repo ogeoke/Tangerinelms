@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/api/lib/api.user.php';
@@ -36,7 +37,7 @@ class Auth_API extends API
     final protected function getAuthenticationMethod()
     {
         $result = '';
-        switch (FormaLms\lib\Get::sett('rest_auth_method')) {
+        switch (Tangerine365\lib\Get::sett('rest_auth_method')) {
             case _AUTH_UCODE:  $result = _AUTH_UCODE_DESC; break;
             case _AUTH_TOKEN:  $result = _AUTH_TOKEN_DESC; break;
             case _AUTH_SECRET_KEY:  $result = _AUTH_SECRET_KEY_DESC; break;
@@ -60,13 +61,13 @@ class Auth_API extends API
     private function auditApiLogin($username, $ok, $idst = null, $context = [])
     {
         $plain = ltrim((string) $username, '/');
-        \FormaLms\lib\Audit\AuditLog::record($ok ? 'User Logged in' : 'User Login Failed', [
+        \Tangerine365\lib\Audit\AuditLog::record($ok ? 'User Logged in' : 'User Login Failed', [
             'summary' => $ok ? 'User signed in (REST API)' : 'Sign-in rejected: invalid credentials (REST API)',
             'event_type' => $ok ? 'auth.login' : 'auth.login_failed',
             'category' => 'security',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             'severity' => $ok ? 'info' : 'warning',
-            'resource' => $ok ? \FormaLms\lib\Audit\AuditLog::resource('user', $idst, $plain) : null,
+            'resource' => $ok ? \Tangerine365\lib\Audit\AuditLog::resource('user', $idst, $plain) : null,
             'context' => ($ok ? ['Authentication Method' => 'REST API token'] : ['Attempted Username' => $plain, 'Reason' => 'Invalid credentials']) + $context,
             'userid' => $plain !== '' ? $plain : 'unknown',
         ]);
@@ -101,7 +102,7 @@ class Auth_API extends API
                 $requires2fa = Tangerine2FA::isApi2FAEnabled() && Tangerine2FA::require2FAIfAllowed($row->userid, $level);
                 $twofaVerified = $requires2fa ? 0 : 1;
 
-                $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
+                $lifetime = Tangerine365\lib\Get::sett('rest_auth_lifetime', 60) * 60;
                 $expire = date('Y-m-d H:i:s', $timenow + $lifetime);
 
                 // check if the user is already authenticate
@@ -195,7 +196,7 @@ class Auth_API extends API
     {
         TenantContext::clearTenantData();
 
-        $auth_method = FormaLms\lib\Get::sett('rest_auth_method', 'none');
+        $auth_method = Tangerine365\lib\Get::sett('rest_auth_method', 'none');
         if ($auth_method != _REST_AUTH_TOKEN && $auth_method != _REST_AUTH_CODE) {
             http_response_code(400);
             return ['success' => false, 'message' => 'Error: Tokens are not used on this installation.'];
@@ -207,9 +208,9 @@ class Auth_API extends API
             $password = $params['password'];
             $third_party = $params['third_party'];
         } else {
-            $username = FormaLms\lib\Get::req('username', DOTY_STRING, false);
-            $password = FormaLms\lib\Get::req('password', DOTY_STRING, false);
-            $third_party = FormaLms\lib\Get::req('third_party', DOTY_STRING, false);
+            $username = Tangerine365\lib\Get::req('username', DOTY_STRING, false);
+            $password = Tangerine365\lib\Get::req('password', DOTY_STRING, false);
+            $third_party = Tangerine365\lib\Get::req('third_party', DOTY_STRING, false);
         }
 
         $orgId = isset($params['orgid']) ? $params['orgid'] : null;
@@ -221,7 +222,7 @@ class Auth_API extends API
             http_response_code(400);
             return ['success' => false, 'message' => 'Error: invalid login data provided.'];
         }else {
-//            \FormaLms\lib\FormaUser::createFormaUserFromLogin($username, $password, 'public_area');
+//            \Tangerine365\lib\Tangerine365User::createFormaUserFromLogin($username, $password, 'public_area');
             $res = $this->generateToken($username, $password, $third_party);
             if ($res['success']) {
                 $output = [
@@ -255,7 +256,7 @@ class Auth_API extends API
     private function isAdmin(string $userid)
     {
         $idst = $this->getUserDetails(['userid' => $userid])['details']['idst'];
-        $user = new FormaACLManager();
+        $user = new Tangerine365ACLManager();
         if($user->getUserLevelId($idst) === ADMIN_GROUP_USER){
             return false;
         }
@@ -364,7 +365,7 @@ class Auth_API extends API
      * Initialize the globally configured 2FA challenge for a freshly authenticated user.
      *
      * Mirrors Twofa_API::init2fa but works with the idst resolved during
-     * password login (no session/FormaUser context is available yet in the API).
+     * password login (no session/Tangerine365User context is available yet in the API).
      *
      * @param int $idst user idst
      * @return array 2FA challenge payload (method, OTP/QR info, message).

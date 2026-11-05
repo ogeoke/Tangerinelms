@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
-require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
 
 /**
  * Class DashboardsettingsAdmController.
@@ -39,8 +40,8 @@ class DashboardsettingsAdmController extends AdmController
         $this->json = new Services_JSON();
         $this->model = new DashboardsettingsAdm();
 
-//        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/tinymce.min.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+//        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/tinymce.min.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
 
         $this->permissions = [
             'view' => checkPerm('view', true, 'dashboard', 'framework'),
@@ -64,8 +65,8 @@ class DashboardsettingsAdmController extends AdmController
 
     public function show()
     {
-        require_once FormaLms\lib\Get::rel_path('lib') . '/formatable/formatable.php';
-        Util::get_css(FormaLms\lib\Get::rel_path('lib') . '/formatable/formatable.css', true, true);
+        require_once Tangerine365\lib\Get::rel_path('lib') . '/formatable/formatable.php';
+        Util::get_css(Tangerine365\lib\Get::rel_path('lib') . '/formatable/formatable.css', true, true);
 
         $data = [
             'ajaxUrl' => [
@@ -91,7 +92,7 @@ class DashboardsettingsAdmController extends AdmController
 
     public function edit()
     {
-        $dashboardId = FormaLms\lib\Get::req('dashboard', DOTY_INT, false);
+        $dashboardId = Tangerine365\lib\Get::req('dashboard', DOTY_INT, false);
         $dashboard = $this->model->getLayout($dashboardId);
 
         $data = [
@@ -121,13 +122,13 @@ class DashboardsettingsAdmController extends AdmController
     // add permission to layout
     public function permission()
     {
-        $dashboardId = FormaLms\lib\Get::req('dashboard', DOTY_INT, false);
+        $dashboardId = Tangerine365\lib\Get::req('dashboard', DOTY_INT, false);
 
         require_once _base_ . '/lib/lib.userselector.php';
         require_once _base_ . '/lib/lib.form.php';
 
         $man_ma = new Man_MiddleArea();
-        $acl_manager = new FormaACLManager();
+        $acl_manager = new Tangerine365ACLManager();
         $user_select = new UserSelector();
 
         // tab of user selector
@@ -172,7 +173,7 @@ class DashboardsettingsAdmController extends AdmController
 
     public function clone()
     {
-        $dashboardId = FormaLms\lib\Get::req('dashboard', DOTY_INT, false);
+        $dashboardId = Tangerine365\lib\Get::req('dashboard', DOTY_INT, false);
         $dashboard = array_shift($this->model->getLayout($dashboardId));
 
 
@@ -232,10 +233,10 @@ class DashboardsettingsAdmController extends AdmController
 
     public function saveLayout()
     {
-        $name = FormaLms\lib\Get::pReq('name', DOTY_MIXED);
-        $caption = FormaLms\lib\Get::pReq('caption', DOTY_MIXED);
-        $status = FormaLms\lib\Get::pReq('status', DOTY_MIXED);
-        $default = FormaLms\lib\Get::pReq('default', DOTY_BOOL);
+        $name = Tangerine365\lib\Get::pReq('name', DOTY_MIXED);
+        $caption = Tangerine365\lib\Get::pReq('caption', DOTY_MIXED);
+        $status = Tangerine365\lib\Get::pReq('status', DOTY_MIXED);
+        $default = Tangerine365\lib\Get::pReq('default', DOTY_BOOL);
 
         $data = [
             'name' => $name,
@@ -266,11 +267,11 @@ class DashboardsettingsAdmController extends AdmController
             $response['errors'] = [];
         } else {
             $status = 200;
-            \FormaLms\lib\Audit\AuditLog::record('Dashboard Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Dashboard Creation', [
                 'summary' => 'Dashboard layout created',
                 'event_type' => 'dashboard.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', null, $name, ['label' => 'Dashboard']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard', null, $name, ['label' => 'Dashboard']),
                 'context' => ['Status' => (string) ($data['status'] ?? ''), 'Default' => $data['default'] ? 'yes' : 'no'],
             ]);
         }
@@ -281,10 +282,10 @@ class DashboardsettingsAdmController extends AdmController
 
     public function cloneLayout()
     {
-        $id = FormaLms\lib\Get::pReq('id', DOTY_INT);
-        $name = FormaLms\lib\Get::pReq('name', DOTY_MIXED);
-        $caption = FormaLms\lib\Get::pReq('caption', DOTY_MIXED);
-        $status = FormaLms\lib\Get::pReq('status', DOTY_MIXED);
+        $id = Tangerine365\lib\Get::pReq('id', DOTY_INT);
+        $name = Tangerine365\lib\Get::pReq('name', DOTY_MIXED);
+        $caption = Tangerine365\lib\Get::pReq('caption', DOTY_MIXED);
+        $status = Tangerine365\lib\Get::pReq('status', DOTY_MIXED);
 
         $dashboard = $this->model->getLayout($id);
 
@@ -323,11 +324,11 @@ class DashboardsettingsAdmController extends AdmController
             WHERE dashboard_id = $id";
 
             $response = sql_query($sql);
-            \FormaLms\lib\Audit\AuditLog::record('Dashboard Clone', [
+            \Tangerine365\lib\Audit\AuditLog::record('Dashboard Clone', [
                 'summary' => 'Dashboard layout cloned',
                 'event_type' => 'dashboard.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $dashboard_new_id, $name, ['label' => 'Dashboard']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard', $dashboard_new_id, $name, ['label' => 'Dashboard']),
                 'context' => ['Cloned From' => $this->auditLayoutName($id) ?: $id],
             ]);
         }
@@ -338,9 +339,9 @@ class DashboardsettingsAdmController extends AdmController
 
     public function editInlineLayout()
     {
-        $id = FormaLms\lib\Get::pReq('id', DOTY_INT);
-        $col = FormaLms\lib\Get::pReq('col', DOTY_STRING);
-        $new_value = FormaLms\lib\Get::pReq('new_value', DOTY_STRING);
+        $id = Tangerine365\lib\Get::pReq('id', DOTY_INT);
+        $col = Tangerine365\lib\Get::pReq('col', DOTY_STRING);
+        $new_value = Tangerine365\lib\Get::pReq('new_value', DOTY_STRING);
 
         $response = [];
 
@@ -362,11 +363,11 @@ class DashboardsettingsAdmController extends AdmController
                 'new_value' => $new_value,
             ]);
             if ($response) {
-                \FormaLms\lib\Audit\AuditLog::record('Dashboard Edit', [
+                \Tangerine365\lib\Audit\AuditLog::record('Dashboard Edit', [
                     'summary' => 'Dashboard layout updated',
                     'event_type' => 'dashboard.updated',
                     'category' => 'settings',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $id, $auditOldName, ['label' => 'Dashboard']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard', $id, $auditOldName, ['label' => 'Dashboard']),
                     'context' => [(string) $col => (string) $new_value],
                 ]);
             }
@@ -379,15 +380,15 @@ class DashboardsettingsAdmController extends AdmController
     public function delLayout()
     {
         $status = 400;
-        $auditLayoutId = FormaLms\lib\Get::pReq('id_layout');
+        $auditLayoutId = Tangerine365\lib\Get::pReq('id_layout');
         $auditLayoutName = $this->auditLayoutName($auditLayoutId);
         if ($response = $this->model->delLayout($auditLayoutId)) {
             $status = 200;
-            \FormaLms\lib\Audit\AuditLog::record('Dashboard Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Dashboard Deletion', [
                 'summary' => 'Dashboard layout deleted',
                 'event_type' => 'dashboard.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $auditLayoutId, $auditLayoutName, ['label' => 'Dashboard']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard', $auditLayoutId, $auditLayoutName, ['label' => 'Dashboard']),
             ]);
         }
 
@@ -398,14 +399,14 @@ class DashboardsettingsAdmController extends AdmController
     public function defaultLayout()
     {
         $status = 400;
-        $auditLayoutId = FormaLms\lib\Get::pReq('id_layout');
+        $auditLayoutId = Tangerine365\lib\Get::pReq('id_layout');
         if ($response = $this->model->defaultLayout($auditLayoutId)) {
             $status = 200;
-            \FormaLms\lib\Audit\AuditLog::record('Default Dashboard Change', [
+            \Tangerine365\lib\Audit\AuditLog::record('Default Dashboard Change', [
                 'summary' => 'Default dashboard layout changed',
                 'event_type' => 'dashboard.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $auditLayoutId, $this->auditLayoutName($auditLayoutId), ['label' => 'Dashboard']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard', $auditLayoutId, $this->auditLayoutName($auditLayoutId), ['label' => 'Dashboard']),
             ]);
         }
 
@@ -441,7 +442,7 @@ class DashboardsettingsAdmController extends AdmController
         // ok, validation error, or failure
         header('Status: ' . $status[$code]);
 
-        return FormaLms\lib\Serializer\FormaSerializer::getInstance()->serialize($message, 'json');
+        return Tangerine365\lib\Serializer\Tangerine365Serializer::getInstance()->serialize($message, 'json');
     }
 
     public function save()
@@ -472,11 +473,11 @@ class DashboardsettingsAdmController extends AdmController
                 $this->model->saveBlockSetting($block, $setting, $dashboard);
             }
 
-            \FormaLms\lib\Audit\AuditLog::record('Dashboard Blocks Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('Dashboard Blocks Update', [
                 'summary' => 'Dashboard blocks configuration updated',
                 'event_type' => 'dashboard.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $dashboard, $this->auditLayoutName($dashboard), ['label' => 'Dashboard']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard', $dashboard, $this->auditLayoutName($dashboard), ['label' => 'Dashboard']),
                 'context' => ['Blocks' => implode(', ', array_map(function ($data) {
                     return (string) ($data['block'] ?? '');
                 }, $requestSettings))],
@@ -489,8 +490,8 @@ class DashboardsettingsAdmController extends AdmController
     public function uploadFile()
     {
         $response = ['status' => 200];
-        $block = FormaLms\lib\Get::gReq('block', DOTY_MIXED);
-        $field = FormaLms\lib\Get::gReq('field', DOTY_MIXED);
+        $block = Tangerine365\lib\Get::gReq('block', DOTY_MIXED);
+        $field = Tangerine365\lib\Get::gReq('field', DOTY_MIXED);
 
         //print_r($_FILES);
         //die();
@@ -535,11 +536,11 @@ class DashboardsettingsAdmController extends AdmController
                         $response['error']  = 'Upload succeeded but no file URL returned.';
                     } else {
                         $response['file'] = $fileData['url'];
-                        \FormaLms\lib\Audit\AuditLog::record('Dashboard Block File Upload', [
+                        \Tangerine365\lib\Audit\AuditLog::record('Dashboard Block File Upload', [
                             'summary' => 'File uploaded for a dashboard block',
                             'event_type' => 'dashboard.updated',
                             'category' => 'settings',
-                            'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard_block', null, (string) $block, ['label' => 'Dashboard Block']),
+                            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard_block', null, (string) $block, ['label' => 'Dashboard Block']),
                             'context' => ['Field' => (string) $field, 'File' => (string) $_FILES[$fieldName]['name']],
                         ]);
                     }
@@ -552,9 +553,9 @@ class DashboardsettingsAdmController extends AdmController
 
     public function getBlockTypeForm()
     {
-        $block = FormaLms\lib\Get::req('block', DOTY_STRING, false);
-        $index = FormaLms\lib\Get::req('index', DOTY_INT, 99);
-        $type = FormaLms\lib\Get::req('type', DOTY_STRING, 'col-1');
+        $block = Tangerine365\lib\Get::req('block', DOTY_STRING, false);
+        $index = Tangerine365\lib\Get::req('index', DOTY_INT, 99);
+        $type = Tangerine365\lib\Get::req('type', DOTY_STRING, 'col-1');
 
         /** @var DashboardBlockLms $blockObj */
         $blockObj = new $block('');

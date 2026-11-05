@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.json.php';
 
@@ -23,8 +24,8 @@ class TemplatelayoutAdm extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->aclManager = \FormaLms\lib\Forma::getAclManager();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->json = new Services_JSON();
         parent::__construct();
     }
@@ -55,7 +56,7 @@ class TemplatelayoutAdm extends Model
         //extract parameters
         $filter = $this->_getParam($params, 'filter', '');
         $startIndex = $this->_getParam($params, 'startIndex', 0);
-        $results = $this->_getParam($params, 'results', FormaLms\lib\Get::sett('visuItem'));
+        $results = $this->_getParam($params, 'results', Tangerine365\lib\Get::sett('visuItem'));
         $sort = $this->_getParam($params, 'sort', 'name');
         $dir = $this->_getParam($params, 'dir', 'asc');
 

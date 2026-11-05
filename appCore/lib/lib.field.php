@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package admin-library
@@ -110,7 +111,7 @@ class FieldList
             $query = 'SELECT ft.id_common, tft.type_file, tft.type_class'
                 . '  FROM ' . $this->getFieldTable() . ' AS ft'
                 . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft'
-                . ' WHERE ft.id_common = ' . FormaLms\lib\Get::filter($id_field, DOTY_INT) . ' AND ft.type_field = tft.type_field';
+                . ' WHERE ft.id_common = ' . Tangerine365\lib\Get::filter($id_field, DOTY_INT) . ' AND ft.type_field = tft.type_field';
             if (!$rs = sql_query($query)) {
                 $false_var = null;
 
@@ -121,7 +122,7 @@ class FieldList
             $id_common = $id_field;
         }
 
-        require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/field/', $type_file);
+        require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/field/', $type_file);
 
         $quest_obj = new $type_class($id_common);
 
@@ -161,7 +162,7 @@ class FieldList
         $query = 'SELECT ft.id_common, tft.type_file, tft.type_class'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft'
-            . ' WHERE ft.id_common = ' . FormaLms\lib\Get::filter($id_field, DOTY_INT) . ' AND ft.type_field = tft.type_field';
+            . ' WHERE ft.id_common = ' . Tangerine365\lib\Get::filter($id_field, DOTY_INT) . ' AND ft.type_field = tft.type_field';
         if (!$rs = sql_query($query)) {
             $false_var = null;
 
@@ -169,7 +170,7 @@ class FieldList
         }
 
         [$id_common, $type_file, $type_class] = sql_fetch_row($rs);
-        require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/field/', $type_file);
+        require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/field/', $type_file);
         $quest_obj = new $type_class($id_common);
 
         return $quest_obj;
@@ -222,7 +223,7 @@ class FieldList
 
     public function getFlatAllFields($platform = false, $type_field = false, $lang_code = false)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         if ($lang_code === false) {
             $lang_code = Lang::get();
@@ -246,7 +247,7 @@ class FieldList
 
     public function getAllFieldsInfo($lang_code = false)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         if ($lang_code === false) {
             $lang_code = Lang::get();
@@ -342,7 +343,7 @@ class FieldList
      */
     public function getFieldsAndValueFromUser($id_user, $manual_id_field = false, $show_invisible_to_user = false, $filter_category = false)
     {
-        $acl = new FormaACL();
+        $acl = new Tangerine365ACL();
         if ($manual_id_field === false) {
             $user_groups = $acl->getUserGroupsST($id_user);
         }
@@ -383,7 +384,7 @@ class FieldList
             $useraccess = $row['useraccess'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
             $quest_obj = new $type_class($id_common);
             if ($this->field_entry_table !== false) {
@@ -702,7 +703,7 @@ class FieldList
             return 'NULL';
         }
         list($type_file, $type_class) = sql_fetch_row($rs);
-        require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
 
         if (!class_exists($type_class)) {
             throw new RuntimeException('Invalid field type class: ' . $type_class);
@@ -729,11 +730,11 @@ class FieldList
      **/
     public function showAllFieldForUser($idst_user, $arr_field = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         $arr_idst = $acl->getUserGroupsST($idst_user);
         $index = count($arr_idst);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $tmp = $acl_man->getGroup(false, '/oc_0');
         $arr_idst[] = $tmp[0];
         $tmp = $acl_man->getGroup(false, '/ocd_0');
@@ -778,7 +779,7 @@ class FieldList
             $mandatory = $row['mandatory'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -820,7 +821,7 @@ class FieldList
             return $res;
         }
         list($id_common, $type_file, $type_class) = sql_fetch_row($rs);
-        require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
 
         if (!class_exists($type_class)) {
             throw new RuntimeException('Invalid field type class: ' . $type_class);
@@ -870,7 +871,7 @@ class FieldList
             $type_class = $row['type_class'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -927,7 +928,7 @@ class FieldList
 
         list($id_common, $type_file, $type_class) = sql_fetch_row($rs);
 
-        require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
         $quest_obj = new $type_class($id_common);
         if ($this->field_entry_table !== false) {
             $quest_obj->setFieldEntryTable($this->field_entry_table);
@@ -970,7 +971,7 @@ class FieldList
             return 'NULL';
         }
         list($type_file, $type_class) = sql_fetch_row($rs);
-        require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
 
         if (!class_exists($type_class)) {
             throw new RuntimeException('Invalid field type class: ' . $type_class);
@@ -999,7 +1000,7 @@ class FieldList
      **/
     public function playFieldsForUser($idst_user, $arr_idst = false, $freeze = false, $add_root = true, $useraccess = false, $separate_output = false, $check_precompiled = false, $registrationLayout = false, $registrationErrors = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         $index = 0;
         if ($arr_idst === false) {
             $arr_idst = $acl->getArrSTGroupsST($acl->getUserGroupsST($idst_user));
@@ -1007,7 +1008,7 @@ class FieldList
         }
 
         if ($add_root) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $tmp = $acl_man->getGroup(false, '/oc_0');
             $arr_idst[] = (int)$tmp[0];
             $tmp = $acl_man->getGroup(false, '/ocd_0');
@@ -1033,7 +1034,7 @@ class FieldList
             . " WHERE ft.lang_code = '" . Lang::get() . "'"
             . "   AND gft.idst IN ('" . implode("','", $arr_idst) . "')";
 
-        switch (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId()) {
+        switch (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId()) {
             case ADMIN_GROUP_ADMIN:
             case ADMIN_GROUP_USER:
                 $query .= "   AND gft.useraccess <> 'readwrite'"; // Hide invisible;
@@ -1078,7 +1079,7 @@ class FieldList
             $mandatory = $row['mandatory'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -1114,14 +1115,14 @@ class FieldList
     public function hiddenFieldForUserArr($idst_user, $arr_idst = false, $freeze = false, $add_root = true, $useraccess = false)
     {
         $index = 0;
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         if ($arr_idst === false) {
             $arr_idst = $acl->getUserGroupsST($idst_user);
             $index = count($arr_idst);
         }
 
         if ($add_root) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $tmp = $acl_man->getGroup(false, '/oc_0');
             $arr_idst[] = $tmp[0];
             $tmp = $acl_man->getGroup(false, '/ocd_0');
@@ -1174,7 +1175,7 @@ class FieldList
             $mandatory = $row['mandatory'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -1204,13 +1205,13 @@ class FieldList
      **/
     public function isFilledFieldsForUser($idst_user, $arr_idst = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         $error_message = [];
 
         // #BUG - 19799
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $selectedNode = $session->get('usermanagement_selected_node');
 
         if (!empty($selectedNode) && $selectedNode != 0) {
@@ -1219,7 +1220,7 @@ class FieldList
             $arr_idst[] = $tmp[0];
             $tmp = $acl_man->getGroup(false, '/ocd_' . $selectedNode);
             $arr_idst[] = $tmp[0];
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $arr_idst = $acl->getArrSTGroupsST($arr_idst);
         }
 
@@ -1229,7 +1230,7 @@ class FieldList
             $index += count($arr_idst);
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $tmp = $acl_man->getGroup(false, '/oc_0');
         $arr_idst[] = $tmp[0];
         $tmp = $acl_man->getGroup(false, '/ocd_0');
@@ -1266,7 +1267,7 @@ class FieldList
             $type_class = $row['type_class'];
             $id_mandatory = $row['mandatory'];
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
             $quest_obj = new $type_class($id_common);
 
@@ -1309,7 +1310,7 @@ class FieldList
      **/
     public function isFilledFieldsForUserInRegistration($idst_user, $arr_idst = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         if ($arr_idst === false) {
             if (!empty($acl)) {
                 $arr_idst = $acl->getUserGroupsST($idst_user);
@@ -1353,7 +1354,7 @@ class FieldList
             $type_class = $row['type_class'];
             $is_mandatory = $row['mandatory'];
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
             $quest_obj = new $type_class($id_common);
 
@@ -1409,14 +1410,14 @@ class FieldList
     public function storeFieldsForUser($idst_user, $arr_idst = false, $add_root = true, $int_userid = true)
     {
         $index = 0;
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         if ($arr_idst === false) {
             $arr_idst = $acl->getUserGroupsST($idst_user);
             $index = count($arr_idst);
         }
 
         if ($add_root) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $tmp = $acl_man->getGroup(false, '/oc_0');
             $arr_idst[] = $tmp[0];
             $tmp = $acl_man->getGroup(false, '/ocd_0');
@@ -1456,7 +1457,7 @@ class FieldList
             $type_class = $row['type_class'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -1527,11 +1528,11 @@ class FieldList
             foreach ($changedIds as $idField) {
                 $labels[] = $names[$idField] ?? ('Field #' . $idField);
             }
-            \FormaLms\lib\Audit\AuditLog::record('User Custom Fields Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('User Custom Fields Edit', [
                 'summary' => 'User custom field values updated',
                 'event_type' => 'user.updated',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $idst_user),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $idst_user),
                 'context' => ['Changed Fields' => implode(', ', $labels)],
             ]);
         } catch (\Throwable $e) {
@@ -1551,7 +1552,7 @@ class FieldList
     {
         //return is_numeric($idst_user) && (int)$idst_user > 0 ? $this->storeDirectFieldsForUsers((int)$idst_user, $arr_fields, $is_id, $int_userid) : FALSE;
 
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -1573,7 +1574,7 @@ class FieldList
             $type_class = $row['type_class'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -1616,7 +1617,7 @@ class FieldList
             return true;
         }
 
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -1638,7 +1639,7 @@ class FieldList
             $type_class = $row['type_class'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
             $quest_obj = new $type_class($id_common);
             if ($this->field_entry_table !== false) {
@@ -1663,7 +1664,7 @@ class FieldList
      **/
     public function playSpecFields($arr_field, $custom_mandatory = false, $user_id = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         $query = 'SELECT ft.id_common, ft.type_field, tft.type_file, tft.type_class'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -1698,7 +1699,7 @@ class FieldList
             }
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -1748,7 +1749,7 @@ class FieldList
             $type_class = $row['type_class'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -1792,7 +1793,7 @@ class FieldList
             $type_class = $row['type_class'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -1843,7 +1844,7 @@ class FieldList
             $type_class = $row['type_class'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -1960,7 +1961,7 @@ class FieldList
         if ($arr_field !== false) {
             $to_remove = &$arr_field;
         } elseif ($id_group !== false) {
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $allgroup_idst = $acl->getUserGroupsST($idst_user);
             // Leave the passed group
             $inc_group = array_search($id_group, $allgroup_idst);
@@ -2018,7 +2019,7 @@ class FieldList
             $type_class = $row['type_class'];
 
             if (!class_exists($type_class)) {
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/' . $type_file);
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/' . $type_file);
             }
 
             if (!class_exists($type_class)) {
@@ -2054,7 +2055,7 @@ class FieldList
     {
         $res = [];
 
-        if (FormaLms\lib\Get::sett('do_debug') == 'on' && count($fields) != count($search)) {
+        if (Tangerine365\lib\Get::sett('do_debug') == 'on' && count($fields) != count($search)) {
             echo '<b>Warning</b>: (lib.field.php) ';
             echo 'Please make sure that the search array have the same size of the fields one.<br />';
         }
@@ -2161,7 +2162,7 @@ class FieldList
 
     public function getFieldTypesList()
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $query = 'SELECT * FROM ' . $this->getTypeFieldTable();
 
         if (!$rs = $db->query($query)) {
@@ -2180,7 +2181,7 @@ class FieldList
 
     public function getFieldTypeById($field_id)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $query = 'SELECT type_field FROM ' . $this->getFieldTable() . " WHERE id_common='$field_id'";
 
         if (!$rs = $db->query($query)) {
@@ -2201,8 +2202,8 @@ class FieldList
     //----------------------------------------------------------------------------
     public function checkUserMandatoryFields($id_user = false, $only_accessible = false)
     {
-        $id_user = $id_user ? (int)$id_user : \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $acl = new FormaACL();
+        $id_user = $id_user ? (int)$id_user : \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $acl = new Tangerine365ACL();
         $user_groups = $acl->getUserGroupsST($id_user);
         $output = true;
 
@@ -2254,7 +2255,7 @@ class FieldList
 
     public function getUserMandatoryFields($id_user)
     {
-        $acl = new FormaACL();
+        $acl = new Tangerine365ACL();
         $user_groups = $acl->getUserGroupsST($id_user);
 
         $output = [];

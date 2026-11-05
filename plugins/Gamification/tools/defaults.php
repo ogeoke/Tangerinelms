@@ -58,7 +58,7 @@ if (PHP_SAPI !== 'cli') {
     exit('Command line only.');
 }
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '');
 require dirname(__DIR__, 3) . '/base.php';
 require _lib_ . '/lib.bootstrap.php';
@@ -66,7 +66,7 @@ Boot::init(BOOT_UTILITY);
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
 use Plugin\Gamification\Infrastructure\Db;
-use Plugin\Gamification\Infrastructure\FormaTenantRegistry;
+use Plugin\Gamification\Infrastructure\Tangerine365TenantRegistry;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Infrastructure\TenantScopeException;
 use Plugin\Gamification\Install\DefaultsCommand;
@@ -103,7 +103,7 @@ if (!isset($opts['tenant'])) {
 try {
     $system = Db::system();
     try {
-        $scope = TenantScope::forCommandLine($opts['tenant'], new FormaTenantRegistry($system));
+        $scope = TenantScope::forCommandLine($opts['tenant'], new Tangerine365TenantRegistry($system));
     } catch (TenantScopeException $e) {
         $usage($e->getMessage());
     }

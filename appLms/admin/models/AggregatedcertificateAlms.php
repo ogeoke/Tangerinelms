@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -17,7 +18,7 @@ class AggregatedcertificateAlms extends Model
 
   public function __construct()
   {
-    $this->db = \FormaLms\db\DbConn::getInstance();
+    $this->db = \Tangerine365\db\DbConn::getInstance();
     parent::__construct();
   }
   public function getPerm()
@@ -46,7 +47,7 @@ class AggregatedcertificateAlms extends Model
       }
     }
     $query_certificate .= " ORDER BY id_certificate
-	    LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+	    LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem');
 
     $row = sql_fetch_array(sql_query($query_certificate_tot));
 

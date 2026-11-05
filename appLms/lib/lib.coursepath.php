@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: lib.coursepath.php 849 2006-12-15 17:35:49Z fabio $
@@ -120,7 +121,7 @@ class Selector_CoursePath
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
         $output = '';
         $coursepath_filter_name = sanitizeData($_POST['coursepath_filter_name']);
         // Filter
@@ -138,14 +139,14 @@ class Selector_CoursePath
 
             $output .= '<div class="quick_search_form">'
                 . '<div>'
-                . Form::getInputTextfield('search_t', 'coursepath_filter_name', 'coursepath_filter_name', FormaLms\lib\Get::req('coursepath_filter_name', DOTY_MIXED, ''), '', 255, '')
+                . Form::getInputTextfield('search_t', 'coursepath_filter_name', 'coursepath_filter_name', Tangerine365\lib\Get::req('coursepath_filter_name', DOTY_MIXED, ''), '', 255, '')
                 . Form::getButton('coursepath_filter', 'coursepath_filter', Lang::t('_SEARCH', 'standard'), 'search_b')
                 . '</div>'
                 . '</div>';
         }
         // End Filter
 
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_COURSE_PATH_CAPTION'), $lang->def('_COURSE_PATH_SUMMARY'));
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_COURSE_PATH_CAPTION'), $lang->def('_COURSE_PATH_SUMMARY'));
 
         $tb->initNavBar('ini_cpath', 'button');
         $ini = $tb->getSelectedElement();
@@ -155,12 +156,12 @@ class Selector_CoursePath
         $query_coursepath = '
 		FROM %lms_coursepath
 		WHERE 1 ';
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $all_courses = false;
 
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
             }
@@ -176,14 +177,14 @@ class Selector_CoursePath
                     $admin_courses['coursepath'][$id_path] = $id_path;
                 }
 
-                if (!empty($admin_courses['coursepath']) && FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                if (!empty($admin_courses['coursepath']) && Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             }
 
             if (!$all_courses) {
                 if (empty($admin_courses['coursepath'])) {
-                    $query_coursepath .= ' AND 0 ';
+                    $query_coursepath .= ' AND 1 = 0 ';
                 } else {
                     $query_coursepath .= ' AND id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
                 }
@@ -196,7 +197,7 @@ class Selector_CoursePath
 
         $query_coursepath .= '
 		ORDER BY path_name
-		LIMIT ' . $ini . ',' . (int) FormaLms\lib\Get::sett('visuItem');
+		LIMIT ' . $ini . ',' . (int) Tangerine365\lib\Get::sett('visuItem');
 
         $re_coursepath = sql_query($select . $query_coursepath);
 
@@ -304,7 +305,7 @@ class CoursePath_Manager
         ksort($this->_cp_slot_field);
         reset($this->_cp_slot_field);
 
-        $this->acl = new FormaACL();
+        $this->acl = new Tangerine365ACL();
         $this->aclManager = $this->acl->getACLManager();
     }
 
@@ -845,7 +846,7 @@ class CoursePath_Manager
             $insert_values = [];
             foreach ($users as $id_user) {
                 $course_completed = isset($completed[$id_user]) ? (int) $completed[$id_user] : 0;
-                $insert_values[] = '( ' . (int) $id_path . ', ' . (int) $id_user . ", '" . date('Y-m-d h:i:s') . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . "', '" . $course_completed . "' )";
+                $insert_values[] = '( ' . (int) $id_path . ', ' . (int) $id_user . ", '" . date('Y-m-d h:i:s') . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . "', '" . $course_completed . "' )";
             }
             $query = 'INSERT INTO %lms_coursepath_user (id_path, idUser, date_assign, subscribed_by, course_completed ) VALUES ' . implode(', ', $insert_values);
             if (!sql_query($query)) {
@@ -916,7 +917,7 @@ class CoursePath_Manager
         }
 
         if (!empty($courseIdsFromPath)) {
-            $man_courseuser = new Man_CourseUser(\FormaLms\db\DbConn::getInstance());
+            $man_courseuser = new Man_CourseUser(\Tangerine365\db\DbConn::getInstance());
             $result = $man_courseuser->hasCompletedCourses($id_user, $courseIdsFromPath);
 
             return $result;
@@ -1048,7 +1049,7 @@ class CoursePath_Manager
 
     public function deleteCourseFromCoursePaths($id_course)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         //retrieve all course's coursepaths
         $arr_coursepath = [];

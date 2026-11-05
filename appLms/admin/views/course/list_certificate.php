@@ -14,8 +14,8 @@
 
 <?php
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.subscribe.php');
-require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.subscribe.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
 Util::get_js('../addons/jquery/datatables/Buttons-1.5.4/js/buttons.colVis.min.js', true, true);
 Util::get_js('../appLms/admin/modules/certificate/certificate.js', true, true);
@@ -37,12 +37,12 @@ echo getContentHeader($course_name, [
 
 $print_button = '<div>'
     . '<a id="print_selected_button_1" href="javascript:generate_all_certificate();">'
-    . FormaLms\lib\Get::img('course/certificate.png', Lang::t('_GENERATE_ALL_SELECTED', 'certificate'))
+    . Tangerine365\lib\Get::img('course/certificate.png', Lang::t('_GENERATE_ALL_SELECTED', 'certificate'))
     . Lang::t('_GENERATE_ALL_SELECTED', 'certificate')
     . '</a>'
     . '&nbsp;&nbsp;&nbsp;' .
     '<a id="download_selected_button_1" href="javascript:download_all_certificate();">'
-    . FormaLms\lib\Get::img('course/certificate.png', Lang::t('_DOWNLOAD_ALL_SELECTED', 'certificate'))
+    . Tangerine365\lib\Get::img('course/certificate.png', Lang::t('_DOWNLOAD_ALL_SELECTED', 'certificate'))
     . Lang::t('_DOWNLOAD_ALL_SELECTED', 'certificate')
     . '</a>'
     . '</div>';

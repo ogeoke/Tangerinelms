@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2022 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2022 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 
 class RegcodemanAlmsController extends AlmsController
@@ -33,8 +34,8 @@ class RegcodemanAlmsController extends AlmsController
         $this->queryString = $this->request->query->all();
         $this->sessionPrefix = 'regcodeman';
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/RegCodeManager/Features/appLms/admin/views/regcodeman/regcodeman.css?v=' . time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/RegCodeManager/Features/appLms/admin/views/regcodeman/regcodeman.js?v=' . time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/RegCodeManager/Features/appLms/admin/views/regcodeman/regcodeman.css?v=' . time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/RegCodeManager/Features/appLms/admin/views/regcodeman/regcodeman.js?v=' . time();
 
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
@@ -84,7 +85,7 @@ class RegcodemanAlmsController extends AlmsController
 
     private function handleMessages(): array
     {
-        $msg = \FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $msg = \Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         $messages = [];
 
         switch (strtolower($msg)) {
@@ -128,7 +129,7 @@ class RegcodemanAlmsController extends AlmsController
     {
         $messages = $this->handleMessages();
 
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
 
         $codeList = $this->model->getCodeList($page);
 
@@ -174,7 +175,7 @@ class RegcodemanAlmsController extends AlmsController
 
     public function generateTask()
     {
-        $email = FormaLms\lib\Get::req('email', DOTY_STRING, null);
+        $email = Tangerine365\lib\Get::req('email', DOTY_STRING, null);
         $sendEmail = isset($_POST['send_email']);
         $expiresAt = $_POST['expires_at'];
 
@@ -186,13 +187,13 @@ class RegcodemanAlmsController extends AlmsController
         $result = $this->model->generateCode($email, $sendEmail, $expiresAt);
 
         // the generated code value is never logged
-        \FormaLms\lib\Audit\AuditLog::record('Registration Code Generation', [
+        \Tangerine365\lib\Audit\AuditLog::record('Registration Code Generation', [
             'summary' => $result === true ? 'Registration code generated for an email address' : 'Registration code generation failed',
             'event_type' => 'registration_code.created',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('registration_code', null, $email, ['label' => 'Registration Code']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, $email, ['label' => 'Registration Code']),
             'context' => ['Email Sent' => $sendEmail ? 'yes' : 'no', 'Expires At' => (string) $expiresAt, 'Outcome' => is_string($result) ? $result : ($result === true ? 'created' : 'failed')],
-            'result' => $result === true ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $result === true ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         if ($result === true) {
@@ -220,11 +221,11 @@ class RegcodemanAlmsController extends AlmsController
             Util::jump_to($base_url . '&res=invalid_file');
         } else {
             $result = $this->model->bulkGenerateFromCSV($csvFilePath, $sendEmail, $expiresAt);
-            \FormaLms\lib\Audit\AuditLog::record('Registration Codes Bulk Generation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Codes Bulk Generation', [
                 'summary' => 'Registration codes generated from a CSV file',
                 'event_type' => 'registration_code.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('registration_code', null, 'Bulk generation', ['label' => 'Registration Code']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, 'Bulk generation', ['label' => 'Registration Code']),
                 'context' => ['File' => (string) $csvFile['name'], 'Email Sent' => $sendEmail ? 'yes' : 'no', 'Expires At' => (string) $expiresAt],
             ]);
             $this->_saveUploadReport($result);
@@ -234,16 +235,16 @@ class RegcodemanAlmsController extends AlmsController
 
     public function deleteTask()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, '');
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, '');
 
         $res = $this->model->deleteCode($id);
 
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Registration Code Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Deletion', [
                 'summary' => 'Registration code deleted',
                 'event_type' => 'registration_code.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('registration_code', $id, null, ['label' => 'Registration Code']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', $id, null, ['label' => 'Registration Code']),
             ]);
         }
 
@@ -252,35 +253,35 @@ class RegcodemanAlmsController extends AlmsController
 
     public function processTask()
     {
-        $action = FormaLms\lib\Get::req('form_action', DOTY_STRING, null);
+        $action = Tangerine365\lib\Get::req('form_action', DOTY_STRING, null);
 
         switch ($action) {
             case 'resend_code':
-                $selected_ids = FormaLms\lib\Get::req('selected_ids', DOTY_MIXED, []);
+                $selected_ids = Tangerine365\lib\Get::req('selected_ids', DOTY_MIXED, []);
                 $res = $this->model->resendCode($selected_ids);
 
-                \FormaLms\lib\Audit\AuditLog::record('Registration Code Resend', [
+                \Tangerine365\lib\Audit\AuditLog::record('Registration Code Resend', [
                     'summary' => $res ? 'Registration codes resent by email' : 'Resending registration codes failed',
                     'event_type' => 'registration_code.resent',
                     'category' => 'settings',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('registration_code', null, 'Selected codes', ['label' => 'Registration Code']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, 'Selected codes', ['label' => 'Registration Code']),
                     'context' => ['Codes' => is_array($selected_ids) ? count($selected_ids) : 1],
-                    'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                    'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
                 ]);
 
                 Util::jump_to("index.php?r=alms/regcodeman/show&res=" . ($res ? 'ok' : 'err'));
                 return;
 
             case 'delete_selected':
-                $selected_ids = FormaLms\lib\Get::req('selected_ids', DOTY_MIXED, []);
+                $selected_ids = Tangerine365\lib\Get::req('selected_ids', DOTY_MIXED, []);
                 $res = $this->model->deleteCode($selected_ids);
 
                 if ($res) {
-                    \FormaLms\lib\Audit\AuditLog::record('Registration Codes Deletion', [
+                    \Tangerine365\lib\Audit\AuditLog::record('Registration Codes Deletion', [
                         'summary' => 'Registration codes deleted',
                         'event_type' => 'registration_code.deleted',
                         'category' => 'settings',
-                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('registration_code', null, 'Selected codes', ['label' => 'Registration Code']),
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, 'Selected codes', ['label' => 'Registration Code']),
                         'context' => ['Codes' => is_array($selected_ids) ? count($selected_ids) : 1],
                     ]);
                 }
@@ -294,7 +295,7 @@ class RegcodemanAlmsController extends AlmsController
 
     public function resendTask()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, null);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, null);
 
         if ($id === null) {
             Util::jump_to("index.php?r=alms/regcodeman/show&res=err");
@@ -303,12 +304,12 @@ class RegcodemanAlmsController extends AlmsController
 
         $res = $this->model->resendCode([$id]);
 
-        \FormaLms\lib\Audit\AuditLog::record('Registration Code Resend', [
+        \Tangerine365\lib\Audit\AuditLog::record('Registration Code Resend', [
             'summary' => $res ? 'Registration code resent by email' : 'Resending a registration code failed',
             'event_type' => 'registration_code.resent',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('registration_code', $id, null, ['label' => 'Registration Code']),
-            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', $id, null, ['label' => 'Registration Code']),
+            'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         Util::jump_to("index.php?r=alms/regcodeman/show&res=" . ($res ? 'ok' : 'err'));
@@ -321,11 +322,11 @@ class RegcodemanAlmsController extends AlmsController
 
         $filename = 'registration_codes_export.csv';
 
-        \FormaLms\lib\Audit\AuditLog::record('Registration Codes Export', [
+        \Tangerine365\lib\Audit\AuditLog::record('Registration Codes Export', [
             'summary' => 'Registration codes exported to CSV',
             'event_type' => 'registration_code.exported',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('registration_code', null, 'Registration codes export', ['label' => 'Registration Code']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, 'Registration codes export', ['label' => 'Registration Code']),
             'context' => ['Codes Exported' => is_array($codes) ? count($codes) : 0],
         ]);
 

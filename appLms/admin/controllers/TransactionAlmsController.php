@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class TransactionAlmsController extends AlmsController
 {
@@ -25,7 +26,7 @@ class TransactionAlmsController extends AlmsController
         parent::init();
         require_once _base_ . '/lib/lib.json.php';
         $this->json = new Services_JSON();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->model = new TransactionAlms();
         $this->permissions = [
             'view' => checkPerm('view', true, 'transaction', 'lms'),
@@ -42,7 +43,7 @@ class TransactionAlmsController extends AlmsController
     public function show()
     {
         if (isset($_GET['res'])) {
-            $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+            $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
 
             switch ($res) {
                 case 'ok':
@@ -62,10 +63,10 @@ class TransactionAlmsController extends AlmsController
     public function getTransactionData()
     {
         //Datatable info
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'date_creation');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'desc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'date_creation');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'desc');
 
         $total_transaction = $this->model->getTotalTransaction();
         $array_transaction = $this->model->getTransaction($start_index, $results, $sort, $dir);
@@ -90,32 +91,32 @@ class TransactionAlmsController extends AlmsController
         $courses = [];
         foreach ((array) $product_to_activate as $key => $to_add) {
             if ($to_add) {
-                $courses[] = \FormaLms\lib\Audit\AuditLog::course((int) explode('_', (string) $key)[0]);
+                $courses[] = \Tangerine365\lib\Audit\AuditLog::course((int) explode('_', (string) $key)[0]);
             }
         }
         $summary = $mark_not_paid ? 'Transaction marked as not paid' : 'Transaction products activated as paid';
-        \FormaLms\lib\Audit\AuditLog::record($mark_not_paid ? 'Transaction Marked Not Paid' : 'Transaction Payment Update', [
+        \Tangerine365\lib\Audit\AuditLog::record($mark_not_paid ? 'Transaction Marked Not Paid' : 'Transaction Payment Update', [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $mark_not_paid ? 'transaction.not_paid' : 'transaction.paid',
             'category' => 'enrollment',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('transaction', $id_trans),
-            'related' => array_merge([\FormaLms\lib\Audit\AuditLog::user((int) $id_user)], $courses),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('transaction', $id_trans),
+            'related' => array_merge([\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)], $courses),
             'related_label' => 'Buyer and courses',
         ]);
     }
 
     public function mod()
     {
-        $id_trans = FormaLms\lib\Get::req('id_trans', DOTY_INT, 0);
+        $id_trans = Tangerine365\lib\Get::req('id_trans', DOTY_INT, 0);
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=alms/transaction/show');
         }
 
         if (isset($_POST['save']) || isset($_POST['not_paid'])) {
-            $product_to_activate = FormaLms\lib\Get::req('product', DOTY_MIXED, []);
-            $id_user = FormaLms\lib\Get::req('id_user', DOTY_MIXED, 0);
+            $product_to_activate = Tangerine365\lib\Get::req('product', DOTY_MIXED, []);
+            $id_user = Tangerine365\lib\Get::req('id_user', DOTY_MIXED, 0);
 
             $mark_not_paid = isset($_POST['not_paid']);
             // marked as not paid: the activation is reverted by controlActivation(), only that outcome is audited

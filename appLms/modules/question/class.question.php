@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Abstarct class for question (refer to Factory design pattners).
@@ -23,16 +24,16 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * @author    Fabio Pirovano (fabio@docebo.com)
  * @abstract
  */
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.associate.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.break_page.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.choice.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.choice_multiple.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.extended_text.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.inline_choice.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.numerical.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.text_entry.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.title.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.upload.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.associate.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.break_page.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.choice.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.choice_multiple.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.extended_text.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.inline_choice.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.numerical.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.text_entry.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.title.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.upload.php');
 
 class Question
 {
@@ -66,7 +67,7 @@ class Question
      */
     public function __construct($id)
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         if ($id !== null) {
             $this->id = $id;
             $res = sql_query("SELECT idTest, idCategory, type_quest, title_quest, difficult FROM %lms_testquest WHERE idQuest = '" . (int)$id . "'");
@@ -104,18 +105,18 @@ class Question
         }
         if (!(int) $idTest) {
             // question of the question bank (not attached to a test)
-            \FormaLms\lib\Audit\AuditLog::record(str_replace('Test Question', 'Question Bank Question', $action), [
+            \Tangerine365\lib\Audit\AuditLog::record(str_replace('Test Question', 'Question Bank Question', $action), [
                 'summary' => $eventType === 'learning_object.question_created' ? 'Question added to the question bank' : 'Question of the question bank updated',
                 'event_type' => $eventType,
                 'category' => 'learning_object',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
                 'context' => ['Question ID' => (int) $idQuest, 'Question Type' => $this->getQuestionType()],
             ]);
 
             return;
         }
         list($testTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int) $idTest));
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'test', (int) $idTest, $testTitle, [
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'test', (int) $idTest, $testTitle, [
             'context' => ['Question ID' => (int) $idQuest, 'Question Type' => $this->getQuestionType()],
         ]);
     }
@@ -596,6 +597,25 @@ class Question
     }
 
     /**
+     * the points a learner can earn from the correct answers only: the "if correct" value of a wrong answer is never awarded.
+     *
+     * @return float
+     */
+    protected function getCorrectAnswersMaxScore()
+    {
+        $max_score = 0;
+        $re_answer = sql_query('
+		SELECT score_correct
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
+		WHERE idQuest = '" . (int)$this->id . "' AND is_correct = 1");
+        while (list($score_correct) = sql_fetch_row($re_answer)) {
+            $max_score = $max_score + $score_correct;
+        }
+
+        return round($max_score, 2);
+    }
+
+    /**
      * set the maximum score for the question.
      *
      * @param float $score the score that you want to set
@@ -927,7 +947,7 @@ class QuestionRaw
     {
         $qtxt = 'SELECT idCategory '
             . 'FROM %lms_quest_category '
-            . "WHERE name = '" . $category_name . "' AND ( author = 0 OR author = " . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' ) ';
+            . "WHERE name = '" . $category_name . "' AND ( author = 0 OR author = " . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' ) ';
         $re = sql_query($qtxt);
         if (!$re || !sql_num_rows($re)) {
             if ($autocreate_categories && $category_name) {

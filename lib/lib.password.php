@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('PASSWORD_INCORRECT', 0);
 define('PASSWORD_CORRECT', 1);
@@ -41,7 +42,7 @@ class Password
     {
         $this->policies = PasswordPolicies::check($password);
         $this->password = $password;
-        $this->algorithm_default = FormaLms\lib\Get::sett('pass_algorithm', PASSWORD_BCRYPT);
+        $this->algorithm_default = Tangerine365\lib\Get::sett('pass_algorithm', PASSWORD_BCRYPT);
         $this->algorithm_options = [
             PASSWORD_BCRYPT => [
                 'cost' => 10,
@@ -190,14 +191,14 @@ class PasswordPolicies
     public static function check($password)
     {
         $policies = [
-            'pass_min_char' => FormaLms\lib\Get::sett('pass_min_char'),
-            'pass_max_char' => FormaLms\lib\Get::sett('pass_max_char'),
-            'pass_alfanumeric' => FormaLms\lib\Get::sett('pass_alfanumeric'),
-            'pass_specialchars' => FormaLms\lib\Get::sett('pass_specialchars'),
-            'pass_min_digits' => FormaLms\lib\Get::sett('pass_min_digits'),
-            'pass_min_lower' => FormaLms\lib\Get::sett('pass_min_lower'),
-            'pass_min_upper' => FormaLms\lib\Get::sett('pass_min_upper'),
-            'pass_min_nonalphanum' => FormaLms\lib\Get::sett('pass_min_nonalphanum'),
+            'pass_min_char' => Tangerine365\lib\Get::sett('pass_min_char'),
+            'pass_max_char' => Tangerine365\lib\Get::sett('pass_max_char'),
+            'pass_alfanumeric' => Tangerine365\lib\Get::sett('pass_alfanumeric'),
+            'pass_specialchars' => Tangerine365\lib\Get::sett('pass_specialchars'),
+            'pass_min_digits' => Tangerine365\lib\Get::sett('pass_min_digits'),
+            'pass_min_lower' => Tangerine365\lib\Get::sett('pass_min_lower'),
+            'pass_min_upper' => Tangerine365\lib\Get::sett('pass_min_upper'),
+            'pass_min_nonalphanum' => Tangerine365\lib\Get::sett('pass_min_nonalphanum'),
         ];
         $result = true;
         $messages = [];
@@ -230,16 +231,16 @@ class PasswordPolicies
     {
         $rules = [];
 
-        $min = (int) \FormaLms\lib\Get::sett('pass_min_char', 0);
-        $max = (int) \FormaLms\lib\Get::sett('pass_max_char', 0);
+        $min = (int) \Tangerine365\lib\Get::sett('pass_min_char', 0);
+        $max = (int) \Tangerine365\lib\Get::sett('pass_max_char', 0);
 
-        $alphaNum = \FormaLms\lib\Get::sett('pass_alfanumeric') === 'on';
-        $special  = \FormaLms\lib\Get::sett('pass_specialchars') === 'on';
+        $alphaNum = \Tangerine365\lib\Get::sett('pass_alfanumeric') === 'on';
+        $special  = \Tangerine365\lib\Get::sett('pass_specialchars') === 'on';
 
-        $minDigits = (int) \FormaLms\lib\Get::sett('pass_min_digits', 0);
-        $minLower  = (int) \FormaLms\lib\Get::sett('pass_min_lower', 0);
-        $minUpper  = (int) \FormaLms\lib\Get::sett('pass_min_upper', 0);
-        $minNonAl  = (int) \FormaLms\lib\Get::sett('pass_min_nonalphanum', 0);
+        $minDigits = (int) \Tangerine365\lib\Get::sett('pass_min_digits', 0);
+        $minLower  = (int) \Tangerine365\lib\Get::sett('pass_min_lower', 0);
+        $minUpper  = (int) \Tangerine365\lib\Get::sett('pass_min_upper', 0);
+        $minNonAl  = (int) \Tangerine365\lib\Get::sett('pass_min_nonalphanum', 0);
 
         if ($min > 0) {
             $rules[] = sprintf(

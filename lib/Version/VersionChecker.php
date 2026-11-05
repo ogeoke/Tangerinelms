@@ -1,20 +1,21 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Version;
+namespace Tangerine365\lib\Version;
 
 use Exception;
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
 class VersionChecker
 {
@@ -290,7 +291,7 @@ class VersionChecker
     public static function getInstalledMigrationId(): string
     {
 
-        $current = trim(\FormaLms\lib\Database\FormaMigrator::getInstance()->executeCommand('current'));
+        $current = trim(\Tangerine365\lib\Database\Tangerine365Migrator::getInstance()->executeCommand('current'));
 
         return preg_match('/Version(\d+)/', $current, $matches) ? $matches[1] : '';
 
@@ -302,7 +303,7 @@ class VersionChecker
     public static function getFileMigrationId(): string
     {
 
-        $directories = \FormaLms\lib\Database\FormaMigrator::getInstance()->getConfiguration()->getMigrationDirectories();
+        $directories = \Tangerine365\lib\Database\Tangerine365Migrator::getInstance()->getConfiguration()->getMigrationDirectories();
         $migrations = scandir(array_pop($directories), SCANDIR_SORT_DESCENDING);
 
         return preg_match('/Version(\d+)/', (string) $migrations[0], $matches) ? $matches[1] : '';
@@ -371,19 +372,19 @@ class VersionChecker
 
 
     /**
-     * Method to get installed version of Forma in array
+     * Method to get installed version of Tangerine365 in array
      *
      * @return string
      */
     public static function getInstalledVersionArray() : array{
 
-        \FormaLms\db\DbConn::getInstance();
+        \Tangerine365\db\DbConn::getInstance();
         $row = sql_query("SELECT param_value FROM core_setting WHERE param_name='core_version'");
         [$version] = sql_fetch_row($row);
         $result = [];
 
         $result['coreVersion'] = (string) $version;
-        $lastMigration = trim(\FormaLms\lib\Database\FormaMigrator::getInstance()->executeCommand('current'));
+        $lastMigration = trim(\Tangerine365\lib\Database\Tangerine365Migrator::getInstance()->executeCommand('current'));
         $arrayLastMigration = explode('\\', $lastMigration);
 
 
@@ -404,7 +405,7 @@ class VersionChecker
     }
 
     /**
-     * Method to get installed version of Forma
+     * Method to get installed version of Tangerine365
      *
      * @return string
      */
@@ -420,7 +421,7 @@ class VersionChecker
 
 
     /**
-     * Method to get file migration version of Forma
+     * Method to get file migration version of Tangerine365
      *
      * @return string
      */
@@ -439,13 +440,13 @@ class VersionChecker
     }
 
      /**
-     * Method to get file migration version of Forma array
+     * Method to get file migration version of Tangerine365 array
      *
      * @return string
      */
     public static function getCurrentVersionArray() : array{
 
-        $directories = \FormaLms\lib\Database\FormaMigrator::getInstance()->getConfiguration()->getMigrationDirectories();
+        $directories = \Tangerine365\lib\Database\Tangerine365Migrator::getInstance()->getConfiguration()->getMigrationDirectories();
         //the last line in folder
         $migrationDirectory = array_pop($directories);
 
@@ -479,7 +480,7 @@ class VersionChecker
     public static function needsUpgrade(): bool
     {
 
-        $response = trim(\FormaLms\lib\Database\FormaMigrator::getInstance()->executeCommand('uptodate'));
+        $response = trim(\Tangerine365\lib\Database\Tangerine365Migrator::getInstance()->executeCommand('uptodate'));
 
         if (preg_match("/^\[OK\]/", $response)) {
             return false;

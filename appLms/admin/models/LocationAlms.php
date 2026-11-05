@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * The language model class.
@@ -27,7 +28,7 @@ class LocationAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -113,12 +114,12 @@ class LocationAlms extends Model
         $id_entry = sql_insert_id();
         updateTenantIdAfterInsert("%lms_class_location", $id_entry, 'location_id');
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
 
             $re = sql_query('
 				INSERT INTO ' . $GLOBALS['prefix_fw'] . "_admin_course
 				( id_entry, type_of_entry, idst_user ) VALUES
-				( '" . $id_entry . "', 'classlocation', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");                
+				( '" . $id_entry . "', 'classlocation', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "') ");                
         }
 
         return true;
@@ -279,12 +280,12 @@ class LocationAlms extends Model
         if (!sql_query($query_update)) {
             return false;
         }
-        \FormaLms\lib\Audit\AuditLog::record('Classroom Edit', [
+        \Tangerine365\lib\Audit\AuditLog::record('Classroom Edit', [
             'summary' => 'Classroom updated',
             'event_type' => 'classroom.updated',
             'category' => 'course',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', $idClassroom, $name),
-            'changes' => \FormaLms\lib\Audit\AuditLog::diff(
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('classroom', $idClassroom, $name),
+            'changes' => \Tangerine365\lib\Audit\AuditLog::diff(
                 (array) $old_classroom,
                 ['name' => $name, 'description' => $description, 'location_id' => $id_location, 'room' => $room, 'street' => $street, 'city' => $city, 'state' => $state, 'zip_code' => $zip_code, 'phone' => $phone, 'fax' => $fax, 'capacity' => $capacity, 'disposition' => $disposition, 'instrument' => $instrument, 'available_instrument' => $available_instrument, 'note' => $note, 'responsable' => $responsable],
                 ['html' => ['description', 'disposition', 'instrument', 'available_instrument', 'note']]
@@ -320,11 +321,11 @@ class LocationAlms extends Model
             return false;
         }
         updateTenantIdAfterInsert("%lms_classroom", null, "idClassroom");
-        \FormaLms\lib\Audit\AuditLog::record('Classroom Creation', [
+        \Tangerine365\lib\Audit\AuditLog::record('Classroom Creation', [
             'summary' => 'Classroom created',
             'event_type' => 'classroom.created',
             'category' => 'course',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', null, $name),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('classroom', null, $name),
             'context' => array_filter(['Location ID' => $id_location, 'Capacity' => $capacity]),
         ]);
         Util::jump_to('index.php?r=alms/location/show_classroom&amp;id_location=' . $id_location . '');

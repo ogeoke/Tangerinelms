@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.domxml.php';
 
@@ -77,7 +78,7 @@ class Teleskill_Management
     {
         $xml_answer = false;
 
-        $remote_url = FormaLms\lib\Get::sett('url_checkin_teleskill');
+        $remote_url = Tangerine365\lib\Get::sett('url_checkin_teleskill');
         $tmp_url = parse_url($remote_url);
 
         $post_data = urlencode('message') . '=' . urlencode($xml_request);
@@ -131,7 +132,7 @@ class Teleskill_Management
      */
     public function canOpenRoom($start_time, $end_time, $capacity)
     {
-        $bw_code = FormaLms\lib\Get::user_acceptlang();
+        $bw_code = Tangerine365\lib\Get::user_acceptlang();
 
         $gmt = date('P');
         $gmt_split = explode(':', $gmt);
@@ -139,7 +140,7 @@ class Teleskill_Management
 
         $request = '<?xml version="1.0" encoding="utf-8"?' . '>
 		<ews type="5" lang="' . $bw_code . '">
-			<clientcode>' . FormaLms\lib\Get::sett('code_teleskill') . '</clientcode>
+			<clientcode>' . Tangerine365\lib\Get::sett('code_teleskill') . '</clientcode>
 			<startdate>' . date('Y-m-d H:i:s', fromDatetimeToTimestamp($start_time) - $gmt_offset * 3600) . '</startdate>
 			<enddate>' . date('Y-m-d H:i:s', fromDatetimeToTimestamp($end_time) - $gmt_offset * 3600) . '</enddate>';
         if ($capacity) {
@@ -153,7 +154,7 @@ class Teleskill_Management
             return ['errorcode' => -1, 'errormessage' => '', 'roomid' => ''];
         }
 
-        $dom_answer = new FormaDOMDocument();
+        $dom_answer = new Tangerine365DOMDocument();
         $dom_answer->loadXML(trim($xml_answer));
 
         $dlist_code = $dom_answer->getElementsByTagName('errorcode');
@@ -189,7 +190,7 @@ class Teleskill_Management
      */
     public function openRoom($idConference, $title, $start_date, $end_date, $descr = false, $logo = false, $capacity = '', $skin = '')
     {
-        $bw_code = FormaLms\lib\Get::user_acceptlang();
+        $bw_code = Tangerine365\lib\Get::user_acceptlang();
 
         $gmt = date('P');
         $gmt_split = explode(':', $gmt);
@@ -198,7 +199,7 @@ class Teleskill_Management
         $request = ''
         . '<?xml version="1.0" encoding="utf-8"?' . '>
 		<ews type="1" lang="' . $bw_code . '">
-			<clientcode>' . FormaLms\lib\Get::sett('code_teleskill') . '</clientcode>
+			<clientcode>' . Tangerine365\lib\Get::sett('code_teleskill') . '</clientcode>
 			<startdate>' . date('Y-m-d H:i:s', fromDatetimeToTimestamp($start_date) - $gmt_offset * 3600) . '</startdate>
 			<enddate>' . date('Y-m-d H:i:s', fromDatetimeToTimestamp($end_date) - $gmt_offset * 3600) . '</enddate>
 			<title>' . $title . '</title>
@@ -229,7 +230,7 @@ class Teleskill_Management
             return ['errorcode' => -1, 'errormessage' => '', 'roomid' => ''];
         }
 
-        $dom_answer = new FormaDOMDocument();
+        $dom_answer = new Tangerine365DOMDocument();
         $dom_answer->loadXML($xml_answer);
 
         $dlist_code = $dom_answer->getElementsByTagName('errorcode');
@@ -270,7 +271,7 @@ class Teleskill_Management
 
         addJs($GLOBALS['where_lms_relative'] . '/modules/conference/', 'ajax_conference.js');
 
-        $lang = FormaLanguage::createInstance('conference', 'lms');
+        $lang = Tangerine365Language::createInstance('conference', 'lms');
 
         cout(Form::openForm('create_conference', 'index.php?modname=conference&amp;op=modconf&id=' . $room_info['id'])
                 . Form::openElementSpace()
@@ -328,7 +329,7 @@ class Teleskill_Management
      */
     public function updateRoom($roomid, $uid, $title, $start_date, $end_date, $descr = false, $logo = false, $capacity = 1, $bookable = 0)
     {
-        $bw_code = FormaLms\lib\Get::user_acceptlang();
+        $bw_code = Tangerine365\lib\Get::user_acceptlang();
 
         $gmt = date('P');
         $gmt_split = explode(':', $gmt);
@@ -339,7 +340,7 @@ class Teleskill_Management
         $request = ''
         . '<?xml version="1.0" encoding="utf-8"?' . '>
 		<ews type="6" lang="' . $bw_code . '">
-			<clientcode>' . FormaLms\lib\Get::sett('code_teleskill') . '</clientcode>
+			<clientcode>' . Tangerine365\lib\Get::sett('code_teleskill') . '</clientcode>
 			<roomid>' . $teleskill_room_id . '</roomid>
 			<startdate>' . date('Y-m-d H:i:s', $start_date - $gmt_offset * 3600) . '</startdate>
 			<enddate>' . date('Y-m-d H:i:s', $end_date - $gmt_offset * 3600) . '</enddate>
@@ -360,7 +361,7 @@ class Teleskill_Management
             return ['errorcode' => -1, 'errormessage' => '', 'roomid' => ''];
         }
 
-        $dom_answer = new FormaDOMDocument();
+        $dom_answer = new Tangerine365DOMDocument();
         $dom_answer->loadXML($xml_answer);
 
         $dlist_code = $dom_answer->getElementsByTagName('errorcode');
@@ -411,7 +412,7 @@ class Teleskill_Management
      */
     public function loginIntoRoom($roomid, $role, $userid, $user_name, $email = false)
     {
-        $bw_code = FormaLms\lib\Get::user_acceptlang();
+        $bw_code = Tangerine365\lib\Get::user_acceptlang();
 
         if ($bw_code === 'it-IT') {
             $lang_code = 'IT';
@@ -421,7 +422,7 @@ class Teleskill_Management
 
         $request = '<?xml version="1.0" encoding="utf-8"?' . '>
 						<ews type="3" lang="' . $lang_code . '">
-							<clientcode>' . FormaLms\lib\Get::sett('code_teleskill') . '</clientcode>
+							<clientcode>' . Tangerine365\lib\Get::sett('code_teleskill') . '</clientcode>
 							<roomid>' . $roomid . '</roomid>
 							<lmsuserid>' . $userid . '</lmsuserid>
 							<role>' . $role . '</role>
@@ -436,7 +437,7 @@ class Teleskill_Management
             return ['errorcode' => -1, 'errormessage' => '', 'url' => '', 'fullroom' => 0];
         }
 
-        $dom_answer = new FormaDOMDocument();
+        $dom_answer = new Tangerine365DOMDocument();
         $dom_answer->loadXML($xml_answer);
         $dlist_code = $dom_answer->getElementsByTagName('errorcode');
         $dlist_msg = $dom_answer->getElementsByTagName('errormessage');
@@ -472,11 +473,11 @@ class Teleskill_Management
         $conf = $this->nextRow($re_room);
         $roomid = $conf['roomid'];
 
-        $bw_code = FormaLms\lib\Get::user_acceptlang();
+        $bw_code = Tangerine365\lib\Get::user_acceptlang();
         $request = ''
         . '<?xml version="1.0" encoding="utf-8"?' . '>
 		<ews type="2" lang="' . $bw_code . '">
-			<clientcode>' . FormaLms\lib\Get::sett('code_teleskill') . '</clientcode>
+			<clientcode>' . Tangerine365\lib\Get::sett('code_teleskill') . '</clientcode>
 			<roomid>' . $roomid . '</roomid>';
         $request .= '</ews>';
 
@@ -486,7 +487,7 @@ class Teleskill_Management
             return ['errorcode' => -1, 'errormessage' => ''];
         }
 
-        $dom_answer = new FormaDOMDocument();
+        $dom_answer = new Tangerine365DOMDocument();
         $dom_answer->loadXML($xml_answer);
         $dlist_code = $dom_answer->getElementsByTagName('errorcode');
         $dlist_msg = $dom_answer->getElementsByTagName('errormessage');
@@ -585,7 +586,7 @@ class Teleskill_Management
 
     public function getUrl($idConference, $room_type)
     {
-        $lang = FormaLanguage::createInstance('conference', 'lms');
+        $lang = Tangerine365Language::createInstance('conference', 'lms');
 
         $conf = new Conference_Manager();
 
@@ -598,7 +599,7 @@ class Teleskill_Management
         $teleskill_room = $this->nextRow($re_room);
         $room_id = $teleskill_room['roomid'];
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() == $conference['idSt']) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() == $conference['idSt']) {
             $role = 2;
         } else {
             $role = 1;
@@ -606,8 +607,8 @@ class Teleskill_Management
 
         $login_info = $this->loginIntoRoom($room_id,
                                         $role,
-                                        \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
-                                        \FormaLms\lib\FormaUser::getCurrentUser()->getUserName());
+                                        \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
+                                        \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName());
 
         if ($login_info['errorcode']) {
             $url = $login_info['errormessage'];
@@ -651,11 +652,11 @@ class Teleskill_Management
     {
         $xml_answer = false;
 
-        $bw_code = FormaLms\lib\Get::user_acceptlang();
+        $bw_code = Tangerine365\lib\Get::user_acceptlang();
 
         $request = '<?xml version="1.0" encoding="utf-8"?' . '>
 		<ews type="10" lang="' . $bw_code . '">
-			<clientcode>' . FormaLms\lib\Get::sett('code_teleskill') . '</clientcode>
+			<clientcode>' . Tangerine365\lib\Get::sett('code_teleskill') . '</clientcode>
 			<roomid>' . $roomid . '</roomid>
 			<complete>1</complete>
 			</ews>';
@@ -679,7 +680,7 @@ class Teleskill_Management
                         .'</sessions>'
                         .'</ews>';*/
 
-        $dom_answer = new FormaDOMDocument();
+        $dom_answer = new Tangerine365DOMDocument();
         $dom_answer->loadXML(trim($xml_answer));
 
         $dlist_code = $dom_answer->getElementsByTagName('errorcode');

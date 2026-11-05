@@ -1,20 +1,21 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2022 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2022 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\FormaUser;
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Tangerine365User;
+use Tangerine365\lib\Helpers\HelperTool;
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class MarketplaceAlmsController extends AlmsController
 {
@@ -69,8 +70,8 @@ class MarketplaceAlmsController extends AlmsController
 
   public function showCourseList()
   {
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/plugins/Marketplace/Features/appLms/admin/views/marketplace/marketplace-courselist.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/plugins/Marketplace/Features/appLms/admin/views/marketplace/marketplace-courselist.js', true, true);
 
     $response =  $this->model->getCourseList($this->queryString['path']);
     $data = $response['result']->data;
@@ -91,16 +92,16 @@ class MarketplaceAlmsController extends AlmsController
 
     $totalCourse = 0;
 
-    $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-    $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-    $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-    $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-    $dir = FormaLms\lib\Get::req(
+    $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+    $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+    $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+    $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+    $dir = Tangerine365\lib\Get::req(
       'dir',
       DOTY_STRING,
       'asc'
     );
-    $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+    $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
 
 
     $courseList = [];
@@ -166,7 +167,7 @@ class MarketplaceAlmsController extends AlmsController
 
   public function showCoursePreview()
   {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $curUser = $session->get('user');
     $userid = $curUser->getUserId();
 
@@ -195,7 +196,7 @@ class MarketplaceAlmsController extends AlmsController
 
   private function sendMail($data)
   {
-    $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
     $receipents = ['admin@zercomsystems.com'];
     $subject = 'Content Marketplace Invoice Request';
     $sender = null;
@@ -258,11 +259,11 @@ class MarketplaceAlmsController extends AlmsController
   public function handleUserRequest()
   {
     if ($this->model->insertCourseRequest($_POST)) {
-      \FormaLms\lib\Audit\AuditLog::record('Marketplace Course Request', [
+      \Tangerine365\lib\Audit\AuditLog::record('Marketplace Course Request', [
         'summary' => 'Course requested from the marketplace',
         'event_type' => 'marketplace.course_requested',
         'category' => 'course',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('marketplace_course', $_POST['course_id'] ?? null, $_POST['course_name'] ?? null, ['label' => 'Marketplace Course']),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('marketplace_course', $_POST['course_id'] ?? null, $_POST['course_name'] ?? null, ['label' => 'Marketplace Course']),
         'context' => ['Number Of Users' => (string) ($_POST['num_of_users'] ?? ''), 'Total' => (string) ($_POST['total'] ?? '')],
       ]);
       $this->sendMail($_POST);

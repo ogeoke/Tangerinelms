@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     /**
      * @version  $Id: catalogue.php 573 2006-08-23 09:38:54Z fabio $
      *
@@ -27,19 +28,19 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('catalogue', 'lms');
+        $lang = Tangerine365Language::createInstance('catalogue', 'lms');
         $out = &$GLOBALS['page'];
 
         $mod_perm = checkPerm('mod',true,false,'lms');
         $title_area = $lang->def('_CATALOGUE');
 
         // Retriving data
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $all_courses = false;
 
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
             }
@@ -47,7 +48,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $admin_courses['catalogue'] = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $admin_courses['catalogue'] = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             }
 
             if ($all_courses) {
@@ -60,7 +61,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $query_catalogue = '
                 SELECT idCatalogue, name, description
                 FROM %lms_catalogue
-                WHERE 0
+                WHERE 1 = 0
                 ORDER BY name';
             } else {
                 $query_catalogue = '
@@ -100,7 +101,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $type_h[] = 'image';
             $cont_h[] = '<i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i>';
 
-            if (!FormaLms\lib\Get::cfg('demo_mode')) {
+            if (!Tangerine365\lib\Get::cfg('demo_mode')) {
                 $cont_h[] = '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i>';
             }
         }
@@ -146,7 +147,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $cont[] = '<a href="index.php?modname=catalogue&amp;op=modcatalogue&amp;id=' . $id . '" '
                         . 'title="' . $lang->def('_MOD') . ' : ' . strip_tags($name) . '"><i data-lucide="pencil" title="' . $lang->def('_MOD') . ' : ' . strip_tags($name) . '"></i></a>';
 
-                if (!FormaLms\lib\Get::cfg('demo_mode')) {
+                if (!Tangerine365\lib\Get::cfg('demo_mode')) {
                     $cont[] = '<a href="index.php?modname=catalogue&amp;op=delcatalogue&amp;id=' . $id . '" '
                             . 'title="' . $lang->def('_DEL') . ' : ' . strip_tags($name) . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . ' : ' . strip_tags($name) . '"></i></a>';
                 }
@@ -173,13 +174,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             case "ok" : 	$out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')), 'content');	break;
             case "err" :	$out->add(getErrorUi($lang->def('_OPERATION_ERROR')), 'content');	break;
         }*/
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
         case 'ok':  UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
         case 'err':  UIFeedback::error(Lang::t('_OPERATION_ERROR', 'standard')); break;
     }
 
         //result of catalogue subscribe operation
-        $res = FormaLms\lib\Get::req('res', DOTY_INT, -2);
+        $res = Tangerine365\lib\Get::req('res', DOTY_INT, -2);
         if ($res != -2) {
             if ($res >= 0) {
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
@@ -200,7 +201,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('catalogue', 'lms');
+        $lang = Tangerine365Language::createInstance('catalogue', 'lms');
         $out = &$GLOBALS['page'];
 
         if ($load_id === false) {
@@ -252,13 +253,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		WHERE idCatalogue = '" . $idCatalogue . "'";
             $old_catalogue = ['name' => getCatalogueName($idCatalogue)];
             $re = sql_query($query_catalogue);
-            \FormaLms\lib\Audit\AuditLog::record('Catalogue Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Catalogue Edit', [
                 'summary' => $re ? 'Catalogue updated' : 'Catalogue updated (operation failed)',
                 'event_type' => 'catalogue.updated',
                 'category' => 'course',
-                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $idCatalogue, stripslashes($name)),
-                'changes' => \FormaLms\lib\Audit\AuditLog::diff($old_catalogue, ['name' => stripslashes($name)]),
+                'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('catalogue', $idCatalogue, stripslashes($name)),
+                'changes' => \Tangerine365\lib\Audit\AuditLog::diff($old_catalogue, ['name' => stripslashes($name)]),
             ]);
         } else {
             // Create a new entry
@@ -271,19 +272,19 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if($re){
                 updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_catalogue", null, 'idCatalogue');
             }
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 list($id_cat) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $adminManager->addAdminCatalogue($id_cat, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $adminManager->addAdminCatalogue($id_cat, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 assignCatalogueToTenant($id_cat);
             }
-            \FormaLms\lib\Audit\AuditLog::record('Catalogue Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Catalogue Creation', [
                 'summary' => $re ? 'Catalogue created' : 'Catalogue created (operation failed)',
                 'event_type' => 'catalogue.created',
                 'category' => 'course',
-                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $new_id_cat, stripslashes($name)),
+                'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('catalogue', $new_id_cat, stripslashes($name)),
             ]);
         }
         Util::jump_to('index.php?modname=catalogue&op=catlist&result=' . ($re ? 'ok' : 'err'));
@@ -293,13 +294,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('mod',false,false,'lms');
 
-        if (FormaLms\lib\Get::cfg('demo_mode')) {
+        if (Tangerine365\lib\Get::cfg('demo_mode')) {
             exit('Cannot delete catalogue during demo mode.');
         }
 
-        $id_cat = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id_cat = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+        if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
             $re = true;
             $re = true;
             $deleted_catalogue_name = getCatalogueName($id_cat); // read before it is deleted
@@ -321,11 +322,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 Util::jump_to('index.php?modname=coursepath&op=pathlist&result=err');
             }
 
-            \FormaLms\lib\Audit\AuditLog::record('Catalogue Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Catalogue Deletion', [
                 'summary' => 'Catalogue deleted',
                 'event_type' => 'catalogue.deleted',
                 'category' => 'course',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $id_cat, $deleted_catalogue_name),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('catalogue', $id_cat, $deleted_catalogue_name),
             ]);
             Util::jump_to('index.php?modname=catalogue&op=catlist&result=' . ($re ? 'ok' : 'err'));
         }
@@ -365,10 +366,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = FormaLanguage::createInstance('catalogue', 'lms');
+        $lang = Tangerine365Language::createInstance('catalogue', 'lms');
         $out = $GLOBALS['page'];
 
-        $id_cat = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id_cat = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $cat_name = getCatalogueName($id_cat);
 
         $mod_perm = checkPerm('mod',true,false,'lms');
@@ -409,19 +410,19 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $all_courses = true;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $all_courses = false;
 
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
             } elseif (isset($admin_courses['course'][-1])) {
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -436,7 +437,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                             $admin_courses['course'][$id_course] = $id_course;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -509,7 +510,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         );
         }
 
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
         case 'ok':  UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
         case 'err':  UIFeedback::error(Lang::t('_OPERATION_ERROR', 'standard')); break;
     }
@@ -556,7 +557,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('mod',false,false,'lms');
         require_once _lms_ . '/lib/lib.course_managment.php';
 
-        $lang = FormaLanguage::createInstance('catalogue', 'lms');
+        $lang = Tangerine365Language::createInstance('catalogue', 'lms');
         $id_cat = importVar('id_cat', true, 0);
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -594,12 +595,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $coursepath = $sel->getCoursePathSelection($_POST);
             $re = $re && updateCatalogueEntry($coursepath, $coursepath_initial_sel, 'coursepath', $id_cat);
-            \FormaLms\lib\Audit\AuditLog::record('Catalogue Entries Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Catalogue Entries Edit', [
                 'summary' => $re ? 'Catalogue courses and learning plans updated' : 'Catalogue courses and learning plans updated (operation failed)',
                 'event_type' => 'catalogue.entries_updated',
                 'category' => 'course',
-                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $id_cat, getCatalogueName($id_cat)),
+                'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('catalogue', $id_cat, getCatalogueName($id_cat)),
                 'context' => [
                     'Courses added' => count(array_diff($course, $course_initial_sel)),
                     'Courses removed' => count(array_diff($course_initial_sel, $course)),
@@ -646,7 +647,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	WHERE idCatalogue = '" . $id_cat . "' AND idEntry = '" . $id_entry . "' AND type_of_entry = '" . $type_of_entry . "'";
         list($id_cat) = sql_fetch_row(sql_query($query_catalogue));
 
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0)) {
+        if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0)) {
             $re = true;
             if (!sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_catalogue_entry
@@ -654,11 +655,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 Util::jump_to('index.php?modname=coursepath&op=pathlist&result=err');
             }
 
-            \FormaLms\lib\Audit\AuditLog::record('Catalogue Entry Removal', [
+            \Tangerine365\lib\Audit\AuditLog::record('Catalogue Entry Removal', [
                 'summary' => 'Entry removed from catalogue',
                 'event_type' => 'catalogue.entry_deleted',
                 'category' => 'course',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $id_cat, getCatalogueName($id_cat)),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('catalogue', $id_cat, getCatalogueName($id_cat)),
                 'context' => ['Entry Type' => $type_of_entry, 'Entry ID' => $id_entry],
             ]);
             Util::jump_to('index.php?modname=catalogue&op=entrylist&id=' . $id_cat . '&result=' . ($re ? 'ok' : 'err'));
@@ -712,8 +713,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('mod',false,false,'lms');
 
-        $lang = FormaLanguage::createInstance('catalogue', 'lms');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $lang = Tangerine365Language::createInstance('catalogue', 'lms');
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         require_once _lms_ . '/lib/lib.course.php';
         require_once _base_ . '/lib/lib.form.php';
@@ -729,10 +730,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $user_select->show_orgchart_simple_selector = false;
         $user_select->multi_choice = true;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
 
             $user_select->setUserFilter('user', $admin_users);
@@ -755,12 +756,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $re = true;
             $re = $re && addToCatologue($to_add, $id_catalogue);
             $re = $re && removeFromCatologue($to_del, $id_catalogue);
-            \FormaLms\lib\Audit\AuditLog::record('Catalogue Members Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Catalogue Members Edit', [
                 'summary' => $re ? 'Users and groups assigned to catalogue updated' : 'Users and groups assigned to catalogue updated (operation failed)',
                 'event_type' => 'catalogue.members_updated',
                 'category' => 'course',
-                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $id_catalogue, getCatalogueName($id_catalogue)),
+                'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('catalogue', $id_catalogue, getCatalogueName($id_catalogue)),
                 'context' => ['Users and groups added' => count($to_add), 'Users and groups removed' => count($to_del)],
             ]);
 

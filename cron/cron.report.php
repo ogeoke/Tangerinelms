@@ -1,20 +1,21 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
 const CORE = true;
-const IN_FORMA = true;
+const IN_TANGERINE365 = true;
 const _deeppath_ = '../';
 require dirname(__DIR__,1) . '/base.php';
 
@@ -59,7 +60,7 @@ function getEmailForSchedule($schedule): array
         $recipients[] = $recipientItem['id_user']; //idst of the recipients
     }
 
-    $recipients = \FormaLms\lib\Forma::getAclManager()->getAllUsersFromSelection($recipients);
+    $recipients = \Tangerine365\lib\Tangerine365::getAclManager()->getAllUsersFromSelection($recipients);
 
     if (!empty($recipients)) {
         $queryEmails = "SELECT u.email as email, su.value as lang FROM %adm_user AS u 
@@ -249,9 +250,9 @@ function update_schedules($schedules)
 
 //******************************************************************************
 
-$report_persistence_days = FormaLms\lib\Get::sett('report_persistence_days', 30);
-$report_max_email_size = FormaLms\lib\Get::sett('report_max_email_size_MB', 0);
-$report_store_folder = FormaLms\lib\Get::sett('report_storage_folder', '/' . _folder_files_ . '/common/report/');
+$report_persistence_days = Tangerine365\lib\Get::sett('report_persistence_days', 30);
+$report_max_email_size = Tangerine365\lib\Get::sett('report_max_email_size_MB', 0);
+$report_store_folder = Tangerine365\lib\Get::sett('report_storage_folder', '/' . _folder_files_ . '/common/report/');
 $base_url = getCurrentDomain(null, true);
 
 $report_uuid_prefix = 'uuid';
@@ -261,7 +262,7 @@ $base_url = preg_replace('/\/cron\//', '', $base_url);
 
 require_once _base_ . '/lib/lib.upload.php';
 
-$mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+$mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
 require_once _base_ . '/lib/lib.json.php';
 $json = new Services_JSON();
@@ -276,7 +277,7 @@ $log_opened = false;
 
 //apply an execution lock by occupying port 9999
 /** @var resource|bool $lock_stream */
-$lock_stream = !FormaLms\lib\Get::cfg('CRON_SOCKET_SEMAPHORES', false) || @stream_socket_server('tcp://0.0.0.0:9999', $errno, $errmsg);
+$lock_stream = !Tangerine365\lib\Get::cfg('CRON_SOCKET_SEMAPHORES', false) || @stream_socket_server('tcp://0.0.0.0:9999', $errno, $errmsg);
 
 if ($lock_stream) {
     foreach ($res as $row) {
@@ -302,10 +303,10 @@ if ($lock_stream) {
                 list($class_name, $file_name, $report_name) = sql_fetch_row($re_report);
 
                 if ($file_name) {
-                    if (file_exists(_base_ . '/customscripts/' . _folder_lms_ . '/admin/modules/report/' . $file_name) && FormaLms\lib\Get::cfg('enable_customscripts', false) == true) {
+                    if (file_exists(_base_ . '/customscripts/' . _folder_lms_ . '/admin/modules/report/' . $file_name) && Tangerine365\lib\Get::cfg('enable_customscripts', false) == true) {
                         require_once _base_ . '/customscripts/' . _folder_lms_ . '/admin/modules/report/' . $file_name;
                     } else {
-                        require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/modules/report/' . $file_name);
+                        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $file_name);
                     }
                     $temp = new $class_name($data['id_report']);
                 } else {

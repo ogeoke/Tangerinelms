@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\System;
+namespace Tangerine365\lib\System;
 
-use FormaLms\lib\Request\RequestManager;
+use Tangerine365\lib\Request\RequestManager;
 
 class SystemManager
 {
@@ -54,7 +55,8 @@ class SystemManager
 
     public function fileLockExistence()
     {
-        return (bool) file_exists(_base_ . '/forma.lock');
+        // forma.lock is the name installs made before the rename to Tangerine365 still have
+        return file_exists(_base_ . '/tangerine365.lock') || file_exists(_base_ . '/forma.lock');
     }
 
 

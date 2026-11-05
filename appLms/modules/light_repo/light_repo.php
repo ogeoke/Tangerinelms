@@ -1,21 +1,22 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -25,10 +26,10 @@ function repoList(&$url)
 {
     checkPerm('view');
 
-    $lang = FormaLanguage::createInstance('light_repo');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('light_repo');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
-    $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+    $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
 
     $mod_perm = checkPerm('mod', true);
 
@@ -102,9 +103,9 @@ function modRepo(&$url)
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $lang = FormaLanguage::createInstance('light_repo');
-    $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('light_repo');
+    $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
 
     $id_repo = importVar('id_repo', true, 0);
 
@@ -139,7 +140,7 @@ function modRepo(&$url)
         }
 
         if (!$file_man->saveRepo($id_repo, $data)) {
-            cout(FormaLms\lib\Get::append_alert($lang->def('_ERR_MOD_REPO')), 'content');
+            cout(Tangerine365\lib\Get::append_alert($lang->def('_ERR_MOD_REPO')), 'content');
         } else {
             Events::trigger('core.logger.activitylog', [
                 'action' => "New Repository $operation",
@@ -190,11 +191,11 @@ function delRepo(&$url)
     checkPerm('mod');
 
     require_once _lms_ . '/lib/lib.light_repo.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $re = false;
     if (isset($_GET['confirm'])) {
-        $id_repo = FormaLms\lib\Get::req('id_repo', DOTY_INT, 0);
-        $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+        $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0);
+        $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
         $re = $file_man->deleteRepo($id_repo);
         Events::trigger('core.logger.activitylog', [
             'action' => "Repository Deletion",
@@ -214,10 +215,10 @@ function repoMyDetails(&$url, $passed_repo = 0)
     checkPerm('view');
 
     require_once _base_ . '/lib/lib.table.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $lang = FormaLanguage::createInstance('light_repo');
-    $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('light_repo');
+    $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $id_repo = importVar('id_repo', true, $passed_repo);
     // recovering file repository information
@@ -225,7 +226,7 @@ function repoMyDetails(&$url, $passed_repo = 0)
 
     $file_man->setUserLastEnterInRepo($id_repo);
 
-    $of_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $of_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $page_title = [$url->getUrl() => $lang->def('_TITLE_LIGHT_REPO'), $repo[LR_TITLE]];
 
     $file_list = $file_man->getRepoFileListOfAuthor($id_repo, $of_user);
@@ -303,9 +304,9 @@ function modFile(&$url)
     $mod_perm = checkPerm('mod', true);
 
     require_once _base_ . '/lib/lib.form.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $lang = FormaLanguage::createInstance('light_repo');
-    $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('light_repo');
+    $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
 
     $id_repo = importVar('id_repo', true, 0);
     $id_file = importVar('id_file', true, 0);
@@ -318,21 +319,21 @@ function modFile(&$url)
         $file_info[LR_FILE_ID_REPO] = $id_repo;
         $file_info[LR_FILE_NAME] = (isset($_FILES['file_name']) ? $_FILES['file_name'] : false);
         $file_info[LR_FILE_DESCR] = $_POST['file_descr'];
-        $file_info[LR_FILE_AUTHOR] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $file_info[LR_FILE_AUTHOR] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $file_info[LR_FILE_POSTDATE] = date('Y-m-d H:i:s');
 
         $re = $file_man->saveFile($id_file, $file_info);
 
         $repo = $file_man->getRepoDetails($id_repo);
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject($id_file == 0 ? 'Repository File Upload' : 'Repository File Update', $id_file == 0 ? 'File uploaded to course repository' : 'File of course repository updated', $id_file == 0 ? 'learning_object.created' : 'learning_object.updated', 'light_repo', $id_repo, $repo[LR_TITLE], [
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject($id_file == 0 ? 'Repository File Upload' : 'Repository File Update', $id_file == 0 ? 'File uploaded to course repository' : 'File of course repository updated', $id_file == 0 ? 'learning_object.created' : 'learning_object.updated', 'light_repo', $id_repo, $repo[LR_TITLE], [
             'result' => $re ? 'success' : 'failed',
             'context' => ['File ID' => $id_file ?: null, 'File Name' => !empty($_FILES['file_name']['name']) ? $_FILES['file_name']['name'] : null, 'File Size' => !empty($_FILES['file_name']['size']) ? $_FILES['file_name']['size'] . ' bytes' : null],
         ]);
         if ((int) $repo[LR_TEACHER_ALERT]) {
-            $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+            $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
             $teachers = Man_Course::getIdUserOfLevel($idCourse, '6');
             $courseInfo = Man_Course::getCourseInfo($idCourse);
-            $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+            $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
             $teacherRecipients = [];
             //pick the parmas for translations
             $arraySubst = [
@@ -343,7 +344,7 @@ function modFile(&$url)
             $subject = Lang::t('_TEACHER_ALERT_SUBJECT', 'light_repo', $arraySubst);
             $baseBody = Lang::t('_TEACHER_ALERT_BODY', 'light_repo', $arraySubst);
             $attachments = [];
-            $userManager = new FormaACLManager();
+            $userManager = new Tangerine365ACLManager();
             foreach ($teachers as $teacher) {
                 $userInfo = $userManager->getUser($teacher, false);
                 $teacherRecipient = $userInfo[ACL_INFO_EMAIL];
@@ -414,17 +415,17 @@ function delFile(&$url)
     $mod_perm = checkPerm('mod', true);
 
     require_once _lms_ . '/lib/lib.light_repo.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $re = false;
     if (isset($_GET['confirm'])) {
-        $id_file = FormaLms\lib\Get::req('id_file', DOTY_INT, 0);
-        $id_repo = FormaLms\lib\Get::req('id_repo', DOTY_INT, 0);
+        $id_file = Tangerine365\lib\Get::req('id_file', DOTY_INT, 0);
+        $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0);
 
-        $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+        $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
         $old_file = sql_fetch_row($file_man->getFileInfo($id_file));
         $re = $file_man->deleteFile($id_file);
         $repo = $file_man->getRepoDetails($id_repo);
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Repository File Deletion', 'File removed from course repository', 'learning_object.deleted', 'light_repo', $id_repo, $repo[LR_TITLE] ?? null, [
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Repository File Deletion', 'File removed from course repository', 'learning_object.deleted', 'light_repo', $id_repo, $repo[LR_TITLE] ?? null, [
             'result' => $re ? 'success' : 'failed',
             'context' => ['File ID' => $id_file, 'File Name' => $old_file ? implode('_', array_slice(explode('_', $old_file[LR_FILE_NAME]), 3)) : null],
         ]);
@@ -438,9 +439,9 @@ function repoManagerDetails(&$url)
 
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('light_repo');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+    $lang = Tangerine365Language::createInstance('light_repo');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
 
     $id_repo = importVar('id_repo', true, 0);
 
@@ -496,10 +497,10 @@ function repoUserDetails(&$url, $passed_repo = 0)
 
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('light_repo');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::createInstance('light_repo');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $id_repo = importVar('id_repo', true, $passed_repo);
     $of_user = importVar('id_user', true, 0);
@@ -513,7 +514,7 @@ function repoUserDetails(&$url, $passed_repo = 0)
             $acl_man->getUserName($of_user),
         ];
     } else {
-        $of_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $of_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $page_title = [$url->getUrl() => $lang->def('_TITLE_LIGHT_REPO'), $repo[LR_TITLE]];
     }
     $file_list = $file_man->getRepoFileListOfAuthor($id_repo, $of_user);
@@ -572,15 +573,15 @@ function downloadFile(&$url)
 
     // retrive file info
     $id_file = importVar('id_file', true, 0);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $file_man = new LightRepoManager(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
 
     $file = $file_man->getFileInfo($id_file);
     if ($file !== false) {
         $file = sql_fetch_row($file);
     }
 
-    if (!checkPerm('mod', true) && ($file[LR_FILE_AUTHOR] != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+    if (!checkPerm('mod', true) && ($file[LR_FILE_AUTHOR] != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
         Util::jump_to($url->getUrl());
     }
     require_once _base_ . '/lib/lib.download.php';

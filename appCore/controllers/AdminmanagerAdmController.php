@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class AdminmanagerAdmController extends AdmController
 {
@@ -27,7 +28,7 @@ class AdminmanagerAdmController extends AdmController
 
         $this->model = new AdminmanagerAdm();
         $this->json = new Services_JSON();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->permissions = [
             'view' => checkPerm('view', true, 'adminmanager'),
             'assign_profile' => checkPerm('mod', true, 'adminmanager'),
@@ -54,11 +55,11 @@ class AdminmanagerAdmController extends AdmController
 
     public function show()
     {
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
         $rmodel = new AdminrulesAdm();
 
-        switch (FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '')) {
             case 'ok_ins': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
             case 'err_ins': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
             default: if ($rmodel->totalGroup() <= 0) {
@@ -90,12 +91,12 @@ class AdminmanagerAdmController extends AdmController
     public function getAdmin()
     {
         //read input data
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, $this->_getSessionValue('filter', ''));
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, $this->_getSessionValue('filter', ''));
         $this->_setSessionValue('filter', $filter_text);
 
         //retrieve records from model
@@ -153,7 +154,7 @@ class AdminmanagerAdmController extends AdmController
 
     public function updateFilter()
     {
-        $filter = FormaLms\lib\Get::req('filter', DOTY_MIXED, '');
+        $filter = Tangerine365\lib\Get::req('filter', DOTY_MIXED, '');
 
         $this->session->set('adminmanager_filter', $filter);
         $this->session->save();
@@ -165,8 +166,8 @@ class AdminmanagerAdmController extends AdmController
 
     public function update_profileTask()
     {
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
-        $idst_profile = FormaLms\lib\Get::req('idst_profile', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+        $idst_profile = Tangerine365\lib\Get::req('idst_profile', DOTY_INT, 0);
 
         $output = [];
         if ($idst_profile <= 0) {
@@ -189,7 +190,7 @@ class AdminmanagerAdmController extends AdmController
 
     public function users()
     {
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.userselector.php';
@@ -230,7 +231,7 @@ class AdminmanagerAdmController extends AdmController
 
     public function courses()
     {
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _lms_ . '/lib/lib.course.php';
@@ -291,7 +292,7 @@ class AdminmanagerAdmController extends AdmController
 
     public function classlocationsTask()
     {
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
         $selection = $this->model->loadClasslocationsSelection($id_user);
         $this->render('classlocations', [
             'id_user' => $id_user,
@@ -304,12 +305,12 @@ class AdminmanagerAdmController extends AdmController
 
     public function classlocations_setTask()
     {
-        if (FormaLms\lib\Get::req('undo', DOTY_MIXED, false) !== false) {
+        if (Tangerine365\lib\Get::req('undo', DOTY_MIXED, false) !== false) {
             Util::jump_to('index.php?r=adm/adminmanager/show');
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
-        $selection_str = FormaLms\lib\Get::req('selection', DOTY_STRING, '');
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+        $selection_str = Tangerine365\lib\Get::req('selection', DOTY_STRING, '');
 
         if (!$selection_str) {
             $selection = [];
@@ -336,7 +337,7 @@ class AdminmanagerAdmController extends AdmController
 
     public function getclasslocationstabledataTask()
     {
-        $op = FormaLms\lib\Get::req('op', DOTY_MIXED, false);
+        $op = Tangerine365\lib\Get::req('op', DOTY_MIXED, false);
         switch ($op) {
             case 'selectall':
                 $this->selectallclasslocationsTask();
@@ -345,12 +346,12 @@ class AdminmanagerAdmController extends AdmController
              break;
         }
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, 'location');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, 'location');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         //instantiate model
         $lmodel = new LocationAlms();
@@ -369,7 +370,7 @@ class AdminmanagerAdmController extends AdmController
         $list = $lmodel->getLocationList($startIndex, $results, $sort, $dir, $filter_text);
 
         //prepare the data for sending
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $output_results = [];
         if (is_array($list) && count($list) > 0) {
             foreach ($list as $idst => $record) {

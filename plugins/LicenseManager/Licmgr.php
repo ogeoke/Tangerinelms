@@ -9,7 +9,7 @@
 
 namespace Plugin\LicenseManager;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.form.php';
 use Form;
@@ -54,15 +54,15 @@ class Licmgr
     }
 
     private static function getLicenseKeys(){
-        $serialKey = \FormaLms\lib\Get::sett('serial_key','');
-        $licenseKey = \FormaLms\lib\Get::sett('license_key','');
+        $serialKey = \Tangerine365\lib\Get::sett('serial_key','');
+        $licenseKey = \Tangerine365\lib\Get::sett('license_key','');
 
         return ['serialKey' => $serialKey, 'licenseKey' => $licenseKey];
     }
 
     public static function getRegisteredUsers()
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $specialUsers = getSpecialUsersArray();
 
         $excludeUsersArr = array_map(fn($user) => "'" . $aclManager->absoluteId($user) . "'", $specialUsers ?? []);
@@ -78,8 +78,8 @@ class Licmgr
     }
 
     public static function getLicenseInfo() {
-        $serialKey = \FormaLms\lib\Get::sett('serial_key','');
-        $licenseKey = \FormaLms\lib\Get::sett('license_key','');
+        $serialKey = \Tangerine365\lib\Get::sett('serial_key','');
+        $licenseKey = \Tangerine365\lib\Get::sett('license_key','');
         $licenseStatus = self::NO_LICENSE;
         $licenseStatusText = 'Inactive';
         $output = [

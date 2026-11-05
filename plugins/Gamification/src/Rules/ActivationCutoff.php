@@ -13,7 +13,7 @@ namespace Plugin\Gamification\Rules;
  *   completedAt null       the original time could not be established:
  *                          NOT eligible (fail closed, never guessed)
  *   completedAt < since    completed before the item became active: NOT
- *                          eligible - Forma reporting an old completion again
+ *                          eligible - Tangerine365 reporting an old completion again
  *                          (a re-opened learning object...) earns nothing
  *   otherwise              eligible
  *

@@ -1,22 +1,23 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-    define('_PATH_COURSE', '/appLms/' . FormaLms\lib\Get::sett('pathcourse'));
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
+    define('_PATH_COURSE', '/appLms/' . Tangerine365\lib\Get::sett('pathcourse'));
 
     require_once _lms_ . '/lib/lib.levels.php';
 
@@ -44,7 +45,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('course');
+        $lang = Tangerine365Language::createInstance('course');
 
         $re_file = sql_query('
 	SELECT id_file, title, path
@@ -103,12 +104,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view_info');
 
         require_once _lms_ . '/lib/lib.course.php';
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         //finding course information
         $mod_perm = checkPerm('mod', true);
-        $lang = FormaLanguage::createInstance('course');
+        $lang = Tangerine365Language::createInstance('course');
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course = $GLOBALS['course_descriptor']->getAllInfo();
         $levels = CourseLevel::getTranslatedLevels();
 
@@ -235,14 +236,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('mod');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang_c = FormaLanguage::createInstance('course');
-        $lang = FormaLanguage::createInstance('course');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $lang_c = Tangerine365Language::createInstance('course');
+        $lang = Tangerine365Language::createInstance('course');
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $out = &$GLOBALS['page'];
         $id_course = $session->get('idCourse');
         $form = new Form();
         $levels = CourseLevel::getTranslatedLevels();
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $difficult_lang = [
             'veryeasy' => $lang->def('_DIFFICULT_VERYEASY'),
             'easy' => $lang->def('_DIFFICULT_EASY'),
@@ -406,8 +407,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function upcourseinfo()
     {
         checkPerm('mod');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $user_status = 0;
         if (isset($_POST['user_status'])) {
             foreach ($_POST['user_status'] as $status => $v) {
@@ -436,7 +437,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $idCourse      = (int) $session->get('idCourse');
 
         require_once _lms_ . '/lib/lib.course.php';
-        $auditOldCourse = (new FormaCourse($idCourse))->getAllInfo() ?: [];
+        $auditOldCourse = (new Tangerine365Course($idCourse))->getAllInfo() ?: [];
 
         $query_course = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_course
@@ -460,18 +461,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $re = false;
         }
 
-        $auditNewCourse = (new FormaCourse($idCourse))->getAllInfo() ?: [];
-        $auditChanges = \FormaLms\lib\Audit\AuditLog::diff($auditOldCourse, $auditNewCourse, CourseAlms::auditCourseDiffOptions());
-        \FormaLms\lib\Audit\AuditLog::record('Course Info Edit', [
+        $auditNewCourse = (new Tangerine365Course($idCourse))->getAllInfo() ?: [];
+        $auditChanges = \Tangerine365\lib\Audit\AuditLog::diff($auditOldCourse, $auditNewCourse, CourseAlms::auditCourseDiffOptions());
+        \Tangerine365\lib\Audit\AuditLog::record('Course Info Edit', [
             'summary' => $re ? ($auditChanges ? 'Course information updated' : 'Course information saved (no field changes detected)') : 'Course information could not be updated',
             'event_type' => 'course.updated',
             'category' => 'course',
-            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::course($idCourse, $auditNewCourse ?: $auditOldCourse),
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($idCourse, $auditNewCourse ?: $auditOldCourse),
             'changes' => $auditChanges,
         ]);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course_dates = getCourseDates($id_course);
         // send alert
         require_once _base_ . '/lib/lib.eventmanager.php';
@@ -479,14 +480,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $msg_composer = new EventMessageComposer();
 
         $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT_MODCOURSE_INFO', false);
-        $msg_composer->setBodyLangText('email', '_ALERT_TEXT_MODCOURSE_INFO', ['[url]' => FormaLms\lib\Get::site_url(),
+        $msg_composer->setBodyLangText('email', '_ALERT_TEXT_MODCOURSE_INFO', ['[url]' => Tangerine365\lib\Get::site_url(),
             '[course_code]' => $_POST['course_code'],
             '[course]' => $_POST['course_name'],
             '[course_start_date]' => $course_dates[0],
             '[course_end_date]' => $course_dates[1],    
         ]);
 
-        $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_MODCOURSE_INFO_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
+        $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_MODCOURSE_INFO_SMS', ['[url]' => Tangerine365\lib\Get::site_url(),
             '[course_code]' => $_POST['course_code'],
             '[course]' => $_POST['course_name'], ]);
 
@@ -510,7 +511,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view_info');
 
         require_once _base_ . '/lib/lib.download.php';
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         $idCourse = (int) $session->get('idCourse');
         $idFile   = (int) ($_GET['id'] ?? 0);
@@ -537,7 +538,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('course');
+        $lang = Tangerine365Language::createInstance('course');
 
         $GLOBALS['page']->add(
             getTitleArea(
@@ -562,8 +563,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function insfiles()
     {
         checkPerm('mod');
-        $lang = FormaLanguage::createInstance('course');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $lang = Tangerine365Language::createInstance('course');
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         require_once _base_ . '/lib/lib.upload.php';
 
         if ($_POST['title'] == '') {
@@ -616,12 +617,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
         $GLOBALS['course_descriptor']->addFileToUsedSpace($GLOBALS['where_files_relative'] . _PATH_COURSE . $savefile);
-        \FormaLms\lib\Audit\AuditLog::record('Course Material Upload', [
+        \Tangerine365\lib\Audit\AuditLog::record('Course Material Upload', [
             'summary' => 'Course material file added',
             'event_type' => 'course.material_added',
             'category' => 'course',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_file', sql_insert_id(), stripslashes((string) $_POST['title']), ['label' => 'Course File']),
-            'related' => [\FormaLms\lib\Audit\AuditLog::course($idCourse)],
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_file', sql_insert_id(), stripslashes((string) $_POST['title']), ['label' => 'Course File']),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::course($idCourse)],
             'related_label' => 'Course',
             'context' => ['File name' => $_FILES['attach']['name'] ?? ''],
         ]);
@@ -634,8 +635,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('course');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $lang = Tangerine365Language::createInstance('course');
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_file = importVar('id_file', true, 0);
 
         list($title) = sql_fetch_row(sql_query("SELECT title FROM %lms_course_file
@@ -666,8 +667,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function upfiles()
     {
         checkPerm('mod');
-        $lang = FormaLanguage::createInstance('course');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $lang = Tangerine365Language::createInstance('course');
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         require_once _base_ . '/lib/lib.upload.php';
 
         if ($_POST['title'] == '') {
@@ -728,12 +729,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
         $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . _PATH_COURSE . $savefile);
-        \FormaLms\lib\Audit\AuditLog::record('Course Material Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Course Material Update', [
             'summary' => $savefile != '' ? 'Course material file replaced/updated' : 'Course material file updated',
             'event_type' => 'course.material_updated',
             'category' => 'course',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_file', (int) ($_POST['id_file'] ?? 0), stripslashes((string) $_POST['title']), ['label' => 'Course File']),
-            'related' => [\FormaLms\lib\Audit\AuditLog::course((int) $session->get('idCourse'))],
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_file', (int) ($_POST['id_file'] ?? 0), stripslashes((string) $_POST['title']), ['label' => 'Course File']),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::course((int) $session->get('idCourse'))],
             'related_label' => 'Course',
             'context' => ['File name' => $_FILES['attach']['name'] ?? ''],
         ]);
@@ -743,8 +744,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function remfiles()
     {
         checkPerm('mod');
-        $lang = FormaLanguage::createInstance('course');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $lang = Tangerine365Language::createInstance('course');
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         require_once _base_ . '/lib/lib.upload.php';
 
         $idCourse = (int) $session->get('idCourse');
@@ -758,7 +759,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                   AND id_file   = $idFile
             "));
 
-            $size = FormaLms\lib\Get::file_size(_files_ . _PATH_COURSE . $old_file);
+            $size = Tangerine365\lib\Get::file_size(_files_ . _PATH_COURSE . $old_file);
             if (!sl_unlink(_PATH_COURSE . $old_file)) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
 
@@ -775,12 +776,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 return;
             }
 
-            \FormaLms\lib\Audit\AuditLog::record('Course Material Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Material Deletion', [
                 'summary' => 'Course material file deleted',
                 'event_type' => 'course.material_deleted',
                 'category' => 'course',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_file', $idFile, $old_file ? basename($old_file) : null, ['label' => 'Course File']),
-                'related' => [\FormaLms\lib\Audit\AuditLog::course($idCourse)],
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_file', $idFile, $old_file ? basename($old_file) : null, ['label' => 'Course File']),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::course($idCourse)],
                 'related_label' => 'Course',
             ]);
 
@@ -811,7 +812,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view_info');
 
-        $lang = FormaLanguage::createInstance('course');
+        $lang = Tangerine365Language::createInstance('course');
         require_once _lms_ . '/lib/lib.lms_user_profile.php';
 
         $profile = new LmsUserProfile(importVar('id_user', true, 0));

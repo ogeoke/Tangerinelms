@@ -15,7 +15,7 @@ use Plugin\Gamification\Services\StreakSummaryStatus;
  * an equally large neighbour (interleaved ids): every learner with a cached
  * summary and day records - a third with a 10-day run, a third with a 4-day
  * run, a third with none - and three active learning-streak achievements
- * (3, 7 and 14 days). Measures, through a counting proxy around Forma's
+ * (3, 7 and 14 days). Measures, through a counting proxy around Tangerine365's
  * driver: the reconciliation after a rebuild (worker runs bounded like the
  * event worker's: 5,000 learners / 20 s), an idle worker run once
  * reconciled, and the live evaluation of

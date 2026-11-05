@@ -176,8 +176,13 @@ class EnrollrulesAlms extends Model implements Accessible
     public function deleteRule($id_rule)
     {
         $query = 'DELETE FROM %adm_rules WHERE id_rule = ' . (int) $id_rule;
+        $re = sql_query($query);
+        if ($re && (int) $id_rule > 0) {
+            // the groups, departments and roles of the rule go with it (the base rule, number 0, is never deleted)
+            sql_query('DELETE FROM %adm_rules_entity WHERE id_rule = ' . (int) $id_rule);
+        }
 
-        return sql_query($query);
+        return $re;
     }
 
     public function getEntityRule($id_rule, $id_entities = false)
@@ -352,15 +357,17 @@ class EnrollrulesAlms extends Model implements Accessible
         ];
     }
 
-    public function getApplicableRuleForEntityMultiLang($id_entities)
+    public function getApplicableRuleForEntityMultiLang($id_entities, $only_rule = false)
     {
         $rules = [];
         $course_list = [];
+        // only the rules that are switched on (this query used to ignore the switch), and, when asked, only the one rule
         $query = 'SELECT re.id_rule, re.id_entity, r.lang_code, re.course_list '
             . 'FROM %adm_rules AS r JOIN %adm_rules_entity AS re '
             . ' ON (r.id_rule = re.id_rule) '
-            . "WHERE r.rule_type <> 'base' "
-            . " AND id_entity IN ( '" . implode("','", $id_entities) . "' ) ";
+            . "WHERE r.rule_type <> 'base' AND r.rule_active = 1 "
+            . ($only_rule ? ' AND r.id_rule = ' . (int) $only_rule : '')
+            . " AND id_entity IN ( '" . implode("','", array_map('strval', $id_entities)) . "' ) ";
         $result = sql_query($query);
         while ($entity = $this->db->fetch_obj($result)) {
             $rules[] = $entity->id_rule . '_' . $entity->id_entity;
@@ -394,8 +401,9 @@ class EnrollrulesAlms extends Model implements Accessible
         $query = 'SELECT re.id_rule, re.id_entity, re.course_list '
             . 'FROM %adm_rules AS r JOIN %adm_rules_entity AS re '
             . ' ON (r.id_rule = re.id_rule) '
-            . "WHERE r.rule_type = 'base' "
-            . " AND ( re.id_entity = 'all' OR re.id_entity = '" . $language . "' ) ";
+            . "WHERE r.rule_type = 'base' AND r.rule_active = 1 "
+            . getTenantQuery('%adm_rules', 'r')   // the base rule of this company only, not the one of another company
+            . " AND ( re.id_entity = 'all' OR re.id_entity = '" . sql_escape_string($language) . "' ) ";
         $result = sql_query($query);
         while ($entity = $this->db->fetch_obj($result)) {
             $rules[] = $entity->id_rule . '_' . $entity->id_entity;
@@ -456,11 +464,11 @@ class EnrollrulesAlms extends Model implements Accessible
             $ent = $ancestor['idst_ocd'];
         }
         if ($entities != false) {
-            $ent = $ent + $entities;
+            $ent = array_merge($ent, (array) $entities);   // not "+": that dropped entities whose position was already taken
         }
 
-        $course_list = $more_applicable['course_list'];
-        $rules = $more_applicable['rules'];
+        $course_list = $more_applicable['course_list'] ?? [];
+        $rules = $more_applicable['rules'] ?? [];
         if (!empty($ent)) {
             $applicable = $this->getApplicableRuleForEntity($ent, $language);
             if (!empty($applicable['course_list'])) {
@@ -471,6 +479,7 @@ class EnrollrulesAlms extends Model implements Accessible
             }
         }
         // do the subscription
+        $course_list = $this->onlyExistingCourses($course_list);
         if (empty($course_list)) {
             return $re;
         }
@@ -485,6 +494,8 @@ class EnrollrulesAlms extends Model implements Accessible
         $id_log = $this->addLogEntry($log_action, $rules);
 
         if (!$id_log) {
+            $this->db->rollback();
+
             return false;
         }
 
@@ -506,7 +517,7 @@ class EnrollrulesAlms extends Model implements Accessible
      * @return bool
      */
     // FORMA: Added param user_temp to use the user_temp table when the user is not confirmed (double optin)
-    public function applyRulesMultiLang($log_action, $arr_users, $id_org, $id_entity = false, $user_temp = false)
+    public function applyRulesMultiLang($log_action, $arr_users, $id_org, $id_entity = false, $user_temp = false, $only_rule = false)
     {
         $ent = [];
         if ($id_org != false) {
@@ -532,19 +543,19 @@ class EnrollrulesAlms extends Model implements Accessible
             $user_table = '%adm_user_temp';
         }
         $re_query = false;
-        $users_arr = implode(',', $arr_users);
-        if(!empty($users_arr)){
+        $users_arr = implode(',', array_map('intval', (array) $arr_users));
+        if (!empty($users_arr)) {
+            // a person with no saved language is still a person: the language is only used to pick the rules of that language,
+            // so the condition is in the join (it used to be in the where, which silently dropped everybody without a language setting)
             $query = 'SELECT DISTINCT u.idst, us.value '
             . ' FROM ' . $user_table . ' AS u '
             . ' LEFT JOIN %adm_setting_user AS us '
-            . ' ON u.idst = us.id_user'
-            . " WHERE us.path_name = 'ui.language' "
-            . ' AND u.idst IN ( ' . $users_arr . ' )';
+            . " ON u.idst = us.id_user AND us.path_name = 'ui.language'"
+            . ' WHERE u.idst IN ( ' . $users_arr . ' )';
             // END FORMA
 
             $re_query = sql_query($query);
         }
-
 
         if (!$re_query) {
             return false;
@@ -564,41 +575,75 @@ class EnrollrulesAlms extends Model implements Accessible
         // find rules for evry language in the array
         require_once _lms_ . '/lib/lib.subscribe.php';
         $cs = new CourseSubscribe_Management();
-        $applicable = $this->getApplicableRuleForEntityMultiLang($ent);
+        $applicable = $this->getApplicableRuleForEntityMultiLang($ent, $only_rule);
         $course_list = $applicable['course_list'];
         if (!isset($course_list['all'])) {
             $course_list['all'] = [];
+        }
+
+        // what has to be done, per language; courses that do not exist any more are left out
+        $plan = [];
+        foreach ($langs as $lang_code) {
+            if (!empty($course_list[$lang_code])) {
+                $courses = array_unique(array_merge($course_list['all'], $course_list[$lang_code]));
+            } else {
+                $courses = array_unique($course_list['all']);
+            }
+            $courses = $this->onlyExistingCourses($courses);
+            if (!empty($arr_users[$lang_code]) && !empty($courses)) {
+                $plan[$lang_code] = $courses;
+            }
+        }
+        if (empty($plan)) {
+            return true;   // nothing to enrol: no empty entry in the log
         }
 
         $this->db->start_transaction();
         // create a entry log
         $id_log = $this->addLogEntry($log_action, $applicable['rules']);
         if (!$id_log) {
+            $this->db->rollback();
+
             return false;
         }
 
+        $re = true;
         $audit_users = [];
         $audit_courses = [];
         $audit_ok = true;
-        foreach ($langs as $i => $lang_code) {
-            if (!empty($course_list[$lang_code])) {
-                $courses = array_unique(array_merge($course_list['all'], $course_list[$lang_code]));
-            } else {
-                $courses = array_unique($course_list['all']);
-            }
-            if (!empty($arr_users[$lang_code]) && !empty($courses)) {
-                $re = $cs->multipleSubscribe($arr_users[$lang_code], $courses, 3, $id_log);
-                $audit_ok = $audit_ok && $re;
-                $audit_users = array_merge($audit_users, $arr_users[$lang_code]);
-                $audit_courses = array_merge($audit_courses, $courses);
-            }
+        foreach ($plan as $lang_code => $courses) {
+            $re = $cs->multipleSubscribe($arr_users[$lang_code], $courses, 3, $id_log);
+            $audit_ok = $audit_ok && $re;
+            $audit_users = array_merge($audit_users, $arr_users[$lang_code]);
+            $audit_courses = array_merge($audit_courses, $courses);
         }
         $this->db->commit();
-        if (!empty($audit_users)) {
-            $this->auditRuleApplication($log_action, $id_log, $applicable['rules'], $audit_users, array_unique($audit_courses), (bool) $audit_ok);
+        $this->auditRuleApplication($log_action, $id_log, $applicable['rules'], $audit_users, array_unique($audit_courses), (bool) $audit_ok);
+
+        return $audit_ok;
+    }
+
+    /**
+     * Keep only the courses that exist. A rule keeps the id of a course that was deleted afterwards; enrolling in it would leave a
+     * ghost enrolment behind.
+     *
+     * @param array $ids course ids
+     *
+     * @return array the ids that are in the course table
+     */
+    protected function onlyExistingCourses($ids)
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $ids))));
+        if (empty($ids)) {
+            return [];
+        }
+        $found = [];
+        $result = sql_query('SELECT idCourse FROM %lms_course WHERE idCourse IN (' . implode(',', $ids) . ')' . getTenantQuery('%lms_course'));
+        while (list($id_course) = $this->db->fetch_row($result)) {
+            $found[] = (int) $id_course;
         }
 
-        return $re;
+        return $found;
     }
 
     /**

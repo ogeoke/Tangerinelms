@@ -95,7 +95,11 @@ Breakpoints are Tailwind's: 640 / 768 / 1024 / 1280 / 1536px, plus the LMS shell
 | Pagination | 30px ghost squares; current page outlined. Covers Bootstrap, DataTables and YUI paginators. |
 | Breadcrumbs, tooltips, progress, list groups, toasts | muted 13px crumbs; inverted tooltips; 0.5rem pill progress; sonner-like toasts. |
 | Empty and loading states | dashed neutral outline with muted text; skeletons on `--og-muted`. |
-| Charts | Geist and the ECMS palette through `window.Apex` (`js/1gov-theme.js`); CSS `fill` re-colours bars that pages hard-code. |
+| Charts | Geist and the ECMS palette through `window.Apex` (`js/1gov-theme.js`); CSS `fill` re-colours bars that pages hard-code; Chart.js takes Geist and the muted text colour. |
+| Forma buttons | `.forma-button` is the primary button, `.forma-button-v1` the outline one; row menus inside tables are small outline buttons. |
+| Segmented controls | `.nav-pills` (catalogue, profile, teacher-area object switcher) as the ECMS muted track with a raised active item. |
+| Coloured headers and banners | `.primary-bg` dialog headers and the forum search banner become plain headers and neutral panels. |
+| Guided tours | driver.js popovers use the dialog surface and ECMS buttons. |
 
 ## 5. Architecture and isolation
 
@@ -136,8 +140,9 @@ New rules do not use `!important`, except to beat an `!important` declaration in
 client loads (`static/style_override.css`, `static/theme.css`, `style/base.css`, the modern
 template's `color_theme.css`) or an inline style. Each such rule sits in an "Overrides of shared
 !important rules" block and quotes the shared rule it beats, so it can be deleted when that rule is
-scoped to its own client. Count: 86 declarations (components 78, layout 5, pages 2, responsive 1,
-tokens 0), against 1,107 still in the legacy file.
+scoped to its own client. Count: 112 declarations (components 104, layout 5, pages 2,
+responsive 1, tokens 0), against 1,107 still in the legacy file. Base rules that only replace
+element defaults (links, headings) use `:where()` so components keep their own colours and sizes.
 
 The clean fix, outside this change because it touches files every client loads: scope the shell
 and course-page `!important` rules in `style_override.css` / `theme.css` to the clients that need
@@ -168,19 +173,22 @@ lists but `CSSStyleDeclaration` longhands hide); verify; then delete it from `1g
 
 ## 7. Page coverage
 
-Verified in the browser (light and dark, desktop; phone and tablet for the dashboard and My Courses):
+Walked through in the browser (desktop; light and dark where noted):
 
-- **Student:** dashboard, My Courses (filters, status toggles, cards), course catalogue (category
-  tree, course cards), course area (course header, section tabs, Student Area menu, learning-object
-  list), profile menu, notifications, apps menu, theme menu.
-- **Teacher / admin:** course management (`alms/course`), user management (org tree, search panel,
-  toolbar, YUI table, pagination, More Actions menu), admin page headers and breadcrumbs.
+- **Student:** dashboard (light, dark, phone, tablet), My Courses (light, dark drawer), catalogue,
+  community forum and thread list (light, dark), Knowledge Repository, Knowledge AI widget,
+  Gamification hub, Video Conference, profile, and in a course: course documents (learning-object
+  list), report card, calendar; shell menus (profile, notifications, apps, theme).
+- **Teacher (course areas):** learning-object management (My / Course / Shared objects), Stat Area
+  usage stats.
+- **Admin:** admin dashboard, user management (light, dark), groups, course management,
+  certificate management, reports (light, dark), configuration settings.
 
-Covered by the shared component recipes but not individually walked through: forum and discussions,
-assignments and tests, gradebook and report card, certificates, calendar, communications, groups,
-enrolments, reports, settings, plugin pages (Tiga, Gamification, Knowledge AI). They use the same
-Bootstrap/AdminLTE/YUI/DataTables markup, so they inherit the recipes, but a page-by-page pass is
-still owed.
+Every LMS and admin menu route (78) was also fetched and its server HTML surveyed for component
+classes with no 1Gov coverage; that found the admin dashboard, plugin widgets, Forma buttons and
+`.primary-bg` headers, all now covered. Not opened individually: forum post editor, test taking and
+review (would create attempts), assignment submission, enrolment dialogs, and the rest of the admin
+configuration screens; they use the components verified above.
 
 ## 8. QA record (local, 2026-11-05)
 
@@ -200,18 +208,25 @@ For the fbn configuration, the full My Courses HTML was rendered with this branc
 AI assistant's randomly chosen suggestion prompts.
 
 Also checked: no console errors on the dashboard or user management; every theme asset returns
-200; Geist loads; the drawer opens and closes at 390px and 820px; dark mode on the dashboard, My
-Courses drawer and user management.
+200; Geist loads; the drawer opens and closes at 390px and 820px; the universal Geist rule adds no
+measurable style-recalculation cost (A/B timing on the forum page).
+
+Found during the page pass, not caused by the theme: `appCore/index.php?r=alms/eventrules/show`
+(E-learning / Event Rules in the admin menu) returns HTTP 500 locally because
+`EventrulesAlmsController` does not exist (sql-error.log, 2026-11-05 15:42).
 
 Not verified: the FBN, PremiumTrust and other client deployments themselves (only their
-configuration was simulated locally), real mobile devices, and the pages listed as "not individually
-walked through" above.
+configuration was simulated locally), real mobile devices, and the pages listed as "not opened
+individually" above.
 
 ## 9. Known limitations
 
 - **Quick Actions** (ECMS header, left) is not implemented: ECMS fills it with create shortcuts
   specific to ECMS, and the LMS has no role-aware equivalent without new backend logic.
 - YUI tree folder icons are dark sprites and stay dark in dark mode.
-- Some Forma buttons (`.forma-button-v1`, e.g. "More Actions") keep their shared pill styling.
+- Canvas charts (Chart.js in the Stat Area) keep the colours each page passes for its data; only
+  their font and text colour follow the theme. ApexCharts bars in the legacy green are re-coloured.
+- A few plugin pages (Knowledge Repository hero, Gamification hub) keep their own layouts, which
+  already sit close to ECMS; only shared components inside them are restyled.
 - Course cover images and the catalogue's card internals are styled by `style_override.css`
   (`!important`) and already follow the tokens, so they were left as they are.

@@ -1,0 +1,55 @@
+/*
+ * 1Gov layout: base typography and the application shell.
+ * All selectors are scoped to .theme-1gov (see ../README.md, "Isolation").
+ */
+
+/* ---------- Base ---------- */
+body.theme-1gov {
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+  line-height: var(--og-leading);
+  color: var(--og-foreground);
+  background-color: var(--og-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Text elements inherit Geist from <body>. Icon fonts (.fa, .mdi, .ti-*) are
+ * left alone because they are not in this list and carry their own class. */
+.theme-1gov :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
+  p, label, input, select, textarea, button, table, th, td, a, li,
+  .btn, .form-control, .form-select, .nav-link, .dropdown-item, .box-title,
+  .card-title, .modal-title, .content-header, .base-font, .heading-font) {
+  font-family: var(--og-font-sans);
+}
+
+.theme-1gov :is(code, kbd, pre, samp) {
+  font-family: var(--og-font-mono);
+}
+
+/* ECMS headings are compact: page titles are 15-19px, not display sizes. */
+.theme-1gov :is(h1, .h1) { font-size: var(--og-text-xl); font-weight: 700; }
+.theme-1gov :is(h2, .h2) { font-size: var(--og-text-lg); font-weight: 600; }
+.theme-1gov :is(h3, .h3) { font-size: var(--og-text-base); font-weight: 600; }
+.theme-1gov :is(h4, .h4) { font-size: var(--og-text-base); font-weight: 500; }
+.theme-1gov :is(h5, .h5) { font-size: var(--og-text-sm); font-weight: 500; }
+.theme-1gov :is(h6, .h6) { font-size: var(--og-text-sm); font-weight: 500; }
+
+.theme-1gov :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+  color: var(--og-foreground);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.theme-1gov a {
+  color: var(--og-primary);
+}
+
+.theme-1gov ::selection {
+  background: var(--og-primary-soft);
+}
+
+.theme-1gov :focus-visible {
+  outline: none;
+  box-shadow: var(--og-focus-ring);
+}

@@ -31,6 +31,8 @@ class ManagertoolsAdmController extends AdmController
             http_response_code(403);
             exit('Access denied.');
         }
+        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
+        \Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
         \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/ManagerTools/assets/managertools.css?v=' . (int)filemtime(_plugins_ . '/ManagerTools/assets/managertools.css'), true, true);
     }
 
@@ -86,6 +88,31 @@ class ManagertoolsAdmController extends AdmController
         return $db->names($ids);
     }
 
+    /** the active administrators (administrators and super administrators) of the tenant who are not managers yet, by name */
+    private function administrators(array $exclude): array
+    {
+        $repo = new class extends SqlRepository {
+            public function find(array $exclude): array
+            {
+                $skip = $exclude ? ' AND u.idst NOT IN (' . implode(',', array_map('intval', $exclude)) . ')' : '';
+                $rows = $this->rows(
+                    'SELECT DISTINCT u.idst, u.userid, u.firstname, u.lastname FROM core_user u'
+                    . ' JOIN core_group_members m ON m.idstMember = u.idst JOIN core_group g ON g.idst = m.idst'
+                    . " WHERE g.groupid IN ('/framework/level/godadmin', '/framework/level/admin') AND u.valid = 1" . TenantScope::lmsAnd('core_user', 'u') . $skip
+                    . ' ORDER BY u.lastname, u.firstname'
+                );
+
+                return array_map(static function (array $r): array {
+                    $name = trim($r['firstname'] . ' ' . $r['lastname']);
+
+                    return ['idst' => (int)$r['idst'], 'name' => $name !== '' ? $name : ltrim((string)$r['userid'], '/'), 'userid' => ltrim((string)$r['userid'], '/')];
+                }, $rows);
+            }
+        };
+
+        return $repo->find($exclude);
+    }
+
     private function searchUsers(string $word, array $exclude): array
     {
         $names = new class extends SqlRepository {
@@ -137,6 +164,7 @@ class ManagertoolsAdmController extends AdmController
             'canManage' => $this->canManage(),
             'word' => $word,
             'found' => $this->canManage() ? $this->searchUsers($word, array_column($list, 'manager_id')) : [],
+            'administrators' => $this->canManage() ? $this->administrators(array_column($list, 'manager_id')) : [],
             'msg' => (string)\FormaLms\lib\Get::req('msg', DOTY_ALPHANUM, ''),
             'csrf' => Csrf::field() . Csrf::signatureField(),
         ]);
@@ -153,7 +181,7 @@ class ManagertoolsAdmController extends AdmController
         $resolver = new TeamResolver($managers);
         $people = $resolver->usersOf($managerId);
         $names = $this->names(array_merge([$managerId], array_slice($people, 0, 200)));
-        $labels = (new SelectionLabels())->describe($managers->selection($managerId));
+        $labels = (new SelectionLabels())->describe($managers->selection($managerId), \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN);   // only a super administrator, who sees every company in the selector, is told who they are
         $others = [];
         foreach ($people as $id) {
             $others[$id] = count(array_diff($resolver->managersOf($id), [$managerId]));

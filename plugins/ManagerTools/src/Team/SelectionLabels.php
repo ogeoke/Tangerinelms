@@ -17,7 +17,7 @@ class SelectionLabels extends SqlRepository
      * @param int[] $idsts
      * @return array ['otherCompany' => int (chosen people of another company: not counted, not named), 'user' => [['idst' => int, 'label' => string, 'note' => string]], 'group' => [...], 'org' => [...], 'role' => [...], 'level' => [...]]
      */
-    public function describe(array $idsts): array
+    public function describe(array $idsts, bool $nameOtherCompany = false): array
     {
         $out = ['user' => [], 'group' => [], 'org' => [], 'role' => [], 'level' => [], 'otherCompany' => 0];
         $ids = array_values(array_unique(array_filter(array_map('intval', $idsts), static function (int $v): bool {
@@ -37,9 +37,13 @@ class SelectionLabels extends SqlRepository
         }
         // people of another company are chosen but never counted: only their number is shown, never their names
         $other = 0;
-        foreach ($this->rows('SELECT idst FROM core_user WHERE idst IN (' . $in . ')') as $r) {
+        foreach ($this->rows('SELECT idst, userid, firstname, lastname FROM core_user WHERE idst IN (' . $in . ')') as $r) {
             if (!isset($owned[(int)$r['idst']])) {
                 ++$other;
+                if ($nameOtherCompany) {
+                    $name = trim($r['firstname'] . ' ' . $r['lastname']);
+                    $out['user'][] = ['idst' => (int)$r['idst'], 'label' => $name !== '' ? $name : ltrim((string)$r['userid'], '/'), 'note' => 'other company, not in the team'];
+                }
             }
         }
         $out['otherCompany'] = $other;

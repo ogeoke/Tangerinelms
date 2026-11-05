@@ -661,7 +661,7 @@ class SupportdeskAlms extends Model
                 'pdf' => 'application/pdf',
             ];
 
-            if (!isset($extToMime[$ext]) || !in_array($mime, $allowedTypes, true) || (int) $attachments['size'][$index] <= 0 || (int) $attachments['size'][$index] > $maxFileSize) {
+            if (!isset($extToMime[$ext]) || !in_array($mime, $allowedTypes, true) || \Validator::uploadRejection($tmpName, $fileName) !== null || (int) $attachments['size'][$index] <= 0 || (int) $attachments['size'][$index] > $maxFileSize) {
                 $result['rejected']++;
                 continue;
             }

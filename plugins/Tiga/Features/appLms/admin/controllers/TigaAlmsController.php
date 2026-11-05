@@ -228,6 +228,10 @@ class TigaAlmsController extends AlmsController
         $saveFile = $currentBadgeFileName;
 
         if ($badgefile && is_uploaded_file($badgefile['tmp_name'])) {
+            if (!in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)
+                || \Validator::uploadRejection($badgefile['tmp_name'], $badgefile['name']) !== null) {
+                Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&res=err');
+            }
             $timestamp = time();
             $saveFile = "{$newBaseName}_{$timestamp}.{$extension}";
             $fullPath = $path . $saveFile;

@@ -1,6 +1,6 @@
 <?php
 // The modal of the course list. The reminder bell of a course opens it, and its content is the course view (course.php).
-$pluginPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/';
+$pluginPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/';
 Util::get_css($pluginPath . 'coursereminder.css?v=' . time(), true, true);
 Util::get_js($pluginPath . 'coursereminder-course-modal.js?v=' . time(), true, true);
 ?>

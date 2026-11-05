@@ -2,6 +2,8 @@
 .er-screen { --er-g: var(--color-primary, #43672b); --er-line: var(--theme-border, #e5e7eb); --er-soft: color-mix(in srgb, var(--er-g) 12%, var(--theme-surface, #fff)); }
 .er-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 16px; }
 .er-bar a { text-decoration: none; }
+.er-bar .forma-button { display: inline-flex; align-items: center; gap: 8px; }
+.er-bar .forma-button i, .er-bar .forma-button svg { width: 16px; height: 16px; }
 .er-box { border: 1px solid var(--er-line); border-radius: 12px; background: var(--theme-surface, #fff); overflow: hidden; margin: 0 0 14px; }
 .er-table { width: 100%; border-collapse: collapse; margin: 0; }
 .er-table th { text-align: left; font-weight: 600; font-size: 14px; padding: 14px 20px; background: var(--theme-surface-muted, #f3f4f6); border-bottom: 1px solid var(--er-line); color: var(--theme-text, #323338); }
@@ -21,7 +23,10 @@
 .er-add { border: 1px solid var(--er-g); color: var(--er-g); background: transparent; border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; }
 .er-add:hover { background: var(--er-soft); }
 .er-pick { max-width: 720px; }
-.er-pick input[type=search] { width: 100%; box-sizing: border-box; }
+.er-search { position: relative; }
+.er-search svg { position: absolute; left: 12px; top: 50%; margin-top: -9px; width: 18px; height: 18px; color: var(--theme-text-muted, #6b7280); pointer-events: none; }
+.er-search input[type=search] { width: 100%; box-sizing: border-box; height: 42px; padding: 6px 12px 6px 40px; font-size: 14px; border: 1px solid var(--theme-border, #d0d5dd); border-radius: 8px; background: var(--theme-surface, #fff); outline: 0; box-shadow: none; }
+.er-search input[type=search]:focus { border-color: var(--er-g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--er-g) 18%, transparent); }
 .er-list { max-height: 220px; overflow: auto; border: 1px solid var(--er-line); border-radius: 8px; margin: 8px 0; }
 .er-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--er-line); font-size: 13px; cursor: pointer; margin: 0; font-weight: 400; }
 .er-item:last-child { border-bottom: 0; }

@@ -1587,7 +1587,8 @@ section.content:has(#global_conf) :is(.content-header, .tab-content) {
 /* Sidebar items – hover & active states (mirrors 1gov) */
 
 /* --- Inactive items --- */
-.theme-primary.light-skin .sidebar-menu > li:not(.header) {
+/* Sizes for both themes: dark mode (theme.css) only changes colours. */
+.theme-primary:is(.light-skin, .dark-skin) .sidebar-menu > li:not(.header) {
     margin: 2px 12px !important;
     padding: 0 !important;
 }
@@ -1601,9 +1602,9 @@ section.content:has(#global_conf) :is(.content-header, .tab-content) {
     border: unset !important;
 }
 
-/* --- Base link reset --- */
-.theme-primary.light-skin .sidebar-menu > li > a,
-.theme-primary.light-skin .treeview-menu > li > a {
+/* --- Base link reset (both themes) --- */
+.theme-primary:is(.light-skin, .dark-skin) .sidebar-menu > li > a,
+.theme-primary:is(.light-skin, .dark-skin) .treeview-menu > li > a {
     min-height: 38px !important;
     padding: 0 5px !important;
     display: flex !important;

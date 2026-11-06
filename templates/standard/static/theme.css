@@ -459,12 +459,10 @@ html[data-theme="dark"] .treeview-menu > li > a {
   color: #d1d5db !important;
 }
 
+/* Colour only: headings keep the light theme's size and weight (style_override.css). */
 body.dark-skin .sidebar-menu li.header,
 html[data-theme="dark"] .sidebar-menu li.header {
   color: #9ca3af !important;
-  font-weight: 700 !important;
-  font-size: 11px !important;
-  letter-spacing: 0.5px !important;
 }
 
 
@@ -891,24 +889,14 @@ body.dark-skin .main-sidebar .sidebar-footer {
   background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
 }
 
-body.dark-skin .sidebar-menu > li:not(.header) {
-  margin: 2px 12px !important;
-  padding: 0 !important;
-}
-
+/* Item sizes are shared with light mode (style_override.css "Base link reset");
+   dark mode only changes colours. */
 body.dark-skin .sidebar-menu > li > a,
 body.dark-skin .treeview-menu > li > a,
 html[data-theme="dark"] .sidebar-menu > li > a,
 html[data-theme="dark"] .treeview-menu > li > a {
-  min-height: 38px !important;
-  padding: 0 5px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
   background: transparent;
   border: 0 !important;
-  border-radius: 6px !important;
-  line-height: 1.35 !important;
   white-space: normal;
   color: #d1d5db !important;
   transition: background-color 0.18s ease, color 0.18s ease;
@@ -1237,16 +1225,14 @@ body.light-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.tre
 .theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
 .theme-primary.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
 body.sidebar-collapse.theme-primary.light-skin.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
+  /* Colours only: the active item keeps the size of the other items (and of dark mode). */
   background-color: rgba(0, 0, 0, 0.06) !important;
   color: var(--color-primary) !important;
   border-radius: 6px !important;
   width: 100% !important;
-  min-height: 40px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 10px !important;
-  padding: 8px 12px !important;
   margin: 0 !important;
 }
 
@@ -5738,25 +5724,13 @@ body.dark-skin .notifications-menu .dropdown-menu .bg-warning-subtle {
 /* ========================================================================== */
 
 /* Admin Sidebar Active & Treeview Consistency ------------------------------ */
-body.dark-skin .sidebar-menu > li:not(.header),
-html[data-theme="dark"] .sidebar-menu > li:not(.header) {
-  margin: 2px 12px !important;
-  padding: 0 !important;
-}
-
+/* Sizes come from the light/dark-shared rules in style_override.css. */
 body.dark-skin .sidebar-menu > li > a,
 body.dark-skin .treeview-menu > li > a,
 html[data-theme="dark"] .sidebar-menu > li > a,
 html[data-theme="dark"] .treeview-menu > li > a {
-  min-height: 38px !important;
-  padding: 0 12px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
   background: transparent;
   border: 0 !important;
-  border-radius: 6px !important;
-  line-height: 1.35 !important;
   white-space: normal;
   color: #d1d5db !important;
   transition: background-color 0.18s ease, color 0.18s ease;

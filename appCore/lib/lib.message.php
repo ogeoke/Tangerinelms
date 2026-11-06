@@ -1749,23 +1749,20 @@ class MessageModule implements Accessible
                 //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
             }
 
-            $query = "
-			SELECT idMessage
+            // only this user's copy is deleted; the message and its attachment go once nobody keeps one
+            // (same rule as MessageLms::deleteMessage)
+            list($kept) = $this->db->fetch_row(sql_query("
+			SELECT COUNT(*)
 			FROM %adm_message_user
-			WHERE idMessage = '" . (int) $_GET['id_message'] . "'";
-            if (!$this->db->num_rows(sql_query($query))) {
+			WHERE idMessage = $idMessage AND (deleted = '" . _MESSAGE_VALID . "' OR deleted IS NULL)"));
+            if ((int) $kept === 0) {
                 list($attach) = $this->db->fetch_row(sql_query("
 				SELECT attach
 				FROM %adm_message
 				WHERE idMessage = $idMessage"));
                 if ($attach != '') {
-                    if (!deleteAttach($attach)) {
-                        if ($from === 'out') {
-                            Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
-                        }
-                        Util::jump_to('index.php?r=message/show&active_tab=inbox&result=err');
-                        //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
-                    }
+                    // a file that is already gone must not keep the message rows alive
+                    $this->deleteAttach($attach);
                 }
                 if (!sql_query("
 				DELETE FROM %adm_message_user
@@ -1833,7 +1830,8 @@ class MessageModule implements Accessible
                                 true,
                                 // $um->getUrl('op=delmessage&id_message=' . $_GET['id_message']
                                 // $um->getUrl(($from == 'out' ? '&active_tab=outbox' : ''))
-                                'index.php?r=message/delete_message&id_message=' . $_GET['id_message']
+                                // back through delmessage() (deleteTask); message/delete_message is the list's JSON endpoint
+                                'index.php?r=message/delete&id_message=' . (int) $_GET['id_message']
                                     . ($from == 'out' ? '&out=out' : '') . '&confirm=1' . $add_filter,
                                 'index.php?r=message/show'.($from == 'out' ? '&active_tab=outbox' : '')
                             )

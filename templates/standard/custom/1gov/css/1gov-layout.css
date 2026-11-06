@@ -100,6 +100,83 @@ html[data-theme="dark"] body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu l
   color: var(--og-primary-text) !important;
 }
 
+/* ---------- Sidebar navigation: sizes for both themes ----------
+ * The one place the user and admin menus get their sizes. Light and dark only
+ * change colours. It answers shared !important rules that size items per
+ * theme: static/style_override.css (38px items, 2px 12px margins) and
+ * static/theme.css (40px items with 8px 12px padding on
+ * .onegov-lms-menu-sidebar, and 40px light-mode active items).
+ * `.sidebar .multinav-scroll` lifts these selectors above the most specific
+ * of those, `.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu
+ * > li.active:not(.treeview) > a`.
+ * Sizes match the Gov ECMS / Gov InMail sidebar (see the --og-nav-* tokens). */
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu {
+  padding: 0 0 var(--og-nav-inset) !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li.header {
+  display: flex !important;
+  align-items: center !important;
+  height: var(--og-nav-item-h) !important;
+  min-height: 0 !important;
+  margin: var(--og-nav-group-gap) var(--og-nav-inset) 0 !important;
+  padding: 0 var(--og-nav-item-px) !important;
+  font-size: var(--og-text-xs) !important;
+  font-weight: var(--og-weight-medium) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li.header:first-child {
+  margin-top: var(--og-nav-inset) !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li:not(.header) {
+  margin: 0 var(--og-nav-inset) !important;
+  padding: 0 !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li:not(.header) > a,
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu > li > a {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--og-nav-gap) !important;
+  min-height: var(--og-nav-item-h) !important;
+  padding: 0 var(--og-nav-item-px) !important;
+  font-size: var(--og-text-sm) !important;
+  font-weight: var(--og-weight-medium) !important;
+  line-height: 1.25rem !important;
+  border-radius: var(--og-radius-md) !important;
+}
+
+/* Submenus: a guide line under the parent's icon, then 1.75rem items 0.25rem apart. */
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu {
+  margin: 0 0 0 var(--og-nav-sub-indent) !important;
+  padding: 0.125rem 0 0.125rem 0.625rem !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu > li + li {
+  margin-top: 0.25rem !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu > li > a {
+  min-height: var(--og-nav-sub-item-h) !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li:not(.header) > a > span:not(.pull-right-container),
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu > li > a > span {
+  margin: 0 !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu a > :is(svg, i):not(.pull-right) {
+  width: var(--og-icon) !important;
+  height: var(--og-icon) !important;
+  min-width: var(--og-icon) !important;
+  min-height: var(--og-icon) !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+
 /* ---------- Shell: profile menu ----------
  * ECMS: identity block (name 13px/600, role 11px muted), then 30px items with
  * 15px icons, log out in the destructive colour. AdminLTE sizes these items at

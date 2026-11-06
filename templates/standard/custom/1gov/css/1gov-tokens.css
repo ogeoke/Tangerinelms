@@ -58,7 +58,15 @@ body.theme-1gov {
   /* ---- Sizing ---- */
   --og-control-h: 2rem;       /* 30px buttons, inputs, selects */
   --og-control-h-sm: 1.75rem; /* 26.25px */
-  --og-nav-item-h: 2rem;      /* 30px sidebar items */
+  /* Sidebar menu, measured from Gov ECMS and Gov InMail (shadcn sidebar):
+     2rem items with no gap between them, 0.5rem group padding, 2rem labels. */
+  --og-nav-item-h: 2rem;      /* 30px items and section labels */
+  --og-nav-item-px: 0.5rem;   /* link padding: icon starts 1rem from the sidebar edge */
+  --og-nav-inset: 0.5rem;     /* group padding: side margin around each item */
+  --og-nav-group-gap: 1rem;   /* above a section label: two group paddings */
+  --og-nav-gap: 0.5rem;       /* icon to label (gap-2) */
+  --og-nav-sub-indent: 0.875rem; /* submenu guide line (mx-3.5) */
+  --og-nav-sub-item-h: 1.75rem;  /* submenu items (h-7) */
   --og-header-h: 3.25rem;     /* ~49px, rendered at 52px with its border */
   --og-rail-w: 62px;          /* app switcher rail */
   --og-sidebar-w: 232px;      /* module sidebar */

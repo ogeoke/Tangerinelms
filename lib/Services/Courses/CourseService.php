@@ -1,8 +1,8 @@
 <?php
 
-namespace FormaLms\lib\Services\Courses;
+namespace Tangerine365\lib\Services\Courses;
 
-use FormaLms\lib\Services\BaseService;
+use Tangerine365\lib\Services\BaseService;
 
 
 

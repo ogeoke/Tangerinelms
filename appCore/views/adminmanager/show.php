@@ -55,9 +55,9 @@ if ($permissions['assign_courses']) {
 $this->widget('table', [
     'id' => 'admin_manager_table',
     'ajaxUrl' => 'ajax.adm_server.php?r=adm/adminmanager/getAdmin&',
-    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
     'startIndex' => 0,
-    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'userid',
     'dir' => 'asc',
     'columns' => $_columns,
@@ -180,7 +180,7 @@ var AdminManagement = {
 
 AdminManagement.init({
 	filterText: "<?php echo $filter_text; ?>",
-	noProfileIcon: '<?php echo sanitizeData(FormaLms\lib\Get::sprite('fd_notice', Lang::t('_NONE', 'adminrules'))); ?>',
+	noProfileIcon: '<?php echo sanitizeData(Tangerine365\lib\Get::sprite('fd_notice', Lang::t('_NONE', 'adminrules'))); ?>',
 	langs: {
 		_NONE: "<?php echo Lang::t('_NONE', 'adminrules'); ?>",
 		_USERS_ASSOCIATION: "<?php echo Lang::t('_ASSIGN_USERS', 'adminmanager'); ?>",

@@ -63,7 +63,7 @@ final class RuleArchitectureTest extends TestCase
             '/xp_ledger|user_state|XpLedgerRepository|UserStateRepository|UserStateService/i' => 'ledger / balance access',
             '/->(insert|update|execute|select|selectOne|selectForUpdate|scalar)\(/' => 'direct SQL',
             '/\$_(GET|POST|REQUEST|COOKIE|SERVER|FILES)\b|RequestGuard|RequestContext|\bGet::/' => 'HTTP input',
-            '/FormaLms|Events::|DbConn|sql_query/' => 'Forma classes',
+            '/Tangerine365|Events::|DbConn|sql_query/' => 'Forma classes',
             '/manualAdjustment|manualAward/' => 'manual (admin) rewards',
         ];
         foreach ($forbidden as $pattern => $what) {
@@ -78,7 +78,7 @@ final class RuleArchitectureTest extends TestCase
     public function testEventsAndRulesDomainHaveNoIo(): void
     {
         foreach (self::files(['src/Events', 'src/Rules'], ['php']) as $path => $code) {
-            $this->assertDoesNotMatchRegularExpression('/Infrastructure\\\\Db;|->(insert|update|execute|select|scalar)\(|\$_(GET|POST|REQUEST|COOKIE|SERVER)\b|FormaLms|Services\\\\RewardEngine;|new RewardEngine/', $code, $path);
+            $this->assertDoesNotMatchRegularExpression('/Infrastructure\\\\Db;|->(insert|update|execute|select|scalar)\(|\$_(GET|POST|REQUEST|COOKIE|SERVER)\b|Tangerine365|Services\\\\RewardEngine;|new RewardEngine/', $code, $path);
         }
     }
 
@@ -91,7 +91,7 @@ final class RuleArchitectureTest extends TestCase
         // event bridge (Phase 4A), which composes the request's pipeline.
         foreach (self::files(['src'], ['php']) as $path => $code) {
             // InlineDelivery (Phase 5B) composes the same pipeline for events the plugin queues itself (poll responses).
-            if (!in_array($path, ['src/Services/RuleEngine.php', 'src/Integration/Forma/FormaEventBridge.php', 'src/Integration/InlineDelivery.php'], true)) {
+            if (!in_array($path, ['src/Services/RuleEngine.php', 'src/Integration/Forma/Tangerine365EventBridge.php', 'src/Integration/InlineDelivery.php'], true)) {
                 $this->assertStringNotContainsString('new RuleEngine', $code, $path);
                 $this->assertStringNotContainsString('RuleEngine::current', $code, $path);
             }

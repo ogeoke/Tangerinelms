@@ -33,7 +33,7 @@ $titles = [
       . '</a>';
   }
 
-  if ($permissions['view_deleted_user'] && FormaLms\lib\Get::sett('register_deleted_user', 'off') == 'on') {
+  if ($permissions['view_deleted_user'] && Tangerine365\lib\Get::sett('register_deleted_user', 'off') == 'on') {
     $_other_links .= '<a class=" me-20" href="index.php?r=' . $this->link . '/show_deleted" '
       . ' title="' . Lang::t('_DELETED_USER_LIST', 'profile') . '" id="show_deleted_users">'
       . '<i data-lucide="user-x"></i>'
@@ -63,13 +63,13 @@ $titles = [
 
 
   $special_users_array = getSpecialUsersArray();
-  $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+  $cur_userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
   /*
  * Tree
  */
   if ($permissions['view_org']) {
     $languages = [
-      '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
+      '_ROOT' => Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
       '_YES' => Lang::t('_CONFIRM', 'organization_chart'),
       '_NO' => Lang::t('_UNDO', 'organization_chart'),
       '_LOADING' => Lang::t('_LOADING', 'standard'),
@@ -83,13 +83,13 @@ $titles = [
 
     // $tree_rel_action = ($permissions['add_org'] && isSpecialUser() ?
     $tree_rel_action = ($permissions['add_org'] ?
-      '<a class="  me-20" id="add_org_folder" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'ajax.adm_server.php?r=' . $this->link . '/addfolder_dialog&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
+      '<a class="  me-20" id="add_org_folder" href="' . ($this->model->isFolderEnabled($selected_orgchart, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) ? 'ajax.adm_server.php?r=' . $this->link . '/addfolder_dialog&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
       . ' title="' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '">'
       . '<i data-lucide="folder-plus"></i>'
       . '<span style="padding-left:5px;">' . Lang::t('_ORGCHART_ADDNODE', 'organization_chart') . '</span>'
       . '</a>' : '')
       . ($permissions['add_user'] ?
-        '<a class="  me-20" id="import_users_action" href="' . ($this->model->isFolderEnabled($selected_orgchart, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) ? 'index.php?r=' . $this->link . '/importusers&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
+        '<a class="  me-20" id="import_users_action" href="' . ($this->model->isFolderEnabled($selected_orgchart, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) ? 'index.php?r=' . $this->link . '/importusers&id=' . (int) $selected_orgchart . '" ' : '" style="visibility:hidden"')
         . ' title="' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '">'
         . '<i data-lucide="file-input"></i>'
         . '<span style="padding-left:5px;">' . Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart') . '</span>'
@@ -106,7 +106,7 @@ $titles = [
           'id' => 'usertree',
           'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettreedata&select_node=1',
           'treeClass' => 'OrgFolderTree',
-          'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
+          'treeFile' => Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
           'languages' => $languages,
           'initialSelectedNode' => (int) $selected_orgchart,
           'rootActions' => $root_node_actions,
@@ -197,7 +197,7 @@ $titles = [
       }
       $label .= '</select>';
       $label .= '<a id="_dyn_field_sort_' . $i . '" href="javascript:;">';
-      $label .= '<img src="' . FormaLms\lib\Get::tmpl_path() . 'images/standard/sort.png" title="' . Lang::t('_SORT', 'standard') . '" alt="' . Lang::t('_SORT', 'standard') . '" />';
+      $label .= '<img src="' . Tangerine365\lib\Get::tmpl_path() . 'images/standard/sort.png" title="' . Lang::t('_SORT', 'standard') . '" alt="' . Lang::t('_SORT', 'standard') . '" />';
       $label .= '</a>';
       $dyn_filter[$i] = $selected[$i];
       $dyn_labels[$i] = $label;
@@ -232,7 +232,7 @@ $titles = [
       $columns_arr[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'UserManagement.usermodFormatter', 'className' => 'img-cell'];
       // $columns_arr[] = ['key' => 'mod', 'label' => $icon_mod, 'formatter' => 'doceboModify', 'className' => 'img-cell'];
     }
-    if ($permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode')) {
+    if ($permissions['del_user'] && !Tangerine365\lib\Get::cfg('demo_mode')) {
       $columns_arr[] = ['key' => 'del', 'label' => $icon_del, 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
     }
 
@@ -240,7 +240,7 @@ $titles = [
 
     if ($permissions['add_user']) {
       $languages = [
-        '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
+        '_ROOT' => Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
         '_LOADING' => Lang::t('_LOADING', 'standard'),
       ];
 
@@ -248,7 +248,7 @@ $titles = [
         'id' => 'createuser_orgchart_tree',
         'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/gettreedata_create',
         'treeClass' => 'DialogOrgFolderTree',
-        'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
+        'treeFile' => Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
         'languages' => $languages,
         'initialSelectedNode' => 0,
         'show' => 'tree',
@@ -265,7 +265,7 @@ $titles = [
       . '<span>' . Lang::t('_NEW_USER', 'admin_directory') . '</span>'
       . '</a>' : '');
 
-    $_show_more = ($permissions['mod_user'] || ($permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode')) || $permissions['associate_user']);
+    $_show_more = ($permissions['mod_user'] || ($permissions['del_user'] && !Tangerine365\lib\Get::cfg('demo_mode')) || $permissions['associate_user']);
     
     $filter_dropdown = '
         <div class="d-inline-flex align-items-center flex-wrap ms-3 form_line_l">
@@ -380,7 +380,7 @@ $titles = [
 
   UserManagement.init({
     baseUrl: "<?php echo $this->link; ?>",
-    templatePath: "<?php echo FormaLms\lib\Get::tmpl_path(); ?>",
+    templatePath: "<?php echo Tangerine365\lib\Get::tmpl_path(); ?>",
     selectedOrgBranch: <?php echo (int) $selected_orgchart; ?>,
     showDescendants: <?php echo $show_descendants ? 'true' : 'false'; ?>,
     showSuspended: <?php echo $show_suspended ? 'true' : 'false'; ?>,
@@ -391,7 +391,7 @@ $titles = [
     numVarFields: <?php echo $num_var_fields; ?>,
     perms: {
       mod_user: <?php echo $permissions['mod_user'] ? 'true' : 'false'; ?>,
-      del_user: <?php echo $permissions['del_user'] && !FormaLms\lib\Get::cfg('demo_mode') ? 'true' : 'false'; ?>,
+      del_user: <?php echo $permissions['del_user'] && !Tangerine365\lib\Get::cfg('demo_mode') ? 'true' : 'false'; ?>,
       associate_user: <?php echo $permissions['associate_user'] ? 'true' : 'false'; ?>
     },
     langs: {

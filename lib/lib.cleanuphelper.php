@@ -300,7 +300,7 @@ class CleanupHelper
      */
     private static function clearAuditLogs(): void
     {
-        $scope = \FormaLms\lib\Audit\AuditTenantScope::readCondition('');
+        $scope = \Tangerine365\lib\Audit\AuditTenantScope::readCondition('');
         if ($scope === '') {
             self::clearTable('core_auditlogs');
 

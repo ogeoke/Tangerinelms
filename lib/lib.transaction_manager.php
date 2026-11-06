@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Global transaction manager to ensure rollback on error
@@ -41,7 +41,7 @@ class TransactionManager
         }
 
         if ($db === null) {
-            $db = \FormaLms\db\DbConn::getInstance();
+            $db = \Tangerine365\db\DbConn::getInstance();
         }
 
         try {

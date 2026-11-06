@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\db\queries\mysqli;
+namespace Tangerine365\db\queries\mysqli;
 
 class ApiUserQuery
 {

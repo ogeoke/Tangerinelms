@@ -4,7 +4,7 @@
 // already exists (the tables here come from the entity classes, which already hold some of those changes). Every statement that failed for another
 // reason is written to /tmp/migrations_failed.log and counted, so nothing is silently lost. Finished versions are recorded in core_migration_versions.
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../');
 chdir(dirname(__DIR__));
 require_once dirname(__DIR__) . '/base.php';

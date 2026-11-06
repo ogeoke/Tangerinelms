@@ -15,7 +15,7 @@
  *   - What is recorded in the audit log is the attempt, the size and the reason; never the video or what was seen in it.
  */
 
-defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/ProctoringAudit.php';
 

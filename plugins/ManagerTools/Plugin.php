@@ -10,7 +10,7 @@ namespace Plugin\ManagerTools;
  *
  * The matching of skills against roles is the one of the Talent Marketplace (this plugin needs it), so a person has one match, not two.
  */
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     /** Administrator Profile permissions of the assignment screens, enforced by ManagertoolsAdmController. */
     public const ADMIN_PERMISSIONS = ['view', 'manage'];
@@ -104,7 +104,7 @@ class Plugin extends \FormaPlugin
 
     private static function registerMenus(): void
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         // the assignment of teams, under Users; the administrator profiles decide who sees it (permissions view, manage)
         self::addMenu(
             ['name' => '_MANAGER_TOOLS', 'idParent' => 1, 'ofPlatform' => 'framework'],
@@ -127,7 +127,7 @@ class Plugin extends \FormaPlugin
     /** Activation and update: the learner entry is there for every kind of user. Safe to run again: only the missing members are added. */
     private static function ensureLmsMenuAudience(): void
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $role = $acl->getRole(false, '/lms/course/public/managertools/view');
         if (empty($role)) {
             return;   // the entry is made by registerMenus

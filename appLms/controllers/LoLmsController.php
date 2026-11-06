@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LoLmsController extends LmsController
 {
@@ -62,8 +63,8 @@ class LoLmsController extends LmsController
     public function show()
     {
 
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         $this->render('show', [
@@ -128,7 +129,7 @@ class LoLmsController extends LmsController
 
     public function get()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $responseData = [];
         $responseData['data'] = $this->getFolders($this->idCourse, $id);
         $responseData['currentState'] = serialize([$this->getCurrentState(0)]);

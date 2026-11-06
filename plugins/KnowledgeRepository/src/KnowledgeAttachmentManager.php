@@ -10,7 +10,7 @@
 
 namespace Plugin\KnowledgeRepository;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Handles knowledge repository attachments on top of the standard Forma
@@ -111,7 +111,7 @@ class KnowledgeAttachmentManager
 
         $allowedExtensions = $isVideo ? self::VIDEO_EXTENSIONS : self::ALLOWED_EXTENSIONS;
         if (!in_array($extension, $allowedExtensions, true)) {
-            \FormaLms\lib\Forma::addError(\Lang::t('_UPLOAD_INVALID_MIMETYPE', 'standard'));
+            \Tangerine365\lib\Tangerine365::addError(\Lang::t('_UPLOAD_INVALID_MIMETYPE', 'standard'));
 
             return ['ok' => false, 'errors' => [$isVideo ? 'This video format is not supported.' : 'This file type is not allowed.'], 'attachment' => null];
         }
@@ -274,7 +274,7 @@ class KnowledgeAttachmentManager
             $realBase = realpath(_files_ . self::BASE_STORAGE_PATH);
             $realPath = realpath(rtrim(_files_, '/\\') . $directory . '/' . $storedName);
             if ($realPath !== false && $realBase !== false && strpos($realPath, $realBase) === 0 && is_file($realPath)) {
-                \FormaLms\lib\Helpers\SafeFile::delete($realPath);
+                \Tangerine365\lib\Helpers\SafeFile::delete($realPath);
             }
         } catch (\Throwable $e) {
             // Cleanup is best-effort; the original attachment remains intact.
@@ -303,7 +303,7 @@ class KnowledgeAttachmentManager
                 $realBase = realpath(_files_ . self::BASE_STORAGE_PATH);
                 $realPath = realpath($fullPath);
                 if ($realPath !== false && $realBase !== false && strpos($realPath, $realBase) === 0 && is_file($realPath)) {
-                    \FormaLms\lib\Helpers\SafeFile::delete($realPath);
+                    \Tangerine365\lib\Helpers\SafeFile::delete($realPath);
                 }
             }
         } catch (\Throwable $e) {
@@ -338,7 +338,7 @@ class KnowledgeAttachmentManager
             : self::BASE_STORAGE_PATH . '/' . (int)$attachment['knowledge_item_id'];
 
         if (fsMethod()) {
-            $remotePath = rtrim((string)\FormaLms\lib\Get::cfg('fsfilepath'), '/') . $directory . '/' . $attachment['stored_filename'];
+            $remotePath = rtrim((string)\Tangerine365\lib\Get::cfg('fsfilepath'), '/') . $directory . '/' . $attachment['stored_filename'];
             downloadFiles($remotePath, $attachment['stored_filename']);
 
             return;
@@ -357,7 +357,7 @@ class KnowledgeAttachmentManager
     {
         require_once _base_ . '/lib/lib.upload.php';
         if (fsMethod()) {
-            $remotePath = rtrim((string)\FormaLms\lib\Get::cfg('fsfilepath'), '/')
+            $remotePath = rtrim((string)\Tangerine365\lib\Get::cfg('fsfilepath'), '/')
                 . $attachment['storage_path'] . '/' . rawurlencode($attachment['stored_filename']);
             session_write_close();
             header('Content-Type: ' . ($attachment['mime_type'] ?: 'application/octet-stream'));

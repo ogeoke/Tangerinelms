@@ -147,9 +147,9 @@ $rel_actions = '<a title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
 $this->widget('table', [
     'id' => 'competence_users_table',
     'ajaxUrl' => 'ajax.adm_server.php?r=adm/competences/getuserstabledata',
-    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
     'startIndex' => 0,
-    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'userid',
     'dir' => 'asc',
     'generateRequest' => 'CompetenceUsers.requestBuilder',

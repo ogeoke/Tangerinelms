@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 // The client's buy section: the bundles on sale, how to pay, and the client's own requests. Included by usage.php (its helpers $tr, $e, $n, $icon and the data are in scope).
 $preview = !empty($preview);
 $priceText = static function (array $row) use ($e): string {
@@ -84,4 +84,4 @@ $defaultMethod = $paystack ? 'paystack' : 'transfer';
         </table></div>
     <?php } ?>
 </section>
-<script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeAssistant/assets/knowledgeaccount.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../assets/knowledgeaccount.js') ?>" defer></script>
+<script src="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeAssistant/assets/knowledgeaccount.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../assets/knowledgeaccount.js') ?>" defer></script>

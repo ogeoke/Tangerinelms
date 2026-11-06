@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * Utils file, basic function for the nowadays use
@@ -69,7 +70,7 @@ class Util
     public static function get_css($css, $is_abspath = false, $print = false)
     {
         if (!$is_abspath) {
-            $css = FormaLms\lib\Get::tmpl_path('base') . 'style/' . $css;
+            $css = Tangerine365\lib\Get::tmpl_path('base') . 'style/' . $css;
         }
 
         if ($print && function_exists('cout')) {
@@ -82,7 +83,7 @@ class Util
     public static function get_js($js, $is_abspath = false, $print = false, $type = 'text/javascript', $defer = '')
     {
         if (!$is_abspath) {
-            $js = FormaLms\lib\Get::rel_path('base') . $js;
+            $js = Tangerine365\lib\Get::rel_path('base') . $js;
         }
         if (isset(self::$_js_loaded[$js])) {
             return '';
@@ -116,7 +117,7 @@ class Util
 
         $url =$relative_url;
         if(!$absolute_url){
-            $url = FormaLms\lib\Get::abs_path($folder) . $relative_url . $anchor;
+            $url = Tangerine365\lib\Get::abs_path($folder) . $relative_url . $anchor;
         }
         header("Location: $url");
 
@@ -160,7 +161,7 @@ class Util
             Util::fatal('Error: the file that you are searching for no longer exists on the server.<br/>Please contact the system administrator');
         }
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $db->close();
 
         ob_end_clean();
@@ -176,7 +177,7 @@ class Util
         //sending creation time
         header('Expires: ' . gmdate('D, d M Y H:i:s') . ' GMT');
         //content type
-        if (FormaLms\lib\Get::scheme() === 'https') {
+        if (Tangerine365\lib\Get::scheme() === 'https') {
             header('Pragma: private');
         }
         header('Content-Disposition: attachment; filename="' . $sendname . '"');
@@ -213,7 +214,7 @@ class Util
 
     public static function generateSignature($addendum = false)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if (!$session->has('mdsign')) {
             $uuid = \Symfony\Component\Uid\Uuid::v4()->toRfc4122();
@@ -249,18 +250,18 @@ class Util
     public static function checkSignature()
     {
         //signature from a post or get
-        $authentic_request = FormaLms\lib\Get::req('authentic_request', DOTY_STRING, '');
+        $authentic_request = Tangerine365\lib\Get::req('authentic_request', DOTY_STRING, '');
         // signature from a ajax request
         if (!$authentic_request && isset($_SERVER['HTTP_X_SIGNATURE'])) {
             $authentic_request = $_SERVER['HTTP_X_SIGNATURE'];
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if (!$session->has('mdsign') || $authentic_request != $session->get('mdsign')) {
             // Invalid request
             if (!defined('IS_AJAX')) {
-                Util::jump_to(FormaLms\lib\Get::rel_path('lms') . '/index.php?modname=login&op=logout&msg=101');
+                Util::jump_to(Tangerine365\lib\Get::rel_path('lms') . '/index.php?modname=login&op=logout&msg=101');
             }
             // Util::fatal('Security issue, the request seem invalid ! Try a new login and retry.');
         }
@@ -285,7 +286,7 @@ class Util
 
             exit($json->encode($response));
         } else {
-            $errorIcon = \FormaLms\lib\Get::tmpl_path() . '/images/standard/error_32.png';
+            $errorIcon = \Tangerine365\lib\Get::tmpl_path() . '/images/standard/error_32.png';
 
             $html = '
             <div style="
@@ -314,7 +315,7 @@ class Util
             return;
         }
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $settings = [];
 
@@ -443,7 +444,7 @@ class Util
         $quota = $quota * 1024 * 1024;
 
         if ($manual_file_size === false) {
-            $filesize = FormaLms\lib\Get::dir_size($file_path);
+            $filesize = Tangerine365\lib\Get::dir_size($file_path);
         } else {
             $filesize = $manual_file_size;
         }
@@ -609,7 +610,7 @@ class UIFeedback
  */
 function getSiteBaseUrl()
 {
-    $current_pl = FormaLms\lib\Get::cur_plat();
+    $current_pl = Tangerine365\lib\Get::cur_plat();
     $url = substr(getPLSetting($current_pl, 'url'), 0, -1);
 
     $search = str_replace('\\', '/', $GLOBALS['where_' . $current_pl]);
@@ -662,11 +663,11 @@ function getPLSetting($platform, $param_name, $default = false)
     $res = $default;
     if ($pl_man->isLoaded($platform)) {
         /*
-        if(!defined("LMS")) Util::load_setting(FormaLms\lib\Get::cfg('prefix_lms').'_setting', 'lms');
-        elseif(!defined("CMS")) Util::load_setting(FormaLms\lib\Get::cfg('prefix_cms').'_setting', 'cms');
-        elseif(!defined("SCS")) Util::load_setting(FormaLms\lib\Get::cfg('prefix_scs').'_setting', 'scs');
+        if(!defined("LMS")) Util::load_setting(Tangerine365\lib\Get::cfg('prefix_lms').'_setting', 'lms');
+        elseif(!defined("CMS")) Util::load_setting(Tangerine365\lib\Get::cfg('prefix_cms').'_setting', 'cms');
+        elseif(!defined("SCS")) Util::load_setting(Tangerine365\lib\Get::cfg('prefix_scs').'_setting', 'scs');
         */
-        $res = FormaLms\lib\Get::sett($param_name);
+        $res = Tangerine365\lib\Get::sett($param_name);
     }
 
     return $res;
@@ -688,7 +689,7 @@ function addCss($name, $platform = false, $folder = false, $add_start = false)
         return;
     }
     if ($platform === false) {
-        $platform = FormaLms\lib\Get::cur_plat();
+        $platform = Tangerine365\lib\Get::cur_plat();
     }
 
     $clean_name = getCleanTitle($name);
@@ -702,7 +703,7 @@ function addCss($name, $platform = false, $folder = false, $add_start = false)
     if (!in_array($css_id, $GLOBALS['_css_cache'])) {
         $GLOBALS['_css_cache'][] = $css_id;
 
-        $css = FormaLms\lib\Get::tmpl_path($platform) . 'style' . ($folder !== false ? $folder : '') . '/' . $name . '.css';
+        $css = Tangerine365\lib\Get::tmpl_path($platform) . 'style' . ($folder !== false ? $folder : '') . '/' . $name . '.css';
 
         $code = '<link href="' . $css . "\" rel=\"stylesheet\" type=\"text/css\" />\n";
 
@@ -817,10 +818,10 @@ function getCleanTitle($title, $max_length = false)
 function importVar($var, $cast_int = false, $default_value = '')
 {
     if ($cast_int) {
-        return FormaLms\lib\Get::req($var, DOTY_INT, $default_value);
+        return Tangerine365\lib\Get::req($var, DOTY_INT, $default_value);
     }
 
-    return FormaLms\lib\Get::req($var, DOTY_MIXED, $default_value);
+    return Tangerine365\lib\Get::req($var, DOTY_MIXED, $default_value);
 }
 
 function fromDatetimeToTimestamp($datetime)
@@ -995,7 +996,7 @@ function highlightText($string, $key, $classname = 'highlight')
 
 function doDebug($text)
 {
-    if (FormaLms\lib\Get::sett('do_debug') == 'on') {
+    if (Tangerine365\lib\Get::sett('do_debug') == 'on') {
     }
 }
 

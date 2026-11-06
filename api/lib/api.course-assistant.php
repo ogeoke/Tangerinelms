@@ -8,10 +8,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\FormaUser;
+use Tangerine365\lib\Tangerine365User;
 use Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
@@ -217,7 +217,7 @@ class Course_assistant_API extends API
     /** The authenticated user's id, established purely from the validated API token - never from client-supplied input. */
     private function currentUserId(): int
     {
-        return (int)FormaUser::getCurrentUser()->getIdSt();
+        return (int)Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     private function fail(int $status, string $message, string $code): array

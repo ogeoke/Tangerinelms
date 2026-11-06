@@ -62,7 +62,7 @@
     },
     "autoload": {
         "psr-4": {
-            "FormaLms\\": ""
+            "Tangerine365\\": ""
         }
     },
     "minimum-stability": "stable",

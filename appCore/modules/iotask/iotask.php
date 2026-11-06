@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version 	$id$
@@ -33,7 +34,7 @@ function ioTask_UITab(&$module, $op)
     require_once _base_ . '/lib/lib.tab.php';
 
     $tv = new TabView('iotask_ui', '#');
-    $lang = FormaLanguage::createInstance('iotask', 'framework');
+    $lang = Tangerine365Language::createInstance('iotask', 'framework');
 
     $tv->addTab(new TabElemDefault('connectors', $lang->def('_CONNECTORS'), getPathImage() . 'iotask/connector.gif'));
     $tv->addTab(new TabElemDefault('connections', $lang->def('_CONNECTIONS'), getPathImage() . 'iotask/connection.gif'));
@@ -94,7 +95,7 @@ function ioTask_UIConnectorsList(&$module)
     $out = &$module->get_out();
     $form = new Form();
 
-    $tb_connectors = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CONNECTORS_TITLE'), $lang->def('_CONNECTORS_TITLE'));
+    $tb_connectors = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_CONNECTORS_TITLE'), $lang->def('_CONNECTORS_TITLE'));
 
     $content_h = [
         $lang->def('_TYPE'),
@@ -196,7 +197,7 @@ function ioTask_UIConnectionsList(&$module)
     $out = &$module->get_out();
     $form = new Form();
 
-    $tb_connections = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CONN_TITLE'), $lang->def('_CONN_TITLE'));
+    $tb_connections = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_CONN_TITLE'), $lang->def('_CONN_TITLE'));
 
     $content_h = [
         $lang->def('_NAME'),
@@ -391,7 +392,7 @@ function ioTask_UITaskList(&$module)
     $out = &$module->get_out();
     $form = new Form();
 
-    $tb_tasks = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_TASKS'), $lang->def('_TASKS'));
+    $tb_tasks = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_TASKS'), $lang->def('_TASKS'));
 
     $content_h = [
         $lang->def('_NAME'),
@@ -506,8 +507,8 @@ function ioTask_UITaskNew(&$module, $action, $subop)
             }
         }
         if ($step == 1) {
-            // load the map from FormaImport object
-            $dimport = new FormaImport();
+            // load the map from Tangerine365Import object
+            $dimport = new Tangerine365Import();
             $params[CONNMGR_TASK_MAP] = $dimport->parse_map();
         }
     } else {
@@ -611,7 +612,7 @@ function ioTask_UITaskNew_step1(&$module, &$params)
 
     $out->add($form->getLineBox($lang->def('_NAME'), $params[CONNMGR_TASK_NAME]));
 
-    $dimport = new FormaImport();
+    $dimport = new Tangerine365Import();
     $source = &$connMgr->create_connection_byname($params[CONNMGR_TASK_SOURCE]);
 
     if ($source->is_raw_producer()) {
@@ -737,7 +738,7 @@ function ioTask_UITaskRun(&$module, $action)
     $lang = &$module->get_lang();
     $out = &$module->get_out();
     $form = new Form();
-    $dimport = new FormaImport();
+    $dimport = new Tangerine365Import();
 
     $params = $connMgr->get_task_byID(key($action));
     $task_name = $params[CONNMGR_TASK_NAME];
@@ -790,7 +791,7 @@ function ioTask_UITemplateList(&$module)
     $out = &$module->get_out();
     $form = new Form();
 
-    $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+    $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
     $messages = [
         'upload_ok' => ['type' => 'info', 'message' => 'The template has been uploaded successfully'],
         'no_name' => ['type' => 'error', 'message' => 'Please specify the template name and try again'],
@@ -806,7 +807,7 @@ function ioTask_UITemplateList(&$module)
         UIFeedback::{$messages[$res]['type']}($messages[$res]['message']);
     }
 
-    $tb_tasks = new Table(FormaLms\lib\Get::sett('visuItem'), 'I/O Task Templates', 'I/O Task Templates');
+    $tb_tasks = new Table(Tangerine365\lib\Get::sett('visuItem'), 'I/O Task Templates', 'I/O Task Templates');
 
     $content_h = [
         'File Name',
@@ -878,7 +879,7 @@ function ioTask_UITemplateNew(&$module)
         $file_import = $_FILES['file_import'];
 
         //include the upload library
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
 
         // ----------- file upload -----------------------------------------
         if (empty($file_name)) {

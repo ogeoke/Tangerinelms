@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 //report session managemente class
 
@@ -52,13 +53,13 @@ class Report
         if ($report_name == false) {
             $this->_load();
         } else {
-            $this->lang = FormaLanguage::createInstance('report', 'framework');
+            $this->lang = Tangerine365Language::createInstance('report', 'framework');
             $this->report_name = $this->lang->def($report_name);
             $this->report_descr = $this->lang->def($report_name);
         }
 
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function get_name()
@@ -193,7 +194,7 @@ class Report
      */
     public function _load()
     {
-        $this->lang = FormaLanguage::createInstance('report', 'framework');
+        $this->lang = Tangerine365Language::createInstance('report', 'framework');
 
         $query_report = "
 		SELECT report_name
@@ -214,12 +215,12 @@ class Report
     {
         $p_dr = new PeopleDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
 
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
             $p_dr->intersectGroupFilter(
-                $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())
+                $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())
             );
         }
 
@@ -310,7 +311,7 @@ class ReportSessionManager
 
     public function __construct()
     {
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if (!$this->_is_initialized()) {
             $this->_initialize();
         }

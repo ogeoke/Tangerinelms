@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Admin section navigation, included once by _page-open.php for every admin
 // page: the shared gmf_section_nav() (pill rail / mobile section selector).
 $gmfNavItems = [

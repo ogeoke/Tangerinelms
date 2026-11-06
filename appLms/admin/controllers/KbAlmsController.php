@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class KbAlmsController extends AlmsController
 {
@@ -51,7 +52,7 @@ class KbAlmsController extends AlmsController
 
     public function show()
     {
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         if (isset($_GET['error'])) {
             UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'kb'));
@@ -76,7 +77,7 @@ class KbAlmsController extends AlmsController
             //'permissions' => $this->permissions
         ];
 
-        $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
         $result_message = '';
         switch ($res) {
             case 'ok': $result_message = UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
@@ -99,8 +100,8 @@ class KbAlmsController extends AlmsController
     {
         require_once _lms_ . '/lib/lib.kbres.php';
 
-        $type = FormaLms\lib\Get::req('type', DOTY_STRING, '');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $type = Tangerine365\lib\Get::req('type', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $kbres = new KbRes();
         $all_resources = $kbres->getRawResources();
@@ -121,22 +122,22 @@ class KbAlmsController extends AlmsController
         if (isset($_POST['org_categorize_save'])) {
             require_once _lms_ . '/lib/lib.kbres.php';
 
-            $name = FormaLms\lib\Get::req('r_name', DOTY_STRING, '');
+            $name = Tangerine365\lib\Get::req('r_name', DOTY_STRING, '');
             $original_name = ''; // won't update this field
-            $desc = FormaLms\lib\Get::req('r_desc', DOTY_STRING, '');
-            $r_item_id = FormaLms\lib\Get::req('r_item_id', DOTY_INT, 0);
-            $type = FormaLms\lib\Get::req('r_type', DOTY_STRING, '');
-            $env = FormaLms\lib\Get::req('r_env', DOTY_STRING, '');
-            $env_parent_id = FormaLms\lib\Get::req('r_env_parent_id', DOTY_INT, 0);
-            $param = ''; //FormaLms\lib\Get::req('', DOTY_STRING, "");
+            $desc = Tangerine365\lib\Get::req('r_desc', DOTY_STRING, '');
+            $r_item_id = Tangerine365\lib\Get::req('r_item_id', DOTY_INT, 0);
+            $type = Tangerine365\lib\Get::req('r_type', DOTY_STRING, '');
+            $env = Tangerine365\lib\Get::req('r_env', DOTY_STRING, '');
+            $env_parent_id = Tangerine365\lib\Get::req('r_env_parent_id', DOTY_INT, 0);
+            $param = ''; //Tangerine365\lib\Get::req('', DOTY_STRING, "");
             $alt_desc = '';
-            $lang_id = FormaLms\lib\Get::req('r_lang', DOTY_INT, '');
-            $lang_arr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $lang_id = Tangerine365\lib\Get::req('r_lang', DOTY_INT, '');
+            $lang_arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             $lang = $lang_arr[$lang_id];
-            $force_visible = FormaLms\lib\Get::req('force_visible', DOTY_INT, 0);
-            $is_mobile = FormaLms\lib\Get::req('is_mobile', DOTY_INT, 0);
-            $folders = FormaLms\lib\Get::req('h_selected_folders', DOTY_STRING, '');
-            $json_tags = Util::strip_slashes(FormaLms\lib\Get::req('tag_list', DOTY_STRING, '[]'));
+            $force_visible = Tangerine365\lib\Get::req('force_visible', DOTY_INT, 0);
+            $is_mobile = Tangerine365\lib\Get::req('is_mobile', DOTY_INT, 0);
+            $folders = Tangerine365\lib\Get::req('h_selected_folders', DOTY_STRING, '');
+            $json_tags = Util::strip_slashes(Tangerine365\lib\Get::req('tag_list', DOTY_STRING, '[]'));
 
             $kbres = new KbRes();
             $res_id = $kbres->saveResource($res_id, $name, $original_name, $desc, $r_item_id,
@@ -149,10 +150,10 @@ class KbAlmsController extends AlmsController
         } elseif (isset($_POST['org_categorize_cancel'])) {
             Util::jump_to('index.php?r=alms/kb/show');
         } else {
-            $r_type = FormaLms\lib\Get::req('type', DOTY_STRING, '');
-            $r_env = FormaLms\lib\Get::req('env', DOTY_STRING, '');
-            $r_item_id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
-            $original_name = FormaLms\lib\Get::req('title', DOTY_STRING, '');
+            $r_type = Tangerine365\lib\Get::req('type', DOTY_STRING, '');
+            $r_env = Tangerine365\lib\Get::req('env', DOTY_STRING, '');
+            $r_item_id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+            $original_name = Tangerine365\lib\Get::req('title', DOTY_STRING, '');
 
             $this->render('categorize', [
                 'r_type' => $r_type,
@@ -168,10 +169,10 @@ class KbAlmsController extends AlmsController
     {
         require_once _lms_ . '/lib/lib.kbres.php';
         $kbres = new KbRes();
-        $res_id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $res_id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
         if (isset($_POST['subcategorize_switch'])) {
-            $cat_sub_items = FormaLms\lib\Get::pReq('subcategorize_switch', DOTY_INT);
+            $cat_sub_items = Tangerine365\lib\Get::pReq('subcategorize_switch', DOTY_INT);
 
             $kbres->saveResourceSubCategorizePref($res_id, $cat_sub_items);
             $this->auditKb('Knowledge Base Resource Edit', 'Resource sub-item categorization preference changed', 'kb.resource_updated', 'kb_resource', $res_id, null, true, [], ['Categorize sub items' => $cat_sub_items]);
@@ -181,22 +182,22 @@ class KbAlmsController extends AlmsController
             exit();
         }
         if (isset($_POST['org_categorize_save'])) {
-            $name = FormaLms\lib\Get::req('r_name', DOTY_STRING, '');
+            $name = Tangerine365\lib\Get::req('r_name', DOTY_STRING, '');
             $original_name = ''; // won't update this field
-            $desc = FormaLms\lib\Get::req('r_desc', DOTY_STRING, '');
-            $r_item_id = FormaLms\lib\Get::req('r_item_id', DOTY_INT, 0);
-            $type = FormaLms\lib\Get::req('r_type', DOTY_STRING, '');
-            $env = FormaLms\lib\Get::req('r_env', DOTY_STRING, '');
-            $env_parent_id = FormaLms\lib\Get::req('r_env_parent_id', DOTY_INT, 0);
-            $param = ''; //FormaLms\lib\Get::req('', DOTY_STRING, "");
+            $desc = Tangerine365\lib\Get::req('r_desc', DOTY_STRING, '');
+            $r_item_id = Tangerine365\lib\Get::req('r_item_id', DOTY_INT, 0);
+            $type = Tangerine365\lib\Get::req('r_type', DOTY_STRING, '');
+            $env = Tangerine365\lib\Get::req('r_env', DOTY_STRING, '');
+            $env_parent_id = Tangerine365\lib\Get::req('r_env_parent_id', DOTY_INT, 0);
+            $param = ''; //Tangerine365\lib\Get::req('', DOTY_STRING, "");
             $alt_desc = '';
-            $lang_id = FormaLms\lib\Get::req('r_lang', DOTY_INT, '');
-            $lang_arr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $lang_id = Tangerine365\lib\Get::req('r_lang', DOTY_INT, '');
+            $lang_arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             $lang = $lang_arr[$lang_id];
-            $force_visible = FormaLms\lib\Get::req('force_visible', DOTY_INT, 0);
-            $is_mobile = FormaLms\lib\Get::req('is_mobile', DOTY_INT, 0);
-            $folders = FormaLms\lib\Get::req('h_selected_folders', DOTY_STRING, '');
-            $json_tags = Util::strip_slashes(FormaLms\lib\Get::req('tag_list', DOTY_STRING, '[]'));
+            $force_visible = Tangerine365\lib\Get::req('force_visible', DOTY_INT, 0);
+            $is_mobile = Tangerine365\lib\Get::req('is_mobile', DOTY_INT, 0);
+            $folders = Tangerine365\lib\Get::req('h_selected_folders', DOTY_STRING, '');
+            $json_tags = Util::strip_slashes(Tangerine365\lib\Get::req('tag_list', DOTY_STRING, '[]'));
 
             $edited_res_id = $res_id;
             $res_id = $kbres->saveResource($res_id, $name, $original_name, $desc, $r_item_id,
@@ -218,14 +219,14 @@ class KbAlmsController extends AlmsController
 
     public function getlist()
     {
-        $folder_id = FormaLms\lib\Get::req('folder_id', DOTY_INT, 0);
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $type_filter = FormaLms\lib\Get::req('type_filter', DOTY_STRING, 'all');
-        $show_what = FormaLms\lib\Get::req('categorized_filter', DOTY_STRING, 'all');
+        $folder_id = Tangerine365\lib\Get::req('folder_id', DOTY_INT, 0);
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $type_filter = Tangerine365\lib\Get::req('type_filter', DOTY_STRING, 'all');
+        $show_what = Tangerine365\lib\Get::req('categorized_filter', DOTY_STRING, 'all');
 
         $where = (!empty($filter_text) ? "kr.r_name LIKE '%" . $filter_text . "%'" : '');
         $where .= (!empty($type_filter) ? (!empty($where) ? ' AND ' : '') . "kr.r_type='" . $type_filter . "'" : '');
@@ -306,13 +307,13 @@ class KbAlmsController extends AlmsController
         require_once _lms_ . '/lib/lib.kbres.php';
         $kbres = new KbRes();
 
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
-        $type = FormaLms\lib\Get::req('type', DOTY_STRING, '');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $type = Tangerine365\lib\Get::req('type', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $where = (!empty($filter_text) ? "items.title LIKE '%" . $filter_text . "%'" : '');
         $limit = $start_index . ', ' . $results;
@@ -341,8 +342,8 @@ class KbAlmsController extends AlmsController
             return;
         }
 
-        $force_visible = FormaLms\lib\Get::req('is_active', DOTY_INT, 0) ? 0 : 1;
-        $res_id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $force_visible = Tangerine365\lib\Get::req('is_active', DOTY_INT, 0) ? 0 : 1;
+        $res_id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $this->model->update(
             ['force_visible' => $force_visible],
                 ['res_id==' => $res_id]
@@ -355,12 +356,12 @@ class KbAlmsController extends AlmsController
      */
     private function auditKb($action, $summary, $eventType, $type, $id, $name, $ok, array $changes = [], array $context = [])
     {
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => 'course',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource($type, $id, $name),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource($type, $id, $name),
             'changes' => $changes,
             'context' => array_filter($context, static function ($value) {
                 return $value !== '' && $value !== null;
@@ -490,23 +491,23 @@ class KbAlmsController extends AlmsController
 
     public function gettreedata()
     {
-        $command = FormaLms\lib\Get::req('command', DOTY_ALPHANUM, '');
+        $command = Tangerine365\lib\Get::req('command', DOTY_ALPHANUM, '');
 
-        $show_actions = FormaLms\lib\Get::req('show_actions', DOTY_INT, 1);
+        $show_actions = Tangerine365\lib\Get::req('show_actions', DOTY_INT, 1);
         //$this->show_actions =$show_actions;
 
         switch ($command) {
             case 'set_selected_node':
-                $from_widget = FormaLms\lib\Get::gReq('from_widget', DOTY_INT, 0);
+                $from_widget = Tangerine365\lib\Get::gReq('from_widget', DOTY_INT, 0);
                 if (!$from_widget) {
-                    $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+                    $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                     $this->_setSelectedNode($node_id);
                 }
              break;
 
             case 'expand':
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
-                $initial = (FormaLms\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
+                $initial = (Tangerine365\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
 
                 if ($initial) {
                     //get selected node from session and set the expanded tree
@@ -554,7 +555,7 @@ class KbAlmsController extends AlmsController
                 }
 
                 $output = [];
-                $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+                $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                 if ($id < 0) {
                     $output = [
                         'success' => false,
@@ -562,13 +563,13 @@ class KbAlmsController extends AlmsController
                     ];
                 } else {
                     if ($id == 0) {
-                        $root_name = FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'));
+                        $root_name = Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'));
                         $body = Form::openForm('modfolder_form', 'ajax.adm_server.php?r=alms/kb/modrootfolder')
                             . '<p id="addfolder_error_message"></p>'
                             . Form::getTextfield(Lang::t('_ROOT_RENAME', 'organization_chart'), 'modfolder_root', 'modfolder_root', 50, $root_name)
                             . Form::closeForm();
                     } else {
-                        $languages = \FormaLms\lib\Forma::langManager()->getAllLanguages(true); //getAllLangCode();
+                        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true); //getAllLangCode();
                         $std_lang = Lang::get();
 
                         $form_content = Form::getHidden('modfolder_id', 'node_id', $id);
@@ -597,7 +598,7 @@ class KbAlmsController extends AlmsController
 
             case 'delete': $this->delfolder(); break;
             case 'options':
-                $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+                $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                 $output = [];
                 if ($id <= 0) {
                     $output['success'] = false;
@@ -611,7 +612,7 @@ class KbAlmsController extends AlmsController
 
     protected function _getAddFolderDialogContent($id_parent)
     {
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLanguages(true); //getAllLangCode();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true); //getAllLangCode();
         $std_lang = Lang::get();
 
         $form_content = Form::getHidden('addfolder_id_parent', 'id_parent', $id_parent);
@@ -681,12 +682,12 @@ class KbAlmsController extends AlmsController
         }
 
         $output = [];
-        $langs = FormaLms\lib\Get::req('langs', DOTY_MIXED, false);
+        $langs = Tangerine365\lib\Get::req('langs', DOTY_MIXED, false);
         if ($langs == false) {
             $output['success'] = false;
             $output['message'] = Lang::t('_INVALID_INPUT');
         } else {
-            $id_parent = FormaLms\lib\Get::req('id_parent', DOTY_INT, -1);
+            $id_parent = Tangerine365\lib\Get::req('id_parent', DOTY_INT, -1);
             if ($id_parent < 0) {
                 $id_parent = 0;
             }
@@ -725,8 +726,8 @@ class KbAlmsController extends AlmsController
         }
 
         $output = [];
-        $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
-        $langs = FormaLms\lib\Get::req('modfolder', DOTY_MIXED, false);
+        $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
+        $langs = Tangerine365\lib\Get::req('modfolder', DOTY_MIXED, false);
         $res = $this->model->renameFolder($id, $langs);
         $this->auditKb('Knowledge Base Folder Edit', 'Knowledge base folder renamed', 'kb.folder_updated', 'kb_folder', $id, is_array($langs) ? ($langs[Lang::get()] ?? reset($langs)) : null, (bool) $res);
         if ($res) {
@@ -752,7 +753,7 @@ class KbAlmsController extends AlmsController
         }
 
         $output = [];
-        $root_name = FormaLms\lib\Get::req('modfolder_root', DOTY_STRING, '');
+        $root_name = Tangerine365\lib\Get::req('modfolder_root', DOTY_STRING, '');
         $res = $this->model->renameRootFolder($root_name);
         $this->auditKb('Knowledge Base Folder Edit', 'Knowledge base root folder renamed', 'kb.folder_updated', 'kb_folder', 0, $root_name, (bool) $res);
         if ($res) {
@@ -778,7 +779,7 @@ class KbAlmsController extends AlmsController
         }
 
         $output = ['success' => false];
-        $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
         if ($id > 0) {
             $folder_name = $this->model->getFolderTranslation($id, Lang::get()); // read before it is deleted
             $output['success'] = $this->model->deleteFolder($id, true);
@@ -801,7 +802,7 @@ class KbAlmsController extends AlmsController
             return;
         }
 
-        $id_parent = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id_parent = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($id_parent < 0) {
             $id_parent = 0;
         }

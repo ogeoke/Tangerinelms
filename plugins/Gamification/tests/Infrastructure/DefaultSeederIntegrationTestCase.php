@@ -148,7 +148,7 @@ abstract class DefaultSeederIntegrationTestCase extends M7IntegrationTestCase
         try {
             $installer = SchemaSetup::installer($fresh);
             $statements = $installer->statements();
-            $raw = new \Plugin\Gamification\Tests\Support\FormaDriverDatabase($fresh);
+            $raw = new \Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase($fresh);
             foreach (array_slice($statements, 0, intdiv(count($statements), 2)) as $sql) {
                 $this->assertNull($raw->exec($sql));
             }
@@ -358,7 +358,7 @@ abstract class DefaultSeederIntegrationTestCase extends M7IntegrationTestCase
     public function testOneUnusableScopeDoesNotStopTheWorkerPass(): void
     {
         // A corrupt marker row (tenant 0 can never be a scope) must not block the other pending scopes.
-        $raw = new \Plugin\Gamification\Tests\Support\FormaDriverDatabase(self::$connection);
+        $raw = new \Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase(self::$connection);
         $this->assertNull($raw->exec("INSERT INTO learning_gamification_settings (tenant_id, setting_key, setting_value) VALUES (0, '_defaults_seed', 'pending')"));
         try {
             $t = self::freshTenant();

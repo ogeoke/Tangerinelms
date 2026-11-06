@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 /** Small, strict readers for Forma event payload values (untyped arrays). */
 final class Payload

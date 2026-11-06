@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Plugin\EmailQueue;
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
 class email
 {
@@ -61,7 +61,7 @@ class email
         $attachments = json_encode($finalAttachments);
         $params      = json_encode($queueData['params']);
         $now         = date('Y-m-d H:i:s');
-        $maxAttempts = (int)\FormaLms\lib\Get::sett('emailqueue_maxmax_attempts', 3);
+        $maxAttempts = (int)\Tangerine365\lib\Get::sett('emailqueue_maxmax_attempts', 3);
 
         foreach ($queueData['recipients'] as $recipient) {
             $recipient = sanitizeData($recipient);

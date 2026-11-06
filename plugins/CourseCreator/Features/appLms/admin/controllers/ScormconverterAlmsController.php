@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 use Plugin\CourseCreator\Scorm\Import\CourseScope;
 use Plugin\CourseCreator\Scorm\Import\ScormImporter;
@@ -37,7 +37,7 @@ class ScormconverterAlmsController extends AlmsController
     public function show()
     {
         // opened from a course's content (the SCORM upload screen): the package is offered to that course
-        $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
+        $courseId = (int)\Tangerine365\lib\Get::req('course_id', DOTY_INT, 0);
         if ($courseId > 0 && (new CourseScope())->course($courseId) !== null) {
             $_SESSION['scormconverter_course'] = $courseId;
         }
@@ -78,7 +78,7 @@ class ScormconverterAlmsController extends AlmsController
                 'maxPdfPages' => Settings::int('max_pdf_pages', 200, 1, 2000),
             ], $work, $store->zipPath($token));
             $store->save($token, $this->userId(), $this->tenantId(), ['title' => $result['title'], 'bytes' => $result['bytes'], 'version' => $result['version'], 'items' => $result['items'], 'notes' => $result['notes']]);
-            \FormaLms\lib\Audit\AuditLog::record('SCORM Package Converted', [
+            \Tangerine365\lib\Audit\AuditLog::record('SCORM Package Converted', [
                 'summary' => 'SCORM package made from uploaded files', 'event_type' => 'scorm_converter.package_created', 'category' => 'course',
                 'context' => ['Files' => (string)count($result['items']), 'SCORM version' => $result['version'], 'Size' => $this->megabytes($result['bytes']) . ' MB', 'Types' => implode(', ', array_unique(array_column($result['items'], 'type')))],
             ]);
@@ -86,7 +86,7 @@ class ScormconverterAlmsController extends AlmsController
         } catch (\InvalidArgumentException | \RuntimeException $e) {
             $this->redirect('show', ['error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
-            \FormaLms\lib\Audit\AuditLog::record('SCORM Package Failed', ['summary' => 'The SCORM conversion failed', 'event_type' => 'scorm_converter.error', 'category' => 'course', 'result' => 'failed', 'context' => ['Error' => get_class($e)]]);
+            \Tangerine365\lib\Audit\AuditLog::record('SCORM Package Failed', ['summary' => 'The SCORM conversion failed', 'event_type' => 'scorm_converter.error', 'category' => 'course', 'result' => 'failed', 'context' => ['Error' => get_class($e)]]);
             $this->redirect('show', ['error' => $this->t('The files could not be converted right now. Please try again, or try the files one at a time.')]);
         } finally {
             if ($work !== null) {
@@ -97,7 +97,7 @@ class ScormconverterAlmsController extends AlmsController
 
     public function result()
     {
-        $token = (string)\FormaLms\lib\Get::req('token', DOTY_ALPHANUM, '');
+        $token = (string)\Tangerine365\lib\Get::req('token', DOTY_ALPHANUM, '');
         $meta = (new PackageStore())->find($token, $this->userId(), $this->tenantId(), Settings::int('retention_hours', 24, 1, 720));
         if ($meta === null) {
             $this->redirect('show', ['error' => $this->t('That package was not found. It may have expired: converted packages are kept for {hours} hours.', ['{hours}' => Settings::int('retention_hours', 24, 1, 720)])]);
@@ -134,16 +134,16 @@ class ScormconverterAlmsController extends AlmsController
             @set_time_limit(0);
             $made = (new ScormImporter())->import($store->zipPath($token), $courseId, $this->userId(), (string)$meta['title']);
             $store->markAdded($token, ['course_id' => $courseId, 'course' => $made['course']['name'], 'package_id' => $made['package_id'], 'time' => time()]);
-            \FormaLms\lib\Audit\AuditLog::record('SCORM Package Added to Course', [
+            \Tangerine365\lib\Audit\AuditLog::record('SCORM Package Added to Course', [
                 'summary' => 'SCORM package added to a course by the converter', 'event_type' => 'scorm_converter.added_to_course', 'category' => 'course',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course', $courseId, $made['course']['name'], ['label' => 'Course']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course', $courseId, $made['course']['name'], ['label' => 'Course']),
                 'context' => ['Package' => (string)$meta['title'], 'SCORM package id' => (string)$made['package_id'], 'Size' => $this->megabytes($made['bytes']) . ' MB'],
             ]);
             $this->redirect('result', ['token' => $token, 'ok' => $this->t('The package was added to the course "{course}". Open the course to check it and arrange it with the other objects.', ['{course}' => $made['course']['name']])]);
         } catch (\RuntimeException $e) {
             $this->redirect('result', ['token' => $token, 'error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
-            \FormaLms\lib\Audit\AuditLog::record('SCORM Package Add Failed', ['summary' => 'Adding a SCORM package to a course failed', 'event_type' => 'scorm_converter.error', 'category' => 'course', 'result' => 'failed', 'context' => ['Error' => get_class($e)]]);
+            \Tangerine365\lib\Audit\AuditLog::record('SCORM Package Add Failed', ['summary' => 'Adding a SCORM package to a course failed', 'event_type' => 'scorm_converter.error', 'category' => 'course', 'result' => 'failed', 'context' => ['Error' => get_class($e)]]);
             $this->redirect('result', ['token' => $token, 'error' => $this->t('The package could not be added to the course right now. Download it and upload it to the course instead.')]);
         }
     }
@@ -156,7 +156,7 @@ class ScormconverterAlmsController extends AlmsController
 
     public function download()
     {
-        $token = (string)\FormaLms\lib\Get::req('token', DOTY_ALPHANUM, '');
+        $token = (string)\Tangerine365\lib\Get::req('token', DOTY_ALPHANUM, '');
         $store = new PackageStore();
         $meta = $store->find($token, $this->userId(), $this->tenantId(), Settings::int('retention_hours', 24, 1, 720));
         if ($meta === null) {
@@ -250,7 +250,7 @@ class ScormconverterAlmsController extends AlmsController
 
     private function userId(): int
     {
-        $id = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         if ($id <= 0) {
             http_response_code(401);
             exit('Authentication required.');

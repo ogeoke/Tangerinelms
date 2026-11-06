@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -24,7 +25,7 @@ function mycourses(&$url)
 {
     checkPerm('view');
     require_once _base_ . '/lib/lib.user_profile.php';
-    $lang = FormaLanguage::createInstance('catalogue');
+    $lang = Tangerine365Language::createInstance('catalogue');
 
     require_once _lms_ . '/lib/lib.middlearea.php';
     $ma = new Man_MiddleArea();
@@ -40,7 +41,7 @@ function mycourses(&$url)
     $onecol = (!$access_career && !$access_news && !$access_user_details_full && !$access_user_details_short);
 
     require_once _adm_ . '/lib/lib.myfriends.php';
-    $friends = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $friends = new MyFriends(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     $pendent = count($friends->getPendentRequest());
 
     $GLOBALS['page']->addStart(''
@@ -50,19 +51,19 @@ function mycourses(&$url)
     // user_details_short ------------------------------------------------------------------------
 
     if ($access_user_details_short) {
-        $profile = new UserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $profile->init('profile', 'framework', 'index.php?' . FormaLms\lib\Get::home_page_query(), 'ap');
+        $profile = new UserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $profile->init('profile', 'framework', 'index.php?' . Tangerine365\lib\Get::home_page_query(), 'ap');
         $GLOBALS['page']->addStart($profile->userIdMailProfile('normal', false, false), 'content');
     }
     // user_details_full ------------------------------------------------------------------------
     if ($access_user_details_full) {
-        $profile = new UserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $profile->init('profile', 'framework', 'index.php?' . FormaLms\lib\Get::home_page_query(), 'ap');
+        $profile = new UserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $profile->init('profile', 'framework', 'index.php?' . Tangerine365\lib\Get::home_page_query(), 'ap');
         $GLOBALS['page']->addStart($profile->homeUserProfile('normal', false, false), 'content');
     }
     // career ------------------------------------------------------------------------
     if ($access_career) {
-        $base_url = 'index.php?' . FormaLms\lib\Get::home_page_query() . '&amp;filter=';
+        $base_url = 'index.php?' . Tangerine365\lib\Get::home_page_query() . '&amp;filter=';
         $end = 0;
         if (isset($course_stats['with_ustatus'][_CUS_END]) && $course_stats['with_ustatus'][_CUS_END] != 0) {
             $end = $course_stats['with_ustatus'][_CUS_END];
@@ -100,7 +101,7 @@ function mycourses(&$url)
         $query = 'SELECT c.idAssociation, m.idCertificate'
                     . ' FROM ' . $GLOBALS['prefix_lms'] . $aggrCertLib->table_cert_meta_association_courses . ' as c'
                     . ' JOIN ' . $GLOBALS['prefix_lms'] . $aggrCertLib->table_cert_meta_association . ' AS m ON c.idAssociation = m.idAssociation'
-                    . " WHERE c.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'"
+                    . " WHERE c.idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'"
                     . ' GROUP BY c.idAssociation'
                     . ' ORDER BY m.title, m.description';
 
@@ -111,7 +112,7 @@ function mycourses(&$url)
         while (list($id_meta, $id_certificate) = sql_fetch_row($result)) {
             $query_released = 'SELECT on_date'
                                 . ' FROM ' . $GLOBALS['prefix_lms'] . $aggrCertLib->table_assign_agg_cert
-                                . " WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'"
+                                . " WHERE idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'"
                                 . " AND idCertificate = '" . $id_certificate . "'";
 
             $result_released = sql_query($query_released);
@@ -128,12 +129,12 @@ function mycourses(&$url)
             } else {
                 /* $query =	"SELECT idCourse"
                              ." FROM ".$GLOBALS['prefix_lms']."_certificate_meta_course"
-                             ." WHERE idUser = '".\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'"
+                             ." WHERE idUser = '".\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()."'"
                              ." AND idMetaCertificate = '".$id_meta."'";
 
                  $result_int = sql_query($query);*/
 
-                $assocArr = $aggrCertLib->getAssociationLink($id_meta, AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $assocArr = $aggrCertLib->getAssociationLink($id_meta, AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
                 $control = true;
 
@@ -141,7 +142,7 @@ function mycourses(&$url)
                     $query = 'SELECT COUNT(*)'
                                 . ' FROM %lms_courseuser'
                                 . " WHERE idCourse = '" . $assoc . "'"
-                                . " AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'"
+                                . " AND idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'"
                                 . " AND status = '" . _CUS_END . "'";
 
                     list($number) = sql_fetch_row(sql_query($query));
@@ -212,9 +213,9 @@ function mycourses(&$url)
             . '<div class="course_news">'
             . '<h2>' . $lang->def('_NEWS') . '</h2>', 'content');
 
-        $user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $user_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 
-        $user_assigned = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $user_assigned = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
 
         $query_news = '
 		SELECT idNews, publish_date, title, short_desc, important, viewer
@@ -271,7 +272,7 @@ function mycourses(&$url)
 
             . '<h1>'
                 . $lang->def('_WELCOME') . ': '
-                . '<span>' . \FormaLms\lib\FormaUser::getCurrentUser()->getUserName() . '</span>'
+                . '<span>' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName() . '</span>'
             . '</h1>'
 
             . '<ul class="flat_tab">'
@@ -303,7 +304,7 @@ function mycourses(&$url)
             '<div class="lo_tab">'
             . '<h1 class="no_tab">'
                 . $lang->def('_WELCOME') . ': '
-                . '<span>' . \FormaLms\lib\FormaUser::getCurrentUser()->getUserName() . '</span>'
+                . '<span>' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName() . '</span>'
             . '</h1>'
             . '</div>',
             'content'
@@ -329,7 +330,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
     }
 
     require_once _base_ . '/lib/lib.form.php';
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.user_profile.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.user_profile.php');
     require_once _base_ . '/lib/lib.navbar.php';
     require_once _lms_ . '/lib/lib.preassessment.php';
     require_once _lms_ . '/lib/lib.catalogue.php';
@@ -343,7 +344,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
     $path_man = new CoursePath_Manager();
 
     // search for the coursepath ----------------------------------------------------------
-    $user_coursepath = $path_man->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+    $user_coursepath = $path_man->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
     $coursepath = $path_man->getCoursepathAllInfo(array_keys($user_coursepath));
 
     if (!empty($coursepath)) {
@@ -416,18 +417,18 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         }
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
     $cert = new Certificate();
 
-    $released = $cert->certificateReleased(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $released = $cert->certificateReleased(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     $available_cert = $cert->certificateForCourses(false, false);
 
     // cahce classroom -----------------------------------------------------------------
     $classroom_man = new ClassroomManager();
     $classrooms = $classroom_man->getClassroomNameList();
 
-    $lang = FormaLanguage::createInstance('catalogue');
-    $lang_c = FormaLanguage::createInstance('course');
+    $lang = Tangerine365Language::createInstance('catalogue');
+    $lang_c = Tangerine365Language::createInstance('course');
 
     $man_course = new Man_Course();
 
@@ -469,7 +470,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
     $man_courseuser = new Man_CourseUser();
     $ax_comm = new AjaxComment('course', 'lms');
     $comment_count = $ax_comm->getResourceCommentCount();
-    $user_score = $man_courseuser->getUserCourseScored(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $user_score = $man_courseuser->getUserCourseScored(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     // -----------------------------------------------------------------------------
 
@@ -478,19 +479,19 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         $id_course_list = array_keys($subscription['course']);
         // find last access to the courses ---------------------------------------------------------------------
         require_once _lms_ . '/lib/lib.track_user.php';
-        $last_access_courses = TrackUser::getLastAccessToCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $last_access_courses = TrackUser::getLastAccessToCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         // retrive unreaded advice -----------------------------------------------------------------------------
         require_once _lms_ . '/lib/lib.advice.php';
-        $advices = Man_Advice::getCountUnreaded(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course_list, $last_access_courses);
+        $advices = Man_Advice::getCountUnreaded(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_course_list, $last_access_courses);
 
         // retrive unreaded forum messages ---------------------------------------------------------------------
         require_once _lms_ . '/lib/lib.forum.php';
-        $forums = Man_Forum::getCountUnreaded(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course_list, $last_access_courses);
+        $forums = Man_Forum::getCountUnreaded(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_course_list, $last_access_courses);
 
         // retrive new lesson ----------------------------------------------------------------------------------
         require_once _lms_ . '/lib/lib.orgchart.php';
-        $org_chart = OrganizationManagement::getCountUnreaded(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course_list, $last_access_courses);
+        $org_chart = OrganizationManagement::getCountUnreaded(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_course_list, $last_access_courses);
 
         if (!empty($path_courses['all_items'])) {
             $needed_info_for = array_diff($path_courses['all_items'], $id_course_list);
@@ -607,7 +608,7 @@ function userCourseList(&$url, $use_tab = true, $page_add = true)
         if (isset($available_cert[$cinfo['idCourse']])) {
             foreach ($available_cert[$cinfo['idCourse']] as $id_cert => $certificate) {
                 if (!isset($released[$id_cert]) && $cert->canRelease($certificate[CERT_AV_STATUS], $cinfo['user_status'])) {
-                    if ($cert->certificateAvailableForUser($id_cert, $cinfo['idCourse'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdst())) {
+                    if ($cert->certificateAvailableForUser($id_cert, $cinfo['idCourse'], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst())) {
                         ++$course_stats['cert_relesable'];
                     }
                 }
@@ -949,7 +950,7 @@ function dashmycourse(&$url, $lang, &$subscription, $cinfo, $index)
                         _CUS_BEGIN => $lang->def('_T_USER_STATUS_BEGIN'),
                         _CUS_END => $lang->def('_T_USER_STATUS_END'), ];
 
-    FormaLanguage::createInstance('course', 'lms');
+    Tangerine365Language::createInstance('course', 'lms');
 
     $arr_coursestatus = [
         CST_PREPARATION => $lang->def('_CST_PREPARATION', 'course', 'lms'),
@@ -1239,7 +1240,7 @@ function dashmycourse(&$url, $lang, &$subscription, $cinfo, $index)
     // -----------------------------------------------------------------------------------------
 
     $html = '<div class="course_container'
-        . (FormaLms\lib\Get::sett('use_social_courselist') == 'on' ? ' double_height' : '')
+        . (Tangerine365\lib\Get::sett('use_social_courselist') == 'on' ? ' double_height' : '')
         . ($index == 0 ? ' course_container_first' : '')
 
         . ($courseuser_st == _CUS_SUBSCRIBED ? ' cc_inprogress' : '')
@@ -1248,13 +1249,13 @@ function dashmycourse(&$url, $lang, &$subscription, $cinfo, $index)
         . '">';
 
     if (($cinfo['use_logo_in_courselist'] == '1' && $cinfo['img_course'] != '')
-        || FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+        || Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
         $html .= '<div class="course_info_container">';
     }
 
     if ($cinfo['use_logo_in_courselist'] == '1' && $cinfo['img_course'] != '') {
         $html .= '<ul class="course_score"><li>';
-        $html .= '<img height="70" src="' . $GLOBALS['where_files_relative'] . '/doceboLms/' . FormaLms\lib\Get::sett('pathcourse')
+        $html .= '<img height="70" src="' . $GLOBALS['where_files_relative'] . '/doceboLms/' . Tangerine365\lib\Get::sett('pathcourse')
                 . $cinfo['img_course'] . '" alt="' . $lang->def('_COURSE_LOGO') . '" />';
         $html .= '</li></ul>';
     }
@@ -1285,9 +1286,9 @@ function dashmycourse(&$url, $lang, &$subscription, $cinfo, $index)
     }
 
     // course related extra option -------------------------------------------------------------
-    if (FormaLms\lib\Get::sett('use_social_courselist') == 'on' || !empty($there_material)) {
+    if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on' || !empty($there_material)) {
         $li = '';
-        if (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+        if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
             $li .= '<li class="course_comment">'
                     . '<a href="javascript:;" onclick="openComment(\'' . $cinfo['idCourse'] . '\'); return false;">'
                     . '<span>' . $lang->def('_COMMENTS') . ' ('
@@ -1324,7 +1325,7 @@ function dashmycourse(&$url, $lang, &$subscription, $cinfo, $index)
 
     // score and subscribe action ------------------------------------------------------------
 
-    if (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+    if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
         $html .= '<ul class="course_score">';
 
         $html .= '<li class="current_score"><span>' . $lang->def('_SCORE') . '</span><br />'
@@ -1358,7 +1359,7 @@ function dashmycourse(&$url, $lang, &$subscription, $cinfo, $index)
     }
 
     if (($cinfo['use_logo_in_courselist'] == '1' && $cinfo['img_course'] != '')
-        || FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+        || Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
         $html .= '</div>';
     }
 
@@ -1377,17 +1378,17 @@ function dashAcourse($id_course, $h_number)
     require_once _lms_ . '/lib/lib.coursepath.php';
     require_once _lms_ . '/lib/lib.course.php';
     require_once _lms_ . '/modules/coursecatalogue/lib.coursecatalogue.php';
-    $lang = FormaLanguage::createInstance('standard', 'framework');
+    $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-    $lang = FormaLanguage::createInstance('course', 'lms');
+    $lang = Tangerine365Language::createInstance('course', 'lms');
 
     $normal_subs = 1;
 
-    $man_course = new FormaCourse($id_course);
+    $man_course = new Tangerine365Course($id_course);
     $cinfo = $man_course->getAllInfo();
 
     $man_courseuser = new Man_CourseUser();
-    $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+    $usercourses = &$man_courseuser->getUserSubscriptionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
 
     $select_edition = ' SELECT * ';
     $from_edition = ' FROM %lms_course_editions';
@@ -1424,7 +1425,7 @@ function dashAcourse($id_course, $h_number)
 
     require_once _base_ . '/lib/lib.urlmanager.php';
     $url = &UrlManager::getInstance('catalogue');
-    $url->setStdQuery(FormaLms\lib\Get::home_page_query());
+    $url->setStdQuery(Tangerine365\lib\Get::home_page_query());
     if ($normal_subs == 0) {
         $cinfo['can_subscribe'] = 0;
     }
@@ -1437,13 +1438,13 @@ function downloadMaterials()
 {
     require_once _lms_ . '/lib/lib.course.php';
     require_once _base_ . '/lib/lib.multimedia.php';
-    $lang = FormaLanguage::createInstance('course', 'lms');
+    $lang = Tangerine365Language::createInstance('course', 'lms');
 
     $id_course = importVar('id_course', true, 0);
     $edition_id = importVar('edition_id', true, 0);
 
     if ($id_course != 0) {
-        $man_course = new FormaCourse($id_course);
+        $man_course = new Tangerine365Course($id_course);
         $file = $man_course->getValue('img_othermaterial');
     }
     if ($edition_id != 0) {
@@ -1455,5 +1456,5 @@ function downloadMaterials()
     }
     require_once _base_ . '/lib/lib.download.php';
     $ext = end(explode('.', $file));
-    sendFile('/doceboLms/' . FormaLms\lib\Get::sett('pathcourse'), $file, $ext);
+    sendFile('/doceboLms/' . Tangerine365\lib\Get::sett('pathcourse'), $file, $ext);
 }

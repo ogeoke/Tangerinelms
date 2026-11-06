@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Repositories\LmsSourceRepository;
@@ -23,7 +23,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * occurrence (registry), so the identity is (competency, learner): the
  * same learner assigned again is a duplicate.
  */
-final class CompetencyEarnedEventAdapter implements FormaEventAdapter
+final class CompetencyEarnedEventAdapter implements Tangerine365EventAdapter
 {
     public function capture(string $formaEvent, array $args): array
     {

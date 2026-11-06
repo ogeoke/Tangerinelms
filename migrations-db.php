@@ -14,7 +14,7 @@ else {
     
 }
 
-\FormaLms\db\DbConn::getInstance(null,$cfg);
+\Tangerine365\db\DbConn::getInstance(null,$cfg);
 
 try 
 {

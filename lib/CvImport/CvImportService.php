@@ -1,8 +1,8 @@
 <?php
 
-namespace FormaLms\lib\CvImport;
+namespace Tangerine365\lib\CvImport;
 
-use FormaLms\lib\Audit\AuditLog;
+use Tangerine365\lib\Audit\AuditLog;
 
 /*
  * Tangerine365 - The E-Learning Suite
@@ -31,7 +31,7 @@ final class CvImportService
     public static function options(?int $idUser = null): array
     {
         $tenantId = $idUser === null ? SystemVariables::requestTenantId() : DisciplineApproval::tenantOfLearner($idUser);
-        $viewerId = $idUser ?? (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $viewerId = $idUser ?? (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $out = [];
         foreach (array_keys(SystemVariables::GROUP_CODES) as $key) {
             $out[$key] = SystemVariables::rows($key, $tenantId, $viewerId);
@@ -133,7 +133,7 @@ final class CvImportService
         if (self::hasConsent($idUser)) {
             return;
         }
-        sql_query('INSERT INTO core_user_cv_consent (user_idst, ip_address) VALUES (' . $idUser . ", '" . self::esc(\FormaLms\lib\Get::user_ip()) . "')");
+        sql_query('INSERT INTO core_user_cv_consent (user_idst, ip_address) VALUES (' . $idUser . ", '" . self::esc(\Tangerine365\lib\Get::user_ip()) . "')");
         self::audit('CV consent given', 'cv.consent', $idUser, AuditLog::RESULT_SUCCESS);
     }
 
@@ -170,7 +170,7 @@ final class CvImportService
             'learning_goals' => self::clean($post['learning_goals'] ?? '', 1000),
         ];
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $db->start_transaction();
         $createdDiscipline = null;
         try {
@@ -341,7 +341,7 @@ final class CvImportService
         ];
         $sources = self::getSkillSources($idUser);
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $db->start_transaction();
         try {
             if (!sql_query("DELETE FROM core_user_skill WHERE user_idst = $idUser")) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Repositories\LmsSourceRepository;
@@ -28,7 +28,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * grants, apply conditions or frequency, or touch the database other than
  * through LmsSourceRepository. RuleEngine decides everything else.
  */
-interface FormaEventAdapter
+interface Tangerine365EventAdapter
 {
     /** @return list<array<string, int|string|null>> */
     public function capture(string $formaEvent, array $args): array;

@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\CvImport;
+namespace Tangerine365\lib\CvImport;
 
 /*
  * Tangerine365 - The E-Learning Suite
@@ -28,7 +28,7 @@ final class CvImportController
             return null;
         }
         // a user can only import into their own profile
-        if ($idUser <= 0 || $idUser !== (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+        if ($idUser <= 0 || $idUser !== (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
             return ['html' => \getErrorUi('You can only update your own profile.'), 'show_profile' => true];
         }
         $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib.connector.php';
 
@@ -28,7 +29,7 @@ define('USER_HAS_NO_LANG', null);
  *
  * @author        Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorFormaUsers extends FormaConnector
+class Tangerine365ConnectorFormaUsers extends Tangerine365Connector
 {
     public $last_error = '';
 
@@ -215,7 +216,7 @@ class FormaConnectorFormaUsers extends FormaConnector
 
     public function get_configUI()
     {
-        return new FormaConnectorFormaUsersUI($this);
+        return new Tangerine365ConnectorFormaUsersUI($this);
     }
 
     public function connect()
@@ -223,13 +224,13 @@ class FormaConnectorFormaUsers extends FormaConnector
         require_once _base_ . '/lib/lib.userselector.php';
         require_once _adm_ . '/lib/lib.field.php';
 
-        $aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
 
         $this->directory = new UserSelector();
         $this->groupFilter_idst = $aclManager->getGroupST($this->groupFilter);
 
         // load language for fields names
-        $lang_dir = FormaLanguage::createInstance('admin_directory', 'framework');
+        $lang_dir = Tangerine365Language::createInstance('admin_directory', 'framework');
         $fl = new FieldList();
         $this->fl = $fl;
 
@@ -283,18 +284,18 @@ class FormaConnectorFormaUsers extends FormaConnector
                 $mandatory = in_array($field_info['Field'], $this->mandatory_cols);
                 if (isset($this->default_cols[$field_info['Field']])) {
                     $this->cols_descriptor[] =
-                        [FORMAIMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
-                            FORMAIMPORT_COLID => $field_info['Field'],
-                            FORMAIMPORT_COLMANDATORY => $mandatory,
-                            FORMAIMPORT_DATATYPE => $field_info['Type'],
-                            FORMAIMPORT_DEFAULT => $this->default_cols[$field_info['Field']],
+                        [TANGERINE365IMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
+                            TANGERINE365IMPORT_COLID => $field_info['Field'],
+                            TANGERINE365IMPORT_COLMANDATORY => $mandatory,
+                            TANGERINE365IMPORT_DATATYPE => $field_info['Type'],
+                            TANGERINE365IMPORT_DEFAULT => $this->default_cols[$field_info['Field']],
                         ];
                 } else {
                     $this->cols_descriptor[] =
-                        [FORMAIMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
-                            FORMAIMPORT_COLID => $field_info['Field'],
-                            FORMAIMPORT_COLMANDATORY => $mandatory,
-                            FORMAIMPORT_DATATYPE => $field_info['Type'],
+                        [TANGERINE365IMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
+                            TANGERINE365IMPORT_COLID => $field_info['Field'],
+                            TANGERINE365IMPORT_COLMANDATORY => $mandatory,
+                            TANGERINE365IMPORT_DATATYPE => $field_info['Type'],
                         ];
                 }
             }
@@ -305,28 +306,28 @@ class FormaConnectorFormaUsers extends FormaConnector
         foreach ($arr_fields as $field_id => $field_info) {
             if (in_array($field_info[FIELD_INFO_TYPE], $this->valid_filed_type)) {
                 $this->cols_descriptor[] =
-                    [FORMAIMPORT_COLNAME => $field_info[FIELD_INFO_TRANSLATION],
-                        FORMAIMPORT_COLID => $field_id,
-                        FORMAIMPORT_COLMANDATORY => false,
-                        FORMAIMPORT_DATATYPE => 'text',
-                        FORMAIMPORT_DEFAULT => false,
+                    [TANGERINE365IMPORT_COLNAME => $field_info[FIELD_INFO_TRANSLATION],
+                        TANGERINE365IMPORT_COLID => $field_id,
+                        TANGERINE365IMPORT_COLMANDATORY => false,
+                        TANGERINE365IMPORT_DATATYPE => 'text',
+                        TANGERINE365IMPORT_DEFAULT => false,
                     ];
             }
         }
 
         //Added tree_code field
         $this->cols_descriptor[] =
-            [FORMAIMPORT_COLNAME => 'tree_code',
-                FORMAIMPORT_COLID => 'tree_code',
-                FORMAIMPORT_COLMANDATORY => false,
-                FORMAIMPORT_DATATYPE => 'text',];
+            [TANGERINE365IMPORT_COLNAME => 'tree_code',
+                TANGERINE365IMPORT_COLID => 'tree_code',
+                TANGERINE365IMPORT_COLMANDATORY => false,
+                TANGERINE365IMPORT_DATATYPE => 'text',];
 
         //Added language field
         // $this->cols_descriptor[] =
-        //     [FORMAIMPORT_COLNAME => Lang::t('_LANGUAGE'),
-        //         FORMAIMPORT_COLID => 'language',
-        //         FORMAIMPORT_COLMANDATORY => false,
-        //         FORMAIMPORT_DATATYPE => 'text',
+        //     [TANGERINE365IMPORT_COLNAME => Lang::t('_LANGUAGE'),
+        //         TANGERINE365IMPORT_COLID => 'language',
+        //         TANGERINE365IMPORT_COLMANDATORY => false,
+        //         TANGERINE365IMPORT_DATATYPE => 'text',
         //     ];
 
         $this->arr_fields = $arr_fields;
@@ -477,8 +478,8 @@ class FormaConnectorFormaUsers extends FormaConnector
         $this->simplecols = [];
         $export = [];
         foreach ($this->cols_descriptor as $field_id => $field_info) {
-            $this->simplecols[$field_info[FORMAIMPORT_COLID]] = $field_info[FORMAIMPORT_COLNAME];
-            $export[] = $field_info[FORMAIMPORT_COLNAME];
+            $this->simplecols[$field_info[TANGERINE365IMPORT_COLID]] = $field_info[TANGERINE365IMPORT_COLNAME];
+            $export[] = $field_info[TANGERINE365IMPORT_COLNAME];
         }
 
         return $export;
@@ -556,7 +557,7 @@ class FormaConnectorFormaUsers extends FormaConnector
     {
         $result = [];
         foreach ($this->cols_descriptor as $col) {
-            if ($col[FORMAIMPORT_COLMANDATORY]) {
+            if ($col[TANGERINE365IMPORT_COLMANDATORY]) {
                 $result[] = $col;
             }
         }
@@ -632,7 +633,7 @@ class FormaConnectorFormaUsers extends FormaConnector
         $force_change = '';
         switch ($this->pwd_force_change_policy) {
             case 'by_setting':
-                $force_change = FormaLms\lib\Get::sett('pass_change_first_login', 'off') == 'on' ? 1 : 0;
+                $force_change = Tangerine365\lib\Get::sett('pass_change_first_login', 'off') == 'on' ? 1 : 0;
                 break;
             case 'true':
                 $force_change = 1;
@@ -659,7 +660,7 @@ class FormaConnectorFormaUsers extends FormaConnector
                 $email = $this->default_cols['email'];
             }
 
-            $idst = \FormaLms\lib\Forma::getAclManager()->registerUser(
+            $idst = \Tangerine365\lib\Tangerine365::getAclManager()->registerUser(
                 $userid,
                 $firstname,
                 $lastname,
@@ -700,7 +701,7 @@ class FormaConnectorFormaUsers extends FormaConnector
             if ($email === null || $email === '') {
                 $email = false;
             }
-            $result = \FormaLms\lib\Forma::getAclManager()->updateUser(
+            $result = \Tangerine365\lib\Tangerine365::getAclManager()->updateUser(
                 $idst,
                 $userid,
                 $firstname,
@@ -750,12 +751,12 @@ class FormaConnectorFormaUsers extends FormaConnector
         if ($idst !== false) {
             //destination folder
             if ($this->org_chart_destination > 0) {
-                $res = \FormaLms\db\DbConn::getInstance()->query('SELECT idst_oc, idst_ocd FROM %adm_org_chart_tree WHERE idOrg = ' . (int)$this->org_chart_destination);
-                if ($res && \FormaLms\db\DbConn::getInstance()->num_rows($res) > 0) {
-                    list($oc, $ocd) = \FormaLms\db\DbConn::getInstance()->fetch_row($res);
+                $res = \Tangerine365\db\DbConn::getInstance()->query('SELECT idst_oc, idst_ocd FROM %adm_org_chart_tree WHERE idOrg = ' . (int)$this->org_chart_destination);
+                if ($res && \Tangerine365\db\DbConn::getInstance()->num_rows($res) > 0) {
+                    list($oc, $ocd) = \Tangerine365\db\DbConn::getInstance()->fetch_row($res);
                     if ($oc && $ocd) {
-                        \FormaLms\lib\Forma::getAclManager()->addToGroup($oc, $idst);
-                        \FormaLms\lib\Forma::getAclManager()->addToGroup($ocd, $idst);
+                        \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($oc, $idst);
+                        \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($ocd, $idst);
                     }
                 }
             }
@@ -765,7 +766,7 @@ class FormaConnectorFormaUsers extends FormaConnector
             }
             if ($this->sendnotify == 1) {
                 // - Send alert ----------------------------------------------------
-                require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
                 $reg_code = null;
                 $uma = new UsermanagementAdm();
                 $nodes = $uma->getUserFolders($idst);
@@ -779,10 +780,10 @@ class FormaConnectorFormaUsers extends FormaConnector
                 }
 
                 $array_subst = array(
-                    '[url]' => \FormaLms\lib\Get::sett('url', ''),
+                    '[url]' => \Tangerine365\lib\Get::sett('url', ''),
                     '[userid]' => $userid,
                     '[password]' => $pass,
-                    '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                    '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
                 );
 
                 $e_msg = new EventMessageComposer();
@@ -821,7 +822,7 @@ class FormaConnectorFormaUsers extends FormaConnector
                     }
                 }
 
-                //\FormaLms\lib\Forma::getAclManager()->removeFromAllGroup($idst);
+                //\Tangerine365\lib\Tangerine365::getAclManager()->removeFromAllGroup($idst);
                 $query = 'select %adm_group.idst as idst from %adm_group join %adm_group_members on %adm_group.idst = %adm_group_members.idst where %adm_group_members.idstMember = ' . $idst . ' AND %adm_group.groupid like "/oc%"';
                 $result = sql_query($query);
                 $idstMembers = [];
@@ -829,7 +830,7 @@ class FormaConnectorFormaUsers extends FormaConnector
                     $idstMembers[] = $item['idst'];
                 }
 
-                \FormaLms\lib\Forma::getAclManager()->removeFromGroup($idst, $idstMembers);
+                \Tangerine365\lib\Tangerine365::getAclManager()->removeFromGroup($idst, $idstMembers);
 
                 require_once _lms_ . '/lib/lib.course.php';
 
@@ -838,10 +839,10 @@ class FormaConnectorFormaUsers extends FormaConnector
                 $result = sql_query($query);
 
                 foreach ($result as $item) {
-                    $formaCourse = new FormaCourse($item['idCourse']);
+                    $formaCourse = new Tangerine365Course($item['idCourse']);
                     $level_idst = &$formaCourse->getCourseLevel($item['idCourse']);
 
-                    \FormaLms\lib\Forma::getAclManager()->addToGroup($level_idst[3], $idst);
+                    \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($level_idst[3], $idst);
 
                     $model = new SubscriptionAlms($item['idCourse'], false, false);
                     $model->subscribeUser($idst, 3, 0);
@@ -851,8 +852,8 @@ class FormaConnectorFormaUsers extends FormaConnector
                     $idst_oc_folder = $this->org_chart_group['/oc_' . $id_dir];
                     $idst_ocd_folder = $this->org_chart_group['/ocd_' . $id_dir];
 
-                    \FormaLms\lib\Forma::getAclManager()->addToGroup($idst_oc_folder, $idst);
-                    \FormaLms\lib\Forma::getAclManager()->addToGroup($idst_ocd_folder, $idst);
+                    \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($idst_oc_folder, $idst);
+                    \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($idst_ocd_folder, $idst);
 
                     // adding to enrollment rules for org, if any
                     $enrollrules = new EnrollrulesAlms();
@@ -867,17 +868,17 @@ class FormaConnectorFormaUsers extends FormaConnector
 
             //  -------------------------------------------------------------------
             $result = true;
-            \FormaLms\lib\Forma::getAclManager()->addToGroup($this->tree_oc, $idst);
-            \FormaLms\lib\Forma::getAclManager()->addToGroup($this->tree_ocd, $idst);
+            \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($this->tree_oc, $idst);
+            \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($this->tree_ocd, $idst);
 
             if ($this->tree != $this->tree_oc) {
-                \FormaLms\lib\Forma::getAclManager()->addToGroup($this->tree, $idst);
-                \FormaLms\lib\Forma::getAclManager()->addToGroup($this->tree_desc, $idst);
+                \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($this->tree, $idst);
+                \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($this->tree_desc, $idst);
             }
 
             // add to group level
-            $userlevel = \FormaLms\lib\Forma::getAclManager()->getGroupST(ADMIN_GROUP_USER);
-            \FormaLms\lib\Forma::getAclManager()->addToGroup($userlevel, $idst);
+            $userlevel = \Tangerine365\lib\Tangerine365::getAclManager()->getGroupST(ADMIN_GROUP_USER);
+            \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($userlevel, $idst);
 
             //-save extra field------------------------------------------
 
@@ -992,9 +993,9 @@ class FormaConnectorFormaUsers extends FormaConnector
             return false;
         } else {
             if ($this->canceled == '1') {
-                \FormaLms\lib\Forma::getAclManager()->suspendUser($arr_people['idst']);
+                \Tangerine365\lib\Tangerine365::getAclManager()->suspendUser($arr_people['idst']);
             } else {
-                \FormaLms\lib\Forma::getAclManager()->deleteUser($arr_people['idst']);
+                \Tangerine365\lib\Tangerine365::getAclManager()->deleteUser($arr_people['idst']);
             }
         }
     }
@@ -1013,9 +1014,9 @@ class FormaConnectorFormaUsers extends FormaConnector
         $arr_idst_todelete = $this->people_view->data->getAllRowsIdst();
         foreach ($arr_idst_todelete as $id_st) {
             if ($this->canceled == '1') {
-                \FormaLms\lib\Forma::getAclManager()->suspendUser($id_st);
+                \Tangerine365\lib\Tangerine365::getAclManager()->suspendUser($id_st);
             } else {
-                \FormaLms\lib\Forma::getAclManager()->deleteUser($id_st);
+                \Tangerine365\lib\Tangerine365::getAclManager()->deleteUser($id_st);
             }
         }
     }
@@ -1027,14 +1028,14 @@ class FormaConnectorFormaUsers extends FormaConnector
         $this->people_view->addFieldFilters([['fieldname' => 'valid', 'value' => '1', 'field_type' => 'text']]);
         $this->people_view->data->addNotFilter($this->arr_idst_inserted);
 
-        $idst_org = \FormaLms\lib\Forma::getAclManager()->getGroupST('oc_' . $this->org_chart_destination);
-        $idst_orgd = \FormaLms\lib\Forma::getAclManager()->getGroupST('ocd_' . $this->org_chart_destination);
+        $idst_org = \Tangerine365\lib\Tangerine365::getAclManager()->getGroupST('oc_' . $this->org_chart_destination);
+        $idst_orgd = \Tangerine365\lib\Tangerine365::getAclManager()->getGroupST('ocd_' . $this->org_chart_destination);
 
         $id_groups = UsermanagementAdm::getOrgGroups($this->org_chart_destination, true);
 
         $id_groups[] = $idst_org;
         $id_groups[] = $idst_orgd;
-        $arr_members = \FormaLms\lib\Forma::getAclManager()->getGroupUMembers($id_groups);
+        $arr_members = \Tangerine365\lib\Tangerine365::getAclManager()->getGroupUMembers($id_groups);
         $this->people_view->data->setUserFilter($arr_members);
 
         $idst_rs = $this->people_view->data->getAllRowsIdst();
@@ -1042,9 +1043,9 @@ class FormaConnectorFormaUsers extends FormaConnector
         if ($idst_rs !== false) {
             while (list($id_st) = sql_fetch_row($idst_rs)) {
                 if ($this->canceled == '1') {
-                    \FormaLms\lib\Forma::getAclManager()->suspendUser($id_st);
+                    \Tangerine365\lib\Tangerine365::getAclManager()->suspendUser($id_st);
                 } else {
-                    \FormaLms\lib\Forma::getAclManager()->deleteUser($id_st);
+                    \Tangerine365\lib\Tangerine365::getAclManager()->deleteUser($id_st);
                 }
                 ++$counter;
             }
@@ -1066,7 +1067,7 @@ class FormaConnectorFormaUsers extends FormaConnector
  *
  * @author        Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorFormaUsersUI extends FormaConnectorUI
+class Tangerine365ConnectorFormaUsersUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -1345,5 +1346,5 @@ class FormaConnectorFormaUsersUI extends FormaConnectorUI
 
 function formausers_factory()
 {
-    return new FormaConnectorFormaUsers([]);
+    return new Tangerine365ConnectorFormaUsers([]);
 }

@@ -4,7 +4,7 @@
 //   - the public door for other plugins, which hand over a course written as text (Api, LessonsPackager, HtmlGuard)
 // Uses the helpers defined there.
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use Plugin\CourseCreator\Scorm\Package\Manifest;
 use Plugin\CourseCreator\Scorm\Package\PackageRules;
 use Plugin\CourseCreator\Scorm\Storage\PackageStore;

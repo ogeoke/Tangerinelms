@@ -152,7 +152,7 @@ class SuccessionService
             }
         }
         \Plugin\TalentMarketplace\Support\Audit::record('talent.pool_checked', 'The key roles were checked for readiness', 'talent.pool_checked', 'key_role', null, ['Key roles' => (string)$out['roles'], 'Changes' => (string)count($changes), 'Roles without a successor' => (string)count($empty)]);
-        $url = rtrim((string)\FormaLms\lib\Get::site_url(), '/') . '/appCore/index.php?r=adm/talentmarketplace/pool';
+        $url = rtrim((string)\Tangerine365\lib\Get::site_url(), '/') . '/appCore/index.php?r=adm/talentmarketplace/pool';
         if ($changes) {
             $out['changes'] = count($changes);
             TalentEvents::send(TalentEvents::SUCCESSION_CHANGED, $admins, count($changes) === 1 ? 'An employee changed readiness for a key role' : count($changes) . ' employees changed readiness for a key role', ['Readiness is worked out from the competences the LMS holds for each employee (and the skills of those who allowed it).'], array_slice($changes, 0, 30), $url, 'Open the Talent pool');

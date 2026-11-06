@@ -4,7 +4,7 @@
  * Shared bootstrap for Knowledge_ai_API tests. Consistent with this repo's
  * existing testing precedent (see plugins/Tangerinelive/tests/support), the
  * classes under test call app-global functions/classes (checkPerm(),
- * FormaUser, Settings, the KnowledgeAssistant plugin's own services) that
+ * Tangerine365User, Settings, the KnowledgeAssistant plugin's own services) that
  * only exist inside a full FormaLMS request. This file provides minimal,
  * deterministic stand-ins so api/lib/api.knowledge-ai.php can be exercised
  * in a bare PHPUnit process.
@@ -22,8 +22,8 @@
 
 namespace {
 
-if (!defined('IN_FORMA')) {
-    define('IN_FORMA', true);
+if (!defined('IN_TANGERINE365')) {
+    define('IN_TANGERINE365', true);
 }
 if (!defined('_base_')) {
     define('_base_', dirname(__DIR__, 4));
@@ -102,8 +102,8 @@ if (!function_exists('checkPerm')) {
 
 } // end namespace {}
 
-namespace FormaLms\lib {
-    final class FormaUser
+namespace Tangerine365\lib {
+    final class Tangerine365User
     {
         public static function getCurrentUser(): self
         {

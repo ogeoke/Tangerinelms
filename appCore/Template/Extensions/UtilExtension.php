@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\appCore\Template\Extensions;
+namespace Tangerine365\appCore\Template\Extensions;
 
 use Twig\TwigFunction;
 
@@ -74,7 +75,7 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_get1GovToggles', function () {
                 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-                    $toggles = \FormaLms\lib\OneGov\OneGovAuthService::getToggleDetails();
+                    $toggles = \Tangerine365\lib\OneGov\OneGovAuthService::getToggleDetails();
                     if (is_array($toggles)) {
                         return $toggles;
                     }

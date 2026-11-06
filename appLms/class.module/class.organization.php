@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Module_Organization extends LmsModule
 {
@@ -37,13 +38,13 @@ class Module_Organization extends LmsModule
 
     public function initialize()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . "/modules/$this->module_name/$this->module_name.php");
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . "/modules/$this->module_name/$this->module_name.php");
         $ready = false;
-        $this->lang = FormaLanguage::createInstance('organization', 'lms');
+        $this->lang = Tangerine365Language::createInstance('organization', 'lms');
 
         if (isset($_GET['sor']) && false) {
             // reload from previously saved session
-            require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
             $saveObj = new Session_Save();
             $saveName = $_GET['sor'];
             if ($saveObj->nameExists($saveName)) {
@@ -58,20 +59,20 @@ class Module_Organization extends LmsModule
 
         if (!$ready) {
             // contruct and initialize TreeView to manage public repository
-            $id_course = \FormaLms\lib\Get::req('courseid', DOTY_INT, $this->session->get('idCourse'));
+            $id_course = \Tangerine365\lib\Get::req('courseid', DOTY_INT, $this->session->get('idCourse'));
             $this->repoDb = new OrgDirDb($id_course);
 
             /* TODO: ACL */
             if (!checkPerm('lesson', true, 'storage')) {
                 $this->repoDb->setFilterVisibility(true);
-                $this->repoDb->setFilterAccess(\FormaLms\lib\FormaUser::getCurrentUser()->getArrSt());
+                $this->repoDb->setFilterAccess(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt());
             }
 
             $this->treeView = new Org_TreeView($this->repoDb, 'organization', $this->lang->def('_ORGROOTNAME', 'organization'));
             $this->treeView->mod_name = 'organization';
             $this->treeView->setLanguage($this->lang);
 
-            require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
             $saveObj = new Session_Save();
             $saveName = 'organization' . $id_course;
             if ($saveObj->nameExists($saveName)) {
@@ -136,7 +137,7 @@ class Module_Organization extends LmsModule
                 return true;
         }
 
-        $op = FormaLms\lib\Get::req('op', DOTY_STRING, '');
+        $op = Tangerine365\lib\Get::req('op', DOTY_STRING, '');
         switch ($op) {
             case 'org_select_sco':
             case 'org_categorize_sco':
@@ -150,7 +151,7 @@ class Module_Organization extends LmsModule
     {
         global $modname;
         if ($this->isFindingDestination()) {
-            require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
             $saveObj = new Session_Save();
             $saveName = $_GET['crepo'];
             if ($saveObj->nameExists($saveName)) {
@@ -222,45 +223,45 @@ class Module_Organization extends LmsModule
         // tree indipendent play lo -----------------------------------------------
 
         if ($GLOBALS['op'] == 'scorm_track') {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orgresults.php');
-            $user = FormaLms\lib\Get::req('id_user', DOTY_INT, false);
-            $org = FormaLms\lib\Get::req('id_org', DOTY_INT, false);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orgresults.php');
+            $user = Tangerine365\lib\Get::req('id_user', DOTY_INT, false);
+            $org = Tangerine365\lib\Get::req('id_org', DOTY_INT, false);
             getTrackingTable($user, $org);
 
             return;
         }
 
         if ($GLOBALS['op'] == 'scorm_history') {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orgresults.php');
-            $user = FormaLms\lib\Get::req('id_user', DOTY_INT, false);
-            $obj = FormaLms\lib\Get::req('id_obj', DOTY_INT, false);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orgresults.php');
+            $user = Tangerine365\lib\Get::req('id_user', DOTY_INT, false);
+            $obj = Tangerine365\lib\Get::req('id_obj', DOTY_INT, false);
             getHistoryTable($user, $obj);
 
             return;
         }
 
         if ($GLOBALS['op'] == 'scorm_interactions') {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orgresults.php'); //__FILE__.'/appLms/modules/organization/orgresults.php');
-            $user = FormaLms\lib\Get::req('id_user', DOTY_INT, false);
-            $track = FormaLms\lib\Get::req('id_track', DOTY_INT, false);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orgresults.php'); //__FILE__.'/appLms/modules/organization/orgresults.php');
+            $user = Tangerine365\lib\Get::req('id_user', DOTY_INT, false);
+            $track = Tangerine365\lib\Get::req('id_track', DOTY_INT, false);
             getInteractionsTable($user, $track);
 
             return;
         }
 
         if ($GLOBALS['op'] === 'test_track') {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orgresults.php');
-            $user = FormaLms\lib\Get::req('id_user', DOTY_INT, false);
-            $org = FormaLms\lib\Get::req('id_org', DOTY_INT, false);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orgresults.php');
+            $user = Tangerine365\lib\Get::req('id_user', DOTY_INT, false);
+            $org = Tangerine365\lib\Get::req('id_org', DOTY_INT, false);
             getCompilationTable($user, $org);
 
             return;
         }
 
         if ($GLOBALS['op'] === 'track_details') {
-            $type = FormaLms\lib\Get::req('type', DOTY_STRING);
-            $user = FormaLms\lib\Get::req('id_user', DOTY_INT, false);
-            $org = FormaLms\lib\Get::req('id_org', DOTY_INT, false);
+            $type = Tangerine365\lib\Get::req('type', DOTY_STRING);
+            $user = Tangerine365\lib\Get::req('id_user', DOTY_INT, false);
+            $org = Tangerine365\lib\Get::req('id_org', DOTY_INT, false);
 
             if ($lo_class = createLO($type)) {
                 $lo_class->trackDetails($user, $org);
@@ -272,15 +273,15 @@ class Module_Organization extends LmsModule
         if ($GLOBALS['op'] == 'custom_playitem') {
 
             if(isMobileAppRequest()){
-                Util::get_css(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
+                Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
             }
 
-            require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
             $saveObj = new Session_Save();
             $saveName = $saveObj->getName('organization' . $this->session->get('idCourse'), true);
             $saveObj->save($saveName, $this->treeView->getState());
 
-            $id_item = \FormaLms\lib\Get::req('id_item', DOTY_INT, 0);
+            $id_item = \Tangerine365\lib\Get::req('id_item', DOTY_INT, 0);
             if(!$this->repoDb->getFolderById($id_item)){
                 $query = "SELECT TOP 1 idCourse from %lms_organization WHERE idOrg = $id_item";
                 $res = sql_query($query);
@@ -297,12 +298,12 @@ class Module_Organization extends LmsModule
             } else {
                 $back_url = 'index.php?r=lms/lo/show';
             }
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
 
             //#11944 ,  can view LO by teacher
             if (Track_Object::isPrerequisitesSatisfied(
                 $folder->otherValues[ORGFIELDPREREQUISITES],
-                \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()
             ) || (isset($_GET['edit']) && $_GET['edit'])) {
                 $lo->play(
                     $idItem,
@@ -318,10 +319,10 @@ class Module_Organization extends LmsModule
 
         // tree indipendent play end --------------------------------------------
         if ($GLOBALS['op'] == 'custom_enditem') {
-            $lang = FormaLanguage::createInstance('organization', 'lms');
+            $lang = Tangerine365Language::createInstance('organization', 'lms');
 
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.stats.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.stats.php');
 
             $id_item = importVar('id_item');
 
@@ -335,15 +336,15 @@ class Module_Organization extends LmsModule
             $idCourse = $this->session->get('idCourse');
 
             if ($isTerminator) {
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-                $idTrack = Track_Object::getIdTrackFromCommon($id_item, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+                $idTrack = Track_Object::getIdTrackFromCommon($id_item, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 $track = createLOTrack($idTrack, $objectType, $idResource, $idParams, '');
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursecompletion.php');
-                $idUser = (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursecompletion.php');
+                $idUser = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
                 // a learner sent back to take new objects must complete them too
                 if (($track->getStatus() == 'completed' || $track->getStatus() == 'passed')
                     && !CourseCompletion::hasPendingNewObjects((int) $idCourse, $idUser)) {
-                    if (!saveTrackStatusChange((int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), (int) $idCourse, _CUS_END)) {
+                    if (!saveTrackStatusChange((int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), (int) $idCourse, _CUS_END)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE'));
 
                         return;
@@ -351,25 +352,25 @@ class Module_Organization extends LmsModule
                 }
             }
 
-            if (FormaLms\lib\Get::req('edit', DOTY_INT, 0) > 0) {
+            if (Tangerine365\lib\Get::req('edit', DOTY_INT, 0) > 0) {
                 Util::jump_to('index.php?modname=storage&op=display');
             }
 
             if ($this->session->has('direct_play')) {
-                $from = FormaLms\lib\Get::req('from', DOTY_ALPHANUM, '');
+                $from = Tangerine365\lib\Get::req('from', DOTY_ALPHANUM, '');
                 //reset cache for the notication
                 UpdatesLms::resetCache();
 
                 // autoplay with more than an object and the first one is completed
 
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.orgchart.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.orgchart.php');
                 $orgman = new OrganizationManagement($this->session->get('idCourse'));
                 $first_lo = &$orgman->getInfoWhereType(false, $this->session->get('idCourse'));
 
                 if (count($first_lo) >= 2) {
                     // if we have more than an object we need to play the first one until it's completed
                     $obj = array_shift($first_lo);
-                    $query = 'SELECT status FROM %lms_commontrack WHERE idReference = ' . (int) $obj['id_org'] . ' AND idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+                    $query = 'SELECT status FROM %lms_commontrack WHERE idReference = ' . (int) $obj['id_org'] . ' AND idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
                     list($status) = sql_fetch_row(sql_query($query));
                     if ($status == 'completed' || $status == 'passed') {
                         // we have more then one object and the first one is complete, we can go to the course first page
@@ -402,13 +403,13 @@ class Module_Organization extends LmsModule
 
         //--- direct edit item -----------------------------------------------------
         if ($GLOBALS['op'] == 'direct_edit_item') {
-            $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, 0);
+            $id_item = Tangerine365\lib\Get::req('id_item', DOTY_INT, 0);
             $this->treeView->op = 'editLO';
         }
 
         //custom mark object as complete
         if ($GLOBALS['op'] == 'mark_item_as_completed') {
-            $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, 0);
+            $id_item = Tangerine365\lib\Get::req('id_item', DOTY_INT, 0);
             if(!$this->repoDb->getFolderById($id_item)){
                 $query = "SELECT TOP 1 idCourse from %lms_organization WHERE idOrg = $id_item";
                 $res = sql_query($query);
@@ -425,7 +426,7 @@ class Module_Organization extends LmsModule
             } else {
                 $back_url = 'index.php?r=lms/lo/show';
             }
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
 
             if (method_exists($lo, 'markAsComplete')) {
                 $lo->markAsComplete(
@@ -453,7 +454,7 @@ class Module_Organization extends LmsModule
                 global $modname;
                 // save state
 
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
                 $saveObj = new Session_Save();
                 $saveName = $saveObj->getName('organization' . $this->session->get('idCourse'), true);
                 $saveObj->save($saveName, $this->treeView->getState());
@@ -464,7 +465,7 @@ class Module_Organization extends LmsModule
             case 'createLOSel':
                 global $modname;
                 // save state
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
                 $saveObj = new Session_Save();
                 $saveName = $saveObj->getName('organization' . $this->session->get('idCourse'), true);
                 $saveObj->save($saveName, $this->treeView->getState());
@@ -483,8 +484,8 @@ class Module_Organization extends LmsModule
                         'content'
                     );
                     $GLOBALS['page']->addEnd('</div>', 'content');
-                    if (\FormaLms\lib\Forma::errorsExists()) {
-                        UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+                    if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+                        UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
                     }
                     organization($this->treeView);
                 }
@@ -492,7 +493,7 @@ class Module_Organization extends LmsModule
             case 'editLO':
                 global $modname;
                 // save state
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
                 $saveObj = new Session_Save();
                 $saveName = $saveObj->getName('organization' . $this->session->get('idCourse'), true);
                 $saveObj->save($saveName, $this->treeView->getState());
@@ -504,7 +505,7 @@ class Module_Organization extends LmsModule
             case 'playitem':
                 global $modname;
                 // save state
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
                 $saveObj = new Session_Save();
                 $saveName = $saveObj->getName('organization' . $this->session->get('idCourse'), true);
                 $saveObj->save($saveName, $this->treeView->getState());
@@ -531,7 +532,7 @@ class Module_Organization extends LmsModule
             case 'copyLOEndOk':
             case 'copyLOEndCancel':
                 global $modname;
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
                 $saveObj = new Session_Save();
                 $saveName = $_GET['crepo'];
                 if ($saveObj->nameExists($saveName)) {
@@ -544,7 +545,7 @@ class Module_Organization extends LmsModule
             case 'copyLO':
                 global $modname;
                 // save state
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
                 $saveObj = new Session_Save();
                 $saveName = $saveObj->getName('crepo', true);
                 $folder = $this->treeView->tdb->getFolderById($this->treeView->selectedFolder);
@@ -561,8 +562,8 @@ class Module_Organization extends LmsModule
             case 'display' :
             case 'organization' :
             default:
-                if (\FormaLms\lib\Forma::errorsExists()) {
-                    UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+                if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+                    UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
                 }
                 organization($this->treeView);
 

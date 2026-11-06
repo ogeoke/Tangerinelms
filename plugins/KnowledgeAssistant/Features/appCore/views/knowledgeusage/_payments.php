@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 // The super administrator's list of the top-ups clients asked for: confirm a transfer, turn a request down, or ask Paystack about an online payment.
 $from = $embedded ? '<input type="hidden" name="from" value="settings">' : '';
 $statusText = ['pending' => $tr('Waiting for payment'), 'paid' => $tr('Paid'), 'rejected' => $tr('Turned down'), 'cancelled' => $tr('Cancelled')];

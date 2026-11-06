@@ -1,11 +1,11 @@
 <?php
 
-namespace FormaLms\db\drivers;
+namespace Tangerine365\db\drivers;
 
-use FormaLms\db\DbConn;
-use FormaLms\lib\Helpers\MssqlHelper;
+use Tangerine365\db\DbConn;
+use Tangerine365\lib\Helpers\MssqlHelper;
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 class Mssql extends DbConn
 {
@@ -79,7 +79,7 @@ class Mssql extends DbConn
 
     public function set_timezone()
     {
-        if (\FormaLms\lib\Get::cfg("set_mysql_tz", false)) {
+        if (\Tangerine365\lib\Get::cfg("set_mysql_tz", false)) {
             $dt = new \DateTime();
             $offset = $dt->format("P");
             $this->query("SET time_zone='" . $offset . "'");

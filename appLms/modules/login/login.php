@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function loadWebPage()
 {
@@ -50,10 +51,10 @@ function loadWebPage()
 
 function loadNews()
 {
-    if (FormaLms\lib\Get::sett('visuNewsHomePage') == '0') {
+    if (Tangerine365\lib\Get::sett('visuNewsHomePage') == '0') {
         return;
     }
-    if (FormaLms\lib\Get::sett('activeNews') == 'off') {
+    if (Tangerine365\lib\Get::sett('activeNews') == 'off') {
         return;
     }
     $textQuery = '
@@ -61,9 +62,9 @@ function loadNews()
 	FROM ' . $GLOBALS['prefix_lms'] . "_news
 	WHERE language = '" . Lang::get() . "'
 	ORDER BY important DESC, publish_date DESC
-	LIMIT 0," . FormaLms\lib\Get::sett('visuNewsHomePage');
+	LIMIT 0," . Tangerine365\lib\Get::sett('visuNewsHomePage');
 
-    $lang = FormaLanguage::createInstance('login');
+    $lang = Tangerine365Language::createInstance('login');
 
     $GLOBALS['page']->add('<li><a href="#home_page">' . $lang->def('_JUMP_TO') . ' : ' . $lang->def('_NEWS') . '</a></li>', 'blind_navigation');
 
@@ -96,7 +97,7 @@ function news()
 	WHERE language = '" . Lang::get() . "'
 	ORDER BY important DESC, publish_date DESC";
 
-    $lang = FormaLanguage::createInstance('login');
+    $lang = Tangerine365Language::createInstance('login');
 
     $GLOBALS['page']->add(
         getTitleArea($lang->def('_NEWS'), 'news', $lang->def('_NEWS'))
@@ -133,8 +134,8 @@ function readnews()
     $result = sql_query($textQuery);
     list($publish_date, $title, $long_desc) = sql_fetch_row($result);
 
-    $l_login = FormaLanguage::createInstance('login');
-    $l_std = FormaLanguage::createInstance('standard');
+    $l_login = Tangerine365Language::createInstance('login');
+    $l_std = Tangerine365Language::createInstance('standard');
 
     $GLOBALS['page']->add(
         getTitleArea($l_login->def('_NEWS'), 'news', $l_login->def('_NEWS'))
@@ -152,9 +153,9 @@ function readnews()
 // XXX: lostpwd
 function lostpwd()
 {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
 
-    $lang = FormaLanguage::createInstance('login');
+    $lang = Tangerine365Language::createInstance('login');
     $user_manager = new UserManager();
 
     $GLOBALS['page']->add(getTitleArea($lang->def('_LOGIN'), 'login')
@@ -174,20 +175,20 @@ function lostpwd()
 
 function register()
 {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
 
     $user_manager = new UserManager();
 
     $link = 'http://' . $_SERVER['HTTP_HOST']
             . (strlen(dirname($_SERVER['PHP_SELF'])) != 1 ? dirname($_SERVER['PHP_SELF']) : '')
-            . FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _signup_;
+            . Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _signup_;
 
     $GLOBALS['page']->add(
         getTitleArea(Lang::t('_REGISTER', 'register', 'lms'), 'register')
         . '<div class="std_block">'
         . getBackUi('index.php', Lang::t('_BACK', 'standard'))
-        . Form::openForm('login_confirm_form', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_, false, false, 'multipart/form-data')
+        . Form::openForm('login_confirm_form', Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _register_, false, false, 'multipart/form-data')
         . $user_manager->getRegister($link)
         . Form::closeForm()
         . '</div>', 'content');
@@ -195,8 +196,8 @@ function register()
 
 function register_confirm()
 {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
 
     $user_manager = new UserManager();
 
@@ -251,8 +252,8 @@ function externalCourselist()
 		<script type="text/javascript" src="' . $GLOBALS['where_framework_relative'] . '/lib/lib.pngfix.js"></script>
 	<![endif]-->', 'page_head');
 
-    $lang = FormaLanguage::createInstance('catalogue');
-    $lang_c = FormaLanguage::createInstance('course');
+    $lang = Tangerine365Language::createInstance('catalogue');
+    $lang_c = Tangerine365Language::createInstance('course');
 
     // list of tab ---------------------------------------------------------------------------
     $tab_list = [
@@ -260,15 +261,15 @@ function externalCourselist()
         'category' => $lang->def('_TAB_VIEW_CATEGORY'),
         'all' => $lang->def('_ALL'),
     ];
-    if (FormaLms\lib\Get::sett('use_coursepath') == '1') {
+    if (Tangerine365\lib\Get::sett('use_coursepath') == '1') {
         $tab_list['pathcourse'] = $lang->def('_COURSEPATH');
     }
-    if (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+    if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
         $tab_list['mostscore'] = $lang->def('_TAB_VIEW_MOSTSCORE');
         $tab_list['popular'] = $lang->def('_TAB_VIEW_MOSTPOPULAR');
         $tab_list['recent'] = $lang->def('_TAB_VIEW_RECENT');
     }
-    $tab_selected = Util::unserialize(urldecode(FormaLms\lib\Get::sett('tablist_coursecatalogue')));
+    $tab_selected = Util::unserialize(urldecode(Tangerine365\lib\Get::sett('tablist_coursecatalogue')));
     foreach ($tab_list as $tab_code => $v) {
         if (!isset($tab_selected[$tab_code])) {
             unset($tab_list[$tab_code]);
@@ -277,14 +278,14 @@ function externalCourselist()
     reset($tab_list);
 
     // tab selected for courses -------------------------------------------------------------
-    $first_coursecatalogue_tab = FormaLms\lib\Get::sett('first_coursecatalogue_tab', key($tab_list));
+    $first_coursecatalogue_tab = Tangerine365\lib\Get::sett('first_coursecatalogue_tab', key($tab_list));
     if (!isset($tab_list[$first_coursecatalogue_tab])) {
         $first_coursecatalogue_tab = key($tab_list);
     }
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if (isset($_GET['tab']) || isset($_POST['tab'])) {
-        $selected_tab = FormaLms\lib\Get::req('tab', DOTY_MIXED, $first_coursecatalogue_tab);
+        $selected_tab = Tangerine365\lib\Get::req('tab', DOTY_MIXED, $first_coursecatalogue_tab);
         $session->set('cc_tab', $selected_tab);
         $session->save();
     } elseif ($session->has('cc_tab')) {
@@ -323,7 +324,7 @@ function showdemo()
 {
     require_once _lms_ . '/lib/lib.course.php';
     require_once _base_ . '/lib/lib.multimedia.php';
-    $lang = FormaLanguage::createInstance('course', 'lms');
+    $lang = Tangerine365Language::createInstance('course', 'lms');
 
     $id_course = importVar('id_course', true, 0);
 
@@ -345,7 +346,7 @@ function showdemo()
 
     $ext = end(explode('.', $course['course_demo']));
     $GLOBALS['page']->add(
-        getEmbedPlay('/appLms/' . FormaLms\lib\Get::sett('pathcourse'), $course['course_demo'], $ext, '450', '450', true, $lang->def('_SHOW_DEMO')), 'content');
+        getEmbedPlay('/appLms/' . Tangerine365\lib\Get::sett('pathcourse'), $course['course_demo'], $ext, '450', '450', true, $lang->def('_SHOW_DEMO')), 'content');
 
     $GLOBALS['page']->add(
         '</div>'
@@ -358,13 +359,13 @@ function donwloadmaterials()
 {
     require_once _lms_ . '/lib/lib.course.php';
     require_once _base_ . '/lib/lib.multimedia.php';
-    $lang = FormaLanguage::createInstance('course', 'lms');
+    $lang = Tangerine365Language::createInstance('course', 'lms');
 
     $id_course = importVar('id_course', true, 0);
     $edition_id = importVar('edition_id', true, 0);
 
     if ($id_course != 0) {
-        $man_course = new FormaCourse($id_course);
+        $man_course = new Tangerine365Course($id_course);
         $file = $man_course->getValue('img_material');
     }
     if ($edition_id != 0) {
@@ -376,7 +377,7 @@ function donwloadmaterials()
     }
     require_once _base_ . '/lib/lib.download.php';
     $ext = end(explode('.', $file));
-    sendFile('/appLms/' . FormaLms\lib\Get::sett('pathcourse'), $file, $ext);
+    sendFile('/appLms/' . Tangerine365\lib\Get::sett('pathcourse'), $file, $ext);
 }
 
 function showprofile()
@@ -384,8 +385,8 @@ function showprofile()
     require_once _lms_ . '/lib/lib.course.php';
     require_once _lms_ . '/lib/lib.lms_user_profile.php';
 
-    $lang = FormaLanguage::createInstance('catalogue');
-    $lang = FormaLanguage::createInstance('course');
+    $lang = Tangerine365Language::createInstance('catalogue');
+    $lang = Tangerine365Language::createInstance('course');
 
     $id_user = importVar('id_user');
     $id_course = importVar('id_course');
@@ -410,7 +411,7 @@ function showprofile()
                                             'id_parent')
             . ' &gt; ' . $course['name']
         . '</p>'
-        . $profile->getProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())
+        . $profile->getProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())
         . '</div>', 'content');
 }
 
@@ -455,7 +456,7 @@ switch ($GLOBALS['op']) {
      break;
 
     default:
-        if (FormaLms\lib\Get::sett('home_course_catalogue') == 'on') {
+        if (Tangerine365\lib\Get::sett('home_course_catalogue') == 'on') {
             externalCourselist();
         } else {
             loadWebPage();

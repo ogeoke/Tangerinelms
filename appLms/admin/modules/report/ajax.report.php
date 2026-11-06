@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You can\'t access');
 }
 
@@ -26,7 +27,7 @@ function _decode(&$data)
     return unserialize($data);
 } //{ return Util::unserialize(urldecode($data)); }
 
-$rep_cat = FormaLms\lib\Get::req('rep_cat', DOTY_ALPHANUM, false);
+$rep_cat = Tangerine365\lib\Get::req('rep_cat', DOTY_ALPHANUM, false);
 
 switch ($rep_cat) {
     case 'competences':
@@ -34,11 +35,11 @@ switch ($rep_cat) {
      break;
 
     default:
-$op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
+$op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
 switch ($op) {
     case 'save_filter_window':
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         $output = [];
         $output['title'] = $lang->def('_SAVE_REPORT_TITLE');
@@ -59,14 +60,14 @@ switch ($op) {
 
     case 'show_recipients_window':
         require_once _lms_ . '/lib/lib.report.php';
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
         $output = [
             'success' => true,
             'header' => Lang::t('_RECIPIENTS', 'standard'),
             'body' => '',
         ];
 
-        $id_sched = FormaLms\lib\Get::req('idsched', DOTY_INT, false);
+        $id_sched = Tangerine365\lib\Get::req('idsched', DOTY_INT, false);
 
         if ($id_sched > 0) {
             $tables = [];
@@ -80,7 +81,7 @@ switch ($op) {
                             $tb->addHead([Lang::t('_USERNAME', 'standard'), Lang::t('_FULLNAME', 'standard')], ['', '']);
                             foreach ($list as $key => $value) {
                                 $tb->addBody([
-                                    \FormaLms\lib\Forma::getAclManager()->relativeId($value->name),
+                                    \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($value->name),
                                     trim($value->value1 . ' ' . $value->value2),
                                 ]);
                             }
@@ -95,7 +96,7 @@ switch ($op) {
                             $tb->addHead([Lang::t('_GROUPUSER_groupid', 'organization_chart')], ['']);
                             foreach ($list as $key => $value) {
                                 $tb->addBody([
-                                    \FormaLms\lib\Forma::getAclManager()->relativeId($value->name),
+                                    \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($value->name),
                                 ]);
                             }
                             $tables[] = $tb->getTable();
@@ -149,16 +150,16 @@ switch ($op) {
 
     case 'save_filter':
         $output = [];
-        $filter_data = FormaLms\lib\Get::req('filter_data', DOTY_ALPHANUM, ''); //warning: check urlencode-serialize etc.
+        $filter_data = Tangerine365\lib\Get::req('filter_data', DOTY_ALPHANUM, ''); //warning: check urlencode-serialize etc.
         $data = urldecode($filter_data); //put serialized data in DB
 
-        $name = FormaLms\lib\Get::req('filter_name', DOTY_ALPHANUM, '');
+        $name = Tangerine365\lib\Get::req('filter_name', DOTY_ALPHANUM, '');
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $report = $session->get('report');
         $query = 'INSERT INTO %lms_report_filter ' .
             '(id_report, author, creation_date, filter_data, filter_name) VALUES ' .
-            '(' . $report['id_report'] . ', ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . ', NOW(), ' .
+            '(' . $report['id_report'] . ', ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ', NOW(), ' .
             " '" . addslashes(serialize($report)) . "', '$name')";
 
         if (!$output['success'] = sql_query($query)) {
@@ -168,7 +169,7 @@ switch ($op) {
             $row = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
             require_once _lms_ . '/lib/lib.report.php';
             report_audit_event('Report Creation', 'Report created', 'report.created', 'report', $row[0], $name, true, ['Report Type ID' => $report['id_report'] ?? '']);
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             $session->set('report_saved', $row[0]);
             $session->save();
         }
@@ -178,7 +179,7 @@ switch ($op) {
 
     case 'delete_filter':
         $output = [];
-        $filter_id = FormaLms\lib\Get::req('filter_id', DOTY_ALPHANUM, '');
+        $filter_id = Tangerine365\lib\Get::req('filter_id', DOTY_ALPHANUM, '');
         require_once _lms_ . '/lib/lib.report.php';
         $old_filter = sql_fetch_assoc(sql_query('SELECT filter_name FROM %lms_report_filter WHERE id_filter=' . (int) $filter_id)) ?: [];
         if (sql_query("DELETE FROM %lms_report_filter WHERE id_filter=$filter_id")) {
@@ -195,8 +196,8 @@ switch ($op) {
         $output = [];
         $success = false;
         $message = '';
-        $id_sched = FormaLms\lib\Get::req('id', DOTY_INT, false);
-        $value = FormaLms\lib\Get::req('val', DOTY_INT, -1);
+        $id_sched = Tangerine365\lib\Get::req('id', DOTY_INT, false);
+        $value = Tangerine365\lib\Get::req('val', DOTY_INT, -1);
         if ($value >= 0 && $id_sched !== false) {
             $query = "UPDATE %lms_report_schedule SET enabled=$value " .
                 "WHERE id_report_schedule=$id_sched";
@@ -213,8 +214,8 @@ switch ($op) {
         $output = [];
         $success = false;
         $message = '';
-        $id_rep = FormaLms\lib\Get::req('id', DOTY_INT, false);
-        $value = FormaLms\lib\Get::req('val', DOTY_INT, -1);
+        $id_rep = Tangerine365\lib\Get::req('id', DOTY_INT, false);
+        $value = Tangerine365\lib\Get::req('val', DOTY_INT, -1);
         if ($value >= 0 && $id_rep !== false) {
             $query = "UPDATE %lms_report_filter SET is_public=$value " .
                 "WHERE id_filter=$id_rep";

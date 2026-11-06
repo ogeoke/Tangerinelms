@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
@@ -22,13 +22,13 @@ class Sso_API extends API
     private function auditSsoVerify($ok, $reason = '', $row = null)
     {
         $username = is_array($row) ? ltrim((string) ($row['userid'] ?? ''), '/') : '';
-        \FormaLms\lib\Audit\AuditLog::record($ok ? 'SSO Token Verified' : 'SSO Token Rejected', [
+        \Tangerine365\lib\Audit\AuditLog::record($ok ? 'SSO Token Verified' : 'SSO Token Rejected', [
             'summary' => $ok ? 'Single sign-on token verified' : 'Single sign-on token rejected: ' . $reason,
             'event_type' => $ok ? 'auth.sso_verified' : 'auth.sso_rejected',
             'category' => 'security',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_DENIED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED,
             'severity' => $ok ? 'info' : 'warning',
-            'resource' => $ok && is_array($row) ? \FormaLms\lib\Audit\AuditLog::resource('user', (int) $row['user_id'], $username) : null,
+            'resource' => $ok && is_array($row) ? \Tangerine365\lib\Audit\AuditLog::resource('user', (int) $row['user_id'], $username) : null,
             'context' => array_filter(['Source' => 'REST API', 'Reason' => $reason]),
             'userid' => $username !== '' ? $username : 'unknown',
         ]);

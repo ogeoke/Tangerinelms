@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package admin-core
@@ -21,25 +22,25 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 **/
 
 /* base directory for search io files **/
-define('FORMAIMPORT_BASEDIR', _files_ . '/common/iofiles/');
+define('TANGERINE365IMPORT_BASEDIR', _files_ . '/common/iofiles/');
 
 /* Index for column name */
-define('FORMAIMPORT_COLNAME', 0);
+define('TANGERINE365IMPORT_COLNAME', 0);
 /* Index for column id */
-define('FORMAIMPORT_COLID', 1);
+define('TANGERINE365IMPORT_COLID', 1);
 /* Index for column data type */
-define('FORMAIMPORT_DATATYPE', 2);
+define('TANGERINE365IMPORT_DATATYPE', 2);
 /* Index for column mandatory flag */
-define('FORMAIMPORT_COLMANDATORY', 3);
+define('TANGERINE365IMPORT_COLMANDATORY', 3);
 /* Index for column default value */
-define('FORMAIMPORT_DEFAULT', 4);
+define('TANGERINE365IMPORT_DEFAULT', 4);
 
 /* Unknown data type */
-define('FORMAIMPORT_DATATYPE_UNKNOWN', -1);
+define('TANGERINE365IMPORT_DATATYPE_UNKNOWN', -1);
 /* This field should be ignored */
-define('FORMAIMPORT_IGNORE', 'ignorefield');
+define('TANGERINE365IMPORT_IGNORE', 'ignorefield');
 /* Indicate that a connection don't have data to process **/
-define('FORMA_IMPORT_NOTHINGTOPROCESS', 1);
+define('TANGERINE365_IMPORT_NOTHINGTOPROCESS', 1);
 
 /**
  * abstract class for define connection to data source.
@@ -48,7 +49,7 @@ define('FORMA_IMPORT_NOTHINGTOPROCESS', 1);
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnector
+class Tangerine365Connector
 {
     public $cache_inserted = false;
 
@@ -82,7 +83,7 @@ class FormaConnector
     /**
      * get configuration UI.
      *
-     * @return FormaConnectorUI
+     * @return Tangerine365ConnectorUI
      **/
     public function get_configUI()
     {
@@ -168,13 +169,13 @@ class FormaConnector
 
     /**
      * @return array the array of columns descriptor
-     *               - FORMAIMPORT_COLNAME => string the name of the column
-     *               - FORMAIMPORT_COLID => string the id of the column (optional,
+     *               - TANGERINE365IMPORT_COLNAME => string the name of the column
+     *               - TANGERINE365IMPORT_COLID => string the id of the column (optional,
      *               same as COLNAME if not given)
-     *               - FORMAIMPORT_COLMANDATORY => bool TRUE if col is mandatory
-     *               - FORMAIMPORT_DATATYPE => the data type of the column
-     *               - FORMAIMPORT_DEFAULT => the default value for the column (Optional)
-     *               For readonly connectos only 	FORMAIMPORT_COLNAME and FORMAIMPORT_DATATYPE
+     *               - TANGERINE365IMPORT_COLMANDATORY => bool TRUE if col is mandatory
+     *               - TANGERINE365IMPORT_DATATYPE => the data type of the column
+     *               - TANGERINE365IMPORT_DEFAULT => the default value for the column (Optional)
+     *               For readonly connectos only 	TANGERINE365IMPORT_COLNAME and TANGERINE365IMPORT_DATATYPE
      *               are required
      **/
     public function get_cols_descripor()
@@ -292,7 +293,7 @@ class FormaConnector
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorUI
+class Tangerine365ConnectorUI
 {
     public $form = null;
     public $lang = null;
@@ -398,7 +399,7 @@ class FormaConnectorUI
     public function filterParams(&$params)
     {
         $filter_input = new FilterInput();
-        $filter_input->tool = FormaLms\lib\Get::cfg('filter_tool', 'htmlpurifier');
+        $filter_input->tool = Tangerine365\lib\Get::cfg('filter_tool', 'htmlpurifier');
         $params = $filter_input->clean($params);
     }
 }

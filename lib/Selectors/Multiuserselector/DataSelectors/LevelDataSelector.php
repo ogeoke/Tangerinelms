@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Selectors\Multiuserselector\DataSelectors;
+namespace Tangerine365\lib\Selectors\Multiuserselector\DataSelectors;
 
 /**
  * The "Levels" tab of the people selector: the three user levels (User, Administrator, Super administrator). A level is a hidden group of the LMS that holds every

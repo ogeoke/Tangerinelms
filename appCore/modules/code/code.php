@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _adm_ . '/lib/lib.code.php';
 require_once _base_ . '/lib/lib.dialog.php';
@@ -21,7 +22,7 @@ function groupCodeList()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
     $code_manager = new CodeManager();
 
@@ -30,7 +31,7 @@ function groupCodeList()
     cout(getTitleArea($lang->def('_CODE'))
         . '<div class="std_block">');
 
-    $result = FormaLms\lib\Get::req('result', DOTY_STRING, '');
+    $result = Tangerine365\lib\Get::req('result', DOTY_STRING, '');
 
     if (isset($_GET['activation'])) {
         $query = 'UPDATE ' . $GLOBALS['prefix_fw'] . '_setting'
@@ -44,7 +45,7 @@ function groupCodeList()
         }
     }
 
-    if (FormaLms\lib\Get::cfg('use_code_module') === 'off') {
+    if (Tangerine365\lib\Get::cfg('use_code_module') === 'off') {
         cout(getResultUi('<a href="index.php?modname=code&amp;op=list&amp;activation=true">' . $lang->def('_MODULE_NOT_ACTIVATED') . '</a>'));
     }
 
@@ -67,13 +68,13 @@ function groupCodeList()
             $lang->def('_DESCRIPTION'),
             // $lang->def('_CODE_USED_NUMBER'),
             "Number of codes",
-            FormaLms\lib\Get::sprite('subs_csv', Lang::t('_CODE', 'course')),
-            FormaLms\lib\Get::sprite('subs_add', Lang::t('_GENERATE_CODE', 'course')),
-            FormaLms\lib\Get::sprite('subs_import', Lang::t('_IMPORT', 'course')),
-            FormaLms\lib\Get::sprite('subs_elem', Lang::t('_COURSES', 'course')),
-            FormaLms\lib\Get::sprite('subs_users', Lang::t('_ASSIGN_USERS', 'course')),
-            FormaLms\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'course')),
-            FormaLms\lib\Get::sprite('subs_del', Lang::t('_DEL', 'course')), ];
+            Tangerine365\lib\Get::sprite('subs_csv', Lang::t('_CODE', 'course')),
+            Tangerine365\lib\Get::sprite('subs_add', Lang::t('_GENERATE_CODE', 'course')),
+            Tangerine365\lib\Get::sprite('subs_import', Lang::t('_IMPORT', 'course')),
+            Tangerine365\lib\Get::sprite('subs_elem', Lang::t('_COURSES', 'course')),
+            Tangerine365\lib\Get::sprite('subs_users', Lang::t('_ASSIGN_USERS', 'course')),
+            Tangerine365\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'course')),
+            Tangerine365\lib\Get::sprite('subs_del', Lang::t('_DEL', 'course')), ];
 
         $type_h = ['', '', 'min-cell', 'image', 'image', 'image', 'image', 'image', 'image', 'image'];
 
@@ -91,19 +92,19 @@ function groupCodeList()
 
             $cont[] = $group_code_info['code_used'];
 
-            $cont[] = '<a href="index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . FormaLms\lib\Get::sprite('subs_csv', Lang::t('_CODE', 'course')) . '</a>';
+            $cont[] = '<a href="index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . Tangerine365\lib\Get::sprite('subs_csv', Lang::t('_CODE', 'course')) . '</a>';
 
-            $cont[] = '<a href="index.php?modname=code&amp;op=generate_code&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . FormaLms\lib\Get::sprite('subs_add', Lang::t('_GENERATE_CODE', 'course')) . '</a>';
+            $cont[] = '<a href="index.php?modname=code&amp;op=generate_code&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . Tangerine365\lib\Get::sprite('subs_add', Lang::t('_GENERATE_CODE', 'course')) . '</a>';
 
-            $cont[] = '<a href="index.php?modname=code&amp;op=import_code&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . FormaLms\lib\Get::sprite('subs_import', Lang::t('_IMPORT', 'course')) . '</a>';
+            $cont[] = '<a href="index.php?modname=code&amp;op=import_code&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . Tangerine365\lib\Get::sprite('subs_import', Lang::t('_IMPORT', 'course')) . '</a>';
 
-            $cont[] = '<a href="index.php?modname=code&amp;op=assign_course&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . FormaLms\lib\Get::sprite('subs_elem' . ($group_code_info['course_associated'] ? '' : '_grey'), Lang::t('_COURSES', 'course')) . '</a>';
+            $cont[] = '<a href="index.php?modname=code&amp;op=assign_course&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . Tangerine365\lib\Get::sprite('subs_elem' . ($group_code_info['course_associated'] ? '' : '_grey'), Lang::t('_COURSES', 'course')) . '</a>';
 
-            $cont[] = '<a href="index.php?modname=code&amp;op=assign_tree&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . FormaLms\lib\Get::sprite('subs_users' . ($group_code_info['folder_associated'] ? '' : '_grey'), Lang::t('_ASSIGN_USERS', 'course')) . '</a>';
+            $cont[] = '<a href="index.php?modname=code&amp;op=assign_tree&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . Tangerine365\lib\Get::sprite('subs_users' . ($group_code_info['folder_associated'] ? '' : '_grey'), Lang::t('_ASSIGN_USERS', 'course')) . '</a>';
 
-            $cont[] = '<a href="index.php?modname=code&amp;op=mod_group_code&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . FormaLms\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'course')) . '</a>';
+            $cont[] = '<a href="index.php?modname=code&amp;op=mod_group_code&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . Tangerine365\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'course')) . '</a>';
 
-            $cont[] = '<a href="index.php?modname=code&amp;op=del_group_code&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . FormaLms\lib\Get::sprite('subs_del', Lang::t('_DEL', 'course')) . '</a>';
+            $cont[] = '<a href="index.php?modname=code&amp;op=del_group_code&amp;id_code_group=' . $group_code_info['id_code_group'] . '">' . Tangerine365\lib\Get::sprite('subs_del', Lang::t('_DEL', 'course')) . '</a>';
 
             $tb->addBody($cont);
         }
@@ -129,7 +130,7 @@ function addGroupCode()
 {
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
     $code_manager = new CodeManager();
 
@@ -137,9 +138,9 @@ function addGroupCode()
                 $lang->def('_ADD'), ])
             . '<div class="std_block">');
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
-        $title = sanitizeData(FormaLms\lib\Get::req('title', DOTY_MIXED, ''));
-        $description = sanitizeData(FormaLms\lib\Get::req('description', DOTY_MIXED, ''));
+    if (Tangerine365\lib\Get::req('confirm', DOTY_MIXED, '')) {
+        $title = sanitizeData(Tangerine365\lib\Get::req('title', DOTY_MIXED, ''));
+        $description = sanitizeData(Tangerine365\lib\Get::req('description', DOTY_MIXED, ''));
 
         if ($code_manager->addCodeGroup($title, $description)) {
             Util::jump_to('index.php?modname=code&amp;op=list&result=ok');
@@ -163,9 +164,9 @@ function modGroupCode()
 {
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
     $code_manager = new CodeManager();
 
@@ -173,9 +174,9 @@ function modGroupCode()
                 $lang->def('_MOD'), ])
             . '<div class="std_block">');
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
-        $title = sanitizeData(FormaLms\lib\Get::req('title', DOTY_MIXED, ''));
-        $description = sanitizeData(FormaLms\lib\Get::req('description', DOTY_MIXED, ''));
+    if (Tangerine365\lib\Get::req('confirm', DOTY_MIXED, '')) {
+        $title = sanitizeData(Tangerine365\lib\Get::req('title', DOTY_MIXED, ''));
+        $description = sanitizeData(Tangerine365\lib\Get::req('description', DOTY_MIXED, ''));
 
         if ($code_manager->updateCodeGroup($id_code_group, $title, $description)) {
             Util::jump_to('index.php?modname=code&amp;op=list&result=ok');
@@ -201,11 +202,11 @@ function modGroupCode()
 
 function delGroupCode()
 {
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
     $code_manager = new CodeManager();
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
+    if (Tangerine365\lib\Get::req('confirm', DOTY_MIXED, '')) {
         if ($code_manager->delCodeGroup($id_code_group)) {
             Util::jump_to('index.php?modname=code&amp;op=list&result=ok');
         }
@@ -218,13 +219,13 @@ function codeList()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
     $code_manager = new CodeManager();
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     cout(getTitleArea(['index.php?modname=code&amp;op=list' => $lang->def('_CODE'),
                 $lang->def('_CODE_LIST'), ])
@@ -243,7 +244,7 @@ function codeList()
             )
             . Form::closeForm()
             . '</div>');
-    $result = FormaLms\lib\Get::req('result', DOTY_STRING, '');
+    $result = Tangerine365\lib\Get::req('result', DOTY_STRING, '');
 
     switch ($result) {
         case 'ok':
@@ -363,29 +364,29 @@ function addCode()
 {
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
     $code_manager = new CodeManager();
 
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
     cout(getTitleArea(['index.php?modname=code&amp;op=list' => $lang->def('_CODE'),
                 'index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $id_code_group => $lang->def('_CODE_LIST'),
                 $lang->def('_ADD'), ])
             . '<div class="std_block">');
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
-        $code = sanitizeData(FormaLms\lib\Get::req('code', DOTY_MIXED, ''));
-        $unlimited_use = FormaLms\lib\Get::req('unlimited_use', DOTY_BOOL, false);
+    if (Tangerine365\lib\Get::req('confirm', DOTY_MIXED, '')) {
+        $code = sanitizeData(Tangerine365\lib\Get::req('code', DOTY_MIXED, ''));
+        $unlimited_use = Tangerine365\lib\Get::req('unlimited_use', DOTY_BOOL, false);
 
         $result = $code_manager->addCode($code, $id_code_group, $unlimited_use);
 
         if ($result && $result !== 'dup') {
-            \FormaLms\lib\Audit\AuditLog::record('Registration Code Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Creation', [
                 'summary' => 'Registration code added to a code group (code value not logged)',
                 'event_type' => 'code.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
                 'context' => ['Unlimited Use' => $unlimited_use ? 'yes' : 'no'],
             ]);
             Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=ok');
@@ -412,12 +413,12 @@ function modCode()
 {
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
     $code_manager = new CodeManager();
 
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
-    $code = stripslashes(FormaLms\lib\Get::req('code', DOTY_MIXED, ''));
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $code = stripslashes(Tangerine365\lib\Get::req('code', DOTY_MIXED, ''));
     $is_unlimited = $code_manager->codeIsUnlimited($code);
 
     cout(getTitleArea(['index.php?modname=code&amp;op=list' => $lang->def('_CODE'),
@@ -425,19 +426,19 @@ function modCode()
                 $lang->def('_MOD'), ])
             . '<div class="std_block">');
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
-        $code = sanitizeData(FormaLms\lib\Get::req('code', DOTY_MIXED, ''));
-        $old_code = sanitizeData(FormaLms\lib\Get::req('old_code', DOTY_MIXED, ''));
-        $unlimited_use = FormaLms\lib\Get::req('unlimited_use', DOTY_BOOL, false);
+    if (Tangerine365\lib\Get::req('confirm', DOTY_MIXED, '')) {
+        $code = sanitizeData(Tangerine365\lib\Get::req('code', DOTY_MIXED, ''));
+        $old_code = sanitizeData(Tangerine365\lib\Get::req('old_code', DOTY_MIXED, ''));
+        $unlimited_use = Tangerine365\lib\Get::req('unlimited_use', DOTY_BOOL, false);
 
         $result = $code_manager->modCode($code, $old_code, $unlimited_use);
 
         if ($result && $result !== 'dup') {
-            \FormaLms\lib\Audit\AuditLog::record('Registration Code Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Edit', [
                 'summary' => 'Registration code updated (code value not logged)',
                 'event_type' => 'code.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
                 'context' => ['Unlimited Use' => $unlimited_use ? 'yes' : 'no', 'Code Value Changed' => $code !== $old_code ? 'yes' : 'no'],
             ]);
             Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=ok');
@@ -463,18 +464,18 @@ function modCode()
 
 function delCode()
 {
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
-    $code = stripslashes(FormaLms\lib\Get::req('code', DOTY_MIXED, '0'));
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $code = stripslashes(Tangerine365\lib\Get::req('code', DOTY_MIXED, '0'));
 
     $code_manager = new CodeManager();
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
+    if (Tangerine365\lib\Get::req('confirm', DOTY_MIXED, '')) {
         if ($code_manager->delCode($code)) {
-            \FormaLms\lib\Audit\AuditLog::record('Registration Code Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Deletion', [
                 'summary' => 'Registration code deleted (code value not logged)',
                 'event_type' => 'code.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
             ]);
             Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=ok');
         }
@@ -487,15 +488,15 @@ function assignCourse()
     require_once _base_ . '/lib/lib.form.php';
     require_once _lms_ . '/lib/lib.course.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
     $code_manager = new CodeManager();
 
     $selector = new Selector_Course();
 
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
+    if (Tangerine365\lib\Get::req('confirm', DOTY_MIXED, '')) {
         $selector->parseForState($_POST);
         $course_selected = $selector->getSelection();
 
@@ -532,9 +533,9 @@ function assignTree()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.userselector.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
     $code_manager = new CodeManager();
 
@@ -549,7 +550,7 @@ function assignTree()
 
     $selector->resetSelection($array_user_associated);
 
-    if (FormaLms\lib\Get::req('okselector', DOTY_MIXED, '')) {
+    if (Tangerine365\lib\Get::req('okselector', DOTY_MIXED, '')) {
         $folder_selected = $selector->getSelection();
 
         if ($code_manager->insertOrgAssociation($folder_selected, $id_code_group)) {
@@ -567,15 +568,15 @@ function importCode_step1()
 {
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
     cout(getTitleArea(['index.php?modname=code&amp;op=list' => $lang->def('_CODE'),
                 $lang->def('_IMPORT'), ])
             . '<div class="std_block">');
 
-    $lang = FormaLanguage::createInstance('admin_directory', 'framework');
+    $lang = Tangerine365Language::createInstance('admin_directory', 'framework');
 
     cout(Form::openForm('directory_importgroupuser',
                     'index.php?modname=code&amp;op=import_code_2',
@@ -626,18 +627,18 @@ function importCode_step2()
         }
     }
 
-    $lang = FormaLanguage::createInstance('code');
+    $lang = Tangerine365Language::createInstance('code');
 
     $code_manager = new CodeManager();
 
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, '0');
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
     cout(getTitleArea($lang->def('_CODE'))
             . '<div class="std_block">');
 
-    $separator = FormaLms\lib\Get::req('import_separator', DOTY_MIXED, ',');
+    $separator = Tangerine365\lib\Get::req('import_separator', DOTY_MIXED, ',');
     $first_row_header = isset($_POST['import_first_row_header']) ? ($_POST['import_first_row_header'] == 'true') : false;
-    $import_charset = FormaLms\lib\Get::req('import_charset', DOTY_MIXED, 'UTF-8');
+    $import_charset = Tangerine365\lib\Get::req('import_charset', DOTY_MIXED, 'UTF-8');
     if (trim($import_charset) === '') {
         $import_charset = 'UTF-8';
     }
@@ -684,13 +685,13 @@ function importCode_step2()
     $src->close();
     unset($row);
 
-    \FormaLms\lib\Audit\AuditLog::record('Registration Codes Import', [
+    \Tangerine365\lib\Audit\AuditLog::record('Registration Codes Import', [
         'summary' => 'Registration codes imported from file (code values not logged)',
         'event_type' => 'code.imported',
         'category' => 'settings',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
         'context' => ['Codes Added' => count($code_added), 'Already Present' => count($code_present), 'Errors' => count($code_error), 'File' => (string) $_FILES['file_import']['name']],
-        'result' => count($code_added) > 0 || count($code_error) === 0 ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        'result' => count($code_added) > 0 || count($code_error) === 0 ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
     ]);
 
     sl_open_fileoperations();
@@ -756,8 +757,8 @@ function generateCode()
 {
     require_once _base_ . '/lib/lib.form.php';
 
-    $step = FormaLms\lib\Get::req('step', DOTY_INT, 1);
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, 0);
+    $step = Tangerine365\lib\Get::req('step', DOTY_INT, 1);
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, 0);
 
     cout(getTitleArea(Lang::t('_CODE', 'code'))
             . '<div class="std_block">');
@@ -786,11 +787,11 @@ function generateCode()
 
             $code_man = new CodeManager();
 
-            $code_number = FormaLms\lib\Get::req('code_number', DOTY_INT, 0);
-            $unlimited_use = FormaLms\lib\Get::req('unlimited_use', DOTY_INT, 0);
-            $use_number = FormaLms\lib\Get::req('use_number', DOTY_INT, 0);
-            $use_low_letter = FormaLms\lib\Get::req('use_low_letter', DOTY_INT, 0);
-            $use_high_letter = FormaLms\lib\Get::req('use_high_letter', DOTY_INT, 0);
+            $code_number = Tangerine365\lib\Get::req('code_number', DOTY_INT, 0);
+            $unlimited_use = Tangerine365\lib\Get::req('unlimited_use', DOTY_INT, 0);
+            $use_number = Tangerine365\lib\Get::req('use_number', DOTY_INT, 0);
+            $use_low_letter = Tangerine365\lib\Get::req('use_low_letter', DOTY_INT, 0);
+            $use_high_letter = Tangerine365\lib\Get::req('use_high_letter', DOTY_INT, 0);
 
             if ($unlimited_use == 0) {
                 $unlimited_use = false;
@@ -910,11 +911,11 @@ function generateCode()
                 }
             }
 
-            \FormaLms\lib\Audit\AuditLog::record('Registration Codes Generation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Codes Generation', [
                 'summary' => 'Registration codes generated (code values not logged)',
                 'event_type' => 'code.generated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
                 'context' => ['Codes Requested' => (int) $code_number, 'Unlimited Use' => $unlimited_use ? 'yes' : 'no'],
             ]);
 
@@ -927,7 +928,7 @@ function generateCode()
 
 function export()
 {
-    $id_code_group = FormaLms\lib\Get::req('id_code_group', DOTY_INT, 0);
+    $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, 0);
 
     if ($id_code_group <= 0) {
         return Lang::t('_INVALID_ID_CODE_GROUP', 'code');
@@ -935,13 +936,13 @@ function export()
 
     //retrieve data to export
     $code_manager = new CodeManager();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $codeGroupInfo = $code_manager->getCodeGroupInfo($id_code_group);
     $array_code = $code_manager->getCodeList($id_code_group, 0, false);
 
     //prepare csv file
     require_once _base_ . '/lib/lib.download.php';
-    $format = FormaLms\lib\Get::req('format', DOTY_STRING, 'csv');
+    $format = Tangerine365\lib\Get::req('format', DOTY_STRING, 'csv');
 
     $buffer = '';
     $filename = preg_replace('/[\W]/i', '_', $codeGroupInfo['title']) . '_' . date('Y_m_d') . '.' . $format;
@@ -1013,11 +1014,11 @@ function codeDispatch($op)
 {
     checkPerm('view');
 
-    if (FormaLms\lib\Get::req('undo_group', DOTY_MIXED, '') || FormaLms\lib\Get::req('cancelselector', DOTY_MIXED, '')) {
+    if (Tangerine365\lib\Get::req('undo_group', DOTY_MIXED, '') || Tangerine365\lib\Get::req('cancelselector', DOTY_MIXED, '')) {
         $op = 'list';
     }
 
-    if (FormaLms\lib\Get::req('undo_code', DOTY_MIXED, '')) {
+    if (Tangerine365\lib\Get::req('undo_code', DOTY_MIXED, '')) {
         $op = 'code_list';
     }
 

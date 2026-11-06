@@ -1,7 +1,7 @@
 <?php
-    namespace FormaLms\lib\Helpers;
-    use FormaLms\db\DbConn;
-    defined('IN_FORMA') or exit('Direct access is forbidden');
+    namespace Tangerine365\lib\Helpers;
+    use Tangerine365\db\DbConn;
+    defined('IN_TANGERINE365') or exit('Direct access is forbidden');
     class MssqlHelper
     {
         function correctAggregateQuery($query){

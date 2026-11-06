@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tr = static function (string $s, array $v = []): string {
     return \Plugin\KnowledgeAssistant\Core\Support\Text::t($s, $v, 'admininsights');
 };
@@ -78,7 +78,7 @@ $icon = static function (string $name, string $class = 'ai-icon') use ($e): stri
     return '<i data-lucide="' . $e($name) . '" class="' . $e($class) . '" aria-hidden="true"></i>';
 };
 ?>
-<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/AdminInsights/assets/admininsights.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/admininsights.css') ?>">
+<link rel="stylesheet" href="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/AdminInsights/assets/admininsights.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/admininsights.css') ?>">
 <div class="std_block ai-page">
 
     <section class="ai-ask-card" aria-labelledby="ai-ask-title">

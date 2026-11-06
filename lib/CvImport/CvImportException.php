@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\CvImport;
+namespace Tangerine365\lib\CvImport;
 
 /**
  * Error with a message that is safe to show to the user.

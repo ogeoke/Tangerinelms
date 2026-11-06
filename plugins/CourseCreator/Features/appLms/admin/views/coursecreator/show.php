@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tr = static function (string $s, array $v = []): string {
     return \Plugin\KnowledgeAssistant\Core\Support\Text::t($s, $v, 'coursecreator');
 };
@@ -47,7 +47,7 @@ if ($overview !== null) {
 }
 echo '<div class="cc-head">' . getContentHeader($ccTitle, []) . '<a class="cc-back" href="' . $e($ccBackUrl) . '">&laquo; ' . $tr('Back') . '</a></div>';
 ?>
-<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
+<link rel="stylesheet" href="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
 <div class="std_block cc-page">
 
 <?php if ($overview === null && $ccInto > 0 && $ccMode !== 'course') { ?>
@@ -226,5 +226,5 @@ echo '<div class="cc-head">' . getContentHeader($ccTitle, []) . '<a class="cc-ba
 
     <?php // no list of earlier drafts here: a draft is a working copy, the course item is what is kept (its Edit lessons button brings the lessons back) ?>
 <?php } ?>
-<script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.js') ?>" defer></script>
+<script src="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.js') ?>" defer></script>
 </div>

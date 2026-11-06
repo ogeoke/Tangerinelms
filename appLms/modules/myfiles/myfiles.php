@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -27,10 +28,10 @@ function fileList(&$url)
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     $tab_man = new TabView('myfiles', '');
 
-    $lang = FormaLanguage::createInstance('myfiles');
+    $lang = Tangerine365Language::createInstance('myfiles');
 
     $areas = $file_man->getFilesAreas();
     foreach ($areas  as $id_page => $area_name) {
@@ -39,7 +40,7 @@ function fileList(&$url)
                                         getPathImage('fw') . 'myfiles/' . $id_page . '.gif');
         $tab_man->addTab($new_tab);
     }
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $tab_man->parseInput($_POST, $session);
 
     $active_tab = $tab_man->getActiveTab();
@@ -93,11 +94,11 @@ function fileList(&$url)
         . $lang->def('_ADD_' . $active_tab) . '</a></p>');
     $tb->addActionAdd('<p>'
         . '<a href="'
-        . $url->getUrl('modname=profile&op=profile&id_user=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '&ap=view_files&type=' . $active_tab . '&from=1') . '">'
+        . $url->getUrl('modname=profile&op=profile&id_user=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '&ap=view_files&type=' . $active_tab . '&from=1') . '">'
         . '<img src="' . getPathImage('fw') . 'myfiles/' . $active_tab . '.gif" title="' . $lang->def($active_tab) . '" alt="' . $lang->def('_VIEW_' . $active_tab) . '" />'
         . '</a>'
         . '<a href="'
-        . $url->getUrl('modname=profile&op=profile&id_user=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '&ap=view_files&type=' . $active_tab . '&from=1') . '">'
+        . $url->getUrl('modname=profile&op=profile&id_user=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '&ap=view_files&type=' . $active_tab . '&from=1') . '">'
         . $lang->def('_VIEW_' . $active_tab) . '</a></p>');
 
     $GLOBALS['page']->add($tb->getTable(), 'content');
@@ -108,8 +109,8 @@ function modfiles(&$url)
     checkPerm('view');
 
     require_once _base_ . '/lib/lib.form.php';
-    $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-    $lang = FormaLanguage::createInstance('myfiles');
+    $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+    $lang = Tangerine365Language::createInstance('myfiles');
 
     $area = importVar('working_area', false, $file_man->getDefaultArea());
     $id_file = importVar('id_file', true, 0);
@@ -167,7 +168,7 @@ function savefiles(&$url)
 {
     checkPerm('view');
 
-    $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $area = importVar('working_area', false, $file_man->getDefaultArea());
     $id_file = importVar('id_file', true, 0);
@@ -180,12 +181,12 @@ function savefiles(&$url)
                                         $_POST['file_policy']);
 
     $auditFileId = (int) $id_file;
-    \FormaLms\lib\Audit\AuditLog::record($auditFileId > 0 ? 'My File Update' : 'My File Upload', [
+    \Tangerine365\lib\Audit\AuditLog::record($auditFileId > 0 ? 'My File Update' : 'My File Upload', [
         'summary' => $result ? ($auditFileId > 0 ? 'Personal file updated' : 'Personal file uploaded') : 'Personal file could not be saved',
         'event_type' => $auditFileId > 0 ? 'file.updated' : 'file.uploaded',
         'category' => 'file',
-        'result' => $result ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('my_file', $auditFileId ?: null, stripslashes((string) $_POST['title']), ['label' => 'File']),
+        'result' => $result ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('my_file', $auditFileId ?: null, stripslashes((string) $_POST['title']), ['label' => 'File']),
         'context' => ['Area' => $_POST['working_area'], 'File name' => isset($_FILES['uploaded_file']['name']) && is_string($_FILES['uploaded_file']['name']) ? $_FILES['uploaded_file']['name'] : '', 'Policy' => $_POST['file_policy'] ?? ''],
     ]);
 
@@ -196,8 +197,8 @@ function delfiles(&$url)
 {
     checkPerm('view');
 
-    $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-    $lang = FormaLanguage::createInstance('myfiles');
+    $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+    $lang = Tangerine365Language::createInstance('myfiles');
 
     $area = importVar('working_area', false, $file_man->getDefaultArea());
     $id_file = importVar('id_file', true, 0);
@@ -205,12 +206,12 @@ function delfiles(&$url)
     if (isset($_GET['confirm'])) {
         $auditFileInfo = $file_man->getFileInfo($id_file);
         $result = $file_man->deleteFile($id_file);
-        \FormaLms\lib\Audit\AuditLog::record('My File Deletion', [
+        \Tangerine365\lib\Audit\AuditLog::record('My File Deletion', [
             'summary' => $result ? 'Personal file deleted' : 'Personal file could not be deleted',
             'event_type' => 'file.deleted',
             'category' => 'file',
-            'result' => $result ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('my_file', $id_file, is_array($auditFileInfo) && isset($auditFileInfo[MYFILE_TITLE]) ? stripslashes((string) $auditFileInfo[MYFILE_TITLE]) : null, ['label' => 'File']),
+            'result' => $result ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('my_file', $id_file, is_array($auditFileInfo) && isset($auditFileInfo[MYFILE_TITLE]) ? stripslashes((string) $auditFileInfo[MYFILE_TITLE]) : null, ['label' => 'File']),
             'context' => ['Area' => $area],
         ]);
         Util::jump_to($url->getUrl('op=myfiles&working_area=' . $area . '&result=' . ($result ? 'delete_ok' : 'delete_fail')));

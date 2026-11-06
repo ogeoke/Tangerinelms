@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class PluginsLmsController extends LmsController
 {
@@ -63,11 +64,11 @@ class PluginsLmsController extends LmsController
         if ($ma->currentCanAccessObj('news')) {
             $block_list['news'] = true;
         }
-        $tb_label = (FormaLms\lib\Get::sett('use_course_label', false) == 'off' ? false : true);
+        $tb_label = (Tangerine365\lib\Get::sett('use_course_label', false) == 'off' ? false : true);
         if (!$tb_label) {
             $this->session->set('id_common_label', 0);
         } else {
-            $id_common_label = FormaLms\lib\Get::req('id_common_label', DOTY_INT, -1);
+            $id_common_label = Tangerine365\lib\Get::req('id_common_label', DOTY_INT, -1);
             if ($id_common_label >= 0) {
                 $this->session->set('id_common_label', $id_common_label);
             } elseif ($id_common_label <= -1) {
@@ -80,7 +81,7 @@ class PluginsLmsController extends LmsController
         if ($tb_label) {
             require_once _lms_ . '/admin/models/LabelAlms.php';
             $label_model = new LabelAlms();
-            $user_label = $label_model->getLabelForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getId());
+            $user_label = $label_model->getLabelForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
             $this->render('_tabs_block', ['block_list' => $block_list, 'use_label' => $tb_label, 'label' => $user_label, 'current_label' => $id_common_label]);
         } else {
             if (!empty($block_list)) {

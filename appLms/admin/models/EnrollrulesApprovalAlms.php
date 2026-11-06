@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.plugineventnotifier.php';
 require_once __DIR__ . '/EnrollrulesEvents.php';
@@ -85,7 +85,7 @@ class EnrollrulesApprovalAlms
     /** @return array [idst => ['idst', 'userid', 'name']] the active administrators and super administrators of this company: the people who can be chosen as approvers */
     public function administrators(): array
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $groups = array_filter([(int) $acl->getGroupST(ADMIN_GROUP_GODADMIN), (int) $acl->getGroupST(ADMIN_GROUP_ADMIN)]);
         if (!$groups) {
             return [];
@@ -106,7 +106,7 @@ class EnrollrulesApprovalAlms
      */
     private function superAdministrators($tenant = false): array
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $group = (int) $acl->getGroupST(ADMIN_GROUP_GODADMIN);
         if ($group <= 0) {
             return [];
@@ -165,18 +165,18 @@ class EnrollrulesApprovalAlms
                     'days' => $days,
                     'people' => (int) ($counts[0] ?? 0),
                     'courses' => (int) ($counts[1] ?? 0),
-                    'link' => htmlspecialchars(rtrim((string) \FormaLms\lib\Get::site_url(), '/') . '/appLms/index.php?r=alms/enrollrules/approvals&open=' . (int) $row['id'], ENT_QUOTES, 'UTF-8'),
+                    'link' => htmlspecialchars(rtrim((string) \Tangerine365\lib\Get::site_url(), '/') . '/appLms/index.php?r=alms/enrollrules/approvals&open=' . (int) $row['id'], ENT_QUOTES, 'UTF-8'),
                 ]);
             } catch (\Throwable $e) {
                 continue;   // a message that cannot be sent never stops the others; it is tried again at the next run
             }
             sql_query('UPDATE core_rules_approval SET last_reminded_at = ' . sql_get_current_date() . ' WHERE id = ' . (int) $row['id']);
-            \FormaLms\lib\Audit\AuditLog::record('Enrollment Rule Approval Reminder', [
+            \Tangerine365\lib\Audit\AuditLog::record('Enrollment Rule Approval Reminder', [
                 'summary' => 'Approvers reminded of a request that waits',
                 'event_type' => 'enrollment_rule.approval_reminded',
                 'category' => 'enrollment',
-                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('enrollment_rule_approval', (int) $row['id']),
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('enrollment_rule_approval', (int) $row['id']),
                 'context' => ['Rule ID' => (int) $row['id_rule'], 'Days waiting' => $days, 'Approvers' => count($approvers)],
             ]);
             ++$reminded;
@@ -231,7 +231,7 @@ class EnrollrulesApprovalAlms
         }
 
         $approverIds = $this->approversOf($approvers);
-        $actor = (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $actor = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $ok = sql_query('INSERT INTO core_rules_approval (id_rule, trigger_action, requested_by, approver_ids, approval_status) VALUES ('
             . (int) $id_rule . ", '" . sql_escape_string(substr($trigger, 0, 64)) . "', " . $actor . ", '" . implode(',', self::ids($approvers)) . "', 'pending')");
         if (!$ok) {
@@ -248,12 +248,12 @@ class EnrollrulesApprovalAlms
         }
 
         $this->notify($id, $id_rule, $trigger, count(array_unique(array_column($items, 0))), count(array_unique(array_column($items, 1))), $approverIds);
-        \FormaLms\lib\Audit\AuditLog::record('Enrollment Rule Approval Requested', [
+        \Tangerine365\lib\Audit\AuditLog::record('Enrollment Rule Approval Requested', [
             'summary' => 'Enrollment rule waits for approval',
             'event_type' => 'enrollment_rule.approval_requested',
             'category' => 'enrollment',
-            'result' => \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('enrollment_rule_approval', $id),
+            'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('enrollment_rule_approval', $id),
             'context' => ['Rule ID' => (int) $id_rule, 'Trigger' => $trigger, 'People' => count(array_unique(array_column($items, 0))), 'Courses' => count(array_unique(array_column($items, 1)))],
         ]);
 
@@ -276,7 +276,7 @@ class EnrollrulesApprovalAlms
                 'people' => (int) $people,
                 'courses' => (int) $courses,
                 'trigger' => $h(Lang::t($trigger, 'enrollrules', [], false, $why)),
-                'link' => $h(rtrim((string) \FormaLms\lib\Get::site_url(), '/') . '/appLms/index.php?r=alms/enrollrules/approvals&open=' . (int) $id_request),
+                'link' => $h(rtrim((string) \Tangerine365\lib\Get::site_url(), '/') . '/appLms/index.php?r=alms/enrollrules/approvals&open=' . (int) $id_request),
             ]);
         } catch (\Throwable $e) {
             // a message that cannot be sent never stops the request from being made
@@ -455,12 +455,12 @@ class EnrollrulesApprovalAlms
 
         sql_query("UPDATE core_rules_approval SET approval_status = '" . ($approve ? 'approved' : 'rejected') . "', reviewed_by = " . $user . ', reviewed_at = ' . sql_get_current_date()
             . ", comment = '" . sanitizeData(substr($comment, 0, 1000)) . "' WHERE id = " . $id . " AND approval_status = 'pending'");
-        \FormaLms\lib\Audit\AuditLog::record($approve ? 'Enrollment Rule Approval Accepted' : 'Enrollment Rule Approval Refused', [
+        \Tangerine365\lib\Audit\AuditLog::record($approve ? 'Enrollment Rule Approval Accepted' : 'Enrollment Rule Approval Refused', [
             'summary' => $approve ? 'Enrollment rule approval accepted' : 'Enrollment rule approval refused',
             'event_type' => $approve ? 'enrollment_rule.approval_approved' : 'enrollment_rule.approval_rejected',
             'category' => 'enrollment',
-            'result' => \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('enrollment_rule_approval', $id),
+            'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('enrollment_rule_approval', $id),
             'context' => ['Rule ID' => (int) $request['id_rule'], 'People' => (int) $request['people'], 'Courses' => (int) $request['courses'], 'Enrolled' => (int) $result['enrolled']],
         ]);
         $result['done'] = true;

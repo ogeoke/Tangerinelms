@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @author Fabio Pirovano
@@ -34,7 +35,7 @@ class Conference_Manager
 
     public function __construct()
     {
-        $this->creation_limit_per_user = FormaLms\lib\Get::sett('conference_creation_limit_per_user');
+        $this->creation_limit_per_user = Tangerine365\lib\Get::sett('conference_creation_limit_per_user');
 
         $this->PluginConferenceAdm = new PluginConferenceAdm();
     }
@@ -79,7 +80,7 @@ class Conference_Manager
         $parts[5] = substr($start_date, 14, 2);
         $parts[6] = substr($start_date, 17, 2);
 
-        $event = new FormaCalEvent_lms();
+        $event = new Tangerine365CalEvent_lms();
         $event->calEventClass = 'lms';
         $event->start_year = $parts[1];
         $event->start_month = $parts[2];
@@ -113,7 +114,7 @@ class Conference_Manager
 
         $event->_owner = $idSt;
         if (!$event->_owner) {
-            $event->_owner == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $event->_owner == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         $event->category = 'b';
@@ -174,7 +175,7 @@ class Conference_Manager
         $parts[5] = substr($start_date, 14, 2);
         $parts[6] = substr($start_date, 17, 2);
 
-        $event = new FormaCalEvent_lms();
+        $event = new Tangerine365CalEvent_lms();
         $event->calEventClass = 'lms';
         $event->start_year = $parts[1];
         $event->start_month = $parts[2];
@@ -208,7 +209,7 @@ class Conference_Manager
 
         $event->_owner = $idSt;
         if (!$event->_owner) {
-            $event->_owner == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $event->_owner == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         $event->category = 'b';
@@ -283,7 +284,7 @@ class Conference_Manager
                     . " WHERE idCourse = '" . $id_course . "'"
                     . " AND endtime < '" . time() . "'";
 
-        $date = FormaLms\lib\Get::req('filter_date', DOTY_MIXED, '');
+        $date = Tangerine365\lib\Get::req('filter_date', DOTY_MIXED, '');
 
         if ($date !== '') {
             $date = substr(Format::dateDb($date, 'date'), 0, 10);
@@ -313,7 +314,7 @@ class Conference_Manager
                     . " WHERE idCourse = '" . $id_course . "'"
                     . " AND endtime < '" . time() . "'";
 
-        $date = FormaLms\lib\Get::req('filter_date', DOTY_MIXED, '');
+        $date = Tangerine365\lib\Get::req('filter_date', DOTY_MIXED, '');
 
         if ($date !== '') {
             $date = substr(Format::dateDb($date, 'date'), 0, 10);
@@ -346,7 +347,7 @@ class Conference_Manager
 		WHERE id = '" . $room_id . "'";
         $re_room = $this->_query($room_del);
 
-        $event = new FormaCalEvent_lms();
+        $event = new Tangerine365CalEvent_lms();
         $event->id = $conference['idCal'];
         $event->del();
 
@@ -393,7 +394,7 @@ class Conference_Manager
     {
         $ok = true;
 
-        $room_limit = FormaLms\lib\Get::sett($room_type . '_max_room');
+        $room_limit = Tangerine365\lib\Get::sett($room_type . '_max_room');
 
         $query = 'SELECT * FROM  ' . $this->_getRoomTable() .
         " WHERE room_type='$room_type' AND idCourse='$idCourse' AND starttime<='$end_timestamp' AND endtime>='$start_timestamp'";

@@ -29,7 +29,7 @@ final class QueryLinkTest extends TestCase
 
     protected function setUp(): void
     {
-        defined('IN_FORMA') || define('IN_FORMA', true);
+        defined('IN_TANGERINE365') || define('IN_TANGERINE365', true);
         require_once dirname(__DIR__, 2) . '/src/Support/gamification-view-helpers.php';
         ini_set('arg_separator.output', '&amp;');
     }

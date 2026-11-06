@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tr = static function (string $s, array $v = []): string {
     return \Plugin\KnowledgeAssistant\Core\Support\Text::t($s, $v, 'coursecreator');
 };
@@ -17,7 +17,7 @@ $size = (int)$meta['bytes'] >= 1048576 ? number_format($meta['bytes'] / 1048576,
 echo '<div class="cc-head">' . getContentHeader($tr('SCORM package ready'), []) . '<a class="cc-back" href="index.php?r=alms/scormconverter/show">&laquo; ' . $tr('Back') . '</a></div>';
 ?>
 
-<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
+<link rel="stylesheet" href="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
 <div class="std_block cc-page">
     <p><strong><?= $e($meta['title']) ?></strong> &middot; <?= $e($meta['version'] === '2004' ? $tr('SCORM 2004 4th edition') : $tr('SCORM 1.2')) ?> &middot; <?= $e($size) ?></p>
 

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.utils.php';
 
@@ -78,14 +79,14 @@ switch ($op) {
 
 function canAccessPersonalMedia()
 {
-    $level_id = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+    $level_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         return false;
     }
 
-    if ((FormaLms\lib\Get::sett('htmledit_image_godadmin') && $level_id == ADMIN_GROUP_GODADMIN) ||
-        ((FormaLms\lib\Get::sett('htmledit_image_admin')) && ($level_id == ADMIN_GROUP_ADMIN)) ||
-        ((FormaLms\lib\Get::sett('htmledit_image_user')) && ($level_id == ADMIN_GROUP_USER))) {
+    if ((Tangerine365\lib\Get::sett('htmledit_image_godadmin') && $level_id == ADMIN_GROUP_GODADMIN) ||
+        ((Tangerine365\lib\Get::sett('htmledit_image_admin')) && ($level_id == ADMIN_GROUP_ADMIN)) ||
+        ((Tangerine365\lib\Get::sett('htmledit_image_user')) && ($level_id == ADMIN_GROUP_USER))) {
         return true;
     } else {
         return false;
@@ -113,9 +114,9 @@ function show_personal_media(&$out, &$lang)
 
     $url = getPopupBaseUrl();
     $tab = new Table();
-    $user_id = (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $user_id = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
-    //if(FormaLms\lib\Get::sett('hteditor') == 'tinymce') {
+    //if(Tangerine365\lib\Get::sett('hteditor') == 'tinymce') {
 
     $GLOBALS['page']->add('<script type="text/javascript">'
         . 'var FileBrowserDialogue = {
@@ -196,7 +197,7 @@ function show_personal_media(&$out, &$lang)
             $sel_url = $url . '&amp;op=select&amp;from=personal&amp;type=' . $type . '&amp;item_id=' . $row['id'];
             $img = '<img src="' . getPathImage() . 'standard/download.png" alt="' . $lang->def('_ATTACHMENT') . '" title="' . $lang->def('_ATTACHMENT') . "\" />\n";
             $rowcnt[] = '<a href="' . $sel_url . '" '
-                . (FormaLms\lib\Get::sett('hteditor') == 'tinymce'
+                . (Tangerine365\lib\Get::sett('hteditor') == 'tinymce'
                     ? 'onclick="FileBrowserDialogue.mySubmit(\'' . $site_url . $row['real_fname'] . '\'); return false;"' : '')
                 . '>'
                 . $img . "</a>\n";
@@ -259,7 +260,7 @@ function ins_personal_media()
     include_once _base_ . '/lib/lib.multimedia.php';
 
     $url = getPopupBaseUrl() . '&amp;op=personal';
-    $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
     $is_streaming = false;
     if ((isset($_FILES['file']['name'])) && (!empty($_FILES['file']['name']))) {
@@ -284,7 +285,7 @@ function ins_personal_media()
     }
 
     if (!$is_streaming) {
-        $valid_ext = explode(',', FormaLms\lib\Get::sett('file_upload_whitelist', ''));
+        $valid_ext = explode(',', Tangerine365\lib\Get::sett('file_upload_whitelist', ''));
         $ext = strtolower(end(explode('.', $fname)));
         if (!in_array($ext, $valid_ext)) {
             Util::jump_to($url . '&result=invalid_ext');
@@ -319,7 +320,7 @@ function del_personal_media(&$out, &$lang)
     } elseif (isset($_POST['conf_del'])) {
         $id = sanitizeInt($_POST['id']);
 
-        $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $qtxt = 'SELECT real_fname FROM ' . $GLOBALS['prefix_fw'] . '_user_file ';
         $qtxt .= "WHERE id='" . $id . "' AND user_idst='" . $user_id . "' AND type='image'";
@@ -341,7 +342,7 @@ function del_personal_media(&$out, &$lang)
     } else {
         //load info
         $id = (int) importVar('item_id');
-        $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         list($fname) = sql_fetch_row(sql_query('
 		SELECT fname
 		FROM ' . $GLOBALS['prefix_fw'] . "_user_file
@@ -387,7 +388,7 @@ function select_media(&$out, &$lang)
                 exit("You can't access!");
             }
 
-            $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
             $path = _USER_FPATH_INTERNAL;
             $relative_path = _USER_FPATH;
             $preview_path = _USER_FPATH;
@@ -462,7 +463,7 @@ function select_media(&$out, &$lang)
             } else {
                 $cut_from = strlen($GLOBALS['where_files_relative']);
                 $base_relative_path = $GLOBALS['base_where_files_relative'] . substr($relative_path, $cut_from);
-                $current_pl = FormaLms\lib\Get::cur_plat();
+                $current_pl = Tangerine365\lib\Get::cur_plat();
                 $site_file_path = (getPLSetting($current_pl, 'url') . $base_relative_path);
                 $code = getEmbedPlay($site_file_path, $src, false, false, false, false, false, false, true);
             }
@@ -494,7 +495,7 @@ function addMediaPopupJS($src)
 {
     $res = '';
 
-    $sn = FormaLms\lib\Get::cur_plat();
+    $sn = Tangerine365\lib\Get::cur_plat();
 
     $path = (strlen(dirname($_SERVER['PHP_SELF'])) != 1 ? dirname($_SERVER['PHP_SELF']) : '') . '/';
     $path .= $GLOBALS['where_files_relative']; //."/";

@@ -4,11 +4,11 @@
 // to the Knowledge Assistant's, the provider factory, usage counting and the monthly allowance (per tenant), the rate limiter,
 // the embeddings (storage, comparing, ranking), the file reader, and that AiCore depends on none of the plugins built on it.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 
 $stub = sys_get_temp_dir() . '/aicore_test_' . getmypid();
 @mkdir($stub, 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
+file_put_contents($stub . '/get.php', '<?php namespace Tangerine365\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
 require_once $stub . '/get.php';
 
 spl_autoload_register(static function (string $class): void {
@@ -21,7 +21,7 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use Plugin\KnowledgeAssistant\Core\Ai\AiException;
 use Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface;
 use Plugin\KnowledgeAssistant\Core\Ai\AiResponse;

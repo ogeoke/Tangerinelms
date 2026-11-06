@@ -3,7 +3,7 @@ ini_set('display_errors', 'off');
 error_reporting(0);
 
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../../');
 require_once dirname(__DIR__,3) . '/base.php';
 
@@ -73,7 +73,7 @@ function minutesUntilCourseDate($dateColumn, $hourColumn, $unsetMinutes)
 
 function getCourseReminderBaseDate()
 {
-    return \FormaLms\lib\Get::sett('coursereminder_reminder_start_date', '');
+    return \Tangerine365\lib\Get::sett('coursereminder_reminder_start_date', '');
 }
 
 /**
@@ -200,7 +200,7 @@ function handleCourseEndReminder($reminder, $intervals, $courseFilter)
 
 
 function addReminderToQueue($notificationData) {
-    $maxAttempt = (int)\FormaLms\lib\Get::sett('coursereminder_reminder_max_attempt', '3');
+    $maxAttempt = (int)\Tangerine365\lib\Get::sett('coursereminder_reminder_max_attempt', '3');
     //$mailDataJson = json_encode($notificationData);
     $mailDataJson = serialize($notificationData);
 

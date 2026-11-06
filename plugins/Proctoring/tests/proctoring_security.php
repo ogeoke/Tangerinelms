@@ -4,7 +4,7 @@
 // No database and no browser: the queries are recorded and answered with prepared rows.
 
 namespace {
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 define('PROCTORING_TEST', 1);
 
 $GLOBALS['queries'] = [];
@@ -38,7 +38,7 @@ function getTenantQuery($table, $alias = '')
 }
 class Model { public function __construct() {} }
 }
-namespace FormaLms\db {
+namespace Tangerine365\db {
     class DbConn { public static function getInstance() { return new self(); } }
 }
 namespace {

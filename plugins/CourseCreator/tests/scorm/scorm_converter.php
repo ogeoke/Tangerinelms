@@ -4,11 +4,11 @@
 // (on files built here), the package (manifest, pages, zip) against the rules the LMS applies to an uploaded package, the
 // storage of finished packages, and the screens. Where ffmpeg is installed it also converts a real video.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 
 $stub = sys_get_temp_dir() . '/sc_test_' . getmypid();
 @mkdir($stub, 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
+file_put_contents($stub . '/get.php', '<?php namespace Tangerine365\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
 require_once $stub . '/get.php';
 define('_files_', $stub . '/files');
 @mkdir(_files_, 0777, true);
@@ -35,7 +35,7 @@ if (!class_exists('Util', false)) {
     }
 }
 require_once __DIR__ . '/../../src/Support/CurrentCourse.php';   // the importer makes the course the current one while it adds the package
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use Plugin\CourseCreator\Scorm\Convert\DocxConverter;
 use Plugin\CourseCreator\Scorm\Convert\MediaTranscoder;
 use Plugin\CourseCreator\Scorm\Convert\OoxmlPackage;

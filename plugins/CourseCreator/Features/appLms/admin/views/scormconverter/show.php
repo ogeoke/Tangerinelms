@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tr = static function (string $s, array $v = []): string {
     return \Plugin\KnowledgeAssistant\Core\Support\Text::t($s, $v, 'coursecreator');
 };
@@ -20,7 +20,7 @@ $mb = static function (int $bytes): string {
 echo '<div class="cc-head">' . getContentHeader($tr('SCORM packages from files'), []) . '<a class="cc-back" href="index.php?r=lms/lomanager/show">&laquo; ' . $tr('Back') . '</a>' . '</div>';
 ?>
 
-<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
+<link rel="stylesheet" href="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
 <div class="std_block cc-page">
     <p><?= $tr('Turn your videos, audio, PDFs, Word documents, PowerPoint presentations, pictures and text files into a SCORM package. Each file becomes one lesson that tells the LMS when the learner has completed it. You can then add the package to a course straight away, or download it and upload it as a SCORM learning object, like any other SCORM package.') ?></p>
 

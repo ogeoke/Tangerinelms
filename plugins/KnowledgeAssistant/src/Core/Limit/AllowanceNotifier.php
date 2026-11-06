@@ -102,7 +102,7 @@ class AllowanceNotifier extends SqlRepository
     private function accountLink(): string
     {
         try {
-            return class_exists('\\FormaLms\\lib\\Get') && method_exists('\\FormaLms\\lib\\Get', 'site_url') ? rtrim((string)\FormaLms\lib\Get::site_url(), '/') . '/appCore/index.php?r=adm/knowledgeaccount/show' : '';
+            return class_exists('\\Tangerine365\\lib\\Get') && method_exists('\\Tangerine365\\lib\\Get', 'site_url') ? rtrim((string)\Tangerine365\lib\Get::site_url(), '/') . '/appCore/index.php?r=adm/knowledgeaccount/show' : '';
         } catch (\Throwable $e) {
             return '';
         }

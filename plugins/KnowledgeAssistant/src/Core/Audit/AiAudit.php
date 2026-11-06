@@ -3,7 +3,7 @@
 namespace Plugin\KnowledgeAssistant\Core\Audit;
 
 /**
- * How the AI plugins write to the LMS audit log (FormaLms\lib\Audit\AuditLog), in one shape:
+ * How the AI plugins write to the LMS audit log (Tangerine365\lib\Audit\AuditLog), in one shape:
  *
  *   - what is recorded is WHAT was done and to WHICH thing (the feature, a draft or course, counts, the reason a call failed), never the words:
  *     no question, answer, lesson text, description of a picture, alt text or learner message goes in, and no key or address;
@@ -35,7 +35,7 @@ final class AiAudit
         try {
             $event = ['summary' => $summary, 'event_type' => $eventType, 'category' => $category, 'result' => $result, 'context' => self::clean($context)];
             if (self::available()) {
-                $event['resource'] = \FormaLms\lib\Audit\AuditLog::resource($resource[0], $resource[1] ?? null, $resource[2] ?? null, ['label' => $resource[3] ?? ucfirst((string)$resource[0])]);
+                $event['resource'] = \Tangerine365\lib\Audit\AuditLog::resource($resource[0], $resource[1] ?? null, $resource[2] ?? null, ['label' => $resource[3] ?? ucfirst((string)$resource[0])]);
             }
             if ($changes) {
                 $event['changes'] = $changes;
@@ -46,7 +46,7 @@ final class AiAudit
                 return;
             }
             if (self::available()) {
-                \FormaLms\lib\Audit\AuditLog::record($action, $event);
+                \Tangerine365\lib\Audit\AuditLog::record($action, $event);
             }
         } catch (\Throwable $e) {
             // auditing is best effort: it must never stop what was being audited
@@ -121,7 +121,7 @@ final class AiAudit
 
     private static function available(): bool
     {
-        return class_exists('FormaLms\\lib\\Audit\\AuditLog');
+        return class_exists('Tangerine365\\lib\\Audit\\AuditLog');
     }
 
     /** the context as text only: a value that is not scalar is dropped, and a long one is cut */

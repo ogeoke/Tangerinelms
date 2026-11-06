@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class ProctoringAlmsController extends AlmsController
 {
@@ -49,7 +49,7 @@ class ProctoringAlmsController extends AlmsController
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
             case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
         }
@@ -69,12 +69,12 @@ class ProctoringAlmsController extends AlmsController
     public function attempts()
     {
         $filter = [
-            'q' => (string) FormaLms\lib\Get::req('q', DOTY_STRING, ''),
-            'risk' => (string) FormaLms\lib\Get::req('risk', DOTY_ALPHANUM, ''),
-            'status' => (string) FormaLms\lib\Get::req('status', DOTY_ALPHANUM, ''),
-            'course' => (string) FormaLms\lib\Get::req('course', DOTY_ALPHANUM, ''),
+            'q' => (string) Tangerine365\lib\Get::req('q', DOTY_STRING, ''),
+            'risk' => (string) Tangerine365\lib\Get::req('risk', DOTY_ALPHANUM, ''),
+            'status' => (string) Tangerine365\lib\Get::req('status', DOTY_ALPHANUM, ''),
+            'course' => (string) Tangerine365\lib\Get::req('course', DOTY_ALPHANUM, ''),
         ];
-        $data = $this->model->getAttempts($filter, (int) FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $data = $this->model->getAttempts($filter, (int) Tangerine365\lib\Get::req('page', DOTY_INT, 1));
         $this->feedback();
         $this->render('attempts', $data + ['filter' => $filter, 'courses' => $this->model->getCourses()]);
     }
@@ -84,8 +84,8 @@ class ProctoringAlmsController extends AlmsController
     {
         require_once __DIR__ . '/../../../lib/ProctoringGuard.php';
         require_once __DIR__ . '/../../../lib/ProctoringReview.php';
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $idTrack = ProctoringGuard::trackId((string) Tangerine365\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
         $ok = $_SERVER['REQUEST_METHOD'] === 'POST'
             && ProctoringGuard::canReview($idTrack, (int) $user->getIdSt(), (string) $user->getUserLevelId())
             && ProctoringReview::clear($idTrack, (int) $user->getIdSt());
@@ -97,7 +97,7 @@ class ProctoringAlmsController extends AlmsController
     {
         $messages = ['ok' => 'The flag was cleared.', 'held' => 'The recording is kept: it will not be deleted by the daily job.', 'released' => 'The hold was released: the recording follows the normal number of days.',
             'deleted' => 'The recording was deleted. The violations of the attempt are kept.', 'saved' => 'The space was saved.', 'nospace' => 'Recordings are kept for 90 days. To keep a recording longer, your account needs more space: ask for more space.'];
-        $result = (string) FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '');
+        $result = (string) Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '');
         if (isset($messages[$result])) {
             UIFeedback::info($messages[$result]);
         } elseif ($result === 'err') {
@@ -108,7 +108,7 @@ class ProctoringAlmsController extends AlmsController
     /** the administrators and the teachers of the course may act on the recording of an attempt */
     private function mayReview(int $idTrack): bool
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         return $idTrack > 0 && ProctoringGuard::canReview($idTrack, (int) $user->getIdSt(), (string) $user->getUserLevelId());
     }
@@ -117,9 +117,9 @@ class ProctoringAlmsController extends AlmsController
     public function hold()
     {
         require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
-        $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
-        $on = FormaLms\lib\Get::req('on', DOTY_ALPHANUM, '') === '1';
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $idTrack = ProctoringGuard::trackId((string) Tangerine365\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
+        $on = Tangerine365\lib\Get::req('on', DOTY_ALPHANUM, '') === '1';
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if ($on && !ProctoringRetention::canKeep(ProctoringRetention::currentTenant())) {
             Util::jump_to('index.php?r=alms/proctoring/attempts&result=nospace');
 
@@ -133,8 +133,8 @@ class ProctoringAlmsController extends AlmsController
     public function deletevideo()
     {
         require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
-        $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $idTrack = ProctoringGuard::trackId((string) Tangerine365\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $ok = $_SERVER['REQUEST_METHOD'] === 'POST' && $this->mayReview($idTrack) && ProctoringRetention::delete($idTrack, ProctoringRetention::REASON_MANUAL, (int) $user->getIdSt());
         Util::jump_to('index.php?r=alms/proctoring/attempts&result=' . ($ok ? 'deleted' : 'err'));
     }
@@ -145,7 +145,7 @@ class ProctoringAlmsController extends AlmsController
         require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
         $this->feedback();
         $tenant = ProctoringRetention::currentTenant();
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $cloud = function_exists('isCloudInstance') && isCloudInstance();
         $platform = $cloud && $tenant === null && $user->getUserLevelId() === ADMIN_GROUP_GODADMIN;
         $this->render('storage', [
@@ -164,12 +164,12 @@ class ProctoringAlmsController extends AlmsController
     public function setlimit()
     {
         require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $allowed = $_SERVER['REQUEST_METHOD'] === 'POST' && function_exists('isCloudInstance') && isCloudInstance() && ProctoringRetention::currentTenant() === null && $user->getUserLevelId() === ADMIN_GROUP_GODADMIN;
         $ok = false;
         if ($allowed) {
-            $tenant = (string) FormaLms\lib\Get::req('tenant', DOTY_ALPHANUM, '');
-            $mb = trim((string) FormaLms\lib\Get::req('mb', DOTY_ALPHANUM, ''));
+            $tenant = (string) Tangerine365\lib\Get::req('tenant', DOTY_ALPHANUM, '');
+            $mb = trim((string) Tangerine365\lib\Get::req('mb', DOTY_ALPHANUM, ''));
             if (ctype_digit($tenant) && ($mb === '' || ctype_digit($mb))) {
                 $ok = ProctoringRetention::setLimit((int) $tenant, $mb === '' ? null : (int) $mb, (int) $user->getIdSt());
             }

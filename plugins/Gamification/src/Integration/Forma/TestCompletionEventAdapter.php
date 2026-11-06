@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Repositories\LmsSourceRepository;
@@ -45,7 +45,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * decided emit test.completed only. score is the effective score, set only
  * for percentage tests (point_type 1, 0-100).
  */
-final class TestCompletionEventAdapter implements FormaEventAdapter
+final class TestCompletionEventAdapter implements Tangerine365EventAdapter
 {
     public const ENDED = ['valid', 'not_checked', 'passed', 'not_passed'];
     public const CORRECTION_EVENT = 'lms.lo_user.updated';

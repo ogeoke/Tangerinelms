@@ -7,7 +7,7 @@ use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\DbException;
 use Plugin\Gamification\Infrastructure\SqlValue;
 use Plugin\Gamification\Infrastructure\TenantScope;
-use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;

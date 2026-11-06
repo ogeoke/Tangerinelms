@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 // --------------------------------------------------------------------------------------------------------------------
 // Main object
@@ -48,7 +49,7 @@ class sys_forum
     public function __construct($platform, $key1, $key2 = 0, $key3 = null)
     {
         $this->out = &$GLOBALS['page'];
-        $this->lang = FormaLanguage::createInstance('sysforum', $platform);
+        $this->lang = Tangerine365Language::createInstance('sysforum', $platform);
 
         if ($key1 == '') {
             echo "error: The thread key couldn't be null<br />\n";
@@ -293,9 +294,9 @@ class sys_forum
 
         $ini = importVar('ini', true, 0);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        $path = _files_ . '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+        $path = _files_ . '/appCore/' . Tangerine365\lib\Get::sett('pathphoto');
 
         $mod_perm = $perm['can_moderate'];
         $read_perm = $perm['can_read'];
@@ -403,7 +404,7 @@ class sys_forum
                 $action .= '</a>';
             }
 
-            if ($author == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() && ($write_perm || $mod_perm) && !$locked_m && $author != '1') {
+            if ($author == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() && ($write_perm || $mod_perm) && !$locked_m && $author != '1') {
                 $action .= ' <a href="' . $url . '&amp;sf_op=modmessage' . $pbtxt . '&amp;idMessage=' . $idM . $this->getUrlExtra() . '">'
                         . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $this->lang->def('_MOD') . '" title="' . $this->lang->def('_MOD') . '" /></a>';
             }
@@ -579,7 +580,7 @@ class sys_forum
             $name_file = $this->save_file($_FILES['attach']);
         }
 
-        $author = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $author = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $ins_mess_query = '
 		INSERT INTO ' . $this->prefix . '_sysforum
 		SET ' . get_sql_tk_str($tk, '', ', ') . ",
@@ -631,7 +632,7 @@ class sys_forum
             return;
         }
 
-        if ($author != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+        if ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
             return;
         }
 
@@ -697,7 +698,7 @@ class sys_forum
             exit("You can't access!");
         }
 
-        if ($author != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+        if ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
             return;
         }
 
@@ -738,7 +739,7 @@ class sys_forum
 			textof = '" . sanitizeData($_POST['textof']) . "'
 			" . ($name_file != '' ? ",attach = '" . sanitizeData($name_file) . "'" : '') . "
 		WHERE idMessage = $idMessage AND
-			author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+			author = '" . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
 
         if (!sql_query($ins_mess_query)) {
             errorCommunication($this->lang->def('_ERRINSFORUM'));

@@ -10,7 +10,7 @@
  * Nothing in a message is what a learner typed or said, and a message to a learner never lists other learners.
  */
 
-defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/ProctoringRetention.php';
 require_once __DIR__ . '/ProctoringEvents.php';
@@ -29,7 +29,7 @@ final class ProctoringNotify
     public static function siteUrl(): string
     {
         try {
-            return class_exists('\\FormaLms\\lib\\Get') && method_exists('\\FormaLms\\lib\\Get', 'site_url') ? rtrim((string) \FormaLms\lib\Get::site_url(), '/') . '/' : '';
+            return class_exists('\\Tangerine365\\lib\\Get') && method_exists('\\Tangerine365\\lib\\Get', 'site_url') ? rtrim((string) \Tangerine365\lib\Get::site_url(), '/') . '/' : '';
         } catch (\Throwable $e) {
             return '';
         }
@@ -102,7 +102,7 @@ final class ProctoringNotify
         if (!function_exists('sql_query')) {
             return 0;
         }
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $where = '';
         if ($user->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
@@ -119,7 +119,7 @@ final class ProctoringNotify
     public static function bellItem(): string
     {
         try {
-            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             if (!in_array($user->getUserLevelId(), [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], true)) {
                 return '';
             }

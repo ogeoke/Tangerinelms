@@ -1,15 +1,16 @@
 <?php
 
-namespace FormaLms\lib\Helpers;
+namespace Tangerine365\lib\Helpers;
 
 use ReflectionClass;
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -157,7 +158,7 @@ class HelperTool
     }
 
     public static function getSysVariable($parentid, $code='') {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $records = [];
 
         $parentIdQuery = !empty($parentid) ? "AND parent_id='$parentid' " : "";
@@ -173,9 +174,9 @@ class HelperTool
             // a full list (dropdowns): hide disciplines that are still waiting for approval, except the
             // ones the current user added. A lookup by code is never filtered, so a profile can always
             // show its own value.
-            $codeQuery = \FormaLms\lib\CvImport\DisciplineApproval::visibilityClause(
-                (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
-                \FormaLms\lib\CvImport\DisciplineApproval::isAvailable()
+            $codeQuery = \Tangerine365\lib\CvImport\DisciplineApproval::visibilityClause(
+                (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
+                \Tangerine365\lib\CvImport\DisciplineApproval::isAvailable()
             );
         }
 
@@ -184,7 +185,7 @@ class HelperTool
         $tenantQuery = '';
         if (function_exists('getCurrentTenantId')) {
             try {
-                $tenantQuery = \FormaLms\lib\CvImport\DisciplineApproval::tenantClause(getCurrentTenantId());
+                $tenantQuery = \Tangerine365\lib\CvImport\DisciplineApproval::tenantClause(getCurrentTenantId());
             } catch (\Throwable $e) {
                 $tenantQuery = ''; // no session (a scheduled job): no tenant to scope to
             }

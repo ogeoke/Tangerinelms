@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class UserselectorWidgetController extends Controller
 {
@@ -37,15 +38,15 @@ class UserselectorWidgetController extends Controller
      */
     protected function _selectAllUsers()
     {
-        $idOrg = 0; //FormaLms\lib\Get::req('id_org', DOTY_INT, 0);
-        $descendants = false; //(FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $learning_filter = FormaLms\lib\Get::req('learning_filter', DOTY_STRING, 'none');
+        $idOrg = 0; //Tangerine365\lib\Get::req('id_org', DOTY_INT, 0);
+        $descendants = false; //(Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $learning_filter = Tangerine365\lib\Get::req('learning_filter', DOTY_STRING, 'none');
         $searchFilter = [
             'text' => $filter_text,
-            'suspended' => (FormaLms\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
+            'suspended' => (Tangerine365\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
         ];
-        $dyn_filter = $this->_getDynamicFilter(FormaLms\lib\Get::req('dyn_filter', DOTY_STRING, ''));
+        $dyn_filter = $this->_getDynamicFilter(Tangerine365\lib\Get::req('dyn_filter', DOTY_STRING, ''));
         if ($dyn_filter !== false) {
             $searchFilter['dyn_filter'] = $dyn_filter;
         }
@@ -78,7 +79,7 @@ class UserselectorWidgetController extends Controller
      */
     public function getusertabledataTask()
     {
-        $op = FormaLms\lib\Get::req('op', DOTY_MIXED, false);
+        $op = Tangerine365\lib\Get::req('op', DOTY_MIXED, false);
         switch ($op) {
             case 'selectall':
                 $this->_selectAllUsers();
@@ -87,29 +88,29 @@ class UserselectorWidgetController extends Controller
                 break;
         }
 
-        $idOrg = FormaLms\lib\Get::req('id_org', DOTY_INT, 0);
-        $descendants = false; //(FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $learning_filter = FormaLms\lib\Get::req('learning_filter', DOTY_STRING, 'none');
+        $idOrg = Tangerine365\lib\Get::req('id_org', DOTY_INT, 0);
+        $descendants = false; //(Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $learning_filter = Tangerine365\lib\Get::req('learning_filter', DOTY_STRING, 'none');
 
-        $var_fields = FormaLms\lib\Get::req('_dyn_field', DOTY_MIXED, []);
+        $var_fields = Tangerine365\lib\Get::req('_dyn_field', DOTY_MIXED, []);
         if (stristr($sort, '_dyn_field_') !== false) {
             $index = str_replace('_dyn_field_', '', $sort);
             $sort = $var_fields[(int)$index];
         }
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = [
             'text' => $filter_text,
-            'suspended' => (FormaLms\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
+            'suspended' => (Tangerine365\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
         ];
 
-        $dyn_filter = $this->_getDynamicFilter(FormaLms\lib\Get::req('dyn_filter', DOTY_ALPHANUM, ''));
+        $dyn_filter = $this->_getDynamicFilter(Tangerine365\lib\Get::req('dyn_filter', DOTY_ALPHANUM, ''));
         if ($dyn_filter !== false) {
             $searchFilter['dyn_filter'] = $dyn_filter;
         }
@@ -138,7 +139,7 @@ class UserselectorWidgetController extends Controller
         $fman = new FieldList();
         $date_fields = $fman->getFieldsByType('date');
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $idst_org = $acl_man->getGroupST('/oc_' . (int)$idOrg);
         $output_results = [];
         if (is_array($list) && count($list) > 0) {
@@ -208,14 +209,14 @@ class UserselectorWidgetController extends Controller
 
     protected function _selectAllGroups()
     {
-        $filter = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
         $output = $this->group_model->getAllGroups($filter, true);
         echo $this->json->encode($output);
     }
 
     public function getgrouptabledataTask()
     {
-        $op = FormaLms\lib\Get::req('op', DOTY_MIXED, false);
+        $op = Tangerine365\lib\Get::req('op', DOTY_MIXED, false);
         switch ($op) {
             case 'selectall':
                 $this->_selectAllGroups();
@@ -224,13 +225,13 @@ class UserselectorWidgetController extends Controller
                 break;
         }
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
-        $learning_filter = FormaLms\lib\Get::req('learning_filter', DOTY_STRING, 'none');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
+        $learning_filter = Tangerine365\lib\Get::req('learning_filter', DOTY_STRING, 'none');
 
         $pagination = [
             'startIndex' => $startIndex,
@@ -243,7 +244,7 @@ class UserselectorWidgetController extends Controller
 
         //format models' data
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             foreach ($list as $record) {
                 $_groupid = $acl_man->relativeId($record->groupid);
@@ -314,7 +315,7 @@ class UserselectorWidgetController extends Controller
             return 0;
         }
         $arr = explode('_', $node_id);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $groupid = $acl_man->getGroupId((int)$arr[0]);
 
         return (int)str_replace('/oc_', '', $groupid);
@@ -322,13 +323,13 @@ class UserselectorWidgetController extends Controller
 
     public function getorgcharttreedataTask()
     {
-        $command = FormaLms\lib\Get::req('command', DOTY_ALPHANUM, '');
+        $command = Tangerine365\lib\Get::req('command', DOTY_ALPHANUM, '');
 
         switch ($command) {
             case 'expand':
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_STRING, '');
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_STRING, '');
                 $idOrg = $this->_getIdOrgByNodeId($node_id);
-                $initial = (FormaLms\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
+                $initial = (Tangerine365\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
                 $_conversion_table = $this->user_model->getOrgchartIdstConversionTable();
 
                 if ($initial) {
@@ -368,12 +369,12 @@ class UserselectorWidgetController extends Controller
                 break;
 
             case 'set_selected_node':
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_STRING, '');
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_STRING, '');
                 $idOrg = $this->_getIdOrgByNodeId($node_id);
                 $this->_setSelectedNode($idOrg);
                 break;
         }
-        /*$node_id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        /*$node_id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($node_id >= 0) {
             $output = $this->user_model->getNodesById($node_id);
             echo $this->json->encode($output);
@@ -384,14 +385,14 @@ class UserselectorWidgetController extends Controller
 
     protected function _selectAllFncroles()
     {
-        $filter = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
         $output = $this->fncrole_model->getAllFunctionalRoles($filter, true);
         echo $this->json->encode($output);
     }
 
     public function getfncroletabledataTask()
     {
-        $op = FormaLms\lib\Get::req('op', DOTY_MIXED, false);
+        $op = Tangerine365\lib\Get::req('op', DOTY_MIXED, false);
         switch ($op) {
             case 'selectall':
                 $this->_selectAllFncroles();
@@ -400,12 +401,12 @@ class UserselectorWidgetController extends Controller
                 break;
         }
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
 
         $pagination = [
             'startIndex' => $startIndex,
@@ -418,7 +419,7 @@ class UserselectorWidgetController extends Controller
 
         //format models' data
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             foreach ($list as $record) {
                 $_description = strip_tags($record->description);

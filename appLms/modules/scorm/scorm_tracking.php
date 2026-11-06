@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @module Module to handle scorm tracking of lessons
@@ -20,8 +21,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @copyright 2004
  */
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/config.scorm.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_utils.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/config.scorm.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_utils.php');
 
 $direct_access_params['cmi.core.student_id'] = 'student_id';
 $direct_access_params['cmi.core.student_name'] = 'student_name';
@@ -90,7 +91,7 @@ class Scorm_Tracking
         $this->xmldoc = null;
         $this->tracktable = $GLOBALS['prefix_lms'] . '_scorm_tracking';
         $this->historytable = $GLOBALS['prefix_lms'] . '_scorm_tracking_history';
-        $this->db = \FormaLms\db\Dbconn::getInstance();
+        $this->db = \Tangerine365\db\Dbconn::getInstance();
 
         // Find the idtrack for this peer iditem, iduser
         if ($idUser === null) {
@@ -254,7 +255,7 @@ class Scorm_Tracking
 
     public function precompileXmlDoc()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm-' . $this->scormVersion . '.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm-' . $this->scormVersion . '.php');
         $root = $this->xmldoc->createElement('trackobj');
         $this->xmldoc->appendChild($root);
         $root->setAttribute('iduser', $this->idUser);
@@ -579,7 +580,7 @@ class Scorm_Tracking
      */
     public function setParamXML($xmldoc)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm-' . $this->scormVersion . '.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm-' . $this->scormVersion . '.php');
         $arrFields = [];
         $xpath = new DDomXPath($xmldoc);
         foreach ($GLOBALS['xpathwritedb'] as $fieldName => $xpathquery) {

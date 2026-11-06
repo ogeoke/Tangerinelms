@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Module_Homerepo extends LmsModule
 {
@@ -41,7 +42,7 @@ class Module_Homerepo extends LmsModule
     {
         require_once _lms_ . '/modules/homerepo/homerepo.php';
         $ready = false;
-        $this->lang = FormaLanguage::createInstance('homerepo', 'lms');
+        $this->lang = Tangerine365Language::createInstance('homerepo', 'lms');
         if (isset($_GET['shr']) && false) {
             // reload from previously saved session
             require_once _adm_ . '/lib/lib.sessionsave.php';
@@ -58,12 +59,12 @@ class Module_Homerepo extends LmsModule
         }
         if (!$ready) {
             // contruct and initialize TreeView to manage public repository
-            $this->repoDb = new HomerepoDirDb($GLOBALS['prefix_lms'] . '_homerepo', \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $this->repoDb = new HomerepoDirDb($GLOBALS['prefix_lms'] . '_homerepo', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
             /* TODO: ACL
             if( !funAccess('pubrepoedit','MOD', TRUE, 'pubrepo' ) ) {
                 $repoDb->setFilterVisibility( TRUE );
-                $repoDb->setFilterAccess( \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() );
+                $repoDb->setFilterAccess( \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() );
             }*/
 
             $this->treeView = new RepoTreeView($this->repoDb, 'homerepo', Lang::t('_HOMEREPOROOTNAME', 'storage', 'lms'));
@@ -71,7 +72,7 @@ class Module_Homerepo extends LmsModule
 
             require_once _adm_ . '/lib/lib.sessionsave.php';
             $saveObj = new Session_Save();
-            $saveName = 'homerepo' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $saveName = 'homerepo' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
             if ($saveObj->nameExists($saveName)) {
                 $this->treeView->setState($saveObj->load($saveName));
                 $ready = true;
@@ -197,7 +198,7 @@ class Module_Homerepo extends LmsModule
                 // save state
                 require_once _adm_ . '/lib/lib.sessionsave.php';
                 $saveObj = new Session_Save();
-                $saveName = $saveObj->getName('homerepo' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+                $saveName = $saveObj->getName('homerepo' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
                 $saveObj->save($saveName, $this->treeView->getState());
 
                 $GLOBALS['page']->add(
@@ -210,7 +211,7 @@ class Module_Homerepo extends LmsModule
                 // save state
                 require_once _adm_ . '/lib/lib.sessionsave.php';
                 $saveObj = new Session_Save();
-                $saveName = $saveObj->getName('homerepo' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+                $saveName = $saveObj->getName('homerepo' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
                 $saveObj->save($saveName, $this->treeView->getState());
 
                 // start learning object creation
@@ -223,7 +224,7 @@ class Module_Homerepo extends LmsModule
                 // save state
                 require_once _adm_ . '/lib/lib.sessionsave.php';
                 $saveObj = new Session_Save();
-                $saveName = $saveObj->getName('homerepo' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+                $saveName = $saveObj->getName('homerepo' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
                 $saveObj->save($saveName, $this->treeView->getState());
 
                 $folder = $this->repoDb->getFolderById($this->treeView->getSelectedFolderId());
@@ -236,7 +237,7 @@ class Module_Homerepo extends LmsModule
                 // save state
                 require_once _adm_ . '/lib/lib.sessionsave.php';
                 $saveObj = new Session_Save();
-                $saveName = $saveObj->getName('homerepo' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+                $saveName = $saveObj->getName('homerepo' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
                 $saveObj->save($saveName, $this->treeView->getState());
 
                 $folder = $this->repoDb->getFolderById($this->treeView->getItemToPlay());

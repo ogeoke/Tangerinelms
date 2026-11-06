@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tr = static function (string $s, array $v = []): string {
     return \Plugin\KnowledgeAssistant\Core\Support\Text::t($s, $v, 'coursecreator');
 };
@@ -20,7 +20,7 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
 echo '<div class="cc-head">' . getContentHeader($isCourse ? $tr('Course made from a draft') : ($isFaqs ? $tr('Draft FAQ answers') : ($isQuestions ? $tr('Draft test questions') : $tr('Draft description and outline'))), []) . '<a class="cc-back" href="index.php?r=lms/lomanager/show">&laquo; ' . $tr('Back') . '</a>' . '</div>';
 $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $tr('Discarded'), 'creating' => $tr('Creating')];
 ?>
-<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
+<link rel="stylesheet" href="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
 <div class="std_block cc-page">
     <p>
         <?= $tr('Course:') ?> <strong><?= $e($draft['course']['name']) ?></strong> &middot; <?= $tr('Status:') ?> <strong><?= $e($statusText[$draft['status']] ?? $draft['status']) ?></strong> &middot; <?= $tr('Made:') ?> <?= $e($draft['created_at']) ?>

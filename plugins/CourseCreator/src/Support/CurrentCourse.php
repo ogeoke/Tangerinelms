@@ -20,8 +20,8 @@ final class CurrentCourse
     {
         $had = array_key_exists('course_descriptor', $GLOBALS);
         $previous = $GLOBALS['course_descriptor'] ?? null;
-        if (method_exists('\FormaLms\lib\Forma', 'setCourse')) {
-            \FormaLms\lib\Forma::setCourse($courseId);
+        if (method_exists('\Tangerine365\lib\Tangerine365', 'setCourse')) {
+            \Tangerine365\lib\Tangerine365::setCourse($courseId);
         }
         try {
             return $work();

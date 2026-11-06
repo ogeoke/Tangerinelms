@@ -24,7 +24,7 @@ final class TenantScope
         if (self::$override !== null) {
             return self::$override;
         }
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $id = $user ? (int)$user->getIdSt() : 0;
 
         return $id > 0 ? self::ofUser($id) : 0;

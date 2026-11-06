@@ -3,7 +3,7 @@
 // The token top-ups, against a small database in memory (no LMS, no browser, no Paystack): the price bundles, the requests and the rule that a paid request adds its
 // tokens once, the credit that carries over and is spent only above the monthly allowance, the check of a Paystack payment, and the alerts at 70, 80, 90 and 100%.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 
 $pdo = new PDO('sqlite::memory:');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -46,7 +46,7 @@ function getCurrentTenantId() { return null; }
 
 $stub = sys_get_temp_dir() . '/topup_test_' . getmypid();
 @mkdir($stub, 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
+file_put_contents($stub . '/get.php', '<?php namespace Tangerine365\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
 require_once $stub . '/get.php';
 
 spl_autoload_register(static function (string $class): void {
@@ -136,7 +136,7 @@ check('credit: made on the first purchase, with the total bought', $credit->bala
 check('credit: spending takes only what there is, and never goes below nothing', $credit->consume(3, 400) === 400 && $credit->balance(3) === 600 && $credit->consume(3, 5000) === 600 && $credit->balance(3) === 0 && $credit->purchased(3) === 1000);
 
 // ---- a call above the allowance is paid from the credit, and a site with credit is not stopped
-\FormaLms\lib\Get::$settings['knowledgeassistant_monthly_token_limit'] = '1000';
+\Tangerine365\lib\Get::$settings['knowledgeassistant_monthly_token_limit'] = '1000';
 $credit->add(0, 500);
 $meter = new UsageMeter();
 $meter->record('x', 'chat', 900);
@@ -187,7 +187,7 @@ $GLOBALS['extra'] = [];
 \PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $body, array $att): string { $GLOBALS['sent'][] = [$recipients, $subject, $body, $def['class']]; return 'sent'; };
 \PluginEventNotifier::$extraMailer = static function (array $addresses, string $subject, string $body, array $att): void { $GLOBALS['extra'][] = [$addresses, $subject, $body]; };
 \PluginEventNotifier::$godIdsHook = static function (): array { return [1]; };
-\FormaLms\lib\Get::$settings['knowledgeassistant_alert_email'] = 'boss@example.com';
+\Tangerine365\lib\Get::$settings['knowledgeassistant_alert_email'] = 'boss@example.com';
 \PluginEventNotifier::$adminIdsHook = static function (?int $tenant): array { return $tenant === 7 ? [707] : ($tenant === 8 ? [708] : []); };
 $notifier = new AllowanceNotifier();
 $now = strtotime('2026-10-25 10:00:00');
@@ -221,7 +221,7 @@ $tn->notify($topup, 'rejected');
 check('events: a rejected request goes to the client event only', count($GLOBALS['sent']) === 1 && $GLOBALS['sent'][0][3] === 'AiTopupClient' && strpos($GLOBALS['sent'][0][1], 'not accepted') !== false);
 $defs = \Plugin\KnowledgeAssistant\Core\Support\AiEvents::all();
 check('events: the three AI notifications are described and put in the Event Manager by the plugin and by a migration', array_keys($defs) === ['AiAllowanceClient', 'AiTopupClient', 'AiPlatformAlert'] && substr_count(file_get_contents(__DIR__ . '/../../Plugin.php'), 'AiEvents::registerAll()') === 3 && is_file(__DIR__ . '/../../../../Migrations/Version20261026000400.php'));
-check('events: no AI message is sent straight by the mailer any more', strpos(file_get_contents(__DIR__ . '/../../src/Core/Limit/AllowanceNotifier.php'), 'FormaMailer') === false && strpos(file_get_contents(__DIR__ . '/../../src/Core/Topup/TopupNotifier.php'), 'FormaMailer') === false);
+check('events: no AI message is sent straight by the mailer any more', strpos(file_get_contents(__DIR__ . '/../../src/Core/Limit/AllowanceNotifier.php'), 'Tangerine365Mailer') === false && strpos(file_get_contents(__DIR__ . '/../../src/Core/Topup/TopupNotifier.php'), 'Tangerine365Mailer') === false);
 
 echo $failed === 0 ? "all top-up checks passed ($passed)\n" : "$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -21,9 +22,9 @@
  **/
 function scorm_userstat($idscorm_organization, $idUser, $idReference = null, $mvc = false)
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/CPManagerDb.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/RendererBase.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/CPManagerDb.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/RendererBase.php');
 
     // get idscorm_package
     $query = 'SELECT idscorm_package, org_identifier '
@@ -103,10 +104,10 @@ function decodeSessionTime($stime)
 // TODO: sourced from appLms/modules/organization/orgresults.php -- to be reviewed
 function getTrackingTable($id_user, $id_org, $idscorm_item, $idReference)
 {
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.table.php');
-    $tb = new Table(FormaLms\lib\Get::sett('visu_course'));
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.table.php');
+    $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
 
-    $lang = FormaLanguage::CreateInstance('organization', 'lms');
+    $lang = Tangerine365Language::CreateInstance('organization', 'lms');
 
     $h_type = ['', '', 'image', 'image', '', 'nowrap', 'image', 'image nowrap'];
     $h_content = [
@@ -166,10 +167,10 @@ function getTrackingTable($id_user, $id_org, $idscorm_item, $idReference)
 // TODO: sourced from appLms/modules/organization/orgresults.php -- to be reviewed
 function getHistoryTable($id_user, $id_org, $idscorm_item, $idReference)
 {
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.table.php');
-    $tb = new Table(FormaLms\lib\Get::sett('visu_course'));
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.table.php');
+    $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
 
-    $lang = FormaLanguage::CreateInstance('organization', 'lms');
+    $lang = Tangerine365Language::CreateInstance('organization', 'lms');
 
     $h_type = ['', '', '', '', ''];
     $h_content = [
@@ -254,7 +255,7 @@ function render_half_row($deep, $stack, $label, $isLast = false)
 function scorm_stat_getImage($deep, $deepPos, $isLast, $isEnd)
 {
     $imgLabel = '';
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/RendererBase.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/RendererBase.php');
     if ($deep == $deepPos) {
         // handle REND_TITLE
         $imgLabel = SCORMREND_TITLE;

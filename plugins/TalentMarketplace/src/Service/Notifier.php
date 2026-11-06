@@ -44,7 +44,7 @@ class Notifier
 
                 return;
             }
-            \FormaLms\lib\Mailer\FormaMailer::getInstance()->SendMail([$person['email']], $subject, $body);
+            \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$person['email']], $subject, $body);
         } catch (\Throwable $e) {
             // the status change stands even when the e-mail could not be sent
         }

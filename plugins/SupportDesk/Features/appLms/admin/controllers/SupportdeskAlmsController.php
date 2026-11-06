@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 require_once dirname(__FILE__) . '/../../../../lib/TicketAuditLogger.php';
 
@@ -33,13 +33,13 @@ class SupportdeskAlmsController extends AlmsController
         $this->requestObj = $this->request->request->all();
         $this->queryString = $this->request->query->all();
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.css?v=' . time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.js?v=' . time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.css?v=' . time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/SupportDesk/Features/appLms/admin/views/supportdesk/supportdesk.js?v=' . time();
 
-        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/bootstrap-icons/font/bootstrap-icons.min.css', true, true);
+        Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/bootstrap-icons/font/bootstrap-icons.min.css', true, true);
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
-        Util::get_js(\FormaLms\lib\Get::rel_path('base').'/templates/modern/assets/vendor_components/jquery.peity/jquery.peity.js', true, true);
+        Util::get_js(\Tangerine365\lib\Get::rel_path('base').'/templates/modern/assets/vendor_components/jquery.peity/jquery.peity.js', true, true);
     }
 
     /**
@@ -54,7 +54,7 @@ class SupportdeskAlmsController extends AlmsController
 
     private function handleMessages(): void
     {
-        $msg = \FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $msg = \Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
 
         switch (strtolower($msg)) {
             case 'ok':
@@ -112,10 +112,10 @@ class SupportdeskAlmsController extends AlmsController
     {
         $this->handleMessages();
 
-        $statusFilter = FormaLms\lib\Get::req('status', DOTY_MIXED, '');
-        $searchFilter = FormaLms\lib\Get::req('search', DOTY_MIXED, '');
-        $categoryFilter = FormaLms\lib\Get::req('category_id', DOTY_MIXED, '');
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $statusFilter = Tangerine365\lib\Get::req('status', DOTY_MIXED, '');
+        $searchFilter = Tangerine365\lib\Get::req('search', DOTY_MIXED, '');
+        $categoryFilter = Tangerine365\lib\Get::req('category_id', DOTY_MIXED, '');
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
 
         $filtered = !empty($searchFilter) || !empty($statusFilter) || !empty($categoryFilter);
         $tickets = $this->model->getTickets($statusFilter, $searchFilter, $categoryFilter, $page);
@@ -532,7 +532,7 @@ class SupportdeskAlmsController extends AlmsController
             'activeTab' => 'settings',
             'viewPath' => $this->viewPath(),
             'supportEmails' => $supportEmails,
-            'supportCC' => \FormaLms\lib\Get::sett('supportdesk_supportcc', ''),
+            'supportCC' => \Tangerine365\lib\Get::sett('supportdesk_supportcc', ''),
             'analytics' => $analytics,
             'model' => $this->model
         ];

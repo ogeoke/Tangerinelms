@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CodeManager
 {
@@ -118,11 +119,11 @@ class CodeManager
         $res = sql_query($query);
         if($res){
             updateTenantIdAfterInsert($this->_getCodeGroupsTable(), null, 'idCodeGroup');
-            \FormaLms\lib\Audit\AuditLog::record('Registration Code Group Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Group Creation', [
                 'summary' => 'Registration code group created',
                 'event_type' => 'code_group.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', null, stripslashes($title), ['label' => 'Code Group']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', null, stripslashes($title), ['label' => 'Code Group']),
             ]);
         }
         return $res;
@@ -151,11 +152,11 @@ class CodeManager
 
         $res = sql_query($query);
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Registration Code Group Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Group Edit', [
                 'summary' => 'Registration code group updated',
                 'event_type' => 'code_group.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, stripslashes($title), ['label' => 'Code Group']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, stripslashes($title), ['label' => 'Code Group']),
             ]);
         }
 
@@ -195,11 +196,11 @@ class CodeManager
 
         $res = sql_query($query);
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Registration Code Group Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Group Deletion', [
                 'summary' => 'Registration code group and its codes deleted',
                 'event_type' => 'code_group.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, $auditGroup['title'] ?? null, ['label' => 'Code Group']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, $auditGroup['title'] ?? null, ['label' => 'Code Group']),
             ]);
         }
 
@@ -468,13 +469,13 @@ class CodeManager
         } catch (\Throwable $e) {
             $info = [];
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => 'code_group.updated',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, $info['title'] ?? null, ['label' => 'Code Group']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, $info['title'] ?? null, ['label' => 'Code Group']),
             'context' => [$label . ' Selected' => (int) $total],
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
     }
 

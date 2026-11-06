@@ -6,7 +6,7 @@ final class Settings
 {
     public static function get(string $name, $default = null)
     {
-        $value = \FormaLms\lib\Get::sett('coursecreator_scorm_' . $name, $default);
+        $value = \Tangerine365\lib\Get::sett('coursecreator_scorm_' . $name, $default);
 
         return $value === null || $value === '' ? $default : $value;
     }

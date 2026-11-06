@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LoginLayout
 {
@@ -22,7 +23,7 @@ class LoginLayout
      */
     public static function external_page()
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $query = "
 		SELECT idPages, title
@@ -58,7 +59,7 @@ class LoginLayout
         $html = '<div id="link">';
         //add self_optin to enable registration
         if ($user_manager->_option->getOption('register_type') == 'self_optin' || $user_manager->_option->getOption('register_type') == 'self' || $user_manager->_option->getOption('register_type') == 'moderate') {
-            $html .= '<a class="first" href="' . FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_ . '">' . Lang::t('_REGISTER', 'login') . '</a> ';
+            $html .= '<a class="first" href="' . Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _register_ . '">' . Lang::t('_REGISTER', 'login') . '</a> ';
         }
         $html .= '<a href="index.php?modname=login&amp;op=lostpwd">' . Lang::t('_LOG_LOSTPWD', 'login') . '</a>';
         $html .= '</div>';
@@ -80,7 +81,7 @@ class LoginLayout
 		FROM ' . $GLOBALS['prefix_lms'] . "_news
 		WHERE language = '" . Lang::get() . "'
 		ORDER BY important DESC, publish_date DESC
-		LIMIT 0," . FormaLms\lib\Get::sett('visuNewsHomePage');
+		LIMIT 0," . Tangerine365\lib\Get::sett('visuNewsHomePage');
 
         //do query
         $result = sql_query($textQuery);

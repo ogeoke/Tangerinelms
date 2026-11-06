@@ -25,7 +25,7 @@ final class Audit
 
                 return;
             }
-            if (!class_exists('FormaLms\\lib\\Audit\\AuditLog')) {
+            if (!class_exists('Tangerine365\\lib\\Audit\\AuditLog')) {
                 return;
             }
             $clean = [];
@@ -38,13 +38,13 @@ final class Audit
                 'category' => self::CATEGORY,
                 'result' => $result,
                 'context' => $clean,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('manager_tools', null, $summary, ['label' => 'Manager Tools']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('manager_tools', null, $summary, ['label' => 'Manager Tools']),
             ];
             if ($relatedUsers) {
-                $event['related'] = \FormaLms\lib\Audit\AuditLog::users(array_values(array_unique(array_map('intval', $relatedUsers))));
+                $event['related'] = \Tangerine365\lib\Audit\AuditLog::users(array_values(array_unique(array_map('intval', $relatedUsers))));
                 $event['related_label'] = 'People';
             }
-            \FormaLms\lib\Audit\AuditLog::record($action, $event);
+            \Tangerine365\lib\Audit\AuditLog::record($action, $event);
         } catch (\Throwable $e) {
             // auditing must never break the action
         }

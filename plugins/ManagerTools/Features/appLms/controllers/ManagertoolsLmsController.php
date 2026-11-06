@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\ManagerTools\Employee\EmployeePage;
 use Plugin\ManagerTools\Recommend\Recommendations;
@@ -24,7 +24,7 @@ class ManagertoolsLmsController extends LmsController
     public function init()
     {
         \Plugin\ManagerTools\Plugin::bootstrap();
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!$user->isLoggedIn() || $user->isAnonymous()) {
             http_response_code(403);
             exit('Access denied.');
@@ -33,7 +33,7 @@ class ManagertoolsLmsController extends LmsController
             http_response_code(404);
             exit('Manager Tools is not available.');
         }
-        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/ManagerTools/assets/managertools.css?v=' . (int)filemtime(_plugins_ . '/ManagerTools/assets/managertools.css'), true, true);
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/ManagerTools/assets/managertools.css?v=' . (int)filemtime(_plugins_ . '/ManagerTools/assets/managertools.css'), true, true);
     }
 
     public function viewPath()
@@ -43,7 +43,7 @@ class ManagertoolsLmsController extends LmsController
 
     private function userId(): int
     {
-        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     /** the people of the signed-in manager's team, or null when they are not a manager */
@@ -78,7 +78,7 @@ class ManagertoolsLmsController extends LmsController
     public function employee()
     {
         $team = $this->team();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($team === null || !in_array($id, $team, true)) {
             $this->refused();
         }
@@ -95,8 +95,8 @@ class ManagertoolsLmsController extends LmsController
             'page' => $page,
             'suggestions' => $gapIds ? $recommend->suggestionsFor($id, $gapIds) : [],
             'canRecommend' => Recommendations::available(),
-            'msg' => (string)\FormaLms\lib\Get::req('msg', DOTY_ALPHANUM, ''),
-            'focus' => (int)\FormaLms\lib\Get::req('skill', DOTY_INT, 0),
+            'msg' => (string)\Tangerine365\lib\Get::req('msg', DOTY_ALPHANUM, ''),
+            'focus' => (int)\Tangerine365\lib\Get::req('skill', DOTY_INT, 0),
         ]);
     }
 
@@ -108,7 +108,7 @@ class ManagertoolsLmsController extends LmsController
             $this->refused();
         }
         $skills = new SkillsService();
-        $roleId = (int)\FormaLms\lib\Get::req('role', DOTY_INT, 0);
+        $roleId = (int)\Tangerine365\lib\Get::req('role', DOTY_INT, 0);
         $result = $roleId > 0 && $team ? (new RoleMatch($skills))->rank($roleId, $team) : null;
         if ($result !== null) {
             Audit::record('Role Match Viewed', 'A manager looked for people for a role', 'manager_tools.role_match_viewed', [$this->userId()], ['People' => count($team), 'Role' => $roleId]);
@@ -120,7 +120,7 @@ class ManagertoolsLmsController extends LmsController
     public function recommend()
     {
         $team = $this->team();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($team === null || $_SERVER['REQUEST_METHOD'] !== 'POST' || !Csrf::valid() || !in_array($id, $team, true)) {
             $this->refused();
         }

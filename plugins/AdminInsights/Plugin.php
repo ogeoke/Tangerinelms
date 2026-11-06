@@ -2,7 +2,7 @@
 
 namespace Plugin\AdminInsights;
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     public static function getModule()
     {
@@ -49,7 +49,7 @@ class Plugin extends \FormaPlugin
         foreach (self::settingDefinitions() as $name => $definition) {
             parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
         }
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $admins = [$acl->getGroupST(ADMIN_GROUP_ADMIN), $acl->getGroupST(ADMIN_GROUP_GODADMIN)];
         // a menu entry of its own, right after the Dashboard (before Users), not a line inside another group
         $menu = ['name' => '_ADMIN_INSIGHTS', 'idParent' => 'NULL', 'ofPlatform' => 'alms', 'sequence' => 0, 'image' => '<i data-lucide="chart-no-axes-combined"></i>'];

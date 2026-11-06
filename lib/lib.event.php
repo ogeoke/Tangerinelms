@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /* priority */
 define('EVENT_PRIORITY_LOW', 16);
@@ -29,7 +30,7 @@ define('PROPERTY_CASUALTIES', 50);
  *
  * This is the class for ClassEvents in Forma
  **/
-class FormaEventClass
+class Tangerine365EventClass
 {
     /** @var int the unique id of the event class
      *	@internal
@@ -42,7 +43,7 @@ class FormaEventClass
     public $class_name;
 
     /**
-     * FormaEventClass constructor.
+     * Tangerine365EventClass constructor.
      *
      * @param mixed $class_ref the reference to the class, the id or the name
      *                         - if is int $class_ref is used as class_id
@@ -108,7 +109,7 @@ class FormaEventClass
      * @param int    $priority    the priority of the event
      * @param string $description the description of the event
      *
-     * @return FormaEvent $event the event object
+     * @return Tangerine365Event $event the event object
      **/
     public function createEvent($module, $section, $priority, $description)
     {
@@ -123,7 +124,7 @@ class FormaEventClass
                 . ')';
         $result = sql_query($query);
         if ($result) {
-            $event_istance = new FormaEvent(sql_insert_id());
+            $event_istance = new Tangerine365Event(sql_insert_id());
 
             return $event_istance;
         } else {
@@ -143,7 +144,7 @@ class FormaEventClass
  *
  * This is the base class for Events in Forma.
  */
-class FormaEvent
+class Tangerine365Event
 {
     /** @var int the unique id of the event
      **/
@@ -170,7 +171,7 @@ class FormaEvent
     public $description = false;
 
     /**
-     * Constructor of FormaEvent object.
+     * Constructor of Tangerine365Event object.
      *
      * @param int $event_id the unique id of the event
      **/
@@ -216,7 +217,7 @@ class FormaEvent
      **/
     public function getClassName()
     {
-        return FormaEventClass::getClassName($this->class_id);
+        return Tangerine365EventClass::getClassName($this->class_id);
     }
 
     /**
@@ -348,7 +349,7 @@ class FormaEvent
  *
  * This is the base class for Consumer Events in Forma.
  **/
-class FormaEventConsumer
+class Tangerine365EventConsumer
 {
     /** @var int the unique id of the consumer
      *	@internal
@@ -368,7 +369,7 @@ class FormaEventConsumer
     public $consumer_file = false;
 
     /**
-     * FormaEventConsumer constructor.
+     * Tangerine365EventConsumer constructor.
      *
      * @param mixed $consumer_ref the reference to the consumer, the id or the name
      *                            - if is int $consumer_ref is used as consumer_id
@@ -494,13 +495,13 @@ class FormaEventConsumer
      **/
     public function _getCunsumerName()
     {
-        return 'FormaEventConsumer';
+        return 'Tangerine365EventConsumer';
     }
 
     /**
      * put an event to the consumer.
      *
-     * @param FormaEvent &$event the event to be consumed
+     * @param Tangerine365Event &$event the event to be consumed
      *
      * @return true inform the events manager to continue the dispatch of this
      *              events to all others consumer
@@ -509,7 +510,7 @@ class FormaEventConsumer
      **/
     public function actionEvent(&$event)
     {
-        if (FormaLms\lib\Get::sett('do_debug') == 'on') {
+        if (Tangerine365\lib\Get::sett('do_debug') == 'on') {
             $log_event = $event->getProperty('_event_log');
             if ($log_event === false) {
                 $log_event = '';

@@ -11,7 +11,7 @@
  * A plugin describes each notification in an array (see PluginEventNotifier::register) and sends it with PluginEventNotifier::fire.
  */
 
-defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
 
 final class PluginEventNotifier
 {
@@ -81,7 +81,7 @@ final class PluginEventNotifier
         $out[] = "INSERT INTO core_event_manager (idClass, permission, channel, recipients, show_level) SELECT (SELECT idClass FROM core_event_class WHERE class = '$class'), 'mandatory', 'email', '"
             . self::esc($def['recipients']) . "', '" . self::esc($def['show_level']) . "'" . ($mssql ? '' : ' FROM DUAL')
             . " WHERE NOT EXISTS (SELECT 1 FROM core_event_manager WHERE idClass = (SELECT idClass FROM core_event_class WHERE class = '$class'))";
-        $out[] = "INSERT INTO core_event_consumer_class (idConsumer, idClass) SELECT (SELECT idConsumer FROM core_event_consumer WHERE consumer_class = 'FormaUserNotifier'), (SELECT idClass FROM core_event_class WHERE class = '$class')"
+        $out[] = "INSERT INTO core_event_consumer_class (idConsumer, idClass) SELECT (SELECT idConsumer FROM core_event_consumer WHERE consumer_class = 'Tangerine365UserNotifier'), (SELECT idClass FROM core_event_class WHERE class = '$class')"
             . ($mssql ? '' : ' FROM DUAL') . " WHERE NOT EXISTS (SELECT 1 FROM core_event_consumer_class WHERE idClass = (SELECT idClass FROM core_event_class WHERE class = '$class'))";
         $code = self::esc($def['code']);
         $out[] = "INSERT INTO core_mail_templates (title, emailCode, subject, body, status) SELECT '" . self::esc($def['title']) . "', '$code', '" . self::esc($def['subject']) . "', '" . self::esc($def['body']) . "', 1"
@@ -203,7 +203,7 @@ final class PluginEventNotifier
             if (self::$extraMailer !== null) {
                 (self::$extraMailer)($addresses, $subject, $body, $attachments);
             } else {
-                \FormaLms\lib\Mailer\FormaMailer::getInstance()->SendMail($addresses, $subject, $body, null, $attachments);
+                \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail($addresses, $subject, $body, null, $attachments);
             }
         } catch (\Throwable $e) {
             // a message that cannot be sent never stops the work that caused it
@@ -238,7 +238,7 @@ final class PluginEventNotifier
     {
         $ids = [];
         try {
-            $acl = \FormaLms\lib\Forma::getAclManager();
+            $acl = \Tangerine365\lib\Tangerine365::getAclManager();
             foreach ($groups as $group) {
                 $id = (int) $acl->getGroupST($group);
                 if ($id > 0) {

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class EditionManager
 {
@@ -32,7 +33,7 @@ class EditionManager
         require_once _lms_ . '/lib/lib.subscribe.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
 
         $this->edition_table = $GLOBALS['prefix_lms'] . '_course_editions';
         $this->edition_user = $GLOBALS['prefix_lms'] . '_course_editions_user';
@@ -41,7 +42,7 @@ class EditionManager
         $this->courseuser_table = $GLOBALS['prefix_lms'] . '_courseuser';
         $this->user_table = $GLOBALS['prefix_fw'] . '_user';
 
-        $this->acl_man = $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->subscribe_man = new CourseSubscribe_Manager();
 
         $this->status_list = [CST_PREPARATION => Lang::t('_CST_PREPARATION', 'course'),
@@ -136,8 +137,8 @@ class EditionManager
                 'students' => $num_student,
                 'num_subscription' => $num_subscription,
                 'subscription' => '<a class="nounder" href="index.php?r=alms/subscription/show&amp;id_course=' . $id_course . '&amp;id_edition=' . $id_edition . '">'
-                    . $num_subscription . ' ' . FormaLms\lib\Get::img('course/subscribe.png', Lang::t('_SUBSCRIPTION', 'course')) . '</a>',
-                'edit' => '<a href="index.php?r=alms/edition/edit&amp;id_course=' . $id_course . '&amp;id_edition=' . $id_edition . '">' . FormaLms\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course')) . '</a>',
+                    . $num_subscription . ' ' . Tangerine365\lib\Get::img('course/subscribe.png', Lang::t('_SUBSCRIPTION', 'course')) . '</a>',
+                'edit' => '<a href="index.php?r=alms/edition/edit&amp;id_course=' . $id_course . '&amp;id_edition=' . $id_edition . '">' . Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course')) . '</a>',
                 'del' => 'ajax.adm_server.php?r=alms/edition/del&amp;id_course=' . $id_course . '&id_edition=' . $id_edition,];
         }
 
@@ -314,10 +315,10 @@ class EditionManager
                 . ' JOIN ' . $this->user_table . ' AS u ON u.idst = eu.id_user'
                 . ' WHERE eu.id_edition IN (' . implode(',', $id_edition) . ')';
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'eu.id_user');
+                $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'eu.id_user');
             }
 
             if (is_array($filter)) {
@@ -466,10 +467,10 @@ class EditionManager
             }
         }
 
-        if ($adminFilter && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if ($adminFilter && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'idUser');
+            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'idUser');
         }
 
         switch ($sort) {
@@ -715,7 +716,7 @@ class EditionManager
             $subscribe_man->updateForNewDateSubscribe($id_user, $id_course, $waiting);
         }
 
-        return $this->addUserToEdition($id_edition, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        return $this->addUserToEdition($id_edition, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     }
 
     private function controlUserSubscriptions($id_user, $id_course)
@@ -762,7 +763,7 @@ class EditionManager
             $subscribe_man = new CourseSubscribe_Manager();
             $subscribe_man->delUserFromCourse($id_user, $id_course, null, $id_edition);
 
-            $formaCourse = new FormaCourse($id_course);
+            $formaCourse = new Tangerine365Course($id_course);
             $level_idst = &$formaCourse->getCourseLevel($id_course);
             $this->acl_man->removeFromGroup($level_idst[$level], $id_user);
         }

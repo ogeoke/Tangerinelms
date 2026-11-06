@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class CourseAlmsController extends AlmsController
 {
@@ -36,7 +37,7 @@ class CourseAlmsController extends AlmsController
         parent::init();
         require_once _base_ . '/lib/lib.json.php';
         $this->json = new Services_JSON();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->model = new CourseAlms();
 
         $this->base_link_course = 'alms/course';
@@ -122,7 +123,7 @@ class CourseAlmsController extends AlmsController
             UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
         }
         $params = [];
-        $courseStatus  = FormaLms\lib\Get::req('view', DOTY_STRING, '');
+        $courseStatus  = Tangerine365\lib\Get::req('view', DOTY_STRING, '');
         if ($courseStatus !== '') {
             $descendants = true;
 
@@ -148,11 +149,11 @@ class CourseAlmsController extends AlmsController
         }
 
         if (isset($_POST['c_filter_set'])) {
-            $classroom = (bool)FormaLms\lib\Get::req('classroom', DOTY_INT, false);
-            $descendants = (bool)FormaLms\lib\Get::req('descendants', DOTY_INT, false);
-            $waiting = (bool)FormaLms\lib\Get::req('waiting', DOTY_INT, false);
-            $filter_text = FormaLms\lib\Get::req('text', DOTY_STRING, '');
-            $tenant_id = FormaLms\lib\Get::req('tenant_id', DOTY_MIXED, null);
+            $classroom = (bool)Tangerine365\lib\Get::req('classroom', DOTY_INT, false);
+            $descendants = (bool)Tangerine365\lib\Get::req('descendants', DOTY_INT, false);
+            $waiting = (bool)Tangerine365\lib\Get::req('waiting', DOTY_INT, false);
+            $filter_text = Tangerine365\lib\Get::req('text', DOTY_STRING, '');
+            $tenant_id = Tangerine365\lib\Get::req('tenant_id', DOTY_MIXED, null);
         } else {
             $classroom = $this->session->get('course_filter')['classroom'];
             $descendants = $this->session->get('course_filter')['descendants'];
@@ -195,7 +196,7 @@ class CourseAlmsController extends AlmsController
         $params['base_link_classroom'] = $this->base_link_classroom;
         $params['base_link_edition'] = $this->base_link_edition;
         $params['base_link_subscription'] = $this->base_link_subscription;
-        $params['idCourse'] = FormaLms\lib\Get::req('idCourse', DOTY_MIXED, 0);
+        $params['idCourse'] = Tangerine365\lib\Get::req('idCourse', DOTY_MIXED, 0);
 
         $smodel = new SubscriptionAlms();
         $params['unsubscribe_requests'] = $smodel->countPendingUnsubscribeRequests();
@@ -243,11 +244,11 @@ class CourseAlmsController extends AlmsController
     {
         $courseFilter = $this->session->get('course_filter');
 
-        $courseFilter['classroom'] = FormaLms\lib\Get::req('classroom', DOTY_MIXED, false);
-        $courseFilter['descendants'] = FormaLms\lib\Get::req('descendants', DOTY_MIXED, false);
-        $courseFilter['waiting'] = FormaLms\lib\Get::req('waiting', DOTY_MIXED, false);
-        $courseFilter['text'] = FormaLms\lib\Get::req('text', DOTY_STRING, '');
-        $courseFilter['tenant_id'] = FormaLms\lib\Get::req('tenant_id', DOTY_MIXED, null);
+        $courseFilter['classroom'] = Tangerine365\lib\Get::req('classroom', DOTY_MIXED, false);
+        $courseFilter['descendants'] = Tangerine365\lib\Get::req('descendants', DOTY_MIXED, false);
+        $courseFilter['waiting'] = Tangerine365\lib\Get::req('waiting', DOTY_MIXED, false);
+        $courseFilter['text'] = Tangerine365\lib\Get::req('text', DOTY_STRING, '');
+        $courseFilter['tenant_id'] = Tangerine365\lib\Get::req('tenant_id', DOTY_MIXED, null);
 
         if ($courseFilter['classroom'] === 'false') {
             $courseFilter['classroom'] = false;
@@ -319,13 +320,13 @@ class CourseAlmsController extends AlmsController
         require_once _lms_ . '/lib/category/class.categorytree.php';
         $treecat = new Categorytree();
 
-        $command = FormaLms\lib\Get::req('command', DOTY_ALPHANUM, '');
+        $command = Tangerine365\lib\Get::req('command', DOTY_ALPHANUM, '');
         switch ($command) {
             case 'expand':
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
-                $initial = FormaLms\lib\Get::req('initial', DOTY_INT, 0);
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
+                $initial = Tangerine365\lib\Get::req('initial', DOTY_INT, 0);
 
-                $db = \FormaLms\db\DbConn::getInstance();
+                $db = \Tangerine365\db\DbConn::getInstance();
                 $result = [];
                 if ($initial == 1) {
                     $treestatus = $this->_getSessionTreeData('id_category', 0);
@@ -389,7 +390,7 @@ class CourseAlmsController extends AlmsController
                 break;
 
             case 'set_selected_node':
-                $id_node = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+                $id_node = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                 if ($id_node >= 0) {
                     $this->_setSessionTreeData('id_category', $id_node);
                 }
@@ -403,9 +404,9 @@ class CourseAlmsController extends AlmsController
                     return;
                 }
 
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
-                $new_name = FormaLms\lib\Get::req('name', DOTY_STRING, false);
-                $new_status = FormaLms\lib\Get::req('status', DOTY_STRING, '0');
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
+                $new_name = Tangerine365\lib\Get::req('name', DOTY_STRING, false);
+                $new_status = Tangerine365\lib\Get::req('status', DOTY_STRING, '0');
                 $old_name = $treecat->getCategoryName($node_id);
                 $ifCategoryNameExists = $treecat->categoryNameExists($new_name, null, $node_id);
                 if ($ifCategoryNameExists) {
@@ -426,12 +427,12 @@ class CourseAlmsController extends AlmsController
                     $result['new_name'] = stripslashes($new_name);
 
                     // Category Info Edit
-                    \FormaLms\lib\Audit\AuditLog::record('Category Info Edit', [
+                    \Tangerine365\lib\Audit\AuditLog::record('Category Info Edit', [
                         'summary' => 'Course category updated',
                         'event_type' => 'course_category.updated',
                         'category' => 'course',
-                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $node_id, stripslashes($new_name), ['label' => 'Category']),
-                        'changes' => \FormaLms\lib\Audit\AuditLog::diff(['name' => $old_name], ['name' => stripslashes($new_name)]),
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_category', $node_id, stripslashes($new_name), ['label' => 'Category']),
+                        'changes' => \Tangerine365\lib\Audit\AuditLog::diff(['name' => $old_name], ['name' => stripslashes($new_name)]),
                         'context' => ['Status' => $new_status],
                     ]);
 
@@ -448,8 +449,8 @@ class CourseAlmsController extends AlmsController
                     return;
                 }
 
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, false);
-                $node_name = FormaLms\lib\Get::req('name', DOTY_STRING, false); //no multilang required for categories
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, false);
+                $node_name = Tangerine365\lib\Get::req('name', DOTY_STRING, false); //no multilang required for categories
 
                 $result = [];
                 if ($node_id === false) {
@@ -473,11 +474,11 @@ class CourseAlmsController extends AlmsController
                         $success = true;
 
                         // Category Creation
-                        \FormaLms\lib\Audit\AuditLog::record('Category Creation', [
+                        \Tangerine365\lib\Audit\AuditLog::record('Category Creation', [
                             'summary' => 'Course category created',
                             'event_type' => 'course_category.created',
                             'category' => 'course',
-                            'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $new_node_id, stripslashes($node_name), ['label' => 'Category']),
+                            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_category', $new_node_id, stripslashes($node_name), ['label' => 'Category']),
                             'context' => ['Parent Category ID' => $node_id],
                         ]);
 
@@ -505,17 +506,17 @@ class CourseAlmsController extends AlmsController
                     return;
                 }
 
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
                 $cat_name = $treecat->getCategoryName($node_id);
                 $result = ['success' => $treecat->deleteTreeById($node_id)];
 
                 // Category Deletion
                 if ($result['success']) {
-                    \FormaLms\lib\Audit\AuditLog::record('Category Deletion', [
+                    \Tangerine365\lib\Audit\AuditLog::record('Category Deletion', [
                         'summary' => 'Course category deleted',
                         'event_type' => 'course_category.deleted',
                         'category' => 'course',
-                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $node_id, $cat_name, ['label' => 'Category']),
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_category', $node_id, $cat_name, ['label' => 'Category']),
                     ]);
                 }
 
@@ -530,18 +531,18 @@ class CourseAlmsController extends AlmsController
                     return;
                 }
 
-                $node_id = FormaLms\lib\Get::req('src', DOTY_INT, 0);
-                $node_dest = FormaLms\lib\Get::req('dest', DOTY_INT, 0);
+                $node_id = Tangerine365\lib\Get::req('src', DOTY_INT, 0);
+                $node_dest = Tangerine365\lib\Get::req('dest', DOTY_INT, 0);
                 $model = new CoursecategoryAlms();
                 $result = ['success' => $model->moveFolder($node_id, $node_dest)];
 
                 // Category Move
-                \FormaLms\lib\Audit\AuditLog::record('Category Move', [
+                \Tangerine365\lib\Audit\AuditLog::record('Category Move', [
                     'summary' => $result['success'] ? 'Course category moved' : 'Course category moved (operation failed)',
                     'event_type' => 'course_category.moved',
                     'category' => 'course',
-                    'result' => $result['success'] ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $node_id, $treecat->getCategoryName($node_id), ['label' => 'Category']),
+                    'result' => $result['success'] ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_category', $node_id, $treecat->getCategoryName($node_id), ['label' => 'Category']),
                     'context' => ['Destination Category ID' => $node_dest],
                 ]);
 
@@ -549,7 +550,7 @@ class CourseAlmsController extends AlmsController
                 break;
 
             case 'options':
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
 
                 //get properties from DB
                 $count = $treecat->getChildrenCount($node_id);
@@ -570,20 +571,20 @@ class CourseAlmsController extends AlmsController
     public function getcourselist()
     {
         //Datatable info
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'idUser');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
-        $idCourse = FormaLms\lib\Get::req('idCourse', DOTY_MIXED, null);
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'idUser');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $idCourse = Tangerine365\lib\Get::req('idCourse', DOTY_MIXED, null);
 
-        $id_category = FormaLms\lib\Get::req('node_id', DOTY_INT, (int)$this->_getSessionTreeData('id_category', 0));
+        $id_category = Tangerine365\lib\Get::req('node_id', DOTY_INT, (int)$this->_getSessionTreeData('id_category', 0));
         $filter_text = $this->session->get('course_filter')['text'];
         $classroom = $this->session->get('course_filter')['classroom'];
         // Defaults to true when no filter is stored yet (e.g. right after Reset)
         $descendants = $this->session->get('course_filter')['descendants'] ?? true;
         $waiting = $this->session->get('course_filter')['waiting'];
         $tenant_id = $this->session->get('course_filter')['tenant_id'];
-        $courseStatus = FormaLms\lib\Get::req('view', DOTY_STRING, '');
+        $courseStatus = Tangerine365\lib\Get::req('view', DOTY_STRING, '');
 
         $filter_open = false;
 
@@ -756,7 +757,7 @@ class CourseAlmsController extends AlmsController
             return null;
         }
         list($className, $fileName) = $this->lo_types_cache[$objectType];
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $fileName);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $fileName);
         $lo = new $className($idResource);
 
         return $lo;
@@ -774,7 +775,7 @@ class CourseAlmsController extends AlmsController
         //TO DO: make it a sqltransaction if possible
 
         if (isset($_POST['confirm'])) {
-            $idCourseToDulicate = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+            $idCourseToDulicate = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
             $learningObjectsIdOrgs = [];
             $array_new_testobject = [];
 
@@ -865,8 +866,8 @@ class CourseAlmsController extends AlmsController
             $duplicateImages = $this->request->get('image', null);
             //Create the new course file
             if (!empty($duplicateImages)) {
-                $path = FormaLms\lib\Get::sett('pathcourse');
-                $path = '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
+                $path = Tangerine365\lib\Get::sett('pathcourse');
+                $path = '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
 
                 require_once _base_ . '/lib/lib.upload.php';
 
@@ -915,10 +916,10 @@ class CourseAlmsController extends AlmsController
             require_once _lms_ . '/lib/lib.manmenu.php';
             require_once _lms_ . '/lib/lib.subscribe.php';
 
-            $formaCourse = new FormaCourse($idCourseToDulicate);
+            $formaCourse = new Tangerine365Course($idCourseToDulicate);
             $subscribeManager = new CourseSubscribe_Manager();
 
-            $newCourseGroupLevels = FormaCourse::createCourseLevel($newCourseId);
+            $newCourseGroupLevels = Tangerine365Course::createCourseLevel($newCourseId);
             $oldCourseGroupLevels = $formaCourse->getCourseLevel($idCourseToDulicate);
             $newCoursePermissions = createPermForDuplicatedCourse($oldCourseGroupLevels, $newCourseId, $idCourseToDulicate);
             $levels = $subscribeManager->getUserLevel();
@@ -926,7 +927,7 @@ class CourseAlmsController extends AlmsController
             foreach ($levels as $level => $levelName) {
                 foreach ($newCoursePermissions[$level] as $idrole => $value) {
                     if ($newCourseGroupLevels[$level] !== 0 && $idrole !== 0) {
-                        \FormaLms\lib\Forma::getAclManager()->addToRole($idrole, $newCourseGroupLevels[$level]);
+                        \Tangerine365\lib\Tangerine365::getAclManager()->addToRole($idrole, $newCourseGroupLevels[$level]);
                     }
                 }
             }
@@ -953,10 +954,10 @@ class CourseAlmsController extends AlmsController
                 }
             }
 
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.param.php');
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.object.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.param.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.object.php');
 
             $duplicateLearningObjects = $this->request->get('lo', null);
             if (!empty($duplicateLearningObjects)) {
@@ -1258,18 +1259,18 @@ class CourseAlmsController extends AlmsController
             }
 
             require_once _lms_ . '/lib/lib.course.php';
-            $newCourse = new FormaCourse($newCourseId);
+            $newCourse = new Tangerine365Course($newCourseId);
             $copied = array_keys(array_filter([
                 'Images' => !empty($duplicateImages),
                 'Learning Objects' => !empty($learningObjectsIdOrgs),
                 'Announcements' => !empty($duplicateAdvice),
             ]));
-            \FormaLms\lib\Audit\AuditLog::record('Course Duplication', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Duplication', [
                 'summary' => 'Course duplicated',
                 'event_type' => 'course.duplicated',
                 'category' => 'course',
-                'resource' => \FormaLms\lib\Audit\AuditLog::course($newCourseId, $newCourse->getAllInfo() ?: []),
-                'related' => [\FormaLms\lib\Audit\AuditLog::resource('course', $idCourseToDulicate, $sourceCourseInfo['name'] ?? null, ['label' => 'Source Course', 'code' => $sourceCourseInfo['code'] ?? ''])],
+                'resource' => \Tangerine365\lib\Audit\AuditLog::course($newCourseId, $newCourse->getAllInfo() ?: []),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::resource('course', $idCourseToDulicate, $sourceCourseInfo['name'] ?? null, ['label' => 'Source Course', 'code' => $sourceCourseInfo['code'] ?? ''])],
                 'related_label' => 'Duplicated From',
                 'context' => ['Copied Content' => $copied ? implode(', ', $copied) : 'Course settings only'],
             ]);
@@ -1296,13 +1297,13 @@ class CourseAlmsController extends AlmsController
             Util::jump_to('index.php?r=' . $this->base_link_course . '/show');
         }
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
         $cert = new Certificate();
 
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         if (isset($_POST['assign'])) {
-            $point_required = FormaLms\lib\Get::req('point_required', DOTY_INT, 0);
+            $point_required = Tangerine365\lib\Get::req('point_required', DOTY_INT, 0);
 
             // , $list_of_assign_obj, $list_of_who
 
@@ -1319,13 +1320,13 @@ class CourseAlmsController extends AlmsController
             }
             $assign_ok = $cert->updateCertificateCourseAssign($id_course, $_POST['certificate_assign'], $_POST['certificate_ex_assign'], $point_required, $_POST['certificate_assign_minutes']);
             $assign_status_values = [0 => 'Not assigned', AVS_ASSIGN_FOR_ALL_STATUS => 'Assigned for all statuses', AVS_ASSIGN_FOR_STATUS_INCOURSE => 'Assigned when in course', AVS_ASSIGN_FOR_STATUS_COMPLETED => 'Assigned when completed'];
-            \FormaLms\lib\Audit\AuditLog::record('Course Certificate Assignment Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Certificate Assignment Edit', [
                 'summary' => $assign_ok ? 'Certificates assigned to the course updated' : 'Certificates assigned to the course updated (operation failed)',
                 'event_type' => 'course.certificate_updated',
                 'category' => 'certificate',
-                'result' => $assign_ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $this->model->getInfo($id_course) ?: []),
-                'changes' => \FormaLms\lib\Audit\AuditLog::diff($old_assign, $new_assign, [
+                'result' => $assign_ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, $this->model->getInfo($id_course) ?: []),
+                'changes' => \Tangerine365\lib\Audit\AuditLog::diff($old_assign, $new_assign, [
                     'labels' => $assign_labels,
                     'values' => array_fill_keys(array_keys($new_assign), $assign_status_values),
                 ]),
@@ -1338,7 +1339,7 @@ class CourseAlmsController extends AlmsController
         } else {
             require_once _base_ . '/lib/lib.table.php';
 
-            $all_languages = \FormaLms\lib\Forma::langManager()->getAllLanguages(true);
+            $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true);
             $languages = [];
             foreach ($all_languages as $k => $v) {
                 $languages[$v['code']] = $v['description'];
@@ -1375,7 +1376,7 @@ class CourseAlmsController extends AlmsController
             $tb->addHead($cont_h);
 
             $view_cert = false;
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 if (checkPerm('view', true, 'certificate', 'lms')) {
                     $view_cert = true;
                 }
@@ -1447,20 +1448,20 @@ class CourseAlmsController extends AlmsController
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=' . $this->base_link_course . '/show');
         }
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         if (isset($_POST['assign'])) {
-            $id_custom = FormaLms\lib\Get::req('selected_menu', DOTY_INT, 0);
+            $id_custom = Tangerine365\lib\Get::req('selected_menu', DOTY_INT, 0);
 
             require_once _lms_ . '/lib/lib.manmenu.php';
             require_once _lms_ . '/lib/lib.course.php';
 
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $course_man = new Man_Course();
 
             $levels = &$course_man->getCourseIdstGroupLevel($id_course);
             if (empty($levels) || implode('', $levels) == '') {
-                $levels = FormaCourse::createCourseLevel($id_course);
+                $levels = Tangerine365Course::createCourseLevel($id_course);
             }
 
             $course_man->removeCourseRole($id_course);
@@ -1468,12 +1469,12 @@ class CourseAlmsController extends AlmsController
             $course_idst = &$course_man->getCourseIdstGroupLevel($id_course);
 
             $result = createCourseMenuFromCustom($id_custom, $id_course, $course_idst);
-            \FormaLms\lib\Audit\AuditLog::record('Course Menu Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Menu Edit', [
                 'summary' => $result ? 'Course menu replaced with a custom menu' : 'Course menu replaced with a custom menu (operation failed)',
                 'event_type' => 'course.menu_updated',
                 'category' => 'course',
-                'result' => $result ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $this->model->getInfo($id_course) ?: []),
+                'result' => $result ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, $this->model->getInfo($id_course) ?: []),
                 'context' => ['Custom Menu ID' => $id_custom],
             ]);
 
@@ -1494,8 +1495,8 @@ class CourseAlmsController extends AlmsController
                 $this->session->save();
 
                 //loading related ST
-                \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST('/lms/course/public/');
-                \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST('/lms/course/public/');
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
             }
 
             if ($result) {
@@ -1590,7 +1591,7 @@ class CourseAlmsController extends AlmsController
             Util::jump_to('index.php?r=' . $this->base_link_course . '/show');
         }
 
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         if (isset($_POST['save'])) {
             //resolve course type
@@ -1629,12 +1630,12 @@ class CourseAlmsController extends AlmsController
             return;
         }
 
-        if (FormaLms\lib\Get::cfg('demo_mode')) {
+        if (Tangerine365\lib\Get::cfg('demo_mode')) {
             exit('Cannot del course during demo mode.');
         }
 
         if (isset($_GET['confirm'])) {
-            $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+            $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
             $op_res = $this->model->delCourse($id_course);
             if ($op_res && $this->session->has('idCourse') && $this->session->get('idCourse') == $id_course) {
@@ -1666,7 +1667,7 @@ class CourseAlmsController extends AlmsController
         $levels = CourseLevel::getTranslatedLevels();
         $label_model = new LabelAlms();
 
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $array_lang[] = 'none';
 
         //status of course -----------------------------------------------------
@@ -1771,7 +1772,7 @@ class CourseAlmsController extends AlmsController
 
         $params['subscribed'] = false;
         //check if user is already subscribed
-        if ($subsModel->isUserSubscribed(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+        if ($subsModel->isUserSubscribed(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
             $params['subscribed'] = true;
         }
 
@@ -1780,17 +1781,17 @@ class CourseAlmsController extends AlmsController
 
     public function list_certificate()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_certificate = FormaLms\lib\Get::req('id_certificate', DOTY_INT, 0);
-        $from = FormaLms\lib\Get::req('from');
-        $op = FormaLms\lib\Get::req('op');
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_certificate = Tangerine365\lib\Get::req('id_certificate', DOTY_INT, 0);
+        $from = Tangerine365\lib\Get::req('from');
+        $op = Tangerine365\lib\Get::req('op');
 
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true, 'text/javascript', 'defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true, 'text/javascript', 'defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jszip.min.js', true, true, 'text/javascript', 'defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/FileSaver.min.js', true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jszip.min.js', true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/FileSaver.min.js', true, true, 'text/javascript', 'defer');
 
-        require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.field.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.field.php');
         $fman = new FieldList();
         $custom_field_array = $fman->getFlatAllFields();
 
@@ -1824,17 +1825,17 @@ class CourseAlmsController extends AlmsController
             return;
         }
 
-        $courseId = FormaLms\lib\Get::req('courseId', DOTY_INT);
-        $action = FormaLms\lib\Get::req('action', DOTY_STRING);
-        $applyToExistingTenants = FormaLms\lib\Get::req('applyToExistingTenants', DOTY_INT, 0);
+        $courseId = Tangerine365\lib\Get::req('courseId', DOTY_INT);
+        $action = Tangerine365\lib\Get::req('action', DOTY_STRING);
+        $applyToExistingTenants = Tangerine365\lib\Get::req('applyToExistingTenants', DOTY_INT, 0);
 
         $op_res = $this->model->updateDefaultCourse($courseId, $action, $applyToExistingTenants);
-        \FormaLms\lib\Audit\AuditLog::record('Default Course Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Default Course Update', [
             'summary' => $action === 'set' ? 'Course set as default course' : 'Course removed from default courses',
             'event_type' => 'course.default_updated',
             'category' => 'course',
-            'result' => $op_res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::course($courseId, $this->model->getInfo($courseId) ?: []),
+            'result' => $op_res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($courseId, $this->model->getInfo($courseId) ?: []),
             'context' => ['Applied to existing tenants' => $applyToExistingTenants ? 'Yes' : ''],
         ]);
         $res = ['success' => $op_res, 'course_id' => $courseId, 'action' => $action];

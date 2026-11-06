@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
 $meeting = isset($meeting) && is_array($meeting) ? $meeting : [];
 $providerMeetingId = isset($providerMeetingId) ? (string)$providerMeetingId : '';
@@ -52,7 +52,7 @@ if ($zoomSdkKey !== '' && $zoomSdkSecret !== '' && ctype_digit($providerMeetingI
 
 $exitUrl = isset($exitUrl) ? trim((string)$exitUrl) : '';
 if ($exitUrl === '') {
-    $exitUrl = \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/show';
+    $exitUrl = \Tangerine365\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/show';
 }
 
 $appLogoUrl = '';
@@ -60,7 +60,7 @@ if (class_exists('Layout') && method_exists('Layout', 'getAppLogo')) {
     $appLogoUrl = (string)\Layout::getAppLogo();
 }
 if ($appLogoUrl === '') {
-    $appLogoUrl = \FormaLms\lib\Get::site_url() . 'files/common/brands/main_logo.png';
+    $appLogoUrl = \Tangerine365\lib\Get::site_url() . 'files/common/brands/main_logo.png';
 }
 
 $meetingTitleSafe = htmlspecialchars($meetingTitle, ENT_QUOTES, 'UTF-8');

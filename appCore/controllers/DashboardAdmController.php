@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 define('DASH_MAX_RSS_NEWS', 5);
 define('_DOCEBO_CORP_BLOG_FEED_ID', 3);
@@ -57,18 +58,18 @@ class DashboardAdmController extends AdmController
     public function show()
     {
 
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/dashboard/dashboard.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/dashboard/js/show.js', true, true);
-        Util::get_css(FormaLms\lib\Get::rel_path('adm') . '/views/dashboard/css/show.css', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist-plugin-pointlabels/chartist-plugin-pointlabels.min.js', true, true);
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/dashboard/dashboard.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/dashboard/js/show.js', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('adm') . '/views/dashboard/css/show.css', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist-plugin-pointlabels/chartist-plugin-pointlabels.min.js', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
         if (\PluginManager::is_plugin_active('Tiga')) {
-            Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+            Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
         }
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/pages/statistic.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/chart.js-master/Chart.min.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/js/pages/statistic.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/chart.js-master/Chart.min.js', true, true);
         // Load one year once; the dashboard period controls filter these points client-side.
         $charts_num_days = 365;
 
@@ -98,10 +99,10 @@ class DashboardAdmController extends AdmController
 
             'can_approve' => checkPerm('approve_waiting_user', true, 'directory', 'framework'),
             'version' => $this->model->getVersionExternalInfo(),
-            'file_version' => \FormaLms\lib\Version\VersionChecker::getFileVersion(),
-            'current_version' => \FormaLms\lib\Version\VersionChecker::getCurrentVersion(),
-            'installed_version' => \FormaLms\lib\Version\VersionChecker::getInstalledVersion(),
-            'upgrade_trigger' => (bool)\FormaLms\lib\Version\VersionChecker::compareVersions(false)['upgradeTrigger'],
+            'file_version' => \Tangerine365\lib\Version\VersionChecker::getFileVersion(),
+            'current_version' => \Tangerine365\lib\Version\VersionChecker::getCurrentVersion(),
+            'installed_version' => \Tangerine365\lib\Version\VersionChecker::getInstalledVersion(),
+            'upgrade_trigger' => (bool)\Tangerine365\lib\Version\VersionChecker::compareVersions(false)['upgradeTrigger'],
             'user_stats' => $this->model->getUsersStats(),
             'user_status_stats' => $this->model->getUserStatusStats(),
             'recent_users' => $this->model->getRecentUsers(5),
@@ -129,12 +130,12 @@ class DashboardAdmController extends AdmController
     public function deactivate()
     {
         $output = ['success' => $this->model->deactivateFeeds()];
-        \FormaLms\lib\Audit\AuditLog::record('Dashboard Feeds Deactivation', [
+        \Tangerine365\lib\Audit\AuditLog::record('Dashboard Feeds Deactivation', [
             'summary' => 'Dashboard news feeds deactivated',
             'event_type' => 'settings.updated',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'dashboard_feeds', 'Dashboard feeds', ['label' => 'Settings']),
-            'result' => $output['success'] ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'dashboard_feeds', 'Dashboard feeds', ['label' => 'Settings']),
+            'result' => $output['success'] ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
         echo $this->json->encode($output);
     }
@@ -142,12 +143,12 @@ class DashboardAdmController extends AdmController
     public function activate()
     {
         $output = ['success' => $this->model->activateFeeds()];
-        \FormaLms\lib\Audit\AuditLog::record('Dashboard Feeds Activation', [
+        \Tangerine365\lib\Audit\AuditLog::record('Dashboard Feeds Activation', [
             'summary' => 'Dashboard news feeds activated',
             'event_type' => 'settings.updated',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'dashboard_feeds', 'Dashboard feeds', ['label' => 'Settings']),
-            'result' => $output['success'] ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'dashboard_feeds', 'Dashboard feeds', ['label' => 'Settings']),
+            'result' => $output['success'] ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
         echo $this->json->encode($output);
     }
@@ -198,14 +199,14 @@ class DashboardAdmController extends AdmController
     {
         $json = new Services_JSON();
 
-        $c_course = FormaLms\lib\Get::req('certificate_course', DOTY_MIXED, '');
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $c_userid = FormaLms\lib\Get::req('certificate_userid', DOTY_MIXED, '');
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $c_course = Tangerine365\lib\Get::req('certificate_course', DOTY_MIXED, '');
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $c_userid = Tangerine365\lib\Get::req('certificate_userid', DOTY_MIXED, '');
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
 
         require_once _lms_ . '/lib/lib.course.php';
         $man_course = new Man_Course();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if ($id_user <= 0) {
             $id_user = $acl_man->getUserST($c_userid);
@@ -226,7 +227,7 @@ class DashboardAdmController extends AdmController
             return;
         }
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
         $cert = new Certificate();
         $released = $cert->certificateStatus($id_user, $id_course);
         $print = [];
@@ -263,7 +264,7 @@ class DashboardAdmController extends AdmController
     public function exportformatTask()
     {
         $this->render('export_dialog', [
-            'id_report' => FormaLms\lib\Get::req('id_report', DOTY_INT, true),
+            'id_report' => Tangerine365\lib\Get::req('id_report', DOTY_INT, true),
             'json' => $this->json,
         ]);
     }

@@ -11,7 +11,7 @@
 
 namespace {
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_base_', dirname(__DIR__, 3));
 define('_plugins_', _base_ . '/plugins');
 define('_files_', sys_get_temp_dir() . '/kr_tenant_test_files');
@@ -118,14 +118,14 @@ function scalar(string $sql) { $r = sql_query($sql); $row = $r ? sql_fetch_assoc
 
 }
 
-namespace FormaLms\lib {
+namespace Tangerine365\lib {
     class Get
     {
         public static function cfg($name, $default = null) { return $name === 'db_type' ? $GLOBALS['env']['db_type'] : $default; }
         public static function sett($name, $default = null) { return $default; }
         public static function rel_path($name) { return ''; }
     }
-    class FormaUser
+    class Tangerine365User
     {
         private $idst;
         public function __construct(int $idst) { $this->idst = $idst; }
@@ -168,13 +168,13 @@ $GLOBALS['sql_errors'] = [];
 $host = getenv('KR_TEST_DB_HOST');
 $user = getenv('KR_TEST_DB_USER');
 $pass = getenv('KR_TEST_DB_PASS');
-$server = \FormaLms\db\DbConn::getConnection($type, $host, $user, $pass, null);
+$server = \Tangerine365\db\DbConn::getConnection($type, $host, $user, $pass, null);
 $GLOBALS['krdb'] = $server;
 sql_query(isMssql() ? "IF DB_ID('" . KR_TEST_DB . "') IS NOT NULL DROP DATABASE " . KR_TEST_DB : 'DROP DATABASE IF EXISTS ' . KR_TEST_DB);
 if (!sql_query('CREATE DATABASE ' . KR_TEST_DB)) {
     exit("Could not create the test database:\n" . implode("\n", $GLOBALS['sql_errors']) . "\n");
 }
-$GLOBALS['krdb'] = \FormaLms\db\DbConn::getConnection($type, $host, $user, $pass, KR_TEST_DB);
+$GLOBALS['krdb'] = \Tangerine365\db\DbConn::getConnection($type, $host, $user, $pass, KR_TEST_DB);
 
 try {
     $dir = _plugins_ . '/KnowledgeRepository/db/' . $type;

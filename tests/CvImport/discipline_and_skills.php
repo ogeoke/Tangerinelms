@@ -4,7 +4,7 @@
 // The database, the event manager and the audit log are faked: the test records the SQL, the alert and the
 // audit events that would be produced, so no database is needed.
 
-namespace FormaLms\db {
+namespace Tangerine365\db {
     class DbConn
     {
         public static $log = [];
@@ -16,13 +16,13 @@ namespace FormaLms\db {
     }
 }
 
-namespace FormaLms\lib {
+namespace Tangerine365\lib {
     class Get { public static function site_url() { return 'https://lms.example/'; } }
     class Forma { public static function getAclManager() { return new \FakeAcl(); } }
-    class FormaUser { public static function getCurrentUser() { return new self(); } public function getIdSt() { return 5; } }
+    class Tangerine365User { public static function getCurrentUser() { return new self(); } public function getIdSt() { return 5; } }
 }
 
-namespace FormaLms\lib\Helpers {
+namespace Tangerine365\lib\Helpers {
     class HelperTool
     {
         public static function getSysVariable($parent, $code = '') { return []; }
@@ -117,7 +117,7 @@ namespace {
     require_once __DIR__ . '/../../lib/CvImport/CvImportService.php';
     require_once __DIR__ . '/../../lib/CvImport/CvImportView.php';
 
-    use FormaLms\lib\CvImport\{CvImportService as S, CvImportView, DisciplineApproval as D, Mapper};
+    use Tangerine365\lib\CvImport\{CvImportService as S, CvImportView, DisciplineApproval as D, Mapper};
 
     $fail = 0;
     $check = function ($ok, $msg) use (&$fail) { if (!$ok) { $fail++; echo "FAIL: $msg\n"; } };
@@ -128,7 +128,7 @@ namespace {
         $GLOBALS['tenantColumns'] = false; $GLOBALS['cloud'] = false; $GLOBALS['currentTenant'] = null; $GLOBALS['requestTenant'] = null;
         $GLOBALS['learnerTenant'] = []; $GLOBALS['tenants'] = []; $GLOBALS['fakeDb'] = [];
         D::resetAvailability();
-        \FormaLms\db\DbConn::$log = [];
+        \Tangerine365\db\DbConn::$log = [];
     };
     $inserts = function ($table) { return array_values(array_filter($GLOBALS['queries'], function ($q) use ($table) { return stripos($q, 'INSERT INTO ' . $table) === 0; })); };
     $opts = function (array $p) { $r = []; foreach ($p as $c => $d) { $r[] = ['code' => $c, 'description' => $d]; } return $r; };
@@ -364,8 +364,8 @@ namespace {
     $helperSrc = str_replace("\r\n", "\n", file_get_contents(__DIR__ . '/../../lib/Helpers/HelperTool.php'));
     preg_match('/    public static function getSysVariable\(.*?(?=\n    (?:public|private|protected) static function )/s', $helperSrc, $mm);
     $GLOBALS['fakeDb'] = [];
-    eval('namespace FormaLms\\lib\\Helpers; class SysVarProbe { ' . $mm[0] . ' }');
-    $probe = function ($parent, $code = '') { \FormaLms\lib\Helpers\SysVarProbe::getSysVariable($parent, $code); return end($GLOBALS['fakeDb']); };
+    eval('namespace Tangerine365\\lib\\Helpers; class SysVarProbe { ' . $mm[0] . ' }');
+    $probe = function ($parent, $code = '') { \Tangerine365\lib\Helpers\SysVarProbe::getSysVariable($parent, $code); return end($GLOBALS['fakeDb']); };
     $reset(); $tenantOn([5 => 7], 7);
     $q = $probe(3);
     $check(strpos($q, '(tenant_id IS NULL OR tenant_id = 7)') !== false, 'the dropdown shows the tenant\'s own and the shared disciplines');
@@ -414,7 +414,7 @@ namespace {
     ];
     $ok = S::saveSkillsAndPrefs(5, $post);
     $skillIns = $inserts('core_user_skill');
-    $check($ok === true && \FormaLms\db\DbConn::$log === ['BEGIN', 'COMMIT'], 'skills are saved in one transaction');
+    $check($ok === true && \Tangerine365\db\DbConn::$log === ['BEGIN', 'COMMIT'], 'skills are saved in one transaction');
     $check(in_array('DELETE FROM core_user_skill WHERE user_idst = 5', $GLOBALS['queries'], true), 'the old list is replaced (all of it, not only CV skills)');
     $check(count($skillIns) === 2, 'blank rows and duplicates (case-insensitive) are dropped');
     $check(strpos($skillIns[0], "'Python', 'expert', 0, 'cv'") !== false, 'an existing CV skill keeps its origin and takes the new level');
@@ -454,11 +454,11 @@ namespace {
     $reset(); $tenantOn([5 => 7], 7);
     $GLOBALS['select']['FROM core_user_skill'] = [['skill_name' => 'React', 'skill_level' => 'novice', 'want_to_develop' => 1]];
     $GLOBALS['courseConditions'] = null;
-    \FormaLms\lib\CvImport\ProfileRecommender::recommend(5, 4);
+    \Tangerine365\lib\CvImport\ProfileRecommender::recommend(5, 4);
     $check(is_array($GLOBALS['courseConditions']) && in_array('tenant_id = 7', array_map('trim', $GLOBALS['courseConditions']), true), 'a tenant learner is only recommended the tenants own courses');
     $reset();
     $GLOBALS['select']['FROM core_user_skill'] = [['skill_name' => 'React', 'skill_level' => 'novice', 'want_to_develop' => 1]];
-    \FormaLms\lib\CvImport\ProfileRecommender::recommend(5, 4);
+    \Tangerine365\lib\CvImport\ProfileRecommender::recommend(5, 4);
     $check(in_array('tenant_id IS NULL', array_map('trim', $GLOBALS['courseConditions']), true), 'a main-instance learner is only recommended the courses that belong to no tenant');
 
     echo $fail ? "$fail failure(s)\n" : "all discipline, approval and skills checks passed\n";

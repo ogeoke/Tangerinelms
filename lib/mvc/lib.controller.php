@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Controller
 {
@@ -26,7 +27,7 @@ class Controller
     public function __construct($mvc_name = '')
     {
         $this->_mvc_name = $mvc_name;
-        $this->request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $this->request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
         $this->session = $this->request->getSession();
         $this->init();
     }
@@ -119,7 +120,7 @@ class Controller
         }
         $paths[] = $this->viewPath();
 
-        $tplengine = FormaLms\lib\Get::cfg('template_engine', []);
+        $tplengine = Tangerine365\lib\Get::cfg('template_engine', []);
 
         foreach ($tplengine as $tplkey => $tpleng) {
             if (isset($tpleng['ext']) && !is_array($tpleng['ext'])) {
@@ -177,20 +178,20 @@ class Controller
 
         switch ($tplkey) {
             case 'php':
-                include \FormaLms\lib\Forma::inc($path . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
+                include \Tangerine365\lib\Tangerine365::inc($path . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
                 break;
             case 'twig':
-                $path = \FormaLms\lib\Forma::inc($path . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
+                $path = \Tangerine365\lib\Tangerine365::inc($path . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
                 $view_path = dirname($path);
 
                 foreach ($paths as $path) {
-                    FormaLms\appCore\Template\TwigManager::getInstance()->addPathInLoader($path);
+                    Tangerine365\appCore\Template\TwigManager::getInstance()->addPathInLoader($path);
                 }
-                echo FormaLms\appCore\Template\TwigManager::getInstance()->render($view_name . $extension, $data_for_view, $view_path);
+                echo Tangerine365\appCore\Template\TwigManager::getInstance()->render($view_name . $extension, $data_for_view, $view_path);
                 break;
             default:
                 //die( 'FILENOTFOUND');
-                include \FormaLms\lib\Forma::inc($this->viewPath() . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
+                include \Tangerine365\lib\Tangerine365::inc($this->viewPath() . '/' . $this->_mvc_name . '/' . ($useCustomView ? 'custom/' : '') . $view_name . $extension);
                 break;
         }
 

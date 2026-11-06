@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Integration;
 
 use Plugin\Gamification\Events\Actor;
 use Plugin\Gamification\Infrastructure\TenantScope;
-use Plugin\Gamification\Integration\Forma\FormaEventAdapter;
+use Plugin\Gamification\Integration\Tangerine365\Tangerine365EventAdapter;
 
 /**
  * One captured LMS event waiting to be processed: the adapter that maps it,
@@ -17,7 +17,7 @@ use Plugin\Gamification\Integration\Forma\FormaEventAdapter;
  */
 final class PendingEvent
 {
-    public FormaEventAdapter $adapter;
+    public Tangerine365EventAdapter $adapter;
     public string $formaEvent;
     /** @var array<string, int|string|null> */
     public array $capture;
@@ -25,7 +25,7 @@ final class PendingEvent
     public \DateTimeImmutable $observedAt;
     public Actor $actor;
 
-    public function __construct(FormaEventAdapter $adapter, string $formaEvent, array $capture, TenantScope $scope, \DateTimeImmutable $observedAt, ?Actor $actor = null)
+    public function __construct(Tangerine365EventAdapter $adapter, string $formaEvent, array $capture, TenantScope $scope, \DateTimeImmutable $observedAt, ?Actor $actor = null)
     {
         $this->adapter = $adapter;
         $this->formaEvent = $formaEvent;

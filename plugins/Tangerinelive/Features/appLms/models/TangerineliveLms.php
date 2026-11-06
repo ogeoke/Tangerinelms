@@ -8,14 +8,14 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _plugins_ . '/Tangerinelive/Features/lib/ProviderFactory.php';
 
-use FormaLms\lib\Get;
-use FormaLms\lib\Helpers\HelperTool;
-use FormaLms\lib\Interfaces\Accessible;
-use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
+use Tangerine365\lib\Get;
+use Tangerine365\lib\Helpers\HelperTool;
+use Tangerine365\lib\Interfaces\Accessible;
+use Tangerine365\lib\Mailer\Handlers\MailTemplateHandler;
 use Plugin\Tangerinelive\Features\Lib\ProviderFactory;
 use Plugin\Tangerinelive\Features\Lib\ProviderException;
 use Plugin\Tangerinelive\Features\Lib\ProviderConfigResolver;
@@ -33,9 +33,9 @@ class TangerineliveLms extends Model implements Accessible
     public function __construct()
     {
         parent::__construct();
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
     }
 
     public function getProvidersCatalog(bool $onlyEnabled = false, ?string $includeProvider = null, ?int $userId = null)
@@ -51,7 +51,7 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         if ($userId === null) {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
         }
 
@@ -177,7 +177,7 @@ class TangerineliveLms extends Model implements Accessible
 
     public function getManageableCoursesCatalog()
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!$user) {
             return [];
         }
@@ -346,7 +346,7 @@ class TangerineliveLms extends Model implements Accessible
 
     public function saveMeeting(array $data): array
     {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!$currentUser) {
             return [
                 'success' => false,
@@ -936,7 +936,7 @@ class TangerineliveLms extends Model implements Accessible
             return '';
         }
 
-        return \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/join&m=' . urlencode($providerMeetingId);
+        return \Tangerine365\lib\Get::site_url() . 'appLms/index.php?r=lms/tangerinelive/join&m=' . urlencode($providerMeetingId);
     }
 
     public function generateJitsiMeetJwtToken($isModerator = false, $room = '*', array $userInfo = []): string
@@ -954,13 +954,13 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         if (empty($userInfo)) {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             if (!$currentUser) {
                 return '';
             }
 
             $fullName = trim((string)$currentUser->getFullName());
-            $defaultAvatar = \FormaLms\lib\Get::abs_path('base') . "templates/standard/images/standard/default-avatar.png";
+            $defaultAvatar = \Tangerine365\lib\Get::abs_path('base') . "templates/standard/images/standard/default-avatar.png";
             $userInfo = [
                 'id' => (string)$currentUser->getIdST(),
                 'name' => $fullName !== '' ? $fullName : (string)$this->acl_man->relativeId($currentUser->getUserId()),
@@ -1064,7 +1064,7 @@ class TangerineliveLms extends Model implements Accessible
                         $adminCourses['course'][(int)$idCourse] = (int)$idCourse;
                     }
                 }
-            } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') === 'on') {
+            } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') === 'on') {
                 return [];
             }
         } else {
@@ -1131,7 +1131,7 @@ class TangerineliveLms extends Model implements Accessible
         $items = [];
 
         // Determine which user to check access for. Allow override via filters['user_id'].
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $currentUserId = isset($filters['user_id']) && (int)$filters['user_id'] > 0
             ? (int)$filters['user_id']
             : ($currentUser ? (int)$currentUser->getIdST() : 0);
@@ -1276,7 +1276,7 @@ class TangerineliveLms extends Model implements Accessible
         $currentUser = null;
 
         if ($userId === null) {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
             $arrst = $currentUser ? $currentUser->getArrSt() : [];
         } else {
@@ -1285,7 +1285,7 @@ class TangerineliveLms extends Model implements Accessible
             if (empty($user) || empty($user['userid'])) {
                 return false;
             }
-            $currentUser = new \FormaLms\lib\FormaUser($user['userid']);
+            $currentUser = new \Tangerine365\lib\Tangerine365User($user['userid']);
             $arrst = $currentUser->getArrSt();
         }
 
@@ -1348,7 +1348,7 @@ class TangerineliveLms extends Model implements Accessible
         }
 
         if ($userId === null) {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
         } else {
             $userId = (int)$userId;
@@ -1526,7 +1526,7 @@ class TangerineliveLms extends Model implements Accessible
             return '';
         }
 
-        return \FormaLms\lib\Get::rel_path('base')
+        return \Tangerine365\lib\Get::rel_path('base')
             . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/images/providers/' . $file;
     }
 
@@ -2036,7 +2036,7 @@ class TangerineliveLms extends Model implements Accessible
         $newSelection = $this->normalizeAccessSelection($newSelection);
         $oldSelection = $this->getCurrentAccessSelection($meetingId);
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $createdBy = $currentUser ? (int)$currentUser->getIdSt() : 0;
 
         $sendNotification = false;
@@ -2058,7 +2058,7 @@ class TangerineliveLms extends Model implements Accessible
         );
 
         // Optional transaction support
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $db->start_transaction();
 
         try {

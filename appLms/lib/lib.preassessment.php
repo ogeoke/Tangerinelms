@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package DoceoLms
@@ -129,7 +130,7 @@ class AssessmentList
             if ($id_course == false) {
                 return false;
             }
-            $level_idst = &FormaCourse::createCourseLevel($id_course);
+            $level_idst = &Tangerine365Course::createCourseLevel($id_course);
             if ($level_idst == false) {
                 return false;
             }
@@ -159,7 +160,7 @@ class AssessmentList
             //after creating the assessment course, create directly the test LO
             if ($re) {
                 $query = 'INSERT INTO %lms_test ( author, title, description ) VALUES '
-                    . "( '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $assessment_data['name'] . "', '' )";
+                    . "( '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . $assessment_data['name'] . "', '' )";
                 if (!sql_query($query)) {
                     //...
                     return false;
@@ -167,9 +168,9 @@ class AssessmentList
 
                 $id_test = sql_insert_id();
                 if ($id_test) {
-                    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+                    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
                     $odb = new OrgDirDb($id_course);
-                    $odb->addItem(0, $assessment_data['name'], 'test', $id_test, '0', '0', \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+                    $odb->addItem(0, $assessment_data['name'], 'test', $id_test, '0', '0', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
                 } else {
                     //...
                     return false;
@@ -307,13 +308,13 @@ class AssessmentList
     {
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/admin/models/SubscriptionAlms.php';
-        $formaCourse = new FormaCourse($id_assessment);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $formaCourse = new Tangerine365Course($id_assessment);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $subsciption_model = new SubscriptionAlms($id_assessment, 0, 0);
 
         $level_idst = $formaCourse->getCourseLevel($id_assessment);
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-            $level_idst = FormaCourse::createCourseLevel($id_assessment);
+            $level_idst = Tangerine365Course::createCourseLevel($id_assessment);
         }
 
         $level = 3;

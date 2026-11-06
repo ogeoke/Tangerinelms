@@ -42,7 +42,7 @@ function subdomainMiddleware(): void
         return;
     }
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if ($session && $session->has('tenant')) {
         return;
     }
@@ -75,7 +75,7 @@ function subdomainMiddleware(): void
 if (!function_exists('getSiteUrl')) {
     function getSiteUrl(): string
     {
-        return \FormaLms\lib\Get::site_url();
+        return \Tangerine365\lib\Get::site_url();
     }
 }
 
@@ -162,7 +162,7 @@ if (!function_exists('getTenantIdColumnQuery')) {
         ];
 
         $dbDriver = getDatabaseDriver();
-        $dbName = \FormaLms\lib\Get::cfg('db_name');
+        $dbName = \Tangerine365\lib\Get::cfg('db_name');
 
         // Single query to get all tables that already have tenant_id
         switch ($dbDriver) {
@@ -318,7 +318,7 @@ if (!function_exists('isMainSiteLoginAllowed')) {
         }
 
         if (!empty($userData)) {
-            $acl = new \FormaACLManager();
+            $acl = new \Tangerine365ACLManager();
             $role = $acl->getUserLevelId($userData['idst']);
 
             // Allow global God Admin
@@ -481,7 +481,7 @@ if (!function_exists('getOrgCodeFromCurrentUrl')) {
 if (!function_exists('getCurrentTenantId')) {
     function getCurrentTenantId(): ?int
     {
-        $sessionManager = \FormaLms\lib\Session\SessionManager::getInstance();
+        $sessionManager = \Tangerine365\lib\Session\SessionManager::getInstance();
         $session = $sessionManager->getSession();
 
         if ($session && $session->has('tenant')) {
@@ -518,7 +518,7 @@ if (!function_exists('getCurrentTenantId')) {
             );
         };
 
-        $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, null);
+        $token = \Tangerine365\lib\Get::req('token', DOTY_MIXED, null);
         $tokenData = decodeSSOToken($token);
 
         if (!empty($tokenData['tenant_id'])) {
@@ -548,7 +548,7 @@ if (!function_exists('getCurrentTenantId')) {
 if (!function_exists('getCurrentTenantData')) {
     function getCurrentTenantData(): ?array
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if (isCloudInstance()) {
             if ($session && $session->has('tenant')) {
                 $tenantData = $session->get('tenant');
@@ -805,7 +805,7 @@ if (!function_exists('isTenantInstance')) {
 if (!function_exists('updateTenantIdAfterInsert')) {
     function updateTenantIdAfterInsert($table, $lastId = null, $primaryKey = 'id', $tenantId = null, $tenantIdColumn = 'tenant_id'): bool
     {
-        if (!isCloudInstance() || (isSuperAdmin() && !\FormaLms\lib\FormaUser::getCurrentUser()->isTenantUser())) {
+        if (!isCloudInstance() || (isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser())) {
             return true;
         }
         //check if column exists
@@ -882,7 +882,7 @@ if (!function_exists('verifyTransaction')) {
 if (!function_exists('addCourseToTenantCatalogue')) {
     function addCourseToTenantCatalogue(int $courseId, ?int $tenantId = null): bool
     {
-        if (!isCloudInstance() || (isSuperAdmin() && !\FormaLms\lib\FormaUser::getCurrentUser()->isTenantUser())) {
+        if (!isCloudInstance() || (isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser())) {
             return true;
         }
 
@@ -988,7 +988,7 @@ if (!function_exists('getAdminSubscriptionBanner')) {
 if(!function_exists('assignCatalogueToTenant')) {
     function assignCatalogueToTenant(int $catalogueId): bool
     {
-         if (!isCloudInstance() || (isSuperAdmin() && !\FormaLms\lib\FormaUser::getCurrentUser()->isTenantUser())) {
+         if (!isCloudInstance() || (isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser())) {
             return true;
         }
 

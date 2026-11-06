@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _adm_ . '/class/class.admin_menu.php';
 //require_once(_i18n_.'/lib.lang.php');
@@ -25,7 +26,7 @@ class Admin_Scs extends Admin
     /**
      * class constructor.
      *
-     * @param \FormaLms\lib\FormaUser $user the object of the Forma User, for permission control
+     * @param \Tangerine365\lib\Tangerine365User $user the object of the Forma User, for permission control
      *
      * @return nothing
      */
@@ -47,7 +48,7 @@ class Admin_Scs extends Admin
     {
         return []; // disabling the menu
 
-        $lang = FormaLanguage::createInstance('menu', $this->platform);
+        $lang = Tangerine365Language::createInstance('menu', $this->platform);
 
         $query_under = '
 		SELECT tab.idMenu, menu.module_name, menu.associated_token, tab.name, tab.image, tab.collapse, menu.of_platform
@@ -72,7 +73,7 @@ class Admin_Scs extends Admin
 
     public function getLevelOneIntest($idMenu)
     {
-        $lang = FormaLanguage::createInstance('menu', $this->platform);
+        $lang = Tangerine365Language::createInstance('menu', $this->platform);
 
         $query_menu = '
 		SELECT name, image
@@ -97,7 +98,7 @@ class Admin_Scs extends Admin
      */
     public function getLevelTwo($id_level_one = false)
     {
-        $lang = FormaLanguage::createInstance('menu', $this->platform);
+        $lang = Tangerine365Language::createInstance('menu', $this->platform);
 
         $query_menu = '
 		 SELECT idUnder, module_name, default_name, default_op, associated_token, of_platform
@@ -141,7 +142,7 @@ class Admin_Managment_Scs extends Admin_Managment
 
     public function getLevelOne()
     {
-        $lang = FormaLanguage::createInstance('menu', $this->platform);
+        $lang = Tangerine365Language::createInstance('menu', $this->platform);
 
         $query_menu = '
 		SELECT idMenu, name, image
@@ -161,7 +162,7 @@ class Admin_Managment_Scs extends Admin_Managment
     public function savePreferences(&$source_array, $base_path, $adminidst, $all_admin_permission)
     {
         require_once _adm_ . '/lib/lib.adminmanager.php';
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $admin_manager = new AdminManager();
 
         // Retriving main menu
@@ -214,10 +215,10 @@ class Admin_Managment_Scs extends Admin_Managment
         require_once _base_ . '/lib/lib.form.php';
         require_once _adm_ . '/lib/lib.adminmanager.php';
 
-        $lang = FormaLanguage::createInstance('menu', 'lms');
+        $lang = Tangerine365Language::createInstance('menu', 'lms');
         $out = &$GLOBALS['page'];
 
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $admin_manager = new AdminManager();
 
         // Retriving main menu

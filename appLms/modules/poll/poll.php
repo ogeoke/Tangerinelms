@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You can\'t access');
 }
 
@@ -42,9 +43,9 @@ function addpoll($object_poll)
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
     if (!is_a($object_poll, 'Learning_Poll')) {
-        \FormaLms\lib\Forma::addError($lang->def('_POLL_INCORRECTOBJECT'));
+        \Tangerine365\lib\Tangerine365::addError($lang->def('_POLL_INCORRECTOBJECT'));
         Util::jump_to('' . $object_poll->back_url . '&amp;create_result=0');
     }
 
@@ -77,7 +78,7 @@ function addpoll($object_poll)
 function inspoll()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
     $title = sanitizeData($_POST['title']);
     $description = sanitizeData($_POST['textof']);
 
@@ -89,16 +90,16 @@ function inspoll()
 	INSERT INTO ' . $GLOBALS['prefix_lms'] . "_poll
 	( author, title, description )
 		VALUES
-	( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $title . "', '" . $description . "' )";
+	( '" . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . $title . "', '" . $description . "' )";
 
     if (!sql_query($ins_query)) {
-        \FormaLms\lib\Forma::addError($lang->def('_POLL_ERR_INSERT'));
+        \Tangerine365\lib\Tangerine365::addError($lang->def('_POLL_ERR_INSERT'));
         Util::jump_to('' . urldecode($_POST['back_url']) . '&create_result=0');
     }
 
     list($id_poll) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
     if ($id_poll > 0) {
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Object Creation', 'Survey created', 'learning_object.created', 'poll', $id_poll, $title);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Survey Object Creation', 'Survey created', 'learning_object.created', 'poll', $id_poll, $title);
 
         Util::jump_to('' . urldecode($_POST['back_url']) . '&id_lo=' . $id_poll . '&create_result=1');
     } else {
@@ -110,7 +111,7 @@ function inspoll()
 function modpoll()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     require_once _base_ . '/lib/lib.form.php';
     $id_poll = importVar('id_poll', true, 0);
@@ -149,7 +150,7 @@ function modpoll()
 function uppoll()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     if (trim($_POST['title']) == '') {
         $_POST['title'] = $lang->def('_NOTITLE');
@@ -175,7 +176,7 @@ function uppoll()
         return;
     }
 
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Object Update', 'Survey title/description updated', 'learning_object.updated', 'poll', $id_poll, $title);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Survey Object Update', 'Survey title/description updated', 'learning_object.updated', 'poll', $id_poll, $title);
 
     require_once _lms_ . '/class.module/track.object.php';
     Track_Object::updateObjectTitle($id_poll, 'poll', $_POST['title']);
@@ -187,10 +188,10 @@ function uppoll()
 function modpollgui($object_poll)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     if (!is_a($object_poll, 'Learning_Poll')) {
-        \FormaLms\lib\Forma::addError($lang->def('_POLL_INCORRECTOBJECT'));
+        \Tangerine365\lib\Tangerine365::addError($lang->def('_POLL_INCORRECTOBJECT'));
         Util::jump_to('' . $object_poll->back_url . '&amp;create_result=0');
     }
 
@@ -354,7 +355,7 @@ function modpollgui($object_poll)
 function movequestion($direction)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     $id_quest = importVar('id_quest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -386,7 +387,7 @@ function movequestion($direction)
 		WHERE id_poll = '$id_poll' AND id_quest = '$id_quest'");
     }
     fixPageSequence($id_poll);
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Question Reorder', 'Question moved ' . $direction . ' in survey', 'learning_object.question_moved', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest]]);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Survey Question Reorder', 'Question moved ' . $direction . ' in survey', 'learning_object.question_moved', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest]]);
     Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $back_coded);
 }
 
@@ -394,7 +395,7 @@ function movequestion($direction)
 function movequest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     $id_poll = importVar('id_poll', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -428,7 +429,7 @@ function movequest()
 		WHERE id_quest = '$id_quest'");
     }
     fixPageSequence($id_poll);
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Question Reorder', 'Question moved to another position in survey', 'learning_object.question_moved', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest, 'From Position' => $source_seq, 'To Position' => $dest_seq]]);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Survey Question Reorder', 'Question moved to another position in survey', 'learning_object.question_moved', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest, 'From Position' => $source_seq, 'To Position' => $dest_seq]]);
     Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $back_coded);
 }
 
@@ -436,7 +437,7 @@ function movequest()
 function fixPageSequence($id_poll)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     list($tot_quest) = sql_fetch_row(sql_query('
 	SELECT COUNT(*)
@@ -496,7 +497,7 @@ function fixPollSequence()
 function istanceQuest($type_of_quest, $id)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     $re_quest = sql_query('
 	SELECT type_file, type_class
@@ -517,7 +518,7 @@ function istanceQuest($type_of_quest, $id)
 function addquest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     $id_poll = importVar('id_poll', true, 0);
 
@@ -549,7 +550,7 @@ function addquest()
 function modquest()
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     $id_quest = importVar('id_quest', true, 0);
 
@@ -586,7 +587,7 @@ function delquest()
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
 
     $id_quest = importVar('id_quest', true, 0);
     $back_url = urldecode(importVar('back_url'));
@@ -610,7 +611,7 @@ function delquest()
 		SET sequence = sequence -1
 		WHERE sequence > '$seq'");
         fixPageSequence($id_poll);
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Question Deletion', 'Question removed from survey', 'learning_object.question_deleted', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest, 'Question Type' => $type_quest]]);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Survey Question Deletion', 'Question removed from survey', 'learning_object.question_deleted', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest, 'Question Type' => $type_quest]]);
         Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $url_coded);
     } else {
         $GLOBALS['page']->add(

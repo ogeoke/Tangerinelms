@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use FormaLms\lib\Encryption\SSLEncryption;
+use Tangerine365\lib\Encryption\SSLEncryption;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/multitenancy/TenantHelper.php';
@@ -16,12 +16,12 @@ class Tenant_API extends API
         try {
             $result = TenantHelper::createTenantViaApi($params);
             
-            \FormaLms\lib\Audit\AuditLog::record('Tenant Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Tenant Creation', [
                 'summary' => !empty($result['success']) ? 'Tenant created (REST API)' : 'Tenant creation failed (REST API)',
                 'event_type' => 'tenant.created',
                 'category' => 'tenant',
-                'result' => !empty($result['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('tenant', $result['data']['orgId'] ?? null, $params['name'] ?? ($params['tenant_name'] ?? null), ['label' => 'Tenant']),
+                'result' => !empty($result['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('tenant', $result['data']['orgId'] ?? null, $params['name'] ?? ($params['tenant_name'] ?? null), ['label' => 'Tenant']),
                 'context' => ['Source' => 'REST API', 'Error' => $result['error'] ?? ''],
             ]);
 

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 /**
  * The language model class.
@@ -28,7 +29,7 @@ class LangAdm extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -364,7 +365,7 @@ class LangAdm extends Model
         }
         /*
         // for a better display i need to know if the language is rtl or ltr
-        $langs = \FormaLms\lib\Forma::langManager()->getAllLanguages(true);
+        $langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true);
         $main_dir = $langs[$lang_code]['direction'];
         if($lang_code_diff != false) $diff_dir = $langs[$lang_code_diff]['direction'];
         */
@@ -1013,9 +1014,9 @@ class LangAdm extends Model
         $elemPlatform->setAttribute("id", "all");
         $lang->appendChild($elemPlatform);
 
-        $arrModules = \FormaLms\lib\Forma::langManager()->getAllModules();
+        $arrModules = \Tangerine365\lib\Tangerine365::langManager()->getAllModules();
         foreach ($arrModules as $module) {
-            $arrTranslations = \FormaLms\lib\Forma::langManager()->getModuleLangTranslations(
+            $arrTranslations = \Tangerine365\lib\Tangerine365::langManager()->getModuleLangTranslations(
                 "all",
                 $module,
                 $lang_code,
@@ -1035,7 +1036,7 @@ class LangAdm extends Model
                     $elem = $doc->createElement("key");
                     $elem->setAttribute(
                         "id",
-                        \FormaLms\lib\Forma::langManager()->composeKey(
+                        \Tangerine365\lib\Tangerine365::langManager()->composeKey(
                             $tran[1],
                             $module,
                             "all"

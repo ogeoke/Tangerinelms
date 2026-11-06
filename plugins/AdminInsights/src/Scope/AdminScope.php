@@ -18,7 +18,7 @@ class AdminScope implements Scope
 
     public function __construct()
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $this->adminId = (int)$user->getIdSt();
         // the levels are text ("/framework/level/godadmin"): compared as text, and only an exact match is the god administrator
         $this->godAdmin = (string)$user->getUserLevelId() === (string)ADMIN_GROUP_GODADMIN;
@@ -62,7 +62,7 @@ class AdminScope implements Scope
             $this->courses = [];
             if ($this->adminId > 0) {
                 if (!class_exists('CourseAlms', false)) {
-                    require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/models/CourseAlms.php');
+                    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/models/CourseAlms.php');
                 }
                 // the course administration list: already limited to the administrator's courses, catalogues and course paths, and the tenant
                 $result = (new \CourseAlms())->loadCourse(0, self::MAX_COURSES, 'c.name', 'ASC', []);

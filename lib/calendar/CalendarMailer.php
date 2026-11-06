@@ -1,26 +1,27 @@
 <?php
 
-namespace FormaLms\lib\Calendar;
+namespace Tangerine365\lib\Calendar;
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 use CalendarDataContainer;
-use FormaLms\lib\Mailer\FormaMailer;
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Mailer\Tangerine365Mailer;
+use Tangerine365\lib\Domain\DomainHandler;
 
-class CalendarMailer extends FormaMailer
+class CalendarMailer extends Tangerine365Mailer
 {
     public function sendCalendarToUser(CalendarDataContainer $calendar, $user)
     {
         $mail_text = \Lang::t('_COURSE_DATE_CALENDAR_MAILTEXT', 'course');
-        $mail_text = str_replace(['[url]', '[userid]'], [\FormaLms\lib\Get::site_url(), $user['username']], $mail_text);
+        $mail_text = str_replace(['[url]', '[userid]'], [\Tangerine365\lib\Get::site_url(), $user['username']], $mail_text);
 
         $subject = \Lang::t('_COURSE_DATE_CALENDAR_MAILTEXT_TITLE', 'course');
         $this->SendMail(

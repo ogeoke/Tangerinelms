@@ -1,4 +1,4 @@
-<?php defined('IN_FORMA') or exit('Direct access is forbidden.'); 
+<?php defined('IN_TANGERINE365') or exit('Direct access is forbidden.'); 
     $breadcrumbs = [
         ['label' => 'Communication', 'url' => 'index.php?r=lms/communication/show'],
         ['label' => $communication['title'], 'url' => '#']

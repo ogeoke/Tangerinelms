@@ -3,7 +3,7 @@
 // Lessons made of blocks, end to end without the LMS: the addresses the course builder gives their pictures and videos, and a real SCORM package made from
 // them (the zip is opened and read). Real files in a temporary folder; no database, no browser.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Plugin\\CourseCreator\\';
     if (strpos($class, $prefix) === 0) {

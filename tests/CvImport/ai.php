@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../lib/CvImport/RulesExtractor.php';
 require_once __DIR__ . '/../../lib/CvImport/Mapper.php';
 require_once __DIR__ . '/../../lib/CvImport/CvImportService.php';
 
-use FormaLms\lib\CvImport\{AiExtractor, CvImportService, Mapper};
+use Tangerine365\lib\CvImport\{AiExtractor, CvImportService, Mapper};
 
 $fail = 0;
 $check = function ($ok, $msg) use (&$fail) { if (!$ok) { $fail++; echo "FAIL: $msg\n"; } };

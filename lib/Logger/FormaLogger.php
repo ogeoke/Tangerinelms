@@ -1,24 +1,25 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Logger;
+namespace Tangerine365\lib\Logger;
 
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 
-class FormaLogger
+class Tangerine365Logger
 {
-    private static ?FormaLogger $instance = null;
+    private static ?Tangerine365Logger $instance = null;
 
     private Logger $log;
 

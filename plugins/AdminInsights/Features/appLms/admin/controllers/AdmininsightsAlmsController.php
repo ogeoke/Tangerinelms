@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 use Plugin\AdminInsights\Report\Catalogue;
 use Plugin\AdminInsights\Service\InsightsService;
@@ -148,7 +148,7 @@ class AdmininsightsAlmsController extends AlmsController
 
     private function userId(): int
     {
-        $id = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         if ($id <= 0) {
             http_response_code(401);
             exit('Authentication required.');

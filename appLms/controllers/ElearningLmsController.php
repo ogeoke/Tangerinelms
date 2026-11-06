@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class ElearningLmsController extends LmsController
 {
@@ -59,7 +60,7 @@ class ElearningLmsController extends LmsController
             _CUS_END => '_T_USER_STATUS_END',
         ];
         $this->levels = CourseLevel::getTranslatedLevels();
-        $this->path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
+        $this->path_course = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
 
         $upd = new UpdatesLms();
         $this->info = $upd->courseUpdates();
@@ -67,18 +68,18 @@ class ElearningLmsController extends LmsController
 
     public function fieldsTask()
     {
-        $level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        if (FormaLms\lib\Get::sett('request_mandatory_fields_compilation', 'on') === 'on' && $level !== ADMIN_GROUP_GODADMIN) {
+        $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        if (Tangerine365\lib\Get::sett('request_mandatory_fields_compilation', 'on') === 'on' && $level !== ADMIN_GROUP_GODADMIN) {
             require_once _adm_ . '/lib/lib.field.php';
             $fl = new FieldList();
-            $idst_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $idst_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
             $res = $fl->storeFieldsForUser($idst_user);
-            \FormaLms\lib\Audit\AuditLog::record('User Profile Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('User Profile Edit', [
                 'summary' => $res ? 'User completed their profile data (mandatory fields)' : 'User profile data (mandatory fields) could not be saved',
                 'event_type' => 'user.profile_updated',
                 'category' => 'user',
-                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::user($idst_user),
+                'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user($idst_user),
                 'context' => ['Source' => 'Mandatory fields request'],
             ]);
         }
@@ -90,7 +91,7 @@ class ElearningLmsController extends LmsController
         $model = new ElearningLms();
 
         // update behavior for on_usercourse_empty: applies only after login
-        if (FormaLms\lib\Get::sett('on_usercourse_empty') === 'on' && !$this->session->get('logged_in')) {
+        if (Tangerine365\lib\Get::sett('on_usercourse_empty') === 'on' && !$this->session->get('logged_in')) {
             $conditions_t = [
                 'cu.iduser = :id_user',
                 'cu.waiting = 0',
@@ -98,10 +99,10 @@ class ElearningLmsController extends LmsController
             ];
 
             $params_t = [
-                ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+                ':id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
             ];
 
-            $cp_courses = $model->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+            $cp_courses = $model->getUserCoursePathCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
             if (!empty($cp_courses)) {
                 $conditions_t[] = 'cu.idCourse NOT IN (' . implode(',', $cp_courses) . ')';
             }
@@ -114,32 +115,32 @@ class ElearningLmsController extends LmsController
         }
 
         $block_list = [];
-        $tb_label = (FormaLms\lib\Get::sett('use_course_label', false) == 'off' ? false : true);
+        $tb_label = (Tangerine365\lib\Get::sett('use_course_label', false) == 'off' ? false : true);
         if (!$tb_label) {
             $this->session->set('id_common_label', 0);
             $this->session->save();
         } else {
-            $id_common_label = FormaLms\lib\Get::req('id_common_label', DOTY_INT, -1);
+            $id_common_label = Tangerine365\lib\Get::req('id_common_label', DOTY_INT, -1);
             $this->session->set('id_common_label', $id_common_label);
             $block_list['labels'] = true;
         }
 
 
-        $statusFilters = $model->getFilterStatusCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
-        $_select_category = Form::getInputDropdown('', 'course_search_filter_cat', 'filter_cat', $model->getListCategory(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), false), 0, 'title="'.Lang::t('_CATEGORY_SELECTED', 'course').'"');
+        $statusFilters = $model->getFilterStatusCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
+        $_select_category = Form::getInputDropdown('', 'course_search_filter_cat', 'filter_cat', $model->getListCategory(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), false), 0, 'title="'.Lang::t('_CATEGORY_SELECTED', 'course').'"');
         $_select_category = str_replace('class="form-control "', 'class="selectpicker"  data-selected-text-format="count > 1" data-width="" multiple data-actions-box="true"', $_select_category);
 
         $_select_course_type = Form::getInputDropdown('', 'course_search_filter_type', 'filter_type', $model->getFilterCourseType(), 'all', 'title="'.Lang::t('_COURSE_TYPE_SELECTION', 'course').'"');
         $_select_course_type = str_replace('class="form-control "', 'class="selectpicker"  data-selected-text-format="count > 1" data-width="" data-actions-box="true"', $_select_course_type);
 
-        $_select_year = Form::getInputDropdown('', 'course_search_filter_year', 'filter_year', $model->getFilterYears(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst()), 0, 'title="'.Lang::t('_YEAR_SELECTION', 'simplesel').'"');
+        $_select_year = Form::getInputDropdown('', 'course_search_filter_year', 'filter_year', $model->getFilterYears(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst()), 0, 'title="'.Lang::t('_YEAR_SELECTION', 'simplesel').'"');
         $_select_year = str_replace('class="form-control "', 'class="selectpicker"  data-selected-text-format="count > 1" data-width=""  data-actions-box="true"', $_select_year);
 
 
         if ($tb_label) {
             require_once _lms_ . '/admin/models/LabelAlms.php';
             $label_model = new LabelAlms();
-            $user_label = $label_model->getLabelForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getId());
+            $user_label = $label_model->getLabelForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
             $this->render('_tabs_block', ['block_list' => $block_list, 'use_label' => $tb_label, 'label' => $user_label, 'current_label' => $id_common_label]);
         } else {
             $this->render('_tabs_block', ['block_list' => $block_list, 'use_label' => $tb_label, 'statusFilters' => $statusFilters,
@@ -150,9 +151,9 @@ class ElearningLmsController extends LmsController
         // - feedback_type: [err|inf] display error feedback or info feedback
         // - feedback_code: translation code of message
         // - feedback_extra: extrainfo concat at end message
-        $feedback_code = FormaLms\lib\Get::req('feedback_code', DOTY_STRING, '');
-        $feedback_type = FormaLms\lib\Get::req('feedback_type', DOTY_STRING, '');
-        $feedback_extra = FormaLms\lib\Get::req('feedback_extra', DOTY_STRING, '');
+        $feedback_code = Tangerine365\lib\Get::req('feedback_code', DOTY_STRING, '');
+        $feedback_type = Tangerine365\lib\Get::req('feedback_type', DOTY_STRING, '');
+        $feedback_extra = Tangerine365\lib\Get::req('feedback_extra', DOTY_STRING, '');
         switch ($feedback_type) {
             case 'err':
                 $msg = Lang::t($feedback_code, 'login') . ' ' . $feedback_extra;
@@ -170,11 +171,11 @@ class ElearningLmsController extends LmsController
         // ELEARNING
         $model = new ElearningLms();
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $filter_type = FormaLms\lib\Get::req('filter_type', DOTY_STRING, '');
-        $filter_cat = FormaLms\lib\Get::req('filter_cat', DOTY_STRING, '');
-        $filter_year = FormaLms\lib\Get::req('filter_year', DOTY_STRING, 0);
-        $filter_status = FormaLms\lib\Get::req('filter_status', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_type = Tangerine365\lib\Get::req('filter_type', DOTY_STRING, '');
+        $filter_cat = Tangerine365\lib\Get::req('filter_cat', DOTY_STRING, '');
+        $filter_year = Tangerine365\lib\Get::req('filter_year', DOTY_STRING, 0);
+        $filter_status = Tangerine365\lib\Get::req('filter_status', DOTY_STRING, '');
 
         $conditions = [
             'cu.iduser = :id_user',
@@ -183,7 +184,7 @@ class ElearningLmsController extends LmsController
         ];
 
         $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
         ];
 
         if (!empty($filter_text)) {
@@ -277,14 +278,14 @@ class ElearningLmsController extends LmsController
     {
         require_once _lms_ . '/admin/models/LabelAlms.php';
         $label_model = new LabelAlms();
-        $user_label = $label_model->getLabelForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getId());
+        $user_label = $label_model->getLabelForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
         $ret = '';
         foreach ($user_label as $id_common_label => $label_info) {
             $url = 'index.php?r=elearning/show&amp;id_common_label=' . $id_common_label;
             $ret .= '<div class="label_container">'
                 . '<a class="no_decoration" href="' . $url . '">'
                 . '<span class="label_image_cont">'
-                . '<img class="label_image" src="' . ($label_info['image'] !== '' ? $GLOBALS['where_files_relative'] . '/appLms/label/' . $label_info['image'] : FormaLms\lib\Get::tmpl_path('base') . 'images/course/label_image.png') . '" />'
+                . '<img class="label_image" src="' . ($label_info['image'] !== '' ? $GLOBALS['where_files_relative'] . '/appLms/label/' . $label_info['image'] : Tangerine365\lib\Get::tmpl_path('base') . 'images/course/label_image.png') . '" />'
                 . '</span>'
                 . '<span class="label_info_con">'
                 . '<span class="label_title">' . $label_info['title'] . '</span>'
@@ -303,14 +304,14 @@ class ElearningLmsController extends LmsController
      */
     public function suggested()
     {
-        $competence_needed = \FormaLms\lib\FormaUser::getCurrentUser()->requiredCompetences();
+        $competence_needed = \Tangerine365\lib\Tangerine365User::getCurrentUser()->requiredCompetences();
 
         $model = new ElearningLms();
         $courselist = $model->findAll([
             'cu.iduser = :id_user',
             'comp.id_competence IN (:competence_list)',
         ], [
-            ':id_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
             ':competence_list' => $competence_needed,
         ], ['LEFT JOIN %lms_competence AS comp ON ( .... ) ']);
 
@@ -326,16 +327,16 @@ class ElearningLmsController extends LmsController
      */
     public function self_unsubscribe()
     {
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); //FormaLms\lib\Get::req('id_user', DOTY_INT, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
-        $id_date = FormaLms\lib\Get::req('id_date', DOTY_INT, 0);
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); //Tangerine365\lib\Get::req('id_user', DOTY_INT, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
+        $id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
 
         $cmodel = new CourseAlms();
         $cinfo = $cmodel->getCourseModDetails($id_course);
 
         //index.php?r=elearning/show
-        $back = FormaLms\lib\Get::req('back', DOTY_STRING, '');
+        $back = Tangerine365\lib\Get::req('back', DOTY_STRING, '');
         if ($back !== '') {
             $parts = explode('/', $back);
             $length = count($parts);
@@ -376,15 +377,15 @@ class ElearningLmsController extends LmsController
 
         if ((int) $cinfo['auto_unsubscribe'] === 1 || (int) $cinfo['auto_unsubscribe'] === 2) {
             $auditDirect = (int) $cinfo['auto_unsubscribe'] === 2;
-            \FormaLms\lib\Audit\AuditLog::record($auditDirect ? 'Unsubscribe User from a course' : 'Unsubscribe Request', [
+            \Tangerine365\lib\Audit\AuditLog::record($auditDirect ? 'Unsubscribe User from a course' : 'Unsubscribe Request', [
                 'summary' => $auditDirect
                     ? ($res ? 'User unenrolled themselves from course' : 'User could not unenrol themselves from course')
                     : ($res ? 'User requested to be unenrolled from course' : 'User unenrolment request could not be submitted'),
                 'event_type' => $auditDirect ? 'enrollment.deleted' : 'enrollment.unsubscribe_requested',
                 'category' => 'enrollment',
-                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $cinfo['name'] ?? null, 'code' => $cinfo['code'] ?? null]),
-                'related' => [\FormaLms\lib\Audit\AuditLog::user($id_user)],
+                'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, ['name' => $cinfo['name'] ?? null, 'code' => $cinfo['code'] ?? null]),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user($id_user)],
                 'related_label' => 'User',
                 'context' => array_filter(['Self unsubscription' => 'Yes', 'Edition ID' => $id_edition, 'Classroom Date ID' => $id_date]),
             ]);
@@ -403,7 +404,7 @@ class ElearningLmsController extends LmsController
         ];
 
         $params = [
-            ':id_user' => $userId ?? (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => $userId ?? (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
         ];
 
         $conditions[] = '(c.status <> 3 ) AND c.idCourse NOT IN (
@@ -591,7 +592,7 @@ class ElearningLmsController extends LmsController
         // recommendations are a bonus: if anything fails (e.g. the CV tables are not migrated yet)
         // the home page must still load
         try {
-            $rows = \FormaLms\lib\CvImport\ProfileRecommender::recommend((int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), (int) $limit);
+            $rows = \Tangerine365\lib\CvImport\ProfileRecommender::recommend((int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), (int) $limit);
         } catch (\Throwable $e) {
             \Log::add('Profile recommendations failed: ' . $e->getMessage());
 

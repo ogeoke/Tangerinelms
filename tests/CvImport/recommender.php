@@ -1,7 +1,7 @@
 <?php
 // Usage: php tests/CvImport/recommender.php  — checks the course scoring (no database).
 require_once __DIR__ . '/../../lib/CvImport/ProfileRecommender.php';
-use FormaLms\lib\CvImport\ProfileRecommender as R;
+use Tangerine365\lib\CvImport\ProfileRecommender as R;
 
 $courses = [
   ['idCourse' => 1, 'name' => 'Project Management Fundamentals', 'description' => '<p>Plan and deliver projects on time.</p>'],

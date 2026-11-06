@@ -74,19 +74,19 @@ Events::listen('core.ai.widget', static function (): void {
         return;
     }
     try {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!$user->isLoggedIn() || $user->isAnonymous()) {
             return;
         }
         $file = __DIR__ . '/assets/cc-lesson.css';
         if (is_file($file)) {
-            \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/CourseCreator/assets/cc-lesson.css?v=' . (int)@filemtime($file), true, true);
+            \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/CourseCreator/assets/cc-lesson.css?v=' . (int)@filemtime($file), true, true);
         }
         // the script of the activities of a lesson (fill in the blanks, put in order, match pairs): it does nothing on a page that has none, and is not part of the lesson,
         // so the LMS's text editor cannot take it out
         $script = __DIR__ . '/assets/cc-activities.js';
         if (is_file($script)) {
-            \Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/CourseCreator/assets/cc-activities.js?v=' . (int)@filemtime($script), true, true, 'text/javascript', 'defer');
+            \Util::get_js(\Tangerine365\lib\Get::rel_path('base') . '/plugins/CourseCreator/assets/cc-activities.js?v=' . (int)@filemtime($script), true, true, 'text/javascript', 'defer');
         }
     } catch (\Throwable $e) {
         // a stylesheet must never break a page
@@ -98,7 +98,7 @@ Events::listen('core.ai.widget', static function (): void {
 Events::listen('lms.lomanager.create_menu', static function ($event) use ($courseCreatorAllowed, $courseCreatorText): void {
     // the list of learning objects shows, once, the message of what the SCORM Builder just added to the course
     try {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $flash = (string)$session->get('cc_flash');
         if ($flash !== '') {
             $session->remove('cc_flash');

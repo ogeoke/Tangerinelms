@@ -147,7 +147,7 @@ function world(string $p, ?int $tenant): array
 
 function set_user(int $idst, string $level): void
 {
-    $ref = new ReflectionClass(\FormaLms\lib\FormaUser::class);
+    $ref = new ReflectionClass(\Tangerine365\lib\Tangerine365User::class);
     $u = $ref->newInstanceWithoutConstructor();
     foreach (['idst' => $idst, 'user_level' => $level] as $prop => $val) {
         $p = $ref->getProperty($prop);
@@ -164,7 +164,7 @@ function set_user(int $idst, string $level): void
             return $path === 'ui.language' ? 'english' : null;
         }
     });
-    \FormaLms\lib\FormaUser::setCurrentUser($u);
+    \Tangerine365\lib\Tangerine365User::setCurrentUser($u);
 }
 
 /** the LMS reads APP_INSTANCE from the .env file in the site root (EnvUtil); the file is a throwaway of this harness, removed at the end */
@@ -180,7 +180,7 @@ function set_tenant(?int $tenant): void
     // EnvUtil caches by modification time in whole seconds: give each switch its own time
     touch($env, $stamp);
     clearstatcache(true, $env);
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if ($tenant === null) {
         unset($_COOKIE['tenant_data']);
         $session && $session->remove('tenant');

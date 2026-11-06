@@ -3,8 +3,8 @@
 /** Stand-ins for the few LMS classes the controllers and views use, so they can be run without the LMS (see integration_mysql.php). */
 
 namespace {
-    if (!defined('IN_FORMA')) {
-        define('IN_FORMA', true);
+    if (!defined('IN_TANGERINE365')) {
+        define('IN_TANGERINE365', true);
     }
     if (!defined('_plugins_')) {
         define('_plugins_', dirname(__DIR__, 2));
@@ -62,7 +62,7 @@ namespace {
     }
 }
 
-namespace FormaLms\lib {
+namespace Tangerine365\lib {
     class Get
     {
         public static function rel_path($what) { return ''; }
@@ -72,7 +72,7 @@ namespace FormaLms\lib {
         public static function sett($name, $default = false) { return $GLOBALS['tm_settings'][$name] ?? $default; }
     }
 
-    class FormaUser
+    class Tangerine365User
     {
         public static function getCurrentUser() { return $GLOBALS['tm_user']; }
     }

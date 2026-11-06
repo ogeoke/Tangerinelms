@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Achievement table rows, from AchievementPresenter::rows(). Rendered with
 // the page and again for the JSON answer of every Achievements write.
 // Needs $achievements.

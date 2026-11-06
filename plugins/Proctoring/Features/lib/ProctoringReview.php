@@ -8,7 +8,7 @@
  * The decision is written once, in the table proctoring_review, by the server: the browser only learns the outcome.
  */
 
-defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
 
 final class ProctoringReview
 {
@@ -58,7 +58,7 @@ final class ProctoringReview
     public static function settings(): array
     {
         $get = static function (string $name, string $default): string {
-            return class_exists('\\FormaLms\\lib\\Get') ? (string) \FormaLms\lib\Get::sett($name, $default) : $default;
+            return class_exists('\\Tangerine365\\lib\\Get') ? (string) \Tangerine365\lib\Get::sett($name, $default) : $default;
         };
 
         return ['action' => self::cleanAction($get('Proctoring_violation_action', 'flag')), 'limit' => self::cleanLimit($get('Proctoring_violation_limit', '10'))];
@@ -149,13 +149,13 @@ final class ProctoringReview
     /** the audit log: which attempt, how many violations; never the video or what was seen in it */
     private static function audit(string $type, string $summary, int $idTrack, ?int $by, array $context, string $action): void
     {
-        if (!class_exists('\\FormaLms\\lib\\Audit\\AuditLog')) {
+        if (!class_exists('\\Tangerine365\\lib\\Audit\\AuditLog')) {
             return;
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $summary, 'event_type' => $type, 'category' => 'proctoring',
-            'result' => \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('test_attempt', $idTrack, 'Attempt ' . $idTrack),
+            'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('test_attempt', $idTrack, 'Attempt ' . $idTrack),
             'context' => $context,
         ]);
     }

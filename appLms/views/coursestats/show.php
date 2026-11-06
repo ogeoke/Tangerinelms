@@ -1,7 +1,7 @@
 <?php
 
-include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
-Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/views/coursestats/coursestats.js', true, true);
+include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
+Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/views/coursestats/coursestats.js', true, true);
 
 $loTypeLabels = ['test' => 'Test', 'scormorg' => 'SCORM', 'poll' => 'Poll', 'htmlpage' => 'Page', 'item' => 'File', 'faq' => 'FAQ', 'glossary' => 'Glossary', 'link' => 'Link', 'video' => 'Video', 'authoring' => 'Authoring', 'folder' => 'Folder'];
 

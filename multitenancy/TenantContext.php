@@ -21,7 +21,7 @@ class TenantContext
             }
         }
 
-        $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, null);
+        $token = \Tangerine365\lib\Get::req('token', DOTY_MIXED, null);
         $tokenData = decodeSSOToken($token);
 
         if (!empty($tokenData['tenant_id'])) {
@@ -197,7 +197,7 @@ class TenantContext
 
     protected static function getSession()
     {
-        return \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        return \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public static function getSubdomain(): ?string

@@ -1,28 +1,29 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     // XXX: mod glossary interface
     function modglossarygui($object_glos = null)
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
 
         require_once _base_ . '/lib/lib.table.php';
 
-        $tableGlossary = new Table(FormaLms\lib\Get::sett('visuItem'), '', $lang->def('_GLOSSARY_SUMMARY'));
+        $tableGlossary = new Table(Tangerine365\lib\Get::sett('visuItem'), '', $lang->def('_GLOSSARY_SUMMARY'));
 
         $tableGlossary->initNavBar('ini', 'link');
         $ini = $tableGlossary->getSelectedElement();
@@ -39,7 +40,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 	WHERE idGlossary = '" . $object_glos->getId() . "'
 	ORDER BY term
-	LIMIT $ini," . FormaLms\lib\Get::sett('visuItem'));
+	LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem'));
 
         list($num_of_term) = sql_fetch_row(sql_query('
 	SELECT COUNT(*)
@@ -47,7 +48,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	WHERE idGlossary = '" . $object_glos->getId() . "'"));
 
         if ($title == '') {
-            \FormaLms\lib\Forma::addError($lang->def('_FILEUNSPECIFIED'));
+            \Tangerine365\lib\Tangerine365::addError($lang->def('_FILEUNSPECIFIED'));
             Util::jump_to(Util::str_replace_once('&', '&amp;', $object_glos->back_url) . '&amp;create_result=0');
         }
 
@@ -101,7 +102,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view', false, 'storage');
 
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
         require_once _base_ . '/lib/lib.form.php';
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_GLOSSARY'), 'glossary', $lang->def('_GLOSSARY'))
@@ -135,14 +136,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_glossary
 	// SET title = '" . $_POST['title'] . "',
 	// 	description = '" . $_POST['description'] . "',
-	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+	// 	author = '" . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
         $title = sanitizeData($_POST['title']);
         $desc = sanitizeData($_POST['desc']);
         $queryIns = "INSERT INTO ". $GLOBALS['prefix_lms'] . "_glossary (title,description,author) VALUES(
-            '".$title."', '".$desc."', '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
+            '".$title."', '".$desc."', '".(int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()."'
         )";
         if (!sql_query($queryIns)) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'glossary'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'glossary'));
             Util::jump_to(urldecode($_POST['back_url']) . '&create_result=0');
         }
         list($id) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -164,7 +165,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view', false, 'storage');
 
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
         require_once _base_ . '/lib/lib.form.php';
 
         $idGlossary = importVar('idGlossary', true, 0);
@@ -244,7 +245,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function addterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -274,7 +275,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function insterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
 
         $back_url = urldecode($_POST['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -319,7 +320,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function modterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -354,7 +355,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function upterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
 
         $back_url = urldecode($_POST['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -398,7 +399,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function delterm()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));

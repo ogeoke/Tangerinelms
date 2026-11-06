@@ -4,14 +4,14 @@ require __DIR__ . '/harness.php';
 
 // This test is for the course recommendations of the branch feature/better-recommendations. Where that branch is not merged (the classes do not exist) there
 // is nothing to test: say so instead of stopping with a fatal error.
-if (!class_exists(\FormaLms\lib\Recommendation\RecommendationData::class) || !class_exists(\FormaLms\lib\Recommendation\CourseSuggestions::class)) {
+if (!class_exists(\Tangerine365\lib\Recommendation\RecommendationData::class) || !class_exists(\Tangerine365\lib\Recommendation\CourseSuggestions::class)) {
     $GLOBALS['results'][] = ['area' => 'recommendations', 'name' => 'needs the classes of feature/better-recommendations', 'status' => 'NOTE', 'detail' => 'skipped: that branch is not merged here'];
     finish(__DIR__ . '/out/recommendations_' . getDatabaseDriver() . '.json');
     exit(0);
 }
 
-use FormaLms\lib\Recommendation\CourseSuggestions;
-use FormaLms\lib\Recommendation\RecommendationData;
+use Tangerine365\lib\Recommendation\CourseSuggestions;
+use Tangerine365\lib\Recommendation\RecommendationData;
 
 wipe();
 $W = ['m' => world('m', null), 'a' => world('a', 1), 'b' => world('b', 2)];

@@ -1112,7 +1112,7 @@
             ),
         defaultLocaleMonthsShort =
             'Jan_Feb_Mar_Apr_May_Jun_Jul_Aug_Sep_Oct_Nov_Dec'.split('_'),
-        MONTHS_IN_FORMAT = /D[oD]?(\[[^\[\]]*\]|\s)+MMMM?/,
+        MONTHS_IN_TANGERINE365T = /D[oD]?(\[[^\[\]]*\]|\s)+MMMM?/,
         defaultMonthsShortRegex = matchWord,
         defaultMonthsRegex = matchWord;
 
@@ -1125,7 +1125,7 @@
         return isArray(this._months)
             ? this._months[m.month()]
             : this._months[
-                  (this._months.isFormat || MONTHS_IN_FORMAT).test(format)
+                  (this._months.isFormat || MONTHS_IN_TANGERINE365T).test(format)
                       ? 'format'
                       : 'standalone'
               ][m.month()];
@@ -1140,7 +1140,7 @@
         return isArray(this._monthsShort)
             ? this._monthsShort[m.month()]
             : this._monthsShort[
-                  MONTHS_IN_FORMAT.test(format) ? 'format' : 'standalone'
+                  MONTHS_IN_TANGERINE365T.test(format) ? 'format' : 'standalone'
               ][m.month()];
     }
 

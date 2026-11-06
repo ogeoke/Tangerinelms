@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Learner Leaderboard: a period / scope / search toolbar and one ranked
 // table card with server-side paging. Filtering, ranking, the search and
 // the page slice all happen in the database (LeaderboardService, M7);

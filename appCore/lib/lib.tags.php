@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Tags
 {
@@ -36,16 +37,16 @@ class Tags
         $this->_tag_t = $GLOBALS['prefix_fw'] . '_tag';
         $this->_tagrel_t = $GLOBALS['prefix_fw'] . '_tag_relation';
         $this->_resource_t = $GLOBALS['prefix_fw'] . '_tag_resource';
-        $this->_id_course = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ?? 0;
+        $this->_id_course = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ?? 0;
 
-        $this->_use_tag = (FormaLms\lib\Get::sett('use_tag', 'off') == 'on');
+        $this->_use_tag = (Tangerine365\lib\Get::sett('use_tag', 'off') == 'on');
 
         if ($viewer == false) {
-            $viewer = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $viewer = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         $this->_private_tag_enabled = false;
-        $courseLevel = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('levelCourse');
+        $courseLevel = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('levelCourse');
         if (!empty($courseLevel) && $courseLevel > 3) {
             $this->_private_tag_enabled = true;
         }
@@ -58,11 +59,11 @@ class Tags
             return '';
         }
 
-        $lang = FormaLanguage::createInstance('tags', 'framework');
+        $lang = Tangerine365Language::createInstance('tags', 'framework');
 
         $this->tags_id = $tags_id;
         YuiLib::load(['autocomplete' => 'autocomplete-min.js', 'selector' => 'selector-beta-min.js']);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/lib/lib.tags.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/lib/lib.tags.js', true, true);
 
         // setup some thing that we need in the tag editor
         $GLOBALS['page']->add('<script type="text/javascript">' . "\n"
@@ -73,7 +74,7 @@ class Tags
 			query:"' . $tags_id . '",
 			private_query:"' . $private_tags . '",
 			popular_tags: "' . addslashes(implode(', ', $this->getPopularTag())) . '",
-			user_tags: "' . addslashes(implode(', ', $this->getUserPopularTag(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()))) . '",
+			user_tags: "' . addslashes(implode(', ', $this->getUserPopularTag(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()))) . '",
 			lang: { tags: "' . addslashes($lang->def('_TAGS')) . '",
 				tips: "' . addslashes($lang->def('_TAGS_TIPS')) . '",
 				popular_tags: "' . addslashes($lang->def('_POPULAR')) . '",
@@ -302,7 +303,7 @@ class Tags
             $arr_resources = [$arr_resources];
         }
         if ($id_user == false) {
-            $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         // find all the resource's tags with the occurences

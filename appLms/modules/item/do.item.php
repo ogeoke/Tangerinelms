@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.download.php';
 
@@ -29,12 +30,12 @@ function env_play($lobj, $options)
 
   if ($lobj->id_reference != false) {
     require_once _lms_ . '/class.module/track.item.php';
-    $ti = new Track_Item($lobj, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()); // need id_resource, id_reference, type and environment
+    $ti = new Track_Item($lobj, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()); // need id_resource, id_reference, type and environment
     $ti->setDate(date('Y-m-d H:i:s'));
     $ti->status = 'completed';
     $ti->update();
   }
-  Util::download('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file);
+  Util::download('/appLms/' . Tangerine365\lib\Get::sett('pathlesson'), $file);
 }
 
 function play($idResource, $idParams, $back_url)
@@ -54,32 +55,32 @@ function play($idResource, $idParams, $back_url)
   // NOTE: Track only if $idReference is present
   if ($idReference !== false) {
     require_once _lms_ . '/class.module/track.item.php';
-    list($exist, $idTrack) = Track_Item::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idResource, true);
+    list($exist, $idTrack) = Track_Item::getIdTrack($idReference, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idResource, true);
     if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif','doc','docx'])){
       if ($exist) {
-        $ti = new Track_Item((int) $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $ti = new Track_Item((int) $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $ti->setDate(date('Y-m-d H:i:s'));
         if($ti->status !== 'completed'){
           $ti->status = 'in-progress';
         }
         $ti->update();
       } else {
-        $ti = new Track_Item(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'in-progress', 'item');
+        $ti = new Track_Item(false, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $ti->createTrack($idReference, $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'in-progress', 'item');
       }
     }else{
       if ($exist) {
-        $ti = new Track_Item((int) $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $ti = new Track_Item((int) $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $ti->setDate(date('Y-m-d H:i:s'));
         $ti->status = 'completed';
         $ti->update();
       } else {
-        $ti = new Track_Item(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'item');
+        $ti = new Track_Item(false, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $ti->createTrack($idReference, $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'item');
       }
     }
   }
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
   if ($session->get('direct_play') == 1) {
     if ($session->has('idCourse')) {
@@ -104,9 +105,9 @@ function play($idResource, $idParams, $back_url)
 
   if(!isApiRequest() && in_array(strtolower($expFileName[$totPart]), ['pdf','jpg','jpeg','png','gif','doc','docx'])){
       $downloadUrl = "index.php?modname=item&op=downloaditem&id_item=$idResource";
-      $fileUrl = (fsMethod()) ? \FormaLms\lib\Get::cfg("fsfilepath").'/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file :FormaLms\lib\Get::abs_path('base').'files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
-      //$fileUrl = 'https://tangerine365.loca.lt/files/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
-      Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/item/pdf-lo.js', true, true);
+      $fileUrl = (fsMethod()) ? \Tangerine365\lib\Get::cfg("fsfilepath").'/appLms/' . Tangerine365\lib\Get::sett('pathlesson').$file :Tangerine365\lib\Get::abs_path('base').'files/appLms/' . Tangerine365\lib\Get::sett('pathlesson').$file;
+      //$fileUrl = 'https://tangerine365.loca.lt/files/appLms/' . Tangerine365\lib\Get::sett('pathlesson').$file;
+      Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/item/pdf-lo.js', true, true);
 
       $ext = strtolower($expFileName[$totPart]);
       if(in_array($ext, ['doc', 'docx'])){
@@ -144,9 +145,9 @@ function play($idResource, $idParams, $back_url)
 
   //send file
   if(fsMethod()){
-    $fspath = \FormaLms\lib\Get::cfg("fsfilepath").'/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+    $fspath = \Tangerine365\lib\Get::cfg("fsfilepath").'/appLms/' . Tangerine365\lib\Get::sett('pathlesson').$file;
     downloadFiles($fspath, $file);
   }else{
-    sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
+    sendFile('/appLms/' . Tangerine365\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
   }
 }

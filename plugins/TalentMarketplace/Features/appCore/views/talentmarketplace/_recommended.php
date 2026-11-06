@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 /**
  * The panel of recommended employees, on the applications page and on the vacancy form.
  * In: $vacancy, $recommended, $invited [id_user => date], $filters, $departments, $canInvite, $token, $panelRoute ('applicants' | 'edit')

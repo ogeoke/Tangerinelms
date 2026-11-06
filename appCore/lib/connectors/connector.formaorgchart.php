@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib.connector.php';
 
@@ -22,7 +23,7 @@ require_once dirname(__FILE__) . '/lib.connector.php';
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorFormaOrgChart extends FormaConnector
+class Tangerine365ConnectorFormaOrgChart extends Tangerine365Connector
 {
     public $last_error = '';
     public $all_cols = ['idOrg', 'idParent', 'path', 'level'];
@@ -104,7 +105,7 @@ class FormaConnectorFormaOrgChart extends FormaConnector
 
     public function get_configUI()
     {
-        return new FormaConnectorFormaOrgChartUI($this);
+        return new Tangerine365ConnectorFormaOrgChartUI($this);
     }
 
     public function connect()
@@ -115,14 +116,14 @@ class FormaConnectorFormaOrgChart extends FormaConnector
         $this->directory = new UserSelector();
         //$this->tree_view = $this->directory->getTreeView_OrgView();
         $orgDb = new TreeDb_OrgDb($GLOBALS['prefix_fw'] . '_org_chart_tree');
-        $this->tree_view = new TreeView_OrgView($orgDb, 'organization_chart', FormaLms\lib\Get::sett('title_organigram_chart'));
-        $this->tree_view->aclManager = \FormaLms\lib\Forma::getAclManager();
+        $this->tree_view = new TreeView_OrgView($orgDb, 'organization_chart', Tangerine365\lib\Get::sett('title_organigram_chart'));
+        $this->tree_view->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         list($this->tree_desc) = $this->tree_view->tdb->getDescendantsSTFromST([$this->tree]);
 
         require_once _adm_ . '/lib/lib.field.php';
         // load language for fields names
-        $lang_dir = FormaLanguage::createInstance('admin_directory', 'framework');
+        $lang_dir = Tangerine365Language::createInstance('admin_directory', 'framework');
         $fl = new FieldList();
         $fl->setGroupFieldsTable($GLOBALS['prefix_fw'] . ORGCHAR_FIELDTABLE);
         $arr_fields = $fl->getAllFields();
@@ -144,18 +145,18 @@ class FormaConnectorFormaOrgChart extends FormaConnector
                 $mandatory = in_array($field_info['Field'], $this->mandatory_cols);
                 if (isset($this->default_cols[$field_info['Field']])) {
                     $this->cols_descriptor[] =
-                                [FORMAIMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
-                                        FORMAIMPORT_COLID => $field_info['Field'],
-                                        FORMAIMPORT_COLMANDATORY => $mandatory,
-                                        FORMAIMPORT_DATATYPE => $field_info['Type'],
-                                        FORMAIMPORT_DEFAULT => $this->default_cols[$field_info['Field']],
+                                [TANGERINE365IMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
+                                        TANGERINE365IMPORT_COLID => $field_info['Field'],
+                                        TANGERINE365IMPORT_COLMANDATORY => $mandatory,
+                                        TANGERINE365IMPORT_DATATYPE => $field_info['Type'],
+                                        TANGERINE365IMPORT_DEFAULT => $this->default_cols[$field_info['Field']],
                                 ];
                 } else {
                     $this->cols_descriptor[] =
-                                [FORMAIMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
-                                        FORMAIMPORT_COLID => $field_info['Field'],
-                                        FORMAIMPORT_COLMANDATORY => $mandatory,
-                                        FORMAIMPORT_DATATYPE => $field_info['Type'],
+                                [TANGERINE365IMPORT_COLNAME => $lang_dir->def('_DIRECTORY_FILTER_' . $field_info['Field']),
+                                        TANGERINE365IMPORT_COLID => $field_info['Field'],
+                                        TANGERINE365IMPORT_COLMANDATORY => $mandatory,
+                                        TANGERINE365IMPORT_DATATYPE => $field_info['Type'],
                                 ];
                 }
             }
@@ -164,10 +165,10 @@ class FormaConnectorFormaOrgChart extends FormaConnector
         foreach ($arr_fields as $field_id => $field_info) {
             if (in_array($field_info[FIELD_INFO_TYPE], $this->valid_filed_type)) {
                 $this->cols_descriptor[] =
-                            [FORMAIMPORT_COLNAME => $field_info[FIELD_INFO_TRANSLATION],
-                                    FORMAIMPORT_COLID => $field_id,
-                                    FORMAIMPORT_COLMANDATORY => false,
-                                    FORMAIMPORT_DATATYPE => 'text',
+                            [TANGERINE365IMPORT_COLNAME => $field_info[FIELD_INFO_TRANSLATION],
+                                    TANGERINE365IMPORT_COLID => $field_id,
+                                    TANGERINE365IMPORT_COLMANDATORY => false,
+                                    TANGERINE365IMPORT_DATATYPE => 'text',
                             ];
             }
         }
@@ -268,7 +269,7 @@ class FormaConnectorFormaOrgChart extends FormaConnector
     {
         $result = [];
         foreach ($this->cols_descriptor as $col) {
-            if ($col[FORMAIMPORT_COLMANDATORY]) {
+            if ($col[TANGERINE365IMPORT_COLMANDATORY]) {
                 $result[] = $col;
             }
         }
@@ -302,7 +303,7 @@ class FormaConnectorFormaOrgChart extends FormaConnector
         }
 
         // ---- Extract extra languages title
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         if (isset($row['lang_titles'])) {
             $folderName = sanitizeData($row['lang_titles']);
         } else {
@@ -315,7 +316,7 @@ class FormaConnectorFormaOrgChart extends FormaConnector
         }
 
         if ($arr_folder === false) {
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
             $umodel = new UsermanagementAdm();
             $id = $umodel->addFolder($parent_id, $folderName, $row['code']);
 
@@ -437,7 +438,7 @@ class FormaConnectorFormaOrgChart extends FormaConnector
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorFormaOrgChartUI extends FormaConnectorUI
+class Tangerine365ConnectorFormaOrgChartUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -617,7 +618,7 @@ class FormaConnectorFormaOrgChartUI extends FormaConnectorUI
                                                     $this->lang->def('_DEL') => '2', ],
                                             $this->post_params['canceled']);
         // ---- default lang ----
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $lang_key = [];
         for ($index = 0; $index < count($languages); ++$index) {
             $lang_key[$languages[$index]] = $languages[$index];
@@ -687,5 +688,5 @@ class FormaConnectorFormaOrgChartUI extends FormaConnectorUI
 
 function formaorgchart_factory()
 {
-    return new FormaConnectorFormaOrgChart([]);
+    return new Tangerine365ConnectorFormaOrgChart([]);
 }

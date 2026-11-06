@@ -2,15 +2,15 @@
 // Demo site: the few records a fresh Tangerine365 needs before anybody can sign in (user levels, the root of the organisation chart, a platform
 // administrator), made with the LMS's own user manager. INVENTED data only. Run once after the tables exist: php demo/seed_core.php
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../');
 chdir(dirname(__DIR__));
 require_once dirname(__DIR__) . '/base.php';
 require_once _base_ . '/lib/lib.bootstrap.php';
 Boot::init(BOOT_HOOKS);
 
-$acl = new FormaACLManager();
-$db = \FormaLms\db\DbConn::getInstance();
+$acl = new Tangerine365ACLManager();
+$db = \Tangerine365\db\DbConn::getInstance();
 $password = getenv('DEMO_ADMIN_PASSWORD') ?: 'DemoAdmin2026x';
 foreach (['/framework/level/godadmin' => 'Platform administrator', '/framework/level/admin' => 'Administrator', '/framework/level/user' => 'User', '/oc_0' => 'Root', '/ocd_0' => 'Root and descendants'] as $id => $label) {
     if (!$acl->getGroupST($id)) {

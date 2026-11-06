@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\KnowledgeAssistant\Core\Audit\AiAudit;
 use Plugin\KnowledgeAssistant\Core\Limit\AllowancePolicy;
@@ -28,7 +28,7 @@ class KnowledgeusageAdmController extends AdmController
             http_response_code(403);
             exit('Access denied.');
         }
-        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
     }
 
     /** true while the screen is drawn inside the Settings page of the LMS (a tab) and not as a page of its own */
@@ -258,7 +258,7 @@ class KnowledgeusageAdmController extends AdmController
 
     protected function userId(): int
     {
-        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     /** Every setting of the Settings tab in one go: all of it is checked first, and nothing is saved unless all of it is right. */
@@ -471,7 +471,7 @@ class KnowledgeusageAdmController extends AdmController
     /** the changes of a setting, in the audit log's shape (empty when the audit log is not there) */
     private static function diff(array $old, array $new): array
     {
-        return class_exists('FormaLms\\lib\\Audit\\AuditLog') ? \FormaLms\lib\Audit\AuditLog::diff($old, $new) : [];
+        return class_exists('Tangerine365\\lib\\Audit\\AuditLog') ? \Tangerine365\lib\Audit\AuditLog::diff($old, $new) : [];
     }
 
     /** the platform's own setting, as the plugin manager keeps it: a tenant's own rows are not read or touched */

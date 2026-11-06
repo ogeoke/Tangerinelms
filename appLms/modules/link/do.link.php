@@ -1,23 +1,24 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function play($object_link, $id_param)
     {
         //-kb-play-// if(!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) die("You can't access");
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         $idCategory = $object_link->getId();
         $mode = importVar('mode', false, 'link');
@@ -28,7 +29,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         // NOTE: Track only if $idReference is present
         if ($idReference !== false) {
             require_once _lms_ . '/class.module/track.link.php';
-            list($exist, $idTrack) = Track_Link::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCategory, true);
+            list($exist, $idTrack) = Track_Link::getIdTrack($idReference, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCategory, true);
             if ($exist) {
                 $ti = new Track_Link($idTrack);
                 $ti->setDate(date('Y-m-d H:i:s'));
@@ -36,7 +37,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $ti->update();
             } else {
                 $ti = new Track_Link(false);
-                $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'link');
+                $ti->createTrack($idReference, $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'link');
             }
         }
 
@@ -86,7 +87,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function displayAsList($idCategory)
     {
         //-kb-play-// if(!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) die("You can't access");
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         $textQuery = '
 	SELECT title, link_address, description
@@ -110,7 +111,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
             exit("You can't access");
         }
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         $idCategory = sanitizeInt($_GET['idCategory'] ?? 0);
 

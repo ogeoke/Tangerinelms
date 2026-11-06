@@ -1,6 +1,6 @@
 <?php
 
-include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
 $certIcon = static function (string $name): string {
     return '<i data-lucide="' . $name . '" aria-hidden="true"></i>';
@@ -17,7 +17,7 @@ $cert_columns = [
 ];
 
 // tabs
-$selected_tab = FormaLms\lib\Get::req('current_tab', DOTY_STRING, 'cert');
+$selected_tab = Tangerine365\lib\Get::req('current_tab', DOTY_STRING, 'cert');
 $tabs_header = '<ul class="nav nav-tabs cert-tabs" role="tablist">'
     . '<li role="presentation" class="' . ($selected_tab == 'cert' ? 'active' : '') . '"><a href="#cert" aria-controls="cert" role="tab" data-toggle="tab">' . $certIcon('award') . ' <em>' . Lang::t('_CERT_TAB_CERTS', 'certificate') . '</em></a></li>'
     . '<li role="presentation" class="' . ($selected_tab == 'meta' ? 'active' : '') . '"><a href="#meta" aria-controls="meta" role="tab" data-toggle="tab">' . $certIcon('file-text') . ' <em>' . Lang::t('_CERT_TAB_META', 'certificate') . '</em></a></li>'

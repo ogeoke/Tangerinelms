@@ -3,12 +3,12 @@
 // Tests the course help without a database, a browser or an AI provider: the text cutting, the question types, the keyword
 // ranking, the quiz check, the indexer and the service (who may use a course, what is read, what the AI is given).
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 if (!class_exists('Util')) { class Util { public static function getSignature() { return 'test-signature'; } } }
 
 $stub = sys_get_temp_dir() . '/ca_test_' . getmypid();
 @mkdir($stub, 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
+file_put_contents($stub . '/get.php', '<?php namespace Tangerine365\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
 require_once $stub . '/get.php';
 
 $GLOBALS['sql_log'] = [];
@@ -28,7 +28,7 @@ foreach (['Plugin\\KnowledgeAssistant\\Course\\' => __DIR__ . '/../../src/Course
     });
 }
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use Plugin\KnowledgeAssistant\Course\Assessment\AssessmentGuard;
 use Plugin\KnowledgeAssistant\Course\Assessment\AssessmentRepository;
 use Plugin\KnowledgeAssistant\Course\Content\CourseAccess;

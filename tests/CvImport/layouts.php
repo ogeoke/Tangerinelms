@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../lib/CvImport/SkillDictionary.php';
 require_once __DIR__ . '/../../lib/CvImport/RulesExtractor.php';
 require_once __DIR__ . '/../../lib/CvImport/Mapper.php';
 
-use FormaLms\lib\CvImport\{RulesExtractor, Mapper};
+use Tangerine365\lib\CvImport\{RulesExtractor, Mapper};
 
 $now = new DateTimeImmutable('2026-10-07');
 $o = function (array $p) { $r = []; foreach ($p as $c => $d) { $r[] = ['code' => $c, 'description' => $d]; } return $r; };

@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/lib/lib.utils.php';
@@ -37,7 +38,7 @@ class Twofa_API extends API
      */
     private function markTwofaVerified()
     {
-        $token = FormaLms\lib\Get::req('auth', DOTY_STRING, false);
+        $token = Tangerine365\lib\Get::req('auth', DOTY_STRING, false);
         if (empty($token)) {
             return;
         }
@@ -51,14 +52,14 @@ class Twofa_API extends API
      */
     private function auditTwofa($ok, $method = '')
     {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        \FormaLms\lib\Audit\AuditLog::record($ok ? 'Two-Factor Verification' : 'Two-Factor Verification Failed', [
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        \Tangerine365\lib\Audit\AuditLog::record($ok ? 'Two-Factor Verification' : 'Two-Factor Verification Failed', [
             'summary' => $ok ? 'Second factor verified (REST API)' : 'Second factor verification failed (REST API)',
             'event_type' => $ok ? 'auth.2fa_verified' : 'auth.2fa_failed',
             'category' => 'security',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             'severity' => $ok ? 'info' : 'warning',
-            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $currentUser->getIdSt()),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $currentUser->getIdSt()),
             'context' => array_filter(['Source' => 'REST API', 'Method' => $method]),
         ]);
     }
@@ -78,7 +79,7 @@ class Twofa_API extends API
     {
         try {
             // Get current authenticated user
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
@@ -232,7 +233,7 @@ class Twofa_API extends API
     {
         try {
             // Get current authenticated user
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
@@ -388,7 +389,7 @@ class Twofa_API extends API
     public function get2faconfig($params)
     {
         try {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
@@ -439,7 +440,7 @@ class Twofa_API extends API
     public function resend2fa($params)
     {
         try {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
@@ -517,7 +518,7 @@ class Twofa_API extends API
     public function verify2fasetup($params)
     {
         try {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);

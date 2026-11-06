@@ -586,7 +586,7 @@ abstract class QuizIntegrationTestCase extends CatalogIntegrationTestCase
             $this->take($t, $id, $u, 3);
             $this->fail('the submission must fail when its events cannot be stored');
         } catch (\Plugin\Gamification\Infrastructure\DbException $e) {
-            if ($kind !== 'mssql') { // Forma's SQL Server driver does not pass the server message through
+            if ($kind !== 'mssql') { // Tangerine365's SQL Server driver does not pass the server message through
                 $this->assertStringContainsString('outbox unavailable', $e->getMessage() . ' ' . ($e->getPrevious() ? $e->getPrevious()->getMessage() : ''));
             }
         } finally {

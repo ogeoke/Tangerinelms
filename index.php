@@ -25,7 +25,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 
 date_default_timezone_set('Africa/Lagos');
 
-// header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
+header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
 
 define("IN_TANGERINE365", true);
 define("_deeppath_", "");
@@ -154,7 +154,7 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 exit;
             }
 
-            // Otherwise, continue to the normal Forma login page.
+            // Otherwise, continue to the normal Tangerine365 login page.
         }
     }
 }

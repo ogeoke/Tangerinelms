@@ -138,7 +138,8 @@ class API
             case _AUTH_UCODE:
                 $auth_code = Tangerine365\lib\Get::sett('rest_auth_code', false);
 
-                $headerAuth = str_replace(['FormaLMS', ' '], '', $_SERVER['HTTP_X_AUTHORIZATION']);
+                // "FormaLMS" kept so existing API clients and mobile apps keep working
+                $headerAuth = str_replace(['Tangerine365', 'FormaLMS', ' '], '', $_SERVER['HTTP_X_AUTHORIZATION']);
 
                 if ($code !== $auth_code && $headerAuth !== $auth_code) {
                     $result['message'] = 'Autentication code is not valid';
@@ -222,7 +223,8 @@ class API
             return false;
         }
 
-        $auth = base64_decode(str_replace('FormaLMS ', '', $_SERVER['HTTP_X_AUTHORIZATION']), true);
+        // "FormaLMS" kept so existing API clients and mobile apps keep working
+        $auth = base64_decode(str_replace(['Tangerine365 ', 'FormaLMS '], '', $_SERVER['HTTP_X_AUTHORIZATION']), true);
         if ($auth === false) {
             $result['success'] = false;
             $result['message'] = 'Invalid authorization header';

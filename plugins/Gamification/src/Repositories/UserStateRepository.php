@@ -54,7 +54,7 @@ final class UserStateRepository
      */
     public function lock(int $userId): ?array
     {
-        $rows = $this->db->selectForUpdate('SELECT id, user_id, xp_total, xp_earned_total, level_id FROM {user_state} s {lock} WHERE {tenant:s} AND s.user_id = :u', ['u' => $userId]);
+        $rows = $this->db->selectForUpdate('SELECT id, user_id, xp_total, xp_earned_total, xp_spent_total, level_id FROM {user_state} s {lock} WHERE {tenant:s} AND s.user_id = :u', ['u' => $userId]);
         return $rows[0] ?? null;
     }
 

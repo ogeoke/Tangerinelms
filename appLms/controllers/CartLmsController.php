@@ -54,11 +54,6 @@ class CartLmsController extends LmsController
         return hash_equals($ses_code, $req_code);
     }
 
-    public function getPaypalUrl()
-    {
-        return 'https://www.' . (Tangerine365\lib\Get::sett('paypal_sandbox', 'off') === 'off' ? '' : 'sandbox.') . 'paypal.com/cgi-bin/webscr';
-    }
-
     public function show()
     {
         $new = true;
@@ -94,111 +89,7 @@ class CartLmsController extends LmsController
             $this->session->save();
         }
 
-        $this->render('show', ['total_price' => $total_price, 'paypal_url' => $this->getPaypalUrl()]);
-    }
-
-    public function paypalNotifyTask()
-    {
-        $debug = false;
-        $log = '';
-
-        if (!isset($GLOBALS['orig_post'])) {
-            return false;
-        }
-
-        $url_parsed = parse_url($this->getPaypalUrl());
-
-        // read the post from PayPal system and add 'cmd'
-        $req = 'cmd=_notify-validate';
-
-        foreach ($GLOBALS['orig_post'] as $key => $value) { // not filtered POST values
-            $value = urlencode(stripslashes($value));
-            $req .= "&$key=$value";
-        }
-        unset($GLOBALS['orig_post']);
-
-        // post back to PayPal system to validate
-        // use of HTTP/1.1 protocol as requested by paypal since 13-10-2013
-        $header .= "POST /cgi-bin/webscr HTTP/1.1\r\n";
-        $header .= "Content-Type: application/x-www-form-urlencoded\r\n";
-        $header .= 'Host: ' . $url_parsed['host'] . "\r\n";
-        $header .= 'Content-Length: ' . strlen($req) . "\r\n";
-        $header .= "Connection: close\r\n\r\n";
-        $fp = fsockopen('ssl://' . $url_parsed['host'], 443, $errno, $errstr, 30);
-
-        // assign posted variables to local variables
-        $item_name = $_POST['item_name'];
-        $item_number = $_POST['item_number'];
-        $payment_status = $_POST['payment_status'];
-        $payment_amount = $_POST['mc_gross'];
-        $payment_currency = $_POST['mc_currency'];
-        $txn_id = $_POST['txn_id'];
-        $receiver_email = $_POST['receiver_email'];
-        $payer_email = $_POST['payer_email'];
-
-        if (!$fp) {
-            // HTTP ERROR
-        } else {
-            fputs($fp, $header . $req);
-            while (!feof($fp)) {
-                $res = fgets($fp, 1024);
-                $res = trim($res);
-                if (strcmp($res, 'VERIFIED') == 0) {
-                    //require_once (_lms_.'/admin/modules/subscribe/subscribe.php');
-                    require_once _lms_ . '/admin/models/TransactionAlms.php';
-
-                    $trman = new TransactionAlms();
-                    $man_course = new Man_Course();
-                    $transaction_info = $trman->getTransactionInfo($item_number);
-                    $log .= print_r($transaction_info, true) . "\n\n";
-                    $id_user = $transaction_info['id_user'];
-
-                    $total_price = 0;
-                    foreach ($transaction_info['product'] as $prod) {
-                        $total_price += $prod['price'];
-                    }
-
-                    $ok = true;
-                    // check that receiver_email is your Primary PayPal email
-                    $ok = ($receiver_email == Tangerine365\lib\Get::sett('paypal_mail', '') ? $ok : false);
-                    // check the payment_status is Completed
-                    $ok = ($payment_status == 'Completed' ? $ok : false);
-                    // check that payment_amount/payment_currency are correct
-                    $ok = ($payment_amount == $total_price ? $ok : false);
-                    $ok = ($payment_currency == Tangerine365\lib\Get::sett('paypal_currency', 'EUR') ? $ok : false);
-
-                    if ($ok) { // process payment
-                        $to_activate = [];
-                        foreach ($transaction_info['product'] as $prod) { // activate subscription requests
-                            if ($prod['activated'] == 0) {
-                                $id_course = $prod['id_course'];
-                                $edition_id = $prod['id_edition'];
-                                $id_date = $prod['id_date'];
-
-                                $to_activate[$id_course . '_' . $id_date . '_' . $edition_id] = '1';
-                            }
-                        }
-                        if (!empty($to_activate)) {
-                            $trman->saveTransaction($to_activate, $item_number, $id_user, true);
-                        }
-                    } elseif ($debug) {
-                        $log .= ($receiver_email == Tangerine365\lib\Get::sett('paypal_mail', '') ? '' : 'wrong receiver_email (' . $receiver_email . ' != ' . Tangerine365\lib\Get::sett('paypal_mail', '') . ")\n");
-                        $log .= ($payment_status == 'Completed' ? '' : 'wrong payment status (' . $payment_status . ")\n");
-                        $log .= ($payment_amount == $transaction_info['price'] ? '' : 'wrong price (' . $payment_amount . ' != ' . $total_price . ")\n");
-                        $log .= ($payment_currency == Tangerine365\lib\Get::sett('paypal_currency', 'EUR') ? '' : 'wrong payment currency (' . $payment_currency . ' != ' . Tangerine365\lib\Get::sett('paypal_currency', 'EUR') . ")\n");
-                    }
-                } elseif (strcmp($res, 'INVALID') == 0) {
-                    // log for manual investigation
-                    // echo "INVALID: ".$res;
-                }
-            }
-            fclose($fp);
-        }
-
-        if ($debug) {
-            file_put_contents('paypal.txt', "\n" . $log . $url_parsed['host'] . ' ' . $req . "\n" . $res . "\n----------------\n\n", FILE_APPEND);
-        }
-        exit();
+        $this->render('show', ['total_price' => $total_price]);
     }
 
     public function getCartList()

@@ -387,8 +387,8 @@
         <key id="configuration&amp;_ACCESSIBILITY" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[הפעל תכונות נגישות]]></key>
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[הגדרות "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[הגדרות "allow_url_include"]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr> and <abbr title="Single Sign On">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr> and <abbr title="Single Sign On">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[בקש קוד שנוצר באמצעות מודול קוד]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[בקש קוד עץ שנבחר על ידי המשתמש מתוך תפריט הרשימה]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[בקש קוד עץ אותו יש להזין באופן ידני על-ידי המשתמש]]></key>
@@ -867,16 +867,16 @@ Otherwise, you must register in our system, following this link: <br />
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[משתמשים שנרשמו היום]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[משתמש שנרשם אתמול]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[משתמשים מושהים]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[forma.lms באינטרנט]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[Tangerine365 באינטרנט]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[משתמשים מושהים]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[אתר ייעוץ]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[אתר תמיכת forma.lms]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[אתר תמיכת Tangerine365]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[מספר קורסים]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[מספר מנויים]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[משתמשים רשומים]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[אירעה שגיאה, בעת אחזור הגירסה הזמינה האחרונה]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[האתר הרשמי forma.lms]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[קהילת הקוד הפתוח forma.lms]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[האתר הרשמי Tangerine365]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[קהילת הקוד הפתוח Tangerine365]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[פרטי משתמשים]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[ממתין להרשמה]]></key>
       </module>
@@ -889,7 +889,7 @@ Otherwise, you must register in our system, following this link: <br />
       </module>
       <module id="email">
         <key id="email&amp;_ALERT_SUBJECT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[הכרזה חדשה]]></key>
-        <key id="email&amp;_ALERT_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[הודעה חדשה פורסמה בקורס "[course]" כותרת: '[title]' [text] תוכל לקרוא את זה בפורמט forma.lms בקישור [url]]]></key>
+        <key id="email&amp;_ALERT_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[הודעה חדשה פורסמה בקורס "[course]" כותרת: '[title]' [text] תוכל לקרוא את זה בפורמט Tangerine365 בקישור [url]]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[בקשת הרשמה אושרה]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[בקשת ההרשמה שלך לקורס [course] אושרה על-ידי המנהלן. תוכל לגשת לקורס בלחיצה על קישור הממוקם ב [url]]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[המנהלן אישר את בקשת ההרשמה שלך עבור [url]]]></key>
@@ -913,7 +913,7 @@ Otherwise, you must register in our system, following this link: <br />
         <key id="email&amp;_NEW_THREAD_INSERT_IN_FORUM" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[יש שרשור חדש ב [url] > [course] > [forum_title] כותרת: [thread_title]]]></key>
         <key id="email&amp;_NEW_USER_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[משתמש חדש נרשם לקורס]]></key>
         <key id="email&amp;_NEW_USER_SUBSCRIBED_SUBJECT_MODERATORS" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[[url] [firstname] [lastname] [course] [username]]]></key>
-        <key id="email&amp;_NEW_USER_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[הודעה חדשה פורסמה בקורס "[course]" כותרת: '[title]' [text] תוכל לקרוא את זה בפורמט forma.lms בקישור [url]]]></key>
+        <key id="email&amp;_NEW_USER_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[הודעה חדשה פורסמה בקורס "[course]" כותרת: '[title]' [text] תוכל לקרוא את זה בפורמט Tangerine365 בקישור [url]]]></key>
         <key id="email&amp;_NEW_USER_SUBS_WAITING_SUBJECT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[המשתמש ממתין לאישור ההרשמה לקורס]]></key>
         <key id="email&amp;_NEW_USER_SUBS_WAITING_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[משתמש חדש נרשם לקורס '[course]', וממתין לאישור. [url]]]></key>
         <key id="email&amp;_NEW_USER_UNSUBS_WAITING_SUBJECT" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[המשתמש ממתין לאישור ביטול ההרשמה לקורס]]></key>
@@ -934,8 +934,8 @@ Otherwise, you must register in our system, following this link: <br />
         <key id="email&amp;_TO_NEW_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[משתמש חדש נרשם]]></key>
         <key id="email&amp;_TO_NEW_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[משתמש חדש נרשם]]></key>
         <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[השלמת את הקורס [course]]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[השלמת את הקורס [course] ב  forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[השלמת את הקורס [course] ב  forma.lms]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[השלמת את הקורס [course] ב  Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[השלמת את הקורס [course] ב  Tangerine365]]></key>
         <key id="email&amp;_WAITING_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[משתמש נרשם וממתין לאישורך]]></key>
         <key id="email&amp;_WAITING_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[יש משתמש חדש ב [url] שממתין לאישור]]></key>
         <key id="email&amp;_YOU_RECIVE_MSG_SUBJECT" attributes="email" save_date="2020-09-15 14:47:17"><![CDATA[קיבלת הודעה חדשה]]></key>
@@ -1277,7 +1277,7 @@ Otherwise, you must register in our system, following this link: <br />
 <br/>
 <br/>
 כדי לשנות את המילים, עבור אל ניהול / ניהול שפה, חפש <b> כניסה </ b> וערוך את המקשים <b> _INTRO_STD_TEXT_TITLE </ b> ו- <b> _INTRO_STD_TEXT </ b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[forma.lms היא פלטפורמת קוד פתוח e-learning (LMS ו- LCMS) המשמשים בשוקי חברות להשכלה גבוהה]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[Tangerine365 היא פלטפורמת קוד פתוח e-learning (LMS ו- LCMS) המשמשים בשוקי חברות להשכלה גבוהה]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[עבור לטופס ההתחברות]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[אימות LDAP פעיל, פונקציונליות לא זמינה, אנא פנה למנהלן]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[התחברות]]></key>
@@ -1982,7 +1982,7 @@ Otherwise, you must register in our system, following this link: <br />
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[חשבונות מחוברים:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[קשר את חשבון ה forma.lms שלך עם:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[קשר את חשבון ה Tangerine365 שלך עם:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:17"><![CDATA[התחיל]]></key>

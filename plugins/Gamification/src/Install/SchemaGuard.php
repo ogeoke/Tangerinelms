@@ -25,7 +25,7 @@ final class SchemaGuard
     /** @var array<int, bool> connection object id => verdict */
     private static array $cache = [];
 
-    /** @param object $conn Forma driver; @param string $driver 'mysqli' or 'mssql' */
+    /** @param object $conn Tangerine365 driver; @param string $driver 'mysqli' or 'mssql' */
     public static function ready($conn, string $driver): bool
     {
         $id = spl_object_id($conn);

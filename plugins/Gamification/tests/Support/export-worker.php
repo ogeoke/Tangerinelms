@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Concurrency worker for the M8a export test: on its own Forma driver
+ * Concurrency worker for the M8a export test: on its own Tangerine365 driver
  * connection, in its own process, commits changes WHILE the test's export
  * is streaming. Arguments: <kind> <database> <tenant> <ops JSON>, ops:
  *   award      {user}            a new XP award (RewardEngine)

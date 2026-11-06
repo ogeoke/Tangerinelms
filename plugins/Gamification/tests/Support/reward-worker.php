@@ -2,7 +2,7 @@
 
 /*
  * Concurrency worker for RewardEngine tests: runs ONE RewardEngine call on
- * its own Forma driver connection, in its own process, and prints the
+ * its own Tangerine365 driver connection, in its own process, and prints the
  * result as JSON. Arguments: <kind> <database> <tenant|enterprise> <start
  * unix time (float)> <operation JSON>. All workers wait for the same start
  * time so their transactions overlap.

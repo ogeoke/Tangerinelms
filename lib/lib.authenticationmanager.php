@@ -97,6 +97,11 @@ class AuthenticationManager
         ]);
         Events::trigger('core.tiga.user_login', ['userIdst' => $user->getIdSt(),'lastEnter' => $lastEnter]);
 
+        // tell the user about a new device or network, but only once the sign-in is really complete
+        if (!$user->required2FA() && !in_array($saveUser, [REQUIRE_OPERATOR_CODE, FIRST_TIME_LDAP_USER], true)) {
+            \Tangerine365\lib\Auth\LoginDeviceNotifier::onSignIn((int)$user->getIdSt());
+        }
+
         // User Login
         $userIdst = $user->getIdSt();
         $userid = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($user->getUserId());

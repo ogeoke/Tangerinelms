@@ -31,7 +31,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             .Form::openElementSpace()
 
             .Form::getHidden('back_url', 'back_url', htmlentities(urlencode($object_item->back_url)))
-            .Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 100, $lang->def('_TITLE'))
+            .Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 100, '', '', '', '', 'placeholder="' . $lang->def('_TITLE') . '"')
             .Form::getFilefield($lang->def('_FILE'), 'file', 'attach')
 
             .Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $lang->def('_DESCRIPTION'))

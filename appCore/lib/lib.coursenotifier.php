@@ -17,7 +17,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 require_once _base_ . '/lib/lib.event.php';
 
 /**
- * This is the class for ClassEvents in Forma.
+ * This is the class for ClassEvents in Tangerine365.
  *
  * @version  $Id: lib.coursenotifier.php 113 2006-03-08 18:08:42Z ema $
  */

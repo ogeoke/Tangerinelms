@@ -228,7 +228,7 @@ function uptest(?Learning_Test $obj_test = null)
         }
     }
 
-    \Tangerine365\lib\Tangerine365::addSuccess($lang->def('_OPERATION_SUCCESSFUL'));
+    Notification::success($lang->def('_OPERATION_SUCCESSFUL'));
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $id_test . '&back_url=' . $url_encode);
 }
 
@@ -1614,9 +1614,9 @@ function doimportquest()
             }
         }
         if ($total_success > 0) {
-            \Tangerine365\lib\Tangerine365::addSuccess('Successfully imported ' . $total_success . ' questions.');
+            Notification::success('Successfully imported ' . $total_success . ' questions.');
         } else {
-            \Tangerine365\lib\Tangerine365::addSuccess('Questions imported successfully.');
+            Notification::success('Questions imported successfully.');
         }
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
     }

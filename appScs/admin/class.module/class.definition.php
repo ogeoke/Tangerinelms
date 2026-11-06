@@ -89,7 +89,7 @@ class ScsAdminModule
 
     public function getTitle()
     {
-        return 'Forma 3.0 SCS (Conference) - ' . $this->module_name;
+        return 'Tangerine365 3.0 SCS (Conference) - ' . $this->module_name;
     }
 
     public function loadHeader()

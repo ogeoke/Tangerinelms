@@ -16,7 +16,7 @@ use Plugin\Gamification\Services\RuleCatalogService;
 use Plugin\Gamification\Tests\Support\LmsBridge;
 
 /**
- * Phase 4A end to end on a real server: Forma event payload -> adapter ->
+ * Phase 4A end to end on a real server: Tangerine365 event payload -> adapter ->
  * LmsEventDispatcher -> NormalizedEvent -> RuleEngine -> RewardEngine /
  * BadgeService -> ledger / grants / event log, with the persisted LMS state
  * in real learning_* / core_user tables. Nothing below RuleEngine is mocked.
@@ -220,7 +220,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
 
     // ------------------------------------------------------------------ learning objects
 
-    public function testLearningObjectCompletionUsesFormaCompletionStatusesOnly(): void
+    public function testLearningObjectCompletionUsesTangerine365CompletionStatusesOnly(): void
     {
         $t = self::freshTenant();
         [$u, $v] = [self::learner($t), self::learner($t, 2)];
@@ -254,7 +254,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $event('scormorg', 'completed', 'course_lo', $v))->outcomes(), 'the tracking row belongs to another learner');
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', ['id_reference' => $lo, 'id_user' => $u, 'new_data' => ['last_complete' => '2026-09-30 13:05:00']])->outcomes(), 'status-less variant');
         $this->assertSame(['lo.completed:already-queued'], $this->lms($t)->deliver('lms.lo_user.updated', $event('scormorg', 'completed'))->outcomes(), 'every later update of a completed LO is the same occurrence');
-        // A first visit that completes at once creates the tracking row as completed (lms.lo_user.created), before Forma
+        // A first visit that completes at once creates the tracking row as completed (lms.lo_user.created), before Tangerine365
         // records the first completion (Track_Object::_setCourseCompleted writes first_complete right after, then raises a
         // status-less lms.lo_user.updated with it): the completion is emitted from the status event, completed now.
         [$link, $linkTrack] = [self::id(), self::id()];
@@ -267,7 +267,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         self::sql("UPDATE learning_commontrack SET first_complete = '2026-09-30 14:00:00', last_complete = '2026-09-30 14:00:00' WHERE idTrack = $linkTrack");
         $recorded = ['id_reference' => $link, 'id_user' => $u, 'object_type' => 'link', 'id_track' => $linkTrack, 'environment' => 'course_lo',
             'old_data' => ['last_complete' => null, 'first_complete' => null], 'new_data' => ['last_complete' => '2026-09-30 14:00:00', 'first_complete' => '2026-09-30 14:00:00']];
-        $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $recorded)->outcomes(), "Forma's status-less first-completion record is not used");
+        $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $recorded)->outcomes(), "Tangerine365's status-less first-completion record is not used");
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.created', ['data' => ['status' => 'in-progress']] + $created)->outcomes(), 'created in progress');
         $this->assertSame(['lo.completed:already-queued'], $this->lms($t)->deliver('lms.lo_user.updated', ['new_data' => ['status' => 'completed']] + $created)->outcomes(), 'created, then updated: one occurrence');
         $this->assertSame(5, $this->ledger($t, $u));
@@ -293,7 +293,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $lms = $this->lms($t)->deliver('lms.test.complete', $payload);
         $this->assertSame(['test.completed:rewarded'], $lms->outcomes(), 'attempt 1 failed: completed, not passed');
         $this->assertSame(["test.completed|$u|test:$test|track:$track:attempt:1"], $this->identities($lms));
-        // Attempt 2 starts: Forma marks the track "doing"; the early dispatch of the end of the attempt sees nothing new.
+        // Attempt 2 starts: Tangerine365 marks the track "doing"; the early dispatch of the end of the attempt sees nothing new.
         self::sql("UPDATE learning_testtrack SET date_attempt = '2026-09-30 11:00:00', score_status = 'doing' WHERE idTrack = $track");
         $this->assertSame([], $this->lms($t)->deliver('lms.test.complete', $payload)->outcomes(), 'attempt not saved yet');
         // Even if the status were left "valid", an attempt started after the last end is not ended.
@@ -331,7 +331,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([['test.completed'], 59.99], $case(1, 60, 59.99, 'valid'), 'just under the pass mark');
         $this->assertSame([['test.completed', 'test.passed'], 60.0], $case(1, 60, 60, 'valid'), 'exactly the pass mark');
         $this->assertSame([['test.completed'], 90.0], $case(1, 60, 90, 'not_checked'), 'manual correction pending: not passed yet');
-        $this->assertSame([['test.completed'], 90.0], $case(1, 60, 90, 'not_passed'), 'Forma says not passed');
+        $this->assertSame([['test.completed'], 90.0], $case(1, 60, 90, 'not_passed'), 'Tangerine365 says not passed');
         $this->assertSame([['test.completed', 'test.passed'], null], $case(1, 60, null, 'passed'), 'status-only test: passed, no score');
         $this->assertSame([['test.completed'], 90.0], $case(1, null, 90, 'valid'), 'no pass mark: cannot decide, completed only');
         $this->assertSame([['test.completed', 'test.passed'], null], $case(0, 12, 15, 'valid'), 'points test: pass on points, no percentage score');
@@ -349,7 +349,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         self::sql("INSERT INTO learning_certificate_assign (id_certificate, id_course, id_user, on_date) VALUES ($cert, $c, $u, '2026-09-30 15:00:00')");
         self::sql("INSERT INTO learning_aggregated_cert_assign (idUser, idCertificate, idAssociation, on_date) VALUES ($v, $aggCert, $assoc, '2026-09-30 15:30:00')");
         $this->rule($t, 'certificate.earned', 30);
-        // Forma fires both events for one issue, one after the other.
+        // Tangerine365 fires both events for one issue, one after the other.
         $lms = $this->lms($t)
             ->deliver('lms.certificate_user.assigned', ['id_user' => $u, 'id_certificate' => $cert, 'new_data' => ['on_date' => '2026-09-30 15:00:00', 'cert_file' => 'x.pdf']])
             ->deliver(CertificateEarnedEventAdapter::TIGA_EVENT, ['userIdst' => $u, 'certificateId' => $cert, 'courseId' => $c]);
@@ -377,7 +377,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             $users[$user] = 5;
             self::sql("INSERT INTO learning_competence_user (id_competence, id_user, score_got, last_assign_date) VALUES ($q, $user, 5, '2026-09-30 16:00:00')");
         }
-        $users[1120] = 0;      // Forma does not insert scores <= 0
+        $users[1120] = 0;      // Tangerine365 does not insert scores <= 0
         $users[1121] = -1;
         $users[1122] = 3;      // no persisted row
         $this->rule($t, 'competency.earned', 7, ['conditions' => [['field' => 'competency_id', 'operator' => 'equals', 'value' => (string)$q]]]);
@@ -908,7 +908,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->enrol($u, $c, -2, null, 3, 1, '2026-09-30 09:00:00');
         $created = ['id_user' => $u, 'id_course' => $c, 'level' => 3, 'waiting' => 1];
         $this->assertSame([], $this->lms($t)->deliver('lms.course_user.created', $created)->outcomes(), 'waiting: not enrolled yet');
-        // Forma used to raise "approved" before saving it: the row still waits, nothing happens.
+        // Tangerine365 used to raise "approved" before saving it: the row still waits, nothing happens.
         $this->assertSame([], $this->lms($t)->deliver('lms.course_user.approved', ['id_user' => $u, 'id_course' => $c, 'approved_by' => 1])->outcomes());
         // Waiting-list approval / e-commerce activation, then the event.
         self::sql("UPDATE learning_courseuser SET waiting = 0, status = 0, date_inscr = '2026-09-30 11:00:00' WHERE idUser = $u AND idCourse = $c");
@@ -1008,7 +1008,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             $this->assertSame(['user.login:rewarded', 'course.completed:rewarded'], $first->outcomes());
             $this->assertSame(["user.login|$u|login|login:20260328231000", "course.completed|$u|course:$c|completed:20260328221000"], $this->identities($first), 'stored values, verbatim (no timezone conversion)');
             $logged = self::db($t)->select('SELECT event_name, occurred_at FROM {event_log} WHERE {tenant} ORDER BY id');
-            $this->assertSame([['user.login', '2026-03-28 23:10:00'], ['course.completed', '2026-03-28 23:10:00']], array_map(static fn($r) => [$r['event_name'], substr((string)$r['occurred_at'], 0, 19)], $logged), 'one clock: when Forma raised the event, in the LMS timezone');
+            $this->assertSame([['user.login', '2026-03-28 23:10:00'], ['course.completed', '2026-03-28 23:10:00']], array_map(static fn($r) => [$r['event_name'], substr((string)$r['occurred_at'], 0, 19)], $logged), 'one clock: when Tangerine365 raised the event, in the LMS timezone');
             // The next sign-in 50 minutes later crosses the local midnight: a new day for "once per day".
             self::sql("UPDATE core_user SET lastenter = '2026-03-29 00:00:00' WHERE idst = $u");
             $this->assertSame(['user.login:rewarded'], $this->lms($t, ['clock' => $clock('2026-03-28 23:00:00')])->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), '00:00 on 29 March in Rome');
@@ -1085,7 +1085,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([['Course ID', (string)$ada['raw']['fields']['course_id']], ['LMS event', 'lms.course_user.updated']], $ada['context']);
         $this->assertSame('matched', $ada['rules'][0]['outcome']);
         $this->assertSame('vlearner', array_values(array_filter($rows, static fn($r) => $r['raw']['user']['id'] === $v))[0]['learner'], 'no name: the username');
-        $this->assertSame(['event', 'event_id', 'lms_event', 'occurred_at', 'tenant', 'user', 'source', 'occurrence', 'fields'], array_keys($ada['raw']), 'normalized data only, no Forma payload');
+        $this->assertSame(['event', 'event_id', 'lms_event', 'occurred_at', 'tenant', 'user', 'source', 'occurrence', 'fields'], array_keys($ada['raw']), 'normalized data only, no Tangerine365 payload');
         $dup = array_values(array_filter($rows, static fn($r) => $r['result']['status'] === 'duplicate'))[0];
         $this->assertSame('Already rewarded', $dup['result']['label']);
         $this->assertSame([], $dup['result']['rewards']);
@@ -1095,12 +1095,12 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([], (new \Plugin\Gamification\Repositories\RuleRepository(self::db(self::freshTenant())))->mostTriggered(5));
     }
 
-    // ------------------------------------------------------------------ real Forma event system
+    // ------------------------------------------------------------------ real Tangerine365 event system
 
-    /** Runs Forma events through lib.events.php + the plugin's Event.php in a separate process. */
-    private function triggerThroughForma(?int $tenant, array $ops, bool $broken = false): array
+    /** Runs Tangerine365 events through lib.events.php + the plugin's Event.php in a separate process. */
+    private function triggerThroughTangerine365(?int $tenant, array $ops, bool $broken = false): array
     {
-        $cmd = [PHP_BINARY, dirname(__DIR__) . '/Support/forma-events-worker.php', self::$connection->kind, self::$connection->name, $tenant === null ? 'enterprise' : (string)$tenant, json_encode($ops)];
+        $cmd = [PHP_BINARY, dirname(__DIR__) . '/Support/tangerine365-events-worker.php', self::$connection->kind, self::$connection->name, $tenant === null ? 'enterprise' : (string)$tenant, json_encode($ops)];
         if ($broken) {
             $cmd[] = 'broken';
         }
@@ -1116,7 +1116,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         return $decoded;
     }
 
-    public function testRealFormaEventsReachRuleEngineThroughEventPhp(): void
+    public function testRealTangerine365EventsReachRuleEngineThroughEventPhp(): void
     {
         $t = self::freshTenant();
         $u = self::learner($t);
@@ -1137,20 +1137,20 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             ['event' => 'core.tiga.certificate_issued', 'args' => ['userIdst' => $u, 'certificateId' => $cert, 'courseId' => $c]],
             ['event' => 'lms.course.created', 'args' => ['id_course' => $c]],
         ];
-        $r = $this->triggerThroughForma($t, $ops);
-        $this->assertStringEndsWith('lib/lib.events.php', $r['events'], "Forma's own Events class");
+        $r = $this->triggerThroughTangerine365($t, $ops);
+        $this->assertStringEndsWith('lib/lib.events.php', $r['events'], "Tangerine365's own Events class");
         $this->assertSame(['user.login:rewarded', 'course.enrolled:rewarded', 'course.completed:rewarded', 'certificate.earned:rewarded'], $r['outcomes']);
         $this->assertSame(array_fill(0, 6, true), $r['returned'], 'every trigger returned its arguments to the LMS');
         $this->assertSame([4, 40], [$this->ledger($t, $u), $this->balance($t, $u)]);
         $this->assertSame(4, (int)self::db($t)->scalar('SELECT COUNT(*) AS n FROM {event_log} WHERE {tenant} AND user_id = :u', ['u' => $u]), 'each event logged');
         // A reload / second request: duplicates only.
-        $again = $this->triggerThroughForma($t, $ops);
+        $again = $this->triggerThroughTangerine365($t, $ops);
         $this->assertSame(['user.login:already-queued', 'course.enrolled:already-queued', 'course.completed:already-queued', 'certificate.earned:already-queued'], $again['outcomes']);
         $this->assertSame(4, $this->ledger($t, $u));
         // Gamification broken: the LMS action still completes (the trigger returns normally); the event waits in the outbox.
         $c2 = $this->course();
         $this->enrol($u, $c2, 2, '2026-09-30 12:30:00');
-        $broken = $this->triggerThroughForma($t, [['event' => 'lms.course_user.updated', 'args' => ['id_user' => $u, 'id_course' => $c2, 'new_data' => ['status' => 2, 'prev_status' => 1]]]], true);
+        $broken = $this->triggerThroughTangerine365($t, [['event' => 'lms.course_user.updated', 'args' => ['id_user' => $u, 'id_course' => $c2, 'new_data' => ['status' => 2, 'prev_status' => 1]]]], true);
         $this->assertSame([true], $broken['returned']);
         $this->assertStringContainsString('failed: Gamification failure', implode("\n", $broken['log']));
         $this->assertSame(['pending', 4], [$this->outboxRow($t, 'course.completed')['status'], $this->ledger($t, $u)]);
@@ -1215,8 +1215,8 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
     }
 
     /**
-     * Through the real Forma adapters, with the actor the bridge captures
-     * when Forma raises the event: the learner's own LO / course completion
+     * Through the real Tangerine365 adapters, with the actor the bridge captures
+     * when Tangerine365 raises the event: the learner's own LO / course completion
      * and sign-in are streak days; the same completions by an administrator
      * (status change, bulk action) or by the system (import, scheduled
      * task) are not - and their rules still pay exactly as before.

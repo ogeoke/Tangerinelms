@@ -22,7 +22,7 @@ use Plugin\Gamification\Tests\Support\TestConnection;
 
 /**
  * Settings persistence, tenant isolation, legacy core_setting migration and
- * the Settings save action, on a real server through Forma's driver.
+ * the Settings save action, on a real server through Tangerine365's driver.
  * Each test uses its own tenant ids, so tests do not share state.
  */
 abstract class SettingsIntegrationTestCase extends TestCase
@@ -317,7 +317,7 @@ abstract class SettingsIntegrationTestCase extends TestCase
             'show_on_dashboard' => 'on', 'show_popups' => 'on',
             'modules' => array_fill_keys(['leaderboards', 'challenges', 'achievements', 'streaks', 'polls', 'quizzes', 'notifications'], 'on'),
             'notifications' => ['position' => 'top-right', 'celebration' => 'standard', 'xp' => 'on', 'badge' => 'on', 'achievement' => 'on', 'level_up' => 'on', 'expiry_hours' => '48'],
-            'leaderboard' => ['default_period' => 'all-time', 'default_scope' => 'global', 'show_department' => 'on'],
+            'leaderboard' => ['default_period' => 'all-time'],
             'streak' => ['qualifying_activity' => 'course_progress'],
             'privacy' => ['leaderboard_visibility' => 'everyone'],
             'authentic_request' => 'tok-123',

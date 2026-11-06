@@ -99,7 +99,7 @@ gmf_modal_open('gmf-modal-challenge-participants', 'Participants', 'Learners tak
 // courses and badges); the server validates everything again on save.
 // Static: the backdrop and Escape never close it; X / Cancel ask before
 // discarding unsaved changes (gmf-modal-challenge-discard below).
-gmf_modal_open('gmf-modal-challenge', 'Challenge Builder', 'Individual challenges only — no team challenges.', 'xl', 'gmf-modal--challenge-builder', ['static' => true]);
+gmf_modal_open('gmf-modal-challenge', 'Challenge Builder', 'Individual challenges only.', 'xl', 'gmf-modal--challenge-builder', ['static' => true]);
 $cb = $challengeBuilder;
 $cbDefaults = $cb['defaults'];
 $cbSteps = [
@@ -327,6 +327,26 @@ $cbPoints = $cb['point_label'];
                                 <small data-gmf-cb-p="badge-meta"></small>
                             </div>
                         </div>
+                    </div>
+                </div>
+                <div class="gmf-cb-setting">
+                    <span class="gmf-cb-setting__icon gmf-pastel-orange" aria-hidden="true"><i data-lucide="gift"></i></span>
+                    <div class="gmf-cb-setting__text">
+                        <label for="gmf-cb-gift">Gift reward (optional)</label>
+                        <p>A physical gift or catalogue reward from <a href="index.php?r=adm/gamification/rewards">Rewards</a> for winners. It costs learners no points and uses the catalogue stock.</p>
+                    </div>
+                    <div class="gmf-field gmf-cb-setting__control">
+                        <select id="gmf-cb-gift" data-gmf-cb="gift">
+                            <option value="">No gift</option>
+                            <?php foreach ($cb['gifts'] as $gift): ?><option value="<?= gmf_e($gift['id']) ?>"<?= $gift['image'] !== null ? ' data-image="' . gmf_e($gift['image']) . '"' : '' ?>><?= gmf_e($gift['name']) ?></option><?php endforeach; ?>
+                        </select>
+                        <div class="gmf-cb-badge-details" data-gmf-cb-gift-preview hidden>
+                            <img alt="" width="56" height="56" style="object-fit:cover;border-radius:8px" hidden>
+                            <div><strong data-gmf-cb-gift-name></strong></div>
+                        </div>
+                        <label for="gmf-cb-gift-instructions" class="gmf-sr-only">Collection or delivery instructions for this challenge</label>
+                        <textarea id="gmf-cb-gift-instructions" data-gmf-cb="gift_instructions" rows="2" maxlength="500" placeholder="Collection or delivery instructions for this challenge (optional)"></textarea>
+                        <p class="gmf-field-error" id="gmf-cb-gift-error" hidden></p>
                     </div>
                 </div>
                 <div class="gmf-cb-setting">

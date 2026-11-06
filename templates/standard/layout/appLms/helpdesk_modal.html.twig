@@ -57,7 +57,7 @@
 									<label for="telefono">{{ Lang_translate('_PHONE', 'classroom') }}</label>
 									<div class="hd-input">
 										<i data-lucide="phone" aria-hidden="true"></i>
-										<input type="text" id="telefono" name="telefono" placeholder="Optional" title="{{ Lang_translate('_PHONE', 'classroom') }}">
+										<input type="tel" inputmode="tel" pattern="\+?[0-9 \(\)\-]{4,20}" maxlength="20" id="telefono" name="telefono" placeholder="Optional" title="{{ Lang_translate('_PHONE', 'classroom') }}">
 									</div>
 								</div>
 								<div class="hd-field">

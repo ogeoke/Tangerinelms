@@ -16,8 +16,8 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * This package define classes for XML DOM compatibility with PHP < 5
- * In Forma we use DOM API from PHP5 but you can use the platform also
- *	in PHP4. So in this package we redefine all the DOM API used in Forma.
+ * In Tangerine365 we use DOM API from PHP5 but you can use the platform also
+ *	in PHP4. So in this package we redefine all the DOM API used in Tangerine365.
  * For do that we use domxml.
  *
  * @package admin-library

@@ -1,3 +1,32 @@
+<style>
+/* Inline on purpose: style_override.css is cached under an unchanged ?v= URL, so new rules would not reach returning users. Gives the folder name field a full-width row, with the buttons under it. */
+.createFolderForm .inputBtnContainer {
+	flex-wrap: wrap;
+}
+.createFolderForm .createFolder__link {
+	width: 100%;
+}
+.createFolderForm .btnContainer {
+	margin: 0;
+	padding: 0 0 0 36px;
+	justify-content: flex-start !important;
+	gap: 8px;
+}
+.createFolderForm .btnContainer .btn {
+	position: static;
+	top: auto;
+	transform: none;
+	width: auto !important;
+	background-image: none !important;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.createFolderForm .btnContainer .btn svg {
+	width: 16px;
+	height: 16px;
+}
+</style>
 <div class="dropdown" id="createitem_{{ tab.type }}">
 	<button class="forma-button dropdown-toggle create-object-button" type="button" id="dropdownMenuBtn_{{ tab.type }}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
 		{{ Lang_translate('_CREATE_NEW', 'standard') }}
@@ -30,10 +59,10 @@
 			</div>
 			<div class="btnContainer">
 				<button class="btn cancelCreateFolder__btn noBorder" type="reset">
-					<span class="screenreader">{{ Lang_translate('_CANCEL') }}</span>
+					<i data-lucide="x" aria-hidden="true"></i> {{ Lang_translate('_CANCEL') }}
 				</button>
 				<button class="btn createFolder__btn noBorder" type="button">
-					<span class="screenreader">{{ Lang_translate('_CREATE_FOLDER', 'screen_reader') }}</span>
+					<i data-lucide="check" aria-hidden="true"></i> {{ Lang_translate('_CREATE', 'standard') }}{% for el in lo_types|filter(el => el.type == 'folder') %} {{ el.title }}{% endfor %}
 				</button>
 			</div>
 			<div class="createFolder__input_err hidden"></div>

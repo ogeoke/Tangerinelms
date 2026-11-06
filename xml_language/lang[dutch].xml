@@ -428,8 +428,8 @@
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Configuratie van "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Configuratie van "allow_url_include"]]></key>
         <key id="configuration&amp;_ALREADY_ASSIGNED" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Reeds toegewezen]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr> en <abbr title="Single Sign On">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr> en <abbr title="Single Sign On">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Vraag naar code die de code module genereerd]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Vraag naar een tree-code gekozen door de gebruiker uit een lijst in een dropdown menu]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Vraag naar een tree-code die handmatig moet worden ingevoerd door de gebruiker]]></key>
@@ -548,7 +548,7 @@
         <key id="configuration&amp;_PLUGIN_ERROR_DEACTIVATE_DEPENDENCE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Plugin kan niet gedeactiveerd worden vanwege afhankelijke plugins]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_NOT_ONLINE_UPDATE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Plugin update online is niet beschikbaar]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_NO_DEPENDENCIES" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Plugin kan niet geïnstalleerd worden wegens ontbrekende afhankelijkheden]]></key>
-        <key id="configuration&amp;_PLUGIN_ERROR_OLD_VERSION" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[De plugin-bestanden versie komt niet overeen met forma.lms]]></key>
+        <key id="configuration&amp;_PLUGIN_ERROR_OLD_VERSION" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[De plugin-bestanden versie komt niet overeen met Tangerine365]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_UNINSTALL_DEPENDENCE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Plugin kan niet verwijderd worden vanwege afhankelijke plugins]]></key>
         <key id="configuration&amp;_PLUGIN_INSTALL" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Installeer]]></key>
         <key id="configuration&amp;_PLUGIN_NAME" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Naam]]></key>
@@ -953,16 +953,16 @@ ander moet je je eerst registreren. Volg dan deze link: <br />
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Geregistreerde gebruikers, vandaag]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Geregistreerde gebruikers, gisteren]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Super-admins]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[forma.lms network]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Tangerine365 network]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Ge-deactiveerde gebruikers]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Consultatie site]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[forma.lms support site]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Tangerine365 support site]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Aantal cursussen]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Aantal inschrijvingen]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Geregistreerde gebruikers]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Fout tijdens het ophalen van e laatste versie]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[forma.lms commerciele diensten]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[forma.lms open source community]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Tangerine365 commerciele diensten]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Tangerine365 open source community]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Gebruikers info]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Wachten op inschrijving]]></key>
       </module>
@@ -982,7 +982,7 @@ Titel: '[title]'
 
 [text]
 
-Je kunt het lezen op forma.lms, URL <a href="[url]">[url]</a>]]></key>
+Je kunt het lezen op Tangerine365, URL <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[Inschrijf verzoek goed gekeurd]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[Je inschrijving voor cursus [course] is goedgekeurd door de administrator.Je kunt de cursus binnengaan door te klikken op de link die je daar vind: <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[De administrator heeft je inschrijf verzoek bevestigd op <a href="[url]">[url]</a>]]></key>
@@ -1046,9 +1046,9 @@ Wachtwoord: [password]]]></key>
         <key id="email&amp;_TO_APPROVE_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[Nieuwe gebruiker is geregistreerd op [url] en wacht op goedkeuring]]></key>
         <key id="email&amp;_TO_NEW_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[Nieuwe ingeschreven gebruiker]]></key>
         <key id="email&amp;_TO_NEW_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[Nieuwe ingeschreven gebruiker]]></key>
-        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Een gebruiker heeft de [course] cursus afgerond op forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[De gebruiker [user] heeft de [course] cursus afgerond op forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Een gebruiker heeft de [course] cursus afgerond op forma.lms]]></key>
+        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Een gebruiker heeft de [course] cursus afgerond op Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[De gebruiker [user] heeft de [course] cursus afgerond op Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2020-09-15 14:47:09"><![CDATA[Een gebruiker heeft de [course] cursus afgerond op Tangerine365]]></key>
         <key id="email&amp;_WAITING_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[Gebruiker is geregistreerd en wacht op goedkeuring]]></key>
         <key id="email&amp;_WAITING_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[Er is een nieuwe gebruiker op <a href="[url]">[url]</a> die wacht op goedkeuring]]></key>
         <key id="email&amp;_YOU_RECIVE_MSG_SUBJECT" attributes="email" save_date="2020-09-15 14:47:09"><![CDATA[Je hebt een nieuw bericht]]></key>
@@ -1396,7 +1396,7 @@ Wachtwoord: [password]]]></key>
 <br/>
 <br/>
 Om deze woorden te veranderenga naar Admin/talen management, zoek naar <b>login</b> en wijzig de sleutels <b>_INTRO_STD_TEXT_TITLE</b> en <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[forma.lms is een Open Source e-learning platform (LMS en LCMS) gebruikt in de bedrijfswereld en hogere opleidingen.]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[Tangerine365 is een Open Source e-learning platform (LMS en LCMS) gebruikt in de bedrijfswereld en hogere opleidingen.]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[Ga naar login form]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[LDAP authenticatie is actief, functionaliteit niet beschikbaar. Roep een admin!]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[Login]]></key>
@@ -2139,7 +2139,7 @@ Wachtwoord: [password]]]></key>
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[Verbonden accounts:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[Link je forma.lms account met:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[Link je Tangerine365 account met:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:10"><![CDATA[Begonnen]]></key>

@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Installation');
+define('_INSTALLER_TITLE', 'Tangerine365 - Installation');
 define('_NEXT', 'Next step');
 define('_BACK', 'Back');
 define('_LOADING', 'Loading');
@@ -21,23 +21,7 @@ define('_TRY_AGAIN', 'Try again');
 define('_INTRODUCTION', 'Introduction');
 define('_TITLE_STEP1', 'Step 1: Select language');
 define('_LANGUAGE', 'Language');
-define('_INSTALLER_INTRO_TEXT', '
-forma.lms is a free open source Learning Management System mantained by an italian group of companies, already used by hundreds of companies and universities all over the world.
-	<p><b>Key Features</b></p>
-	<ul>
-		<li>Scorm 1.2 and 2004 support</li>
-		<li>Configurable to fit several training models (self-training, blended learning, collaborative learning, social learning)</li>
-		<li>Authoring Tool that allows to manage Tests, File download of any format, Web pages, Faq, Glossaries, Links collections</li>
-		<li>Collaboration features like <b>Forum</b>, <b>Wiki</b>, <b>Chat</b>, <b>Project Management</b>, <b>Repository</b></li>
-		<li>Talent and Competences management, gap analysis and personal development plan</li>
-		<li>Pdf certificates generation and printing</li>
-		<li>Support for third party interface with human resources management software (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) and other companies services (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> and other custom made solution)</li>
-		<li>Social features support like <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Fully customizable Reporting system and business intelligence</li>
-		<li>Dedicated sub-administrators features, area and country manager features</li>
-		<li>Multi-language support and LTR(left-to-right) and RTL (right-to-left) support. 25 languages supported</li>
-		<li>Mobile devices support</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_WARNINGS', 'Warnings');
 define('WARNING_PUB_ADMIN_DELETED', 'All public admins willl be deleted');
@@ -97,7 +81,7 @@ define('_DB_NOT_EMPTY', 'The specified database is not empty');
 define('_DB_NOT_UTF8', 'The specified database is not utf8 charset');
 define('_CANT_SELECT_DB', "Can't select DB, please check inserted data");
 define('_CANT_CONNECT_WITH_FTP', "Can't connect in ftp to the specified server, please check inserted parameters");
-define('_SQL_STRICT_MODE_WARN', "You have MySQL <a href=\"http://dev.mysql.com/doc/en/server-sql-mode.html\" target=\"_blank\">strict mode</a> enabled; forma.lms doesn't support it, so please turn it off");
+define('_SQL_STRICT_MODE_WARN', "You have MySQL <a href=\"http://dev.mysql.com/doc/en/server-sql-mode.html\" target=\"_blank\">strict mode</a> enabled; Tangerine365 doesn't support it, so please turn it off");
 define('_SQL_STRICT_MODE', 'MySQL <a href="http://dev.mysql.com/doc/en/server-sql-mode.html" target="_blank">strict mode</a>');
 define('_DB_WILL_BE_CREATED', 'Db will be created');
 // -----------------------------------------
@@ -135,7 +119,7 @@ define('_SMTP_DEBUG', 'Debug SMTP');
 define('_CANT_CONNECT_SMTP', 'impossibile connettersi al server SMTP selezionato');
 // -----------------------------------------
 define('_TITLE_STEP8', 'Step 8: Installation completed');
-define('REMOVE_INSTALL_FOLDER', 'It is suggested to remove the install folder, forma is vulnerable until it is reachable.');
+define('REMOVE_INSTALL_FOLDER', 'It is suggested to remove the install folder, Tangerine365 is vulnerable until it is reachable.');
 define('_INSTALLATION_COMPLETED', 'Installation has been completed');
 define('_INSTALLATION_DETAILS', 'Details');
 define('_SITE_HOMEPAGE', 'Home');
@@ -147,7 +131,7 @@ define('_DOWNLOAD_CONFIG', 'Download config');
 define('_CHECKED_DIRECTORIES', 'Some directory where files are stored does not exist or does not have correct permission');
 define('_CHECKED_FILES', 'Certain files does not have adequate permission');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Upgrade');
+define('_UPGRADER_TITLE', 'Tangerine365 - Upgrade');
 define('_UPGRADE_CONFIG', 'Upgrading config.php file');
 define('_UPG_CONFIG_OK', 'Config.php file updated successfully');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');
@@ -155,12 +139,12 @@ define('_UPG_CONFIG_NOT_SAVED', 'The update process for the config.php failed.')
 define('_UPGRADING', 'Upgrade in progress');
 define('_UPGRADING_LANGUAGES', 'Upgrade languages');
 define('_UPGRADE_COMPLETE', 'Upgrade completed');
-define('_VERSION', 'forma.lms version');
+define('_VERSION', 'Tangerine365 version');
 define('_START', 'Start');
 define('_END', 'Final');
 define('_INVALID_CONFIG_FILE', 'Invalid config.php file; please make sure it is from a release matching the version specified in the "Start" field');
-define('_UPGRADE_NOT_NEEDED', 'You already have the latest version of forma.lms, no need to upgrade.');
-define('_UPGRADE_NOT_NEEDED_FILE_IS_LATER', 'Your forma.lms version seems to be later than tha one you want to upgrade,so no need to upgrade.');
+define('_UPGRADE_NOT_NEEDED', 'You already have the latest version of Tangerine365, no need to upgrade.');
+define('_UPGRADE_NOT_NEEDED_FILE_IS_LATER', 'Your Tangerine365 version seems to be later than tha one you want to upgrade,so no need to upgrade.');
 
 define('_USEFUL_LINKS', 'Useful links');
 

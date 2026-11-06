@@ -19,6 +19,14 @@ require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/clas
 class Choice_Question extends Question
 {
     /**
+     * only the correct answers count towards the maximum score of the question.
+     */
+    public function getMaxScore()
+    {
+        return $this->getCorrectAnswersMaxScore();
+    }
+
+    /**
      * this function is useful for question recognize.
      *
      * @return string return the identifier of the quetsion
@@ -251,8 +259,8 @@ class Choice_Question extends Question
             for ($i = 0; $i < $num_answer; ++$i) {
                 $ansText = isset($_REQUEST['answer'][$i]) ? $_REQUEST['answer'][$i] : '';
                 $commentText = isset($_REQUEST['comment'][$i]) ? $_REQUEST['comment'][$i] : '';
-                $scoreCorrect = isset($_REQUEST['score_correct'][$i]) ? $_REQUEST['score_correct'][$i] : '1.0';
-                $scoreIncorrect = isset($_REQUEST['score_incorrect'][$i]) ? $_REQUEST['score_incorrect'][$i] : '0.0';
+                $scoreCorrect = isset($_REQUEST['score_correct'][$i]) && is_numeric($_REQUEST['score_correct'][$i]) ? (float) $this->_checkScore($_REQUEST['score_correct'][$i]) : 1.0;
+                $scoreIncorrect = isset($_REQUEST['score_incorrect'][$i]) && is_numeric($_REQUEST['score_incorrect'][$i]) ? (float) $this->_checkScore($_REQUEST['score_incorrect'][$i]) : 0.0;
                 //insert answer
                 $ins_answer_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer

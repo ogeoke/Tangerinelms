@@ -12,7 +12,7 @@ use Plugin\Gamification\Rewards\GrantResult;
 
 /**
  * Achievement progress and automatic unlocks (M7), from TRUSTED data only
- * (AchievementSourceRepository: Forma's persisted completions, server-scored
+ * (AchievementSourceRepository: Tangerine365's persisted completions, server-scored
  * quiz attempts, stored poll responses, held badges, the reward ledger's
  * projection). Nothing a request, an event payload or the browser says is
  * counted.
@@ -84,7 +84,7 @@ final class AchievementEvaluator implements EventSubscriber
 
     public function onEvent(NormalizedEvent $event): array
     {
-        // A learning-object completion with a trusted time: Forma may not have written its first_complete yet.
+        // A learning-object completion with a trusted time: Tangerine365 may not have written its first_complete yet.
         $lo = (int)($event->fields()['lo_id'] ?? 0);
         $live = $event->name() === 'lo.completed' && $lo > 0 && $event->completedAt() !== null ? ['lo_id' => $lo, 'at' => $event->completedAt()] : null;
         $this->evaluate($event->userId(), $event->occurredAt(), null, $live);

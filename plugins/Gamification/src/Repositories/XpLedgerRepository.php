@@ -39,7 +39,7 @@ final class XpLedgerRepository
     /**
      * Appends a reversal entry; returns null when the original already has a
      * reversal (the unique reversal_of_id index decides, then the existing
-     * reversal is looked up - Forma's MSSQL driver hides error codes).
+     * reversal is looked up - Tangerine365's MSSQL driver hides error codes).
      *
      * @param array<string, mixed> $entry must contain reversal_of_id
      */

@@ -89,11 +89,11 @@ class CourseAlmsController extends AlmsController
             return;
         }
 
-        $query_list = sprintf(
-            "SELECT * FROM %lms_organization WHERE idCourse = %d AND idParent = %d ORDER BY path ASC",
-            $idCourse,
-            $p
-        );
+        // a course of another tenant is not listed
+        requireTenantAccess('%lms_course', 'idCourse', $idCourse);
+
+        // plain concatenation: sprintf() treats the table placeholder (%lms_...) as a format and PHP 8 throws on it
+        $query_list = "SELECT * FROM %lms_organization WHERE idCourse = " . (int)$idCourse . " AND idParent = " . $p . " ORDER BY path ASC";
 
         $result_list = sql_query($query_list);
 
@@ -659,7 +659,7 @@ class CourseAlmsController extends AlmsController
                     "<button
                     type='button'
                     id='default_course_{$row['idCourse']}'
-                    class='btn btn-sm btn-toggle " . ($isDefault == 1 ? "active" : "") . "'
+                    class='default-course-switch " . ($isDefault == 1 ? "active" : "") . "'
                     data-bs-toggle='button'
                     aria-pressed='" . ($isDefault == 1 ? "true" : "false") . "'
                     autocomplete='off'>
@@ -702,7 +702,7 @@ class CourseAlmsController extends AlmsController
                 $reminderActive = ($row['reminders_enabled'] == '1');
 
                 // the bell opens the reminders page of the course (on or off, default or own intervals); the icon shows whether reminders are on
-                $list[$row['idCourse']]['coursereminder'] = '<a href="index.php?r=alms/coursereminder/course&amp;id=' . $row['idCourse'] . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" title="Course reminders: on. Open the reminders of this course"></i>' : '<i data-lucide="bell" class="black-color" title="Course reminders: off. Open the reminders of this course"></i>') . '</a>';
+                $list[$row['idCourse']]['coursereminder'] = '<a href="#" data-bs-toggle="modal" data-bs-target="#crCourseModal" data-cr-course="' . $row['idCourse'] . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" class="cr-bell-on" title="Course reminders: on. Open the reminders of this course"></i>' : '<i data-lucide="bell" class="cr-bell-off" title="Course reminders: off. Open the reminders of this course"></i>') . '</a>';
             }
 
         }
@@ -848,6 +848,20 @@ class CourseAlmsController extends AlmsController
             }
 
             $courseData['is_default_course'] = 0;
+
+            // the copy must not keep the code of the original: add -COPY (then -COPY2, -COPY3...) until the code is free in the category
+            $originalCode = trim((string) ($sourceCourseInfo['code'] ?? ''));
+            if ($originalCode !== '') {
+                $copyNumber = 1;
+                do {
+                    $suffix = '-COPY' . ($copyNumber > 1 ? $copyNumber : '');
+                    // the code column holds 50 characters
+                    $newCode = substr($originalCode, 0, 50 - strlen($suffix)) . $suffix;
+                    ++$copyNumber;
+                } while ($this->model->courseCodeExists($newCode, (int) $sourceCourseInfo['idCategory']));
+                $courseData['code'] = sql_escape_string($newCode);
+            }
+
             // duplicate the entry of learning_course
             $insertQuery = getQuery('CourseAlms', 'dupcourse', ['courseData' => $courseData]);
 
@@ -862,6 +876,16 @@ class CourseAlmsController extends AlmsController
 
             // the id of the new course created
             $newCourseId = sql_insert_id();
+
+            // make the copy visible the way a course created by hand is (see CourseAlms::insCourse):
+            // in the tenant catalogue and in the pool of courses of the administrator who made the copy.
+            // Without this the copy exists but the administrator's course list never shows it.
+            addCourseToTenantCatalogue((int) $newCourseId);
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+                require_once _base_ . '/lib/lib.preference.php';
+                $adminManager = new AdminPreference();
+                $adminManager->addAdminCourse($newCourseId, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+            }
 
             $duplicateImages = $this->request->get('image', null);
             //Create the new course file
@@ -1009,6 +1033,12 @@ class CourseAlmsController extends AlmsController
                             // make a copy
                             $newlearningObject = $this->_createLO($source->objectType);
                             $newIdResource = $newlearningObject->copy($source->idResource);
+
+                            // an object that cannot be copied (for example a SCORM package whose record is missing) is skipped,
+                            // instead of stopping the whole copy half way
+                            if (!$newIdResource) {
+                                continue;
+                            }
 
                             // create a new row in learning_organization
                             $query = "INSERT INTO %lms_organization (
@@ -1542,6 +1572,11 @@ class CourseAlmsController extends AlmsController
         if (isset($_POST['save'])) {
             $url = 'index.php?r=' . $this->base_link_course . '/show';
 
+            if (($inputError = $this->courseInputError($_POST)) !== null) {
+                Notification::error($inputError, 'Validation Error');
+                Util::jump_to('index.php?r=' . $this->base_link_course . '/newcourse');
+            }
+
             if (!empty($_POST['course_code'])) {
                 $_POST['course_code'] = sanitizeData($_POST['course_code']);
             }
@@ -1576,6 +1611,23 @@ class CourseAlmsController extends AlmsController
         }
     }
 
+    /** First disallowed-character error in the plain course fields; the rich text description is not checked. */
+    protected function courseInputError(array $data): ?string
+    {
+        $fields = [
+            'course_code' => [Lang::t('_CODE', 'course'), 'code'],
+            'course_name' => [Lang::t('_COURSE_NAME', 'course'), 'label'],
+            'course_box_descr' => [Lang::t('_COURSE_BOX_DESCRIPTION', 'course'), 'plain_text'],
+        ];
+        foreach ($fields as $field => [$label, $kind]) {
+            if (!Validator::isValidField($data[$field] ?? '', $kind)) {
+                return Validator::fieldError(strip_tags($label), $kind);
+            }
+        }
+
+        return null;
+    }
+
     public function modcourse()
     {
         if (!$this->permissions['mod']) {
@@ -1594,6 +1646,11 @@ class CourseAlmsController extends AlmsController
         $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         if (isset($_POST['save'])) {
+            if (($inputError = $this->courseInputError($_POST)) !== null) {
+                Notification::error($inputError, 'Validation Error');
+                Util::jump_to('index.php?r=' . $this->base_link_course . '/modcourse&id_course=' . $id_course);
+            }
+
             //resolve course type
             if ($_POST['course_type'] == 'edition') {
                 $_POST['course_type'] = 'elearning';

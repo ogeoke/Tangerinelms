@@ -54,9 +54,8 @@ final class Version20260510000003 extends AbstractMigration
                     {$currentDateFunction},
                     {$currentDateFunction}
                 FROM core_mail_templates mt
-                CROSS JOIN core_domain_configs cdc
+                CROSS JOIN (SELECT DISTINCT orgId FROM core_domain_configs WHERE orgId IS NOT NULL) cdc
                 WHERE mt.tenant_id IS NULL
-                AND cdc.orgId IS NOT NULL
                 AND NOT EXISTS (
                     SELECT 1
                     FROM core_mail_templates existing

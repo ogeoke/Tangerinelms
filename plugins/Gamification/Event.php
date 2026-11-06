@@ -7,7 +7,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  * Phase 4C).
  *
  * Every listener is the same thin call into Tangerine365EventBridge::receive(),
- * which maps the Forma event through its adapter to a NormalizedEvent and
+ * which maps the Tangerine365 event through its adapter to a NormalizedEvent and
  * queues it in the event outbox on the LMS connection, inside the LMS's
  * own transaction when one is open; RuleEngine then processes it in this
  * request (outside a transaction, bounded) or in the event worker
@@ -18,15 +18,15 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  */
 require_once __DIR__ . '/src/bootstrap.php';
 
-foreach (array_keys(\Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::ADAPTERS) as $gamificationFormaEvent) {
-    Events::listen($gamificationFormaEvent, static function ($event) use ($gamificationFormaEvent): void {
-        \Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::receive($gamificationFormaEvent, $event);
+foreach (array_keys(\Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::ADAPTERS) as $gamificationTangerine365Event) {
+    Events::listen($gamificationTangerine365Event, static function ($event) use ($gamificationTangerine365Event): void {
+        \Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::receive($gamificationTangerine365Event, $event);
     }, \Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::PRIORITY);
 }
-unset($gamificationFormaEvent);
+unset($gamificationTangerine365Event);
 
 /*
- * Default configuration for a new Cloud tenant: Forma's core.tenant.created
+ * Default configuration for a new Cloud tenant: Tangerine365's core.tenant.created
  * (TenantHelper::createTenant(), admin UI and REST API) fires inside core's
  * tenant-creation transaction; the listener only writes the tenant's
  * "pending" marker there (no transaction, no seeding), and the event worker
@@ -37,7 +37,7 @@ Events::listen('core.tenant.created', static function ($event): void {
 });
 
 /*
- * Reward notifications on every LMS learner page (Notifications): Forma's
+ * Reward notifications on every LMS learner page (Notifications): Tangerine365's
  * existing lms.layout.selecting event, fired once per full learner page
  * before the layout is rendered. The listener never changes the layout; it
  * only adds the toast assets and container (src/Integration/NotificationFeed.php).

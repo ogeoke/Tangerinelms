@@ -77,7 +77,7 @@ function getCourseReminderBaseDate()
 }
 
 /**
- * Same rule Forma uses in Man_Course::canEnterCourse(): users still waiting for approval
+ * Same rule Tangerine365 uses in Man_Course::canEnterCourse(): users still waiting for approval
  * (waiting = 1) or in overbooking are not enrolled yet. Refused users have no courseuser row.
  */
 function getApprovedEnrollmentQuery()

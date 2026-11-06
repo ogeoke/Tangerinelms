@@ -2,7 +2,7 @@
 
 /*
  * Concurrency worker for the M8b tests: runs ONE admin operation through
- * LearnerAdministrationService on its own Forma driver connection, in its own
+ * LearnerAdministrationService on its own Tangerine365 driver connection, in its own
  * process, and prints the outcome as JSON. Arguments: <kind> <database>
  * <tenant|enterprise> <start unix time (float)> <operation JSON>. All workers
  * wait for the same start time so their transactions overlap.

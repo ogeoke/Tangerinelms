@@ -1,24 +1,25 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * This class is a temporary abstractor for the old lang module.
  *
  * @deprecated
  */
-class FormaLanguage
+class Tangerine365Language
 {
     protected static $istances = [];
 
@@ -33,7 +34,7 @@ class FormaLanguage
     {
         Lang::init($module);
         if (!isset(self::$istances[$module])) {
-            self::$istances[$module] = new FormaLanguage($module);
+            self::$istances[$module] = new Tangerine365Language($module);
         }
 
         return self::$istances[$module];
@@ -230,7 +231,7 @@ class Lang
         self::load_module($module, $lang_code, $includeDisabledPlugins);
 
         $translation = '';
-        if (FormaLms\lib\Get::cfg('log_missing_translation_level', (int)0) > 0) {
+        if (Tangerine365\lib\Get::cfg('log_missing_translation_level', (int)0) > 0) {
             // LOG MISSING TRANSLATIONS -->
             $missing = false;
             $missing_in_module = false;
@@ -246,7 +247,7 @@ class Lang
         } elseif (isset(self::$translations[$lang_code]['standard'][$key])) {
             //translation found in the standard module
             $translation = self::$translations[$lang_code]['standard'][$key];
-            if (FormaLms\lib\Get::cfg('log_missing_translation_level', (int)0) > 1) {
+            if (Tangerine365\lib\Get::cfg('log_missing_translation_level', (int)0) > 1) {
                 // LOG MISSING TRANSLATIONS -->
                 if ($module !== 'standard') {
                     $missing_in_module = true;
@@ -257,14 +258,14 @@ class Lang
         } elseif ($default == false) {
             //translation not found
             self::undefinedKey($key, $module, $lang_code);
-            if (FormaLms\lib\Get::cfg('log_missing_translation_level', (int)0) > 0) {
+            if (Tangerine365\lib\Get::cfg('log_missing_translation_level', (int)0) > 0) {
                 // LOG MISSING TRANSLATIONS -->
                 $missing = true;
                 // <-- LOG MISSING TRANSLATIONS
             }
         }
 
-        if (FormaLms\lib\Get::cfg('log_missing_translation_level', (int)0) == 1) {
+        if (Tangerine365\lib\Get::cfg('log_missing_translation_level', (int)0) == 1) {
             // LOG MISSING TRANSLATIONS -->
             if ($missing) {
                 $_substitutions = json_encode($substitution ? $substitution : []);
@@ -276,7 +277,7 @@ class Lang
                 file_put_contents(_files_ . "/log/missing_translations/$lang_code/$date.log", $log, FILE_APPEND);
             }
             // <-- LOG MISSING TRANSLATIONS
-        } elseif (FormaLms\lib\Get::cfg('log_missing_translation_level', (int)0) == 2) {
+        } elseif (Tangerine365\lib\Get::cfg('log_missing_translation_level', (int)0) == 2) {
             // LOG MISSING TRANSLATIONS -->
             if ($missing or $missing_in_module) {
                 $_substitutions = json_encode($substitution ? $substitution : []);
@@ -294,7 +295,7 @@ class Lang
             if ($default != false) {
                 $translation = $default;
             } else {
-                $translation = (FormaLms\lib\Get::sett('lang_check') == 'on' ? "§($module)" : '') . trim(strtolower(str_replace('_', ' ', $key)));
+                $translation = (Tangerine365\lib\Get::sett('lang_check') == 'on' ? "§($module)" : '') . trim(strtolower(str_replace('_', ' ', $key)));
             }
         }
         $translation = self::applyOneGovTerminology($key, $module, $lang_code, $translation);
@@ -351,7 +352,7 @@ class Lang
      */
     public static function undefinedKey($key, $module, $lang_code)
     {
-        if (FormaLms\lib\Get::sett('lang_check') == 'on') {
+        if (Tangerine365\lib\Get::sett('lang_check') == 'on') {
             $text = '<a id="totranslate-' . $module . '-' . $key . '" href="#">'
                 . '' . $module . ' : ' . strtolower($key) . ' </a><br/>';
             if (isset($GLOBALS['page'])) {
@@ -384,7 +385,7 @@ class Lang
         //retrocompatibilità perchè il domainconfighandler istanzia l'utente di sessione sul clientservice
         /*************************************** */
         /***************************************** */
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $currentLang = $session->get('current_lang');
         if ($reset && isset($currentLang)) {
             $currentLang = null;
@@ -392,15 +393,15 @@ class Lang
 
         if (!$currentLang) {
             $currentLang = self::getDefault();
-            // we if (!FormaLms\lib\Get::cfg('demo_mode', false) && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {don't know which language we need
-            if (!FormaLms\lib\Get::cfg('demo_mode', false) && !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            // we if (!Tangerine365\lib\Get::cfg('demo_mode', false) && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {don't know which language we need
+            if (!Tangerine365\lib\Get::cfg('demo_mode', false) && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 // load the language from the user setting
-				$currentLang = \FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.language');
+				$currentLang = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.language');
             } else {
                 // find the user language looking into the browser info
                 $langadm = new LangAdm();
                 $all_language = $langadm->getLangListNoStat();
-                $browser_lang = FormaLms\lib\Get::user_acceptlang(false);
+                $browser_lang = Tangerine365\lib\Get::user_acceptlang(false);
                 foreach ($browser_lang as $code) {
                     foreach ($all_language as $lang) {
                         if ($code) {
@@ -430,21 +431,21 @@ class Lang
     {
         // check lang_code:
         $langadm = new LangAdm();
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $all_language = $langadm->getLangListNoStat();
 
         if (!isset($all_language[$lang_code])) {
             return false;
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             // if the user is anonymous we will remember it's forced selection and set up the selected language as
             // it's user preference when he login
             if ($force) {
                 $session->set('forced_lang', true);
             }
         } else {
-            \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->setLanguage($lang_code);
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->setLanguage($lang_code);
         }
         $session->set('current_lang', $lang_code);
         $session->save();
@@ -459,7 +460,7 @@ class Lang
      */
     public static function getDefault()
     {
-        return FormaLms\lib\Get::sett('default_language', 'english');
+        return Tangerine365\lib\Get::sett('default_language', 'english');
     }
 
     public static function direction($lang_code = false)
@@ -491,7 +492,7 @@ class Lang
 
     public static function getSelLang()
     {
-        return \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('sel_lang') ?? 'english';
+        return \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('sel_lang') ?? 'english';
     }
 
     public static function getFileSystemCoreLanguages($arrayKey = null)
@@ -519,7 +520,7 @@ class Lang
 /**
  * This class is a "de-facto" model for the language db, but the "effective model" will be the LangAdm class.
  */
-class FormaLangManager
+class Tangerine365LangManager
 {
     public $globTranslation = null;
     public $globLangModule = null;
@@ -585,7 +586,7 @@ class FormaLangManager
     }
 
     /**
-     * FormaLangManager constructor.
+     * Tangerine365LangManager constructor.
      *
      * @param string $param_prefix the prefix for the tables names
      *                               if not given global $prefix variable is used
@@ -595,7 +596,7 @@ class FormaLangManager
     private function __construct($param_prefix = false, $dbconn = null)
     {
         if ($param_prefix === false) {
-            $this->prefix = FormaLms\lib\Get::cfg('prefix_fw');
+            $this->prefix = Tangerine365\lib\Get::cfg('prefix_fw');
         } else {
             $this->prefix = $param_prefix;
         }
@@ -604,7 +605,7 @@ class FormaLangManager
     public static function getInstance()
     {
         if (self::$instance == false) {
-            self::$instance = new FormaLangManager();
+            self::$instance = new Tangerine365LangManager();
         }
 
         return self::$instance;
@@ -620,7 +621,7 @@ class FormaLangManager
     public function getAllModules($platform = false)
     {
         if ($platform === false) {
-            $platform = FormaLms\lib\Get::cur_plat();
+            $platform = Tangerine365\lib\Get::cur_plat();
         }
         $query = 'SELECT text_module'
             . ' FROM ' . $this->_getTableText()
@@ -718,7 +719,7 @@ class FormaLangManager
      */
     public function getModuleLangTranslations($platform, $module, $lang_code, $trans_contains = '', $attributes = false, $order_by = false, $get_date = false, $text_items = null)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $part = [];
         if (!empty($attributes) && is_array($attributes)) {
             foreach ($attributes as $value) {

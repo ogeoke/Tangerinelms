@@ -155,7 +155,7 @@ function forma_autoload($classname)
     }
     // search for a standard filename in the library
     if (file_exists(_lib_ . '/lib.' . strtolower($classname) . '.php')) {
-        if (!class_exists('Forma', false)) {
+        if (!class_exists('Tangerine365', false)) {
             include_once _lib_ . '/lib.' . strtolower($classname) . '.php';
         } else {
             include_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.' . strtolower($classname) . '.php');

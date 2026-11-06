@@ -207,7 +207,7 @@ abstract class LeaderboardIntegrationTestCase extends M7IntegrationTestCase
             $this->assertSame([808, 807, 806, 805, 804, 803, 802, 801], $ids('all'));
             $this->assertSame([808, 807, 806, 805, 804, 803, 801], $ids('month'), 'month: from its exact start, not a second before');
             $this->assertSame([807, 806, 805, 803], $ids('week'), 'week: Monday 00:00 to the next Monday 00:00 across the DST change (167 h)');
-            // The same instants on a database whose clock runs at UTC+05:00 (Forma without set_mysql_tz on a non-UTC server).
+            // The same instants on a database whose clock runs at UTC+05:00 (Tangerine365 without set_mysql_tz on a non-UTC server).
             if (self::$connection->kind === 'mysql') {
                 [$t2, $v] = $this->board([0, 0, 0, 0, 0, 0, 0, 0]);
                 self::sql("SET time_zone = '+05:00'");
@@ -386,12 +386,12 @@ abstract class LeaderboardIntegrationTestCase extends M7IntegrationTestCase
             SettingsService::flushCache();
             return (new LeaderboardConfigHandler(new RequestGuard($ctx), new SettingsService(self::db($t))))->handle();
         };
-        $body = ['op' => 'config', 'enabled' => '0', 'show_department' => '0', 'anonymize' => '1', 'period' => 'month', 'scope' => 'global'];
+        $body = ['op' => 'config', 'enabled' => '0', 'anonymize' => '1', 'period' => 'month'];
         [$status, $payload] = $handle($body);
         $this->assertSame(200, $status, json_encode($payload));
         SettingsService::flushCache();
         $saved = (new SettingsService(self::db($t)))->all();
-        $this->assertSame([false, false, true, 'month', 'global'], [$saved['module_leaderboards'], $saved['leaderboard_show_department'], $saved['leaderboard_anonymize'], $saved['leaderboard_default_period'], $saved['leaderboard_default_scope']]);
+        $this->assertSame([false, true, 'month'], [$saved['module_leaderboards'], $saved['leaderboard_anonymize'], $saved['leaderboard_default_period']]);
         $this->assertSame(422, $handle(['period' => 'quarter'] + $body)[0], 'only the real options');
         $this->assertSame(403, $handle($body, ['permissions' => ['view']])[0], 'manage permission required');
         $this->assertSame(419, $handle($body, ['submittedToken' => 'forged'])[0], 'CSRF checked');

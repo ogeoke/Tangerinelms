@@ -8,8 +8,8 @@ use Plugin\Gamification\Services\BadgeCatalogService;
 
 /**
  * Shared fixture for the M7 suites (achievement runtime, leaderboards): the
- * catalog fixture plus Forma's LMS tables (completions, LO tracking, tests,
- * certificates) and core_user's name / active columns, as in Forma.
+ * catalog fixture plus Tangerine365's LMS tables (completions, LO tracking, tests,
+ * certificates) and core_user's name / active columns, as in Tangerine365.
  */
 abstract class M7IntegrationTestCase extends CatalogIntegrationTestCase
 {

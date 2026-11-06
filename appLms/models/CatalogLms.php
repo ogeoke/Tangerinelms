@@ -514,6 +514,7 @@ class CatalogLms extends Model
         $query = 'SELECT id_path, path_name, path_code, path_descr, subscribe_method'
             . ' FROM %lms_coursepath'
             . ' WHERE id_path IN (' . implode(',', $coursepath) . ')'
+            . getTenantQuery('%lms_coursepath')
             . ' LIMIT ' . $limit . ', ' . Tangerine365\lib\Get::sett('visuItem');
 
         $result = sql_query($query);
@@ -776,6 +777,9 @@ class CatalogLms extends Model
             if (!empty($showRulesValues)) {
                 $query .= ' AND %lms_course.show_rules IN (' . implode(',', $showRulesValues) . ')';
             }
+
+            // only count the current tenant's courses and categories
+            $query .= getTenantQuery('%lms_course', '%lms_course') . getTenantQuery('%lms_category', '%lms_category');
 
             list($c) = sql_fetch_row(sql_query($query));
 

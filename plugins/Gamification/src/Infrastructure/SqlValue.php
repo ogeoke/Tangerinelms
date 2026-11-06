@@ -14,7 +14,7 @@ namespace Plugin\Gamification\Infrastructure;
  *   date           MySQL  '2026-09-29'            MSSQL DATEFROMPARTS(2026, 9, 29)
  *   datetime       MySQL  '2026-09-29 10:15:00'   MSSQL DATETIMEFROMPARTS(2026, 9, 29, 10, 15, 0, 0)
  *
- * Hex-encoding strings is deliberate. Forma's drivers rewrite the whole SQL
+ * Hex-encoding strings is deliberate. Tangerine365's drivers rewrite the whole SQL
  * text before running it (Mysqli::translateQuery turns the word "bit" into
  * TINYINT(1) and drops "END;", Mssql::correctQuery rewrites NOW(), LIMIT and
  * ISNULL(, DbConn::parse_query replaces %lms_-style prefixes, and MSSQL runs
@@ -60,7 +60,7 @@ final class SqlValue
 
     /**
      * A string. $maxLength is checked in characters and in UTF-16 code units
-     * (SQL Server's NVARCHAR unit), because Forma runs MySQL with
+     * (SQL Server's NVARCHAR unit), because Tangerine365 runs MySQL with
      * sql_mode = '' where an over-long value would be silently truncated.
      */
     public static function string($value, ?int $maxLength = null): self

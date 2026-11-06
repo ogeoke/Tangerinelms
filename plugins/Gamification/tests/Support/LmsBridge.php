@@ -34,7 +34,7 @@ final class LmsBridge
     /**
      * @param callable|null $scope         the request's TenantScope resolver (default: $tenant)
      * @param callable|null $engines       Db -> RuleEngine (default: the real one, PHP default timezone)
-     * @param callable|null $clock         the application clock: when Forma raised the event (default: now)
+     * @param callable|null $clock         the application clock: when Tangerine365 raised the event (default: now)
      * @param callable|null $deliveryClock the outbox clock: queueing, leases, retries (default: now, UTC)
      * @param callable|null $actor         who raised the event, from server state (default: the production resolver - the system under the CLI)
      */
@@ -69,10 +69,10 @@ final class LmsBridge
         };
     }
 
-    /** Delivers a Forma event as Forma would (Events::trigger arguments). */
-    public function deliver(string $formaEvent, array $args): self
+    /** Delivers a Tangerine365 event as Tangerine365 would (Events::trigger arguments). */
+    public function deliver(string $tangerine365Event, array $args): self
     {
-        $this->bridge->handle($formaEvent, self::decode($args));
+        $this->bridge->handle($tangerine365Event, self::decode($args));
         return $this;
     }
 
@@ -92,7 +92,7 @@ final class LmsBridge
     }
 
     /**
-     * Payload values that are objects in Forma, from JSON-friendly markers
+     * Payload values that are objects in Tangerine365, from JSON-friendly markers
      * (used by the concurrency worker): {"__user": id, "2fa": bool} and
      * {"__test": id}.
      */
@@ -100,7 +100,7 @@ final class LmsBridge
     {
         foreach ($args as $k => $v) {
             if (is_array($v) && isset($v['__user'])) {
-                $args[$k] = new FakeFormaUser((int)$v['__user'], !empty($v['2fa']), !empty($v['anonymous']));
+                $args[$k] = new FakeTangerine365User((int)$v['__user'], !empty($v['2fa']), !empty($v['anonymous']));
             } elseif (is_array($v) && isset($v['__test'])) {
                 $args[$k] = new FakeTestObject((int)$v['__test']);
             }
@@ -110,7 +110,7 @@ final class LmsBridge
 }
 
 /** The parts of Tangerine365\lib\Tangerine365User the login adapter reads. */
-final class FakeFormaUser
+final class FakeTangerine365User
 {
     private int $id;
     private bool $twoFactor;
@@ -125,7 +125,7 @@ final class FakeFormaUser
 
     public function getIdSt()
     {
-        return (string)$this->id; // Forma returns idst as a string
+        return (string)$this->id; // Tangerine365 returns idst as a string
     }
 
     public function isAnonymous(): bool

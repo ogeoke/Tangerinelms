@@ -43,8 +43,8 @@ class LmsAdminModule
 
         $this->version = '1.0';
 
-        $this->authors = ['Forma LMS Association ', 'https://www.formalms.org'];
-        $this->mantainers = ['Forma LMS Association','https://www.formalms.org' ];
+        $this->authors = ['Tangerine365', 'https://tangerine365.com'];
+        $this->mantainers = ['Tangerine365', 'https://tangerine365.com'];
 
         $this->descr_short = 'General module : ' . $this->module_name;
         $this->descr_long = 'General module : ' . $this->module_name;
@@ -87,7 +87,7 @@ class LmsAdminModule
 
     public function getTitle()
     {
-        return 'Forma 2.1 LMS - ' . $this->module_name;
+        return 'Tangerine365 2.1 LMS - ' . $this->module_name;
     }
 
     public function loadHeader()

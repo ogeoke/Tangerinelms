@@ -469,7 +469,10 @@ ScormApi.prototype.commonLMSFinish = function() {
 				}
 				this.scoStatus = ScormApi.UNINITIALIZED;
 			} catch (ex) {
-				this.reportProblem('Finish', ex, ajxreq.transport.responseText);
+				// a response that is not the expected XML (empty, an error page, a session that ended) is a failed call, not a message for the learner
+				this.setError("101");
+				this.diagnostic = "Finish: " + ex;
+				if (window.console) { console.warn( "Finish: " + ex ); }
 				return "false"
 			}
 		} else {
@@ -543,7 +546,10 @@ ScormApi.prototype.commonLMSCommit = function( param , /*FIX 17052016*/ callback
 					return "false";
 				}
 			} catch (ex) {
-				this.reportProblem('Commit', ex, ajxreq.transport.responseText);
+				// a response that is not the expected XML (empty, an error page, a session that ended) is a failed call, not a message for the learner
+				this.setError("101");
+				this.diagnostic = "Commit failure: " + ex;
+				if (window.console) { console.warn( "Commit failure: " + ex ); }
 				return "false"
 			}
 		} else {

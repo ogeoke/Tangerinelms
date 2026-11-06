@@ -5,14 +5,14 @@ namespace Plugin\Gamification\Services;
 use Plugin\Gamification\Catalog\CatalogException;
 
 /**
- * Badge artwork files, stored the Forma way: under the LMS files folder
+ * Badge artwork files, stored the Tangerine365 way: under the LMS files folder
  * (_files_, where core keeps course logos and other uploads, served as
  * static files with PHP execution disabled by files/.htaccess), in
  * files/appLms/gamification/badges/<tenant>/, one folder per tenant
  * ("main" for Enterprise / the main instance). The database keeps the path
  * relative to the files folder, like core's img_course.
  *
- * Only PNG, JPEG and WebP are accepted (no SVG: Forma has no SVG
+ * Only PNG, JPEG and WebP are accepted (no SVG: Tangerine365 has no SVG
  * sanitiser). An upload must pass every check:
  *   - a real HTTP upload (is_uploaded_file), no upload error;
  *   - at most MAX_BYTES; not empty;
@@ -23,17 +23,21 @@ use Plugin\Gamification\Catalog\CatalogException;
  *     the extension (a PHP or HTML file renamed .png is refused);
  *   - getimagesize() decodes it as that type, within MIN/MAX_DIMENSION;
  *   - no script / markup / PHP markers anywhere in the bytes (polyglots);
- *   - Forma's own Validator::isExecutableOrWebAppFile(), when available.
+ *   - Tangerine365's own Validator::isExecutableOrWebAppFile(), when available.
  * The stored file is then re-encoded with GD when GD supports the type
  * (dropping metadata and any trailing payload), under a generated name
  * "badge-<id>-<random>.<ext>": nothing from the client's file name is used.
  */
-final class BadgeArtworkStorage
+class BadgeArtworkStorage
 {
     public const MAX_BYTES = 1048576;
     public const MIN_DIMENSION = 16;
     public const MAX_DIMENSION = 2048;
     public const DIRECTORY = '/appLms/gamification/badges';
+    /** Overridable by a subclass (reward images): stored file prefix, form field of the errors, noun in the messages. */
+    public const PREFIX = 'badge-';
+    public const FIELD = 'artwork';
+    public const LABEL = 'artwork';
 
     /** MIME => [stored extension, IMAGETYPE_*] */
     private const TYPES = ['image/png' => ['png', IMAGETYPE_PNG], 'image/jpeg' => ['jpg', IMAGETYPE_JPEG], 'image/webp' => ['webp', IMAGETYPE_WEBP]];
@@ -71,25 +75,25 @@ final class BadgeArtworkStorage
     public function validate($file): array
     {
         if (!is_array($file) || !isset($file['error'], $file['tmp_name'], $file['name']) || is_array($file['error'])) {
-            throw $this->refuse('The artwork upload could not be read. Choose the file again.');
+            throw $this->refuse('The ' . static::LABEL . ' upload could not be read. Choose the file again.');
         }
         $error = (int)$file['error'];
         if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
-            throw $this->refuse('The image is too large. Upload a file of at most ' . self::MAX_BYTES / 1048576 . ' MB.');
+            throw $this->refuse('The image is too large. Upload a file of at most ' . static::MAX_BYTES / 1048576 . ' MB.');
         }
         if ($error !== UPLOAD_ERR_OK) {
-            throw $this->refuse('The artwork upload failed. Choose the file again.');
+            throw $this->refuse('The ' . static::LABEL . ' upload failed. Choose the file again.');
         }
         $tmp = (string)$file['tmp_name'];
         if ($tmp === '' || !($this->isUploaded)($tmp) || !is_file($tmp)) {
-            throw $this->refuse('The artwork upload could not be read. Choose the file again.');
+            throw $this->refuse('The ' . static::LABEL . ' upload could not be read. Choose the file again.');
         }
         $size = (int)filesize($tmp);
         if ($size <= 0) {
             throw $this->refuse('The image file is empty.');
         }
-        if ($size > self::MAX_BYTES) {
-            throw $this->refuse('The image is too large. Upload a file of at most ' . self::MAX_BYTES / 1048576 . ' MB.');
+        if ($size > static::MAX_BYTES) {
+            throw $this->refuse('The image is too large. Upload a file of at most ' . static::MAX_BYTES / 1048576 . ' MB.');
         }
         $name = (string)$file['name'];
         if ($name === '' || strlen($name) > 255 || preg_match('#[/\\\\\x00-\x1f]#', $name) || str_contains($name, '..')) {
@@ -117,8 +121,8 @@ final class BadgeArtworkStorage
             throw $this->refuse('The image could not be read. It may be damaged.');
         }
         [$width, $height] = $info;
-        if ($width < self::MIN_DIMENSION || $height < self::MIN_DIMENSION || $width > self::MAX_DIMENSION || $height > self::MAX_DIMENSION) {
-            throw $this->refuse('Use an image between ' . self::MIN_DIMENSION . ' and ' . self::MAX_DIMENSION . ' pixels on each side.');
+        if ($width < static::MIN_DIMENSION || $height < static::MIN_DIMENSION || $width > static::MAX_DIMENSION || $height > static::MAX_DIMENSION) {
+            throw $this->refuse('Use an image between ' . static::MIN_DIMENSION . ' and ' . static::MAX_DIMENSION . ' pixels on each side.');
         }
         $bytes = (string)file_get_contents($tmp);
         foreach (self::MARKERS as $marker) {
@@ -139,28 +143,28 @@ final class BadgeArtworkStorage
     public function store($file, int $badgeId): string
     {
         [$tmp, $mime] = $this->validate($file);
-        $dir = $this->filesRoot . self::DIRECTORY . '/' . $this->tenantDir;
+        $dir = $this->filesRoot . static::DIRECTORY . '/' . $this->tenantDir;
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
-            throw new \RuntimeException('The badge artwork folder could not be created.');
+            throw new \RuntimeException('The ' . static::LABEL . ' folder could not be created.');
         }
-        foreach ([$this->filesRoot . self::DIRECTORY, $dir] as $folder) {
+        foreach ([$this->filesRoot . static::DIRECTORY, $dir] as $folder) {
             if (!is_file($folder . '/index.html')) {
                 @file_put_contents($folder . '/index.html', '');
             }
         }
         $extension = self::TYPES[$mime][0];
-        $name = 'badge-' . $badgeId . '-' . bin2hex(random_bytes(8)) . '.' . $extension;
+        $name = static::PREFIX . $badgeId . '-' . bin2hex(random_bytes(8)) . '.' . $extension;
         $target = $dir . '/' . $name;
         $partial = $target . '.part';
         if (!$this->reencode($tmp, $mime, $partial) && !@copy($tmp, $partial)) {
-            throw new \RuntimeException('The badge artwork could not be saved.');
+            throw new \RuntimeException('The ' . static::LABEL . ' could not be saved.');
         }
         @chmod($partial, 0644);
         if (!@rename($partial, $target)) {
             \Tangerine365\lib\Helpers\SafeFile::delete($partial);
-            throw new \RuntimeException('The badge artwork could not be saved.');
+            throw new \RuntimeException('The ' . static::LABEL . ' could not be saved.');
         }
-        return self::DIRECTORY . '/' . $this->tenantDir . '/' . $name;
+        return static::DIRECTORY . '/' . $this->tenantDir . '/' . $name;
     }
 
     /** Deletes a stored artwork file of this tenant; anything else is ignored. */
@@ -174,7 +178,7 @@ final class BadgeArtworkStorage
     /** Whether $path is an artwork path this storage wrote for this tenant. */
     public function owns(string $path): bool
     {
-        return (bool)preg_match('#^' . preg_quote(self::DIRECTORY . '/' . $this->tenantDir . '/', '#') . 'badge-\d+-[0-9a-f]{16}\.(png|jpg|webp)$#', $path);
+        return (bool)preg_match('#^' . preg_quote(static::DIRECTORY . '/' . $this->tenantDir . '/', '#') . preg_quote(static::PREFIX, '#') . '\d+-[0-9a-f]{16}\.(png|jpg|webp)$#', $path);
     }
 
     /**
@@ -214,6 +218,6 @@ final class BadgeArtworkStorage
 
     private function refuse(string $message): CatalogException
     {
-        return CatalogException::invalid(['artwork' => $message], $message);
+        return CatalogException::invalid([static::FIELD => $message], $message);
     }
 }

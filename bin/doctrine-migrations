@@ -16,7 +16,7 @@ $GLOBALS['_composer_bin_dir'] = dirname(__DIR__);
 $GLOBALS['_composer_autoload_path'] = dirname(__DIR__, 1).'/vendor/autoload.php';
 
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 
 if (getenv('FORMA_BASE_PATH') !== false) {
     define('_deeppath_', getenv('FORMA_BASE_PATH'));

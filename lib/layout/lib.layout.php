@@ -1225,7 +1225,7 @@ class Layout
      * true when the instance is 1Gov AND the request either originates from
      * the 1Gov portal, or we're in a local/dev environment (no gateway header).
      */
-    private static function use1GovBranding(): bool
+    public static function use1GovBranding(): bool
     {
         return \Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()
             && (is1GovSource() || self::isDev());

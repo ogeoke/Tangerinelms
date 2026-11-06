@@ -2573,3 +2573,898 @@ body.theme-1gov #div_course.col-sm-12 {
   padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
   padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
 }
+
+/* ---------- Messages (appLms/views/message/message_mailbox.html.twig) ----------
+ * Gov InMail layout: folders with Compose on the left, then the list, a message
+ * or the compose form. Same structure in both themes; only the tokens change. */
+body.theme-1gov .og-mail {
+  --og-mail-surface: #ffffff;
+  --og-mail-nav-w: 14rem;
+  display: grid;
+  grid-template-columns: var(--og-mail-nav-w) minmax(0, 1fr);
+  min-height: min(40rem, calc(100vh - 12rem));
+  margin-bottom: var(--og-gap);
+  background: var(--og-mail-surface);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+  overflow: hidden;
+  color: var(--og-foreground);
+}
+
+html[data-theme="dark"] body.theme-1gov .og-mail,
+body.theme-1gov.dark-skin .og-mail {
+  --og-mail-surface: var(--og-card);
+}
+
+/* Folders */
+body.theme-1gov .og-mail__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--og-background);
+  border-right: 1px solid var(--og-border);
+}
+
+body.theme-1gov .og-mail__compose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 2.25rem;
+}
+
+body.theme-1gov .og-mail__compose svg,
+body.theme-1gov .og-mail .btn svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+body.theme-1gov .og-mail__folders {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+body.theme-1gov .og-mail__folder {
+  display: flex;
+  align-items: center;
+  gap: var(--og-nav-gap);
+  min-height: var(--og-nav-item-h);
+  padding: 0 var(--og-nav-item-px);
+  border-radius: var(--og-radius-md);
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body.theme-1gov .og-mail__folder svg {
+  flex: 0 0 auto;
+  width: var(--og-icon);
+  height: var(--og-icon);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-mail__folder:hover {
+  background: var(--og-accent);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail__folder.is-active {
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .og-mail__folder.is-active svg {
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .og-mail__folder:focus-visible,
+body.theme-1gov .og-mail__row-link:focus-visible,
+body.theme-1gov .og-mail__row-delete:focus-visible,
+body.theme-1gov .og-mail__back:focus-visible,
+body.theme-1gov .og-mail__attachment:focus-visible,
+body.theme-1gov .og-mail__link-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--og-ring);
+}
+
+body.theme-1gov .og-mail__folder-label {
+  flex: 1 1 auto;
+}
+
+body.theme-1gov .og-mail__count {
+  min-width: 1.25rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--og-primary);
+  color: var(--og-primary-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-semibold);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* Main column */
+body.theme-1gov .og-mail__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+body.theme-1gov .og-mail__main > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+body.theme-1gov .og-mail__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--og-border);
+}
+
+body.theme-1gov .og-mail__title {
+  margin: 0;
+  color: var(--og-foreground);
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-semibold);
+  line-height: 1.5;
+}
+
+body.theme-1gov .og-mail__meta {
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .og-mail__alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 1rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--og-radius-md);
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .og-mail__alert svg {
+  flex: 0 0 auto;
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+body.theme-1gov .og-mail__alert--success {
+  background: var(--og-success-soft);
+  border-color: color-mix(in srgb, var(--og-success) 30%, transparent);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail__alert--success svg {
+  color: var(--og-success);
+}
+
+body.theme-1gov .og-mail__alert--error {
+  background: var(--og-destructive-soft);
+  border-color: color-mix(in srgb, var(--og-destructive) 30%, transparent);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail__alert--error svg {
+  color: var(--og-destructive);
+}
+
+/* List */
+body.theme-1gov .og-mail__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.theme-1gov .og-mail__row {
+  position: relative;
+  border-bottom: 1px solid var(--og-border-subtle, var(--og-border));
+}
+
+body.theme-1gov .og-mail__row-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--og-foreground);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+body.theme-1gov .og-mail__row:has(.og-mail__row-delete) .og-mail__row-link {
+  padding-right: 3.25rem;
+}
+
+body.theme-1gov .og-mail__row-link:hover {
+  background: var(--og-accent);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail__avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--og-muted);
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .og-mail__avatar svg {
+  width: var(--og-icon-sm);
+  height: var(--og-icon-sm);
+}
+
+body.theme-1gov .og-mail__row.is-unread .og-mail__avatar {
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .og-mail__avatar--lg {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .og-mail__row-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+body.theme-1gov .og-mail__row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+body.theme-1gov .og-mail__from {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.theme-1gov .og-mail__to {
+  color: var(--og-muted-foreground);
+  font-weight: var(--og-weight-normal);
+}
+
+body.theme-1gov .og-mail__dot {
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--og-primary);
+}
+
+body.theme-1gov .og-mail__date {
+  flex: 0 0 auto;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  white-space: nowrap;
+}
+
+body.theme-1gov .og-mail__subject,
+body.theme-1gov .og-mail__preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.theme-1gov .og-mail__subject {
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .og-mail__preview {
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .og-mail__row.is-unread .og-mail__from,
+body.theme-1gov .og-mail__row.is-unread .og-mail__subject {
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .og-mail__row.is-unread .og-mail__date {
+  color: var(--og-foreground);
+  font-weight: var(--og-weight-medium);
+}
+
+body.theme-1gov .og-mail__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+body.theme-1gov .og-mail__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.0625rem 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--og-border);
+  border-radius: 999px;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.theme-1gov .og-mail__tag svg {
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+body.theme-1gov .og-mail__tag--danger {
+  background: var(--og-destructive-soft);
+  border-color: transparent;
+  color: var(--og-destructive);
+}
+
+body.theme-1gov .og-mail__tag--warning {
+  background: var(--og-warning-soft);
+  border-color: transparent;
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail__row-delete {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--og-radius-md);
+  color: var(--og-muted-foreground);
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+body.theme-1gov .og-mail__row-delete svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+body.theme-1gov .og-mail__row:hover .og-mail__row-delete,
+body.theme-1gov .og-mail__row-delete:focus-visible {
+  opacity: 1;
+}
+
+body.theme-1gov .og-mail__row-delete:hover {
+  background: var(--og-destructive-soft);
+  color: var(--og-destructive);
+}
+
+/* Touch screens have no hover: keep delete visible */
+@media (hover: none) {
+  body.theme-1gov .og-mail__row-delete {
+    opacity: 1;
+  }
+}
+
+body.theme-1gov .og-mail__more {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  text-align: center;
+}
+
+/* Empty states */
+body.theme-1gov .og-mail__empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+body.theme-1gov .og-mail__empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.5rem;
+  border-radius: 999px;
+  background: var(--og-muted);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-mail__empty-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+body.theme-1gov .og-mail__empty-title {
+  margin: 0;
+  color: var(--og-foreground);
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .og-mail__empty-text {
+  max-width: 22rem;
+  margin: 0;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .og-mail__empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Reading a message */
+body.theme-1gov .og-mail__toolbar--read {
+  justify-content: space-between;
+}
+
+body.theme-1gov .og-mail__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.5rem;
+  margin-left: -0.5rem;
+  border-radius: var(--og-radius-md);
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  text-decoration: none;
+}
+
+body.theme-1gov .og-mail__back:hover {
+  background: var(--og-accent);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail__back svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+body.theme-1gov .og-mail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body.theme-1gov .og-mail__actions .btn,
+body.theme-1gov .og-mail__compose-footer .btn,
+body.theme-1gov .og-mail__empty-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+body.theme-1gov .og-mail__message {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 52rem;
+  padding: 1.5rem;
+}
+
+body.theme-1gov .og-mail__message-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+body.theme-1gov .og-mail__message-subject {
+  margin: 0;
+  color: var(--og-foreground);
+  font-size: var(--og-text-xl);
+  font-weight: var(--og-weight-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+body.theme-1gov .og-mail__message-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--og-border);
+}
+
+body.theme-1gov .og-mail__people {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+body.theme-1gov .og-mail__sender {
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .og-mail__recipients,
+body.theme-1gov .og-mail__message-date {
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .og-mail__recipients {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.theme-1gov .og-mail__message-date {
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+body.theme-1gov .og-mail__message-body {
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+body.theme-1gov .og-mail__message-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+body.theme-1gov .og-mail__message-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+body.theme-1gov .og-mail__message-body > :last-child {
+  margin-bottom: 0;
+}
+
+body.theme-1gov .og-mail__attachment {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 24rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-md);
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  text-decoration: none;
+}
+
+body.theme-1gov .og-mail__attachment:hover {
+  background: var(--og-accent);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail__attachment > svg {
+  flex: 0 0 auto;
+  width: var(--og-icon);
+  height: var(--og-icon);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-mail__attachment-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--og-radius-md);
+  background: var(--og-muted);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-mail__attachment-icon svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+body.theme-1gov .og-mail__attachment-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Compose */
+body.theme-1gov .og-mail__composer {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+body.theme-1gov .og-mail__composer .og-mail__alert {
+  margin: 0;
+}
+
+body.theme-1gov .og-mail__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+body.theme-1gov .og-mail__field--inline {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--og-border);
+}
+
+body.theme-1gov .og-mail__field--inline > .og-mail__label {
+  padding-top: 0.25rem;
+}
+
+body.theme-1gov .og-mail__field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  gap: 1rem;
+}
+
+body.theme-1gov .og-mail__label {
+  margin: 0;
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+}
+
+body.theme-1gov .og-mail__hint {
+  color: var(--og-muted-foreground);
+  font-weight: var(--og-weight-normal);
+}
+
+body.theme-1gov .og-mail__composer :is(#message_subject, #message_priority) {
+  height: 2.25rem;
+}
+
+body.theme-1gov .og-mail__chips {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.theme-1gov .og-mail__chip {
+  max-width: 100%;
+  padding: 0.125rem 0.625rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--og-muted);
+  color: var(--og-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.theme-1gov .og-mail__chip--more {
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-mail__link-btn {
+  flex: 0 0 auto;
+  padding: 0.125rem 0.375rem;
+  border: 0;
+  border-radius: var(--og-radius-sm);
+  background: none;
+  color: var(--og-primary-text);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+}
+
+body.theme-1gov .og-mail__link-btn:hover {
+  text-decoration: underline;
+}
+
+/* loadHtmlEditor wraps the textarea; let the editor use the column */
+body.theme-1gov .og-mail__field--editor :is(.tox-tinymce, textarea) {
+  width: 100% !important;
+}
+
+body.theme-1gov .og-mail__field--editor textarea {
+  min-height: 14rem;
+}
+
+body.theme-1gov .og-mail__compose-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--og-border);
+}
+
+/* Tablet: folders become a row above the list */
+@media (max-width: 991.98px) {
+  body.theme-1gov .og-mail {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  body.theme-1gov .og-mail__nav {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--og-border);
+  }
+
+  body.theme-1gov .og-mail__compose {
+    order: 2;
+    width: auto;
+    margin-left: auto;
+    padding: 0 0.875rem;
+  }
+
+  body.theme-1gov .og-mail__folders {
+    flex-direction: row;
+    gap: 0.25rem;
+  }
+
+  body.theme-1gov .og-mail__folder {
+    min-height: 2.25rem;
+  }
+
+  body.theme-1gov .og-mail__empty {
+    padding: 2.5rem 1rem;
+  }
+}
+
+/* Phone: a message and the compose form take the whole card; touch-sized targets */
+@media (max-width: 575.98px) {
+  body.theme-1gov .og-mail {
+    margin-right: calc(var(--bs-gutter-x, 1.5rem) * -0.5);
+    margin-left: calc(var(--bs-gutter-x, 1.5rem) * -0.5);
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  body.theme-1gov .og-mail[data-view="read"] .og-mail__nav,
+  body.theme-1gov .og-mail[data-view="compose"] .og-mail__nav {
+    display: none;
+  }
+
+  body.theme-1gov .og-mail__compose span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  body.theme-1gov .og-mail__compose {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+
+  body.theme-1gov :is(.og-mail__folder, .og-mail__back) {
+    min-height: 2.75rem;
+  }
+
+  body.theme-1gov .og-mail__row-link {
+    padding: 0.875rem 1rem;
+  }
+
+  body.theme-1gov .og-mail__row-delete {
+    width: 2.75rem;
+    height: 2.75rem;
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+
+  body.theme-1gov .og-mail__actions .btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  body.theme-1gov .og-mail__actions .btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  body.theme-1gov .og-mail__message {
+    padding: 1rem;
+  }
+
+  body.theme-1gov .og-mail__message-head {
+    flex-wrap: wrap;
+  }
+
+  body.theme-1gov .og-mail__message-date {
+    flex-basis: 100%;
+    padding-left: 3.25rem;
+  }
+
+  body.theme-1gov .og-mail__field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.theme-1gov .og-mail__compose-footer .btn {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* static/theme.css (dark) colours every link in .content-wrapper through a
+ * selector with a dozen :not()s. Colour the text inside these links instead. */
+body.theme-1gov .og-mail :is(.og-mail__folder-label, .og-mail__from, .og-mail__attachment-name) {
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail .og-mail__folder.is-active .og-mail__folder-label {
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .og-mail :is(.og-mail__back, .og-mail__row-delete) > :is(span, svg) {
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-mail .og-mail__back:hover > :is(span, svg) {
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-mail .og-mail__row-delete:hover > svg {
+  color: var(--og-destructive);
+}

@@ -77,12 +77,19 @@ $bar = static function (array $s): int {
 
         <div class="mgt-card mgt-grow">
             <h3><i class="ti ti-award" aria-hidden="true"></i> <?php echo $e($t('Badges and certificates')); ?></h3>
-            <?php if ($page['badges']['available']) { ?>
-                <div class="mgt-chips"><?php foreach ($page['badges']['items'] as $b) { ?><span class="mgt-chip"><?php echo $e($b['name']); ?></span><?php } ?></div>
-                <?php if (!$page['badges']['items']) { ?><p class="mgt-empty"><?php echo $e($t('No badge yet.')); ?></p><?php } ?>
+            <?php $earned = []; ?>
+            <?php if ($page['badges']['available']) { foreach ($page['badges']['items'] as $bd) { $earned[] = [$t('Badge'), $bd['name'], '', '']; } } ?>
+            <?php foreach ($page['certificates'] as $c) { $earned[] = [$t('Certificate'), $c['name'], $c['course'], $c['on']]; } ?>
+            <?php if (!$earned) { ?><p class="mgt-empty"><?php echo $e($page['badges']['available'] ? $t('No badge or certificate yet.') : $t('No certificate yet.')); ?></p><?php } else { ?>
+                <div class="tm-table-wrap"><table class="tm-table">
+                    <thead><tr><th><?php echo $e($t('Name')); ?></th><th><?php echo $e($t('Type')); ?></th><th><?php echo $e($t('Course')); ?></th><th><?php echo $e($t('Date')); ?></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($earned as [$kind, $name, $course, $on]) { ?>
+                        <tr><td><strong><?php echo $e($name); ?></strong></td><td><?php echo $e($kind); ?></td><td><?php echo $course !== '' ? $e($course) : '-'; ?></td><td><?php echo $on !== '' ? $e($on) : '-'; ?></td></tr>
+                    <?php } ?>
+                    </tbody>
+                </table></div>
             <?php } ?>
-            <?php foreach ($page['certificates'] as $c) { ?><div class="mgt-line"><span><?php echo $e($c['name']); ?><?php echo $c['course'] !== '' ? ' <small>' . $e($c['course']) . '</small>' : ''; ?></span><span class="mgt-note"><?php echo $e($c['on']); ?></span></div><?php } ?>
-            <?php if (!$page['certificates']) { ?><p class="mgt-empty"><?php echo $e($t('No certificate yet.')); ?></p><?php } ?>
         </div>
 
         </div>

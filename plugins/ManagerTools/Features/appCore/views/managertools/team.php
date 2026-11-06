@@ -23,31 +23,13 @@ $kinds = [
 ];
 ?>
 <div class="mgt tm-page">
-    <p><a class="forma-button forma-button-v1" href="index.php?r=adm/managertools/show"><i class="ti ti-arrow-left" aria-hidden="true"></i> <?php echo $e(Text::t('Back to managers')); ?></a></p>
+    <div class="mgt-toolbar">
+        <a class="forma-button forma-button-v1" href="index.php?r=adm/managertools/show"><i class="ti ti-arrow-left" aria-hidden="true"></i> <?php echo $e(Text::t('Back to managers')); ?></a>
+        <?php if ($canManage) { ?><a class="forma-button" href="<?php echo $e($selectorUrl); ?>"><?php echo $e(Text::t('Add users')); ?></a><?php } ?>
+    </div>
     <?php if (isset($messages[$msg])) { ?><div class="mgt-flash <?php echo $msg === 'refused' ? 'is-error' : ''; ?>" role="status"><?php echo $e($messages[$msg]); ?></div><?php } ?>
 
-    <div class="mgt-card">
-        <div class="mgt-head">
-            <div>
-                <h3><?php echo $e($managerName); ?></h3>
-                <p class="mgt-note"><?php echo $e(Text::t('{n} people in the team today', ['{n}' => (int)$total])); ?></p>
-            </div>
-            <?php if ($canManage) { ?><a class="forma-button" href="<?php echo $e($selectorUrl); ?>"><?php echo $e(Text::t('Add users')); ?></a><?php } ?>
-        </div>
-
-        <?php $anything = false; foreach ($kinds as $kind => [$icon, $title]) { if (!$labels[$kind]) { continue; } $anything = true; ?>
-            <div class="mgt-kind"><i class="ti <?php echo $e($icon); ?>" aria-hidden="true"></i> <?php echo $e($title); ?></div>
-            <div class="mgt-chips">
-                <?php foreach ($labels[$kind] as $c) { ?><span class="mgt-chip"><?php echo $e($c['label']); ?><?php echo $c['note'] !== '' ? ' <small>' . $e(Text::t($c['note'])) . '</small>' : ''; ?></span><?php } ?>
-            </div>
-        <?php } ?>
-        <?php if (!empty($labels['otherCompany'])) { $anything = true; ?>
-            <p class="mgt-note"><i class="ti ti-alert-circle" aria-hidden="true"></i> <?php echo $e(Text::t('{n} chosen people are registered under another company of this LMS (not a job role), and companies never see each other\'s people, so they are not in this team.', ['{n}' => (int)$labels['otherCompany']])); ?></p>
-        <?php } ?>
-        <?php if (!$anything) { ?><p class="mgt-empty"><?php echo $e(Text::t('Nothing is chosen yet.')); ?></p><?php } ?>
-    </div>
-
-    <h3 class="mgt-title"><?php echo $e(Text::t('The team today')); ?></h3>
+    <h3 class="mgt-title"><?php echo $e(Text::t('The team today')); ?> <small class="mgt-count">(<?php echo (int)$total; ?>)</small></h3>
     <?php if (!$people) { ?>
         <div class="mgt-card"><p class="mgt-empty"><?php echo $e(Text::t('Nobody yet.')); ?></p></div>
     <?php } else { ?>
@@ -78,7 +60,24 @@ $kinds = [
             </tbody>
         </table></div>
         <?php if ($total > count($people)) { ?><p class="mgt-note"><?php echo $e(Text::t('The first {shown} of {total} are listed.', ['{shown}' => count($people), '{total}' => (int)$total])); ?></p><?php } ?>
-        <?php if ($sharedWithOthers) { ?><p class="mgt-note"><?php echo $e(Text::t('{n} of these people also have another manager.', ['{n}' => (int)$sharedWithOthers])); ?></p><?php } ?>
+    <?php } ?>
+
+    <?php
+    $chosen = [];
+    foreach (['org', 'group', 'role', 'level'] as $kind) {
+        foreach ($labels[$kind] as $c) { $chosen[] = [$kinds[$kind][1], $c['label'], $c['note'] !== '' ? Text::t($c['note']) : '']; }
+    }
+    if (!empty($labels['otherCompany'])) { $chosen[] = [Text::t('Other company'), Text::t('{n} people', ['{n}' => (int)$labels['otherCompany']]), Text::t('Registered under another company of this LMS: companies never see each other\'s people, so they are not in the team.')]; }
+    if ($chosen) { ?>
+        <h3 class="mgt-title"><?php echo $e(Text::t('Chosen for the team')); ?></h3>
+        <div class="tm-table-wrap"><table class="tm-table">
+            <thead><tr><th><?php echo $e(Text::t('Type')); ?></th><th><?php echo $e(Text::t('Name')); ?></th><th><?php echo $e(Text::t('Note')); ?></th></tr></thead>
+            <tbody>
+            <?php foreach ($chosen as [$type, $name, $note]) { ?>
+                <tr><td><?php echo $e($type); ?></td><td><strong><?php echo $e($name); ?></strong></td><td><?php echo $note !== '' ? $e($note) : '-'; ?></td></tr>
+            <?php } ?>
+            </tbody>
+        </table></div>
     <?php } ?>
 
     <?php if ($canManage) { ?>

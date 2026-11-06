@@ -9,7 +9,7 @@ $e = static function ($v): string {
     return Text::h($v);
 };
 $label = [S::MET => $t('Met'), S::SELF => $t('Met (self)'), S::CLOSE => $t('1 short'), S::GAP => $t('Gap'), S::UNKNOWN => $t('No data')];
-echo getContentHeader($t('My team'), [['label' => $t('My team'), 'url' => '#']], $t('The skills of your team against what each role needs.'));
+echo getContentHeader($t('My team'), [['label' => $t('My team'), 'url' => '#']]);
 $mgtTab = 'team';
 include __DIR__ . '/_nav.php';
 $rows = $matrix['rows'];

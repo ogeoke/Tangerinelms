@@ -7,6 +7,18 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-06 — Manager Tools: team page with one table, tables and fields like the rest of the LMS
+
+**What.** (1) Admin team page of a manager: the top card (name, count, explanation, chips) is gone; the page has the back button, the **Add users** button (opens the LMS user selector, as before) and one table, *The team today* (with the count in the title). The footnote about people with another manager is gone (the *Other managers* column shows it). What was chosen with groups, departments, roles and levels, and the people of another company (as a number), is a small table, *Chosen for the team*, shown only when there is something. (2) Person page: badges and certificates are one table (name, type, course, date) instead of chips and lines. (3) My team: the line under the title is removed. (4) Look: the Manager Tools tables use the type and spacing of the other LMS tables (grey header, 15 px, lines between the columns, as on My certificates), and the fields and the search boxes use the values of the redesigned LMS pages (40 px, grey border, 8 px corners, green focus ring); a field and its button are on one line.
+
+**Where.** `plugins/ManagerTools/assets/managertools.css`, `Features/appCore/views/managertools/team.php`, `Features/appLms/views/managertools/employee.php`, `show.php`.
+
+**Database.** None. **Audit log.** None. **Texts.** New: *Chosen for the team*, *Type*, *Name*, *Note*, *Other company*, *{n} people*, *Badge*, *Certificate*, *Course*, *Date*, *No badge or certificate yet.* (English defaults).
+
+**Go-live.** Nothing.
+
+**Tested.** In a browser on the admin side: Manager tools list and the team page (button, table, chosen table, search, paging). Syntax of the three views checked. Not seen in a browser: the person page and My team after this change, the phone layout of the new tables, a team with groups, departments or roles chosen.
+
 ## 2026-11-06 — Manager Tools: screen follow-ups (aligned cards, LMS-style fields, texts removed)
 
 **What.** (1) Person page: the three columns (skills, training with badges, recommendations) have the same top and height; the recommendation form sits at the bottom of its card, button under the choices. (2) Manager tools admin page: the administrator drop-down and the search field have the LMS field look (42 px high, 8 px corners, green focus ring); each field and its button are on one line, and both buttons have the same width, so the field no longer runs long next to a short button. (3) Removed the notes under the skills ("Each bar shows...", "This person has not agreed..."), the note under the Recommend button, and the explanation at the top of a manager's team page.

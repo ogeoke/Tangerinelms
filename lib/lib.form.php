@@ -567,6 +567,10 @@ class Form
     $date_picker_other_param = ' data-provide="datepicker"
     								 data-date-autoclose=true data-date-language="' . $_lang .
       '" data-date-format="' . $date_format . '" ' . $other_param;
+    // show the expected format, so a date typed in another order (2026-10-26) is not silently misread
+    if (strpos($other_param, 'placeholder=') === false) {
+      $date_picker_other_param .= ' placeholder="' . $date_format . '"';
+    }
 
     $iso = Format::dateDb($value, 'date');
 
@@ -662,7 +666,7 @@ class Form
       . "\n\t" . 'name="' . $name . '" '
       . "\n\t" . 'maxlength="' . $maxlenght . '" '
       . "\n\t" . 'value="' . $value . '" '
-      . "\n\t" . 'autocomplete="off" '
+      . "\n\t" . (strpos((string) $other_param, 'autocomplete=') === false ? 'autocomplete="off" ' : '')
       . "\n\t" . 'alt="' . $alt_name . '"' . ($other_param != '' ? ' ' . $other_param : '') . ' />';
   }
 

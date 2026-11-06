@@ -57,7 +57,7 @@ abstract class SchemaUpgradeTestCase extends TestCase
         $db = static::connect();
         if (!$db instanceof Tangerine365DriverDatabase) {
             $db?->drop();
-            $this->markTestSkipped(static::driverLabel() . ' with Forma\'s driver is not configured (see tests/bootstrap.php).');
+            $this->markTestSkipped(static::driverLabel() . ' with Tangerine365\'s driver is not configured (see tests/bootstrap.php).');
         }
         $this->opened[] = $db;
         return $db;

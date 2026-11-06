@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - نصب');
+define('_INSTALLER_TITLE', 'Tangerine365 - نصب');
 define('_NEXT', 'مرحله بعدی');
 define('_BACK', 'Back');
 define('_LOADING', 'در حال بارگیری');
@@ -20,22 +20,7 @@ define('_TRY_AGAIN', 'دوباره سعی کنید');
 //--------------------------------------
 define('_TITLE_STEP1', 'مرحله 1: انتخاب زبان');
 define('_LANGUAGE', 'زبان');
-define('_INSTALLER_INTRO_TEXT', 'شرکت دوکبو تولیدکننده چهارچوب یادگیری الکترونیک متن باز forma.lms است که در سازمان های پیچیده، شرکت ها، دستگاه های دولتی و مراکز بهداشتی کاربرد دارد.
-	<p><b>ویژگی های کلیدی</b></p>
-	<ul>
-		<li>پشتیبانی از اسکورم 1.2 و 2004</li>
-		<li>قابل پیکربندی برای سازگاری با مدل های آموزشی مختلف (خودآموزی، یادگیری تلفیقی، یادگیری همکارانه، یادگیری اجتماعی))</li>
-		<li>ابزار پدیدآوری برای مدیریت آزمون ها، بارگیری پرونده با هر قالب، صفحات وب، پرسش های متداول، واژه نامه ها، مجموعه پیوندها</li>
-		<li>ویژگی های همیاری مانند <b>تالار گفتگو<b/>، <b>ویکی</b>، <b>گپ<b/>، <b>مدیریت پروژه<b/>، <b>مخزن<b/></li>
-		<li>مدیریت استعداد و قابلیت، تحلیل شکاف و برنامه خودشکوفایی</li>
-		<li>تولید و چاپ گواهی های پی دی اف</li>
-		<li>پشتیبانی از واسط شخص ثالث با نرم افزار مدیریت منابع انسانی (<b>SAP</b>، <b>Cezanne</b>، <b>Lotus Notes</b>، ...) و خدمات شرکت های دیگر (<b>LDAP</b>، <b>Active Directory</b>، <b>CRM</b>، <b>Erp</b> و دیگر راه حل های سفارشی شده)</li>
-		<li>پشتیبانی از ویژگی های اجتماعی مانند <b>برنامه های گوگل</b>، <b>فیسبوک<b/>، <b>توییتر<b/> و <b>لینکدین<b/></li>
-		<li>سامانه گزارش دهی و برنامه اطلاعات بازرگانی کاملا قابل سفارشی شدن</li>
-		<li>ویژگی های اختصاصی مدیریت ثانوی، تنظیم ناحیه و کشور</li>
-		<li>پشتیبانی چندزبانه و پشتیبانی از LTR(چپ به راست) و RTL(راست به چپ). پشتیبانی از 25 زبان</li>
-		<li>پشتیبانی از ابزارهای تلفن همراه</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'مرحله 2: اطلاعات');
 define('_SERVERINFO', 'اطلاعات سرور');
@@ -129,7 +114,7 @@ define('_DOWNLOAD_CONFIG', 'بارگیری config');
 define('_CHECKED_DIRECTORIES', 'یکی از پوشه های ذخیره پرونده ها وجود ندارد یا فاقد مجوز صحیح است');
 define('_CHECKED_FILES', 'برخی پرونده ها فاقد مجوز درست اند');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - به روز رسانی');
+define('_UPGRADER_TITLE', 'Tangerine365 - به روز رسانی');
 define('_UPGRADE_CONFIG', 'به روز رسانی پرونده config.php');
 define('_UPG_CONFIG_OK', 'به روز رسانی پرونده config.php با موفقیت انجام شد');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

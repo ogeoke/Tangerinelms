@@ -29,7 +29,7 @@ define('_base_', dirname(__FILE__));
  * libraries path
  * file uploaded path (this directory and his sub-directories must be writable and readable by apache)
  * -------------------------------------------------------------------------
- * If you need to change the main folders's name of the Forma dir you only need to change the followings constant, for example from:
+ * If you need to change the main folders's name of the Tangerine365 dir you only need to change the followings constant, for example from:
  *    define( '_folder_lms_', 	'appLms' );
  * to:
  *    define( '_folder_lms_', 	'lms' );

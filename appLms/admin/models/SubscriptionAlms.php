@@ -262,7 +262,8 @@ class SubscriptionAlms extends Model implements Accessible
     {
         $query = 'SELECT path_code, path_name'
                     . ' FROM %lms_coursepath'
-                    . ' WHERE id_path = ' . (int) $id_path;
+                    . ' WHERE id_path = ' . (int) $id_path
+                    . getTenantQuery('%lms_coursepath');
 
         list($code, $name) = sql_fetch_row(sql_query($query));
 

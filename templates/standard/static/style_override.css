@@ -5519,7 +5519,7 @@ select.form-control:not(.form-select) {
     -moz-appearance: auto;
 }
 
-/* ==========================================================================
+/* ===================================================================
    Reusable Course Card Component Styles
    ========================================================================== */
 .course-card,
@@ -10821,3 +10821,51 @@ html[data-theme="dark"] .ut-card, body.dark-skin .ut-card { background: var(--th
 .ut-fields .form-control, .ut-fields select { width: 100%; max-width: 100%; }
 .ut-fields .form_line_l p, .ut-fields .form_line_l label { float: none; width: auto; display: block; }
 @media (max-width: 575px) { .ut-fields { grid-template-columns: 1fr; padding: 14px; } .ut-group { padding: 12px; } }
+=======
+/* Admin add/edit event form (reservation): every field row is a grid, label column then a 20em field column */
+.event-form .form_line_l {
+  margin: 0 0 10px;
+}
+.event-form .form_line_l:has(> input, > select) {
+  display: grid;
+  grid-template-columns: 20em 20em;
+  align-items: center;
+  column-gap: 8px;
+}
+.event-form .form_line_l:has(> input, > select) > p {
+  margin: 0;
+}
+.event-form .form_line_l > input,
+.event-form .form_line_l > select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+}
+/* From time and End time: hour and minute selects fill the field column, with the colon between them */
+.event-form .form_line_l:has(> p.label_effect) {
+  grid-template-columns: 20em minmax(0, 1fr) auto minmax(0, 1fr);
+  max-width: calc(40em + 8px);
+}
+@media (max-width: 767px) {
+  .event-form .form_line_l:has(> input, > select) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .event-form .form_line_l:has(> p.label_effect) {
+    max-width: none;
+  }
+  .event-form .form_line_l:has(> p.label_effect) > p {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Course list: the Course Reminder bell. Filled in the primary colour when reminders are on, grey when off. */
+.cr-bell-on,
+.cr-bell-on * {
+    fill: var(--color-primary) !important;
+    stroke: var(--color-primary) !important;
+}
+.cr-bell-off {
+    color: var(--theme-text-muted) !important;
+}

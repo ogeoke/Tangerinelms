@@ -24,7 +24,7 @@ $gmfActions = [
 // here rather than falling back to _page-open.php's default (which derives
 // the trailing crumb from $gmfTitle).
 $gmfBreadcrumbs = [
-    ['label' => 'LMS Gamification', 'url' => 'index.php?r=adm/gamification/overview'],
+    ['label' => 'Gamification', 'url' => 'index.php?r=adm/gamification/overview'],
     ['label' => 'Rules', 'url' => '#'],
 ];
 

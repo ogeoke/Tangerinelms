@@ -1353,19 +1353,19 @@
                 type: c.type, title: c.title, icon: c.icon, description: c.description,
                 trigger: c.trigger, target: String(c.target),
                 conditions: (c.conditions || []).map(function (cond) { return { uid: ++uid, field: cond.field, operator: cond.operator, value: String(cond.value) }; }),
-                xp: String(c.xp), badge: c.badge ? String(c.badge) : '', max_winners: String(c.max_winners),
+                xp: String(c.xp), badge: c.badge ? String(c.badge) : '', gift: c.gift ? String(c.gift) : '', gift_instructions: c.gift_instructions || '', max_winners: String(c.max_winners),
                 eligibility: c.eligibility, opt_in: !!c.opt_in,
                 start_date: c.start_date, end_date: c.end_date,
             };
-            ['type', 'title', 'description', 'trigger', 'target', 'xp', 'badge', 'max_winners', 'eligibility', 'start_date', 'end_date'].forEach(function (key) {
-                inputs[key].value = state[key];
+            ['type', 'title', 'description', 'trigger', 'target', 'xp', 'badge', 'gift', 'gift_instructions', 'max_winners', 'eligibility', 'start_date', 'end_date'].forEach(function (key) {
+                if (inputs[key]) inputs[key].value = state[key];
             });
             inputs.opt_in.checked = state.opt_in;
             // Edit / Duplicate carry the server's id and, once learners take part, the fields it locks.
             editingId = nextMode === 'edit' && c.id ? c.id : null;
             locked = nextMode === 'edit' ? (c.locked || []) : [];
-            ['type', 'trigger', 'target', 'xp', 'badge', 'max_winners', 'eligibility', 'start_date', 'opt_in'].forEach(function (key) {
-                inputs[key].disabled = locked.indexOf(key) !== -1;
+            ['type', 'trigger', 'target', 'xp', 'badge', 'gift', 'max_winners', 'eligibility', 'start_date', 'opt_in'].forEach(function (key) {
+                if (inputs[key]) inputs[key].disabled = locked.indexOf(key) !== -1;
             });
             lockedNote.hidden = locked.length === 0;
             if (window.Gamification.iconPicker) window.Gamification.iconPicker.setFieldValue(iconField, state.icon);
@@ -1460,6 +1460,25 @@
         }
         form.addEventListener('input', onInput);
         form.addEventListener('change', onInput);
+        // The chosen catalogue gift's picture and name, so the admin sees what winners receive.
+        var giftSelect = inputs.gift;
+        var giftPreview = form.querySelector('[data-gmf-cb-gift-preview]');
+        function showGift() {
+            if (!giftSelect || !giftPreview) return;
+            var option = giftSelect.options[giftSelect.selectedIndex];
+            giftPreview.hidden = !giftSelect.value;
+            if (!giftSelect.value) return;
+            var img = giftPreview.querySelector('img');
+            var src = option.getAttribute('data-image');
+            img.hidden = !src;
+            if (src) img.src = src;
+            giftPreview.querySelector('[data-gmf-cb-gift-name]').textContent = option.textContent;
+        }
+        if (giftSelect) {
+            giftSelect.addEventListener('change', showGift);
+            modal.addEventListener('gmf:modal-opened', showGift);
+            window.setTimeout(showGift, 0);
+        }
         form.addEventListener('submit', function (event) { event.preventDefault(); });
 
         form.addEventListener('click', function (event) {
@@ -1502,7 +1521,7 @@
         });
 
         // Field the server named -> its input and wizard step.
-        var FIELD_STEPS = { type: 0, title: 0, icon: 0, description: 0, trigger: 1, target: 1, conditions: 2, xp: 3, badge: 3, max_winners: 3, eligibility: 4, opt_in: 4, start_date: 5, end_date: 5 };
+        var FIELD_STEPS = { type: 0, title: 0, icon: 0, description: 0, trigger: 1, target: 1, conditions: 2, xp: 3, badge: 3, gift: 3, gift_instructions: 3, max_winners: 3, eligibility: 4, opt_in: 4, start_date: 5, end_date: 5 };
         function fieldElement(key) {
             if (key === 'icon') return iconInput;
             if (key === 'conditions') return addConditionBtn;
@@ -1515,7 +1534,7 @@
                 op: 'save', id: editingId || '', type: state.type, title: state.title.trim(), icon: state.icon, description: state.description.trim(),
                 trigger: state.trigger, target: state.target,
                 conditions: JSON.stringify(state.conditions.map(function (c) { return { field: c.field, operator: c.operator, value: c.value }; })),
-                xp: state.xp, badge: state.badge, max_winners: state.max_winners, eligibility: state.eligibility, opt_in: state.opt_in,
+                xp: state.xp, badge: state.badge, gift: state.gift, gift_instructions: state.gift_instructions, max_winners: state.max_winners, eligibility: state.eligibility, opt_in: state.opt_in,
                 start_date: state.start_date, end_date: state.end_date
             }).then(function (result) {
                 footer.save.disabled = false;
@@ -1541,10 +1560,347 @@
         load({}, 'create', false);
     }
 
+    // ----------------------------------------------------- Rewards (admin)
+    // Rewards page: the create / edit form (type-specific fields, character counters, the image upload with a
+    // preview and a client-side pre-check; the server validates the real file again) and the catalogue
+    // (search, filters, paging, the row menu). No data is changed here: every action is an ordinary form POST.
+    function initRewardsAdmin() {
+        // Confirm prompts live on the forms themselves (delegated, so rows that are swapped in later keep working).
+        document.addEventListener('submit', function (event) {
+            var f = event.target.closest && event.target.closest('form[data-gmf-confirm]');
+            if (f && !window.confirm(f.getAttribute('data-gmf-confirm'))) event.preventDefault();
+        });
+        initRewardModal();
+        initRewardCatalogue();
+        initRewardMenus();
+        initRedemptionFilters();
+    }
+
+    // Row menus (details/summary): one open at a time, fixed-positioned so a scrolling table can't clip them,
+    // closed by a click elsewhere, Escape, scrolling or resizing. Delegated, so a refreshed catalogue keeps working.
+    function initRewardMenus() {
+        function openMenus() { return [].slice.call(document.querySelectorAll('[data-gmf-rw-menu][open]')); }
+        document.addEventListener('toggle', function (event) {
+            var m = event.target;
+            if (!m.matches || !m.matches('[data-gmf-rw-menu]') || !m.open) return;
+            openMenus().forEach(function (o) { if (o !== m) o.open = false; });
+            var rect = m.querySelector('summary').getBoundingClientRect();
+            var list = m.querySelector('.gmf-rw-menu__list');
+            list.style.top = Math.round(rect.bottom + 4) + 'px';
+            list.style.right = Math.round(window.innerWidth - rect.right) + 'px';
+        }, true);
+        document.addEventListener('click', function (event) {
+            openMenus().forEach(function (m) { if (!m.contains(event.target)) m.open = false; });
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') openMenus().forEach(function (m) { m.open = false; });
+        });
+        ['scroll', 'resize'].forEach(function (name) {
+            window.addEventListener(name, function () { openMenus().forEach(function (m) { m.open = false; }); }, true);
+        });
+    }
+
+    // Redemptions page filters are plain GET forms: changing a select, a date or the search box (Enter or
+    // leaving the field) submits it; the results always come from the database.
+    function initRedemptionFilters() {
+        document.querySelectorAll('form[data-gmf-rw-autosubmit]').forEach(function (form) {
+            form.querySelectorAll('select, input[type="date"], input[type="search"]').forEach(function (el) {
+                el.addEventListener('change', function () { form.submit(); });
+            });
+        });
+    }
+
+    // Create / edit reward dialog. The same form serves both: "Add reward" loads it blank, "Edit" fills it from the row.
+    // It posts with fetch (X-Gmf-Ajax) so a validation error keeps the dialog, the typed values and the chosen file;
+    // on success it closes, shows a toast and swaps in the refreshed catalogue. Unsaved changes are never discarded
+    // silently (close button, Cancel, Escape and a click outside all ask first). Without JavaScript the form is a
+    // normal POST and the server re-renders the dialog open with the errors.
+    function initRewardModal() {
+        var dialog = document.querySelector('[data-gmf-rw-modal]');
+        var form = dialog && dialog.querySelector('[data-gmf-reward-form]');
+        if (!form) return;
+        var title = dialog.querySelector('[data-gmf-rw-modal-title]');
+        var submit = dialog.querySelector('[data-gmf-rw-submit]');
+        var foot = dialog.querySelector('[data-gmf-rw-modal-foot]');
+        var discard = dialog.querySelector('[data-gmf-rw-discard]');
+        var topError = dialog.querySelector('[data-gmf-rw-modal-error]');
+        var type = form.querySelector('[data-gmf-reward-type]');
+        var courseBox = form.querySelector('[data-gmf-reward-course]');
+        var autoBox = form.querySelector('[data-gmf-reward-auto]');
+        var only = form.querySelector('[data-gmf-reward-challenge-only]');
+        var cost = form.querySelector('[data-gmf-reward-cost]');
+        var file = form.querySelector('[data-gmf-reward-file]');
+        var box = form.querySelector('[data-gmf-reward-preview-box]');
+        var preview = form.querySelector('[data-gmf-reward-preview]');
+        var clear = form.querySelector('[data-gmf-reward-clear]');
+        var drop = form.querySelector('[data-gmf-reward-drop]');
+        var fileError = form.querySelector('[data-gmf-reward-file-error]');
+        var remove = form.querySelector('[data-gmf-reward-remove]');
+        var maxBytes = parseInt(form.getAttribute('data-max-bytes'), 10) || 3145728;
+        var original = preview.getAttribute('src') || '';
+        var objectUrl = null;
+        var baseline = '';
+        var busy = false;
+
+        function snapshot() {
+            var parts = [];
+            new FormData(form).forEach(function (v, k) {
+                if (k === 'authentic_request') return;
+                parts.push([k, v instanceof File ? v.name + ':' + v.size : v]);
+            });
+            return JSON.stringify(parts);
+        }
+        function dirty() { return snapshot() !== baseline; }
+        function sync() {
+            var course = type.value === 'course';
+            courseBox.hidden = !course;
+            autoBox.hidden = !course;
+            cost.disabled = only.checked;
+            if (only.checked) cost.value = '';
+        }
+        function counters() {
+            form.querySelectorAll('[data-gmf-rw-count]').forEach(function (f) {
+                document.getElementById(f.getAttribute('data-gmf-rw-count')).textContent = f.value.length + '/' + f.getAttribute('maxlength');
+            });
+        }
+        function show(src) {
+            preview.src = src || '';
+            preview.hidden = !src;
+            box.hidden = !src;
+        }
+        function release() { if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; } }
+        function clearErrors() {
+            form.querySelectorAll('[data-gmf-rw-err]').forEach(function (e) { e.remove(); });
+            fileError.hidden = true;
+            topError.hidden = true;
+        }
+        function fieldError(name, message) {
+            if (name === 'image') { fileError.textContent = message; fileError.hidden = false; return; }
+            var input = form.querySelector('[name="' + name + '"]');
+            if (!input) return false;
+            var p = document.createElement('p');
+            p.className = 'gmf-field-error';
+            p.setAttribute('data-gmf-rw-err', '');
+            p.setAttribute('role', 'alert');
+            p.textContent = message;
+            (input.closest('.gmf-field') || input.parentNode).appendChild(p);
+            return true;
+        }
+        function setBusy(on) {
+            busy = on;
+            submit.disabled = on;
+            submit.dataset.label = submit.dataset.label || submit.textContent;
+            submit.textContent = on ? 'Saving...' : submit.dataset.label;
+        }
+        function setMode(cfg) {
+            var edit = !!cfg;
+            title.textContent = edit ? 'Edit reward' : 'Create a reward';
+            submit.textContent = submit.dataset.label = edit ? 'Save changes' : 'Create reward';
+            var id = form.querySelector('input[name="id"]');
+            if (edit) {
+                if (!id) { id = document.createElement('input'); id.type = 'hidden'; id.name = 'id'; form.insertBefore(id, form.firstChild); }
+                id.value = cfg.id;
+            } else if (id) { id.remove(); }
+        }
+        function load(cfg) {
+            clearErrors();
+            release();
+            var set = function (name, value) { var el = form.querySelector('[name="' + name + '"]'); if (el) el.value = value; };
+            // Explicit values (not form.reset()): a server-rendered edit dialog must not leak into "Add reward".
+            ['name', 'description', 'reward_type', 'points_cost', 'course_id', 'stock_remaining', 'max_per_learner', 'min_level', 'available_from', 'available_until', 'instructions'].forEach(function (k) {
+                set(k, cfg && cfg[k] !== undefined ? cfg[k] : (k === 'reward_type' ? 'physical' : ''));
+            });
+            only.checked = !!(cfg && cfg.challenge_only);
+            form.querySelector('[name="active"]').checked = cfg ? !!cfg.active : true;
+            form.querySelector('[name="auto_approve"]').checked = !!(cfg && cfg.auto_approve);
+            original = cfg ? (cfg.image_url || '') : '';
+            remove.checked = false;
+            file.value = '';
+            show(original);
+            setMode(cfg);
+            sync();
+            counters();
+            setBusy(false);
+            baseline = snapshot();
+        }
+        function openDialog(cfg) {
+            load(cfg);
+            discard.hidden = true;
+            foot.hidden = false;
+            if (!dialog.open) dialog.showModal();
+            window.Gamification.refreshIcons();
+            var first = form.querySelector('#gmf-rw-name');
+            if (first) first.focus();
+        }
+        function closeDialog() {
+            discard.hidden = true;
+            foot.hidden = false;
+            if (dialog.open) dialog.close();
+        }
+        function requestClose() {
+            if (busy) return;
+            if (!dirty()) { closeDialog(); return; }
+            foot.hidden = true;
+            discard.hidden = false;
+        }
+
+        // ---- type-specific fields, counters, image
+        type.addEventListener('change', sync);
+        only.addEventListener('change', sync);
+        form.querySelectorAll('[data-gmf-rw-count]').forEach(function (f) { f.addEventListener('input', counters); });
+        form.addEventListener('input', function (event) {
+            var field = event.target.closest('.gmf-field');
+            if (field) field.querySelectorAll('[data-gmf-rw-err]').forEach(function (e) { e.remove(); });
+        });
+        file.addEventListener('change', function () {
+            fileError.hidden = true;
+            release();
+            var f = file.files && file.files[0];
+            if (!f) { show(remove.checked ? '' : original); return; }
+            var problem = null;
+            if (['image/png', 'image/jpeg', 'image/webp'].indexOf(f.type) === -1) problem = 'Choose a PNG, JPEG or WebP image.';
+            else if (f.size > maxBytes) problem = 'That image is larger than ' + Math.round(maxBytes / 1048576) + ' MB.';
+            if (problem) { file.value = ''; fieldError('image', problem); show(remove.checked ? '' : original); return; }
+            remove.checked = false;
+            objectUrl = URL.createObjectURL(f);
+            show(objectUrl);
+        });
+        clear.addEventListener('click', function () {
+            fileError.hidden = true;
+            if (file.files && file.files.length) { file.value = ''; release(); show(remove.checked ? '' : original); }
+            else if (original) { remove.checked = true; show(''); }
+        });
+        ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+        ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+        drop.addEventListener('drop', function (event) {
+            if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) {
+                file.files = event.dataTransfer.files;
+                file.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+
+        // ---- opening and closing
+        document.addEventListener('click', function (event) {
+            var add = event.target.closest('[data-gmf-rw-open="create"]');
+            if (add) { event.preventDefault(); openDialog(null); return; }
+            var edit = event.target.closest('[data-gmf-rw-edit]');
+            if (edit) {
+                var row = edit.closest('[data-gmf-rw-row]');
+                if (row) { event.preventDefault(); openDialog(JSON.parse(row.getAttribute('data-gmf-rw-config'))); }
+            }
+        });
+        dialog.querySelector('[data-gmf-rw-modal-close]').addEventListener('click', requestClose);
+        dialog.querySelector('[data-gmf-rw-modal-cancel]').addEventListener('click', requestClose);
+        dialog.querySelector('[data-gmf-rw-keep]').addEventListener('click', function () { discard.hidden = true; foot.hidden = false; });
+        dialog.querySelector('[data-gmf-rw-discard-yes]').addEventListener('click', closeDialog);
+        dialog.addEventListener('cancel', function (event) { event.preventDefault(); requestClose(); });
+        dialog.addEventListener('mousedown', function (event) { if (event.target === dialog) requestClose(); });
+
+        // ---- saving
+        form.addEventListener('submit', function (event) {
+            if (!window.fetch || !window.FormData) return; // plain POST fallback
+            event.preventDefault();
+            if (busy) return;
+            clearErrors();
+            setBusy(true);
+            window.fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { 'X-Gmf-Ajax': '1', 'Accept': 'application/json' } })
+                .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'The server could not save this reward. Please try again.' }; }); })
+                .then(function (result) {
+                    if (result && result.ok) {
+                        baseline = snapshot();
+                        closeDialog();
+                        window.Gamification.toast({ type: 'success', title: result.message || 'Reward saved' });
+                        return refreshCatalogue();
+                    }
+                    setBusy(false);
+                    var placed = false;
+                    Object.keys((result && result.fields) || {}).forEach(function (k) { if (fieldError(k, result.fields[k]) !== false) placed = true; });
+                    topError.textContent = (result && (result.error || result.message)) || 'Your change could not be saved.';
+                    topError.hidden = false;
+                    var first = form.querySelector('[data-gmf-rw-err]') || topError;
+                    if (first.scrollIntoView) first.scrollIntoView({ block: 'center' });
+                })
+                .catch(function () {
+                    setBusy(false);
+                    topError.textContent = 'The server could not be reached. Check your connection and try again.';
+                    topError.hidden = false;
+                });
+        });
+
+        // Refreshes the catalogue in place (the page is server-rendered, so the fresh page's catalogue card is swapped in).
+        function refreshCatalogue() {
+            var url = window.location.pathname + window.location.search.replace(/&edit=\d+/, '');
+            return window.fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var fresh = doc.querySelector('[data-gmf-rw-catalogue]');
+                var current = document.querySelector('[data-gmf-rw-catalogue]');
+                if (!fresh || !current) { window.location.reload(); return; }
+                current.replaceWith(fresh);
+                window.Gamification.refreshIcons();
+                initRewardCatalogue();
+            }).catch(function () { window.location.reload(); });
+        }
+
+        // A server-rendered dialog (validation error without JavaScript, or ?edit=ID) opens with its values in place.
+        if (dialog.hasAttribute('data-open')) {
+            sync();
+            counters();
+            baseline = '';
+            dialog.showModal();
+        } else { baseline = snapshot(); }
+    }
+
+    function initRewardCatalogue() {
+        var card = document.querySelector('[data-gmf-rw-catalogue]');
+        var table = card && card.querySelector('[data-gmf-rw-table]');
+        if (!table) return;
+        var rows = [].slice.call(table.tBodies[0].querySelectorAll('[data-gmf-rw-row]'));
+        var search = card.querySelector('[data-gmf-rw-search]');
+        var filters = [].slice.call(card.querySelectorAll('[data-gmf-rw-filter]'));
+        var perPageSelect = card.querySelector('[data-gmf-rw-perpage]');
+        var pager = card.querySelector('[data-gmf-rw-pager]');
+        var label = card.querySelector('[data-gmf-rw-count-label]');
+        var empty = card.querySelector('[data-gmf-rw-empty]');
+        var wrap = card.querySelector('.gmf-rw-table-wrap');
+        var page = 1;
+
+        function matches() {
+            var q = search.value.trim().toLowerCase();
+            return rows.filter(function (row) {
+                if (q && row.getAttribute('data-search').indexOf(q) === -1) return false;
+                return filters.every(function (f) { return !f.value || row.getAttribute('data-' + f.getAttribute('data-gmf-rw-filter')) === f.value; });
+            });
+        }
+        function render() {
+            var hit = matches();
+            var per = parseInt(perPageSelect.value, 10) || 10;
+            var pages = Math.max(1, Math.ceil(hit.length / per));
+            page = Math.min(page, pages);
+            var from = (page - 1) * per;
+            rows.forEach(function (row) { row.hidden = true; });
+            hit.slice(from, from + per).forEach(function (row) { row.hidden = false; });
+            wrap.hidden = hit.length === 0;
+            empty.hidden = hit.length !== 0;
+            label.textContent = hit.length ? (from + 1) + '\u2013' + Math.min(hit.length, from + per) + ' of ' + hit.length : '0 of ' + rows.length;
+            pager.hidden = pages <= 1;
+            if (pages > 1) renderPager(pager, page, pages);
+        }
+        search.addEventListener('input', function () { page = 1; render(); });
+        filters.forEach(function (f) { f.addEventListener('change', function () { page = 1; render(); }); });
+        perPageSelect.addEventListener('change', function () { page = 1; render(); });
+        pager.addEventListener('click', function (event) {
+            var button = event.target.closest('button[data-page]');
+            if (!button || button.disabled) return;
+            page = parseInt(button.getAttribute('data-page'), 10);
+            render();
+        });
+        render();
+    }
+
     // ----------------------------------------------------- Leaderboards (admin)
     // Leaderboards (M7). The configuration panel holds the tenant's real
     // leaderboard settings: its switches preview their effect on the table
-    // ("Show department column" hides the column, "Anonymize" swaps names
+    // ("Anonymize" swaps names
     // for initials, "Leaderboards enabled" shows a note when off) and Save
     // stores them (POST op=config, CSRF-checked server-side). The standings
     // are searched and paged on the server (GET links). Export is still a
@@ -1560,7 +1916,6 @@
         var rowMenu = getRowMenu();
 
         function applyConfig() {
-            table.classList.toggle('is-hide-department', !config.querySelector('[data-gmf-lb="show_department"]').checked);
             table.classList.toggle('is-anonymized', config.querySelector('[data-gmf-lb="anonymize"]').checked);
             note.hidden = config.querySelector('[data-gmf-lb="enabled"]').checked;
         }
@@ -1572,10 +1927,8 @@
             catalogPost(card, {
                 op: 'config',
                 enabled: config.querySelector('[data-gmf-lb="enabled"]').checked,
-                show_department: config.querySelector('[data-gmf-lb="show_department"]').checked,
                 anonymize: config.querySelector('[data-gmf-lb="anonymize"]').checked,
-                period: config.querySelector('[name="period"]').value,
-                scope: config.querySelector('[name="scope"]').value
+                period: config.querySelector('[name="period"]').value
             }).then(function (result) {
                 saveBtn.disabled = false;
                 if (result.status === 200 && result.body.ok) {
@@ -5361,6 +5714,7 @@
         initRulesTable();
         initChallengeBuilder();
         initLeaderboardAdmin();
+        initRewardsAdmin();
         initReports();
         initPollsTable();
         initPollEditor();

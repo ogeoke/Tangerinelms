@@ -1,0 +1,23 @@
+{# live countdown for a locked login: shows the time left and reloads the page (and so the form) when the lock ends #}
+{% if lock_seconds is defined and lock_seconds > 0 %}
+    <p class="mb-0">Try again in <strong id="lock-countdown" data-seconds="{{ lock_seconds }}"></strong></p>
+    <script>
+        (function () {
+            var el = document.getElementById('lock-countdown');
+            if (!el) { return; }
+            var end = Date.now() + parseInt(el.getAttribute('data-seconds'), 10) * 1000;
+            var timer = null;
+            function pad(n) { return n < 10 ? '0' + n : String(n); }
+            function tick() {
+                var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+                el.textContent = pad(Math.floor(left / 60)) + ':' + pad(left % 60);
+                if (left <= 0) {
+                    clearInterval(timer);
+                    window.location.reload();
+                }
+            }
+            tick();
+            timer = setInterval(tick, 1000);
+        })();
+    </script>
+{% endif %}

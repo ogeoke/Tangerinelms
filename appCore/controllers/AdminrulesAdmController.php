@@ -120,6 +120,15 @@ class AdminrulesAdmController extends AdmController
         $output = [];
         $name = $this->model->getGroupName($idst);
 
+        if ($this->model->isProtectedProfile($idst)) {
+            echo $this->json->encode([
+                'success' => false,
+                'message' => 'The Administrator profile is the base profile for tenant administrators and cannot be deleted.',
+            ]);
+
+            return;
+        }
+
         $result = $this->model->delGroup($idst);
 
         if($result){
@@ -415,6 +424,17 @@ class AdminrulesAdmController extends AdmController
         $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
         $old_value = Tangerine365\lib\Get::req('old_value', DOTY_STRING, '');
         $new_value = Tangerine365\lib\Get::req('new_value', DOTY_STRING, '');
+
+        if ($this->model->isProtectedProfile($idst)) {
+            echo $this->json->encode([
+                'success' => false,
+                'message' => 'The Administrator profile is the base profile for tenant administrators and cannot be renamed.',
+                'new_value' => $old_value,
+                'old_value' => $old_value,
+            ]);
+
+            return;
+        }
 
         $result = $this->model->renameProfile($idst, $new_value);
 

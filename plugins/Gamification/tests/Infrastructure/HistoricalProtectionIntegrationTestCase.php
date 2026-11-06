@@ -28,11 +28,11 @@ use Plugin\Gamification\Tests\Support\LmsBridge;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 
 /**
- * Historical completion protection, through the production pipeline (Forma
+ * Historical completion protection, through the production pipeline (Tangerine365
  * event -> adapter -> outbox -> RuleEngine / achievements / challenges):
  * an activity completed before a rule or achievement became active - or
  * whose original completion time is unknown - earns and counts nothing,
- * however often Forma reports it; genuine new completions work as before;
+ * however often Tangerine365 reports it; genuine new completions work as before;
  * legacy items (active_since NULL) keep their behaviour until opted in.
  *
  * Times: activations are pinned (ActivationCutoff::useClock, UTC); LMS
@@ -119,14 +119,14 @@ abstract class HistoricalProtectionIntegrationTestCase extends M7IntegrationTest
         return [$course, $lo, $track];
     }
 
-    /** Forma's track update with a completion status (a re-opened or re-saved object raises it too). */
+    /** Tangerine365's track update with a completion status (a re-opened or re-saved object raises it too). */
     private static function statusUpdate(int $u, int $lo, int $track): array
     {
         return ['id_reference' => $lo, 'id_user' => $u, 'object_type' => 'htmlpage', 'id_track' => $track, 'environment' => 'course_lo',
             'old_data' => ['dateAttempt' => '2026-10-18 09:00:00', 'status' => 'completed'], 'new_data' => ['dateAttempt' => '2026-10-18 09:00:00', 'status' => 'completed']];
     }
 
-    /** Forma's first-completion record (Track_Object::_setCourseCompleted), after it wrote first_complete. */
+    /** Tangerine365's first-completion record (Track_Object::_setCourseCompleted), after it wrote first_complete. */
     private static function firstCompletion(int $u, int $lo, int $track, string $at): array
     {
         return ['id_reference' => $lo, 'id_user' => $u, 'object_type' => 'htmlpage', 'id_track' => $track, 'environment' => 'course_lo',
@@ -167,11 +167,11 @@ abstract class HistoricalProtectionIntegrationTestCase extends M7IntegrationTest
         $this->rule($t, 'lo.completed', 10);
         $this->achievement($t, 'lo_completion', 1, 20);
         [, $lo, $track] = self::learningObject($u, null, null);
-        // Forma raises the status event BEFORE writing first_complete: a track never completed before is completed now.
+        // Tangerine365 raises the status event BEFORE writing first_complete: a track never completed before is completed now.
         $this->assertSame(['lo.completed:rewarded'], self::lms($t)->deliver('lms.lo_user.updated', self::statusUpdate($u, $lo, $track))->outcomes());
         $this->assertSame(30, $this->xp($t, $u), 'rule 10 + achievement 20');
         $this->assertSame(1, $this->unlocked($t, $u));
-        // Forma then writes first_complete and raises its status-less record: not used. Re-saving later: the same occurrence.
+        // Tangerine365 then writes first_complete and raises its status-less record: not used. Re-saving later: the same occurrence.
         $at = self::local(self::AFTER);
         self::sql("UPDATE learning_commontrack SET first_complete = '$at', last_complete = '$at' WHERE idTrack = $track");
         $this->assertSame([], self::lms($t)->deliver('lms.lo_user.updated', self::firstCompletion($u, $lo, $track, $at))->outcomes());
@@ -180,16 +180,16 @@ abstract class HistoricalProtectionIntegrationTestCase extends M7IntegrationTest
         $outbox = self::db($t)->select('SELECT completed_at, occurred_at FROM {event_outbox} WHERE {tenant}');
         $this->assertCount(1, $outbox);
         $this->assertNotNull($outbox[0]['completed_at']);
-        $this->assertSame(substr((string)$outbox[0]['occurred_at'], 0, 19), substr((string)$outbox[0]['completed_at'], 0, 19), 'completed when Forma recorded it');
+        $this->assertSame(substr((string)$outbox[0]['occurred_at'], 0, 19), substr((string)$outbox[0]['completed_at'], 0, 19), 'completed when Tangerine365 recorded it');
     }
 
     /**
-     * The real Forma sequence found on a clone: Track_Object::_setCourseCompleted reads and writes the completion dates
+     * The real Tangerine365 sequence found on a clone: Track_Object::_setCourseCompleted reads and writes the completion dates
      * by idTrack ALONE, and track ids are unique only per object type. A learner's new link track sharing its idTrack
-     * with another learner's completed test track gets that track's dates in Forma's first-completion record, and its
+     * with another learner's completed test track gets that track's dates in Tangerine365's first-completion record, and its
      * own first_complete is never written. The completion is still rewarded - once, from the status event.
      */
-    public function testAFirstCompletionIsRewardedWhenFormaMixesUpTracksSharingAnIdTrack(): void
+    public function testAFirstCompletionIsRewardedWhenTangerine365MixesUpTracksSharingAnIdTrack(): void
     {
         $t = self::freshTenant();
         [$u, $other, $third] = [self::learner($t, 1), self::learner($t, 2), self::learner($t, 3)];
@@ -221,7 +221,7 @@ abstract class HistoricalProtectionIntegrationTestCase extends M7IntegrationTest
         self::sql("UPDATE learning_commontrack SET status = 'passed' WHERE idTrack = $track AND objectType = 'test'");
         $this->assertSame(['lo.completed:skipped'], self::lms($t)->deliver('lms.lo_user.updated', $reopen)->outcomes());
         $this->assertSame(0, $this->xp($t, $other));
-        // DOCUMENTED LIMITATION: the same Forma defect copies dates onto a third learner's not-yet-completed track that
+        // DOCUMENTED LIMITATION: the same Tangerine365 defect copies dates onto a third learner's not-yet-completed track that
         // shares the idTrack; its genuine completion then has a last_complete without a first_complete - unknown, so it
         // fails closed (earns nothing) rather than guessing.
         $scorm = self::id();
@@ -490,8 +490,8 @@ abstract class HistoricalProtectionIntegrationTestCase extends M7IntegrationTest
         self::activateAt(self::ACTIVATED);
         $this->rule($t, 'lo.completed', 10);
         $now = self::local('2026-10-18 09:00:00');
-        // (a) Completed before by older Forma data: last_complete set, first_complete NULL. Re-opened: the status event
-        // reports it with an unknown original time (fail closed); Forma then records first_complete = now, but its
+        // (a) Completed before by older Tangerine365 data: last_complete set, first_complete NULL. Re-opened: the status event
+        // reports it with an unknown original time (fail closed); Tangerine365 then records first_complete = now, but its
         // status-less record is not used - so it is not taken for a first completion. No XP, whatever the order.
         $before = self::local(self::BEFORE);
         [, $lo, $track] = self::learningObject($u, null, $before);
@@ -499,16 +499,16 @@ abstract class HistoricalProtectionIntegrationTestCase extends M7IntegrationTest
         self::sql("UPDATE learning_commontrack SET first_complete = '$now', last_complete = '$now' WHERE idTrack = $track");
         $record = ['id_reference' => $lo, 'id_user' => $u, 'object_type' => 'htmlpage', 'id_track' => $track, 'environment' => 'course_lo',
             'old_data' => ['last_complete' => $before, 'first_complete' => null], 'new_data' => ['last_complete' => $now, 'first_complete' => $now]];
-        $this->assertSame([], self::lms($t)->deliver('lms.lo_user.updated', $record)->outcomes(), "Forma's status-less record is not used");
+        $this->assertSame([], self::lms($t)->deliver('lms.lo_user.updated', $record)->outcomes(), "Tangerine365's status-less record is not used");
         [, $lo2, $track2] = self::learningObject($u, $now, $now);
         $record2 = ['old_data' => ['last_complete' => $before, 'first_complete' => null]] + $record;
         $record2['id_reference'] = $lo2;
         $record2['id_track'] = $track2;
         $this->assertSame([], self::lms($t)->deliver('lms.lo_user.updated', $record2)->outcomes(), 'the record alone, for a previously completed track, emits nothing either');
         $this->assertSame(0, $this->xp($t, $u));
-        // (b) DOCUMENTED LIMITATION: completed under Forma data that stored NO completion date at all (first_ and
-        // last_complete NULL). Forma itself records the re-opening as the first completion, and nothing persisted tells
-        // it apart from a genuine one (the track's earlier status is overwritten before any event, and Forma's old_data
+        // (b) DOCUMENTED LIMITATION: completed under Tangerine365 data that stored NO completion date at all (first_ and
+        // last_complete NULL). Tangerine365 itself records the re-opening as the first completion, and nothing persisted tells
+        // it apart from a genuine one (the track's earlier status is overwritten before any event, and Tangerine365's old_data
         // status is not reliable) - it is treated as a first completion, now.
         [, $lo3, $track3] = self::learningObject($u, null, null);
         $this->assertSame(['lo.completed:rewarded'], self::lms($t)->deliver('lms.lo_user.updated', self::statusUpdate($u, $lo3, $track3))->outcomes(),
@@ -532,7 +532,7 @@ abstract class HistoricalProtectionIntegrationTestCase extends M7IntegrationTest
         $detail = $this->latestDetail($t);
         $this->assertStringContainsString('original completion time is unknown', $detail);
         $this->assertStringNotContainsString((string)$u, $detail, 'no learner identifier in the reason');
-        // Only last_complete (older Forma data): never used as the original time.
+        // Only last_complete (older Tangerine365 data): never used as the original time.
         [, $lo, $track] = self::learningObject($u, null, self::local(self::AFTER));
         $this->assertSame(['lo.completed:skipped'], self::lms($t)->deliver('lms.lo_user.updated', self::statusUpdate($u, $lo, $track))->outcomes());
         $this->assertSame(0, $this->xp($t, $u));

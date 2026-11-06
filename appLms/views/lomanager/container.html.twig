@@ -21,11 +21,16 @@
         </aside>
         <main class="folderViewContent folderViewContent--two-third">
             {% if tab.edit %}
+                <style>
+                /* Inline on purpose: style_override.css is cached under an unchanged ?v= URL, so new rules would not reach returning users. Widens the create-new column so the folder name field has room to show what is typed. */
+                .fv-is-teacher-area .folderTree__actions, .fv-is-student-area .folderTree__actions { flex: 0 0 340px !important; width: 340px !important; max-width: 340px !important; }
+                </style>
                 <div class="folderTree__actions">
                     {% include 'create_new_item.html.twig' with { tab: tab, lo_types: lo_types, extra_items: extra_items|default([]) } %}
                 </div>
             {% endif %}
             <div class="folderView"></div>
+            {% include 'lo/empty_state.html.twig' with { variant: 'teacher' } %}
         </main>
     </section>
     {{ Form_closeForm() }}

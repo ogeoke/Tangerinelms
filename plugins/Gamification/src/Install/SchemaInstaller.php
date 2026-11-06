@@ -41,13 +41,13 @@ final class SchemaInstaller
     /** Enterprise settings row recording the verified schema version (see SchemaGuard). */
     public const MARKER = '_schema_verified';
 
-    /** @var object Forma driver (Tangerine365\db\drivers\Mysqli|Mssql) */
+    /** @var object Tangerine365 driver (Tangerine365\db\drivers\Mysqli|Mssql) */
     private $conn;
     private string $driver;
     private string $schemaFile;
 
     /**
-     * @param object $conn   Forma's DbConn driver
+     * @param object $conn   Tangerine365's DbConn driver
      * @param string $driver 'mysqli' or 'mssql' (the db/<driver> folder)
      */
     public function __construct($conn, string $driver, ?string $schemaFile = null)

@@ -5,7 +5,7 @@ namespace Plugin\Gamification\Repositories;
 use Plugin\Gamification\Infrastructure\Db;
 
 /**
- * READ-ONLY access to the Forma state an LMS event reports, so the event
+ * READ-ONLY access to the Tangerine365 state an LMS event reports, so the event
  * adapters normalize what is persisted rather than what an event payload
  * claims: the learner's last sign-in, the course enrolment row, the LO
  * tracking row, the test attempt, the certificate assignment and the
@@ -28,7 +28,7 @@ final class LmsSourceRepository
         $this->db = $db;
     }
 
-    /** core_user.lastenter: written by Forma at sign-in, before core.user.logged_in. */
+    /** core_user.lastenter: written by Tangerine365 at sign-in, before core.user.logged_in. */
     public function lastSignIn(int $userId): ?string
     {
         $row = $this->one('SELECT u.lastenter AS last_enter FROM {core_user} u WHERE u.idst = :u', ['u' => $userId]);
@@ -209,7 +209,7 @@ final class LmsSourceRepository
 
     /**
      * Courses an admin can pick in a condition (Challenge Builder), by name:
-     * this tenant's courses where learning_course has Forma's tenant_id
+     * this tenant's courses where learning_course has Tangerine365's tenant_id
      * column (the same predicate as core getTenantQuery: = tenant, or IS NULL
      * on the main instance), every course otherwise.
      *

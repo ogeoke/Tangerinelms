@@ -11,7 +11,7 @@ use Plugin\Gamification\Infrastructure\Db;
  *     default zone, DST-aware);
  *   - columns defaulted by the database (xp_ledger.created_at,
  *     notifications.created_at) hold the database's CURRENT_TIMESTAMP: the
- *     server zone, or with Forma's set_mysql_tz the fixed offset PHP had
+ *     server zone, or with Tangerine365's set_mysql_tz the fixed offset PHP had
  *     when the connection opened. Either way a fixed offset from UTC,
  *     measured once (rounded to 15 minutes).
  * This converts between them exactly per value (no hard-coded hours), and

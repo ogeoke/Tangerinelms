@@ -40,7 +40,7 @@ use Plugin\Gamification\Rules\RuleNotApplied;
  * with at least one applied reward: if nothing could be applied (badge
  * disabled or at its limit) or a reward fails, it rolls back.
  *
- * RuleEngine knows nothing about HTTP or Forma event classes and never
+ * RuleEngine knows nothing about HTTP or Tangerine365 event classes and never
  * writes XP, balances, grants or the ledger itself: XP is an automatic
  * RewardRequest whose IdempotencyKey is the same identity with source
  * "rule" (RewardEngine's receipt stays the final XP duplicate protection),

@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Asennus');
+define('_INSTALLER_TITLE', 'Tangerine365 - Asennus');
 define('_NEXT', 'Seuraava vaihe');
 define('_BACK', 'Takaisin');
 define('_LOADING', 'Ladataan');
@@ -20,22 +20,7 @@ define('_TRY_AGAIN', 'Yritä uudestaan');
 //--------------------------------------
 define('_TITLE_STEP1', 'Vaihe 1: Valitse kieli');
 define('_LANGUAGE', 'Kieli');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org on yhtiö joka on kehittänyt omat avoimen lähdekoodin verkko-oppimispuitteet nimeltään forma.lms jotka sopivat monimutkaisille organisaatioille, yritysmarkkinoille, hallintoon ja terveydenhuoltoon.
-	<p><b>Keskeiset ominaisuudet</b></p>
-	<ul>
-		<li>Scorm 1.2 ja 2004 tuki</li>
-		<li>Mukautettavissa monelle oppimismallille (itseoppiminen, sekaoppiminen, yhteistyöoppiminen, sosiaalinen oppiminen)</li>
-		<li>Kirjoittaja-työkalu joka salli Kokeiden hallinnan, Tiedostojen lataamisen missä tahansa muodossa, verkkosivut, UKK, Sanalistat, Linkkikokoelmat</li>
-		<li>Yhteistyö-ominaisuudet kuten <b>Forum</b>, <b>Wiki</b>, <b>Chatti</b>, <b>Projektin johtaminen</b>, <b>Säilytys</b></li>
-		<li>Lahjakkuksien ja Pätevyyksien hallinta, puutteiden analyysi, henkilökohtaiset kehityssuunnitelmat</li>
-		<li>Pdf todistusten luominen ja tulostus</li>
-		<li>Tuki kolmannen osapuolen rajapinnoille henkilöresurssien hallintaohjelmiin (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) ja muihin yrityspalveluihin (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> ja muut mittatilausratkaisut)</li>
-		<li>Sosiaaliset ominaisuudet kuten <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Täysin mukautettavat raportointijärjestelmät ja business intelligence</li>
-		<li>Erilliset ali-hallinnon ominaisuudet, alue- ja maajohtaja ominaisuudet</li>
-		<li>Monikielinen tuki ja LTR(vassemmalta-oikealle) ja RTL (oikealta-vasemmalle) tuki. 25 kieltä tuettu</li>
-		<li>Mobiililaitteiden tuki</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Vaihe 2: Tiedot');
 define('_SERVERINFO', 'Palvelintiedot ');
@@ -60,7 +45,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'forma.lms version');
+define('_VERSION', 'Tangerine365 version');
 define('_START', 'Start');
 define('_END', 'Final');
 // -----------------------------------------
@@ -129,7 +114,7 @@ define('_DOWNLOAD_CONFIG', 'Latauksen asetukset');
 define('_CHECKED_DIRECTORIES', 'Jotkin kansiot joissa tiedostoja säilytetään eivät ole olemassa tai eivät omaa oikeita oikeuksia');
 define('_CHECKED_FILES', 'Jotkin tiedostot eivät omaa riittäviä oikeuksia');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Päivitys');
+define('_UPGRADER_TITLE', 'Tangerine365 - Päivitys');
 define('_UPGRADE_CONFIG', 'Config.php tiedoston päivitys');
 define('_UPG_CONFIG_OK', 'Config.php tiedosto päivitettiin onnistuneesti');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

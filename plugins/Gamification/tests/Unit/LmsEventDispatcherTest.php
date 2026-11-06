@@ -36,7 +36,7 @@ final class LmsEventDispatcherTest extends TestCase
     private static function pending(): PendingEvent
     {
         $adapter = new class implements Tangerine365EventAdapter {
-            public function capture(string $formaEvent, array $args): array
+            public function capture(string $tangerine365Event, array $args): array
             {
                 return [];
             }

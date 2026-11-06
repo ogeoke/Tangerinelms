@@ -5,12 +5,12 @@ namespace Plugin\Gamification\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Forma sets arg_separator.output to "&amp;". A view that builds a link
+ * Tangerine365 sets arg_separator.output to "&amp;". A view that builds a link
  * with a bare http_build_query() and then escapes it for the href produces
  * "&amp;amp;", and the browser sends "amp;q" / "amp;page" (search, filters
  * and pages silently lost). The admin Learners, Transactions,
  * Leaderboards and Reports pages and the learner Activity and Leaderboard pages build their links with
- * gmf_query_url(): this runs each view's own URL builder under Forma's
+ * gmf_query_url(): this runs each view's own URL builder under Tangerine365's
  * separator and checks the search, filter and pagination links.
  *
  * @runTestsInSeparateProcesses
@@ -58,7 +58,7 @@ final class QueryLinkTest extends TestCase
         $this->assertSame(['r' => $route] + $expected, $params);
     }
 
-    public function testTheHelperIgnoresFormasSeparator(): void
+    public function testTheHelperIgnoresTangerine365sSeparator(): void
     {
         $this->assertSame('&amp;', ini_get('arg_separator.output'));
         $this->assertLink(gmf_query_url('adm/x', ['q' => 'a b&c', 'status' => 'granted', 'page' => 3]), 'adm/x', ['q' => 'a b&c', 'status' => 'granted', 'page' => '3']);

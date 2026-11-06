@@ -28,10 +28,6 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 use Twig\Extension\ExtensionInterface;
-use Twig\Extensions\ArrayExtension;
-use Twig\Extensions\DateExtension;
-use Twig\Extensions\IntlExtension;
-use Twig\Extensions\TextExtension;
 
 class TwigManager
 {
@@ -59,7 +55,6 @@ class TwigManager
         $this->addDefaultPaths($templateName);
         $this->twig->addExtension(new FormExtension());
         $this->twig->addExtension(new GetExtension());
-        //$this->twig->addExtension(new IntlExtension());
         $this->twig->addExtension(new LangExtension());
         $this->twig->addExtension(new LayoutExtension());
         $this->twig->addExtension(new UiFeedbackExtension());
@@ -67,9 +62,6 @@ class TwigManager
         $this->twig->addExtension(new UtilExtension());
         $this->twig->addExtension(new TenantUtilExtension());
         $this->twig->addExtension(new YuiExtension());
-        $this->twig->addExtension(new TextExtension());
-        $this->twig->addExtension(new ArrayExtension());
-        $this->twig->addExtension(new DateExtension());
 
         $this->twig->addGlobal(
             "config",

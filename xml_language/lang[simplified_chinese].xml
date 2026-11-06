@@ -378,8 +378,8 @@
       <module id="configuration">
         <key id="configuration&amp;_ACCESSIBILITY" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[激活可用属性]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[配置“允许包含的网址”]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[forma.lms <abbr title="应用编程接口">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[forma.lms <abbr title="应用编程接口">API</abbr> and <abbr title="单点登录">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[Tangerine365 <abbr title="应用编程接口">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[Tangerine365 <abbr title="应用编程接口">API</abbr> and <abbr title="单点登录">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[要求通过代码模块创建代码]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[要求用户从下拉菜单列表中选择树代码]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:21"><![CDATA[要求必须由用户手动输入树代码]]></key>
@@ -837,16 +837,16 @@
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[今天注册的用户]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[昨天注册的用户]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[超级管理员用户]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[forma.lms 网络]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[Tangerine365 网络]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[暂停的用户]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[咨询站点]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[forma.lms支持地点]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[Tangerine365支持地点]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[课程数量]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[订购数量]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[注册用户]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[检索最新可用版本时出现错误]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[forma.lms商业服务]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[forma.lms开源社区]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[Tangerine365商业服务]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[Tangerine365开源社区]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[用户信息]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[等待订购]]></key>
       </module>
@@ -865,7 +865,7 @@
 
 [text]
 
-您可以通过forma.lms的如下网址阅读：<a href="[url]">[url]</a>]]></key>
+您可以通过Tangerine365的如下网址阅读：<a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:22"><![CDATA[订购请求获批准]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:22"><![CDATA[您订购[course]的请求得到管理员批准。您可以点击位于<a href="[url]">[url]</a>的网址进入课程。]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:22"><![CDATA[管理员已经确认您对<a href="[url]">[url]</a>的订购请求。]]></key>
@@ -1248,7 +1248,7 @@
 <br/>
 <br/>
 要修改这些词汇，请到管理员与语言管理部分，找到<b>登陆</b>与编辑键 <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[forma.lms是一个开源的网络学习平台(LMS和LCMS)，被广泛用于公司和高等教育领域。]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[Tangerine365是一个开源的网络学习平台(LMS和LCMS)，被广泛用于公司和高等教育领域。]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[跳到登陆表单]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[LDAP认证已启用，功能不可用，请致电您的管理员]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[登录]]></key>
@@ -1933,7 +1933,7 @@
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[连结的帐号：]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[将您的forma.lms帐户与下面对象建立链接：]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[将您的Tangerine365帐户与下面对象建立链接：]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:22"><![CDATA[开始]]></key>

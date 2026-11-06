@@ -379,8 +379,8 @@
         <key id="configuration&amp;_ACCESSIBILITY" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Aktiviraj accessibility opcije]]></key>
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Konfiguracija "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Konfiguracija "allow_url_include"]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr> and <abbr title="Single Sign On">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr> and <abbr title="Single Sign On">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Traži kod kreiran kroz kodni modul]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Traži kod stabla koje je korisnik izabrao iz liste padajućeg menija]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Traži kod stabla koji korisnik mora manualno unijeti]]></key>
@@ -840,16 +840,16 @@ U suprotnom, morate se registrovati, koristeći link: <br />
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Korisnici registrovani danas]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Korisnici registrovani juče]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Korisnici super-administratori]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[forma.lms mreža]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Tangerine365 mreža]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Suspendovani korisnici]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Sajt za konsultacije]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Sajt za forma.lms podršku]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Sajt za Tangerine365 podršku]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Broj kurseva]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Broj upisa]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Registrovani korisnici]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Greška tokom dobavljanja najnovije verzije]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[forma.lms komercijalni servisi]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[forma.lms open source zajednica]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Tangerine365 komercijalni servisi]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Tangerine365 open source zajednica]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Korisnički info]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Čekanje upisa]]></key>
       </module>
@@ -868,7 +868,7 @@ Naslov: '[title]'
 
 [text]
 
-Možete pročitati na forma.lms-u na URL-u <a href="[url]">[url]</a>]]></key>
+Možete pročitati na Tangerine365-u na URL-u <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:04"><![CDATA[Zahtjev za upis je odobren]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:04"><![CDATA[Vaš zahtjev za upis na kurs [course] je odobrio administrator. Za pristup kursu možete koristiti URL <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:04"><![CDATA[Administrator je potvrdio Vaš zahtjev za upis na <a href="[url]">[url]</a>]]></key>
@@ -1251,7 +1251,7 @@ Korisničko ime: [userid]
 <br/>
 <br/>
 Da promijenite ove riječi molimo idite na Admin/Jezik upravljanje, tražite <b>login</b> i promijenite ključ <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[forma.lms je Open Source e-learning platforma (LMS and LCMS) koja se koristi u korporativnim i visokoškolskim tržištima.]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Tangerine365 je Open Source e-learning platforma (LMS and LCMS) koja se koristi u korporativnim i visokoškolskim tržištima.]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Skoči na prijavni formular]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[LDAP autentifikacija je aktivna, funkcionalnost nedostupna, molimo zovite svog administratora]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Prijava]]></key>
@@ -1938,7 +1938,7 @@ Korisničko ime: [userid]
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Nalozi konektovani:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Poveži svoj forma.lms nalog sa:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Poveži svoj Tangerine365 nalog sa:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:04"><![CDATA[Pokrenuto]]></key>

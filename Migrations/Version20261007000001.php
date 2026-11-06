@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Clear wrongly-set core_user.is_ldap flags.
  *
- * Between Aug and Dec 2025 FormaUser::createFormaUserFromLogin() left $ldapuser = true when the
+ * Between Aug and Dec 2025 Tangerine365User::createFormaUserFromLogin() left $ldapuser = true when the
  * LDAP bind failed and the ldap_alternate_check (local password) fallback succeeded, so manual
  * users who logged in with their local password were flagged is_ldap = 1.
  *

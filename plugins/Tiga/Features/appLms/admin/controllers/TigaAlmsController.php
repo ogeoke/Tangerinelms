@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2022 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2022 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -227,6 +228,10 @@ class TigaAlmsController extends AlmsController
         $saveFile = $currentBadgeFileName;
 
         if ($badgefile && is_uploaded_file($badgefile['tmp_name'])) {
+            if (!in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)
+                || \Validator::uploadRejection($badgefile['tmp_name'], $badgefile['name']) !== null) {
+                Util::jump_to('index.php?r=alms/tiga/gamification&active_tab=customize&res=err');
+            }
             $timestamp = time();
             $saveFile = "{$newBaseName}_{$timestamp}.{$extension}";
             $fullPath = $path . $saveFile;

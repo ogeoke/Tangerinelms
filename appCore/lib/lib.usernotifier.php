@@ -21,7 +21,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  *
  * @author   Emanuele Sandri <esandri@docebo.com>
  *
- * This is the class for ClassEvents in Forma
+ * This is the class for ClassEvents in Tangerine365
  **/
 require_once _base_ . '/lib/lib.event.php';
 

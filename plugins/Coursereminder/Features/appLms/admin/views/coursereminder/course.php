@@ -1,17 +1,13 @@
 <?php
-$typeNames = ['course_login' => 'Course Login Reminder', 'course_start' => 'Course Start Reminder', 'course_end' => 'Course End Reminder'];
+// Shown in the modal of the course list (see _coursemodal.php). The modal sends its forms to the AJAX entry point.
 $courseId = (int) $course['idCourse'];
 $courseName = htmlspecialchars((string) $course['name'], ENT_QUOTES);
-echo getContentHeader('Course Reminder: ' . (string) $course['name'], [
-    ['label' => 'Course Reminder', 'url' => 'index.php?r=alms/coursereminder/show&activeTab=courses_reminder'],
-    ['label' => (string) $course['name']],
-]);
+$ajax = 'ajax.adm_server.php?r=alms/coursereminder/';
 ?>
-<div class="std_block cr-course">
-    <p class="cr-back"><a href="index.php?r=alms/coursereminder/show&amp;activeTab=courses_reminder">&lsaquo; All courses</a> &middot; <a href="index.php?r=alms/course/show">Courses</a></p>
-
-    <?php echo Form::openForm('course_reminder_choice', 'index.php?r=alms/coursereminder/savecourse'); ?>
+<div class="cr-course">
+    <?php echo Form::openForm('course_reminder_choice', $ajax . 'savecourse'); ?>
     <input type="hidden" name="course_id" value="<?php echo $courseId; ?>">
+    <input type="hidden" name="modal" value="1">
     <div class="cr-card">
         <h3><?php echo $courseName; ?> <small>(<?php echo htmlspecialchars((string) $course['code'], ENT_QUOTES); ?>)</small></h3>
         <label class="cr-switch-row"><input type="checkbox" name="reminders_enabled" value="1" <?php echo (int) $course['reminders_enabled'] === 1 ? 'checked' : ''; ?>> <strong>Send reminders for this course</strong></label>
@@ -33,11 +29,11 @@ echo getContentHeader('Course Reminder: ' . (string) $course['name'], [
     <div class="cr-card cr-tabs-card">
         <h3>Reminder intervals <?php echo $own ? '<span class="cr-badge on">This course\'s own</span>' : '<span class="cr-badge">Default</span>'; ?></h3>
         <div id="global_conf" class="tabs-wrapper">
-            <ul class="nav nav-tabs">
+            <ul class="<?php echo Layout::getTabClass(); ?>">
                 <?php foreach ($tabs as $type => $tab) {
                     $count = count(array_filter($rows, static function ($r) use ($type) { return $r['type'] === $type; })); ?>
                     <li class="<?php echo $activeTab === $tab['id'] ? 'active' : ''; ?>">
-                        <a data-toggle="tab" href="#cr_tab_<?php echo $tab['id']; ?>" class="nav-link"><?php echo $tab['name']; ?> <span class="cr-count<?php echo $count === 0 ? ' none' : ''; ?>"><?php echo $count; ?></span></a>
+                        <a data-toggle="pill" href="#cr_tab_<?php echo $tab['id']; ?>" class="nav-link"><?php echo $tab['name']; ?> <span class="cr-count<?php echo $count === 0 ? ' none' : ''; ?>"><?php echo $count; ?></span></a>
                     </li>
                 <?php } ?>
             </ul>
@@ -57,8 +53,8 @@ echo getContentHeader('Course Reminder: ' . (string) $course['name'], [
                                         <td><?php echo (int) $i['mins']; ?></td>
                                         <td class="dt-right">
                                             <?php if ($own) { ?>
-                                                <button type="button" class="forma-button forma-button-v1" data-bs-toggle="modal" data-bs-target="#intervalModal" data-rtype="<?php echo $type; ?>" data-intervalId="<?php echo (int) $i['id']; ?>" data-days="<?php echo (int) $i['days']; ?>" data-hours="<?php echo (int) $i['hours']; ?>" data-mins="<?php echo (int) $i['mins']; ?>"><i data-lucide="pencil"></i> Edit</button>
-                                                <a class="forma-button__action forma-delete" href="index.php?r=alms/coursereminder/deleteInterval&amp;id=<?php echo (int) $i['id']; ?>&amp;course=<?php echo $courseId; ?>&amp;tab=<?php echo $tab['id']; ?>" onclick="return confirm('Are you sure you want to delete this reminder interval?')"><i data-lucide="trash-2"></i> Delete</a>
+                                                <button type="button" class="forma-button forma-button-v1" data-cr-interval="edit" data-rtype="<?php echo $type; ?>" data-intervalid="<?php echo (int) $i['id']; ?>" data-days="<?php echo (int) $i['days']; ?>" data-hours="<?php echo (int) $i['hours']; ?>" data-mins="<?php echo (int) $i['mins']; ?>"><i data-lucide="pencil"></i> Edit</button>
+                                                <a class="forma-button__action forma-delete cr-delete" href="<?php echo $ajax; ?>deleteInterval&amp;id=<?php echo (int) $i['id']; ?>&amp;course=<?php echo $courseId; ?>"><i data-lucide="trash-2"></i> Delete</a>
                                             <?php } else { ?>
                                                 <span class="cr-chip default">Default</span>
                                             <?php } ?>
@@ -72,7 +68,7 @@ echo getContentHeader('Course Reminder: ' . (string) $course['name'], [
                                 <tfoot>
                                     <tr>
                                         <td colspan="4">
-                                            <button type="button" class="forma-button" data-bs-toggle="modal" data-bs-target="#intervalModal" data-rtype="<?php echo $type; ?>" data-intervalId="" data-days="0" data-hours="0" data-mins="0"><i data-lucide="plus"></i> Add Interval</button>
+                                            <button type="button" class="forma-button" data-cr-interval="add" data-rtype="<?php echo $type; ?>" data-intervalid="" data-days="0" data-hours="0" data-mins="0"><i data-lucide="plus"></i> Add Interval</button>
                                         </td>
                                     </tr>
                                 </tfoot>
@@ -85,6 +81,32 @@ echo getContentHeader('Course Reminder: ' . (string) $course['name'], [
         <?php if (!$own) { ?>
             <p class="cr-help">Adding an interval gives this course its own list, which starts from the default intervals.</p>
         <?php } ?>
+
+        <div class="cr-interval-form" id="cr_interval_form" hidden>
+            <h4 id="cr_interval_title">Add interval</h4>
+            <form method="post" action="<?php echo $ajax; ?>saveinterval">
+                <input type="hidden" name="modal" value="1">
+                <input type="hidden" name="course_id" value="<?php echo $courseId; ?>">
+                <input type="hidden" name="interval_id" value="">
+                <input type="hidden" name="ireminder_type" value="course_login">
+                <div class="row">
+                    <div class="form-group col">
+                        <label for="cr_days">Days</label>
+                        <input type="text" class="form-control" id="cr_days" name="days" value="0">
+                    </div>
+                    <div class="form-group col">
+                        <label for="cr_hours">Hours</label>
+                        <input type="text" class="form-control" id="cr_hours" name="hours" value="0" maxlength="2">
+                    </div>
+                    <div class="form-group col">
+                        <label for="cr_minutes">Minutes</label>
+                        <input type="text" class="form-control" id="cr_minutes" name="minutes" value="0" maxlength="2">
+                    </div>
+                </div>
+                <p class="cr-warn" id="cr_interval_error" hidden></p>
+                <button type="submit" class="forma-button">Save interval</button>
+                <button type="button" class="forma-button forma-button-v1" data-cr-cancel>Cancel</button>
+            </form>
+        </div>
     </div>
 </div>
-<?php include __DIR__ . '/_intervalmodal.php'; ?>

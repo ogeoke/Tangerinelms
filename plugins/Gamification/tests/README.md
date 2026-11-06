@@ -1,7 +1,7 @@
 # LMS Gamification — tests
 
 Development-only. Nothing in `tests/` is loaded by the plugin at runtime, and
-its dependencies are not part of Forma's dependency graph.
+its dependencies are not part of Tangerine365's dependency graph.
 
 ## Why a plugin-local PHPUnit
 
@@ -32,11 +32,11 @@ Suites (`--testsuite unit|schema|infrastructure`):
 
 | Suite | Needs | Covers |
 |---|---|---|
-| `unit` | nothing (GD for the artwork tests) | `SqlValue`, `Db` SQL generation and template rules, `TenantScope`, `RequestGuard`, `GuardedInput`, the Forma adapters (against recording stubs, in a separate process), settings / terminology, reward requests, the XP invariant scan, and badge artwork uploads (valid images and hostile files) |
+| `unit` | nothing (GD for the artwork tests) | `SqlValue`, `Db` SQL generation and template rules, `TenantScope`, `RequestGuard`, `GuardedInput`, the Tangerine365 adapters (against recording stubs, in a separate process), settings / terminology, reward requests, the XP invariant scan, and badge artwork uploads (valid images and hostile files) |
 | `schema` | database for the integration part | `db/*/schema.sql` applied the way `Plugin::install()` does (`src/Install/SchemaInstaller`: pre-check, statements split like the core importer, verification): FK types read back from the catalog, install/update/uninstall, constraints, per-tenant uniqueness; upgrades of M1–M4 (`fixtures/m4`) and M5 (`fixtures/m5`) installs (verbatim copies of the committed `install.sql`); a foreign pre-existing schema (`fixtures/legacy`) refused before anything runs, then quarantined and installed; interrupted and failing installs |
-| `infrastructure` | database | `Db` on a real server (typed round-trips, injection-shaped input, tenant isolation, transactions), Settings, RewardEngine, and the M5 catalogs: levels, badges (+ artwork lifecycle), achievements, grants / unlocks, the admin write handlers (security matrix), learner views and Overview metrics, the M6 rules (RuleEngine) and the Phase 4A LMS events (`LmsEventIntegrationTestCase`: every Forma event through adapter → dispatcher → RuleEngine on real `learning_*` / `core_user` fixture tables, deferral inside an LMS transaction, end-of-request reopen, failure isolation, concurrent duplicate delivery, Event Log rows, and Forma's real `lib/lib.events.php` + `Event.php` via `Support/forma-events-worker.php`) |
+| `infrastructure` | database | `Db` on a real server (typed round-trips, injection-shaped input, tenant isolation, transactions), Settings, RewardEngine, and the M5 catalogs: levels, badges (+ artwork lifecycle), achievements, grants / unlocks, the admin write handlers (security matrix), learner views and Overview metrics, the M6 rules (RuleEngine) and the Phase 4A LMS events (`LmsEventIntegrationTestCase`: every Tangerine365 event through adapter → dispatcher → RuleEngine on real `learning_*` / `core_user` fixture tables, deferral inside an LMS transaction, end-of-request reopen, failure isolation, concurrent duplicate delivery, Event Log rows, and Tangerine365's real `lib/lib.events.php` + `Event.php` via `Support/tangerine365-events-worker.php`) |
 
-`unit` also holds `CoreEventContractTest`. It checks on the Forma core source that every `learning_courseuser` INSERT raises `lms.course_user.created`, that approvals are announced after they are saved, and that `core.user.logged_in` fires once per complete authentication (password, verified OTP, new SSO session). It also checks that core never names Gamification.
+`unit` also holds `CoreEventContractTest`. It checks on the Tangerine365 core source that every `learning_courseuser` INSERT raises `lms.course_user.created`, that approvals are announced after they are saved, and that `core.user.logged_in` fires once per complete authentication (password, verified OTP, new SSO session). It also checks that core never names Gamification.
 
 Since Phase 4C the LMS events go through the event outbox. `LmsEventIntegrationTestCase` also covers:
 - the enqueue joining the LMS transaction (rollback leaves no row, commit is rewarded once);
@@ -107,20 +107,20 @@ GMF_PERF=1 GMF_TEST_MYSQL=... php plugins/Gamification/tests/vendor/bin/phpunit 
 
 Concurrency tests start separate PHP processes with their own connections
 (`Support/reward-worker.php`, `Support/grant-worker.php`, which also delivers one
-Forma event through the Phase 4A bridge) that begin at the same
+Tangerine365 event through the Phase 4A bridge) that begin at the same
 instant, so their transactions really overlap.
 
 ## Database configuration
 
-Integration tests run through **Forma's real database drivers**
-(`FormaLms\db\DbConn` with `drivers/Mysqli` or `drivers/Mssql`, including their
+Integration tests run through **Tangerine365's real database drivers**
+(`Tangerine365\db\DbConn` with `drivers/Mysqli` or `drivers/Mssql`, including their
 query rewriting). Each run uses a throwaway database that is dropped afterwards.
 
 | Variable | Example | Needs |
 |---|---|---|
 | `GMF_TEST_MYSQL` | `host=127.0.0.1;port=3306;user=root;password=secret` | `ext-mysqli` |
 | `GMF_TEST_MSSQL` | `host=mssql,1433;user=sa;password=secret` | `ext-pdo_sqlsrv` |
-| `GMF_TEST_MSSQL_SQLCMD` | `docker exec -i mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P secret -C` | schema tests only, when `pdo_sqlsrv` is unavailable (does not exercise Forma's driver) |
+| `GMF_TEST_MSSQL_SQLCMD` | `docker exec -i mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P secret -C` | schema tests only, when `pdo_sqlsrv` is unavailable (does not exercise Tangerine365's driver) |
 
 Without a variable, the matching tests are reported as **skipped**, never as
 passed. `run-matrix.sh` runs SQL Server tests inside a PHP image with

@@ -13,7 +13,7 @@ use Plugin\Gamification\Repositories\DefaultsMarkerRepository;
  *   - Plugin::install() on a FIRST installation (SchemaInstaller::
  *     isFirstInstallation(), checked before the schema runs): Enterprise
  *     scope, tenant_id NULL - then seeded in the same install() call;
- *   - TenantDefaultsListener on Forma's core.tenant.created: the new Cloud
+ *   - TenantDefaultsListener on Tangerine365's core.tenant.created: the new Cloud
  *     tenant's own scope, inside core's tenant-creation transaction;
  *   - tools/defaults.php seed, explicitly, for a scope that holds no data.
  *

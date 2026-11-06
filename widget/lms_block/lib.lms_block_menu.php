@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
- * ======================================================================== \ | FORMA - The E-Learning Suite | | | | Copyright (c) 2013 (Forma) | | http://www.formalms.org | | License http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt | | | | from docebo 4.0.5 CE 2008-2012 (c) docebo | | License http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt | \ ========================================================================
+ * ======================================================================== \ | Tangerine365 - The E-Learning Suite | | | | Copyright (c) 2013-2026 (Tangerine365) | | https://www.tangerinelms.com | | License http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt | | | | based on FORMA - The E-Learning Suite, Copyright (c) 2013 (Forma), http://www.formalms.org | | from docebo 4.0.5 CE 2008-2012 (c) docebo | | License http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt | \ ========================================================================
  */
 class Lms_BlockWidget_menu extends Widget
 {

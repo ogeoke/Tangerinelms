@@ -31,7 +31,7 @@ final class ChallengeActionHandler extends CatalogActionHandler
         switch ($op) {
             case 'save':
                 $id = $input->optionalInt('id', 1);
-                $fields = self::fields($input, ['type', 'title', 'icon', 'description', 'trigger', 'conditions', 'target', 'xp', 'badge', 'max_winners', 'eligibility', 'opt_in', 'start_date', 'end_date']);
+                $fields = self::fields($input, ['type', 'title', 'icon', 'description', 'trigger', 'conditions', 'target', 'xp', 'badge', 'gift', 'gift_instructions', 'max_winners', 'eligibility', 'opt_in', 'start_date', 'end_date']);
                 if ($id === null) {
                     $id = $this->challenges->create($fields, $actorId);
                     $message = 'Challenge created.';

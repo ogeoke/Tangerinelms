@@ -285,7 +285,7 @@ $titles = [
       . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
       . '</span>';
 
-    $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'mod', 'del'];
+    $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'suspend_locked', 'mod', 'del'];
     if (isCloudInstance() && isSuperAdmin()) {
         $arr_fields[] = 'tenant_name';
     }
@@ -331,7 +331,7 @@ $titles = [
   ?>
 </div>
 <script type="text/javascript">
-  //wrap an existing UserManagement event without breaking Forma behaviour
+  //wrap an existing UserManagement event without breaking Tangerine365 behaviour
   function wrapUMHandler(name, extraFn) {
     var original = UserManagement && UserManagement[name];
     UserManagement[name] = function () {
@@ -350,7 +350,7 @@ $titles = [
     showSkeleton("table-skeleton", "table");
   });
 
-  // wrap BEFORE init so we don't lose Forma's own logic
+  // wrap BEFORE init so we don't lose Tangerine365's own logic
   wrapUMHandler("initEvent", function () {
     hideSkeleton("tree-skeleton");
   });

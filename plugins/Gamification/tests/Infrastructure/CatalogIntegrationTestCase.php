@@ -17,7 +17,7 @@ use Plugin\Gamification\Tests\Support\TestConnection;
 
 /**
  * Shared fixture for the M5 catalog suites (levels, badges, achievements,
- * grants) on a real server through Forma's driver: the real install.sql,
+ * grants) on a real server through Tangerine365's driver: the real install.sql,
  * and core_user with Enterprise users 1-99, Tenant A (6001) users
  * 1000-1999, Tenant B (6002) users 2000-2999. Every test works in its own
  * tenant (freshTenant()) or with its own learners, so tests are independent.

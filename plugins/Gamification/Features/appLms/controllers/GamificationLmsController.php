@@ -43,6 +43,7 @@ class GamificationLmsController extends LmsController
             http_response_code(403);
             exit('Access denied.');
         }
+        $this->leaveCourse();
         $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
         $dir = _plugins_ . '/Gamification/assets/';
         Util::get_css($base . 'css/gamification.css?v=' . (int)@filemtime($dir . 'css/gamification.css'), true, true);
@@ -50,6 +51,26 @@ class GamificationLmsController extends LmsController
         Util::get_js($base . 'js/gamification-core.js?v=' . (int)@filemtime($dir . 'js/gamification-core.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-learner.js?v=' . (int)@filemtime($dir . 'js/gamification-learner.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-notify.js?v=' . (int)@filemtime($dir . 'js/gamification-notify.js'), true, true, 'text/javascript', 'defer');
+    }
+
+    /**
+     * Gamification is an LMS-wide area, not a course page: like core's own global
+     * links (Certificates, Messages: &sop=unregistercourse), a page view closes an
+     * open course so it does not render inside the course layout. The notifications
+     * poll (POST, also sent from course pages) never touches the course.
+     */
+    private function leaveCourse(): void
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            return;
+        }
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        if ($session->has('idCourse')) {
+            \TrackUser::closeSessionCourseTrack();
+            $session->remove('idCourse');
+            $session->remove('idEdition');
+            $session->save();
+        }
     }
 
     public function viewPath()
@@ -155,6 +176,88 @@ class GamificationLmsController extends LmsController
             }
         }
         $this->render('challenges', $this->learnerContext('challenges') + $this->challengeService()->board($this->userId()) + ['csrfToken' => (string)\Util::getSignature()]);
+    }
+
+    /**
+     * Rewards: the points catalogue, the learner's redemption history and the gifts earned in
+     * challenges. POST op=redeem / cancel is a normal form post (CSRF-checked, own learner only)
+     * decided by RedemptionService; the answer is a flash message and a redirect back.
+     */
+    public function rewards()
+    {
+        $userId = $this->userId();
+        $service = new \Plugin\Gamification\Services\RedemptionService(Db::current());
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            try {
+                $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+                $op = $input->enum('op', ['redeem', 'cancel']);
+                if ($op === 'redeem') {
+                    $r = $service->submit($userId, $input->int('id', 1), $input->string('request', 36), $input->optionalString('note', 255));
+                    $this->flash('success', $r['created'] ? 'Your request was sent. The points are reserved until it is decided.' : 'That request was already sent.');
+                } else {
+                    $service->cancelOwn($userId, $input->int('id', 1));
+                    $this->flash('success', 'Your request was cancelled and the points were released.');
+                }
+            } catch (\Plugin\Gamification\Infrastructure\GuardException | \Plugin\Gamification\Catalog\CatalogException $e) {
+                $this->flash('error', $e->getMessage());
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Reward request failed: ' . $e->getMessage());
+                $this->flash('error', 'That could not be done right now. Please try again.');
+            }
+            \Util::jump_to('index.php?r=lms/gamification/rewards');
+        }
+        $rewards = $this->rewardService();
+        $this->render('rewards', $this->learnerContext('rewards') + $rewards->catalogue($userId) + [
+            'summary' => $rewards->summary($userId), 'history' => $rewards->history($userId), 'gifts' => $rewards->gifts($userId), 'flash' => $this->takeFlash(), 'csrfToken' => (string)\Util::getSignature(),
+        ]);
+    }
+
+    /** "How it works": points, badges, levels and rewards from the tenant's real configuration. */
+    public function guide()
+    {
+        $db = Db::current();
+        $this->render('guide', $this->learnerContext('guide') + $this->rewardService()->guide(
+            $this->userId(), $this->learnerCatalog(), BadgeCatalogService::current(), new \Plugin\Gamification\Services\RuleCatalogService($db)
+        ));
+    }
+
+    /** The protected reward image route (learner side): see RewardImageResponder. */
+    public function rewardimage()
+    {
+        $db = Db::current();
+        $responder = new \Plugin\Gamification\Services\RewardImageResponder($db, \Plugin\Gamification\Services\RewardImageStorage::forTenant($db->scope()->tenantId()));
+        $answer = $responder->resolve('lms', $this->userId(), $_GET, $_SERVER['HTTP_IF_NONE_MATCH'] ?? null);
+        http_response_code($answer['status']);
+        foreach ($answer['headers'] as $name => $value) {
+            header($name . ': ' . $value);
+        }
+        if ($answer['file'] !== null) {
+            readfile($answer['file']);
+        }
+        exit;
+    }
+
+    private function rewardService(): \Plugin\Gamification\Services\LearnerRewardsService
+    {
+        return new \Plugin\Gamification\Services\LearnerRewardsService(Db::current(), TerminologyService::current());
+    }
+
+    private function flash(string $type, string $message): void
+    {
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set('gmf_flash', ['type' => $type, 'message' => $message]);
+        $session->save();
+    }
+
+    private function takeFlash(): ?array
+    {
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $flash = $session->get('gmf_flash');
+        if ($flash !== null) {
+            $session->remove('gmf_flash');
+            $session->save();
+        }
+        return is_array($flash) ? $flash : null;
     }
 
     private function challengeService(): \Plugin\Gamification\Services\ChallengeLearnerService

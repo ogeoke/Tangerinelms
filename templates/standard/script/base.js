@@ -481,9 +481,10 @@ function showLoadingModal(message = "Please wait...") {
                 <div class="lds-spinner">
                     ${"<div></div>".repeat(12)}
                 </div>
-                <p id="loadingmsg">${message}</p>
+                <p id="loadingmsg"></p>
             </div>
         `;
+        overlay.querySelector("#loadingmsg").textContent = message;
 
         document.body.appendChild(overlay);
         window.loadingOverlay = overlay;
@@ -1163,4 +1164,128 @@ $(document).on('show.bs.modal', '.modal', function () {
     if (this.parentNode !== document.body) {
         document.body.appendChild(this);
     }
+});
+
+// Any element with data-confirm-dialog asks in a dialog first (see getConfirmDialogAttrs() in lib.template.php).
+// With data-confirm-fields it POSTs them; otherwise it follows the href with data-confirm-query appended.
+document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-confirm-dialog]');
+    if (!el || typeof confirmAction !== 'function') {
+        return;
+    }
+    e.preventDefault();
+    confirmAction({
+        isDelete: true,
+        title: el.dataset.confirmTitle || undefined,
+        message: el.dataset.confirmMessage || undefined,
+        onConfirm: function () {
+            var url = el.dataset.confirmUrl || el.getAttribute('href') || window.location.href;
+            if (el.dataset.confirmFields) {
+                var fields = JSON.parse(el.dataset.confirmFields);
+                var form = document.createElement('form');
+                form.method = 'post';
+                form.action = url;
+                Object.keys(fields).forEach(function (name) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = fields[name];
+                    form.appendChild(input);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            } else {
+                window.location.href = url + (url.indexOf('?') === -1 ? '?' : '&') + (el.dataset.confirmQuery || 'confirm=1');
+            }
+        }
+    });
+});
+
+// Links registered through setupHrefDialogBox() (lib.dialog.php): ask in the dialog, then follow the link with &confirm=1.
+window.hrefConfirmRules = window.hrefConfirmRules || [];
+document.addEventListener('click', function (e) {
+    if (!window.hrefConfirmRules.length || typeof confirmAction !== 'function' || !e.target.closest) {
+        return;
+    }
+    var link = null;
+    var rule = null;
+    for (var i = 0; i < window.hrefConfirmRules.length && !link; i++) {
+        try {
+            link = e.target.closest(window.hrefConfirmRules[i].selector);
+        } catch (err) {
+            link = null;
+        }
+        rule = window.hrefConfirmRules[i];
+    }
+    if (!link) {
+        return;
+    }
+    e.preventDefault();
+    confirmAction({
+        isDelete: true,
+        title: rule.title,
+        message: (link.getAttribute('title') || '').trim(),
+        confirmText: rule.okButton || undefined,
+        cancelText: rule.cancelButton,
+        onConfirm: function () {
+            window.location.href = link.href + '&confirm=1';
+        }
+    });
+});
+
+// The learning object manager (compiled bundle) asks "Are you sure you want to delete ..." with the browser's confirm().
+// Show the same dialog as the other deletes instead: cancel the native call, ask in confirmAction, then replay the click
+// that started it and let that one confirm() answer yes.
+(function () {
+    var nativeConfirm = window.confirm;
+    var lastClicked = null;
+    var approved = false;
+
+    document.addEventListener('mousedown', function (e) {
+        lastClicked = e.target;
+    }, true);
+    document.addEventListener('click', function (e) {
+        lastClicked = e.target;
+    }, true);
+
+    window.confirm = function (message) {
+        var text = String(message || '');
+        if (approved) {
+            approved = false;
+
+            return true;
+        }
+        if (text.indexOf('Are you sure you want to delete') !== 0 || typeof window.confirmAction !== 'function'
+            || !lastClicked || !lastClicked.isConnected) {
+            return nativeConfirm.call(window, message);
+        }
+        var target = lastClicked;
+        var named = text.match(/"(.*)"/);
+        window.confirmAction({
+            isDelete: true,
+            message: named ? 'Are you sure you want to delete "' + named[1] + '"? This action cannot be reversed.' : undefined,
+            onConfirm: function () {
+                approved = true;
+                target.click();
+                approved = false;
+            }
+        });
+
+        return false;
+    };
+})();
+
+// A dropdown that opens below the visible area (e.g. "Create new" in a short window) is scrolled into view,
+// so its last items are not hidden until the page is scrolled by hand.
+document.addEventListener('click', function (e) {
+    var toggle = e.target.closest && e.target.closest('[data-bs-toggle="dropdown"], [data-toggle="dropdown"], .dropdown-toggle');
+    if (!toggle) {
+        return;
+    }
+    setTimeout(function () {
+        var menu = (toggle.parentElement && toggle.parentElement.querySelector('.dropdown-menu.show')) || null;
+        if (menu && menu.getBoundingClientRect().bottom > window.innerHeight) {
+            menu.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        }
+    }, 80);
 });

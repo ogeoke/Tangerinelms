@@ -14,7 +14,7 @@ use Plugin\Tangerinelive\Features\Lib\ProviderException;
  * NOT treat every Graph error as "this instructor doesn't have an account".
  * classifyInstructorLookup(code, body) is the pure decision extracted from
  * checkInstructorOnGraph() — see OrganizerResolver.php — tested directly
- * here without a live Graph client, network mocking, or a Forma
+ * here without a live Graph client, network mocking, or a Tangerine365
  * user/ACL dependency.
  */
 final class OrganizerResolverClassifyTest extends TestCase

@@ -2,17 +2,17 @@
     "name": "formalms/formalms",
     "authors": [
         {
-            "name": "forma.lms project",
-            "email": "info@formalms.org"
+            "name": "Tangerine365 project",
+            "email": "info@tangerine365.com"
         }
     ],
     "require": {
-        "php": ">=8.0",
+        "php": ">=8.1",
         "ext-json": "*",
         "ext-simplexml": "*",
         "doctrine/dbal": "^3.3",
         "eluceo/ical": "^2.0",
-        "ezyang/htmlpurifier": "^v4.13",
+        "ezyang/htmlpurifier": "^v4.19",
         "ircmaxell/password-compat": "^1.0",
         "lusitanian/oauth": "^v0.8",
         "monolog/monolog": "^2.6",
@@ -30,9 +30,8 @@
         "symfony/uid": "^5.3",
         "tecnickcom/tcpdf": "^6.3",
         "smalot/pdfparser": "^2.0",
-        "twig/extensions": "^1.5",
         "twig/string-extra": "^3.3",
-        "twig/twig": "^v2.14",
+        "twig/twig": "^v3.27",
         "vanilla/htmlawed": "^2.2",
         "doctrine/migrations": "^3.5",
         "symfony/console": "^5.4",
@@ -53,10 +52,10 @@
         "symfony/var-dumper": "^v5.3"
     },
     "config": {
-        "autoloader-suffix": "_formalms",
+        "autoloader-suffix": "_tangerine365",
         "bin-dir": "../bin",
         "platform": {
-            "php": "7.4"
+            "php": "8.1"
         },
         "vendor-dir": "vendor"
     },

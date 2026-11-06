@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none">
+  <!-- backdrop -->
+  <path d="M84 220c-26-52-4-120 56-148 44-20 76-40 124-42 66-2 118 34 134 86 18 58-6 104-50 122-48 20-108 8-156 10-50 2-88 12-108-28z" fill="#E8F5EC"/>
+  <!-- leaves -->
+  <path d="M74 236c-12-60 6-108 40-130 14 46 4 100-40 130z" fill="#B9E0C6"/>
+  <path d="M92 236c4-40 14-72 22-130" stroke="#8FCBA4" stroke-width="2"/>
+  <path d="M408 236c22-52 14-104-14-134-20 44-18 100 14 134z" fill="#B9E0C6"/>
+  <path d="M398 236c-2-40-4-80-4-134" stroke="#8FCBA4" stroke-width="2"/>
+  <!-- sparkle -->
+  <g stroke="#087747" stroke-width="5" stroke-linecap="round">
+    <path d="M352 20l2 22"/><path d="M378 26l-10 18"/><path d="M394 52l-20 6"/>
+  </g>
+  <!-- ground -->
+  <path d="M70 252h340" stroke="#9AA6B2" stroke-width="3" stroke-linecap="round"/>
+  <!-- laptop (monitor) -->
+  <rect x="150" y="54" width="196" height="160" rx="14" fill="#1F2D3D"/>
+  <rect x="162" y="66" width="172" height="136" rx="6" fill="#EEF2F8"/>
+  <rect x="160" y="214" width="176" height="36" fill="#C9D2DE"/>
+  <rect x="150" y="246" width="196" height="6" rx="3" fill="#AEB9C7"/>
+  <circle cx="248" cy="60" r="2" fill="#5B6B7E"/>
+  <!-- dashed document -->
+  <path d="M212 96h52l18 18v62h-70z" fill="#fff" stroke="#1F2D3D" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/>
+  <path d="M264 96v18h18z" fill="#1F2D3D"/>
+  <g stroke="#7D8DA1" stroke-width="3" stroke-linecap="round">
+    <path d="M224 126h44"/><path d="M224 138h44"/><path d="M224 150h44"/><path d="M224 162h32"/>
+  </g>
+  <!-- books -->
+  <rect x="96" y="222" width="104" height="28" rx="12" fill="#E0B43A"/>
+  <rect x="110" y="227" width="90" height="18" rx="7" fill="#fff"/>
+  <rect x="104" y="196" width="104" height="26" rx="12" fill="#0B6B3F"/>
+  <rect x="118" y="201" width="90" height="16" rx="7" fill="#fff"/>
+  <path d="M126 209h70" stroke="#DCEFE2" stroke-width="3"/>
+</svg>

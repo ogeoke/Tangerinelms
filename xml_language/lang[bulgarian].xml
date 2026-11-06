@@ -379,8 +379,8 @@
         <key id="configuration&amp;_ACCESSIBILITY" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Активиране на функции за достъпност]]></key>
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Конфигурация на "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Конфигурация на "allow_url_include"]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr> и <abbr title="Single Sign On">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr> и <abbr title="Single Sign On">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Искайте код, създаден чрез кодовия модул]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Искайте наследствен код, избран от потребителя от списъка в падащото меню]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Искайте наследствен код, който трябва да бъде въведен ръчно от потребителя]]></key>
@@ -839,16 +839,16 @@
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Потребители, регистрирани днес]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Потребители, регистрирани вчера]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Супер-администратор потребители]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[forma.lms network]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Tangerine365 network]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Прекратени регистрации]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Сайт за консултации]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[forma.lms сайт за поддръжка]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Tangerine365 сайт за поддръжка]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Брой курсове]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Брой вписвания]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Регистрирани потребители]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Грешка, при изтегляне на последната налична версия]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[forma.lms платели услуги]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[forma.lms open source общество]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Tangerine365 платели услуги]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Tangerine365 open source общество]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Потребителска информация]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Чакащи записване]]></key>
       </module>
@@ -867,7 +867,7 @@
 
 [text]
 
-Можете да го прочетете при forma.lms на URL <a href="[url]">[url]</a>]]></key>
+Можете да го прочетете при Tangerine365 на URL <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:05"><![CDATA[Искане за записване одобрено]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:05"><![CDATA[Молбата ви за записване за [course] е била одобрена от администратора. Можете да въведете курса, кликайки на URL <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:05"><![CDATA[Администраторът потвърждава вашата заявка за записване за <a href="[url]">[url]</a>]]></key>
@@ -1250,7 +1250,7 @@
 <br/>
 <br/>
 За да промените тези думи, моля отидете до Администратор/управление на език, търси за <b>login</b> И променете ключа <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[forma.lms е с отворен код платформа за е-Обучение (LMS и LCMS), използвана в областта на корпоративните пазари и висшето образование.]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Tangerine365 е с отворен код платформа за е-Обучение (LMS и LCMS), използвана в областта на корпоративните пазари и висшето образование.]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Прескочете до формата за вход]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[LDAP удостоверение е активно, недостъпна функционалност моля обадете се на администратора]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Влез]]></key>
@@ -1937,7 +1937,7 @@
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Включени профили:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Свържете вашия forma.lms профил с:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Свържете вашия Tangerine365 профил с:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:05"><![CDATA[Започнат]]></key>

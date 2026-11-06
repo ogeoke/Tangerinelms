@@ -19,7 +19,7 @@ use Plugin\Gamification\Infrastructure\SqlValue;
 final class ChallengeRepository
 {
     private const COLUMNS = 'c.id, c.title, c.description, c.icon, c.challenge_type, c.trigger_event, c.conditions_json, c.target, c.participation, c.max_winners,'
-        . ' c.start_at, c.end_at, c.reward_xp, c.reward_badge_id, c.eligibility_json, c.status, c.ended_at, c.created_at';
+        . ' c.start_at, c.end_at, c.reward_xp, c.reward_badge_id, c.reward_id, c.config_json, c.eligibility_json, c.status, c.ended_at, c.created_at';
     private const COUNTS = ', (SELECT COUNT(*) FROM {challenge_participants} p WHERE {tenant:p} AND p.challenge_id = c.id) AS participant_count,'
         . ' (SELECT COUNT(*) FROM {challenge_participants} q WHERE {tenant:q} AND q.challenge_id = c.id AND q.completed_at IS NOT NULL) AS completed_count';
 
@@ -208,6 +208,8 @@ final class ChallengeRepository
             'end_at' => SqlValue::dateTime($v['end_date'] . ' 23:59:59'),
             'reward_xp' => SqlValue::int($v['xp']),
             'reward_badge_id' => SqlValue::nullableInt($v['badge_id']),
+            'reward_id' => SqlValue::nullableInt($v['gift_id']),
+            'config_json' => SqlValue::nullableString($v['gift_instructions'] === null ? null : json_encode(['gift_instructions' => $v['gift_instructions']], JSON_UNESCAPED_UNICODE)),
             'eligibility_json' => SqlValue::string(json_encode(['audience' => $v['eligibility']])),
         ];
     }
@@ -231,6 +233,8 @@ final class ChallengeRepository
             'end_at' => self::time($r['end_at']),
             'reward_xp' => (int)$r['reward_xp'],
             'reward_badge_id' => $r['reward_badge_id'] === null ? null : (int)$r['reward_badge_id'],
+            'reward_id' => ($r['reward_id'] ?? null) === null ? null : (int)$r['reward_id'],
+            'gift_instructions' => (json_decode((string)($r['config_json'] ?? ''), true)['gift_instructions'] ?? null),
             'eligibility' => is_array($eligibility) && is_string($eligibility['audience'] ?? null) ? $eligibility['audience'] : 'all',
             'status' => (string)$r['status'],
             'ended_at' => self::time($r['ended_at']),

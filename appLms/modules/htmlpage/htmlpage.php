@@ -50,7 +50,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         . Form::openElementSpace()
         . Form::getHidden('back_url', 'back_url', htmlentities(urlencode($object_page->back_url)))
 
-        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 150, $lang->def('_TITLE'))
+        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 150, '', '', '', '', 'placeholder="' . $lang->def('_TITLE') . '"')
         . Form::getTextarea($lang->def('_TEXTOF'), 'textof', 'textof', $lang->def('_TEXTOF'))
         . '<div id="attachment_area">'
         . Form::getFilefield($lang->def('_UPLOAD'), 'attach1', 'attach1')

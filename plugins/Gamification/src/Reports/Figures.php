@@ -23,14 +23,14 @@ use Plugin\Gamification\Repositories\QuizRepository;
  *   achievementsUnlocked achievement unlocks in the range, revoked ones included (historical)
  *   netXp                SUM(applied_amount) of every ledger row created in the range
  *                        (database clock): awards, manual awards, deductions, reversals
- *   coursesCompleted     Forma enrolments completed (status _CUS_END = 2) with date_complete
+ *   coursesCompleted     Tangerine365 enrolments completed (status _CUS_END = 2) with date_complete
  *                        in the range (database clock), course of this tenant
  *
  * $only (export chunks) limits a table to those learners.
  */
 final class Figures
 {
-    /** Forma's "completed" course-user status (appLms/lib/lib.subscribe.php _CUS_END). */
+    /** Tangerine365's "completed" course-user status (appLms/lib/lib.subscribe.php _CUS_END). */
     public const COURSE_COMPLETED = 2;
 
     /** @return array{0: string, 1: array} */
@@ -78,9 +78,9 @@ final class Figures
     }
 
     /**
-     * Forma course completions. The enrolment has no tenant column: the
+     * Tangerine365 course completions. The enrolment has no tenant column: the
      * learner's tenant is the caller's (core_user, as the directory), and
-     * the course must be this tenant's where Forma has a course tenant
+     * the course must be this tenant's where Tangerine365 has a course tenant
      * column (core getTenantQuery('learning_course'): tenant_id = tenant,
      * the main instance tenant_id IS NULL). One enrolment row per (learner,
      * course), so a course counts once.
@@ -129,7 +129,7 @@ final class Figures
         return [$p . 'f' => SqlValue::dateTime($range->from), $p . 't' => SqlValue::dateTime($range->to)];
     }
 
-    /** Database-clock bounds (ledger created_at, Forma NOW() columns). */
+    /** Database-clock bounds (ledger created_at, Tangerine365 NOW() columns). */
     private static function database(Db $db, string $p, ReportRange $range): array
     {
         $clock = new DatabaseClock($db);

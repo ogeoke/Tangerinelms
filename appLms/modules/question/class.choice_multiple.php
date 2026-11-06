@@ -19,6 +19,14 @@ require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/clas
 class ChoiceMultiple_Question extends Question
 {
     /**
+     * only the correct answers count towards the maximum score of the question.
+     */
+    public function getMaxScore()
+    {
+        return $this->getCorrectAnswersMaxScore();
+    }
+
+    /**
      * this function is useful for question recognize.
      *
      * @return string return the identifier of the quetsion

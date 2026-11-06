@@ -7,6 +7,20 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-06 — lms-prod merged into master: the Tangerine365 rename and 138 commits
+
+**What.** The `lms-prod` branch of the company repository (138 new commits, 2,538 files) was merged into master. (1) **Rename:** lms-prod renamed the code from Forma to Tangerine365 (`FormaLms\lib\...` is now `Tangerine365\lib\...`, `FormaUser` is `Tangerine365User`, `IN_FORMA` is `IN_TANGERINE365`, the plugin `FormaAuth` is `Tangerine365Auth`, and so on). Our own code and plugins (about 1,800 files) were renamed the same way first, with a script checked against what lms-prod did, then merged. (2) **New from lms-prod:** AES-256-GCM on login and password-change forms, the login lock fix, HSTS, JSON escaping, escaped SQL from request input, more tenant separation, 1Gov login sync fixes, the Course Reminder modal and bell on the course list, the Gamification mobile API (rewards, quiz, polls, leaderboard), the admin dashboard and sidebar tours, SQL Server upgrade fixes, Twig 3, PayPal removed, no more calls to formalms.org. (3) **Conflicts:** Course Reminder and the Gamification API are taken from lms-prod (they were our commits plus later work); our help desk modal, My certificates page and test result code are kept, with lms-prod's phone-number check added to the modal; `composer.json` keeps `smalot/pdfparser` and drops `twig/extensions` (Twig 3). (4) My certificates: the count in the table title now waits until the table is ready (lms-prod's table wrapper calls the callback differently).
+
+**Where.** Everything; see the merge commit. Rename helper: not kept in the repository.
+
+**Database.** The migrations of lms-prod (up to `Version20261103000001`); the plugin row `FormaAuth` becomes `Tangerine365Auth`.
+
+**Audit log.** No new events from us.
+
+**Go-live.** After pulling this into a local copy: in `config.php` change `defined('IN_FORMA')` to `defined('IN_TANGERINE365')`, run the migrations. Other branches need master merged in (and the same rename) before they are used with this code.
+
+**Tested.** On a copy of the merged code with a clone of the local database, signed in as the administrator: 20 admin and learner pages (dashboard, Manager tools, enrollment rules, courses, Course Reminder, plugin manager, users, settings, Knowledge Assistant, Gamification, aggregated certificate, Talent Marketplace, my courses, my team, my certificates, catalogue, profile) load without errors; My certificates shows its table and counts; the migrations ran. Not tested: SQL Server, the Gamification mobile API calls, the security changes (login encryption), a tenant instance, and each plugin screen in depth.
+
 ## 2026-11-05 — Enrollment rules: seven fixes found in a review (switch, language, level, rollback, company, apply-one-rule, deleted courses)
 
 **What.** A review of the enrollment rules (Admin > E-learning > Enrollment rules) found these faults; all are fixed on the branch `enrollment-rules-fixes`.

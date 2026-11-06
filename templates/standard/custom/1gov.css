@@ -1713,11 +1713,6 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
     width: 66.66666667% !important;
   }
 
-  /* Prevent vertical single-letter wrapping on the catalog category tree */
-  #treeview1 .list-group-item {
-    padding: 10px 12px !important;
-  }
-
   /* Adjust certificates table to avoid compression overflows */
   .dataTable th, .dataTable td {
     padding: 8px 6px !important;

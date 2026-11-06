@@ -111,6 +111,125 @@
         enhanceFilterToggle();
     }
 
+    // Course catalogue category tree (appLms/views/catalog/catalog.html.twig,
+    // bootstrap-treeview 1.2.0).
+    //
+    // Why chevrons vanished: base.js's enableLucideTreeview() converts the
+    // tree's `span.icon.lucide-*` placeholders into Lucide SVGs and patches
+    // `render` on `$(el).data('treeview')` to repeat that after each redraw.
+    // In bootstrap-treeview 1.2.0 that data object is only the public API
+    // facade; the internal tree calls its own prototype render(), so the patch
+    // never runs. The first paint is converted, and every select/expand
+    // redraws raw empty placeholders.
+    //
+    // For 1Gov: keep the original call, then watch the tree and convert after
+    // every redraw, whatever triggers it. The same pass adds tree semantics
+    // and trims the "&nbsp;&nbsp;" the template prefixes to "All courses".
+    var originalEnableLucideTreeview = window.enableLucideTreeview;
+
+    function decorateCategoryTree(root) {
+        var api = window.jQuery ? window.jQuery(root).data('treeview') : null;
+        var list = root.querySelector('ul.list-group');
+        if (list) {
+            list.setAttribute('role', 'tree');
+            list.setAttribute('aria-label', 'Course categories');
+        }
+        root.querySelectorAll('li.list-group-item[data-nodeid]').forEach(function (item) {
+            var node = api && api.getNode ? api.getNode(Number(item.getAttribute('data-nodeid'))) : null;
+            var level = item.querySelectorAll('.indent').length + 1;
+            item.setAttribute('role', 'treeitem');
+            item.setAttribute('aria-level', String(level));
+            item.style.setProperty('--og-tree-level', String(level - 1));
+            item.setAttribute('aria-selected', item.classList.contains('node-selected') ? 'true' : 'false');
+            if (node && node.nodes && node.nodes.length) {
+                item.setAttribute('aria-expanded', node.state && node.state.expanded ? 'true' : 'false');
+                item.classList.add('og-tree-parent');
+            }
+            var text = item.lastChild;
+            if (text && text.nodeType === 3 && /^\s/.test(text.nodeValue)) {
+                text.nodeValue = text.nodeValue.replace(/^[\s ]+/, '');
+            }
+            item.querySelectorAll('.expand-icon').forEach(function (chevron) {
+                chevron.setAttribute('aria-hidden', 'true');
+            });
+        });
+    }
+
+    if (typeof originalEnableLucideTreeview === 'function') {
+        window.enableLucideTreeview = function (treeElement) {
+            var root = treeElement && treeElement.jquery ? treeElement[0] : treeElement;
+            originalEnableLucideTreeview.apply(this, arguments);
+            if (!root || root.__ogTreeObserver || !window.MutationObserver) {
+                return;
+            }
+            var busy = false;
+            var refresh = function () {
+                if (busy) {
+                    return;
+                }
+                busy = true;
+                if (root.querySelector('span.icon[class*="lucide-"]')) {
+                    // Re-running the original converts the new placeholders
+                    // (its render patch is already flagged, so it is not stacked).
+                    originalEnableLucideTreeview(root);
+                }
+                decorateCategoryTree(root);
+                observer.takeRecords();
+                busy = false;
+            };
+            var observer = new MutationObserver(refresh);
+            observer.observe(root, { childList: true, subtree: true });
+            root.__ogTreeObserver = observer;
+            refresh();
+            addCategoryDrawer(root);
+        };
+    }
+
+    // Below 768px the category list would push the courses far down, so it
+    // becomes a drawer: a "Categories" trigger showing the current selection,
+    // closed by default, closed again after a category is chosen. Wider
+    // screens never see the trigger (CSS), and the tree itself is untouched.
+    function addCategoryDrawer(root) {
+        if (root.id !== 'treeview1' || root.__ogDrawer || !window.jQuery) {
+            return;
+        }
+        var column = root.parentElement;
+        var trigger = document.createElement('button');
+        var current = document.createElement('span');
+        trigger.type = 'button';
+        trigger.className = 'og-category-toggle';
+        trigger.setAttribute('aria-controls', root.id);
+        trigger.setAttribute('aria-expanded', 'false');
+        current.className = 'og-category-toggle__current';
+        var title = document.createElement('span');
+        title.className = 'og-category-toggle__label';
+        title.textContent = 'Categories';
+        trigger.append(icon('og-category-toggle__icon', ['M3 6h18', 'M7 12h10', 'M10 18h4']), title, current,
+            icon('og-filter-toggle__chevron', ['m6 9 6 6 6-6']));
+        column.insertBefore(trigger, root);
+        column.classList.add('og-category-column', 'og-category-closed');
+
+        var setOpen = function (open) {
+            column.classList.toggle('og-category-closed', !open);
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        var showSelection = function () {
+            var selected = root.querySelector('li.node-selected');
+            current.textContent = selected ? selected.textContent.replace(/[\s ]+/g, ' ').trim() : '';
+        };
+        trigger.addEventListener('click', function () {
+            setOpen(column.classList.contains('og-category-closed'));
+        });
+        window.jQuery(root).on('nodeSelected', function () {
+            window.setTimeout(showSelection, 0);
+            if (window.matchMedia('(max-width: 767.98px)').matches) {
+                setOpen(false);
+            }
+        });
+        showSelection();
+        root.__ogDrawer = trigger;
+    }
+
     window.OneGovTheme = {
         font: FONT,
         palette: PALETTE,

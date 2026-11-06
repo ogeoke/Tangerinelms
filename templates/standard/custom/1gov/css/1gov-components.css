@@ -1081,23 +1081,6 @@ body.theme-1gov #catalog_nav.nav-pills .nav-link.active {
   box-shadow: var(--og-shadow-sm);
 }
 
-/* style_override.css: `#treeview1 .list-group-item.node-selected` is a solid
- * primary bar (!important). ECMS marks the current nav item with the 10%
- * primary tint and primary text. */
-body.theme-1gov #treeview1 .list-group-item.node-selected {
-  color: var(--og-primary-text) !important;
-  background-color: var(--og-primary-soft) !important;
-  border-bottom-color: var(--og-border) !important;
-}
-
-body.theme-1gov #treeview1 .list-group-item {
-  min-height: var(--og-control-h);
-  padding: 0.375rem 0.625rem;
-  font-size: var(--og-text-sm);
-  border-color: var(--og-border) !important;
-  border-radius: var(--og-radius-md);
-}
-
 /* style/base.css: .quick_search_form { background-color: var(--color-primary-light) !important }
  * paints admin search panels with the primary tint. ECMS filter panels are neutral. */
 body.theme-1gov .quick_search_form:not(nav) {

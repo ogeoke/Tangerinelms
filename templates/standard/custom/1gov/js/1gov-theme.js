@@ -230,42 +230,6 @@
         root.__ogDrawer = trigger;
     }
 
-    // Shared LightBox (lib/js_utils.js, loaded before this file) re-centres
-    // its hidden, viewport-sized YUI panel on every scroll. Centring puts it at
-    // scrollY + offset, so each scroll to the bottom moved it lower and the
-    // page never ended (course catalogue). The catalogue also calls
-    // `new LightBox().init()` on every list render, adding another panel and
-    // scroll listener each time. Here: centre only while visible (and just
-    // before it opens), and reuse the first panel for later instances.
-    function guardLightBox() {
-        var LightBox = window.LightBox;
-        if (!LightBox || !LightBox.prototype || LightBox.prototype.ogGuarded) {
-            return;
-        }
-        var init = LightBox.prototype.init;
-        LightBox.prototype.init = function () {
-            var result = init.apply(this, arguments);
-            var panel = this.overlay_light;
-            if (panel && !panel.ogGuarded) {
-                var center = panel.center;
-                panel.center = function () {
-                    if (this.cfg.getProperty('visible')) {
-                        return center.apply(this, arguments);
-                    }
-                };
-                panel.beforeShowEvent.subscribe(function () {
-                    center.call(panel);
-                });
-                panel.ogGuarded = true;
-                LightBox.prototype.overlay_light = panel;
-            }
-            return result;
-        };
-        LightBox.prototype.ogGuarded = true;
-    }
-
-    guardLightBox();
-
     // Knowledge Assistant widget: its script never sizes the textarea (the
     // full page one does), so grow it with the text up to the CSS max-height
     // and shrink it back once a question is sent.

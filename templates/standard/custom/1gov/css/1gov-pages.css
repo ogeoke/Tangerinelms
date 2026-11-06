@@ -2564,3 +2564,12 @@ body.theme-1gov .og-catalog-toolbar__search-btn:focus-visible {
     font-size: 1.25rem;
   }
 }
+
+/* A catalogue without categories hides the tree column and #div_course
+   spans the row (.col-sm-12). style_override.css / 1gov.css zero its padding,
+   so the row's negative gutter pulled the courses 11px left of the page
+   header. Give it back the Bootstrap gutter on both sides. */
+body.theme-1gov #div_course.col-sm-12 {
+  padding-right: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+  padding-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+}

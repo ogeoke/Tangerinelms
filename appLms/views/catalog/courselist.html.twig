@@ -142,10 +142,55 @@
     }
 </script>
 
+{# data.pagination is only set by the paged 1Gov catalogue (CatalogLmsController::allCourseForma). #}
+{% set pager = data.pagination ?? null %}
 <div id="cbp-vm" style="margin-top: 15px;">
+  {% if pager %}
+    <p class="og-catalog-summary" role="status">
+      {% if pager.total > 0 %}
+        Showing <strong>{{ pager.from }}&ndash;{{ pager.to }}</strong> of <strong>{{ pager.total }}</strong> {{ pager.total == 1 ? 'course' : 'courses' }}
+      {% else %}
+        No courses found
+      {% endif %}
+    </p>
+  {% endif %}
+  {% if pager and pager.total == 0 %}
+    <div class="og-catalog-empty">
+      <i data-lucide="search-x" aria-hidden="true"></i>
+      <p class="og-catalog-empty__title">No courses match your filters</p>
+      <p class="og-catalog-empty__text">Try another category, course type or search term.</p>
+      <button type="button" class="btn btn-default" data-og-reset>Reset filters</button>
+    </div>
+  {% endif %}
   <div class="mycourses-list catalog_courselist">
     {% for course in data.courses %}
       {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'catalog', 'catalogueType': data.catalogueType, 'endpoint' : data.endpoint, 'logged_in': data.logged_in } %}
     {% endfor %}
   </div>
+  {% if pager and pager.pages > 1 %}
+    <nav class="og-pager" aria-label="Course pages">
+      <span class="og-pager__status">Page {{ pager.page }} of {{ pager.pages }}</span>
+      <ul class="og-pager__list">
+        <li>
+          <button type="button" class="og-pager__btn og-pager__step" data-og-page="{{ pager.page - 1 }}" {% if pager.page <= 1 %}disabled{% endif %} aria-label="Previous page">
+            <i data-lucide="chevron-left" aria-hidden="true"></i><span>Previous</span>
+          </button>
+        </li>
+        {% for n in pager.numbers %}
+          <li>
+            {% if n is null %}
+              <span class="og-pager__gap" aria-hidden="true">&hellip;</span>
+            {% else %}
+              <button type="button" class="og-pager__btn{% if n == pager.page %} is-current{% endif %}" data-og-page="{{ n }}" aria-label="Page {{ n }}"{% if n == pager.page %} aria-current="page"{% endif %}>{{ n }}</button>
+            {% endif %}
+          </li>
+        {% endfor %}
+        <li>
+          <button type="button" class="og-pager__btn og-pager__step" data-og-page="{{ pager.page + 1 }}" {% if pager.page >= pager.pages %}disabled{% endif %} aria-label="Next page">
+            <span>Next</span><i data-lucide="chevron-right" aria-hidden="true"></i>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
 </div>

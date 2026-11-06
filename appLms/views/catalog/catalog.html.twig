@@ -10,11 +10,27 @@
     <div>
         {% if not data.show_empty_catalogue_tab %}
 
+            {% if Util_use1GovBranding() %}
+                {# 1Gov: paged catalogue with one request path for category, type, search and page #}
+                <script type="text/javascript" src="{{ Layout_getPath() }}custom/1gov/js/1gov-catalog.js?v={{ Template_getVersion() }}"></script>
+                <script type="text/javascript">
+                    window.OneGovCatalog.init({
+                        ajaxUrl: '{{ Get_currentSiteUrl() }}appLms/ajax.server.php',
+                        endpoint: '{{ data.endpoint }}',
+                        catalogueId: {{ data.starting_catalogue }}
+                    });
+                </script>
+            {% endif %}
             <script type="text/javascript">
                 window.catalog = {};
                 var $treeview = $("#treeview1");
                 window.catalog.selectedCategory = null;
 
+                {% if Util_use1GovBranding() %}
+                function callAjaxCatalog(id_category) {
+                    window.OneGovCatalog.selectCategory(id_category);
+                }
+                {% else %}
                 function callAjaxCatalog(id_category) {
 
                     window.catalog.selectedCategory = id_category;
@@ -38,6 +54,7 @@
                         $("#div_course").html('course catalogue load failed')
                     })
                 }
+                {% endif %}
 
                 function checkSticky() {
                     var windowHeight = $(window).height();

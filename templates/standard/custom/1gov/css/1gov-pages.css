@@ -1088,3 +1088,318 @@ body.theme-1gov .og-category-toggle__icon {
   flex: 0 0 auto;
   color: var(--og-muted-foreground);
 }
+
+/* =========================================================================
+   Course catalogue listing (paged on 1Gov: CatalogLms::getCatalogCoursePage,
+   appLms/views/catalog/courselist.html.twig, js/1gov-catalog.js)
+   ========================================================================= */
+
+/* Columns follow the width the grid actually has (it shares the row with the
+ * category tree), not the viewport: 4 / 3 / 2 / 1. style_override.css sets
+ * viewport-based columns with !important, hence !important here. */
+body.theme-1gov #div_course {
+  container-type: inline-size;
+  min-width: 0;
+  /* custom/1gov.css zeroes this column's padding, which left the grid flush
+   * with the page edge while the category column keeps its gutter. */
+  padding-right: 1rem;
+}
+
+/* "Back to top" (added by catalog_header.html.twig, inline style bottom 60px /
+ * right 30px) sat on the Knowledge Assistant launcher. Put it to the
+ * launcher's left, centred on it, as a quiet outline button. */
+body.theme-1gov #toTop.forma-button {
+  right: 5.5rem;
+  bottom: 1.75rem;
+  z-index: 1030;
+  min-height: var(--og-control-h);
+  padding: 0 0.625rem;
+  color: var(--og-foreground);
+  background: var(--og-popover);
+  border: 1px solid var(--og-input);
+  box-shadow: var(--og-shadow-popover);
+}
+
+body.theme-1gov #toTop.forma-button:hover {
+  color: var(--og-foreground);
+  background: var(--og-accent);
+  border-color: var(--og-input);
+}
+
+body.theme-1gov #toTop svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+body.theme-1gov #div_course .mycourses-list.catalog_courselist {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+@container (min-width: 28rem) {
+  body.theme-1gov #div_course .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@container (min-width: 52rem) {
+  body.theme-1gov #div_course .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@container (min-width: 70rem) {
+  body.theme-1gov #div_course .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Cards in a row share a height: fixed 16:9 cover, two-line title and
+ * description, actions pinned to the bottom. */
+body.theme-1gov #div_course .catalog_courselist .course-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+}
+
+body.theme-1gov #div_course .catalog_courselist .course-card__cover {
+  flex: 0 0 auto;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+body.theme-1gov #div_course .catalog_courselist .course-card__cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body.theme-1gov #div_course .catalog_courselist .course-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+body.theme-1gov #div_course .catalog_courselist .course-card__main {
+  flex: 1 1 auto;
+}
+
+body.theme-1gov #div_course .catalog_courselist :is(.course-card__title, .course-card__description) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+body.theme-1gov #div_course .catalog_courselist .course-card__footer {
+  margin-top: auto;
+}
+
+/* ---- Result summary and pager ---- */
+body.theme-1gov .og-catalog-summary {
+  margin: 0 0 0.75rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-catalog-summary strong {
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--og-border);
+}
+
+body.theme-1gov .og-pager__status {
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-pager__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.theme-1gov .og-pager__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: var(--og-control-h);
+  height: var(--og-control-h);
+  padding: 0 0.5rem;
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--og-radius);
+  cursor: pointer;
+}
+
+body.theme-1gov .og-pager__btn:hover:not(:disabled) {
+  background: var(--og-accent);
+}
+
+body.theme-1gov .og-pager__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--og-focus-ring);
+}
+
+body.theme-1gov .og-pager__btn.is-current {
+  border-color: var(--og-input);
+  background: var(--og-background);
+}
+
+body.theme-1gov .og-pager__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+body.theme-1gov .og-pager__btn svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+body.theme-1gov .og-pager__gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  color: var(--og-muted-foreground);
+}
+
+/* ---- Loading, empty and error states ---- */
+body.theme-1gov #div_course.og-catalog-is-loading #cbp-vm {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+body.theme-1gov .og-catalog-skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+body.theme-1gov .og-skeleton-card {
+  padding-bottom: 1rem;
+  overflow: hidden;
+  background: var(--og-card);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+}
+
+body.theme-1gov .og-skeleton-card__media {
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1rem;
+}
+
+body.theme-1gov .og-skeleton-card__line {
+  height: 0.625rem;
+  margin: 0 1rem 0.625rem;
+  border-radius: 9999px;
+}
+
+body.theme-1gov .og-skeleton-card__line--title { width: 70%; height: 0.875rem; }
+body.theme-1gov .og-skeleton-card__line--short { width: 40%; }
+
+body.theme-1gov :is(.og-skeleton-card__media, .og-skeleton-card__line) {
+  background: linear-gradient(90deg, var(--og-muted) 0%, var(--og-accent) 50%, var(--og-muted) 100%);
+  background-size: 200% 100%;
+  animation: og-skeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes og-skeleton {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-1gov :is(.og-skeleton-card__media, .og-skeleton-card__line) {
+    animation: none;
+  }
+}
+
+body.theme-1gov :is(.og-catalog-empty, .og-catalog-error) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  background: var(--og-card);
+  border: 1px dashed var(--og-border);
+  border-radius: var(--og-radius-xl);
+}
+
+body.theme-1gov .og-catalog-empty > svg {
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.25rem;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov :is(.og-catalog-empty__title, .og-catalog-error__title) {
+  margin: 0;
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov :is(.og-catalog-empty__text, .og-catalog-error__text) {
+  margin: 0 0 0.5rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+@media (max-width: 575.98px) {
+  body.theme-1gov .og-pager {
+    justify-content: center;
+  }
+
+  body.theme-1gov .og-pager__status {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Phones: Previous/Next become icon buttons so the page numbers fit. */
+  body.theme-1gov .og-pager__step span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* Phones: "Back to top" is a 30px icon button so it does not cover the pager. */
+@media (max-width: 575.98px) {
+  body.theme-1gov #toTop.forma-button {
+    width: var(--og-control-h);
+    padding: 0;
+    font-size: 0;
+  }
+}

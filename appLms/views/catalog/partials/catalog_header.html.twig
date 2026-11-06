@@ -122,6 +122,8 @@
 
         $("select#typeCourse").val(getCurrentTypeCourse())
 
+        {# 1Gov: custom/1gov/js/1gov-catalog.js binds the type select and search instead. #}
+        {% if not Util_use1GovBranding() %}
         $('#typeCourse').change(function () {
             setCookie('catalog[' + current_catalogue + '].type_course', this.value, 60);
             callAjaxCatalog(getCookie('id_current_category'))
@@ -165,6 +167,7 @@
             event.preventDefault();
             handleSearch();
         });
+        {% endif %}
 
 
     });

@@ -364,12 +364,16 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   transform: scale(1.05);
 }
 
+/* 1Gov apps menu, measured from Gov ECMS / Gov InMail: 270px popover, two
+   columns of bare app icons (45px boxes, the image cropped at 160% because the
+   artwork carries its own padding), then a hairline and an outlined
+   Gov Workspace button. */
 .onegov-app-switcher-menu {
-  width: 288px !important; /* beats AdminLTE's .main-header .navbar-nav > li.dropdown > .dropdown-menu { width: auto } */
-  padding: 10px;
+  width: 18rem !important; /* 270px; beats AdminLTE's .main-header .navbar-nav > li.dropdown > .dropdown-menu { width: auto } */
+  padding: 0.625rem;
   border: 0 !important;
   border-radius: var(--og-radius);
-  background: var(--color-white);
+  background: var(--og-popover);
   transform-origin: top right;
   left: auto !important;
   right: 0 !important;
@@ -378,19 +382,19 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 
 /* Beats .theme-primary.light-skin .main-header .dropdown-menu (border + shadow) */
 .theme-primary.light-skin .main-header .dropdown-menu.onegov-app-switcher-menu {
-  border: 0 !important;
-  box-shadow: 0 0 0 1px rgba(50, 51, 56, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid var(--og-border-subtle) !important;
+  box-shadow: var(--og-shadow-popover) !important;
 }
 
 .dropdown-menu.onegov-app-switcher-menu {
-  padding: 10px !important;
-  font-size: 14px !important;
+  padding: 0.625rem !important;
+  font-size: var(--og-text-sm) !important;
 }
 
 .onegov-apps-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .onegov-app-item {
@@ -398,87 +402,114 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  text-align: center;
-  text-decoration: none !important;
-  color: var(--color-dark) !important;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  gap: 0.5rem;
+  min-width: 0;
   padding: 0;
   border-radius: var(--og-radius);
+  text-align: center;
+  text-decoration: none !important;
+  color: var(--og-foreground) !important;
 }
 
-.onegov-app-item:hover {
-  /* transform: translateY(-2px);
-  background-color: var(--color-ui-riverstone); */
+.onegov-app-item:focus-visible,
+.onegov-admin-btn:focus-visible {
+  outline: 2px solid var(--og-ring);
+  outline-offset: 2px;
 }
 
 .onegov-app-logo-box {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  overflow: hidden;
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--og-primary) 10%, transparent); /* var(--color-primary) at 10% */
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--og-radius-xl);
+  overflow: hidden;
+  background: transparent;
 }
 
 .onegov-app-logo {
-  width: 40px;
-  height: 40px;
+  flex: 0 0 auto;
+  width: 160%;
+  height: 160%;
+  max-width: none;
   object-fit: contain;
-  transform: scale(1.25);
+}
+
+/* Gov Calendar: no artwork, a calendar icon on a green tile */
+.onegov-app-logo-box--icon {
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+.onegov-app-logo-box--icon svg {
+  width: 1.875rem;
+  height: 1.875rem;
 }
 
 .onegov-app-name {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  color: var(--color-dark);
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.onegov-app-item:hover .onegov-app-name {
+  color: var(--og-foreground);
 }
 
 .onegov-app-switcher-divider {
-  height: 1px;
-  background-color: var(--color-ui-grey);
-  margin: 0;
-}
-
-.onegov-admin-btn-wrapper {
   grid-column: 1 / -1;
-  display: grid;
-  gap: 16px;
+  height: 1px;
+  margin: 0;
+  background-color: var(--og-border);
 }
 
 .onegov-admin-btn {
+  grid-column: 1 / -1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  border: 1px solid var(--color-primary);
-  color: var(--color-white) !important;
-  background-color: var(--color-primary);
-  height: 36px;
-  padding: 0 10px;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: var(--og-radius);
-  text-decoration: none !important;
-  transition: all 0.2s ease;
+  gap: 0.375rem;
   width: 100%;
-  text-align: center;
-  box-sizing: border-box;
-}
-
-.onegov-admin-btn .onegov-admin-icon {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  background: transparent;
+  color: var(--og-foreground) !important;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  text-decoration: none !important;
+  transition: background-color 0.15s ease;
 }
 
 .onegov-admin-btn:hover {
-  background-color: var(--color-primary-dark, var(--og-primary));
-  color: var(--color-white) !important;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--og-primary) 15%, transparent);
+  background: var(--og-accent);
+  color: var(--og-foreground) !important;
+}
+
+.onegov-admin-btn__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  overflow: hidden;
+}
+
+.onegov-admin-btn__icon img {
+  flex: 0 0 auto;
+  width: 160%;
+  height: 160%;
+  max-width: none;
+  object-fit: contain;
 }
 
 /*----- 1Gov LMS/Admin Shell: Header + Sidebar -----*/
@@ -2039,8 +2070,9 @@ body.sidebar-collapse {
 }
 
 .onegov-apps-sidebar-icon-box {
-  width: 44px;
-  height: 44px;
+  flex: 0 0 auto;
+  width: 2.75rem; /* 41px, as in the Gov ECMS rail */
+  height: 2.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2075,10 +2107,33 @@ body.sidebar-collapse {
 }
 
 .onegov-apps-sidebar-logo {
-  width: 48px;
-  height: 48px;
+  flex: 0 0 auto;
+  width: 160%;
+  height: 160%;
+  max-width: none;
   object-fit: contain;
-  transform: scale(1.5);
+}
+
+/* Gov Calendar: no artwork, a calendar icon on a green tile */
+.onegov-apps-sidebar-icon-box--icon {
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+.onegov-apps-sidebar-icon-box--icon svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* Gov Workspace: its artwork on a grey tile (ECMS rail) */
+.onegov-apps-sidebar-icon-box.onegov-workspace-box {
+  border-radius: var(--og-radius-md);
+  background: var(--og-muted);
+}
+
+.onegov-workspace-box .onegov-apps-sidebar-logo {
+  width: 136%;
+  height: 136%;
 }
 
 .onegov-apps-sidebar-name {
@@ -2087,11 +2142,16 @@ body.sidebar-collapse {
   -webkit-line-clamp: 2;
   overflow: hidden;
   max-width: 100%;
-  font-size: 0.7rem;
+  color: var(--og-muted-foreground);
+  font-size: 0.8rem; /* 12px */
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
   overflow-wrap: break-word;
+}
+
+.onegov-apps-sidebar-item:hover .onegov-apps-sidebar-name {
+  color: var(--og-foreground);
 }
 
 .onegov-apps-sidebar-top-group {
@@ -3129,46 +3189,23 @@ html[data-theme="light"] {
    1Gov App Switcher Dropdown Header & Dark Mode Support
    ========================================================================== */
 .onegov-app-switcher-header {
-  margin-bottom: 18px; /* gap 10px + space-y-2 8px */
+  margin-bottom: 0.5rem;
 }
 
 .onegov-app-switcher-title {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  color: var(--color-dark, #1f2937);
   display: block;
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  line-height: 1.25rem;
 }
 
+/* dark mode: the --og-* tokens flip with the theme; only the popover frame
+   needs answering the shared dark dropdown rules */
 body.dark-skin .onegov-app-switcher-menu,
 html[data-theme="dark"] .onegov-app-switcher-menu {
-  background-color: #1f2428 !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4) !important;
-}
-
-body.dark-skin .onegov-app-switcher-header,
-html[data-theme="dark"] .onegov-app-switcher-header {
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-body.dark-skin .onegov-app-switcher-title,
-html[data-theme="dark"] .onegov-app-switcher-title,
-body.dark-skin .onegov-app-name,
-html[data-theme="dark"] .onegov-app-name,
-body.dark-skin .onegov-app-item,
-html[data-theme="dark"] .onegov-app-item {
-  color: var(--og-muted) !important;
-}
-
-body.dark-skin .onegov-app-item:hover,
-html[data-theme="dark"] .onegov-app-item:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-body.dark-skin .onegov-app-switcher-divider,
-html[data-theme="dark"] .onegov-app-switcher-divider {
-  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: var(--og-border) !important;
+  background-color: var(--og-popover) !important;
 }
 
 /* ==========================================================================

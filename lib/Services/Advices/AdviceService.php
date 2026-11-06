@@ -1,9 +1,9 @@
 <?php
 
-namespace FormaLms\lib\Services\Advices;
+namespace Tangerine365\lib\Services\Advices;
 
-use FormaLms\lib\Interfaces\Accessible;
-use FormaLms\lib\Services\BaseService;
+use Tangerine365\lib\Interfaces\Accessible;
+use Tangerine365\lib\Services\BaseService;
 
 
 
@@ -94,14 +94,14 @@ class AdviceService extends BaseService implements Accessible
 
             $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT', false);
             $msg_composer->setBodyLangText('email', '_ALERT_TEXT', [
-                '[url]' => \FormaLms\lib\Get::site_url(),
+                '[url]' => \Tangerine365\lib\Get::site_url(),
                 '[course]' => $GLOBALS['course_descriptor']->getValue('name'),
                 '[title]' => stripslashes($title),
                 '[text]' => stripslashes($description),
             ]);
 
             $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_SMS', [
-                '[url]' => \FormaLms\lib\Get::site_url(),
+                '[url]' => \Tangerine365\lib\Get::site_url(),
                 '[course]' => $GLOBALS['course_descriptor']->getValue('name'),
                 '[title]' => stripslashes($title),
                 '[text]' => stripslashes($description),

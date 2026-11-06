@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Challenge table rows (ChallengePresenter::rows()): the page and every
 // write's JSON answer render them the same way.
 ?>

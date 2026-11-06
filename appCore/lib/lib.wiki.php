@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CoreWikiAdmin
 {
@@ -24,7 +25,7 @@ class CoreWikiAdmin
 
     public function __construct($source_platform)
     {
-        $this->lang = FormaLanguage::createInstance('wiki', 'framework');
+        $this->lang = Tangerine365Language::createInstance('wiki', 'framework');
         $this->source_platform = $source_platform;
         $this->wikiManager = new CoreWikiManager();
     }
@@ -247,7 +248,7 @@ class CoreWikiAdmin
         $res .= $form->getTextfield($this->lang->def('_TITLE'), 'title', 'title', 255, $title);
         $res .= $form->getSimpleTextarea($this->lang->def('_DESCRIPTION'), 'description', 'description', $description);
 
-        if (FormaLms\lib\Get::cur_plat() !== 'framework') {
+        if (Tangerine365\lib\Get::cur_plat() !== 'framework') {
             $res .= $form->getHidden('public', 'public', 1);
         }
 
@@ -412,7 +413,7 @@ class CoreWikiAdmin
         $info = $this->wikiManager->getCategoryInfo($cat_id);
         $cat_title = $info['title'];
 
-        $doc = new FormaDOMDocument('1.0');
+        $doc = new Tangerine365DOMDocument('1.0');
         $root = $doc->createElement('FAQCATEGORY');
         $doc->appendChild($root);
 
@@ -769,11 +770,11 @@ class CoreWikiPublic
 
     public function __construct($wiki_id)
     {
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $this->wiki_id = (int) $wiki_id;
         $this->session->set('editor_in_wiki', $wiki_id);
         $this->session->save();
-        $this->lang = FormaLanguage::createInstance('wiki', 'framework');
+        $this->lang = Tangerine365Language::createInstance('wiki', 'framework');
         $this->wikiManager = new CoreWikiManager();
 
         $this->wikiLangSetup();
@@ -808,7 +809,7 @@ class CoreWikiPublic
         $res = '';
 
         /*
-        if (FormaLms\lib\Get::cur_plat() == 'cms') {
+        if (Tangerine365\lib\Get::cur_plat() == 'cms') {
             $res=getCmsTitleArea($text, $image = '', $alt_image = '');
         }
         else {
@@ -1242,8 +1243,8 @@ class CoreWikiPublic
     {
         $res = false;
 
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $acl = new FormaACL();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $acl = new Tangerine365ACL();
         $role_id = '/framework/wiki/' . $wiki_id . '/' . $perm;
 
         if (($role_id != '') && ($acl->getRoleST($role_id) != false)) {
@@ -1353,7 +1354,7 @@ class CoreWikiPublic
         require_once _base_ . '/lib/lib.form.php';
         require_once _adm_ . '/lib/lib.wiki_revision.php';
         $res = '';
-        $lang = FormaLanguage::createInstance('wiki', 'framework');
+        $lang = Tangerine365Language::createInstance('wiki', 'framework');
         $um = &UrlManager::getInstance();
         $page_code = $this->getPageCode();
 
@@ -1466,7 +1467,7 @@ class CoreWikiPublic
         $rev = new WikiRevisionManager([$wiki_id, $page_info['page_id'], $wiki_lang]);
 
         if ($vis_item === false) {
-            $vis_item = FormaLms\lib\Get::sett('visuItem');
+            $vis_item = Tangerine365\lib\Get::sett('visuItem');
         }
 
         $table_caption = $this->lang->def('_HISTORY');
@@ -1991,7 +1992,7 @@ class CoreWikiManager
 
         // Delete wiki roles
         $role_id = '/framework/wiki/' . (int) $wiki_id . '/';
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $acl_manager->deleteRoleFromPath($role_id);
     }
 
@@ -2004,7 +2005,7 @@ class CoreWikiManager
     {
         $res = [];
         $pl = $this->getWikiPermList();
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();;
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();;
 
         foreach ($pl as $key => $val) {
             $role_id = '/framework/wiki/' . $wiki_id . '/' . $val;
@@ -2024,7 +2025,7 @@ class CoreWikiManager
     public function saveWikiPerm($wiki_id, $selected_items, $database_items)
     {
         $pl = $this->getWikiPermList();
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();;
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();;
         foreach ($pl as $key => $val) {
             if ((isset($selected_items[$val])) && (is_array($selected_items[$val]))) {
                 $role_id = '/framework/wiki/' . $wiki_id . '/' . $val;
@@ -2059,14 +2060,14 @@ class CoreWikiManager
         $res = [];
 
         require_once _base_ . '/lib/lib.domxml.php';
-        $xml_doc = new FormaDOMDocument();
+        $xml_doc = new Tangerine365DOMDocument();
 
         if (!$xml_doc) {
             return false;
         }
 
         if ($xml_doc->load($filename)) {
-            $xpath = new FormaDOMXPath($xml_doc);
+            $xpath = new Tangerine365DOMXPath($xml_doc);
 
             $cat_info = [];
             $category_node = $xpath->query('/FAQCATEGORY');
@@ -2471,7 +2472,7 @@ class CoreWikiManager
     {
         $res = [];
 
-        $lang_arr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
         if ($include_other) {
             $res['other'] = Lang::t('_OTHER_LANGUAGE', 'wiki');

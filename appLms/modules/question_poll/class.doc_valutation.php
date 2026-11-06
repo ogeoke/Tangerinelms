@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-if (!defined('IN_FORMA')) {
+if (!defined('IN_TANGERINE365')) {
     exit('You cannot access this file directly');
 }
 
@@ -54,7 +55,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
      */
     public function _lineAnswer($i)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         $GLOBALS['page']->add('<tr class="line_answer">'
             . '<td class="image">'
@@ -78,7 +79,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
      */
     public function _lineModAnswer($i)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         $GLOBALS['page']->add('<tr class="line_answer">'
             . '<td class="image">', 'content');
@@ -106,7 +107,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
      */
     public function create($id_poll, $back_poll)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_poll));
@@ -114,8 +115,8 @@ class DocValutation_QuestionPoll extends QuestionPoll
         if (isset($_POST['add_question'])) {
             //insert the new question
 
-            $min_value = FormaLms\lib\Get::req('min_value', DOTY_INT, 0);
-            $max_value = FormaLms\lib\Get::req('max_value', DOTY_INT, 0);
+            $min_value = Tangerine365\lib\Get::req('min_value', DOTY_INT, 0);
+            $max_value = Tangerine365\lib\Get::req('max_value', DOTY_INT, 0);
             $step_value = (float) str_replace(',', '.', $_POST['step_value']);
 
             $i = $min_value;
@@ -210,7 +211,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
      */
     public function edit($back_poll)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_poll));
@@ -236,8 +237,8 @@ class DocValutation_QuestionPoll extends QuestionPoll
                 $_POST['is_correct'] = -1;
             }
 
-            $min_value = FormaLms\lib\Get::req('min_value', DOTY_INT, 0);
-            $max_value = FormaLms\lib\Get::req('max_value', DOTY_INT, 0);
+            $min_value = Tangerine365\lib\Get::req('min_value', DOTY_INT, 0);
+            $max_value = Tangerine365\lib\Get::req('max_value', DOTY_INT, 0);
             $step_value = (float) str_replace(',', '.', $_POST['step_value']);
 
             if ($min_value >= $max_value || $step_value == 0) {
@@ -399,7 +400,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
      */
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         $shuffle_answer = (bool) $shuffle_answer;
         $freeze = (bool) $freeze;
@@ -473,7 +474,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
      */
     public function playReport($num_quest, $tot_tracks, &$valid_track)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _lms_ . '/lib/lib.course.php';
 
@@ -601,7 +602,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
 
     public function export_CSV($num_quest, $tot_tracks, &$valid_track)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _lms_ . '/lib/lib.course.php';
 

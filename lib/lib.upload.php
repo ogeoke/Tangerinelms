@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category    File managment
@@ -24,7 +25,7 @@ $ftpConn = null;    // Chache for the last connection
 
 function sl_open_fileoperations()
 {
-    $uploadType = FormaLms\lib\Get::cfg('uploadType');
+    $uploadType = Tangerine365\lib\Get::cfg('uploadType');
     if ($uploadType == 'ftp') {
         return sl_open_fileoperations_ftp();
     } elseif ($uploadType == 'cgi') {
@@ -36,7 +37,7 @@ function sl_open_fileoperations()
 
 function sl_close_fileoperations()
 {
-    $uploadType = FormaLms\lib\Get::cfg('uploadType');
+    $uploadType = Tangerine365\lib\Get::cfg('uploadType');
     if ($uploadType == 'ftp') {
         return sl_close_fileoperations_ftp();
     } elseif ($uploadType == 'cgi') {
@@ -48,7 +49,7 @@ function sl_close_fileoperations()
 
 function sl_mkdir($path, $mode=0777)
 {
-    $uploadType = FormaLms\lib\Get::cfg('uploadType');
+    $uploadType = Tangerine365\lib\Get::cfg('uploadType');
 
     if ($uploadType == 'ftp') {
         return sl_mkdir_ftp($path, $mode);
@@ -63,7 +64,7 @@ function sl_mkdir($path, $mode=0777)
 
 function sl_fopen($filename, $mode)
 {
-    $uploadType = FormaLms\lib\Get::cfg('uploadType');
+    $uploadType = Tangerine365\lib\Get::cfg('uploadType');
 
     $mfirst = $mode[0];
     if ($uploadType == 'ftp' && $mfirst != 'r') {
@@ -81,18 +82,18 @@ function sl_fopen($filename, $mode)
 
 function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
 {
-    $uploadType = FormaLms\lib\Get::cfg('uploadType', null);
+    $uploadType = Tangerine365\lib\Get::cfg('uploadType', null);
 
     //check if file being uploaded is an executable or we application file
     if(Validator::isExecutableOrWebAppFile($srcFile)){
-        \FormaLms\lib\Forma::addError("Error: The file type is not allowed. Please upload a valid file.");
+        \Tangerine365\lib\Tangerine365::addError("Error: The file type is not allowed. Please upload a valid file.");
         return false;
     }
 
     // check if the mime type is allowed by the whitelist
     // if the whitelist is empty all types are accepted
     require_once _lib_ . '/lib.mimetype.php';
-    $upload_whitelist = FormaLms\lib\Get::sett('file_upload_whitelist', 'rar,exe,zip,jpg,gif,png,txt,csv,rtf,xml,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,pdf,xps,mp4,mp3,flv,swf,mov,wav,ogg,flac,wma,wmv,jpeg,m4v,mkv');
+    $upload_whitelist = Tangerine365\lib\Get::sett('file_upload_whitelist', 'rar,exe,zip,jpg,gif,png,txt,csv,rtf,xml,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,pdf,xps,mp4,mp3,flv,swf,mov,wav,ogg,flac,wma,wmv,jpeg,m4v,mkv');
     $upload_whitelist_arr = explode(',', trim($upload_whitelist, ','));
     if (!empty($upload_whitelist_arr)) {
         $valid_ext = false;
@@ -120,7 +121,7 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
             $file_mime_type = mime_content_type($srcFile);
         }
         if (!$valid_ext || !in_array($file_mime_type, $mimetype_arr)) {
-            \FormaLms\lib\Forma::addError(Lang::t('_UPLOAD_INVALID_MIMETYPE'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_UPLOAD_INVALID_MIMETYPE'));
 
             return false;
         }
@@ -146,14 +147,14 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
 
 function api_sl_upload($srcFile, $dstFile, $file_ext = '', $isScorm = false)
 {
-    $laravelApiUrl = FormaLms\lib\Get::cfg('fsuploadurl');
+    $laravelApiUrl = Tangerine365\lib\Get::cfg('fsuploadurl');
     $headers = [
         'Accept: application/json',
-        'TANGERINE-LMS-TOKEN: '. FormaLms\lib\Get::cfg('fstoken'),
+        'TANGERINE-LMS-TOKEN: '. Tangerine365\lib\Get::cfg('fstoken'),
     ];
 
     if (!file_exists($srcFile)) {
-        \FormaLms\lib\Forma::addError("Error: Source file does not exist.");
+        \Tangerine365\lib\Tangerine365::addError("Error: Source file does not exist.");
         return false;
     }
 
@@ -219,11 +220,11 @@ function api_sl_upload($srcFile, $dstFile, $file_ext = '', $isScorm = false)
 
 function api_delete($path)
 {
-    $laravelApiUrl = FormaLms\lib\Get::cfg('fsdeleteurl');
+    $laravelApiUrl = Tangerine365\lib\Get::cfg('fsdeleteurl');
     $headers = [
         'Accept: application/json',
         'Content-Type: application/json',
-        'TANGERINE-LMS-TOKEN: '. FormaLms\lib\Get::cfg('fstoken'),
+        'TANGERINE-LMS-TOKEN: '. Tangerine365\lib\Get::cfg('fstoken'),
     ];
 
     $postData = json_encode([
@@ -278,7 +279,7 @@ function api_delete($path)
 
 function sl_touch($filename, $time)
 {
-    $uploadType = FormaLms\lib\Get::cfg('uploadType');
+    $uploadType = Tangerine365\lib\Get::cfg('uploadType');
     if ($uploadType == 'ftp') {
         return true;
     } elseif ($uploadType == 'cgi') {
@@ -330,7 +331,7 @@ function sl_chmod($filename, $mode)
 
 function sl_copy($srcFile, $dstFile)
 {
-    $uploadType = FormaLms\lib\Get::cfg('uploadType');
+    $uploadType = Tangerine365\lib\Get::cfg('uploadType');
     if ($uploadType == 'ftp') {
         return sl_upload_ftp(_files_ . $srcFile, $dstFile);
     } elseif ($uploadType == 'cgi') {
@@ -355,7 +356,7 @@ function sl_upload_fs($srcFile, $dstFile, $root = _files_)
     }
     $re = move_uploaded_file($srcFile, $root . $dstFile);
     if (!$re) {
-        \FormaLms\lib\Forma::addError(Lang::t("Error on move_uploaded_file from: $srcFile to " . $dstFile));
+        \Tangerine365\lib\Tangerine365::addError(Lang::t("Error on move_uploaded_file from: $srcFile to " . $dstFile));
     }
     chmod($root . $dstFile,0777);
 
@@ -409,14 +410,14 @@ function sl_copyr($source, $dest)
 /** Ftp implementation **/
 function sl_open_fileoperations_ftp()
 {
-    $ftpuser = FormaLms\lib\Get::cfg('ftpuser');
-    $ftppass = FormaLms\lib\Get::cfg('ftppass');
-    $ftphost = FormaLms\lib\Get::cfg('ftphost');
-    $ftpport = FormaLms\lib\Get::cfg('ftpport');
+    $ftpuser = Tangerine365\lib\Get::cfg('ftpuser');
+    $ftppass = Tangerine365\lib\Get::cfg('ftppass');
+    $ftphost = Tangerine365\lib\Get::cfg('ftphost');
+    $ftpport = Tangerine365\lib\Get::cfg('ftpport');
 
     $result = false;
 
-    $timeout = FormaLms\lib\Get::cfg('ftptimeout', 0);
+    $timeout = Tangerine365\lib\Get::cfg('ftptimeout', 0);
     if ($timeout == 0) {
         $timeout = ini_get('max_execution_time');
         if ($timeout == 0) {
@@ -448,7 +449,7 @@ function sl_close_fileoperations_ftp()
 
 function sl_upload_ftp($srcFile, $dstFile, $root = _folder_files_)
 {
-    $ftppath = FormaLms\lib\Get::cfg('ftppath') . $root;
+    $ftppath = Tangerine365\lib\Get::cfg('ftppath') . $root;
     $ftpConn = $GLOBALS['ftpConn'];
     if (!ftp_put($ftpConn, $ftppath . $dstFile, $srcFile, FTP_BINARY)) {
         return false;
@@ -466,7 +467,7 @@ function sl_upload_ftp($srcFile, $dstFile, $root = _folder_files_)
 
 function sl_mkdir_ftp($path, $mode = false)
 {
-    $ftppath = FormaLms\lib\Get::cfg('ftppath') . _folder_files_;
+    $ftppath = Tangerine365\lib\Get::cfg('ftppath') . _folder_files_;
     $ftpConn = $GLOBALS['ftpConn'];
     if (!@ftp_mkdir($ftpConn, $ftppath . $path)) {
         return false;
@@ -487,7 +488,7 @@ function sl_mkdir_ftp($path, $mode = false)
 function sl_fopen_ftp($file, $mode)
 {
     // only create file then open it with fopen
-    $ftppath = FormaLms\lib\Get::cfg('ftppath') . _folder_files_;
+    $ftppath = Tangerine365\lib\Get::cfg('ftppath') . _folder_files_;
     $ftpConn = $GLOBALS['ftpConn'];
     if (!file_exists(_files_ . $file)) {
         if (!ftp_put($ftpConn, $ftppath . $file, dirname(__FILE__) . '/nullfile', FTP_BINARY)) {
@@ -535,7 +536,7 @@ function sl_upload_cgi($srcFile, $dstFile)
  **/
 function sl_unlink($path)
 {
-    $uploadType = FormaLms\lib\Get::cfg('uploadType', null);
+    $uploadType = Tangerine365\lib\Get::cfg('uploadType', null);
 
     if ($uploadType == 'fs' || $uploadType == 'ftp' || $uploadType == null) {
         if (!file_exists(_files_ . $path)) {

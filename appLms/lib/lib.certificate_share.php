@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Sharing a certificate: a verification code for each certificate a learner got, a public page where anyone can check that the certificate is real
@@ -62,7 +62,7 @@ class CertificateShare
 
     public static function verifyUrl(string $code): string
     {
-        return rtrim(\FormaLms\lib\Get::site_url(), '/') . '/appLms/verify.php?c=' . rawurlencode($code);
+        return rtrim(\Tangerine365\lib\Get::site_url(), '/') . '/appLms/verify.php?c=' . rawurlencode($code);
     }
 
     /**
@@ -97,7 +97,7 @@ class CertificateShare
 
     public static function issuer(): string
     {
-        $name = trim((string)\FormaLms\lib\Get::sett('page_title', ''));
+        $name = trim((string)\Tangerine365\lib\Get::sett('page_title', ''));
 
         return $name !== '' ? $name : 'Tangerine365';
     }

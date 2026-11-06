@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 class NewsLms extends Model
 {
@@ -19,7 +20,7 @@ class NewsLms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -49,7 +50,7 @@ class NewsLms extends Model
         }
 
         $newsDetails = sql_fetch_assoc($res);
-        $currentUserIdsts = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $currentUserIdsts = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
         $viewer = $newsDetails['viewer'];
         $newsViewer = (is_string($viewer) && $viewer != false ? unserialize($viewer) : []);
         $intersect = array_intersect($currentUserIdsts, $newsViewer);
@@ -85,11 +86,11 @@ class NewsLms extends Model
         $limit = !empty($limit) ? " LIMIT $limit " : '';
 
         if ($ma->currentCanAccessObj('news')) {
-            $user_assigned = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+            $user_assigned = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
             $query_news = "
             SELECT idNews, publish_date, title, short_desc,long_desc, important, viewer
             FROM %lms_news_internal
-            WHERE language = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getLanguage() . "'
+            WHERE language = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getLanguage() . "'
             OR language = 'all'
             ORDER BY important DESC, publish_date DESC $limit";
             $re_news = sql_query($query_news);

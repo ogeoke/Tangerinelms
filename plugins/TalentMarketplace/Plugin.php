@@ -10,7 +10,7 @@ namespace Plugin\TalentMarketplace;
  * AI is optional and always goes through the Knowledge AI Assistant (ProviderFactory), which counts the tokens, applies the monthly
  * allowance and owns the on/off switch. Without it the marketplace works with plain-text explanations.
  */
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     /** Administrator Profile permissions, all enforced by TalentmarketplaceAdmController. */
     public const ADMIN_PERMISSIONS = ['view', 'manage', 'review'];
@@ -136,7 +136,7 @@ class Plugin extends \FormaPlugin
 
     private static function registerMenus(): void
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         // the HR screens, under Users next to Company Roles; the administrator profiles decide who sees them (permissions view, manage, review)
         self::addMenu(
             ['name' => '_TALENT_MARKETPLACE', 'idParent' => 1, 'ofPlatform' => 'framework'],
@@ -161,7 +161,7 @@ class Plugin extends \FormaPlugin
      */
     private static function ensureLmsMenuAudience(): void
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $role = $acl->getRole(false, '/lms/course/public/talentmarketplace/view');
         if (empty($role)) {
             return;   // the entry is made by registerMenus

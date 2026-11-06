@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\EventRegistry;
 use Plugin\Gamification\Events\NormalizedEvent;
@@ -67,7 +67,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * lo_type is set only when Forma's objectType is one the registry knows;
  * an unfamiliar type still emits (without lo_type).
  */
-final class LearningObjectCompletionEventAdapter implements FormaEventAdapter
+final class LearningObjectCompletionEventAdapter implements Tangerine365EventAdapter
 {
     public const COMPLETED = ['completed', 'passed'];
 

@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -44,7 +45,7 @@ if ($is_editing) {
 }
 
 
-$userLevelId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+$userLevelId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 if (in_array($userLevelId, [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], true)) {
     echo Form::getDropdown(
         Lang::t('_LEVEL', 'admin_directory'),

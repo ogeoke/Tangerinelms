@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Plugin\Marketplace;
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
 class Marketplace
 {

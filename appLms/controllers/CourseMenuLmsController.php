@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CourseMenuLmsController extends LmsController
 {
@@ -41,15 +42,15 @@ class CourseMenuLmsController extends LmsController
 
         // url accesso al corso http://forma/appLms/index.php?r=course/show&course_id=1
 
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $this->idCourse) {
-            $db = \FormaLms\db\DbConn::getInstance();
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() && $this->idCourse) {
+            $db = \Tangerine365\db\DbConn::getInstance();
 
             $query_course = 'SELECT name, img_course FROM %lms_course WHERE idCourse = ' . $this->idCourse . ' ';
             $course_data = $db->query($query_course);
-            $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
+            $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
             while ($course = $db->fetch_obj($course_data)) {
                 $course_name = $course->name;
-                $course_img = (empty($course->img_course) || is_null($course->img_course)) ? FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path_course . $course->img_course;
+                $course_img = (empty($course->img_course) || is_null($course->img_course)) ? Tangerine365\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path_course . $course->img_course;
             }
 
             // get select menu
@@ -66,7 +67,7 @@ class CourseMenuLmsController extends LmsController
                 ];
                 $id_list[] = '"menu_lat_' . $main->id . '"';
             }
-            $main_menu_id = FormaLms\lib\Get::req('main_menu_id', DOTY_INT, '') ? FormaLms\lib\Get::req('main_menu_id', DOTY_INT, '') : $menu_module[0]['id_menu'];
+            $main_menu_id = Tangerine365\lib\Get::req('main_menu_id', DOTY_INT, '') ? Tangerine365\lib\Get::req('main_menu_id', DOTY_INT, '') : $menu_module[0]['id_menu'];
             // horizontal menu
 
             $menu_horizontal = [];
@@ -93,8 +94,8 @@ class CourseMenuLmsController extends LmsController
 
             $user_stats = [];
             if (!$this->session->has('is_ghost') || $this->session->get('is_ghost') !== true) {
-                if (\FormaLms\lib\Forma::course()->getValue('show_time') == 1) {
-                    $tot_time_sec = TrackUser::getUserPreviousSessionCourseTime(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $this->session->get('idCourse'));
+                if (\Tangerine365\lib\Tangerine365::course()->getValue('show_time') == 1) {
+                    $tot_time_sec = TrackUser::getUserPreviousSessionCourseTime(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $this->session->get('idCourse'));
                     $partial_time_sec = TrackUser::getUserCurrentSessionCourseTime($this->session->get('idCourse'));
                     $tot_time_sec += $partial_time_sec;
 
@@ -127,7 +128,7 @@ class CourseMenuLmsController extends LmsController
             }
 
             // who is online ---------------------------------------------------------
-            $user_stats['who_is_online']['type'] = \FormaLms\lib\Forma::course()->getValue('show_who_online');
+            $user_stats['who_is_online']['type'] = \Tangerine365\lib\Tangerine365::course()->getValue('show_who_online');
             $user_stats['who_is_online']['user_online_n'] = TrackUser::getWhoIsOnline($this->session->get('idCourse'));
 
             // print first pannel
@@ -161,16 +162,16 @@ class CourseMenuLmsController extends LmsController
             }
 
             // print progress bar -------------------------------------------------
-            if (\FormaLms\lib\Forma::course()->getValue('show_progress') == 1) {
+            if (\Tangerine365\lib\Tangerine365::course()->getValue('show_progress') == 1) {
                 require_once _lms_ . '/lib/lib.stats.php';
                 $total = getNumCourseItems($this->session->get('idCourse'),
                     false,
-                    \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                    \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                     false);
-                $tot_complete = getStatStatusCount(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                $tot_complete = getStatStatusCount(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                     $this->session->get('idCourse'),
                     ['completed', 'passed']);
-                $tot_failed = getStatStatusCount(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                $tot_failed = getStatStatusCount(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                     $this->session->get('idCourse'),
                     ['failed']);
 
@@ -212,7 +213,7 @@ class CourseMenuLmsController extends LmsController
                 cout('<div class="col-sm-3">' . $logo_panel . '</div>', 'menu_over');
 
                 cout('<div class="col-sm-9" >', 'menu_over');
-                cout('<div class="col-md-7"><div><h1>' . \FormaLms\lib\Forma::course()->getValue('name') . '</h1></div></div>
+                cout('<div class="col-md-7"><div><h1>' . \Tangerine365\lib\Tangerine365::course()->getValue('name') . '</h1></div></div>
                         <div class="col-md-4"><div>' . $info_panel_progress . '</div></div>
                         <div class="col-md-1"><div><br> <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#formaModal"><i data-lucide="chart-column"></i></button></div></div>
                         ', 'menu_over');
@@ -223,7 +224,7 @@ class CourseMenuLmsController extends LmsController
                 cout('<div class="col-sm-3">' . $logo_panel . '</div>', 'menu_over');
 
                 cout('<div class="col-sm-9" >', 'menu_over');
-                cout('<div class="col-md-7"><div><h1>' . \FormaLms\lib\Forma::course()->getValue('name') . '</h1></div></div>', 'menu_over');
+                cout('<div class="col-md-7"><div><h1>' . \Tangerine365\lib\Tangerine365::course()->getValue('name') . '</h1></div></div>', 'menu_over');
 
                 cout('</div></div><br><br>&nbsp;', 'menu_over');
             }
@@ -240,14 +241,14 @@ class CourseMenuLmsController extends LmsController
 
     public function all()
     {
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $conditions = '';
         if (!empty($filter_text)) {
             $conditions = "AND cp.path_name LIKE '%" . sanitizeData($filter_text) . "%'";
         }
 
-        $user_coursepath = $this->model->getAllCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $conditions);
+        $user_coursepath = $this->model->getAllCoursepath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $conditions);
         $coursepath_courses = $this->model->getCoursepathCourseDetails(array_keys($user_coursepath));
 
         if (count($user_coursepath) > 0) {

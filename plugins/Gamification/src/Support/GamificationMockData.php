@@ -2,7 +2,7 @@
 
 namespace Plugin\Gamification\Support;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Single source of Phase 2 demonstration data for every LMS Gamification

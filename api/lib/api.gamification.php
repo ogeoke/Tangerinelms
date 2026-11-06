@@ -1,20 +1,21 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Get;
-use FormaLms\lib\FormaUser;
+use Tangerine365\lib\Get;
+use Tangerine365\lib\Tangerine365User;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/lib/lib.utils.php';
@@ -44,7 +45,7 @@ class Gamification_API extends API
     public function leaderboard($params)
     {
         try {
-            $currentUser = FormaUser::getCurrentUser();
+            $currentUser = Tangerine365User::getCurrentUser();
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
                 return ['success' => false, 'message' => 'User is not authenticated'];
@@ -168,7 +169,7 @@ class Gamification_API extends API
      */
     private function gate()
     {
-        $currentUser = FormaUser::getCurrentUser();
+        $currentUser = Tangerine365User::getCurrentUser();
         if ($currentUser->isAnonymous()) {
             http_response_code(401);
 

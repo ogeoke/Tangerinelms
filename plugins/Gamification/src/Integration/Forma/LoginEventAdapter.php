@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Repositories\LmsSourceRepository;
@@ -8,14 +8,14 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
 /**
  * core.user.logged_in -> user.login
  *
- * Sources (one canonical Forma event, payload ['user' => FormaUser,
+ * Sources (one canonical Forma event, payload ['user' => Tangerine365User,
  * 'authenticated' => bool, 'method' => string]):
  *   lib/lib.authenticationmanager.php login()       password / social plugins, after
  *       saveUser() put the user in the session and wrote core_user.lastenter;
  *       authenticated = false while a second factor is still required
  *   HomepageAdmController::validateotp()            the second factor verified (method "otp")
  *   HomepageAdmController::sso()                    a token sign-in that started a session (method "sso")
- * Older emitters without "authenticated" fall back to FormaUser::required2FA().
+ * Older emitters without "authenticated" fall back to Tangerine365User::required2FA().
  *
  * Genuine, complete sign-ins only: no anonymous user, no pending second
  * factor. Page loads, token validation (REST), session restoration, OTP
@@ -25,7 +25,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * persisted, so the password step and its OTP completion, or a redelivery,
  * resolve to one sign-in.
  */
-final class LoginEventAdapter implements FormaEventAdapter
+final class LoginEventAdapter implements Tangerine365EventAdapter
 {
     public function capture(string $formaEvent, array $args): array
     {

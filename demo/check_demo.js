@@ -17,7 +17,7 @@ async function signIn(browser, user, pw) {
     await page.waitForTimeout(1000);
     return page;
 }
-const stillSignedIn = (page) => !/logged_out|homepage\/login|FormaAuth/.test(page.url());
+const stillSignedIn = (page) => !/logged_out|homepage\/login|Tangerine365Auth/.test(page.url());
 const skipTour = async (page) => { const skip = page.locator('.enjoyhint_skip_btn'); await skip.first().waitFor({ timeout: 4000 }).catch(() => {}); if (await skip.count()) { await skip.first().click().catch(() => {}); await page.waitForTimeout(500); } };   // the LMS's first-visit guided tour
 const shot = async (page, name) => { if (shots) await page.screenshot({ path: shots + '/' + name + '.png', fullPage: false }).catch(() => {}); };
 const bodyText = async (page) => (await page.innerText('body').catch(() => '')).replace(/\s+/g, ' ');

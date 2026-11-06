@@ -261,7 +261,7 @@
                 grid.classList.toggle('plugin-grid--list', button.dataset.view === 'list');
             });
         });
-        fetch(<?php echo json_encode(FormaLms\lib\Get::rel_path() . '/ajax.adm_server.php?r=pluginmanager/getTableData'); ?>, {credentials: 'same-origin'}).then(function (response) {
+        fetch(<?php echo json_encode(Tangerine365\lib\Get::rel_path() . '/ajax.adm_server.php?r=pluginmanager/getTableData'); ?>, {credentials: 'same-origin'}).then(function (response) {
             if (!response.ok) throw new Error('Request failed');
             return response.json();
         }).then(function (payload) {

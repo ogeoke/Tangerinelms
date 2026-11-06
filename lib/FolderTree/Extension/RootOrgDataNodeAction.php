@@ -1,7 +1,7 @@
 <?php
-namespace FormaLms\lib\FolderTree\Extension;
+namespace Tangerine365\lib\FolderTree\Extension;
 
-use FormaLms\lib\FolderTree\FolderTreeAction;
+use Tangerine365\lib\FolderTree\FolderTreeAction;
 
 
 class RootOrgDataNodeAction extends FolderTreeAction{ 

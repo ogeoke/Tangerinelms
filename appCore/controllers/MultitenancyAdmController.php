@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class MultitenancyAdmController extends AdmController
 {
@@ -38,7 +38,7 @@ class MultitenancyAdmController extends AdmController
 
     public function packages()
     {
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_STRING, '')) {
             case 'ok':
                 Notification::success(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -70,7 +70,7 @@ class MultitenancyAdmController extends AdmController
 
     public function tenant_plugins()
     {
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_STRING, '')) {
             case 'ok':
                 Notification::success(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -102,7 +102,7 @@ class MultitenancyAdmController extends AdmController
     {
         $this->checkUserAccess();
 
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_STRING, '')) {
             case 'ok':
                 Notification::success(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -127,11 +127,11 @@ class MultitenancyAdmController extends AdmController
      */
     private function auditTenant($action, $summary, $eventType, $ok, ?array $resource = null, array $context = [], array $changes = [])
     {
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => 'tenant',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             'resource' => $resource,
             'context' => $context,
             'changes' => $changes,
@@ -140,12 +140,12 @@ class MultitenancyAdmController extends AdmController
 
     private function auditTenantResource($orgId, array $details = []): array
     {
-        return \FormaLms\lib\Audit\AuditLog::resource('tenant', (int)$orgId, $details['title'] ?? $details['org_name'] ?? null, array_filter(['label' => 'Tenant', 'code' => $details['orgCode'] ?? '']));
+        return \Tangerine365\lib\Audit\AuditLog::resource('tenant', (int)$orgId, $details['title'] ?? $details['org_name'] ?? null, array_filter(['label' => 'Tenant', 'code' => $details['orgCode'] ?? '']));
     }
 
     private function auditPackageResource($id, $name): array
     {
-        return \FormaLms\lib\Audit\AuditLog::resource('subscription_package', $id ?: null, $name ?: null, ['label' => 'Subscription Package']);
+        return \Tangerine365\lib\Audit\AuditLog::resource('subscription_package', $id ?: null, $name ?: null, ['label' => 'Subscription Package']);
     }
 
     private function checkUserAccess($redirect='index.php?r=adm/multitenancy/packages',$isAjax=false)
@@ -228,7 +228,7 @@ class MultitenancyAdmController extends AdmController
 
         $before = $this->model->getPackageById($id);
         $ok = (bool)$this->model->updatePackage($id, $this->requestObj);
-        $this->auditTenant('Subscription Package Edit', 'Subscription package updated', 'tenant.package_updated', $ok, $this->auditPackageResource($id, $this->requestObj['name'] ?? ($before['name'] ?? '')), [], \FormaLms\lib\Audit\AuditLog::diff((array)$before, (array)$this->requestObj, [
+        $this->auditTenant('Subscription Package Edit', 'Subscription package updated', 'tenant.package_updated', $ok, $this->auditPackageResource($id, $this->requestObj['name'] ?? ($before['name'] ?? '')), [], \Tangerine365\lib\Audit\AuditLog::diff((array)$before, (array)$this->requestObj, [
             'fields' => ['name', 'label', 'monthly_price', 'annual_discount', 'active_users_limit', 'admin_accounts_limit', 'course_limit', 'support_level', 'is_active', 'is_trial', 'trial_days'],
         ]));
         if ($ok) {
@@ -281,8 +281,8 @@ class MultitenancyAdmController extends AdmController
             'paystack_secret_key' => $req['paystack_secret_key'] ?? null,
         ];
         $this->auditTenant('Payment Settings Update', 'Subscription payment settings updated', 'tenant.payment_settings_updated', $ok,
-            \FormaLms\lib\Audit\AuditLog::resource('settings', null, 'Subscription payment settings', ['label' => 'Settings']), [],
-            \FormaLms\lib\Audit\AuditLog::diff($before, $after, ['values' => ['flutterwave_enabled' => ['0' => 'No', '1' => 'Yes'], 'paystack_enabled' => ['0' => 'No', '1' => 'Yes']]]));
+            \Tangerine365\lib\Audit\AuditLog::resource('settings', null, 'Subscription payment settings', ['label' => 'Settings']), [],
+            \Tangerine365\lib\Audit\AuditLog::diff($before, $after, ['values' => ['flutterwave_enabled' => ['0' => 'No', '1' => 'Yes'], 'paystack_enabled' => ['0' => 'No', '1' => 'Yes']]]));
         if ($ok) {
             Notification::success('Payment settings saved successfully', 'success');
         } else {
@@ -312,14 +312,14 @@ class MultitenancyAdmController extends AdmController
             Util::jump_to('index.php?r=adm/multitenancy/packages');
         }
 
-        $requestedPackageId = FormaLms\lib\Get::req('package_id', DOTY_INT, 0);
+        $requestedPackageId = Tangerine365\lib\Get::req('package_id', DOTY_INT, 0);
         if ($requestedPackageId > 0 && (int)$requestedPackageId !== (int)$package['id']) {
             Notification::error('The selected package does not match the active tenant subscription');
             Util::jump_to('index.php?r=adm/multitenancy/packages');
         }
 
         $tenantPlugins = $this->model->getTenantEntitledPlugins($tenantId);
-        $requestedDisabledPlugins = (array)FormaLms\lib\Get::req('disabled_plugins', DOTY_MIXED, []);
+        $requestedDisabledPlugins = (array)Tangerine365\lib\Get::req('disabled_plugins', DOTY_MIXED, []);
         $requiredPlugins = method_exists($this->model, 'getRequiredPackagePlugins') ? $this->model->getRequiredPackagePlugins() : [];
         $disabledPlugins = array_values(array_diff(array_unique(array_intersect($requestedDisabledPlugins, $tenantPlugins)), $requiredPlugins));
 
@@ -343,7 +343,7 @@ class MultitenancyAdmController extends AdmController
     {
         $this->checkUserAccess();
 
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_STRING, '')) {
             case 'ok':
                 Notification::success(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -363,7 +363,7 @@ class MultitenancyAdmController extends AdmController
 
     public function transactions()
     {
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_STRING, '')) {
             case 'ok':
                 Notification::success(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -388,8 +388,8 @@ class MultitenancyAdmController extends AdmController
     {
         $this->checkUserAccess(null, true);
 
-        $subscriptionId = FormaLms\lib\Get::req('id', DOTY_INT, 0);
-        $newStatus = FormaLms\lib\Get::req('status', DOTY_STRING, '');
+        $subscriptionId = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+        $newStatus = Tangerine365\lib\Get::req('status', DOTY_STRING, '');
 
         if ($subscriptionId <= 0) {
             $this->jsonError('Invalid subscription ID', 400);
@@ -445,10 +445,10 @@ class MultitenancyAdmController extends AdmController
         $this->checkUserAccess(null, true);
 
         try {
-            $packageId = FormaLms\lib\Get::req('package_id', DOTY_INT, 0);
-            $tenantId = FormaLms\lib\Get::req('tenant_id', DOTY_INT, 0);
-            $billingCycle = FormaLms\lib\Get::req('billing_cycle', DOTY_STRING, 'monthly');
-            $startDate = FormaLms\lib\Get::req('start_date', DOTY_MIXED, date('Y-m-d H:i:s'));
+            $packageId = Tangerine365\lib\Get::req('package_id', DOTY_INT, 0);
+            $tenantId = Tangerine365\lib\Get::req('tenant_id', DOTY_INT, 0);
+            $billingCycle = Tangerine365\lib\Get::req('billing_cycle', DOTY_STRING, 'monthly');
+            $startDate = Tangerine365\lib\Get::req('start_date', DOTY_MIXED, date('Y-m-d H:i:s'));
 
             if ($tenantId <= 0) {
                 $this->jsonError('Invalid tenant ID', 400);
@@ -718,7 +718,7 @@ class MultitenancyAdmController extends AdmController
     public function details()
     {
         $this->checkUserAccess(null);
-        $orgId = FormaLms\lib\Get::req('orgId', DOTY_INT, 0);
+        $orgId = Tangerine365\lib\Get::req('orgId', DOTY_INT, 0);
 
         if (!$orgId) {
             Notification::error('Invalid Tenant ID');
@@ -745,7 +745,7 @@ class MultitenancyAdmController extends AdmController
     {
         $this->checkUserAccess(null);
 
-        $orgId = FormaLms\lib\Get::req('orgId', DOTY_INT, 0);
+        $orgId = Tangerine365\lib\Get::req('orgId', DOTY_INT, 0);
         if (!$orgId) {
             Notification::error('Invalid Tenant ID');
             Util::jump_to('index.php?r=adm/multitenancy/tenants');
@@ -757,7 +757,7 @@ class MultitenancyAdmController extends AdmController
             Util::jump_to('index.php?r=adm/multitenancy/tenants');
         }
 
-        $requestedPlugins = (array)FormaLms\lib\Get::req('extra_plugins', DOTY_MIXED, []);
+        $requestedPlugins = (array)Tangerine365\lib\Get::req('extra_plugins', DOTY_MIXED, []);
         $packagePlugins = $this->model->getTenantPackagePlugins($orgId);
         $requiredPlugins = $this->model->getRequiredPackagePlugins();
         $extraPlugins = array_values(array_diff(array_unique($requestedPlugins), $packagePlugins, $requiredPlugins));
@@ -782,8 +782,8 @@ class MultitenancyAdmController extends AdmController
     {
         $this->checkUserAccess(null,true);
 
-        $orgId = FormaLms\lib\Get::req('orgId', DOTY_INT, 0);
-        $isAjax = FormaLms\lib\Get::req('is_ajax', DOTY_INT, 0);
+        $orgId = Tangerine365\lib\Get::req('orgId', DOTY_INT, 0);
+        $isAjax = Tangerine365\lib\Get::req('is_ajax', DOTY_INT, 0);
 
         if (!$orgId) {
             if ($isAjax) {

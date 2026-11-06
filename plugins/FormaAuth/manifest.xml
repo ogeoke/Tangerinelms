@@ -2,7 +2,7 @@
 <plugin_manifest>
 	<title>Forma Auth</title>
 	<author>Joint Technologies</author>
-	<name>FormaAuth</name>
+	<name>Tangerine365Auth</name>
 	<version>1.0</version>
 	<description>forma auth</description>
 	<category>authentication</category>

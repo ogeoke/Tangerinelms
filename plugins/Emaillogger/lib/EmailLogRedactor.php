@@ -10,7 +10,7 @@
 
 namespace Plugin\Emaillogger;
 
-use FormaLms\lib\Audit\AuditLog;
+use Tangerine365\lib\Audit\AuditLog;
 
 /**
  * Masks credentials in logged email data (passwords, OTPs, tokens, secret URL

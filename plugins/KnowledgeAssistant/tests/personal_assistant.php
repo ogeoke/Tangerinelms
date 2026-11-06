@@ -4,12 +4,12 @@
 // which questions are about the learner, the course rules, the answers, the embedding maths, the ranking, the indexer
 // and the way the chat service uses them.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 date_default_timezone_set('Europe/London'); // the clocks go back on 2026-10-25
 
 $stub = sys_get_temp_dir() . '/ka_personal_' . getmypid();
 @mkdir($stub, 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
+file_put_contents($stub . '/get.php', '<?php namespace Tangerine365\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
 require_once $stub . '/get.php';
 
 foreach (['Plugin\\KnowledgeAssistant\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeAssistant\\Core\\' => __DIR__ . '/../../KnowledgeAssistant/src/Core/'] as $prefix => $dir) {
@@ -23,7 +23,7 @@ foreach (['Plugin\\KnowledgeAssistant\\' => __DIR__ . '/../src/', 'Plugin\\Knowl
     });
 }
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
 use Plugin\KnowledgeAssistant\Core\Ai\AiResponse;
 use Plugin\KnowledgeAssistant\Core\Ai\EmbeddingProviderInterface;

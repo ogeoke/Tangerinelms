@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Repositories\LmsSourceRepository;
@@ -33,7 +33,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * and the approved events of one subscription, and any redelivery, are the
  * same occurrence; a re-enrolment after a removal has a new date.
  */
-final class CourseEnrollmentEventAdapter implements FormaEventAdapter
+final class CourseEnrollmentEventAdapter implements Tangerine365EventAdapter
 {
     public const STUDENT_LEVEL = 3;
 

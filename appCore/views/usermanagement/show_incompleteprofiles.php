@@ -62,9 +62,9 @@ $rel_action_bottom = '<a style="color:black;" id="remind_multi_bottom" href="aja
 $params = [
     'id' => 'incompleteprofileusers',
     'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/getincompleteprofileuserstabledata',
-    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
     'startIndex' => 0,
-    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'userid',
     'dir' => 'desc',
     'columns' => [

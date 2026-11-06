@@ -1,26 +1,26 @@
 <?php
 // Demo site: invented learners, three invented courses (made with the Course Creator's own course builder, so they are real LMS courses), enrolments, a little
 // AI usage so the usage screen has something to show. INVENTED data only. Run once after seed_core.php and seed_plugins.php.
-define('CORE', true); define('IN_FORMA', true); define('_deeppath_', '../');
+define('CORE', true); define('IN_TANGERINE365', true); define('_deeppath_', '../');
 chdir(dirname(__DIR__));
 require_once dirname(__DIR__) . '/base.php';
 require_once _base_ . '/lib/lib.bootstrap.php';
 Boot::init(BOOT_HOOKS);
 // there is no web session on the command line: an in-memory one stands in
-$sm = \FormaLms\lib\Session\SessionManager::getInstance();
+$sm = \Tangerine365\lib\Session\SessionManager::getInstance();
 $sp = new ReflectionProperty($sm, 'session');
 $sp->setAccessible(true);
 $sp->setValue($sm, new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
 require_once _plugins_ . '/CourseCreator/Plugin.php';
 \Plugin\CourseCreator\Plugin::bootstrap();
 
-$acl = new FormaACLManager();
+$acl = new Tangerine365ACLManager();
 $godId = (int)$acl->getUser(false, 'demoadmin')[0];
 // act as the platform administrator, as a signed-in session would
-$adminUser = \FormaLms\lib\FormaUser::createFormaUserFromLogin('demoadmin', getenv('DEMO_ADMIN_PASSWORD') ?: 'DemoAdmin2026x');
+$adminUser = \Tangerine365\lib\Tangerine365User::createFormaUserFromLogin('demoadmin', getenv('DEMO_ADMIN_PASSWORD') ?: 'DemoAdmin2026x');
 if (!is_object($adminUser)) { exit("cannot sign in as demoadmin\n"); }
 $adminUser->loadUserSectionST();
-\FormaLms\lib\FormaUser::setCurrentUser($adminUser);
+\Tangerine365\lib\Tangerine365User::setCurrentUser($adminUser);
 
 $learners = [['maria.santos', 'Maria', 'Santos'], ['tunde.bello', 'Tunde', 'Bello'], ['aisha.khan', 'Aisha', 'Khan'], ['jan.kowalski', 'Jan', 'Kowalski'], ['chidi.okafor', 'Chidi', 'Okafor'], ['lena.fischer', 'Lena', 'Fischer']];
 $password = getenv('DEMO_LEARNER_PASSWORD') ?: 'DemoLearner2026x';

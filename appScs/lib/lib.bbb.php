@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 include_once dirname(__FILE__) . '/lib.bbb.api.php';
 
@@ -38,9 +39,9 @@ class Bbb_Manager
 
     public function __construct()
     {
-        $this->server = FormaLms\lib\Get::sett('ConferenceBBB_server');
-        $this->port = FormaLms\lib\Get::sett('ConferenceBBB_port');
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->server = Tangerine365\lib\Get::sett('ConferenceBBB_server');
+        $this->port = Tangerine365\lib\Get::sett('ConferenceBBB_port');
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function _getRoomTable()
@@ -172,15 +173,15 @@ class Bbb_Manager
 
     public function getUrl($idConference, $room_type)
     {
-        $lang = FormaLanguage::createInstance('conference', 'lms');
+        $lang = Tangerine365Language::createInstance('conference', 'lms');
 
         $conf = new Conference_Manager();
 
         $conference = $conf->roomInfo($idConference);
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
-        $username = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
-        $u_info = $acl_manager->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
+        $username = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName();
+        $u_info = $acl_manager->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
         $user_email = $u_info[ACL_INFO_EMAIL];
 
         $query2 = 'SELECT * FROM ' . $this->_getRoomTable() . " WHERE idConference = '" . $idConference . "'";
@@ -202,10 +203,10 @@ class Bbb_Manager
 
         $name = $this->getRoomName($idConference);
 
-        $url = FormaLms\lib\Get::sett('ConferenceBBB_server', '');
-        $salt = FormaLms\lib\Get::sett('ConferenceBBB_salt', '');
-        $moderator_password = FormaLms\lib\Get::sett('ConferenceBBB_password_moderator', '');
-        $viewer_password = FormaLms\lib\Get::sett('ConferenceBBB_password_viewer', '');
+        $url = Tangerine365\lib\Get::sett('ConferenceBBB_server', '');
+        $salt = Tangerine365\lib\Get::sett('ConferenceBBB_salt', '');
+        $moderator_password = Tangerine365\lib\Get::sett('ConferenceBBB_password_moderator', '');
+        $viewer_password = Tangerine365\lib\Get::sett('ConferenceBBB_password_viewer', '');
         $response = BigBlueButton::createMeetingArray($username, $name, null, $moderator_password, $viewer_password, $salt, 'http://' . $url, $returnurl);
         if (checkPerm('mod', true)) {
             $password = $moderator_password;
@@ -355,7 +356,7 @@ class Bbb_Manager
     {
         require_once _base_ . '/lib/lib.json.php';
         require_once _base_ . '/lib/lib.fsock_wrapper.php';
-        $server = FormaLms\lib\Get::sett('ConferenceBBB_server', false);
+        $server = Tangerine365\lib\Get::sett('ConferenceBBB_server', false);
         $output = false;
         $_parname = ($parname ? $parname . '=' : '');
         if ($server && $service && $method) {
@@ -383,7 +384,7 @@ class Bbb_Manager
                         'Content-type' => 'application/x-www-form-urlencoded',
                     ];
                     $post = $_parname . urlencode($json->encode($params));
-                    $res_json = $fsock->post_request($url, FormaLms\lib\Get::sett('ConferenceBBB_port', '80'), $post, $other_header);
+                    $res_json = $fsock->post_request($url, Tangerine365\lib\Get::sett('ConferenceBBB_port', '80'), $post, $other_header);
                     if ($res_json) {
                         $output = $json->decode($res_json);
                     }
@@ -394,7 +395,7 @@ class Bbb_Manager
                 if ($method != 'login') {
                     $other_header[_BBB_AUTH_CODE] = $this->get_auth_code();
                 }
-                $res_json = $fsock->post_request($url, FormaLms\lib\Get::sett('ConferenceBBB_port', '80'), $post, $other_header);
+                $res_json = $fsock->post_request($url, Tangerine365\lib\Get::sett('ConferenceBBB_port', '80'), $post, $other_header);
                 if ($res_json) {
                     $output = $json->decode($res_json);
                 }
@@ -416,8 +417,8 @@ class Bbb_Manager
     public function api_login()
     {
         $params = new stdClass();
-        $params->account = FormaLms\lib\Get::sett('ConferenceBBB_user', '');
-        $params->password = FormaLms\lib\Get::sett('ConferenceBBB_password', '');
+        $params->account = Tangerine365\lib\Get::sett('ConferenceBBB_user', '');
+        $params->password = Tangerine365\lib\Get::sett('ConferenceBBB_password', '');
         $params->group = 'all';
         $res = $this->_api_request('auth', 'login', $params, 'request');
         $output = false;
@@ -436,8 +437,8 @@ class Bbb_Manager
     {
         $params = new stdClass();
         $params->authToken = $this->get_auth_code();
-        $params->account = FormaLms\lib\Get::sett('ConferenceBBB_user', '');
-        $params->password = FormaLms\lib\Get::sett('ConferenceBBB_password', '');
+        $params->account = Tangerine365\lib\Get::sett('ConferenceBBB_user', '');
+        $params->password = Tangerine365\lib\Get::sett('ConferenceBBB_password', '');
         $params->group = 'all';
         $res = $this->_api_request('auth', 'verify', $params, 'data');
         if ($res && $res->result) {
@@ -451,8 +452,8 @@ class Bbb_Manager
     {
         $params = new stdClass();
         $params->authToken = $this->get_auth_code();
-        $params->account = FormaLms\lib\Get::sett('ConferenceBBB_user', '');
-        $params->password = FormaLms\lib\Get::sett('ConferenceBBB_password', '');
+        $params->account = Tangerine365\lib\Get::sett('ConferenceBBB_user', '');
+        $params->password = Tangerine365\lib\Get::sett('ConferenceBBB_password', '');
         $params->group = 'all';
 
         return $this->_api_request('auth', 'logout', $params, 'data');
@@ -463,7 +464,7 @@ class Bbb_Manager
         $params = new stdClass();
 
         $params->ClientId = ''; //Optional - Provides the value of client ID if specifically assigned
-        $params->account = FormaLms\lib\Get::sett('ConferenceBBB_user', ''); //Optional - Defines the user ID with which the registered BBB user will start a meeting groupName Optional all Defines group name, default is all
+        $params->account = Tangerine365\lib\Get::sett('ConferenceBBB_user', ''); //Optional - Defines the user ID with which the registered BBB user will start a meeting groupName Optional all Defines group name, default is all
         $params->roomName = $display_name; //Optional - default - Defines Room name default is "default" agenda Optional Agenda of the meeting
         $params->meetingName = $display_name; //Optional - The name of the Meeting. Default is "From Third party Portal" displayName Optional This is to set the display name of host
         $params->joinEmailRequired = false; //Optional - true/false - Enables you to allow the attendees to join the meeting only on entering their email addresses; If it is set to true then joining the meeting without providing the email is disabled. Default is set to false audioVideo Optional av/audio/video/none Defines the audio and video settings av "Audio Video Allowed" none Audio-Video Disabled audio Audio Only video Video Only
@@ -516,7 +517,7 @@ class Bbb_Manager
         $params = new stdClass();
         $params->enterpriseName = 'bbb';
         $params->groupName = 'all';
-        $params->accountName = FormaLms\lib\Get::sett('ConferenceBBB_user', '');
+        $params->accountName = Tangerine365\lib\Get::sett('ConferenceBBB_user', '');
         $params->roomName = 'default';
         $params->startDate = date('M j, Y', fromDatetimeToTimestamp($startdate));
         $params->startHour = ($starthour > 12 ? $starthour - 12 : $starthour) . '';
@@ -570,7 +571,7 @@ class Bbb_Manager
 
         $params = new stdClass();
 
-        $params->account = FormaLms\lib\Get::sett('ConferenceBBB_user', ''); //Optional Defines the user ID with which the registered BBB user will start a meeting
+        $params->account = Tangerine365\lib\Get::sett('ConferenceBBB_user', ''); //Optional Defines the user ID with which the registered BBB user will start a meeting
         $params->groupName = 'all'; //Optional all Defines group name, default is "all"
         //$params->roomName = $name; //Optional default Defines Room name
         $params->scheduleId = $info_decoded->scheduleId; //Mandatory

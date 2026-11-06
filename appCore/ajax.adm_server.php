@@ -1,18 +1,19 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
 const CORE = true;
-const IN_FORMA = true;
+const IN_TANGERINE365 = true;
 const IS_AJAX = true;
 const _deeppath_ = '../';
 require __DIR__ . '/../base.php';
@@ -34,12 +35,12 @@ if (!function_exists('aout')) {
 }
 require_once _adm_ . '/lib/lib.permission.php';
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
 // load the correct module
 $aj_file = '';
-$mn = FormaLms\lib\Get::req('mn', DOTY_ALPHANUM, '');
-$plf = FormaLms\lib\Get::req('plf', DOTY_ALPHANUM, ($session->get('current_action_platform') ? $session->get('current_action_platform') : FormaLms\lib\Get::cur_plat()));
+$mn = Tangerine365\lib\Get::req('mn', DOTY_ALPHANUM, '');
+$plf = Tangerine365\lib\Get::req('plf', DOTY_ALPHANUM, ($session->get('current_action_platform') ? $session->get('current_action_platform') : Tangerine365\lib\Get::cur_plat()));
 
 $validatedRoute = getValidatedRoute($_GET['r'] ?? null);
 
@@ -52,8 +53,8 @@ if (!empty($GLOBALS['req'])) {
     $requesthandler->run(true);
 } else {
     if ($mn == '') {
-        $fl = FormaLms\lib\Get::req('file', DOTY_ALPHANUM, '');
-        $sf = FormaLms\lib\Get::req('sf', DOTY_ALPHANUM, '');
+        $fl = Tangerine365\lib\Get::req('file', DOTY_ALPHANUM, '');
+        $sf = Tangerine365\lib\Get::req('sf', DOTY_ALPHANUM, '');
 
         $aj_file = $GLOBALS['where_' . $plf] . '/lib/' . (empty($sf) ? '' : $sf . '/') . 'ajax.' . $fl . '.php';
 
@@ -67,7 +68,7 @@ if (!empty($GLOBALS['req'])) {
 
     $real_aj_file = realpath($aj_file);
     if ($aj_file && $real_aj_file && file_exists($real_aj_file)) {
-        include \FormaLms\lib\Forma::inc($real_aj_file);
+        include \Tangerine365\lib\Tangerine365::inc($real_aj_file);
     }
 }
 

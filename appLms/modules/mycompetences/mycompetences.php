@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function mycompetences(&$url)
 {
@@ -23,7 +24,7 @@ function mycompetences(&$url)
 
     $cmodel = new CompetencesAdm();
     $fmodel = new FunctionalrolesAdm();
-    $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
     $ucomps = $cmodel->getUserCompetences($id_user);
     $rcomps = $fmodel->getUserRequiredCompetences($id_user);
@@ -49,7 +50,7 @@ function mycompetences(&$url)
                 . '</div>';
     } else {
         require_once _base_ . '/lib/lib.table.php';
-        $table = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_COMPETENCES'), Lang::t('_COMPETENCES'));
+        $table = new Table(Tangerine365\lib\Get::sett('visuItem'), Lang::t('_COMPETENCES'), Lang::t('_COMPETENCES'));
 
         $style_h = ['', '', 'image', 'image', 'image', 'image', 'image'];
         $label_h = [

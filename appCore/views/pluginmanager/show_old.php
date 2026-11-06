@@ -19,7 +19,7 @@ echo Form::closeForm();
 
 <hr>
 
-<?php include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php'); ?>
+<?php include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php'); ?>
 <p class="feedback-<?php echo $res; ?>"><?php echo $feedback; ?></p>
 <table class="table table-striped table-bordered display" style="width:100%" id="plugins"></table>
 <script>
@@ -208,7 +208,7 @@ echo Form::closeForm();
         },
       ],
       ajax: {
-        url: "<?php echo FormaLms\lib\Get::rel_path() . '/ajax.adm_server.php?r=pluginmanager/getTableData'; ?>",
+        url: "<?php echo Tangerine365\lib\Get::rel_path() . '/ajax.adm_server.php?r=pluginmanager/getTableData'; ?>",
         type: "GET"
       },
       order: [

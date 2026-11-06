@@ -350,9 +350,9 @@ class TestBuilder extends SqlRepository
 
     private function load(): void
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.quest_bank.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.quest_bank.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.test.php');
     }
 }

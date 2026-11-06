@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService;
 
@@ -11,7 +11,7 @@ class KnowledgecourseLmsController extends LmsController
     public function init()
     {
         \Plugin\KnowledgeAssistant\Plugin::bootstrap();
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!\Plugin\KnowledgeAssistant\Plugin::aiAvailable() || !\Plugin\KnowledgeAssistant\Course\Support\Settings::enabled() || !\Plugin\KnowledgeAssistant\Core\Support\Settings::enabled()
             || !$user->isLoggedIn() || $user->isAnonymous()) {
             http_response_code(403);
@@ -99,7 +99,7 @@ class KnowledgecourseLmsController extends LmsController
 
     private function userId(): int
     {
-        $id = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         if ($id <= 0) {
             http_response_code(401);
             exit('Authentication required.');
@@ -111,7 +111,7 @@ class KnowledgecourseLmsController extends LmsController
     /** the course comes from the request, so the service checks the learner is enrolled in it before reading anything */
     private function courseId(): int
     {
-        return max(0, (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0));
+        return max(0, (int)\Tangerine365\lib\Get::req('course_id', DOTY_INT, 0));
     }
 
     private function json(array $payload, int $status = 200): void

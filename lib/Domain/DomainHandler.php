@@ -1,22 +1,23 @@
 <?php
 
-namespace FormaLms\lib\Domain;
+namespace Tangerine365\lib\Domain;
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use \FormaLms\lib\Domain\DomainConfigEntity;
-use \FormaLms\lib\Template\TemplateInfo;
-use \FormaLms\lib\Mailer\FormaMailer;
+use \Tangerine365\lib\Domain\DomainConfigEntity;
+use \Tangerine365\lib\Template\TemplateInfo;
+use \Tangerine365\lib\Mailer\Tangerine365Mailer;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class DomainHandler
 {
@@ -40,14 +41,14 @@ class DomainHandler
     public function __construct()
     {
 
-        $this->request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $this->request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
 
         $httpHost = $this->request->server->get('HTTP_HOST');
 
         $notUseTemplate = $this->request->query->get('notuse_template');
 
         $this->entity = new DomainConfigEntity($httpHost);
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     if ($notUseTemplate) {
       $this->entity->setTemplate('standard');
@@ -98,7 +99,7 @@ class DomainHandler
   public function attachDefaultMailer()
   {
     $templateName = $this->templateInfo ? $this->templateInfo->getName() : null;
-    $this->mailHandler = new FormaMailer($this->entity->getMailConfigId(), $templateName);
+    $this->mailHandler = new Tangerine365Mailer($this->entity->getMailConfigId(), $templateName);
     //$this->session->set('mailer_info', $this->mailHandler);
     //$this->session->save();
     return $this;

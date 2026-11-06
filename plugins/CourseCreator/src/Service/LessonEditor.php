@@ -181,7 +181,7 @@ class LessonEditor
             }
             $bytes = is_file($tmp) ? (string)file_get_contents($tmp, false, null, 0, $max + 1) : '';
             $info = AttachmentPolicy::inspect($bytes, $name, $max);
-            $siteList = array_map('trim', explode(',', strtolower(trim((string)\FormaLms\lib\Get::sett('file_upload_whitelist', ''), ','))));
+            $siteList = array_map('trim', explode(',', strtolower(trim((string)\Tangerine365\lib\Get::sett('file_upload_whitelist', ''), ','))));
             if ($siteList !== [''] && !in_array($info['ext'], $siteList, true)) {
                 throw new \InvalidArgumentException('This site does not accept .' . $info['ext'] . ' files as uploads.');
             }

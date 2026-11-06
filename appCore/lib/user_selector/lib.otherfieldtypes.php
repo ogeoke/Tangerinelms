@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('_OTHERFIELD_ID_LANGUAGE', 0);
 define('_OTHERFIELD_ID_ADMINLEVELS', 1);
@@ -26,15 +27,15 @@ class OtherFieldsTypes
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     }
 
     public function getInitData($js = true)
     {
         //produces languages' list variable
         $temp1 = ['{ id: "standard", value: "[ ' . sanitizeData(Lang::t('_DEFAULT_LANGUAGE')) . ' ]" }'];
-        foreach (\FormaLms\lib\Forma::langManager()->getAllLanguages() as $lang) {
+        foreach (\Tangerine365\lib\Tangerine365::langManager()->getAllLanguages() as $lang) {
             $temp1[] = '{ id: "' . $lang[0] . '", value: "' . sanitizeData($lang[0] . '  (' . $lang[1] . ')') . '" }';
         }
 

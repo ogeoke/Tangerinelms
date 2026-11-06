@@ -1,10 +1,10 @@
 <?php
 
-namespace FormaLms\lib\Mailer\Handlers;
+namespace Tangerine365\lib\Mailer\Handlers;
 
 /**
  * Transport for the 1Gov Email API (endpoint/sender come from $cfg mail_api_url / mail_api_sender).
- * The API contract used here is the one FormaMailer already shipped with: multipart form with
+ * The API contract used here is the one Tangerine365Mailer already shipped with: multipart form with
  * sender, recipient, subject, body, attachment[n]. No authentication is documented, none is sent.
  */
 class ApiHandler

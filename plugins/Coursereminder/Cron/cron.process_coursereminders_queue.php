@@ -3,7 +3,7 @@ ini_set('display_errors', 'off');
 error_reporting(0);
 
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../../');
 require_once dirname(__DIR__,3) . '/base.php';
 
@@ -30,8 +30,8 @@ function removeIneligibleCourseReminders() {
 function processCourseRemindersQueue() {
     removeIneligibleCourseReminders();
 
-    $batchSize = (int)\FormaLms\lib\Get::sett('coursereminder_reminder_batch_size', '10');
-    $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $batchSize = (int)\Tangerine365\lib\Get::sett('coursereminder_reminder_batch_size', '10');
+    $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
     $query = "SELECT * FROM learning_course_reminders_queue WHERE attempts < max_attempts LIMIT $batchSize";
     $res = sql_query($query);

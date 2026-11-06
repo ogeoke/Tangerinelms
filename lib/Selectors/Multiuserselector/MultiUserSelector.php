@@ -1,22 +1,23 @@
 <?php
 
-namespace FormaLms\lib\Selectors\Multiuserselector;
+namespace Tangerine365\lib\Selectors\Multiuserselector;
 
-use FormaLms\lib\Selectors\Multiuserselector\DataSelectors\DataSelector;
+use Tangerine365\lib\Selectors\Multiuserselector\DataSelectors\DataSelector;
 
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class MultiUserSelector
 {
@@ -26,9 +27,9 @@ class MultiUserSelector
 
     protected $requestParams = [];
 
-    public const NAMESPACE = 'FormaLms\lib\Selectors\Multiuserselector\DataSelectors\\';
+    public const NAMESPACE = 'Tangerine365\lib\Selectors\Multiuserselector\DataSelectors\\';
 
-    public const PROCESSOR_NAMESPACE = 'FormaLms\lib\Processors\Access\\';
+    public const PROCESSOR_NAMESPACE = 'Tangerine365\lib\Processors\Access\\';
 
     public const PROCESSOR_SUFFIX = 'AccessProcessor';
 
@@ -38,7 +39,7 @@ class MultiUserSelector
 
     public function __construct(array $requestParams)
     {
-        $this->db =\FormaLms\db\DbConn::getInstance();
+        $this->db =\Tangerine365\db\DbConn::getInstance();
         $this->requestParams = $requestParams;
 
     }

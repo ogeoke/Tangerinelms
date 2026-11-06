@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/lib.connector.php';
 require_once _lms_ . '/lib/lib.course.php';
@@ -24,7 +25,7 @@ require_once _base_ . '/lib/lib.eventmanager.php';
  *
  * @author        Fabio Pirovano <fabio (@) docebo (.) com>
  **/
-class FormaConnectorFormaCourseUser extends FormaConnector
+class Tangerine365ConnectorFormaCourseUser extends Tangerine365Connector
 {
     public $last_error = '';
 
@@ -79,7 +80,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     {
         require_once _lms_ . '/lib/lib.subscribe.php';
 
-        $this->acl_man = new FormaACLManager();
+        $this->acl_man = new Tangerine365ACLManager();
         $this->sub_man = new CourseSubscribe_Management();
 
         if ($params === null) {
@@ -131,11 +132,11 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     /**
      * get configuration UI.
      *
-     * @return FormaConnectorUI
+     * @return Tangerine365ConnectorUI
      **/
     public function get_configUI()
     {
-        return new FormaConnectorUI_FormaCourseUserUI($this);
+        return new Tangerine365ConnectorUI_FormaCourseUserUI($this);
     }
 
     /**
@@ -143,7 +144,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
      **/
     public function connect()
     {
-        $this->lang = FormaLanguage::createInstance('rg_report');
+        $this->lang = Tangerine365Language::createInstance('rg_report');
 
         $this->_readed_end = false;
         $this->today = mktime(0, 0, 0, date('m'), date('d'), date('Y'));
@@ -447,7 +448,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
 
     public function get_cols_descripor()
     {
-        $lang = FormaLanguage::createInstance('subscribe', 'lms');
+        $lang = Tangerine365Language::createInstance('subscribe', 'lms');
 
         // get custom field of course and put in property "vett_custom"
         $courseCustomFields = $this->get_custom_field_course();
@@ -466,11 +467,11 @@ class FormaConnectorFormaCourseUser extends FormaConnector
             $isMandatory = in_array($col[0], $this->mandatory_cols);
 
             $col_descriptor[] = [
-                FORMAIMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
-                FORMAIMPORT_COLID => $col[0],
-                FORMAIMPORT_COLMANDATORY => $isMandatory,
-                FORMAIMPORT_DATATYPE => $col[1],
-                FORMAIMPORT_DEFAULT => ($in = array_search($col[0], $this->default_cols) === false
+                TANGERINE365IMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
+                TANGERINE365IMPORT_COLID => $col[0],
+                TANGERINE365IMPORT_COLMANDATORY => $isMandatory,
+                TANGERINE365IMPORT_DATATYPE => $col[1],
+                TANGERINE365IMPORT_DEFAULT => ($in = array_search($col[0], $this->default_cols) === false
                     ? ''
                     : $this->default_cols[$in]),
             ];
@@ -610,7 +611,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
             }
             if($this->sendnotify == 1) {
 
-                $array_subst = array(	'[url]' => FormaLms\lib\Get::site_url(),
+                $array_subst = array(	'[url]' => Tangerine365\lib\Get::site_url(),
                                 '[course]' => $arr_id['course_name'] );
                 $msg_composer = new EventMessageComposer();
 
@@ -643,7 +644,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
         if ($re_ins) {
             if ($this->sendnotify == 1) {
                 $course_dates = getCourseDates($id_course);
-                $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
+                $array_subst = ['[url]' => Tangerine365\lib\Get::site_url(),
                     '[course]' => $course_name, 
                     '[course_start_date]' => $course_dates[0],
                     '[course_end_date]' => $course_dates[1],
@@ -682,7 +683,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
         if ($re_ins) {
             if ($this->sendnotify == 1) {
                 $course_dates = getCourseDates($arr_id['id_course']);
-                $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
+                $array_subst = ['[url]' => Tangerine365\lib\Get::site_url(),
                     '[course]' => $arr_id['course_name'], '[course_start_date]' => $course_dates[0], '[course_end_date]' => $course_dates[1], ];
 
                 // message to user that is waiting
@@ -751,7 +752,7 @@ class FormaConnectorFormaCourseUser extends FormaConnector
     }
 }
 
-class FormaConnectorUI_FormaCourseUserUI extends FormaConnectorUI
+class Tangerine365ConnectorUI_FormaCourseUserUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -917,5 +918,5 @@ class FormaConnectorUI_FormaCourseUserUI extends FormaConnectorUI
 
 function formacourseuser_factory()
 {
-    return new FormaConnectorFormaCourseUser([]);
+    return new Tangerine365ConnectorFormaCourseUser([]);
 }

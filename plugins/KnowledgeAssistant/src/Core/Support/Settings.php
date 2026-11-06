@@ -20,7 +20,7 @@ final class Settings
 
     public static function get(string $name, $default = null)
     {
-        $value = \FormaLms\lib\Get::sett(self::key($name), null);
+        $value = \Tangerine365\lib\Get::sett(self::key($name), null);
 
         return $value !== null && $value !== '' ? $value : $default;
     }

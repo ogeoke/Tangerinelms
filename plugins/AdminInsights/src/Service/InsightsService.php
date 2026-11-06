@@ -176,9 +176,9 @@ final class InsightsService
 
     private function audit(string $action, string $summary, string $eventType, array $context): void
     {
-        if (!class_exists('FormaLms\\lib\\Audit\\AuditLog')) {
+        if (!class_exists('Tangerine365\\lib\\Audit\\AuditLog')) {
             return;
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, ['summary' => $summary, 'event_type' => $eventType, 'category' => 'report', 'context' => $context]);
+        \Tangerine365\lib\Audit\AuditLog::record($action, ['summary' => $summary, 'event_type' => $eventType, 'category' => 'report', 'context' => $context]);
     }
 }

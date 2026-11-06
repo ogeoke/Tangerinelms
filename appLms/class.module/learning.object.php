@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Learning_Object
 {
@@ -47,12 +48,12 @@ class Learning_Object
         $this->idAuthor = '';
         $this->title = '';
 
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->aclManager = \FormaLms\lib\Forma::getAclManager();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->table = '';
 
         $this->plugin_manager = new PluginManager('LearningObject');
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function getIdParam($env = false)

@@ -14,7 +14,7 @@ use Plugin\Gamification\Infrastructure\Db;
  * user_state row). A deleted Forma user has no core_user row and is absent.
  *
  * Status (core_user.valid, Forma's suspension flag - lib.aclmanager.php
- * suspendUser() sets 0, recoverUser() sets 1; FormaUser refuses a sign-in
+ * suspendUser() sets 0, recoverUser() sets 1; Tangerine365User refuses a sign-in
  * unless it is 1): 1 = active, anything else = inactive. Installs without
  * the column read as active.
  *

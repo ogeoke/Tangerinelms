@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 // user course subscription
 
@@ -43,10 +44,10 @@ class CourseSubscribe_Manager
         $this->subscribe_table = '%lms_courseuser';
         $this->user_table = '%adm_user';
 
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->lang = FormaLanguage::CreateInstance('levels', 'lms');
-        $this->lang = FormaLanguage::CreateInstance('subscribe', 'lms');
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->lang = Tangerine365Language::CreateInstance('levels', 'lms');
+        $this->lang = Tangerine365Language::CreateInstance('subscribe', 'lms');
 
         $this->array_user_status = [
             //-4 => $this->lang->def('_USER_STATUS_CANCELLED'),
@@ -185,10 +186,10 @@ class CourseSubscribe_Manager
             $query .= ' AND s.level=' . (int)$level;
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'idUser');
+            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'idUser');
         }
 
         list($res) = sql_fetch_row(sql_query($query));
@@ -263,10 +264,10 @@ class CourseSubscribe_Manager
         $query .= " AND COALESCE(s.waiting, '0') = '" . ($waiting ? '1' : '0') . "' ";
         $query .= ' AND COALESCE(s.status, 0) <> 4 '; // exclude overbooking user
 
-        if ($adminFilter && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if ($adminFilter && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'idUser');
+            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'idUser');
         }
 
         switch ($sort) {
@@ -337,10 +338,10 @@ class CourseSubscribe_Manager
             . ' JOIN ' . $this->user_table . ' AS u ON u.idst = s.idUser '
             . ' WHERE s.idCourse IN (' . implode(',', $arr) . ') ';
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 's.idUser');
+            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 's.idUser');
         }
 
         if (is_array($filter)) {
@@ -441,7 +442,7 @@ class CourseSubscribe_Manager
             . ($date_expire_validity ? ', date_expire_validity' : '')
             . ($waiting || $overbooking ? ', status' : ', status')
             . ',edition_id)'
-            . " VALUES ('" . $id_user . "', '" . $id_course . "', '" . $level . "', '" . (int)$waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "'"
+            . " VALUES ('" . $id_user . "', '" . $id_course . "', '" . $level . "', '" . (int)$waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "'"
             . ($date_begin_validity ? ", '" . substr($date_begin_validity, 0, 10) . "'" : '')
             . ($date_expire_validity ? ", '" . substr($date_expire_validity, 0, 10) . "'" : '')
             . ($waiting || $overbooking ? ',' . $new_status : ',0')
@@ -499,15 +500,15 @@ class CourseSubscribe_Manager
     private function sendUnsubscriptionNotification($idUser, $idCourse, $idDate = null, $idEdition = null)
     {
         /** dispatch unsubscribe event */
-        require_once \FormaLms\lib\Forma::include(_base_ . '/lib/', 'lib.eventmanager.php');
+        require_once \Tangerine365\lib\Tangerine365::include(_base_ . '/lib/', 'lib.eventmanager.php');
 
-        $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idUser, false);
+        $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($idUser, false);
 
-        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
-        $formaCourse = new FormaCourse($idCourse);
+        $userid = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+        $formaCourse = new Tangerine365Course($idCourse);
 
         $arraySubst = [
-            '[url]' => FormaLms\lib\Get::site_url(),
+            '[url]' => Tangerine365\lib\Get::site_url(),
             '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
             '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
             '[username]' => $userid,
@@ -623,11 +624,11 @@ class CourseSubscribe_Manager
         if ($res) {
             require_once _lms_ . '/lib/lib.course.php';
 
-            $formaCourse = new FormaCourse($id_course);
+            $formaCourse = new Tangerine365Course($id_course);
 
             $level_idst = &$formaCourse->getCourseLevel($id_course);
             if (count($level_idst) == 0 || $level_idst[1] == '') {
-                $level_idst = FormaCourse::createCourseLevel($id_course);
+                $level_idst = Tangerine365Course::createCourseLevel($id_course);
             }
 
             foreach ($id_user as $id_user_t) {
@@ -958,8 +959,8 @@ class CourseSubscribe_Manager
             require_once _base_ . '/lib/lib.eventmanager.php';
 
             $teachers = Man_Course::getIdUserOfLevel($idCourse, '6');
-            $cd = new FormaCourse($idCourse);
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $cd = new Tangerine365Course($idCourse);
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
             $array_subst = [
                 '[user]' => $acl_man->getUserName($idUser),
@@ -1042,9 +1043,9 @@ class CourseSubscribe_Management
         require_once _lms_ . '/lib/lib.levels.php';
 
         $this->course_man = new Man_Course();
-        $this->acl = \FormaLms\lib\Forma::getAclManager();;
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->acl = \Tangerine365\lib\Tangerine365::getAclManager();;
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
     }
 
     public function _query($query)
@@ -1112,7 +1113,7 @@ class CourseSubscribe_Management
 
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 				( idUser, idCourse, level, waiting, subscribed_by, date_inscr, rule_log ) VALUES
-				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
+				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
 
                 $inserted = $re && $this->_query($query);
                 if ($inserted) {
@@ -1120,13 +1121,13 @@ class CourseSubscribe_Management
                 }
                 $re = $inserted;
                 // automatic enrollment of the logged user (assessment subscriptions / assessment rules)
-                \FormaLms\lib\Audit\AuditLog::record('Subscribe User to a course', [
+                \Tangerine365\lib\Audit\AuditLog::record('Subscribe User to a course', [
                     'summary' => $re ? 'User enrolled in course automatically (assessment)' : 'User could not be enrolled in course automatically (assessment)',
                     'event_type' => 'enrollment.created',
                     'category' => 'enrollment',
-                    'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                    'resource' => \FormaLms\lib\Audit\AuditLog::course((int) $id_course),
-                    'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+                    'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::course((int) $id_course),
+                    'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)],
                     'related_label' => 'User',
                     'context' => ['Source' => 'Assessment rule / assessment subscription', 'Level' => $lv],
                 ]);
@@ -1177,7 +1178,7 @@ class CourseSubscribe_Management
 
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 				( idUser, idCourse, level, waiting, status, subscribed_by, date_inscr, rule_log ) VALUES
-				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
+				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '0', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
                 $inserted = $re && $this->_query($query);
                 if ($inserted) {
                     CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, $lv, 0);
@@ -1371,7 +1372,7 @@ class CourseSubscribe_Management
         }
 
         $re = true;
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $group_levels = &$this->course_man->getCourseIdstGroupLevel($id_course);
         $user_level = $this->course_man->getLevelsOfUsers($id_course, $arr_users);
 
@@ -1387,7 +1388,7 @@ class CourseSubscribe_Management
 
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 				( idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr ) VALUES
-				( '" . $id_user . "', '" . $id_course . "', '" . $id_edition . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "' )";
+				( '" . $id_user . "', '" . $id_course . "', '" . $id_edition . "', '" . $lv . "', '0', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "' )";
 
                 $inserted = $re && $this->_query($query);
                 if ($inserted) {
@@ -1440,7 +1441,7 @@ class CourseSubscribe_Management
 
             $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 			( idUser, idCourse, level, waiting, subscribed_by, date_inscr, imported_from_connection,score_given ) VALUES
-			( '" . $id_user . "', '" . $id_course . "', '" . $level . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . ($date ? $date : date('Y-m-d H:i:s')) . "', '" . $connection . "', '".$score_given."' )";
+			( '" . $id_user . "', '" . $id_course . "', '" . $level . "', '0', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . ($date ? $date : date('Y-m-d H:i:s')) . "', '" . $connection . "', '".$score_given."' )";
 
             $re = $re && $this->_query($query);
             if ($re) {
@@ -1585,13 +1586,13 @@ class CourseSubscribe_Management
      */
     protected function auditSelfSubscription($id_user, $id_course, $ok, $waiting, $id_date = 0)
     {
-        \FormaLms\lib\Audit\AuditLog::record('Subscribe User to a course', [
+        \Tangerine365\lib\Audit\AuditLog::record('Subscribe User to a course', [
             'summary' => $ok ? ($waiting ? 'User requested enrollment in course (waiting approval)' : 'User enrolled themselves in course') : 'User could not enrol themselves in course',
             'event_type' => 'enrollment.created',
             'category' => 'enrollment',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::course((int) $id_course),
-            'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course((int) $id_course),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)],
             'related_label' => 'User',
             'context' => array_filter(['Source' => 'Course catalogue', 'Classroom Date ID' => $id_date, 'Waiting approval' => $waiting ? 'Yes' : '']),
         ]);
@@ -1604,7 +1605,7 @@ class CourseSubscribe_Management
         require_once _lms_ . '/lib/lib.course.php';
 
         $date_man = new DateManager();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $query = 'SELECT idCourse'
             . ' FROM %lms_courseuser'
@@ -1622,7 +1623,7 @@ class CourseSubscribe_Management
         $level_idst = &getCourseLevel($id_course);
 
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-            $level_idst = &FormaCourse::createCourseLevel($id_course);
+            $level_idst = &Tangerine365Course::createCourseLevel($id_course);
         }
 
         list($subscribe_method) = sql_fetch_row(sql_query('SELECT subscribe_method FROM %lms_course WHERE idCourse = ' . $id_course));
@@ -1635,7 +1636,7 @@ class CourseSubscribe_Management
         if ($id_date != 0) {
             if (array_search($id_course, $courses) !== false) {
                 if (array_search($id_date, $dates) === false) {
-                    if (!$date_man->addUserToDate($id_date, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                    if (!$date_man->addUserToDate($id_date, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                         return false;
                     }
                 }
@@ -1644,14 +1645,14 @@ class CourseSubscribe_Management
 
                 $re = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 									(idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr)
-									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
+									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
 
                 $this->auditSelfSubscription($id_user, $id_course, (bool) $re, $waiting, $id_date);
                 if ($re) {
                     CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, 3, $waiting);
                     addUserToTimeTable($id_user, $id_course, 0);
 
-                    if (!$date_man->addUserToDate($id_date, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                    if (!$date_man->addUserToDate($id_date, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                         return false;
                     }
                 }
@@ -1662,7 +1663,7 @@ class CourseSubscribe_Management
 
                 $re = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 									(iduser, idcourse, edition_id, level, waiting, subscribed_by, date_inscr)
-									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
+									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
                 $this->auditSelfSubscription($id_user, $id_course, (bool) $re, $waiting);
                 if ($re) {
                     CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, 3, $waiting);

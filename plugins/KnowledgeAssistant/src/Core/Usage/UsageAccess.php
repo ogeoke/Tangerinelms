@@ -28,7 +28,7 @@ final class UsageAccess
     /** @return int|null the tenant whose page this user sees: its own, or (the super administrator only, read only) the one asked for with ?tenant=N */
     public static function clientTenant(): ?int
     {
-        $level = (string)\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $level = (string)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         $own = Tenant::currentId();
         if (self::clientAllowed($level, $own)) {
             return $own;
@@ -40,6 +40,6 @@ final class UsageAccess
 
     public static function currentUserAllowed(): bool
     {
-        return self::allowed((string)\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(), Tenant::currentId());
+        return self::allowed((string)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(), Tenant::currentId());
     }
 }

@@ -1,4 +1,4 @@
-<?php FormaLms\lib\Get::title([
+<?php Tangerine365\lib\Get::title([
     'index.php?r=alms/enrollrules/show' => Lang::t('_ENROLLRULES', 'enrollrules'),
     Lang::t('_SHOW_LOGS', 'enrollrules'),
 ]); ?>

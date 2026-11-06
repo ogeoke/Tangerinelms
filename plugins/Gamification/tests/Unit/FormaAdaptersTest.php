@@ -4,8 +4,8 @@ namespace Plugin\Gamification\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
-use Plugin\Gamification\Infrastructure\FormaRequestContext;
-use Plugin\Gamification\Infrastructure\FormaTenantEnvironment;
+use Plugin\Gamification\Infrastructure\Tangerine365RequestContext;
+use Plugin\Gamification\Infrastructure\Tangerine365TenantEnvironment;
 use Plugin\Gamification\Infrastructure\GuardException;
 use Plugin\Gamification\Infrastructure\RequestGuard;
 use Plugin\Gamification\Infrastructure\TenantScope;
@@ -17,7 +17,7 @@ use Plugin\Gamification\Infrastructure\TenantScopeException;
  * globals (separate process, so the stubs never leak into other tests).
  */
 #[RunTestsInSeparateProcesses]
-final class FormaAdaptersTest extends TestCase
+final class Tangerine365AdaptersTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -30,7 +30,7 @@ final class FormaAdaptersTest extends TestCase
     public function testPermissionUsesTheGamificationFrameworkAclPath(): void
     {
         $GLOBALS['gmf_checkPerm_allow'] = ['manage'];
-        $context = new FormaRequestContext();
+        $context = new Tangerine365RequestContext();
         $this->assertTrue($context->hasPermission('manage'));
         $this->assertFalse($context->hasPermission('view'));
         $this->assertSame([['manage', true, 'gamification', 'framework'], ['view', true, 'gamification', 'framework']], $GLOBALS['gmf_checkPerm_calls']);
@@ -38,9 +38,9 @@ final class FormaAdaptersTest extends TestCase
 
     public function testCsrfUsesFormaSessionSignatureFromFieldOrHeader(): void
     {
-        \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->data['mdsign'] = 'sig-abc';
+        \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->data['mdsign'] = 'sig-abc';
         $GLOBALS['gmf_checkPerm_allow'] = ['manage'];
-        $context = new FormaRequestContext();
+        $context = new Tangerine365RequestContext();
         $this->assertSame('sig-abc', $context->sessionCsrfToken());
 
         $_POST = ['authentic_request' => 'sig-abc', 'name' => 'x'];
@@ -72,33 +72,33 @@ final class FormaAdaptersTest extends TestCase
     {
         $_GET = ['name' => 'from-query'];
         $_POST = ['name' => 'from-body'];
-        $this->assertSame(['name' => 'from-body'], (new FormaRequestContext())->body());
+        $this->assertSame(['name' => 'from-body'], (new Tangerine365RequestContext())->body());
     }
 
     public function testAnonymousUserIsNotAuthenticated(): void
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $user->anonymous = true;
-        $this->assertFalse((new FormaRequestContext())->isAuthenticated());
-        $this->assertFalse((new FormaTenantEnvironment())->isAuthenticated());
+        $this->assertFalse((new Tangerine365RequestContext())->isAuthenticated());
+        $this->assertFalse((new Tangerine365TenantEnvironment())->isAuthenticated());
     }
 
     public function testTenantComesFromTenantContextAndTheUsersOwnTenant(): void
     {
         \TenantContext::$cloud = true;
         \TenantContext::$id = 101;
-        \FormaLms\lib\FormaUser::getCurrentUser()->tenantId = 101;
-        $this->assertSame(101, TenantScope::fromEnvironment(new FormaTenantEnvironment())->tenantId());
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->tenantId = 101;
+        $this->assertSame(101, TenantScope::fromEnvironment(new Tangerine365TenantEnvironment())->tenantId());
 
         \TenantContext::$id = 202; // e.g. a forged tenant_data cookie
         $this->expectException(TenantScopeException::class);
-        TenantScope::fromEnvironment(new FormaTenantEnvironment());
+        TenantScope::fromEnvironment(new Tangerine365TenantEnvironment());
     }
 
     public function testEnterpriseIgnoresTenantContext(): void
     {
         \TenantContext::$cloud = false;
         \TenantContext::$id = 202;
-        $this->assertNull(TenantScope::fromEnvironment(new FormaTenantEnvironment())->tenantId());
+        $this->assertNull(TenantScope::fromEnvironment(new Tangerine365TenantEnvironment())->tenantId());
     }
 }

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id$
@@ -21,7 +22,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @author   Fabio Pirovano <fabio@docebo.com>
  */
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/class.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/class.field.php');
 
 class CField_Yahoo extends Field_Contact
 {
@@ -47,9 +48,9 @@ class CField_Yahoo extends Field_Contact
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -171,9 +172,9 @@ class CField_Yahoo extends Field_Contact
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {

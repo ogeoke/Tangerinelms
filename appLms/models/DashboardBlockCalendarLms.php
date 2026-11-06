@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardBlockCalendarLms.
@@ -69,13 +70,13 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
 
     private function getStartAndEndDatesFromRequest()
     {
-        $month = FormaLms\lib\Get::pReq('month', DOTY_STRING, '');
+        $month = Tangerine365\lib\Get::pReq('month', DOTY_STRING, '');
         if (!empty($month)) {
             $startDate = date('Y-' . $month . '-01');
             $endDate = date('Y-' . $month . '-' . date('t', strtotime($startDate)));
         } else {
-            $startDate = FormaLms\lib\Get::pReq('startDate', DOTY_STRING, null);
-            $endDate = FormaLms\lib\Get::pReq('endDate', DOTY_STRING, null);
+            $startDate = Tangerine365\lib\Get::pReq('startDate', DOTY_STRING, null);
+            $endDate = Tangerine365\lib\Get::pReq('endDate', DOTY_STRING, null);
         }
 
         return [
@@ -168,7 +169,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                 break;
         }
 
-        $query .= " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId()
+        $query .= " WHERE cu.iduser = " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId()
                 . " AND c.course_type = '$courseType'";
 
         if ($courseType === self::COURSE_TYPE_ELEARNING && $startDate && $endDate) {
@@ -217,13 +218,13 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
 
     private function findReservations($startDate, $endDate, $showCourseWithoutDates = false)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         // exclude course belonging to pathcourse in which the user is enrolled as a student
-        $learning_path_enroll = $this->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getId());
+        $learning_path_enroll = $this->getUserCoursePathCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
         $exclude_pathcourse = '';
-        if (count($learning_path_enroll) > 1 && FormaLms\lib\Get::sett('on_path_in_mycourses') == 'off') {
-            $exclude_path_course = "select idCourse from learning_courseuser where idUser=" . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . " and level <= 3 and idCourse in (" . implode(',', $learning_path_enroll) . ")";
+        if (count($learning_path_enroll) > 1 && Tangerine365\lib\Get::sett('on_path_in_mycourses') == 'off') {
+            $exclude_path_course = "select idCourse from learning_courseuser where idUser=" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId() . " and level <= 3 and idCourse in (" . implode(',', $learning_path_enroll) . ")";
             $rs = sql_query($exclude_path_course);
             while ($d = $this->db->fetch_assoc($rs)) {
                 $excl[] = $d['idCourse'];
@@ -238,7 +239,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
             . " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse) "
             . " JOIN %lms_reservation_events AS re ON (c.idCourse = re.idCourse) "
             . " JOIN %lms_reservation_subscribed AS rs ON (cu.iduser = rs.idstUser AND re.idEvent = rs.idEvent) "
-            . " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+            . " WHERE cu.iduser = " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
             // . " AND ( c.date_begin BETWEEN CAST('" . $startDate . "' AS DATE) AND CAST('" . $endDate . "' AS DATE)";
         if ($startDate && $endDate) {
         $query .= " AND ( c.date_begin BETWEEN CAST('" . $startDate . "' AS DATE) AND CAST('" . $endDate . "' AS DATE)";
@@ -293,7 +294,7 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
                 LEFT JOIN %lms_classroom cr ON cdd.classroom = cr.idClassroom
                 LEFT JOIN %lms_class_location cl ON cr.location_id = cl.location_id
                 WHERE cd.id_course = ' . $course['course_id'] . '
-                AND cdu.id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . ' AND cdd.deleted = 0 ORDER BY cdd.date_begin';
+                AND cdu.id_user = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId() . ' AND cdd.deleted = 0 ORDER BY cdd.date_begin';
             $result = sql_query($query
             );
 
@@ -336,8 +337,8 @@ class DashboardBlockCalendarLms extends DashboardBlockLms
 
     private function findCourseCalendarEvents($startDate = null, $endDate = null)
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
-        $userStId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
+        $userStId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $query = "SELECT a.id, a.title, a.description, a.start_date, a.end_date, a.category, a.type, 
                     a.private, a._owner, c.idCourse, c.name AS course_name, c.status AS course_status 

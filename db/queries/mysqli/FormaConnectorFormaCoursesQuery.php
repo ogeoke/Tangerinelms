@@ -1,8 +1,8 @@
 <?php
 
-namespace FormaLms\db\queries\mysqli;
+namespace Tangerine365\db\queries\mysqli;
 
-class FormaConnectorFormaCoursesQuery
+class Tangerine365ConnectorFormaCoursesQuery
 {
     public static function add_row($params = [])
     {

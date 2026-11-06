@@ -32,7 +32,7 @@ if (PHP_SAPI !== 'cli') {
     exit('Command line only.');
 }
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '');
 $root = dirname(__DIR__, 3);
 require $root . '/base.php';
@@ -47,7 +47,7 @@ use Plugin\Gamification\Install\SchemaInstaller;
 
 $command = $argv[1] ?? 'check';
 $installer = SchemaInstaller::forLms();
-$conn = \FormaLms\db\DbConn::getInstance();
+$conn = \Tangerine365\db\DbConn::getInstance();
 
 $count = static function (string $table) use ($conn): string {
     $result = $conn->query('SELECT COUNT(*) FROM ' . $table);
@@ -93,12 +93,12 @@ if ($command === 'describe') {
         }
         return $out;
     };
-    $mssql = $conn instanceof \FormaLms\db\drivers\Mssql;
+    $mssql = $conn instanceof \Tangerine365\db\drivers\Mssql;
     echo "Gamification schema report (read-only) - " . date('Y-m-d H:i:s') . ' - ' . ($mssql ? 'SQL Server' : 'MySQL/MariaDB') . "\n";
     echo 'This plugin version expects schema fingerprint ' . $installer->fingerprint() . "; recorded marker: ";
     $marker = in_array('learning_gamification_settings', $tables, true) ? $rows("SELECT setting_value FROM learning_gamification_settings WHERE tenant_id IS NULL AND setting_key = '" . SchemaInstaller::MARKER . "'") : [];
     echo json_encode($marker) . "\n";
-    $prefixFw = class_exists(\FormaLms\lib\Get::class) ? (string)\FormaLms\lib\Get::cfg('prefix_fw', 'core') : 'core';
+    $prefixFw = class_exists(\Tangerine365\lib\Get::class) ? (string)\Tangerine365\lib\Get::cfg('prefix_fw', 'core') : 'core';
     echo "Plugin Manager row: " . json_encode($rows("SELECT name, version, active, core FROM {$prefixFw}_plugin WHERE name = 'Gamification'")) . "\n";
     if ($tables === []) {
         echo "\nNo learning_gamification_* tables.\n";

@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Infrastructure;
 
 /**
  * The request facts RequestGuard checks. Production code uses
- * FormaRequestContext (Forma's user, ACL and CSRF signature); tests supply
+ * Tangerine365RequestContext (Forma's user, ACL and CSRF signature); tests supply
  * a fake. Keeping the framework calls here lets the guard rules be tested
  * without weakening them.
  */

@@ -3,7 +3,7 @@
 // What the lesson editor does to a course draft (Draft\Editor): lesson ids, the blocks of a lesson (also from an older text lesson), its pictures, videos
 // and files, the removal of what no block uses, and the saving of the outline. No database, no files, no browser.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Plugin\\CourseCreator\\';
     if (strpos($class, $prefix) === 0) {

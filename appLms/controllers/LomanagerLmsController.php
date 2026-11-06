@@ -1,19 +1,20 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LomanagerLmsController extends LmsController
 {
@@ -85,8 +86,8 @@ class LomanagerLmsController extends LmsController
     public function show()
     {
 
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         $lo_types = $this->model->getLoTypes();
@@ -168,15 +169,15 @@ class LomanagerLmsController extends LmsController
         $newObjects = CourseCompletion::getRememberedNewObjects($this->idCourse);
         CourseCompletion::forgetNewObjects($this->idCourse);
 
-        if (FormaLms\lib\Get::req('require', DOTY_INT, 0) === 1 && !empty($newObjects)) {
+        if (Tangerine365\lib\Get::req('require', DOTY_INT, 0) === 1 && !empty($newObjects)) {
             $reopened = CourseCompletion::reopenForNewObjects($this->idCourse, $newObjects);
             UIFeedback::info(Lang::t('_NEW_LO_LEARNERS_REOPENED', 'storage', ['[count]' => $reopened], false,
                 '[count] learner(s) moved back to "In progress".'));
-            \FormaLms\lib\Audit\AuditLog::record('Course Completion Reopened For New Learning Objects', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Completion Reopened For New Learning Objects', [
                 'summary' => 'Learners who completed the course must take the new learning object(s)',
                 'event_type' => 'course.completion_reopened',
                 'category' => 'course',
-                'resource' => \FormaLms\lib\Audit\AuditLog::course($this->idCourse),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::course($this->idCourse),
                 'context' => ['Learners Moved Back To In Progress' => (int) $reopened, 'New Learning Object IDs' => implode(',', (array) $newObjects)],
             ]);
         }
@@ -192,7 +193,7 @@ class LomanagerLmsController extends LmsController
 
     public function get()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, false);
         $responseData = [];
         $responseData['data'] = $this->getFolders($this->idCourse, $id);
         $responseData['currentState'] = serialize([$this->getCurrentState(0)]);
@@ -210,11 +211,11 @@ class LomanagerLmsController extends LmsController
 
     public function delete()
     {
-        $idsString = FormaLms\lib\Get::req('ids', DOTY_MIXED, false);
+        $idsString = Tangerine365\lib\Get::req('ids', DOTY_MIXED, false);
         $ids = explode(',', $idsString);
 
         $responseData = [];
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, false);
         if ($id !== '' && $id !== false) {
             $ids = [$id];
         }
@@ -231,17 +232,17 @@ class LomanagerLmsController extends LmsController
 
     public function rename()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
-        $newName = FormaLms\lib\Get::req('newName', DOTY_STRING, false);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, false);
+        $newName = Tangerine365\lib\Get::req('newName', DOTY_STRING, false);
         echo $this->json->encode($this->model->renameFolder($id, $newName));
         exit;
     }
 
     public function move()
     {
-        $idsString = FormaLms\lib\Get::req('ids', DOTY_MIXED, false);
+        $idsString = Tangerine365\lib\Get::req('ids', DOTY_MIXED, false);
         $ids = explode(',', $idsString);
-        $newParent = FormaLms\lib\Get::req('newParent', DOTY_INT, false);
+        $newParent = Tangerine365\lib\Get::req('newParent', DOTY_INT, false);
 
         $responseData = [];
 
@@ -256,14 +257,14 @@ class LomanagerLmsController extends LmsController
 
     public function reorder()
     {
-        $newParent = FormaLms\lib\Get::req('newParent', DOTY_INT, false);
-        $newOrderString = FormaLms\lib\Get::req('newOrder', DOTY_STRING, false);
+        $newParent = Tangerine365\lib\Get::req('newParent', DOTY_INT, false);
+        $newOrderString = Tangerine365\lib\Get::req('newOrder', DOTY_STRING, false);
         $newOrder = explode(',', $newOrderString);
         $newOrder = array_filter($newOrder);
 
         $responseData = [];
 
-        if ($id = FormaLms\lib\Get::req('id', DOTY_INT, false)) {
+        if ($id = Tangerine365\lib\Get::req('id', DOTY_INT, false)) {
             $res = $this->model->reorder($id, $newParent, $newOrder ? $newOrder : null);
             $responseData = ['success' => $res, 'id' => $id];
         }
@@ -272,10 +273,10 @@ class LomanagerLmsController extends LmsController
 
     public function edit()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
-        $edit_mode = FormaLms\lib\Get::req('edit_mode', DOTY_STRING, '');
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, false);
+        $edit_mode = Tangerine365\lib\Get::req('edit_mode', DOTY_STRING, '');
 
-        require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.sessionsave.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.sessionsave.php');
         $saveObj = new Session_Save();
         $saveName = $saveObj->getName('organization' . $this->idCourse, true);
         $saveObj->save($saveName, $this->model->getTreeView()->getState());
@@ -293,8 +294,8 @@ class LomanagerLmsController extends LmsController
 
     public function createFolder()
     {
-        $selectedNode = FormaLms\lib\Get::req('selectedNode', DOTY_INT, false);
-        $folderName = FormaLms\lib\Get::req('folderName', DOTY_STRING, false);
+        $selectedNode = Tangerine365\lib\Get::req('selectedNode', DOTY_INT, false);
+        $folderName = Tangerine365\lib\Get::req('folderName', DOTY_STRING, false);
 
         if (!$folderName) {
             header('HTTP/1.1 400');
@@ -308,10 +309,10 @@ class LomanagerLmsController extends LmsController
 
     public function copy()
     {
-        $fromType = FormaLms\lib\Get::req('type', DOTY_STRING, false);
-        $newtype = FormaLms\lib\Get::req('newtype', DOTY_STRING, false);
+        $fromType = Tangerine365\lib\Get::req('type', DOTY_STRING, false);
+        $newtype = Tangerine365\lib\Get::req('newtype', DOTY_STRING, false);
 
-        if ($ids = FormaLms\lib\Get::req('ids', DOTY_MIXED, false)) {
+        if ($ids = Tangerine365\lib\Get::req('ids', DOTY_MIXED, false)) {
             $ids_arr = explode(',', $ids);
             $this->model->setTdb($fromType);
             foreach ($ids_arr as $id) {
@@ -345,9 +346,9 @@ class LomanagerLmsController extends LmsController
     {
         switch ($learningObject['type']) {
             case 'item':
-                $resource = \FormaLms\db\DbConn::getInstance()->query('SELECT  title, path FROM %lms_materials_lesson WHERE idLesson = ' . (int) $learningObject['resource']);
+                $resource = \Tangerine365\db\DbConn::getInstance()->query('SELECT  title, path FROM %lms_materials_lesson WHERE idLesson = ' . (int) $learningObject['resource']);
 
-                $result = \FormaLms\db\DbConn::getInstance()->fetch_assoc($resource);
+                $result = \Tangerine365\db\DbConn::getInstance()->fetch_assoc($resource);
                 $fileTypeArray = explode('.', $result['path']);
 
                 return strtolower(end($fileTypeArray));
@@ -359,7 +360,7 @@ class LomanagerLmsController extends LmsController
     public function filterLoByAuthor($loData) {
         $pg = new \PluginManager('Contentapproval');
         foreach ($loData as $indx => $lo) {
-            if (!$lo['isApproved'] && $lo['loAuthor'] != \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() && $pg::is_plugin_active("Contentapproval")) {
+            if (!$lo['isApproved'] && $lo['loAuthor'] != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() && $pg::is_plugin_active("Contentapproval")) {
                 unset($loData[$indx]);
             }
         }

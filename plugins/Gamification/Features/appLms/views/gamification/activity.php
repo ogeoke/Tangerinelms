@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Learner Activity: a filter toolbar (event-type filters + search) above
 // one history card of events, newest first, with "Load more activity".
 // Filtering, search and paging happen server side in

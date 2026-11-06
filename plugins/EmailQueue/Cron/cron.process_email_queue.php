@@ -10,7 +10,7 @@ if (php_sapi_name() !== 'cli') {
 }
 
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../../');
 
 // base loader
@@ -29,7 +29,7 @@ $roleid = '/admin/view_all';
 
 function processEmailQueue()
 {
-    $batchSize = (int)\FormaLms\lib\Get::sett('emailqueue_batch_size', 5);
+    $batchSize = (int)\Tangerine365\lib\Get::sett('emailqueue_batch_size', 5);
     $now = date('Y-m-d H:i:s');
 
     $query = "SELECT * FROM core_email_queue WHERE status = 'pending' AND attempts < max_attempts ORDER BY created_at ASC LIMIT $batchSize";
@@ -48,7 +48,7 @@ function processEmailQueue()
     $processedCount = 0;
     $sentCount = 0;
     $errorCount = 0;
-    $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
     while ($row = sql_fetch_assoc($res)) {
         $id          = (int)$row['id'];

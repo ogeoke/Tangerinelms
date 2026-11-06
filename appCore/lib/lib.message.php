@@ -1,20 +1,21 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Helpers\HelperTool;
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Helpers\HelperTool;
+use Tangerine365\lib\Interfaces\Accessible;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('_MESSAGE_UNREADED', 0);
 define('_MESSAGE_READED', 1);
@@ -32,9 +33,9 @@ class MessageModule implements Accessible
 
     public function __construct($mvc = false)
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->mvc_urls = (bool) $mvc;
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     // private functions
@@ -86,7 +87,7 @@ class MessageModule implements Accessible
         $file = '';
         sl_open_fileoperations();
         if (isset($attach['tmp_name']['attach']) && $attach['tmp_name']['attach'] != '') {
-            $file = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . mt_rand(0, 100) . '_' . time() . '_' . $attach['name']['attach'];
+            $file = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '_' . mt_rand(0, 100) . '_' . time() . '_' . $attach['name']['attach'];
             $strategy = UploadStrategyFactory::getStrategy();
             $uploadResult = $strategy->upload($attach['tmp_name']['attach'], $path . $file);
             if(!$uploadResult['success']){
@@ -116,7 +117,7 @@ class MessageModule implements Accessible
     }
 
     public function message(){
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'inbox');
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_STRING, 'inbox');
         if ($active_tab != 'inbox' && $active_tab != 'outbox') {
             $active_tab = 'inbox';
         }
@@ -144,7 +145,7 @@ class MessageModule implements Accessible
 
         $um = UrlManager::getInstance('message');
 
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'inbox');
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_STRING, 'inbox');
         if ($active_tab != 'inbox' && $active_tab != 'outbox') {
             $active_tab = 'inbox';
         }
@@ -154,13 +155,13 @@ class MessageModule implements Accessible
 
         $course_man = new Man_Course();
         $all_value = [0 => Lang::t('_ALL_COURSES')];
-        $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $all_courses = $course_man->getUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $all_value = $all_value + $all_courses;
 
-        $_filter_inbox = FormaLms\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
-        $_filter_outbox = FormaLms\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
+        $_filter_inbox = Tangerine365\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
+        $_filter_outbox = Tangerine365\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
 
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if ($_filter_inbox == '') {
             if (isset($idCourse)) {
                 $_filter_inbox = $idCourse;
@@ -276,13 +277,13 @@ class MessageModule implements Accessible
     {
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = FormaLanguage::createInstance('message', 'lms');
+        $lang = Tangerine365Language::createInstance('message', 'lms');
         $send_perm = true; //checkPerm('send_all', true) || checkPerm('send_upper', true);
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
 
         $output = '';
-        $lg_user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $lg_user_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         $admin_Arr =[ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN];
 
         $um = UrlManager::getInstance('message');
@@ -291,14 +292,14 @@ class MessageModule implements Accessible
 
         $course_man = new Man_Course();
         $all_value = [0 => Lang::t('_ALL_COURSES')];
-        $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $all_courses = $course_man->getUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $all_value = $all_value + $all_courses;
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
 
-        $_filter_inbox = FormaLms\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
+        $_filter_inbox = Tangerine365\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
 
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if ($_filter_inbox == '') {
             if (isset($idCourse)) {
                 $_filter_inbox = $idCourse;
@@ -348,8 +349,8 @@ class MessageModule implements Accessible
                 %adm_message_user AS muser
                 ON m.idMessage = muser.idMessage
             WHERE
-                muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-                m.sender <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+                muser.idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
+                m.sender <> '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
             if (($_filter_inbox != '') && ($_filter_inbox != '0')) {
                 $query .= " AND m.idCourse = '" . $_filter_inbox . "'";
             }
@@ -402,26 +403,26 @@ class MessageModule implements Accessible
     {
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = FormaLanguage::createInstance('message', 'lms');
+        $lang = Tangerine365Language::createInstance('message', 'lms');
         $send_perm = true; //checkPerm('send_all', true) || checkPerm('send_upper', true);
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
 
         $output = '';
-        $lg_user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $lg_user_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         $um = UrlManager::getInstance('message');
 
         $form_url = $this->mvc_urls ? 'index.php?r=message/outbox' : $um->getUrl();
 
         $course_man = new Man_Course();
         $all_value = [0 => Lang::t('_ALL_COURSES')];
-        $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $all_courses = $course_man->getUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $all_value = $all_value + $all_courses;
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        $_filter_outbox = FormaLms\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
+        $_filter_outbox = Tangerine365\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
 
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if ($_filter_outbox == '') {
             if (isset($idCourse)) {
                 $_filter_outbox = $idCourse;
@@ -461,20 +462,20 @@ class MessageModule implements Accessible
 			%adm_message_user AS muser
             ON m.idMessage = muser.idMessage
 		WHERE
-			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+			muser.idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
+			m.sender = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
             (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
 
         if (($_filter_outbox != '') && ($_filter_outbox != 0)) {
             $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter_outbox . '/subscribed/');
             $res = $acl_man->getAllUsersFromIdst($res);
-            $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+            $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ') ';
         } else {
             if (isset($idCourse) && $_filter_outbox == '') {
                 $_filter_outbox = $idCourse;
                 $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter_outbox . '/subscribed/');
                 $res = $acl_man->getAllUsersFromIdst($res);
-                $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+                $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ') ';
             }
         }
         $query .= '	ORDER BY ';
@@ -486,8 +487,8 @@ class MessageModule implements Accessible
                 case 'ath': $query .= 'm.attach DESC,'; break;
             }
         }
-        // $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
-        $query .= "m.posted DESC LIMIT " . FormaLms\lib\Get::sett('visuItem', 25);
+        // $query .= "m.posted DESC LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem', 25);
+        $query .= "m.posted DESC LIMIT " . Tangerine365\lib\Get::sett('visuItem', 25);
         $re_message = sql_query($query);
 
         $query = "
@@ -496,8 +497,8 @@ class MessageModule implements Accessible
             %adm_message_user AS muser
             ON  m.idMessage = muser.idMessage
         WHERE
-            muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-            m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+            muser.idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
+            m.sender = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
             (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
         if (($_filter_outbox != '') && ($_filter_outbox != false)) {
             $query .= " AND m.idCourse = '" . $_filter_outbox . "'";
@@ -518,7 +519,7 @@ class MessageModule implements Accessible
                 SELECT muser.idUser
                 FROM %adm_message_user AS muser
                 WHERE muser.idMessage = '" . $id_mess . "' AND
-                    muser.idUser != '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+                    muser.idUser != '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
             $result_receiver = sql_query($sql_receiver);
             $names = [];
             while ($receiver = $this->db->fetch_array($result_receiver)) {
@@ -558,20 +559,20 @@ class MessageModule implements Accessible
     {
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('message', 'lms');
+        $lang = Tangerine365Language::createInstance('message', 'lms');
         $send_perm = true; //checkPerm('send_all', true) || checkPerm('send_upper', true);
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
         $um = UrlManager::getInstance('message');
 
-        // $tb = new Table(FormaLms\lib\Get::sett('visuItem', 25), '', '', 'messages-recv');
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem', 25), '', '', 'messages-recv');
+        // $tb = new Table(Tangerine365\lib\Get::sett('visuItem', 25), '', '', 'messages-recv');
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem', 25), '', '', 'messages-recv');
         $tb->initNavBar('ini', 'button');
         $ini = $tb->getSelectedElement();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
-        $_filter = FormaLms\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
+        $_filter = Tangerine365\lib\Get::req('msg_course_filter_inbox', DOTY_INT, 0);
 
         $params = [
             'idCourse' => $idCourse,
@@ -589,8 +590,8 @@ class MessageModule implements Accessible
 			%adm_message_user AS muser
             ON m.idMessage = muser.idMessage
 		WHERE
-			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			m.sender <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+			muser.idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
+			m.sender <> '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
         if (($_filter != '') && ($_filter != '0')) {
             $query .= " AND m.idCourse = '" . $_filter . "'";
         }
@@ -732,15 +733,15 @@ class MessageModule implements Accessible
 
         //if(!checkPerm('send_all', true) && !checkPerm('send_upper', true)) die("You can't access");
 
-        $lang = FormaLanguage::createInstance('message', 'lms');
+        $lang = Tangerine365Language::createInstance('message', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
         $um = UrlManager::getInstance('message');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem', 25), '', '', 'messages-sent');
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem', 25), '', '', 'messages-sent');
         $tb->initNavBar('iniout', 'button');
         $ini = $tb->getSelectedElement('iniout');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $query = "
 		SELECT m.idMessage, m.posted, m.attach, m.title, m.priority
@@ -748,24 +749,24 @@ class MessageModule implements Accessible
 			%adm_message_user AS muser
             ON m.idMessage = muser.idMessage
 		WHERE
-			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+			muser.idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
+			m.sender = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
             (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
         /*if(isset($_POST['msg_course_filter']) && ($_POST['msg_course_filter'] != false)) {
             $query .= " AND m.idCourse = '".sanitizeData($_POST['msg_course_filter'])."'";
         }*/
-        $_filter = FormaLms\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $_filter = Tangerine365\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if (($_filter != '') && ($_filter != 0)) {
             $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter . '/subscribed/');
             $res = $acl_man->getAllUsersFromIdst($res);
-            $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+            $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ') ';
         } else {
             if (isset($idCourse) && $_filter == '') {
                 $_filter = $idCourse;
                 $res = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $_filter . '/subscribed/');
                 $res = $acl_man->getAllUsersFromIdst($res);
-                $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ') ';
+                $query .= ' AND muser.idMessage IN ( SELECT idMessage FROM %adm_message_user as muser WHERE muser.idUser IN (' . implode(',', $res) . ') AND muser.idUser <> ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ') ';
             }
         }
         $query .= '	ORDER BY ';
@@ -777,7 +778,7 @@ class MessageModule implements Accessible
                 case 'ath': $query .= 'm.attach DESC,'; break;
             }
         }
-        $query .= "m.posted DESC LIMIT $ini," . FormaLms\lib\Get::sett('visuItem', 25);
+        $query .= "m.posted DESC LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem', 25);
         $re_message = sql_query($query);
 
         $query = "
@@ -786,8 +787,8 @@ class MessageModule implements Accessible
 			%adm_message_user AS muser
             ON  m.idMessage = muser.idMessage
 		WHERE
-			muser.idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
-			m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
+			muser.idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
+			m.sender = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
 			(muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
         if (($_filter != '') && ($_filter != false)) {
             $query .= " AND m.idCourse = '" . $_filter . "'";
@@ -851,7 +852,7 @@ class MessageModule implements Accessible
 				SELECT muser.idUser
 				FROM %adm_message_user AS muser
 				WHERE muser.idMessage = '" . $id_mess . "' AND
-					muser.idUser != '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+					muser.idUser != '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
 
             $result_receiver = sql_query($sql_receiver);
             $counter_receiver = 0;
@@ -942,13 +943,13 @@ class MessageModule implements Accessible
 
         require_once _lms_ . '/lib/lib.course.php';
 
-        $lang = FormaLanguage::createInstance('message', 'lms');
+        $lang = Tangerine365Language::createInstance('message', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
         $from = importVar('out');
         $um = UrlManager::getInstance('message');
 
-        $aclManager = new FormaACLManager();
+        $aclManager = new Tangerine365ACLManager();
         $user_select = new UserSelector();
 
         $user_select->show_user_selector = true;
@@ -963,13 +964,13 @@ class MessageModule implements Accessible
             $user_select->resetSelection($recipients);
         }
 
-        $me = [\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()];
+        $me = [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()];
 
         $course_man = new Man_Course();
         $all_value = [0 => Lang::t('_ALL_COURSES')];
-        $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $all_courses = $course_man->getUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $all_value = $all_value + $all_courses;
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if (count($all_value) > 0) {
             $drop = Form::getLineDropdown('form_line_right',
                                         'label_padded',
@@ -1008,7 +1009,7 @@ class MessageModule implements Accessible
             $filter = 0;
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('message_filter', $filter);
         $session->save();
 
@@ -1048,7 +1049,7 @@ class MessageModule implements Accessible
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
         $from = importVar('out');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $um = UrlManager::getInstance('message');
         $user_selected = [];
 
@@ -1108,7 +1109,7 @@ class MessageModule implements Accessible
                 }
 
                 $idCourse = sanitizeData($_POST['msg_course_filter']);
-                $sender = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                $sender = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
                 $posted = date('Y-m-d H:i:s');
                 $title = sanitizeData($_POST['message']['subject']);
                 $text_of = sanitizeData($_POST['message_textof']);
@@ -1139,15 +1140,15 @@ class MessageModule implements Accessible
                 }
                 list($id_message) = $this->db->fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
-                if (!in_array(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $user_selected)) {
-                    $user_selected[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                if (!in_array(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $user_selected)) {
+                    $user_selected[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
                 }
                 $send_to_idst = $acl_man->getAllUsersFromIdst($user_selected);
 
                 $re = true;
                 $recip_alert = [];
                 if (is_array($send_to_idst)) {
-                    $logged_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                    $logged_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
                     foreach ($send_to_idst as $id_recipient) {
                         $params = [
                             'id_message' => $id_message,
@@ -1163,13 +1164,13 @@ class MessageModule implements Accessible
                         }
                         $re = $re && $re_single;
                     }
-                    \FormaLms\lib\Audit\AuditLog::record('Message Sent', [
+                    \Tangerine365\lib\Audit\AuditLog::record('Message Sent', [
                         'summary' => $re ? 'Message sent' : 'Message sent (some recipients could not be reached)',
                         'event_type' => 'message.sent',
                         'category' => 'message',
-                        'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_PARTIAL,
-                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('message', $id_message, stripslashes($title), ['label' => 'Message']),
-                        'related' => \FormaLms\lib\Audit\AuditLog::users(array_values(array_diff($send_to_idst, [$logged_user]))),
+                        'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL,
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', $id_message, stripslashes($title), ['label' => 'Message']),
+                        'related' => \Tangerine365\lib\Audit\AuditLog::users(array_values(array_diff($send_to_idst, [$logged_user]))),
                         'related_total' => count(array_diff($send_to_idst, [$logged_user])),
                         'related_label' => 'Recipients',
                         'context' => ['Course ID' => $idCourse, 'Has attachment' => $attach ? 'Yes' : 'No'],
@@ -1177,7 +1178,7 @@ class MessageModule implements Accessible
                     if (!empty($recip_alert)) {
                         require_once _lms_ . '/lib/lib.course.php';
                         require_once _base_ . '/lib/lib.eventmanager.php';
-                        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+                        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
                         $is_course = false;
                         if ((isset($idCourse)) && (isset($GLOBALS['course_descriptor']))) {
                             $course_name = $GLOBALS['course_descriptor']->getValue('name');
@@ -1202,21 +1203,21 @@ class MessageModule implements Accessible
                         if (!$is_course) {
                             $msg_composer->setBodyLangText('email', '_YOU_RECIVE_MSG_TEXT', ['[url]' => _MESSAGE_PL_URL,
                                                                                                     '[course]' => $course_name,
-                                                                                                    '[from]' => \FormaLms\lib\FormaUser::getCurrentUser()->getUsername(), ]);
+                                                                                                    '[from]' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUsername(), ]);
 
                             $msg_composer->setBodyLangText('sms', '_YOU_RECIVE_MSG_TEXT_SMS', ['[url]' => _MESSAGE_PL_URL,
                                                                                                      '[course]' => $course_name,
-                                                                                                     '[from]' => \FormaLms\lib\FormaUser::getCurrentUser()->getUsername(), ]);
+                                                                                                     '[from]' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUsername(), ]);
                         } else {
                             $msg_composer->setBodyLangText('email', '_YOU_RECIVE_MSG_TEXT_COURSE', ['[url]' => _MESSAGE_PL_URL,
                                                                                                             '[course]' => $course_name,
-                                                                                                            '[from]' => \FormaLms\lib\FormaUser::getCurrentUser()->getUsername(),
+                                                                                                            '[from]' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUsername(),
                                                                                                             '[course_start_date]' => $course_start_date,
                                                                                                             '[course_end_date]' => $course_end_date, ]);
 
                             $msg_composer->setBodyLangText('sms', '_YOU_RECIVE_MSG_TEXT_SMS_COURSE', ['[url]' => _MESSAGE_PL_URL,
                                                                                                             '[course]' => $course_name,
-                                                                                                            '[from]' => \FormaLms\lib\FormaUser::getCurrentUser()->getUsername(), ]);
+                                                                                                            '[from]' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUsername(), ]);
                         }
 
                         createNewAlert('MsgNewReceived', 'directory', 'moderate', '1', 'User group subscription to moderate',
@@ -1437,7 +1438,7 @@ class MessageModule implements Accessible
     {
         //checkPerm('view');
 
-        $lang = FormaLanguage::createInstance('message', 'lms');
+        $lang = Tangerine365Language::createInstance('message', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
         $um = UrlManager::getInstance('message');
@@ -1450,7 +1451,7 @@ class MessageModule implements Accessible
             $del_query = "
 			UPDATE %adm_message_user
 			SET deleted = '" . _OPERATION_SUCCESSFUL . "'
-			WHERE idUser='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idMessage = $idMessage";
+			WHERE idUser='" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND idMessage = $idMessage";
             if (!sql_query($del_query)) {
                 if ($from === 'out') {
                     Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
@@ -1497,11 +1498,11 @@ class MessageModule implements Accessible
                 }
             }
 
-            \FormaLms\lib\Audit\AuditLog::record('Message Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Message Deletion', [
                 'summary' => 'Message deleted by user',
                 'event_type' => 'message.deleted',
                 'category' => 'message',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('message', $idMessage, null, ['label' => 'Message']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', $idMessage, null, ['label' => 'Message']),
                 'context' => ['Mailbox' => $from === 'out' ? 'Outbox' : 'Inbox'],
             ]);
 
@@ -1563,11 +1564,11 @@ class MessageModule implements Accessible
         $out->setWorkingZone('content');
         $um = UrlManager::getInstance('message');
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $from = importVar('out');
 
         $idMessage = sanitizeInt($_GET['id_message']);
-        $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         // check the viewer rights
         $re_viewer = sql_query("
@@ -1611,7 +1612,7 @@ class MessageModule implements Accessible
 
         $output = '';
         $pill = $this->msgPriorityPill($priority);
-        if ($sender == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+        if ($sender == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
             $reply_url = $this->mvc_urls
                     ? "index.php?r=message/add&id_forward=$idMessage"
                     : $um->getUrl("op=addmessage&id_forward=$idMessage");
@@ -1667,7 +1668,7 @@ class MessageModule implements Accessible
         //recognize mime type
         $extens = array_pop(explode('.', $filename));
         if(fsMethod()){
-            $path = \FormaLms\lib\Get::cfg("fsfilepath"). _PATH_MESSAGE. $filename;
+            $path = \Tangerine365\lib\Get::cfg("fsfilepath"). _PATH_MESSAGE. $filename;
             downloadFiles($path, $filename);
         }else{
             sendFile(_PATH_MESSAGE, $filename, $extens);
@@ -1704,8 +1705,8 @@ class MessageModule implements Accessible
         list($id_message) = self::$db->fetch_row(self::$db->query('SELECT LAST_INSERT_ID()'));
 
         $re = true;
-        $recipients[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $logged_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $recipients[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $logged_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         foreach ($recipients as $id_recipient) {
             $params = [
                 'id_message' => $id_message,
@@ -1716,13 +1717,13 @@ class MessageModule implements Accessible
             $re = $re && self::$db->query($query_recipients);
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('Message Sent', [
+        \Tangerine365\lib\Audit\AuditLog::record('Message Sent', [
             'summary' => $re ? 'Message sent' : 'Message sent (some recipients could not be reached)',
             'event_type' => 'message.sent',
             'category' => 'message',
-            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_PARTIAL,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('message', $id_message, stripslashes((string) $subject), ['label' => 'Message']),
-            'related' => \FormaLms\lib\Audit\AuditLog::users(array_values(array_diff($recipients, [$logged_user]))),
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', $id_message, stripslashes((string) $subject), ['label' => 'Message']),
+            'related' => \Tangerine365\lib\Audit\AuditLog::users(array_values(array_diff($recipients, [$logged_user]))),
             'related_total' => count(array_diff($recipients, [$logged_user])),
             'related_label' => 'Recipients',
         ]);
@@ -1796,7 +1797,7 @@ class Man_Message
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
     }
 
     public function getCountUnreaded($id_user, $courses, $last_access, $return_sum = false)

@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -47,7 +48,7 @@ class Config_Scs extends Config
      */
     public function getRegroupUnit($with_invisible = false)
     {
-        $lang = FormaLanguage::createInstance('configuration', 'scs');
+        $lang = Tangerine365Language::createInstance('configuration', 'scs');
 
         $query_regroup = '
 		SELECT DISTINCT regroup
@@ -65,7 +66,7 @@ class Config_Scs extends Config
 
     public function _getRoot()
     {
-        $lang = FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = Tangerine365Language::createInstance('admin_config', 'scs');
 
         $reSetting = sql_query('
 		DESCRIBE ' . $this->table_root . '');
@@ -141,7 +142,7 @@ class Config_Scs extends Config
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = Tangerine365Language::createInstance('admin_config', 'scs');
 
         if ($regroup == 'root') {
             return $this->_getRoot();

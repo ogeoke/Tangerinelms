@@ -8,10 +8,10 @@ require __DIR__ . '/bootstrap.php';
 
 function raw_connection()
 {
-    $ref = new ReflectionProperty(get_class(\FormaLms\db\DbConn::getInstance()) === 'OdbcMssql' ? \FormaLms\db\drivers\Mssql::class : \FormaLms\db\drivers\Mysqli::class, 'conn');
+    $ref = new ReflectionProperty(get_class(\Tangerine365\db\DbConn::getInstance()) === 'OdbcMssql' ? \Tangerine365\db\drivers\Mssql::class : \Tangerine365\db\drivers\Mysqli::class, 'conn');
     $ref->setAccessible(true);
 
-    return $ref->getValue(\FormaLms\db\DbConn::getInstance());
+    return $ref->getValue(\Tangerine365\db\DbConn::getInstance());
 }
 function raw_exec(string $sql): ?string
 {

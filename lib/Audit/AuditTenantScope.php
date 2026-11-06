@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Audit;
+namespace Tangerine365\lib\Audit;
 
 /*
  * Tangerine365 - The E-Learning Suite
@@ -95,7 +95,7 @@ final class AuditTenantScope
     private static function currentUser()
     {
         try {
-            return class_exists('\FormaLms\lib\FormaUser') ? \FormaLms\lib\FormaUser::getCurrentUser() : null;
+            return class_exists('\Tangerine365\lib\Tangerine365User') ? \Tangerine365\lib\Tangerine365User::getCurrentUser() : null;
         } catch (\Throwable $e) {
             return null;
         }

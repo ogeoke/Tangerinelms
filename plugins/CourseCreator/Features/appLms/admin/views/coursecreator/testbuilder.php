@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 // The test builder: the questions of an AI draft, each one editable (the LMS's own TinyMCE for the texts), the options of the test, and the button that
 // makes the test in the course (or adds the questions to the test the author came from).
 $tr = static function (string $s, array $v = []): string {
@@ -10,7 +10,7 @@ $e = static function ($v): string {
 };
 $c = $draft['content'];
 $assets = __DIR__ . '/../../../../../assets/';
-$base = $e(\FormaLms\lib\Get::rel_path('base')) . '/plugins/CourseCreator/assets/';
+$base = $e(\Tangerine365\lib\Get::rel_path('base')) . '/plugins/CourseCreator/assets/';
 $scripts = ['cce-core.js', 'cce-blocks.js', 'cct.js'];
 $texts = [];
 foreach ($scripts as $script) {

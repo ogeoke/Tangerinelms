@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tr = static function (string $s, array $v = []): string {
     return \Plugin\KnowledgeAssistant\Core\Support\Text::t($s, $v, 'admininsights');
 };
@@ -46,7 +46,7 @@ $lines = [
 ];
 $builder = 'index.php?modname=report&amp;op=';
 ?>
-<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/AdminInsights/assets/reportshome.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/reportshome.css') ?>">
+<link rel="stylesheet" href="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/AdminInsights/assets/reportshome.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/reportshome.css') ?>">
 <div class="std_block rh-page">
     <section class="rh-section">
         <div class="rh-head"><h2><?= $tr('Build your own report') ?></h2><p><?= $tr('Choose the rows and the columns you need. You can save it, run it again, schedule it by e-mail and download it.') ?></p></div>

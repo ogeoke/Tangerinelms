@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -30,7 +31,7 @@ $_tabview_titles = '<ul class="yui-nav">';
 $_tabview_contents = '<div class="yui-content">';
 
 //edit name and description in all languages
-$_langs = \FormaLms\lib\Forma::langManager()->getAllLanguages(true);
+$_langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true);
 foreach ($_langs as $_lang_code => $_lang_data) {
     $_name = isset($category_langs[$_lang_code]) ? $category_langs[$_lang_code]['name'] : '';
     $_desc = isset($category_langs[$_lang_code]) ? $category_langs[$_lang_code]['description'] : '';

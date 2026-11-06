@@ -15,7 +15,7 @@ if (!defined('LMS')) { define('LMS', true); }
 if (!class_exists('Util', false) && !class_exists('Util')) { class Util { public static function getSignature() { return 'sig'; } } }
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 if ($path === '/page') {
-    \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->set('idCourse', (int)$_COOKIE['course']);
+    \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->set('idCourse', (int)$_COOKIE['course']);
     $GLOBALS['req'] = 'lms/course/show';
     require_once _plugins_ . '/KnowledgeAssistant/Event.php';
     echo '<!doctype html><meta charset="utf-8"><title>Course</title><body><h1>Fire safety</h1>';

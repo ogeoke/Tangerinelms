@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
 
 function organization(&$treeView)
 {
@@ -21,9 +22,9 @@ function organization(&$treeView)
     /*$orgDb = new OrgDirDb();
     if( !checkPerm('lesson') ) {
         $treeView->tdb->setFilterVisibility( TRUE );
-        $treeView->tdb->setFilterAccess( \FormaLms\lib\FormaUser::getCurrentUser()-> );
+        $treeView->tdb->setFilterAccess( \Tangerine365\lib\Tangerine365User::getCurrentUser()-> );
     }
-$idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+$idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $treeView = new Org_TreeView($orgDb, $idCourse);
 
     $treeView->parsePositionData($_POST, $_POST, $_POST);*/
@@ -39,10 +40,10 @@ $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->g
     } elseif (isset($_POST['_orgrules_cancel']) || isset($_POST['_repoproperties_cancel'])) {
         $treeView->op = '';
     } elseif (
-        FormaLms\lib\Get::req('op', DOTY_STRING, '') == 'org_select_sco' ||
-        FormaLms\lib\Get::req('op', DOTY_STRING, '') == 'org_categorize_sco'
+        Tangerine365\lib\Get::req('op', DOTY_STRING, '') == 'org_select_sco' ||
+        Tangerine365\lib\Get::req('op', DOTY_STRING, '') == 'org_categorize_sco'
     ) {
-        $treeView->op = FormaLms\lib\Get::req('op', DOTY_STRING, '');
+        $treeView->op = Tangerine365\lib\Get::req('op', DOTY_STRING, '');
         require_once dirname(__FILE__) . '/orgcategorize.php';
     }
 
@@ -72,12 +73,12 @@ $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->g
         case 'org_properties':
         case 'org_opproperties':
             // organization_rules( $treeView, $treeView->opContextId );
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orgprop.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orgprop.php');
             organization_property($treeView, $treeView->opContextId);
             break;
         case 'org_opaccess':
         case 'org_access':
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orgprop.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orgprop.php');
             organization_access($treeView, $treeView->opContextId);
             break;
         case 'save':
@@ -107,7 +108,7 @@ function organization_display($treeView)
 
     if (!empty($_GET)) {
         foreach ($_GET as $name => $value) {
-            $value = FormaLms\lib\Get::gReq($name, DOTY_STRING);
+            $value = Tangerine365\lib\Get::gReq($name, DOTY_STRING);
             if ($value) {
                 $url .= '&' . $name . '=' . $value;
             }
@@ -146,7 +147,7 @@ function organization_opfolder(&$treeView, $op)
 
 function organization_import(&$treeView)
 {
-    $lang = FormaLanguage::createInstance('organization', 'lms');
+    $lang = Tangerine365Language::createInstance('organization', 'lms');
     global $modname, $op;
     require_once _lms_ . '/lib/lib.homerepo.php';
 
@@ -202,7 +203,7 @@ function organization_play(&$treeView, $idItem)
 
 function import()
 {
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $orgDb = new OrgDirDb();
     $treeView = new Org_TreeView($orgDb, $idCourse);
     $treeView->parsePositionData($_POST, $_POST, $_POST);
@@ -212,7 +213,7 @@ function import()
 
 function edit()
 {
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $orgDb = new OrgDirDb();
     $treeView = new Org_TreeView($orgDb, $idCourse);
     $treeView->parsePositionData($_POST, $_POST, $_POST);
@@ -222,7 +223,7 @@ function edit()
 
 function organization_showerror(&$treeView)
 {
-    $lang = FormaLanguage::createInstance('organization', 'lms');
+    $lang = Tangerine365Language::createInstance('organization', 'lms');
     global $modname, $op;
     $GLOBALS['page']->add('<form id="orgshow" method="post"'
         . ' action="index.php?modname=' . $modname . '&amp;op=organization"'

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class UpdatesLms extends Model
 {
@@ -24,8 +25,8 @@ class UpdatesLms extends Model
         require_once _lms_ . '/lib/lib.date.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $this->id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
     }
 
     public function getPerm()
@@ -69,8 +70,8 @@ class UpdatesLms extends Model
 
     public static function resetCache()
     {
-        \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->remove('updates');
-        \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->save();
+        \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->remove('updates');
+        \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->save();
     }
 
     public function courseUpdates()
@@ -144,7 +145,7 @@ class UpdatesLms extends Model
 
     public function gamesUpdates()
     {
-        $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $arrst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
         $qtxt = 'SELECT COUNT(*) '
             . ' FROM %lms_games AS c '
             . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game '
@@ -164,7 +165,7 @@ class UpdatesLms extends Model
     {
         $count = ['unread' => 0, 'history' => 0];
 
-        $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $arrst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
         $qtxt = 'SELECT COUNT(*) '
             . ' FROM %lms_games AS c '
             . '	JOIN %lms_games_access AS ca ON c.id_game = ca.id_game '
@@ -195,7 +196,7 @@ class UpdatesLms extends Model
 
     public function communicationUpdates()
     {
-        $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $arrst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
         $qtxt = 'SELECT COUNT(*) '
             . ' FROM %lms_communication AS c '
             . '	JOIN %lms_communication_access AS ca ON c.id_comm = ca.id_comm '
@@ -216,7 +217,7 @@ class UpdatesLms extends Model
     {
         $count = ['unread' => 0, 'history' => 0];
 
-        $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $arrst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
         $qtxt = 'SELECT COUNT(*) '
             . ' FROM %lms_communication AS c '
             . '	JOIN %lms_communication_access AS ca ON c.id_comm = ca.id_comm '

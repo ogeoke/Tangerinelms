@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class RegcodemanAlms extends Model
 {
@@ -20,9 +20,9 @@ class RegcodemanAlms extends Model
     public function __construct()
     {
         parent::__construct();
-        $this->acl = \FormaLms\lib\Forma::getAcl();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $this->acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
     }
 
     public function getCodeList($page = 1, $limit = 20)
@@ -71,7 +71,7 @@ class RegcodemanAlms extends Model
 
     public function generateCode($email, $sendEmail = false, $expiresAt = null)
     {
-        $codeLength = (int) \FormaLms\lib\Get::sett('regcodeman_code_length', '10');
+        $codeLength = (int) \Tangerine365\lib\Get::sett('regcodeman_code_length', '10');
 
         if (empty($email)) {
             return false;
@@ -122,7 +122,7 @@ class RegcodemanAlms extends Model
 
     public function bulkGenerateFromCSV($csvFilePath, $sendEmail, $expiresAt)
     {
-        $codeLength = (int) \FormaLms\lib\Get::sett('regcodeman_code_length', '10');
+        $codeLength = (int) \Tangerine365\lib\Get::sett('regcodeman_code_length', '10');
         $codeData = [];
 
         $handle = fopen($csvFilePath, 'r');
@@ -227,7 +227,7 @@ class RegcodemanAlms extends Model
                 ? "This code will expire on: <strong>" . date('F j, Y, g:i a', strtotime($expiresAt)) . "</strong><br/><br/>"
                 : "";
 
-            $siteUrl = \FormaLms\lib\Get::site_url() . 'index.php?r=adm/homepage/register&regcode=' . urlencode($code) . '&email=' . urlencode($email);
+            $siteUrl = \Tangerine365\lib\Get::site_url() . 'index.php?r=adm/homepage/register&regcode=' . urlencode($code) . '&email=' . urlencode($email);
 
             $message = "<p>Hello,</p> <p>You have been invited to register on our LMS platform.</p>";
             $message .= "<p>Your registration code is:</p>";

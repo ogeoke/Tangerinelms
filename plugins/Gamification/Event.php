@@ -1,12 +1,12 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * LMS event integration (Phase 4A, delivery through the event outbox since
  * Phase 4C).
  *
- * Every listener is the same thin call into FormaEventBridge::receive(),
+ * Every listener is the same thin call into Tangerine365EventBridge::receive(),
  * which maps the Forma event through its adapter to a NormalizedEvent and
  * queues it in the event outbox on the LMS connection, inside the LMS's
  * own transaction when one is open; RuleEngine then processes it in this
@@ -18,10 +18,10 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 require_once __DIR__ . '/src/bootstrap.php';
 
-foreach (array_keys(\Plugin\Gamification\Integration\Forma\FormaEventBridge::ADAPTERS) as $gamificationFormaEvent) {
+foreach (array_keys(\Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::ADAPTERS) as $gamificationFormaEvent) {
     Events::listen($gamificationFormaEvent, static function ($event) use ($gamificationFormaEvent): void {
-        \Plugin\Gamification\Integration\Forma\FormaEventBridge::receive($gamificationFormaEvent, $event);
-    }, \Plugin\Gamification\Integration\Forma\FormaEventBridge::PRIORITY);
+        \Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::receive($gamificationFormaEvent, $event);
+    }, \Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::PRIORITY);
 }
 unset($gamificationFormaEvent);
 

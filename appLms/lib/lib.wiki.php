@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category Wiki
@@ -30,7 +31,7 @@ class LmsWikiAdmin extends CoreWikiAdmin
 
     public function __construct($source_platform = 'lms')
     {
-        $this->lang = FormaLanguage::createInstance('wiki', 'framework');
+        $this->lang = Tangerine365Language::createInstance('wiki', 'framework');
         $this->source_platform = $source_platform;
         $this->wikiManager = new LmsWikiManager();
     }
@@ -89,7 +90,7 @@ class LmsWikiAdmin extends CoreWikiAdmin
                 $res .= '<span>' . $this->lang->def('_MOD') . '</span></a></li>';
                 $url = $um->getUrl('op=setperm&wiki_id=' . $id);
 
-                if ($data_arr[$i]['public'] == 1 && FormaLms\lib\Get::cur_plat() != 'lms') {
+                if ($data_arr[$i]['public'] == 1 && Tangerine365\lib\Get::cur_plat() != 'lms') {
                     $res .= '<li><a class="ico-wt-sprite subs_users" href="' . $url . '">';
                     $res .= '<span>' . $this->lang->def('_ALT_SETPERM') . '</span></a></li>';
                 }
@@ -167,7 +168,7 @@ class LmsWikiAdmin extends CoreWikiAdmin
             $tab->setColsStyle($head_type);
             $tab->addHead($head);
 
-            $course_list = Man_CourseUser::getUserCourseList(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $course_list = Man_CourseUser::getUserCourseList(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $selectable_wiki = $this->wikiManager->getCourseWikiList($course_list);
 
             $wiki_list = $this->wikiManager->getCourseWikiList($course_id);
@@ -252,13 +253,13 @@ class LmsWikiManager extends CoreWikiManager
             'summary' => $summary,
             'event_type' => $eventType,
             'category' => 'learning_object',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('wiki', $wikiId, $title),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('wiki', $wikiId, $title),
         ];
-        if (!isset($event['related']) && ($course = \FormaLms\lib\Audit\AuditLog::currentCourse())) {
+        if (!isset($event['related']) && ($course = \Tangerine365\lib\Audit\AuditLog::currentCourse())) {
             $event['related'] = [$course];
             $event['related_label'] = 'Course';
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, $event);
+        \Tangerine365\lib\Audit\AuditLog::record($action, $event);
     }
 
     public function saveWiki($data, $source_platform, $course_id)
@@ -272,7 +273,7 @@ class LmsWikiManager extends CoreWikiManager
 
         $isNew = (int) ($data['id'] ?? 0) < 1;
         $this->auditWiki($isNew ? 'Wiki Creation' : 'Wiki Update', $isNew ? 'Wiki created' : 'Wiki settings updated', $isNew ? 'wiki.created' : 'wiki.updated', $wiki_id, $data['title'] ?? null, [
-            'related' => [\FormaLms\lib\Audit\AuditLog::course($course_id)],
+            'related' => [\Tangerine365\lib\Audit\AuditLog::course($course_id)],
             'related_label' => 'Course',
         ]);
 
@@ -362,11 +363,11 @@ class LmsWikiManager extends CoreWikiManager
         }
 
         if (count($to_add) > 0 || count($to_remove) > 0) {
-            \FormaLms\lib\Audit\AuditLog::record('Course Wiki Selection Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Wiki Selection Update', [
                 'summary' => 'Wikis shared with the course changed',
                 'event_type' => 'wiki.updated',
                 'category' => 'learning_object',
-                'resource' => \FormaLms\lib\Audit\AuditLog::course($course_id),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::course($course_id),
                 'context' => ['Wikis Added (IDs)' => implode(',', $to_add), 'Wikis Removed (IDs)' => implode(',', $to_remove)],
             ]);
         }

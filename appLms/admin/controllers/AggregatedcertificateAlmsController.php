@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 /**
  * Class MetacertificateAlmsController.
@@ -49,7 +50,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $this->controller_name = strtolower(str_replace('AlmsController', '', get_class($this)));
         $this->json = new Services_JSON();
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/' . _folder_lib_ . '/lib.aggregated_certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/' . _folder_lib_ . '/lib.aggregated_certificate.php');
         $this->aggCertLib = new AggregatedCertificate();
 
         $this->model = new AggregatedcertificateAlms();
@@ -82,20 +83,20 @@ class AggregatedcertificateAlmsController extends AlmsController
         $params = [];
 
         checkPerm('view', true);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certificate-list.js', true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/certificate-list.js', true, true, 'text/javascript', 'defer');
 
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'));
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'), Lang::t('_META_CERTIFICATE_SUMMARY', 'certificate'));
         $tb->initNavBar('ini', 'link');
         $tb->setLink('index.php?r=alms/' . $this->controller_name . '/show');
         $ini = $tb->getSelectedElement();
 
         $ini = importVar('ini', true, 0);
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
-        if (FormaLms\lib\Get::req('toggle_filter', DOTY_STRING, '') !== '') {
+        if (Tangerine365\lib\Get::req('toggle_filter', DOTY_STRING, '') !== '') {
             unset($filter_text);
         }
 
@@ -210,7 +211,7 @@ class AggregatedcertificateAlmsController extends AlmsController
     {
         checkPerm('mod');
 
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLanguages();
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages();
         $languages = [];
 
         foreach ($all_languages as $k => $v) {
@@ -222,7 +223,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $params = [];
 
-        $id_cert = FormaLms\lib\Get::req('id_certificate', DOTY_INT, 0);
+        $id_cert = Tangerine365\lib\Get::req('id_certificate', DOTY_INT, 0);
 
         $isModifyingMetaData = $id_cert !== 0;
         $page_title = [
@@ -248,14 +249,14 @@ class AggregatedcertificateAlmsController extends AlmsController
         checkPerm('mod', true);
 
         require_once _base_ . '/lib/lib.form.php';
-        Util::get_css(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/aggregatedcertificate/metacertbuilder.js', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/views/aggregatedcertificate/metacertbuilder.js', true, true);
 
         $form = new Form();
 
-        $id_certificate = FormaLms\lib\Get::req('id_certificate', DOTY_INT, 0);
+        $id_certificate = Tangerine365\lib\Get::req('id_certificate', DOTY_INT, 0);
         $load = ($id_certificate > 0);
 
         if ($load) {
@@ -277,9 +278,9 @@ class AggregatedcertificateAlmsController extends AlmsController
             'id_certificate' => $id_certificate,
             'metacert' => $metacert,
             'layout' => $metacert['orientation'] === 'P' ? 'portrait' : 'landscape',
-            'horizontalaxisimage' => \FormaLms\lib\Get::path_image() . 'short-axis-horizontal.svg',
-            'verticalaxisimage' => \FormaLms\lib\Get::path_image() . 'short-axis-vertical.svg',
-            'noImagePreview' => \FormaLms\lib\Get::path_image() . 'noImagePreview.jpg',
+            'horizontalaxisimage' => \Tangerine365\lib\Get::path_image() . 'short-axis-horizontal.svg',
+            'verticalaxisimage' => \Tangerine365\lib\Get::path_image() . 'short-axis-vertical.svg',
+            'noImagePreview' => \Tangerine365\lib\Get::path_image() . 'noImagePreview.jpg',
             'controller_name' => $this->controller_name,
         ];
 
@@ -309,7 +310,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         ];
 
         if ($isModifyingMetadata) {
-            $metaDataCertArr['id_certificate'] = FormaLms\lib\Get::req('id_certificate');
+            $metaDataCertArr['id_certificate'] = Tangerine365\lib\Get::req('id_certificate');
         }
 
         $old_metadata = $isModifyingMetadata ? $this->aggCertLib->getMetadata((int) $metaDataCertArr['id_certificate']) : [];
@@ -323,7 +324,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             $isModifyingMetadata ? $metaDataCertArr['id_certificate'] : $new_id_certificate,
             $metaDataCertArr['name'],
             (bool) $res,
-            $isModifyingMetadata && is_array($old_metadata) ? \FormaLms\lib\Audit\AuditLog::diff($old_metadata, [
+            $isModifyingMetadata && is_array($old_metadata) ? \Tangerine365\lib\Audit\AuditLog::diff($old_metadata, [
                 'code' => $metaDataCertArr['code'],
                 'name' => $metaDataCertArr['name'],
                 'base_language' => $metaDataCertArr['base_language'],
@@ -351,12 +352,12 @@ class AggregatedcertificateAlmsController extends AlmsController
             $id_certificate = importVar('id_certificate', true, 0);
             $load = importVar('load', true, 0);
 
-            $code = FormaLms\lib\Get::pReq('code', DOTY_STRING);
-            $name = FormaLms\lib\Get::pReq('name', DOTY_MIXED);
-            $layout = FormaLms\lib\Get::pReq('layout', DOTY_STRING);
-            $user_release = FormaLms\lib\Get::pReq('user_release', DOTY_INT) ? 1 : 0;
-            $description = FormaLms\lib\Get::pReq('description', DOTY_MIXED);
-            $templateRaw = FormaLms\lib\Get::pReq('template', DOTY_MIXED);
+            $code = Tangerine365\lib\Get::pReq('code', DOTY_STRING);
+            $name = Tangerine365\lib\Get::pReq('name', DOTY_MIXED);
+            $layout = Tangerine365\lib\Get::pReq('layout', DOTY_STRING);
+            $user_release = Tangerine365\lib\Get::pReq('user_release', DOTY_INT) ? 1 : 0;
+            $description = Tangerine365\lib\Get::pReq('description', DOTY_MIXED);
+            $templateRaw = Tangerine365\lib\Get::pReq('template', DOTY_MIXED);
             // Validate required fields
             if (empty($code) || empty($name) || empty($layout)) {
                 throw new Exception('Code, Name, and Layout are required fields.');
@@ -406,7 +407,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                 $metaCertificateId,
                 $name,
                 true,
-                $isUpdate && is_array($certInfo) ? \FormaLms\lib\Audit\AuditLog::diff($certInfo, [
+                $isUpdate && is_array($certInfo) ? \Tangerine365\lib\Audit\AuditLog::diff($certInfo, [
                     'code' => $code,
                     'name' => $name,
                     'description' => $description,
@@ -441,7 +442,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         checkPerm('mod', true);
 
         // If the user want to edit layout, then in the page will be loaded the datas from the db
-        $edit = FormaLms\lib\Get::req('edit', DOTY_INT, 0);
+        $edit = Tangerine365\lib\Get::req('edit', DOTY_INT, 0);
 
         $page_title = [
             'index.php?r=alms/' . $this->controller_name . '/' . $this->op['layout'] => Lang::t('_TITLE_META_CERTIFICATE', 'certificate') . ':&nbsp;' . $this->cert_name,
@@ -528,7 +529,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         require_once _base_ . '/lib/lib.table.php';
 
         // Creating table...
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'), Lang::t('_META_CERTIFICATE_ASSIGN_CAPTION', 'certificate'), Lang::t('_META_CERTIFICATE_ASSIGN_CAPTION', 'certificate'));
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), Lang::t('_META_CERTIFICATE_ASSIGN_CAPTION', 'certificate'), Lang::t('_META_CERTIFICATE_ASSIGN_CAPTION', 'certificate'));
         $tb->initNavBar('ini', 'link');
         $tb->setLink($this->back_url);
         $ini = $tb->getSelectedElement();
@@ -569,7 +570,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             if (in_array($type_association, AggregatedCertificate::ALLOWED_CERTIFICATE_TYPES, true)) {
                 $rows[] = stripslashes($association['title']);
                 $rows[] = stripslashes($association['description']);
-                $rows[] = FormaLms\lib\Get::sprite_link(
+                $rows[] = Tangerine365\lib\Get::sprite_link(
                     'subs_view',
                     'index.php?r=alms/' . $this->controller_name . '/' . $this->op['view_details'] . '&amp;id_association=' . $association['idAssociation'] . '&amp;id_certificate='
                     . $this->id_certificate . '&amp;type_assoc=' . $type_association,
@@ -605,7 +606,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                     default:
                 }
 
-                $rows[] = FormaLms\lib\Get::sprite_link(
+                $rows[] = Tangerine365\lib\Get::sprite_link(
                     'subs_del',
                     'index.php?r=alms/' . $this->controller_name . '/' . $this->op['del_association']
                     . '&amp;id_association=' . $association['idAssociation']
@@ -658,8 +659,8 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $association = [
             'idCertificate' => $this->id_certificate,
-            'title' => FormaLms\lib\Get::req('title', DOTY_STRING),
-            'description' => FormaLms\lib\Get::req('description', DOTY_STRING),
+            'title' => Tangerine365\lib\Get::req('title', DOTY_STRING),
+            'description' => Tangerine365\lib\Get::req('description', DOTY_STRING),
             'idAssociation' => $this->id_association,
         ];
 
@@ -687,7 +688,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             $associationMetadataArr = $this->aggCertLib->getAssociationsMetadata(0, $this->id_association);
             $params['associationMetadataArr'] = $associationMetadataArr[0];
             $params['html_before_select'] = 'disabled';
-            $params['type_assoc'] = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
+            $params['type_assoc'] = Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1);
             $params['id_association'] = $this->id_association;
         }
 
@@ -710,8 +711,8 @@ class AggregatedcertificateAlmsController extends AlmsController
             Util::jump_to($this->back_url);
         }
 
-        $typeAssociation = (int) FormaLms\lib\Get::req('type_assoc', DOTY_INT);
-        $operation = FormaLms\lib\Get::req('nextOperation');
+        $typeAssociation = (int) Tangerine365\lib\Get::req('type_assoc', DOTY_INT);
+        $operation = Tangerine365\lib\Get::req('nextOperation');
         if ($operation === Lang::t('_NEXT')) {
             if ($typeAssociation === AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE) {
                 $this->associationCourses();
@@ -743,9 +744,9 @@ class AggregatedcertificateAlmsController extends AlmsController
         }
 
         $params = [
-            'id_certificate' => FormaLms\lib\Get::req('id_certificate', DOTY_INT),
+            'id_certificate' => Tangerine365\lib\Get::req('id_certificate', DOTY_INT),
             'id_association' => $this->id_association,
-            'type_assoc' => FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1),
+            'type_assoc' => Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1),
             'title' => $_POST['title'],
             'description' => $_POST['description'],
             'cert_name' => $this->cert_name,
@@ -783,7 +784,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         $params = [
             'id_certificate' => $this->id_certificate,
             'id_association' => $this->id_association,
-            'type_assoc' => FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1),
+            'type_assoc' => Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1),
             'title' => $_POST['title'],
             'description' => $_POST['description'],
             'cert_name' => $this->cert_name,
@@ -840,10 +841,10 @@ class AggregatedcertificateAlmsController extends AlmsController
         $user_selection->addFormInfo('<input type="hidden" name="id_certificate" value=' . $this->id_certificate . ' />');
         $user_selection->addFormInfo('<input type="hidden" name="id_association" value=' . $this->id_association . ' />');
         $user_selection->addFormInfo('<input type="hidden" name="type_assoc" value=' . $type_assoc . ' />');
-        $user_selection->addFormInfo('<input type="hidden" name="selected_courses" value=' . FormaLms\lib\Get::req('idsCourse', DOTY_NUMLIST) . ' />');
+        $user_selection->addFormInfo('<input type="hidden" name="selected_courses" value=' . Tangerine365\lib\Get::req('idsCourse', DOTY_NUMLIST) . ' />');
         $user_selection->addFormInfo('<input type="hidden" name="title" value="' . $_POST['title'] . '"/>');
         $user_selection->addFormInfo('<input type="hidden" name="description" value="' . $_POST['description'] . '"/>');
-        $user_selection->addFormInfo('<input type="hidden" name="selected_idsCoursePath" value=' . FormaLms\lib\Get::req('idsCoursePath', DOTY_NUMLIST) . ' />');
+        $user_selection->addFormInfo('<input type="hidden" name="selected_idsCoursePath" value=' . Tangerine365\lib\Get::req('idsCoursePath', DOTY_NUMLIST) . ' />');
 
         $params = [
             'user_selection' => $user_selection,
@@ -864,8 +865,8 @@ class AggregatedcertificateAlmsController extends AlmsController
         require_once _lms_ . '/lib/lib.course_managment.php';
 
         YuiLib::load();
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-        $type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        $type_assoc = Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1);
 
         if (isset($_POST['undo']) || isset($_POST['undo_filter']) || isset($_POST['cancelselector'])) {
             Util::jump_to($this->back_url);
@@ -874,8 +875,8 @@ class AggregatedcertificateAlmsController extends AlmsController
         // Users after editing (there may be the same users, new users added, or user to delete)
 
         $user_selection = new UserSelector();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $aclManager = new FormaACLManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $aclManager = new Tangerine365ACLManager();
         $userSelectionArr = array_map('intval', $user_selection->getSelection($_POST));
         $userSelectionArr = $aclManager->getAllUsersFromIdst($userSelectionArr);
         $array_user = $aclManager->getArrUserST($userSelectionArr);
@@ -891,7 +892,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         $type_h = ['', ''];
         $cont_h = [Lang::t('_FULLNAME'), Lang::t('_USERNAME')];
 
-        $selected_idsCoursePath = FormaLms\lib\Get::req('selected_idsCoursePath', DOTY_NUMLIST);
+        $selected_idsCoursePath = Tangerine365\lib\Get::req('selected_idsCoursePath', DOTY_NUMLIST);
         $idsCP_array = explode(',', $selected_idsCoursePath);
         sort($idsCP_array);
         $coursePath_man = new CoursePath_Manager();
@@ -981,9 +982,9 @@ class AggregatedcertificateAlmsController extends AlmsController
         require_once _lms_ . '/lib/lib.course_managment.php';
 
         YuiLib::load();
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
-        $type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
+        $type_assoc = Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1);
 
         if (isset($_POST['undo']) || isset($_POST['undo_filter']) || isset($_POST['cancelselector'])) {
             Util::jump_to($this->back_url);
@@ -992,8 +993,8 @@ class AggregatedcertificateAlmsController extends AlmsController
         // Users after editing (there may be the same users, new users added, or user to delete)
 
         $user_selection = new UserSelector();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $aclManager = new FormaACLManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $aclManager = new Tangerine365ACLManager();
         $userSelectionArr = array_map('intval', $user_selection->getSelection($_POST));
         $userSelectionArr = $aclManager->getAllUsersFromIdst($userSelectionArr);
         $array_user = $aclManager->getArrUserST($userSelectionArr);
@@ -1088,7 +1089,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             Util::jump_to($this->back_url);
         }
 
-        $type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
+        $type_assoc = Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1);
         $selected_courses = explode(',', $_POST['selected_courses']);
         $selected_path = explode(',', $_POST['selected_idsCoursePath']);
         $selected_users = [];
@@ -1125,7 +1126,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         }
 
         $res = $this->aggCertLib->saveCertAggregatedCert($associationsArr);
-        $is_new_association = FormaLms\lib\Get::req('id_assoc', DOTY_INT, 0) == 0;
+        $is_new_association = Tangerine365\lib\Get::req('id_assoc', DOTY_INT, 0) == 0;
         $this->auditAggregatedCertificate(
             $is_new_association ? 'Aggregated Certificate Association Creation' : 'Aggregated Certificate Association Edit',
             $is_new_association ? 'Aggregated certificate association created' : 'Aggregated certificate association updated',
@@ -1135,8 +1136,8 @@ class AggregatedcertificateAlmsController extends AlmsController
             (bool) $res,
             [],
             [
-                'Association ID' => FormaLms\lib\Get::req('id_assoc', DOTY_INT, 0),
-                'Association Title' => FormaLms\lib\Get::req('title', DOTY_STRING, ''),
+                'Association ID' => Tangerine365\lib\Get::req('id_assoc', DOTY_INT, 0),
+                'Association Title' => Tangerine365\lib\Get::req('title', DOTY_STRING, ''),
                 'Association Type' => $type_assoc == AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE ? 'Courses' : ($type_assoc == AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE_PATH ? 'Learning plans' : ''),
                 'Courses or learning plans' => count(array_filter($type_assoc == AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE ? $selected_courses : $selected_path, 'strlen')),
                 'Users' => count($selected_users),
@@ -1154,12 +1155,12 @@ class AggregatedcertificateAlmsController extends AlmsController
         require_once _lms_ . '/lib/lib.coursepath.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        $id_association = FormaLms\lib\Get::req('id_association', DOTY_INT, 0);
+        $id_association = Tangerine365\lib\Get::req('id_association', DOTY_INT, 0);
 
         // Getting type of metacert. (if it's a metacert on course, on coursepath...)
-        $type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
+        $type_assoc = Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1);
 
         $usersArr = $this->aggCertLib->getAllUsersFromIdAssoc($this->id_association, $type_assoc);
         $linksArr = $this->aggCertLib->getAllLinksFromIdAssoc($this->id_association, $type_assoc);
@@ -1172,7 +1173,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         $cont_h = [Lang::t('_FULLNAME'), Lang::t('_USERNAME')];
         $type_h[] = 'align_center';
 
-        $man_courseuser = new Man_CourseUser(\FormaLms\db\DbConn::getInstance());
+        $man_courseuser = new Man_CourseUser(\Tangerine365\db\DbConn::getInstance());
         $coursePath_man = new CoursePath_Manager();
         if ($type_assoc === AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE) {
             $course_man = new Man_Course();
@@ -1192,7 +1193,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         $tb->setColsStyle($type_h);
         $tb->addHead($cont_h);
 
-        $aclManager = new FormaACLManager();
+        $aclManager = new Tangerine365ACLManager();
         $usersArr = array_map('intval', $aclManager->getArrUserST($usersArr));
         $status = $this->aggCertLib->getUserAndCourseFromIdAssoc($this->id_association, $type_assoc);
 
@@ -1262,8 +1263,8 @@ class AggregatedcertificateAlmsController extends AlmsController
     public function delAssociations()
     {
         checkPerm('mod', true);
-        $type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) === 1 && ($this->id_association !== 0)) {
+        $type_assoc = Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1);
+        if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) === 1 && ($this->id_association !== 0)) {
             $res = $this->aggCertLib->deleteAssociations($this->id_association, $type_assoc);
             $this->auditAggregatedCertificate('Aggregated Certificate Association Deletion', 'Aggregated certificate association deleted', 'aggregated_certificate.association_deleted', $this->id_certificate, $this->cert_name, (bool) $res, [], ['Association ID' => $this->id_association, 'Association Title' => $this->association_name]);
             Util::jump_to($this->back_url . '&res=' . ($res ? 'ok' : 'err'));
@@ -1282,8 +1283,8 @@ class AggregatedcertificateAlmsController extends AlmsController
     public function assignmentManagement()
     {
         checkPerm('mod', true);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
         Util::get_js('../appLms/admin/modules/certificate/certificate.js', true, true);
 
 
@@ -1301,10 +1302,10 @@ class AggregatedcertificateAlmsController extends AlmsController
         $cont_h = [Lang::t('_FULLNAME'),
             Lang::t('_USERNAME'),
             Lang::t('_TITLE'),
-            FormaLms\lib\Get::img('course/certificate.png', Lang::t('_TAKE_A_COPY', 'certificate')),
+            Tangerine365\lib\Get::img('course/certificate.png', Lang::t('_TAKE_A_COPY', 'certificate')),
             '<img src="' . getPathImage('lms') . 'standard/delete.png" alt="' . Lang::t('_DEL') . ' : ' . strip_tags($certificate['name']) . '" />', ];
         $cert_name_caption = $this->cert_name;
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $cert_name_caption, $cert_name_caption);
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $cert_name_caption, $cert_name_caption);
         $tb->initNavBar('ini', 'button');
         $ini = $tb->getSelectedElement();
         $tb->setColsStyle($type_h);
@@ -1359,7 +1360,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                     . '&amp;id_user=' . $the_cert['idst']
                     . '&amp;id_association=' . $the_cert['idAssociation']
                     . '">'
-                    . FormaLms\lib\Get::img('standard/delete.png', Lang::t('_DEL')) . '</a>';
+                    . Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL')) . '</a>';
             } else {
                 $cell[$i][] = '';
             }
@@ -1397,9 +1398,9 @@ class AggregatedcertificateAlmsController extends AlmsController
     {
         checkPerm('view', true);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
         $cert = new Certificate();
         $subs = $cert->getSubstitutionArray($id_user, $id_course, $this->id_association);
         $rs = $cert->send_certificate($this->id_certificate, $id_user, 0, $subs, true, false, $this->id_association);
@@ -1412,9 +1413,9 @@ class AggregatedcertificateAlmsController extends AlmsController
     {
         checkPerm('view', true);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
         $cert = new Certificate();
         $subs = $cert->getSubstitutionArray($id_user, $id_course, $this->id_association);
         $res = $cert->generate_certificate($this->id_certificate, $id_user, 0, $subs, false, $this->id_association);
@@ -1432,9 +1433,9 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.upload.php';
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
 
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) === 1) {
+        if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) === 1) {
             $cert_file = $this->aggCertLib->getAggregatedCertFileName($id_user, $this->id_certificate, $this->id_association);
 
             $path = '/appLms/certificate/';
@@ -1469,7 +1470,7 @@ class AggregatedcertificateAlmsController extends AlmsController
     {
         checkPerm('mod', true);
 
-        if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+        if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
             if ($this->aggCertLib->deleteCert($this->id_certificate)) {
                 $this->auditAggregatedCertificate('Aggregated Certificate Deletion', 'Aggregated certificate deleted', 'aggregated_certificate.deleted', $this->id_certificate, $this->cert_name, true);
                 // Get all the associations with the cert.
@@ -1498,18 +1499,18 @@ class AggregatedcertificateAlmsController extends AlmsController
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => 'certificate',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('aggregated_certificate', $id_certificate, $name),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('aggregated_certificate', $id_certificate, $name),
             'changes' => $changes,
             'context' => array_filter($context, static function ($value) {
                 return $value !== '' && $value !== null && $value !== 0;
             }),
         ];
         if ($id_user) {
-            $event['related'] = [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)];
+            $event['related'] = [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)];
             $event['related_label'] = 'User';
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, $event);
+        \Tangerine365\lib\Audit\AuditLog::record($action, $event);
     }
 
     /**

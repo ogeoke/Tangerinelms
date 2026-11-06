@@ -10,8 +10,8 @@ declare(strict_types=1);
 
 namespace Plugin\Jitsimeet;
 use stdClass;
-use FormaLms\lib\Get;
-use FormaLms\lib\Session\SessionManager;
+use Tangerine365\lib\Get;
+use Tangerine365\lib\Session\SessionManager;
 
 if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
     class jitsimeet
@@ -27,7 +27,7 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
         {
             $this->model = new \JitsimeetLms();
             $this->jitsiUrl = Get::sett('jitsimeet_url', 'https://meet.jit.si/');
-            $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+            $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             addJs('plugins/Jitsimeet/', 'jitsimeet.js?v=' . time());
             addCss2('plugins/Jitsimeet/', 'jitsimeet.css?v=' . time());
         }
@@ -42,11 +42,11 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
             checkPerm('view');
             //$mod_perm = checkPerm('mod');
 
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             $idCourse = $session->get('idCourse');
-            $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
+            $idMeeting = \Tangerine365\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
-            $msg = \FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+            $msg = \Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
             switch ($msg) {
                 case 'ins_ok':
                     \UIFeedback::info("Meeting Created Successfully!");
@@ -71,7 +71,7 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
                     break;
             }
 
-            $lang = \FormaLanguage::createInstance('jitsimeet', 'lms');
+            $lang = \Tangerine365Language::createInstance('jitsimeet', 'lms');
 
             $GLOBALS['page']->setWorkingZone('content');
             $GLOBALS['page']->add(
@@ -123,7 +123,7 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
                     $deleteUrl = '#';
                     $disableEdit = '';//'disabled';
                     $editUrl = $url->getUrl('op=edit&idMeeting=' . $meetingInfo['meeting_id']);
-                    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+                    $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                     $meetingAdm = false;
                     if ((isSuperAdmin() || $currentUser->getIdst() == $meetingInfo['created_by'])) {
                         $meetingAdm = true;
@@ -187,7 +187,7 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
                     $deleteUrl = '#';
                     $disableEdit = '';//'disabled';
                     $editUrl = '#';
-                    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+                    $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                     $meetingAdm = false;
                     if ((isSuperAdmin() || $currentUser->getIdst() == $meetingInfo['created_by'])) {
                         $meetingAdm = true;
@@ -253,7 +253,7 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
                     'end_time' => $_POST["end_time"] ?? '',
                     'description' => $_POST["description"] ?? '',
                     'status' => $_POST["status"] ?? 'pending' ?? '',
-                    'created_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() ?? '',
+                    'created_by' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() ?? '',
                     'meeting_id' => $_POST['meeting_id'] ?? '',
                 ];
 
@@ -282,7 +282,7 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
 
         private function delete_meeting(&$url)
         {
-            $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
+            $idMeeting = \Tangerine365\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
             if (checkPerm('mod', true) & !empty($idMeeting)) {
                 $checkQuery = "DELETE FROM learning_jitsimeet WHERE meeting_id = '$idMeeting'";
@@ -309,7 +309,7 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
             require_once _base_ . '/lib/lib.urlmanager.php';
             $url = &\UrlManager::getInstance();
             $url->setStdQuery('modname=jitsimeet&op=show');
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             $idCourse = $session->get('idCourse');
 
             if (isset($_POST['undo'])) {

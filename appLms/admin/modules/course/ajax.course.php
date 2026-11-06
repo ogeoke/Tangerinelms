@@ -1,24 +1,25 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-$op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
+$op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
 
 // courtesy of elearnit.net
 function duplicateCourse()
 {
-    $id_dupcourse = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+    $id_dupcourse = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
     // read the old course info
     $query_sel = 'SELECT *
@@ -108,8 +109,8 @@ function duplicateCourse()
     $new_course_dup = sql_insert_id();
 
     //Create the new course file
-    $path = FormaLms\lib\Get::sett('pathcourse');
-    $path = '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
+    $path = Tangerine365\lib\Get::sett('pathcourse');
+    $path = '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
 
     require_once _base_ . '/lib/lib.upload.php';
 
@@ -152,7 +153,7 @@ function duplicateCourse()
     {
         $map = [];
         $levels = CourseLevel::getTranslatedLevels();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         // find all the group created for this menu custom for permission management
         foreach ($levels as $lv => $name_level) {
@@ -167,10 +168,10 @@ function duplicateCourse()
     require_once _lms_ . '/lib/lib.manmenu.php';
     require_once _lms_ . '/lib/lib.subscribe.php';
 
-    $formaCourse = new FormaCourse($id_dupcourse);
+    $formaCourse = new Tangerine365Course($id_dupcourse);
     $subscribe_man = new CourseSubscribe_Manager();
 
-    $group_idst = FormaCourse::createCourseLevel($new_course_dup);
+    $group_idst = Tangerine365Course::createCourseLevel($new_course_dup);
     $group_of_from = $formaCourse->getCourseLevel($id_dupcourse);
     $perm_form = createPermForDuplicatedCourse($group_of_from, $new_course_dup, $id_dupcourse);
     $levels = $subscribe_man->getUserLevel();
@@ -178,7 +179,7 @@ function duplicateCourse()
     foreach ($levels as $lv => $name_level) {
         foreach ($perm_form[$lv] as $idrole => $v) {
             if ($group_idst[$lv] != 0 && $idrole != 0) {
-                $acl_man = \FormaLms\lib\Forma::getAclManager();
+                $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
                 $acl_man->addToRole($idrole, $group_idst[$lv]);
             }
         }
@@ -368,12 +369,12 @@ function duplicateCourse()
         $result_dupmen = sql_query($query_dupmen);
     }
     //Util::jump_to('index.php?modname=course&amp;op=course_list&result=ok_course');
-    \FormaLms\lib\Audit\AuditLog::record('Course Duplication', [
+    \Tangerine365\lib\Audit\AuditLog::record('Course Duplication', [
         'summary' => 'Course duplicated',
         'event_type' => 'course.duplicated',
         'category' => 'course',
-        'resource' => \FormaLms\lib\Audit\AuditLog::course($new_course_dup),
-        'related' => [\FormaLms\lib\Audit\AuditLog::resource('course', $id_dupcourse, $list_sel['name'] ?? null, ['label' => 'Source Course', 'code' => $list_sel['code'] ?? ''])],
+        'resource' => \Tangerine365\lib\Audit\AuditLog::course($new_course_dup),
+        'related' => [\Tangerine365\lib\Audit\AuditLog::resource('course', $id_dupcourse, $list_sel['name'] ?? null, ['label' => 'Source Course', 'code' => $list_sel['code'] ?? ''])],
         'related_label' => 'Duplicated From',
     ]);
     return true;
@@ -393,16 +394,16 @@ switch ($op) {
             'courses' => [],
         ];
 
-        $filter = FormaLms\lib\Get::req('query', DOTY_STRING, '');
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
+        $filter = Tangerine365\lib\Get::req('query', DOTY_STRING, '');
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
 
         $query_filter = '';
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $query_filter .= ' AND idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
         }
 

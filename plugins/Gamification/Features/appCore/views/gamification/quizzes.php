@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 // "Create Quiz" is a real getContentHeader() header action (same pattern
 // as Rules / Polls), wired to the quiz modal via [data-gmf-open-modal].

@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
 
 class Numerical_Question extends Question
 {
@@ -40,7 +41,7 @@ class Numerical_Question extends Question
      */
     public function _lineAnswer($i)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $GLOBALS['page']->add('<tr class="line_answer">'
             . '<td class="image">'
@@ -87,7 +88,7 @@ class Numerical_Question extends Question
      */
     public function _lineModAnswer($i)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $GLOBALS['page']->add('<tr class="line_answer">'
             . '<td class="image">'
@@ -142,7 +143,7 @@ class Numerical_Question extends Question
      */
     public function create($idTest, $back_test)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
@@ -299,7 +300,7 @@ class Numerical_Question extends Question
      */
     public function edit($back_test)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
@@ -632,7 +633,7 @@ class Numerical_Question extends Question
      */
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $shuffle_answer = (bool) $shuffle_answer;
         $freeze = (bool) $freeze;
@@ -790,7 +791,7 @@ class Numerical_Question extends Question
      */
     public function displayUserResult($id_track, $num_quest, $show_solution, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $quest = '';
         $comment = '';

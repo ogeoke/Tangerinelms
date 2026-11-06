@@ -110,7 +110,7 @@ final class PlanSummary
             $headline,
             $paragraphs,
             $facts,
-            rtrim((string)\FormaLms\lib\Get::site_url(), '/') . '/appCore/index.php?r=adm/talentmarketplace/plans',
+            rtrim((string)\Tangerine365\lib\Get::site_url(), '/') . '/appCore/index.php?r=adm/talentmarketplace/plans',
             'Open the Development plans'
         );
     }

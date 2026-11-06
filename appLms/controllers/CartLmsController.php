@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CartLmsController extends LmsController
 {
@@ -34,15 +35,15 @@ class CartLmsController extends LmsController
     {
         YuiLib::load('base,tabview');
         Lang::init('course');
-        $this->path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
+        $this->path_course = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
         $this->model = new CartLms();
 
         require_once _base_ . '/lib/lib.json.php';
         $this->json = new Services_JSON();
 
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        Util::get_css(FormaLms\lib\Get::rel_path(_base_) . '/appLms/views/cart/cart.css', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path(_base_) . '/appLms/views/cart/cart.css', true, true);
     }
 
     protected function checkCartTransaction($id_trans, $cart_id)
@@ -55,7 +56,7 @@ class CartLmsController extends LmsController
 
     public function getPaypalUrl()
     {
-        return 'https://www.' . (FormaLms\lib\Get::sett('paypal_sandbox', 'off') === 'off' ? '' : 'sandbox.') . 'paypal.com/cgi-bin/webscr';
+        return 'https://www.' . (Tangerine365\lib\Get::sett('paypal_sandbox', 'off') === 'off' ? '' : 'sandbox.') . 'paypal.com/cgi-bin/webscr';
     }
 
     public function show()
@@ -63,8 +64,8 @@ class CartLmsController extends LmsController
         $new = true;
         $total_price = $this->model->getTotalPrice();
 
-        $id_trans = FormaLms\lib\Get::req('id_transaction', DOTY_INT, 0);
-        $cart_id = FormaLms\lib\Get::gReq('cart', DOTY_MIXED, 0);
+        $id_trans = Tangerine365\lib\Get::req('id_transaction', DOTY_INT, 0);
+        $cart_id = Tangerine365\lib\Get::gReq('cart', DOTY_MIXED, 0);
 
         require_once _lms_ . '/admin/models/TransactionAlms.php';
         $trman = new TransactionAlms();
@@ -159,12 +160,12 @@ class CartLmsController extends LmsController
 
                     $ok = true;
                     // check that receiver_email is your Primary PayPal email
-                    $ok = ($receiver_email == FormaLms\lib\Get::sett('paypal_mail', '') ? $ok : false);
+                    $ok = ($receiver_email == Tangerine365\lib\Get::sett('paypal_mail', '') ? $ok : false);
                     // check the payment_status is Completed
                     $ok = ($payment_status == 'Completed' ? $ok : false);
                     // check that payment_amount/payment_currency are correct
                     $ok = ($payment_amount == $total_price ? $ok : false);
-                    $ok = ($payment_currency == FormaLms\lib\Get::sett('paypal_currency', 'EUR') ? $ok : false);
+                    $ok = ($payment_currency == Tangerine365\lib\Get::sett('paypal_currency', 'EUR') ? $ok : false);
 
                     if ($ok) { // process payment
                         $to_activate = [];
@@ -181,10 +182,10 @@ class CartLmsController extends LmsController
                             $trman->saveTransaction($to_activate, $item_number, $id_user, true);
                         }
                     } elseif ($debug) {
-                        $log .= ($receiver_email == FormaLms\lib\Get::sett('paypal_mail', '') ? '' : 'wrong receiver_email (' . $receiver_email . ' != ' . FormaLms\lib\Get::sett('paypal_mail', '') . ")\n");
+                        $log .= ($receiver_email == Tangerine365\lib\Get::sett('paypal_mail', '') ? '' : 'wrong receiver_email (' . $receiver_email . ' != ' . Tangerine365\lib\Get::sett('paypal_mail', '') . ")\n");
                         $log .= ($payment_status == 'Completed' ? '' : 'wrong payment status (' . $payment_status . ")\n");
                         $log .= ($payment_amount == $transaction_info['price'] ? '' : 'wrong price (' . $payment_amount . ' != ' . $total_price . ")\n");
-                        $log .= ($payment_currency == FormaLms\lib\Get::sett('paypal_currency', 'EUR') ? '' : 'wrong payment currency (' . $payment_currency . ' != ' . FormaLms\lib\Get::sett('paypal_currency', 'EUR') . ")\n");
+                        $log .= ($payment_currency == Tangerine365\lib\Get::sett('paypal_currency', 'EUR') ? '' : 'wrong payment currency (' . $payment_currency . ' != ' . Tangerine365\lib\Get::sett('paypal_currency', 'EUR') . ")\n");
                     }
                 } elseif (strcmp($res, 'INVALID') == 0) {
                     // log for manual investigation
@@ -202,8 +203,8 @@ class CartLmsController extends LmsController
 
     public function getCartList()
     {
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'name');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'name');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $course_list = $this->model->getCartList();
 
@@ -232,7 +233,7 @@ class CartLmsController extends LmsController
 
     public function delSelectedElement()
     {
-        $del_list = FormaLms\lib\Get::req('elements', DOTY_MIXED, '');
+        $del_list = Tangerine365\lib\Get::req('elements', DOTY_MIXED, '');
         $del_list = explode(',', $del_list);
 
         $cart = $this->session->get('lms_cart', []);
@@ -271,7 +272,7 @@ class CartLmsController extends LmsController
 
     public function makeOrder()
     {
-        $wire = FormaLms\lib\Get::req('wire', DOTY_INT, 0);
+        $wire = Tangerine365\lib\Get::req('wire', DOTY_INT, 0);
 
         $cart = $this->session->get('lms_cart');
         require_once _lms_ . '/lib/lib.cart.php';
@@ -283,11 +284,11 @@ class CartLmsController extends LmsController
         }
 
         if ($id_trans === false) {
-            \FormaLms\lib\Audit\AuditLog::record('Course Purchase Order', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Purchase Order', [
                 'summary' => 'Course order could not be created from cart',
                 'event_type' => 'payment.order_created',
                 'category' => 'payment',
-                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             ]);
             $result = [
                 'success' => false,
@@ -299,25 +300,25 @@ class CartLmsController extends LmsController
             $auditCourses = [];
 
             foreach ($cart as $id_course => $extra) {
-                $formaCourse = new FormaCourse($id_course);
+                $formaCourse = new Tangerine365Course($id_course);
 
                 require_once _lms_ . '/admin/models/SubscriptionAlms.php';
 
                 $level_idst = &$formaCourse->getCourseLevel($id_course);
 
                 if (count($level_idst) == 0 || $level_idst[1] == '') {
-                    $level_idst = FormaCourse::createCourseLevel($id_course);
+                    $level_idst = Tangerine365Course::createCourseLevel($id_course);
                 }
 
                 $waiting = 1;
 
-                $this->acl_man->addToGroup($level_idst[3], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $this->acl_man->addToGroup($level_idst[3], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
                 if (isset($extra['classroom'])) {
                     foreach ($extra['classroom'] as $id_date) {
                         $model = new SubscriptionAlms($id_course, 0, $id_date);
-                        if (!$model->subscribeUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 3, $waiting)) {
-                            $this->acl_man->removeFromGroup($level_idst[3], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        if (!$model->subscribeUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 3, $waiting)) {
+                            $this->acl_man->removeFromGroup($level_idst[3], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         } elseif ($this->model->addTransactionCourse($id_trans, $id_course, $id_date, 0, $course_info[$id_course . '_' . $id_date . '_0'])) {
                             $currentCart = $this->session->get('lms_cart');
                             unset($currentCart[$id_course]['classroom'][$id_date]);
@@ -326,20 +327,20 @@ class CartLmsController extends LmsController
 
                             $query = 'UPDATE %lms_courseuser'
                                 . " SET status = '-2'"
-                                . ' WHERE idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
+                                . ' WHERE idUser = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()
                                 . ' AND idCourse = ' . $id_course;
 
                             sql_query($query);
 
                             $total_price += $course_info[$id_course . '_' . $id_date . '_0']['price'];
-                            $auditCourses[(int) $id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_' . $id_date . '_0']['name'] ?? null, 'code' => $course_info[$id_course . '_' . $id_date . '_0']['code'] ?? null]);
+                            $auditCourses[(int) $id_course] = \Tangerine365\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_' . $id_date . '_0']['name'] ?? null, 'code' => $course_info[$id_course . '_' . $id_date . '_0']['code'] ?? null]);
                         }
                     }
                 } elseif (isset($extra['edition'])) {
                     foreach ($extra['edition'] as $id_edition) {
                         $model = new SubscriptionAlms($id_course, $id_edition, 0);
-                        if (!$model->subscribeUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 3, $waiting)) {
-                            $this->acl_man->removeFromGroup($level_idst[3], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        if (!$model->subscribeUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 3, $waiting)) {
+                            $this->acl_man->removeFromGroup($level_idst[3], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         } elseif ($this->model->addTransactionCourse($id_trans, $id_course, 0, $id_edition, $course_info[$id_course . '_0_' . $id_edition])) {
                             $currentCart = $this->session->get('lms_cart');
                             unset($currentCart[$id_course]['edition'][$id_edition]);
@@ -348,19 +349,19 @@ class CartLmsController extends LmsController
 
                             $query = 'UPDATE %lms_courseuser'
                                 . " SET status = '-2'"
-                                . ' WHERE idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
+                                . ' WHERE idUser = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()
                                 . ' AND idCourse = ' . $id_course;
 
                             sql_query($query);
 
                             $total_price += $course_info[$id_course . '_0_' . $id_edition]['price'];
-                            $auditCourses[(int) $id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_0_' . $id_edition]['name'] ?? null, 'code' => $course_info[$id_course . '_0_' . $id_edition]['code'] ?? null]);
+                            $auditCourses[(int) $id_course] = \Tangerine365\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_0_' . $id_edition]['name'] ?? null, 'code' => $course_info[$id_course . '_0_' . $id_edition]['code'] ?? null]);
                         }
                     }
                 } else {
                     $model = new SubscriptionAlms($id_course, 0, 0);
-                    if (!$model->subscribeUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 3, $waiting)) {
-                        $this->acl_man->removeFromGroup($level_idst[3], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    if (!$model->subscribeUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 3, $waiting)) {
+                        $this->acl_man->removeFromGroup($level_idst[3], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                     } elseif ($this->model->addTransactionCourse($id_trans, $id_course, 0, 0, $course_info[$id_course . '_0_0'])) {
                         $currentCart = $this->session->get('lms_cart');
                         unset($currentCart[$id_course]);
@@ -369,13 +370,13 @@ class CartLmsController extends LmsController
 
                         $query = 'UPDATE %lms_courseuser'
                             . " SET status = '-2'"
-                            . ' WHERE idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
+                            . ' WHERE idUser = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()
                             . ' AND idCourse = ' . $id_course;
 
                         sql_query($query);
 
                         $total_price += $course_info[$id_course . '_0_0']['price'];
-                        $auditCourses[(int) $id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_0_0']['name'] ?? null, 'code' => $course_info[$id_course . '_0_0']['code'] ?? null]);
+                        $auditCourses[(int) $id_course] = \Tangerine365\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_0_0']['name'] ?? null, 'code' => $course_info[$id_course . '_0_0']['code'] ?? null]);
                     }
                 }
             }
@@ -385,11 +386,11 @@ class CartLmsController extends LmsController
                 $this->session->set('lms_cart', []);
             }
 
-            \FormaLms\lib\Audit\AuditLog::record('Course Purchase Order', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Purchase Order', [
                 'summary' => 'Course order created from cart (' . ($wire ? 'wire payment' : 'online payment') . ')',
                 'event_type' => 'payment.order_created',
                 'category' => 'payment',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('transaction', $id_trans, null, ['label' => 'Transaction']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('transaction', $id_trans, null, ['label' => 'Transaction']),
                 'related' => array_values($auditCourses),
                 'related_label' => 'Courses',
                 'context' => ['Total price' => $total_price, 'Payment method' => $wire ? 'Wire' : 'Online'],
@@ -402,7 +403,7 @@ class CartLmsController extends LmsController
                 'message' => UIFeedback::info(Lang::t('_TRANS_CREATED', 'catalogue'), true),
                 'id_transaction' => $id_trans,
                 'total_price' => $total_price,
-                'link' => FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?r=cart/show&id_transaction=' . $id_trans . '&cart=' . $this->session->get('cart_id'),
+                'link' => Tangerine365\lib\Get::site_url() . _folder_lms_ . '/index.php?r=cart/show&id_transaction=' . $id_trans . '&cart=' . $this->session->get('cart_id'),
             ];
         }
 
@@ -422,11 +423,11 @@ class CartLmsController extends LmsController
 
     public function sendPurchaseNotification($course, $id_trans, $total_price, $method)
     {
-        if ($purchase_user = FormaLms\lib\Get::sett('purchase_user')) {
+        if ($purchase_user = Tangerine365\lib\Get::sett('purchase_user')) {
             // Send Message
             require_once _base_ . '/lib/lib.eventmanager.php';
 
-            $user_data = $this->acl_man->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+            $user_data = $this->acl_man->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
             $t = new TransactionAlms();
             $transaction_info = $t->getTransactionInfo($id_trans);
             $date = null;
@@ -436,7 +437,7 @@ class CartLmsController extends LmsController
 
             $username = str_replace('/', '', $user_data[1]);
 
-            require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.field.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.field.php');
             $extra_field = new FieldList();
             $fields_arr = $extra_field->getUserFieldEntryData($user_data[0]);
 
@@ -448,7 +449,7 @@ class CartLmsController extends LmsController
             $fields .= '</ul>';
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
+                '[url]' => Tangerine365\lib\Get::site_url(),
                 '[userid]' => $user_data[0],
                 '[username]' => $username,
                 '[firstname]' => $user_data[2],
@@ -483,7 +484,7 @@ class CartLmsController extends LmsController
         require_once _lms_ . '/admin/models/TransactionAlms.php';
         $model = new TransactionAlms();
 
-        $id_trans = FormaLms\lib\Get::req('id_transaction', DOTY_INT, 0);
+        $id_trans = Tangerine365\lib\Get::req('id_transaction', DOTY_INT, 0);
 
         $transaction_info = $model->getTransactionInfo($id_trans);
 

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Definition of php magic __autoload() method.
@@ -49,7 +50,7 @@ function forma_autoload($classname)
 
         // i18n
         'Lang' => _i18n_ . '/lib.lang.php',
-        'FormaLanguage' => _i18n_ . '/lib.lang.php',
+        'Tangerine365Language' => _i18n_ . '/lib.lang.php',
         'Format' => _i18n_ . '/lib.format.php',
 
         // form file
@@ -57,8 +58,8 @@ function forma_autoload($classname)
         'DForm' => _lib_ . '/forms/lib.dform.php',
 
         // lib files
-        'FormaACL' => _lib_ . '/lib.acl.php',
-        'FormaACLManager' => _lib_ . '/lib.aclmanager.php',
+        'Tangerine365ACL' => _lib_ . '/lib.acl.php',
+        'Tangerine365ACLManager' => _lib_ . '/lib.aclmanager.php',
 
         // widget
         'Widget' => _base_ . '/widget/lib.widget.php',
@@ -118,7 +119,7 @@ function forma_autoload($classname)
         $loc = (isset($location[1]) ? strtolower($location[1]) : 'adm');
         $c_file = $path[$loc][1] . '/' . $classname . '.php';
         //if(file_exists($c_file))
-        include_once \FormaLms\lib\Forma::inc($c_file);
+        include_once \Tangerine365\lib\Tangerine365::inc($c_file);
 
         return;
     } elseif (preg_match('/(Mobile|Adm|Alms|Lms|Acms|Cms|Lobj)$/', $classname, $location)) {
@@ -126,7 +127,7 @@ function forma_autoload($classname)
         $loc = (isset($location[1]) ? strtolower($location[1]) : 'adm');
         $c_file = $path[$loc][0] . '/' . $classname . '.php';
         //if(file_exists($c_file))
-        include_once \FormaLms\lib\Forma::inc($c_file);
+        include_once \Tangerine365\lib\Tangerine365::inc($c_file);
 
         return;
     }
@@ -138,7 +139,7 @@ function forma_autoload($classname)
             // include controller file
             $c_file = $loc . '/controller/' . $classname . '.php';
             if (file_exists($c_file)) {
-                include_once \FormaLms\lib\Forma::inc($c_file);
+                include_once \Tangerine365\lib\Tangerine365::inc($c_file);
             }
 
             return;
@@ -146,7 +147,7 @@ function forma_autoload($classname)
             // include model file
             $c_file = $loc . '/model/' . $classname . '.php';
             if (file_exists($c_file)) {
-                include_once \FormaLms\lib\Forma::inc($c_file);
+                include_once \Tangerine365\lib\Tangerine365::inc($c_file);
             }
 
             return;
@@ -157,7 +158,7 @@ function forma_autoload($classname)
         if (!class_exists('Forma', false)) {
             include_once _lib_ . '/lib.' . strtolower($classname) . '.php';
         } else {
-            include_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.' . strtolower($classname) . '.php');
+            include_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.' . strtolower($classname) . '.php');
         }
 
         return;

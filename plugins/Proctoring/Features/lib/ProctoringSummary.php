@@ -11,7 +11,7 @@
  * The file is kept in the closed folder of the recordings for 30 days (the e-mail queue needs it to be there when it sends).
  */
 
-defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/ProctoringRetention.php';
 require_once __DIR__ . '/ProctoringNotify.php';

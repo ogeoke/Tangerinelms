@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Alert;
+namespace Tangerine365\lib\Alert;
 
 class AlertService
 {
@@ -47,8 +48,8 @@ class AlertService
             }
 
             $array_subst = [
-                '[url]' => \FormaLms\lib\Get::site_url(),
-                '[dynamic_link]' => getCurrentDomain($reg_code) ?: \FormaLms\lib\Get::site_url(),
+                '[url]' => \Tangerine365\lib\Get::site_url(),
+                '[dynamic_link]' => getCurrentDomain($reg_code) ?: \Tangerine365\lib\Get::site_url(),
                 '[course]' => $course_info['name'],
                 '[medium_time]' => $course_info['mediumTime'], //Format::date(date("Y-m-d", time() + ($course_info['mediumTime']*24*60*60) ), 'date'))
                 '[course_name]' => $course_info['name'],
@@ -63,7 +64,7 @@ class AlertService
             $msg_composer->setBodyLangText('email', '_NEW_USER_SUBSCRIBED_TEXT', $array_subst);
             $msg_composer->setBodyLangText('sms', '_NEW_USER_SUBSCRIBED_TEXT_SMS', $array_subst);
             if ($course_info['sendCalendar'] && $course_info['course_type'] == 'classroom') {
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
+                $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($user_id, false);
                 $calendar = \CalendarManager::getCalendarDataContainerForDateDays((int)$course_info['id'], (int)$course_info['id_date'], (int)$uinfo[ACL_INFO_IDST]);
                 $msg_composer->setAttachments([$calendar->getFile()]);
             }

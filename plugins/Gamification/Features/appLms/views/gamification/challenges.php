@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Learner Challenges: Active, Upcoming and Completed sections on one page,
 // each a card grid (3 / 2 / 1 per row by the page's width - see
 // .gmf-challenges). Every value comes from the view models of

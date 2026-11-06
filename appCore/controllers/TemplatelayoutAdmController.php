@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.json.php';
 
@@ -54,10 +55,10 @@ class TemplatelayoutAdmController extends AdmController
 
     public function tabledataTask()
     {
-        $this->_setTableStatus('filter', FormaLms\lib\Get::req('filter', DOTY_STRING, ''));
+        $this->_setTableStatus('filter', Tangerine365\lib\Get::req('filter', DOTY_STRING, ''));
 
         $startIndex = $this->_getTableStatus('startIndex', 0);
-        $page_size = FormaLms\lib\Get::sett('visuItem', 25);
+        $page_size = Tangerine365\lib\Get::sett('visuItem', 25);
         $sort = $this->_getTableStatus('sort', 'name');
         $dir = $this->_getTableStatus('dir', 'asc');
         $filter = $this->_getTableStatus('filter');
@@ -99,15 +100,15 @@ class TemplatelayoutAdmController extends AdmController
     public function deleteTask()
     {
         $output = ['success' => false];
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id > 0) {
             $output['success'] = $this->model->deleteTemplate($id);
             if ($output['success']) {
-                \FormaLms\lib\Audit\AuditLog::record('Template Layout Deletion', [
+                \Tangerine365\lib\Audit\AuditLog::record('Template Layout Deletion', [
                     'summary' => 'Template layout deleted',
                     'event_type' => 'template_layout.deleted',
                     'category' => 'settings',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('template_layout', $id, null, ['label' => 'Template Layout']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('template_layout', $id, null, ['label' => 'Template Layout']),
                 ]);
             }
         }
@@ -123,7 +124,7 @@ class TemplatelayoutAdmController extends AdmController
     public function editTask()
     {
         YuiLib::load('colorpicker');
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id > 0) {
             $params = [
                 'id' => $id,

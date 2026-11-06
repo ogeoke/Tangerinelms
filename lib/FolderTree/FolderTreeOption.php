@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\lib\FolderTree;
+namespace Tangerine365\lib\FolderTree;
 
 
 class FolderTreeOption { 

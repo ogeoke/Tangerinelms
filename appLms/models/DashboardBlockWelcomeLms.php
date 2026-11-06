@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardBlockWelcomeLms.
@@ -40,12 +41,12 @@ class DashboardBlockWelcomeLms extends DashboardBlockLms
     public function getViewData()
     {
         $data = $this->getCommonViewData();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $user = $acl_man->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), null);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $user = $acl_man->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), null);
         $data['data'] = [
             'firstname' => $user[2],
             'lastname' => $user[3],
-            'platform' => FormaLms\lib\Get::sett('page_title'),
+            'platform' => Tangerine365\lib\Get::sett('page_title'),
         ];
 
         $title = str_replace('u0027', '\'', array_key_exists('title',$this->data ?? []) ? $this->data['title'] : '');

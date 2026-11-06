@@ -8,12 +8,12 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _plugins_ . '/Tangerinelive/Features/lib/ProviderFactory.php';
 require_once _plugins_ . '/Tangerinelive/Plugin.php';
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use Plugin\Tangerinelive\Features\Lib\ProviderConfigResolver;
 use Plugin\Tangerinelive\Features\Lib\ProviderConfigStore;
 use Plugin\Tangerinelive\Features\Lib\SecretCodec;
@@ -28,7 +28,7 @@ class TangerineliveAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -62,7 +62,7 @@ class TangerineliveAlms extends Model
 
     private function currentUserId(): int
     {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         return $currentUser ? (int)$currentUser->getIdST() : 0;
     }

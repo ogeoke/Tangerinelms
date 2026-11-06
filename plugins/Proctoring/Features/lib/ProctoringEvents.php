@@ -8,7 +8,7 @@
  * square brackets are replaced when the message is sent.
  */
 
-defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
 
 require_once dirname(__DIR__, 4) . '/lib/lib.plugineventnotifier.php';
 

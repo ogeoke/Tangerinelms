@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * ApplicationLogger
@@ -95,7 +95,7 @@ class ApplicationLogger
 
         // If compression succeeded, remove the original
         if (file_exists($gzPath) && filesize($gzPath) > 0) {
-            \FormaLms\lib\Helpers\SafeFile::delete($filePath);
+            \Tangerine365\lib\Helpers\SafeFile::delete($filePath);
         }
     }
 
@@ -127,7 +127,7 @@ class ApplicationLogger
                 continue;
             }
             if ($mtime < $cutoff) {
-                \FormaLms\lib\Helpers\SafeFile::delete($f);
+                \Tangerine365\lib\Helpers\SafeFile::delete($f);
             }
         }
 
@@ -165,7 +165,7 @@ class ApplicationLogger
             if ($total <= self::MAX_DIR_BYTES) {
                 break;
             }
-            \FormaLms\lib\Helpers\SafeFile::delete($info['path']);
+            \Tangerine365\lib\Helpers\SafeFile::delete($info['path']);
             $total -= $info['size'];
         }
     }
@@ -553,7 +553,7 @@ class ApplicationLogger
                 if (is_dir($errDir)) {
                     $files = glob($errDir . '/*');
                     foreach ($files as $f) {
-                        \FormaLms\lib\Helpers\SafeFile::delete($f);
+                        \Tangerine365\lib\Helpers\SafeFile::delete($f);
                     }
                 }
             }
@@ -562,7 +562,7 @@ class ApplicationLogger
                 if (is_dir($reqDir)) {
                     $files = glob($reqDir . '/*');
                     foreach ($files as $f) {
-                        \FormaLms\lib\Helpers\SafeFile::delete($f);
+                        \Tangerine365\lib\Helpers\SafeFile::delete($f);
                     }
                 }
             }

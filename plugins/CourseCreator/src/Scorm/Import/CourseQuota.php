@@ -33,8 +33,8 @@ class CourseQuota
     private function course()
     {
         if ($this->course === null) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-            $this->course = new \FormaCourse($this->courseId);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+            $this->course = new \Tangerine365Course($this->courseId);
         }
 
         return $this->course;

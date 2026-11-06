@@ -31,7 +31,7 @@ class ModuleManager
         $this->permissions = $config['permissions'] ?? $this->getDefaultPermissions();
         $this->mainModuleId = $config['main_module_id'] ?? null;
 
-        $this->aclManager = \FormaLms\lib\Forma::getAclManager();
+        $this->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->levels = \CourseLevel::getTranslatedLevels();
     }
 

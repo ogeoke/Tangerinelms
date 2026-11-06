@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: field_manager.php 985 2007-02-28 16:52:50Z giovanni $
@@ -31,8 +32,8 @@ function field_list()
     //require_once(_i18n_.'/lib.lang.php');
 
     $back_coded = htmlentities(urlencode('index.php?modname=customfield_manager&op=field_list'));
-    $std_lang = FormaLanguage::createInstance('standard', 'framework');
-    $lang = FormaLanguage::createInstance('field', 'framework');
+    $std_lang = Tangerine365Language::createInstance('standard', 'framework');
+    $lang = Tangerine365Language::createInstance('field', 'framework');
     $out = $GLOBALS['page'];
     $filter = new Form();
 
@@ -87,7 +88,7 @@ function field_list()
     );
 
     //display inserted field--------------------------------------------
-    $tb_field = new Table(FormaLms\lib\Get::sett('visuItem'));
+    $tb_field = new Table(Tangerine365\lib\Get::sett('visuItem'));
 
     $tenant_query = " WHERE 1 ". getTenantQuery("%adm_customfield", "c");
     $query_field_display = "
@@ -215,8 +216,8 @@ function field_del()
 {
     checkPerm('del');
     $back_coded = htmlentities(urlencode('index.php?modname=customfield_manager&op=field_list'));
-    $std_lang = FormaLanguage::createInstance('standard', 'framework');
-    $lang = FormaLanguage::createInstance('field', 'framework');
+    $std_lang = Tangerine365Language::createInstance('standard', 'framework');
+    $lang = Tangerine365Language::createInstance('field', 'framework');
     $out = &$GLOBALS['page'];
 
     $id_field = importVar('id_field', true, 0);
@@ -302,11 +303,11 @@ function movefield($direction)
     $second_instance = new $type_class_2($id_field_2);
     $second_instance->movetoposition($sequence);
 
-    \FormaLms\lib\Audit\AuditLog::record('Custom Fields Order Update', [
+    \Tangerine365\lib\Audit\AuditLog::record('Custom Fields Order Update', [
         'summary' => 'Custom field moved ' . ($direction == 'up' ? 'up' : 'down'),
         'event_type' => 'custom_field.updated',
         'category' => 'settings',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('custom_field', (int) $id_field, null, ['label' => 'Custom Field']),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('custom_field', (int) $id_field, null, ['label' => 'Custom Field']),
     ]);
 
     Util::jump_to($back);
@@ -330,11 +331,11 @@ function fixsequence($jump = true)
         $first_instance->movetoposition($new_sequence++);
     }
 
-    \FormaLms\lib\Audit\AuditLog::record('Custom Fields Order Update', [
+    \Tangerine365\lib\Audit\AuditLog::record('Custom Fields Order Update', [
         'summary' => 'Custom fields sequence rebuilt',
         'event_type' => 'custom_field.updated',
         'category' => 'settings',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('custom_field', null, 'All custom fields', ['label' => 'Custom Field']),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('custom_field', null, 'All custom fields', ['label' => 'Custom Field']),
     ]);
 
     $back = urldecode(importVar('back'));

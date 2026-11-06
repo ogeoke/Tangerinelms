@@ -1,28 +1,29 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-namespace FormaLms\lib;
+namespace Tangerine365\lib;
 
-use FormaLms\lib\Serializer\FormaSerializer;
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Serializer\Tangerine365Serializer;
+use Tangerine365\lib\Helpers\HelperTool;
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 /**
  * Acl user class
  * This class is for manage user login, preferences, etc
  * It store acl's security tockens in user session
- * For a detailed check use FormaACL
- * To manage ACLs we must use FormaACLManager.
+ * For a detailed check use Tangerine365ACL
+ * To manage ACLs we must use Tangerine365ACLManager.
  *
  * @version  $Id: lib.user.php 977 2007-02-23 10:40:19Z fabio $
  *
@@ -41,7 +42,7 @@ define("USER_QUOTA_UNLIMIT", 0);
 define("_US_EMPTY", 0);
 define("_NOT_DELETED", 0);
 
-class FormaUser
+class Tangerine365User
 {
     private static $hasLastActivityColumn = null;
 
@@ -124,7 +125,7 @@ class FormaUser
     private $tenant_id = null;
     private $is_tenant_user = false;
 
-    public static function getCurrentUser(): FormaUser
+    public static function getCurrentUser(): Tangerine365User
     {
         if (!self::$currentUser) {
             self::loadUserFromSession();
@@ -135,7 +136,7 @@ class FormaUser
 
     public static function loadUserFromSession()
     {
-        $sessionUser = \FormaLms\lib\Session\SessionManager::getInstance()
+        $sessionUser = \Tangerine365\lib\Session\SessionManager::getInstance()
             ->getSession()
             ->get("user");
 
@@ -164,17 +165,17 @@ class FormaUser
         if ($session->has($sprefix . "_idst")) {
             $this->idst = $session->get($sprefix . "_idst");
         } else {
-            $this->idst = \FormaLms\lib\Forma::getAcl()->getUserST($userid);
+            $this->idst = \Tangerine365\lib\Tangerine365::getAcl()->getUserST($userid);
         }
         if ($session->has($sprefix . "_stlist")) {
             $data = $session->get($sprefix . "_stlist");
-            $this->arrst = FormaSerializer::getInstance()->decode(
+            $this->arrst = Tangerine365Serializer::getInstance()->decode(
                 $data,
                 "json"
             );
         }
 
-        $user_manager = new \FormaACLManager();
+        $user_manager = new \Tangerine365ACLManager();
         $userInfo = $user_manager->getUser($this->idst, false);
 
         if (is_array($userInfo)) {
@@ -211,7 +212,7 @@ class FormaUser
     {
         $arr_levels_idst = [];
         $arr_levels_id = [];
-        $aclManager = \FormaLms\lib\Forma::getAcl()->getACLManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAcl()->getACLManager();
         $adminLevels = $aclManager->getAdminLevels();
         if (count($adminLevels)) {
             $arr_levels_id = array_flip($aclManager->getAdminLevels());
@@ -279,7 +280,7 @@ class FormaUser
     public function load_user_role()
     {
         if (!empty($this->arrst)) {
-            $temp = \FormaLms\lib\Forma::getAclManager()->getRoleFromArraySt(
+            $temp = \Tangerine365\lib\Tangerine365::getAclManager()->getRoleFromArraySt(
                 $this->arrst
             );
             $GLOBALS["user_roles"] = array_flip($temp);
@@ -299,7 +300,7 @@ class FormaUser
         $session->set($this->sprefix . "_username", $this->userid);
         $session->set(
             $this->sprefix . "_stlist",
-            FormaSerializer::getInstance()->encode($this->arrst, "json")
+            Tangerine365Serializer::getInstance()->encode($this->arrst, "json")
         );
         $session->set($this->sprefix . "_log_ip", $ip);
         $session->set("user", $this);
@@ -389,15 +390,15 @@ class FormaUser
      */
     public function getAvatar(): string
     {
-        $baseUrl  = \FormaLms\lib\Get::sett('url');
-        $basePath = \FormaLms\lib\Get::rel_path('base');
-        $photoPath = \FormaLms\lib\Get::sett('pathphoto');
+        $baseUrl  = \Tangerine365\lib\Get::sett('url');
+        $basePath = \Tangerine365\lib\Get::rel_path('base');
+        $photoPath = \Tangerine365\lib\Get::sett('pathphoto');
         $defaultAvatar = $baseUrl . '/templates/standard/images/standard/default-avatar.png';
         if (empty($this->avatar)) {
             return $defaultAvatar;
         }
         if(fsMethod()){
-            $avatarUrl      = \FormaLms\lib\Get::cfg("fsfilepath"). '/appCore/' . $photoPath . $this->avatar;
+            $avatarUrl      = \Tangerine365\lib\Get::cfg("fsfilepath"). '/appCore/' . $photoPath . $this->avatar;
         }else{
             $avatarFilePath = $GLOBALS['where_files_relative'] . '/appCore/' . $photoPath . $this->avatar;
             $avatarUrl      = rtrim($baseUrl,'/') . '/' . _folder_files_ . '/appCore/' . $photoPath . $this->avatar;
@@ -460,7 +461,7 @@ class FormaUser
 
     /**
      * @param mixed|string $sprefix
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setSprefix($sprefix)
     {
@@ -470,7 +471,7 @@ class FormaUser
 
     /**
      * @param mixed $userid
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setUserid($userid)
     {
@@ -480,7 +481,7 @@ class FormaUser
 
     /**
      * @param false|mixed $idst
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setIdst($idst)
     {
@@ -490,7 +491,7 @@ class FormaUser
 
     /**
      * @param array|mixed $arrst
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setArrst($arrst)
     {
@@ -508,7 +509,7 @@ class FormaUser
 
     /**
      * @param mixed $userPreference
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setUserPreference($userPreference)
     {
@@ -518,7 +519,7 @@ class FormaUser
 
     /**
      * @param mixed|string $firstName
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setFirstName($firstName)
     {
@@ -528,7 +529,7 @@ class FormaUser
 
     /**
      * @param mixed|string $lastName
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setLastName($lastName)
     {
@@ -538,7 +539,7 @@ class FormaUser
 
     /**
      * @param mixed|string $email
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setEmail($email)
     {
@@ -548,7 +549,7 @@ class FormaUser
 
     /**
      * @param mixed|string $avatar
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setAvatar($avatar)
     {
@@ -558,7 +559,7 @@ class FormaUser
 
     /**
      * @param mixed|string $facebookId
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setFacebookId($facebookId)
     {
@@ -568,7 +569,7 @@ class FormaUser
 
     /**
      * @param mixed|string $twitterId
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setTwitterId($twitterId)
     {
@@ -578,7 +579,7 @@ class FormaUser
 
     /**
      * @param mixed|string $linkedinId
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setLinkedinId($linkedinId)
     {
@@ -588,7 +589,7 @@ class FormaUser
 
     /**
      * @param mixed|string $googleId
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function setGoogleId($googleId)
     {
@@ -598,9 +599,9 @@ class FormaUser
 
     /**
      * @param bool $user_level
-     * @return FormaUser
+     * @return Tangerine365User
      */
-    public function setUserLevel(bool $user_level): FormaUser
+    public function setUserLevel(bool $user_level): Tangerine365User
     {
         $this->user_level = $user_level;
         return $this;
@@ -608,9 +609,9 @@ class FormaUser
 
     /**
      * @param array $userCourses
-     * @return FormaUser
+     * @return Tangerine365User
      */
-    public function setUserCourses(array $userCourses): FormaUser
+    public function setUserCourses(array $userCourses): Tangerine365User
     {
         $this->userCourses = $userCourses;
         return $this;
@@ -618,9 +619,9 @@ class FormaUser
 
     /**
      * @param bool $ldapUser
-     * @return FormaUser
+     * @return Tangerine365User
      */
-    public function setLdapUser(bool $ldapUser): FormaUser
+    public function setLdapUser(bool $ldapUser): Tangerine365User
     {
         $this->ldapUser = $ldapUser;
         return $this;
@@ -628,7 +629,7 @@ class FormaUser
 
     /**
      * @param bool $ldapUser
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function isLdapUser(): bool
     {
@@ -637,9 +638,9 @@ class FormaUser
 
     /**
      * @param bool $isFirstTimeLdapUser
-     * @return FormaUser
+     * @return Tangerine365User
      */
-    public function setIsFirstTimeLdapUser(bool $isFirstTimeLdapUser): FormaUser
+    public function setIsFirstTimeLdapUser(bool $isFirstTimeLdapUser): Tangerine365User
     {
         $this->isFirstTimeLdapUser = $isFirstTimeLdapUser;
         return $this;
@@ -647,7 +648,7 @@ class FormaUser
 
     /**
      * @param bool $isFirstTimeLdapUser
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function isFirstTimeLdapUser()
     {
@@ -656,7 +657,7 @@ class FormaUser
 
     /**
      * @param bool $required2FA
-     * @return FormaUser
+     * @return Tangerine365User
      */
     public function required2FA()
     {
@@ -665,9 +666,9 @@ class FormaUser
 
     /**
      * @param bool $required2FA
-     * @return FormaUser
+     * @return Tangerine365User
      */
-    public function setRequired2FA(bool $required2FA): FormaUser
+    public function setRequired2FA(bool $required2FA): Tangerine365User
     {
         $this->required_2FA = $required2FA;
         return $this;
@@ -713,7 +714,7 @@ class FormaUser
      *
      * @param string $prefix optional prefix for session publiciables
      *
-     * @return mixed FormaUser instance of logged in user if found user in session
+     * @return mixed Tangerine365User instance of logged in user if found user in session
      *               FALSE otherwise
      **/
     public static function &createFormaUserFromSession($prefix = "base")
@@ -724,7 +725,7 @@ class FormaUser
         }
 
         if ($session->has($prefix . "_username")) {
-            $du = new FormaUser($session->get($prefix . "_username"), $prefix);
+            $du = new Tangerine365User($session->get($prefix . "_username"), $prefix);
 
             $session->save();
 
@@ -741,7 +742,7 @@ class FormaUser
                     if ($token) {
                         $id_user = \RestAPI::getUserIdByToken($token);
                         if ($id_user) {
-                            $user_manager = new \FormaACLManager();
+                            $user_manager = new \Tangerine365ACLManager();
                             $user_info = $user_manager->getUser(
                                 $id_user,
                                 false
@@ -749,7 +750,7 @@ class FormaUser
 
                             if ($user_info != false) {
                                 $username = $user_info[ACL_INFO_USERID];
-                                $du = new FormaUser($username, $prefix);
+                                $du = new Tangerine365User($username, $prefix);
                                 $session->set(
                                     "last_enter",
                                     $user_info[ACL_INFO_LASTENTER]
@@ -778,10 +779,10 @@ class FormaUser
                             strpos($_SERVER["REMOTE_USER"], "@")
                         )
                     );
-                    $user_manager = new \FormaACLManager();
+                    $user_manager = new \Tangerine365ACLManager();
                     $user_info = $user_manager->getUser(false, $username);
                     if ($user_info != false) {
-                        $du = new FormaUser($username, $prefix);
+                        $du = new Tangerine365User($username, $prefix);
 
                         $du->setLastEnter(date("Y-m-d H:i:s"));
                         $session->save();
@@ -792,7 +793,7 @@ class FormaUser
                     }
                 }
             }
-            $du = new FormaUser("/Anonymous", $prefix);
+            $du = new Tangerine365User("/Anonymous", $prefix);
 
             return $du;
         }
@@ -805,7 +806,7 @@ class FormaUser
      * @param string $password password of the user in clear text
      * @param string $prefix   optional prefix for session publiciables
      *
-     * @return mixed FormaUser instance of logged in user if success in login
+     * @return mixed Tangerine365User instance of logged in user if success in login
      *               FALSE otherwise
      **/
     public static function &createFormaUserFromLogin($login,$password,$prefix = "base",$new_lang = false) {
@@ -815,7 +816,7 @@ class FormaUser
             return $false_public;
         }
 
-        $user_manager = new \FormaACLManager();
+        $user_manager = new \Tangerine365ACLManager();
         $user_info = null;
         $login = trim($login);
 
@@ -880,13 +881,13 @@ class FormaUser
             if (empty($dn) || !@ldap_bind($ldap_conn, $dn, $password)) {
                 $ldapuser = false;
                 $ldapFallback = Get::sett("ldap_alternate_check") == "on";
-                \FormaLms\lib\Audit\AuditLog::record('LDAP LOGIN ERROR', [
+                \Tangerine365\lib\Audit\AuditLog::record('LDAP LOGIN ERROR', [
                     'summary' => $ldapFallback
                         ? 'LDAP authentication failed; falling back to local password check'
                         : 'LDAP authentication failed',
                     'event_type' => 'auth.ldap_failed',
                     'category' => 'security',
-                    'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                    'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
                     'severity' => 'warning',
                     'context' => [
                         'Attempted Username' => $login,
@@ -945,7 +946,7 @@ class FormaUser
         $session = Session\SessionManager::getInstance()->getSession();
         !is_null($user_info[ACL_INFO_LASTENTER]) ? setLastEnter($user_info[ACL_INFO_LASTENTER]) : setLastEnter(date("Y-m-d H:i:s"));
         $session->remove($prefix . "_idst");
-        $du = new FormaUser($login, $prefix);
+        $du = new Tangerine365User($login, $prefix);
         $du = $du->setLdapUser($ldapuser);
 
         if ($ldapuser && empty($user_info)) {
@@ -999,7 +1000,7 @@ class FormaUser
         $field_val,
         $prefix = "base"
     ) {
-        $user_manager = new \FormaACLManager();
+        $user_manager = new \Tangerine365ACLManager();
         $user_info = $user_manager->getUserInfoByField($field_name, $field_val);
 
         $ret_value = false;
@@ -1012,7 +1013,7 @@ class FormaUser
         }
 
         $login = $user_info[ACL_INFO_USERID];
-        $du = new FormaUser($login, $prefix);
+        $du = new Tangerine365User($login, $prefix);
 
         return $du;
     }
@@ -1037,7 +1038,7 @@ class FormaUser
     public function setLastEnter($lastenter)
     {
         if (!$this->isAnonymous()) {
-            return \FormaLms\lib\Forma::getAclManager()->updateUser(
+            return \Tangerine365\lib\Tangerine365::getAclManager()->updateUser(
                 $this->idst,
                 false,
                 false,
@@ -1094,7 +1095,7 @@ class FormaUser
     public function getLastEnter()
     {
         if (!$this->isAnonymous()) {
-            $user_info = \FormaLms\lib\Forma::getAclManager()->getUser(
+            $user_info = \Tangerine365\lib\Tangerine365::getAclManager()->getUser(
                 $this->getIdSt(),
                 false
             );
@@ -1112,7 +1113,7 @@ class FormaUser
      **/
     public function loadUserSectionST($section = false)
     {
-        $this->arrst = \FormaLms\lib\Forma::getAcl()->getUserAllST(
+        $this->arrst = \Tangerine365\lib\Tangerine365::getAcl()->getUserAllST(
             $this->userid
         );
         $this->load_user_role();
@@ -1130,7 +1131,7 @@ class FormaUser
 
         //change password forced from admin or is the first login. When a new user is created
         // and the setting for a change at irst login is active this flag wil be turned on
-        $user_data = \FormaLms\lib\Forma::getAclManager()->getUser(
+        $user_data = \Tangerine365\lib\Tangerine365::getAclManager()->getUser(
             $this->idst,
             false
         );
@@ -1199,7 +1200,7 @@ class FormaUser
         }
         if (
             $this->user_level == ADMIN_GROUP_GODADMIN &&
-            \FormaLms\lib\Forma::getAclManager()->getRole(false, $roleid) ===
+            \Tangerine365\lib\Tangerine365::getAclManager()->getRole(false, $roleid) ===
                 false
         ) {
             return true;
@@ -1264,7 +1265,7 @@ class FormaUser
      */
     public function getUserLevel(): string
     {
-        $lang = \FormaLanguage::createInstance('admin_directory', 'framework');
+        $lang = \Tangerine365Language::createInstance('admin_directory', 'framework');
         $levelId = $this->getUserLevelId();
 
         switch ($levelId) {
@@ -1282,8 +1283,8 @@ class FormaUser
     /** Modifica per inversione cognome nome ... meglio nome cognome **/
     public function getUserName()
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $user_info = \FormaLms\lib\Forma::getAclManager()->getUser(
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $user_info = \Tangerine365\lib\Tangerine365::getAclManager()->getUser(
             $userId,
             false
         );
@@ -1296,7 +1297,7 @@ class FormaUser
         $lastName = $user_info[ACL_INFO_LASTNAME] ?? "";
 
         return trim($firstName . " " . $lastName) ?:
-            \FormaLms\lib\Forma::getAclManager()->relativeId(
+            \Tangerine365\lib\Tangerine365::getAclManager()->relativeId(
                 $user_info[ACL_INFO_USERID]
             );
     }
@@ -1484,7 +1485,7 @@ class FormaUser
     public function setLastLoginIp($ip)
     {
         if (!$this->isAnonymous()) {
-            return \FormaLms\lib\Forma::getAclManager()->updateUser(
+            return \Tangerine365\lib\Tangerine365::getAclManager()->updateUser(
                 $this->idst,
                 false,
                 false,
@@ -1510,7 +1511,7 @@ class FormaUser
     public function getLastLoginIp()
     {
         if (!$this->isAnonymous()) {
-            $user_info = \FormaLms\lib\Forma::getAclManager()->getUser(
+            $user_info = \Tangerine365\lib\Tangerine365::getAclManager()->getUser(
                 $this->getIdSt(),
                 false
             );

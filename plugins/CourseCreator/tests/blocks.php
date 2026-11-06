@@ -3,7 +3,7 @@
 // The lesson blocks of the Course Creator's editor: the safe formatted text, the rebuilding of what an editor sends, and the HTML of a lesson page.
 // No database, no browser, no AI provider.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Plugin\\CourseCreator\\';
     if (strpos($class, $prefix) === 0) {

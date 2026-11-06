@@ -1,24 +1,25 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     // XXX: modlinkgui
     function modlinkgui($object_link)
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         require_once _base_ . '/lib/lib.table.php';
         $del_perm = checkPerm('view', false, 'storage');
@@ -103,7 +104,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function addlinkcat($object_link)
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
         require_once _base_ . '/lib/lib.form.php';
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_LINK'), 'link')
         . '<div class="std_block">'
@@ -125,7 +126,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function inslinkcat()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         $back_url = urldecode($_POST['back_url']);
         $title = sanitizeData($_POST['title']);
@@ -135,13 +136,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . " VALUES("
         ."'".((trim($_POST['title']) == '') ? $lang->def('_NOTITLE') : $title)."'"
         . ",'".$desc."'"
-        . ",'".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."')";
+        . ",'".(int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()."')";
         if (!sql_query($query_ins)) {
-            \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+            \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
             Util::jump_to('' . $back_url . '&create_result=0');
         }
         list($idLink) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Collection Learning Object Creation', 'Link collection created', 'learning_object.created', 'link', $idLink, $_POST['title'] ?? null);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Collection Learning Object Creation', 'Link collection created', 'learning_object.created', 'link', $idLink, $_POST['title'] ?? null);
         Util::jump_to('' . $back_url . '&id_lo=' . $idLink . '&create_result=1');
     }
 
@@ -149,7 +150,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function modlinkcat()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
         require_once _base_ . '/lib/lib.form.php';
         $idCategory = importVar('idCategory', true, 0);
         $back_url = urldecode(importVar('back_url'));
@@ -184,7 +185,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function uplinkcat()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         $back_url = urldecode(importVar('back_url'));
         $back_coded = htmlentities(urlencode($back_url));
@@ -224,7 +225,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         Track_Object::updateObjectTitle($idCategory, 'link', $title);
 
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Collection Learning Object Update', 'Link collection title/description updated', 'learning_object.updated', 'link', $idCategory, $rawTitle);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Collection Learning Object Update', 'Link collection title/description updated', 'learning_object.updated', 'link', $idCategory, $rawTitle);
 
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
@@ -265,7 +266,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idLink = $id_link");
         }
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Object Reorder', 'Link moved ' . $direction . ' in link collection', 'learning_object.moved', 'link', $id_link, null, ['context' => ['Link Collection ID' => $idCategory]]);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Object Reorder', 'Link moved ' . $direction . ' in link collection', 'learning_object.moved', 'link', $id_link, null, ['context' => ['Link Collection ID' => $idCategory]]);
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
 
@@ -298,7 +299,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function newlink()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -332,7 +333,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function inslink()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         $idCategory = importVar('idCategory', true, 0);
         $back_url = urldecode(importVar('back_url'));
@@ -365,7 +366,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
         $idLink = sql_insert_id();
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Object Creation', 'Link added to link collection', 'learning_object.created', 'link', $idLink, $title, ['context' => ['Link Collection ID' => $idCategory]]);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Object Creation', 'Link added to link collection', 'learning_object.created', 'link', $idLink, $title, ['context' => ['Link Collection ID' => $idCategory]]);
 
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
@@ -374,7 +375,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function modlink()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
         require_once _base_ . '/lib/lib.form.php';
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -410,7 +411,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function uplink()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         $back_url = urldecode($_POST['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -440,7 +441,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
 
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Object Update', 'Link updated', 'learning_object.updated', 'link', $id_link, $title, ['context' => ['Link Collection ID' => $idCategory]]);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Object Update', 'Link updated', 'learning_object.updated', 'link', $id_link, $title, ['context' => ['Link Collection ID' => $idCategory]]);
 
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
@@ -449,7 +450,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function dellink()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('link');
+        $lang = Tangerine365Language::createInstance('link');
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -475,7 +476,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		SET sequence = sequence -1
 		WHERE sequence > '" . $seq . "'");
 
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Object Deletion', 'Link removed from link collection', 'learning_object.deleted', 'link', $id_link, null, ['context' => ['Link Collection ID' => $idCategory]]);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Object Deletion', 'Link removed from link collection', 'learning_object.deleted', 'link', $id_link, null, ['context' => ['Link Collection ID' => $idCategory]]);
 
             Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
         } else {

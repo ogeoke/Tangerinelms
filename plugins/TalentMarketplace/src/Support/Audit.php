@@ -25,7 +25,7 @@ final class Audit
 
                 return;
             }
-            if (!class_exists('FormaLms\\lib\\Audit\\AuditLog')) {
+            if (!class_exists('Tangerine365\\lib\\Audit\\AuditLog')) {
                 return;
             }
             $clean = [];
@@ -38,12 +38,12 @@ final class Audit
                 'category' => self::CATEGORY,
                 'result' => $result,
                 'context' => $clean,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource($resourceType, $resourceId, $summary, ['label' => 'Talent Marketplace']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource($resourceType, $resourceId, $summary, ['label' => 'Talent Marketplace']),
             ];
             if ($changes) {
                 $event['changes'] = $changes;
             }
-            \FormaLms\lib\Audit\AuditLog::record($action, $event);
+            \Tangerine365\lib\Audit\AuditLog::record($action, $event);
         } catch (\Throwable $e) {
             // auditing must never break the action
         }
@@ -53,7 +53,7 @@ final class Audit
     public static function diff(array $old, array $new, array $labels = []): array
     {
         try {
-            return class_exists('FormaLms\\lib\\Audit\\AuditLog') ? \FormaLms\lib\Audit\AuditLog::diff($old, $new, ['labels' => $labels]) : [];
+            return class_exists('Tangerine365\\lib\\Audit\\AuditLog') ? \Tangerine365\lib\Audit\AuditLog::diff($old, $new, ['labels' => $labels]) : [];
         } catch (\Throwable $e) {
             return [];
         }

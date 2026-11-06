@@ -1,27 +1,28 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.json.php';
 require_once _lms_ . '/lib/category/class.categorytree.php';
 
-$op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM);
+$op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM);
 
 switch ($op) {
     case 'expand':
         $json = new Services_JSON();
-        $node_id = FormaLms\lib\Get::req('query', DOTY_INT, 0);
+        $node_id = Tangerine365\lib\Get::req('query', DOTY_INT, 0);
 
         $result = [];
         $treecat = new Categorytree();
@@ -39,8 +40,8 @@ switch ($op) {
      break;
 
     case 'getaddnodeform':
-    $url = FormaLms\lib\Get::req('server_url', DOTY_ALPHANUM, false);
-    $parent_id = FormaLms\lib\Get::req('parent_id', DOTY_ALPHANUM, false);
+    $url = Tangerine365\lib\Get::req('server_url', DOTY_ALPHANUM, false);
+    $parent_id = Tangerine365\lib\Get::req('parent_id', DOTY_ALPHANUM, false);
     $output = [];
     $output['body'] = '<form name="tree_addfolder_form" method="POST" action="' . $url . '">' .
         '<input type="hidden" id="authentic_request_addfolder" name="authentic_request" value="' . Util::getSignature() . '" />' .

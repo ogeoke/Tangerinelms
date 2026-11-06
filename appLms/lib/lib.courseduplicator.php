@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CourseDuplicator
 {
@@ -165,8 +166,8 @@ class CourseDuplicator
         $duplicateImages = 1;
         //Create the new course file
         if (!empty($duplicateImages)) {
-            $path = FormaLms\lib\Get::sett('pathcourse');
-            $path = '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
+            $path = Tangerine365\lib\Get::sett('pathcourse');
+            $path = '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
 
             require_once _base_ . '/lib/lib.upload.php';
 
@@ -197,7 +198,7 @@ class CourseDuplicator
         
         if (!empty($standardMenuId)) {
             // Use the custom menu template for this tenant
-            $course_idst = FormaCourse::createCourseLevel($newCourseId);
+            $course_idst = Tangerine365Course::createCourseLevel($newCourseId);
             if (!createCourseMenuFromCustom($standardMenuId, $newCourseId, $course_idst)) {
                 // Log warning but don't fail - course can work without custom menu assignment
                 error_log("Warning: Failed to assign menu to course {$newCourseId} for tenant {$tenantId}");
@@ -236,10 +237,10 @@ class CourseDuplicator
 
         //--- end menu -----------------------------------------------------------
 
-        $formaCourse = new FormaCourse($idCourseToDuplicate);
+        $formaCourse = new Tangerine365Course($idCourseToDuplicate);
         $subscribeManager = new CourseSubscribe_Manager();
 
-        $newCourseGroupLevels = FormaCourse::createCourseLevel($newCourseId);
+        $newCourseGroupLevels = Tangerine365Course::createCourseLevel($newCourseId);
         $oldCourseGroupLevels = $formaCourse->getCourseLevel($idCourseToDuplicate);
         $newCoursePermissions = createPermForDuplicatedCourse($oldCourseGroupLevels, $newCourseId, $idCourseToDuplicate);
         $levels = $subscribeManager->getUserLevel();
@@ -247,7 +248,7 @@ class CourseDuplicator
         foreach ($levels as $level => $levelName) {
             foreach ($newCoursePermissions[$level] as $idrole => $value) {
                 if ($newCourseGroupLevels[$level] !== 0 && $idrole !== 0) {
-                    \FormaLms\lib\Forma::getAclManager()->addToRole($idrole, $newCourseGroupLevels[$level]);
+                    \Tangerine365\lib\Tangerine365::getAclManager()->addToRole($idrole, $newCourseGroupLevels[$level]);
                 }
             }
         }
@@ -273,10 +274,10 @@ class CourseDuplicator
             }
         }
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.param.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.object.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.param.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.object.php');
 
         $duplicateLearningObjects = 1;
         if (!empty($duplicateLearningObjects)) {
@@ -597,7 +598,7 @@ class CourseDuplicator
         }
 
         list($className, $fileName) = self::$lo_types_cache[$objectType];
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $fileName);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $fileName);
         return new $className($idResource);
     }
 

@@ -2,7 +2,7 @@
 
 namespace Plugin\TalentMarketplace;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\TalentMarketplace\Support\TenantScope;
 use Plugin\TalentMarketplace\Support\Text;
@@ -65,8 +65,8 @@ class Report extends \ReportPlugin
         $filter = isset($data['columns_filter']) && is_array($data['columns_filter']) ? $data['columns_filter'] : ['start_date' => '', 'end_date' => ''];
         if (isset($_POST['update_tempdata'])) {
             $filter = [
-                'start_date' => \Format::dateDb(\FormaLms\lib\Get::req('tm_start_date', DOTY_STRING, ''), 'date'),
-                'end_date' => \Format::dateDb(\FormaLms\lib\Get::req('tm_end_date', DOTY_STRING, ''), 'date'),
+                'start_date' => \Format::dateDb(\Tangerine365\lib\Get::req('tm_start_date', DOTY_STRING, ''), 'date'),
+                'end_date' => \Format::dateDb(\Tangerine365\lib\Get::req('tm_end_date', DOTY_STRING, ''), 'date'),
             ];
             $this->remember(['columns_filter' => $filter]);
         }
@@ -278,10 +278,10 @@ class Report extends \ReportPlugin
             TenantScope::$override = $before;
         }
         // an administrator below the top level sees only the employees of the folders they manage
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if ($report_data === null && $user && !$user->isAnonymous() && $user->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
-            $acl = new \FormaACLManager();
+            $acl = new \Tangerine365ACLManager();
             $acl->include_suspended = true;
             $visible = array_flip(array_unique($acl->getAllUsersFromIdst((new \AdminPreference())->getAdminTree($user->getIdST()))));
             $rows = array_values(array_filter($rows, static function (array $r) use ($visible): bool {

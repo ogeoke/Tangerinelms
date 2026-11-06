@@ -31,7 +31,7 @@ class ScormDbWriter
      */
     public function uploadPackage(string $zipPath, string $remotePath): string
     {
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
         $response = api_sl_upload($zipPath, $remotePath, '', true);
         $url = is_array($response) && !empty($response['success']) ? (string)($response['data']['file']['url'] ?? '') : '';
         $path = is_array($response) && !empty($response['success']) ? (string)($response['data']['file']['path'] ?? '') : '';
@@ -47,7 +47,7 @@ class ScormDbWriter
     /** the folder of the files area that holds extracted SCORM packages, with a slash at both ends, as part of a path below _files_ */
     public function packageFolder(): string
     {
-        $folder = trim(str_replace('\\', '/', (string)\FormaLms\lib\Get::sett('pathscorm', 'scorm/')), '/');
+        $folder = trim(str_replace('\\', '/', (string)\Tangerine365\lib\Get::sett('pathscorm', 'scorm/')), '/');
 
         return '/' . trim(_folder_lms_, '/') . '/' . ($folder !== '' ? $folder . '/' : '');
     }
@@ -193,8 +193,8 @@ class ScormDbWriter
 
     private function load(): void
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/RendererDb.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/RendererDb.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
     }
 }

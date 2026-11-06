@@ -1,16 +1,17 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-use FormaLms\lib\Session\SessionManager;
+use Tangerine365\lib\Session\SessionManager;
 
 if (
     empty($_SERVER['HTTPS']) &&
@@ -26,7 +27,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 date_default_timezone_set('Africa/Lagos');
 
 const LMS = true;
-const IN_FORMA = true;
+const IN_TANGERINE365 = true;
 const _deeppath_ = "../";
 require __DIR__ . "/../base.php";
 require_once _lms_ . "/lib/LMSTemplateController.php";
@@ -38,7 +39,7 @@ require _base_ . "/lib/lib.bootstrap.php";
 Boot::init(CHECK_SYSTEM_STATUS);
 
 // connect to the database
-$db = \FormaLms\db\DbConn::getInstance();
+$db = \Tangerine365\db\DbConn::getInstance();
 
 // --- 1Gov SSO Integration ---
 // Automatically authenticate users arriving from the 1Gov parent application.
@@ -46,27 +47,27 @@ $db = \FormaLms\db\DbConn::getInstance();
 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
 
-    if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()) {
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         if (!$currentUser->isLoggedIn()) {
             // Not logged in on a 1Gov instance — attempt SSO or redirect back
-            if (\FormaLms\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
-                $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+            if (\Tangerine365\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
+                $oneGovAuth = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
 
                 if ($oneGovAuth->authenticate()) {
                     Util::jump_to('index.php?r=' . $oneGovAuth->getPostLoginRedirect());
                     exit;
                 }
 
-                \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
+                \Tangerine365\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
                     $oneGovAuth->getLastAuthenticationError()
                 );
             }
 
             // Requests originating from 1Gov must never fall back to local login
             if (is1GovSource()) {
-                $redirectUrl = \FormaLms\lib\OneGov\OneGovAuthService::getRedirectUrl();
+                $redirectUrl = \Tangerine365\lib\OneGov\OneGovAuthService::getRedirectUrl();
                 \Util::jump_to($redirectUrl, '', false, true);
                 exit;
             }
@@ -80,7 +81,7 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
 // Log incoming request (structured) - best-effort, do not break app on failure
 try {
     require_once _base_ . '/lib/logging/ApplicationLogger.php';
-    $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId() ?? null;
+    $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId() ?? null;
     ApplicationLogger::logRequest([
         'method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
         'uri' => $_SERVER['REQUEST_URI'] ?? '',
@@ -103,25 +104,25 @@ require_once _lms_ . "/class.module/class.definition.php";
 // -----------------------------------------------------------------------------
 
 $module_cfg = false;
-$GLOBALS["modname"] = FormaLms\lib\Get::req("modname", DOTY_ALPHANUM, "");
-$GLOBALS["op"] = FormaLms\lib\Get::req("op", DOTY_ALPHANUM, "");
-$GLOBALS["req"] = FormaLms\lib\Get::req("r", DOTY_MIXED, "");
+$GLOBALS["modname"] = Tangerine365\lib\Get::req("modname", DOTY_ALPHANUM, "");
+$GLOBALS["op"] = Tangerine365\lib\Get::req("op", DOTY_ALPHANUM, "");
+$GLOBALS["req"] = Tangerine365\lib\Get::req("r", DOTY_MIXED, "");
 
-$user = \FormaLms\lib\FormaUser::getCurrentUser();
+$user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 if ($user->isLoggedIn() && !$user->isAnonymous()) {
     trackUserTime();
 }
 
 YuiLib::activateConnectLoadingBox();
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 // instanciate the page-writer that we want (maybe we can rewrite it in a
 // different way with the introduction of the layout manager)
 if (isset($_GET["no_redirect"]) || isset($_POST["no_redirect"])) {
     onecolPageWriter::createInstance();
 } elseif (
     (!$session->has("idCourse") || empty($session->get("idCourse"))) &&
-    !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()
+    !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()
 ) {
     onecolPageWriter::createInstance();
 } elseif ($module_cfg !== false && $module_cfg->hideLateralMenu()) {
@@ -131,7 +132,7 @@ if (isset($_GET["no_redirect"]) || isset($_POST["no_redirect"])) {
     LmsPageWriter::createInstance();
 }
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . "/lib/lib.preoperation.php");
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . "/lib/lib.preoperation.php");
 
 require_once _lms_ . "/lib/lib.module.php";
 
@@ -143,14 +144,14 @@ if (!empty($GLOBALS["modname"])) {
     }
 }
 
-$user = \FormaLms\lib\FormaUser::getCurrentUser();
+$user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
 // New MVC structure
 if (!empty($GLOBALS["req"])) {
     $requesthandler = new RequestHandler($GLOBALS["req"], "lms");
     $requesthandler->run();
     $GLOBALS["page_title"] =
-        FormaLms\lib\Get::sett("page_title", "") .
+        Tangerine365\lib\Get::sett("page_title", "") .
         " &rsaquo; " .
         getPageName($GLOBALS["req"]);
 } else {

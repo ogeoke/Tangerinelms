@@ -10,7 +10,7 @@ use Plugin\Gamification\Rewards\IdempotencyKey;
 use Plugin\Gamification\Rewards\RewardRequest;
 use Plugin\Gamification\Services\RewardEngine;
 use Plugin\Gamification\Services\SettingsService;
-use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
@@ -29,7 +29,7 @@ abstract class CatalogIntegrationTestCase extends TestCase
     protected const ADMIN = 1;
 
     protected static ?TestConnection $connection = null;
-    protected static FormaDriverDatabase $raw;
+    protected static Tangerine365DriverDatabase $raw;
     private static int $nextTenant = 7000;
 
     abstract protected static function open(): ?TestConnection;
@@ -45,7 +45,7 @@ abstract class CatalogIntegrationTestCase extends TestCase
         if (!self::$connection) {
             return;
         }
-        self::$raw = new FormaDriverDatabase(self::$connection);
+        self::$raw = new Tangerine365DriverDatabase(self::$connection);
         SchemaSetup::install(self::$connection);
         self::$raw->exec('CREATE TABLE core_user (idst INT NOT NULL PRIMARY KEY, tenant_id INT NULL)');
         $rows = [];

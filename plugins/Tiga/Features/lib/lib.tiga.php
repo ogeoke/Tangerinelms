@@ -1,6 +1,6 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
-use FormaLms\lib\Interfaces\Accessible;
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
+use Tangerine365\lib\Interfaces\Accessible;
 
 abstract class TigaBaseModule implements Accessible {
     protected $session;
@@ -8,7 +8,7 @@ abstract class TigaBaseModule implements Accessible {
 
     public function __construct($mvc = false)
     {
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     /* Accessible methods */
@@ -71,7 +71,7 @@ abstract class TigaBaseModule implements Accessible {
 
     public function userHasAccess($item_id): bool
     {
-        $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $arrst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
         $accessList = $this->accessList($item_id);
 
         if (empty($accessList)) {

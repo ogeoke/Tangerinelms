@@ -1,26 +1,27 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function group()
     {
         checkPerm('view');
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.navbar.php';
         require_once _base_ . '/lib/lib.table.php';
-        $lang = FormaLanguage::createInstance('standard', 'lms');
+        $lang = Tangerine365Language::createInstance('standard', 'lms');
 
         $field_search = importVar('field_search');
         $search = (isset($_POST['search']) && $_POST['search'] != '' ? $_POST['search'] : false);
@@ -28,16 +29,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $search = false;
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $acl = \FormaLms\lib\Forma::getAcl();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();;
         $groups = &$acl_man->getAllGroupsId(['free', 'moderate', 'private'],
                                                 $search);
 
-        $user_group_wait = &$acl_man->getPendingGroupOfUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_group_wait = &$acl_man->getPendingGroupOfUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         $hidden_group = [];
         if (!isset($_POST['working'])) {
-            $user_group = $acl->getSTGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $user_group = $acl->getSTGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $user_group = array_flip($user_group);
         } else {
             if (isset($_POST['group_sel'])) {
@@ -121,7 +122,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _adm_ . '/lib/lib.field.php';
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('register', 'lms');
+        $lang = Tangerine365Language::createInstance('register', 'lms');
 
         $mand_sym = '<span class="mandatory">*</span>';
         $extra_field = new FieldList();
@@ -138,24 +139,24 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
 
-        $play_field = $extra_field->playFieldsForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+        $play_field = $extra_field->playFieldsForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                                             $selected,
                                             false,
                                             false,
                                             ['readonly']);
 
         if (isset($_POST['save_field']) || $play_field === false || $play_field == '') {
-            $re_filled = $extra_field->isFilledFieldsForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+            $re_filled = $extra_field->isFilledFieldsForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                                                             $selected);
             if (!$re_filled) {
                 $GLOBALS['page']->add(getErrorUi($lang->def('_SOME_MANDATORY_EMPTY')), 'content');
             } else {
-                $acl = \FormaLms\lib\Forma::getAcl();;
-                $acl_man = \FormaLms\lib\Forma::getAclManager();
+                $acl = \Tangerine365\lib\Tangerine365::getAcl();;
+                $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
                 $groups = &$acl_man->getAllGroupsId(['free', 'moderate']);
                 $groups_id = array_keys($groups);
-                $user_group = $acl->getSTGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_group = $acl->getSTGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
                 $add_groups = array_diff($selected, $user_group);
                 $del_groups = array_diff($groups_id, $selected);
@@ -164,9 +165,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 if (!empty($add_groups)) {
                     foreach ($add_groups as $idst) {
                         if ($groups[$idst]['type'] == 'free') {
-                            $acl_man->addToGroup($idst, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                            $acl_man->addToGroup($idst, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         } elseif ($groups[$idst]['type'] == 'moderate') {
-                            $acl_man->addToWaitingGroup($idst, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                            $acl_man->addToWaitingGroup($idst, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                             $moderate_add = true;
                         }
                     }
@@ -178,9 +179,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $msg_composer = new EventMessageComposer();
 
                     $msg_composer->setSubjectLangText('email', '_TO_APPROVE_GROUP_USER_SBJ', false);
-                    $msg_composer->setBodyLangText('email', '_TO_APPROVE_GROUP_USER_TEXT', ['[url]' => FormaLms\lib\Get::site_url()]);
+                    $msg_composer->setBodyLangText('email', '_TO_APPROVE_GROUP_USER_TEXT', ['[url]' => Tangerine365\lib\Get::site_url()]);
 
-                    $msg_composer->setBodyLangText('sms', '_TO_APPROVE_GROUP_USER_TEXT_SMS', ['[url]' => FormaLms\lib\Get::site_url()]);
+                    $msg_composer->setBodyLangText('sms', '_TO_APPROVE_GROUP_USER_TEXT_SMS', ['[url]' => Tangerine365\lib\Get::site_url()]);
                     $idst_approve = $acl->getRoleST('/framework/admin/directory/editgroup');
                     $recipients = $acl_man->getAllRoleMembers($idst_approve);
 
@@ -189,18 +190,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
                 if (!empty($del_groups)) {
                     foreach ($del_groups as $idst_group) {
-                        $extra_field->removeUserEntry(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idst_group);
-                        $acl_man->removeFromGroup($idst_group, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        $extra_field->removeUserEntry(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idst_group);
+                        $acl_man->removeFromGroup($idst_group, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                     }
                 }
                 // Save fields
-                $extra_field->storeFieldsForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $extra_field->storeFieldsForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (!empty($add_groups) || !empty($del_groups)) {
-                    \FormaLms\lib\Audit\AuditLog::record('User Group Membership Change', [
+                    \Tangerine365\lib\Audit\AuditLog::record('User Group Membership Change', [
                         'summary' => 'User changed their own group memberships',
                         'event_type' => 'group.membership_changed',
                         'category' => 'group',
-                        'resource' => \FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()),
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()),
                         'context' => ['Groups joined / requested' => count($add_groups), 'Groups left' => count($del_groups)],
                     ]);
                 }

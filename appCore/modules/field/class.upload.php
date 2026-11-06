@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: class.upload.php 1000 2007-03-23 16:03:43Z fabio $
@@ -20,7 +21,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @author   Fabio Pirovano <fabio@docebo.com>
  */
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/class.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/class.field.php');
 
 class Field_Upload extends Field
 {
@@ -46,9 +47,9 @@ class Field_Upload extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = $GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -173,9 +174,9 @@ class Field_Upload extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -323,7 +324,7 @@ class Field_Upload extends Field
 			id_common_son = '0'"));
 
         if ($user_entry != '') {
-            $entry_link = '<a href="' . FormaLms\lib\Get::rel_path('adm') . '/index.php?modname=field&amp;op=manage&amp;fo=special&amp;type_field=' . self::getFieldType() . '&amp;id_user=' . $id_user . '&amp;id_common=' . $this->id_common . '">'
+            $entry_link = '<a href="' . Tangerine365\lib\Get::rel_path('adm') . '/index.php?modname=field&amp;op=manage&amp;fo=special&amp;type_field=' . self::getFieldType() . '&amp;id_user=' . $id_user . '&amp;id_common=' . $this->id_common . '">'
             . '<img src="' . getPathImage() . mimeDetect($user_entry) . '" alt="' . Lang::t('_MIME_TYPE') . '" />'
             . '&nbsp;' . Lang::t('_DOWNLOAD')
             . '</a>';
@@ -339,7 +340,7 @@ class Field_Upload extends Field
         require_once _base_ . '/lib/lib.mimetype.php';
 
         if ($value != '') {
-            $entry_link = '<a href="' . FormaLms\lib\Get::rel_path('adm') . '/index.php?modname=field&amp;op=manage&amp;fo=special&amp;type_field=' . self::getFieldType() . '&amp;id_user=' . $id_user . '&amp;id_common=' . $this->id_common . '">'
+            $entry_link = '<a href="' . Tangerine365\lib\Get::rel_path('adm') . '/index.php?modname=field&amp;op=manage&amp;fo=special&amp;type_field=' . self::getFieldType() . '&amp;id_user=' . $id_user . '&amp;id_common=' . $this->id_common . '">'
             . '<img src="' . getPathImage() . mimeDetect($value) . '" alt="' . Lang::t('_MIME_TYPE') . '" />'
             . '&nbsp;' . Lang::t('_DOWNLOAD')
             . '</a>';
@@ -377,7 +378,7 @@ class Field_Upload extends Field
         list($translation) = sql_fetch_row($re_field);
 
         if ($user_entry != '') {
-            $entry_link = '<a href="' . FormaLms\lib\Get::rel_path('adm') . '/index.php?modname=field&amp;op=manage&amp;fo=special&amp;type_field=' . self::getFieldType() . '&amp;id_user=' . $id_user . '&amp;id_common=' . $this->id_common . '">'
+            $entry_link = '<a href="' . Tangerine365\lib\Get::rel_path('adm') . '/index.php?modname=field&amp;op=manage&amp;fo=special&amp;type_field=' . self::getFieldType() . '&amp;id_user=' . $id_user . '&amp;id_common=' . $this->id_common . '">'
             . '<img src="' . getPathImage() . mimeDetect($user_entry) . '" alt="' . Lang::t('_MIME_TYPE') . '" />'
             . '&nbsp;' . Lang::t('_DOWNLOAD')
             . '</a> ';
@@ -449,7 +450,7 @@ class Field_Upload extends Field
     public function play_filter($id_field, $value = false, $label = false, $field_prefix = false, $other_after = '', $other_before = '', $field_special = false)
     {
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('field');
+        $lang = Tangerine365Language::createInstance('field');
 
         if ($value === false) {
             if (Field::getFieldValue_Filter($_POST, $id_field, $field_prefix, 'false') == 'false') {
@@ -583,7 +584,7 @@ class Field_Upload extends Field
 
     public function getClientClassObject()
     {
-        $lang = FormaLanguage::createInstance('field');
+        $lang = Tangerine365Language::createInstance('field');
 
         return '{
 			type: "' . self::getFieldType() . '",

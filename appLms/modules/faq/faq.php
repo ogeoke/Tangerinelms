@@ -1,14 +1,14 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
     function modfaqgui($object_faq)
     {
         checkPerm('view', false, 'storage');
         require_once _base_ . '/lib/lib.table.php';
-        $lang = FormaLanguage::createInstance('faq');
+        $lang = Tangerine365Language::createInstance('faq');
         $idCategory = (int) $object_faq->getId();
         $back_coded = htmlentities(urlencode($object_faq->back_url));
 
@@ -27,7 +27,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         "));
 
         // plugins may add an action (html link) next to "Edit"
-        $pluginActions = Events::trigger('lms.faq.list.actions', ['idFaq' => $idCategory, 'idCourse' => (int) \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'), 'actions' => ''])['actions'] ?? '';
+        $pluginActions = Events::trigger('lms.faq.list.actions', ['idFaq' => $idCategory, 'idCourse' => (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'), 'actions' => ''])['actions'] ?? '';
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_FAQ'), 'faq')
         . '<div class="std_block">'
         . getBackUi(Util::str_replace_once('&', '&amp;', $object_faq->back_url) . '&amp;mod_result=0', $lang->def('_BACK'))
@@ -98,7 +98,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view', false, 'storage');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('faq');
+        $lang = Tangerine365Language::createInstance('faq');
 
         $GLOBALS['page']->add(
         getTitleArea($lang->def('_SECT_FAQ'), 'faq')
@@ -128,23 +128,23 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $back_url = urldecode($_REQUEST['back_url']);
 
         // Fix Vulnerability CVE-2023-46693
-        $_REQUEST['title'] = FormaLms\lib\Get::filter($_REQUEST['title'], DOTY_ALPHANUM);
+        $_REQUEST['title'] = Tangerine365\lib\Get::filter($_REQUEST['title'], DOTY_ALPHANUM);
 
         // $query_ins = '
 	// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_faq_cat
 	// SET title = '" . (sanitizeData(trim($_REQUEST['title'])) == '' ? sanitizeData(Lang::t('_NOTITLE', 'faq', 'lms')) : sanitizeData($_REQUEST['title'])) . "',
 	// 	description = '" . sanitizeData($_REQUEST['description']) . "',
-	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+	// 	author = '" . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
 
         $query_ins = "INSERT INTO " . $GLOBALS['prefix_lms'] . "_faq_cat (title,description,author)
         VALUES(
             '".(sanitizeData(trim($_REQUEST['title'])) == '' ? sanitizeData(Lang::t('_NOTITLE', 'faq', 'lms')) : sanitizeData($_REQUEST['title']))."',
             '".sanitizeData($_REQUEST['description'])."',
-            '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
+            '".(int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()."'
         )";
 
         if (!sql_query($query_ins)) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURECAT', 'faq', 'lms'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURECAT', 'faq', 'lms'));
             Util::jump_to($back_url . '&create_result=0');
         }
 
@@ -168,7 +168,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view', false, 'storage');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('faq');
+        $lang = Tangerine365Language::createInstance('faq');
 
         $idCategory = importVar('idCategory', true, 0);
         $back_url = urldecode(importVar('back_url'));
@@ -287,7 +287,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 WHERE idFaq = {$idFaq}
             ");
         }
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('FAQ Reorder', 'FAQ moved ' . $direction . ' in FAQ category', 'learning_object.moved', 'faq', $idCategory, null, ['context' => ['FAQ ID' => $idFaq]]);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('FAQ Reorder', 'FAQ moved ' . $direction . ' in FAQ category', 'learning_object.moved', 'faq', $idCategory, null, ['context' => ['FAQ ID' => $idFaq]]);
         Util::jump_to("index.php?modname=faq&op=modfaqgui&idCategory={$idCategory}&back_url={$back_coded}");
     }
 
@@ -327,7 +327,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view', false, 'storage');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('faq');
+        $lang = Tangerine365Language::createInstance('faq');
 
         $idCategory = importVar('idCategory', true, 0);
         $back_url = urldecode(importVar('back_url'));
@@ -407,7 +407,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view', false, 'storage');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('faq');
+        $lang = Tangerine365Language::createInstance('faq');
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));
@@ -495,7 +495,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function delfaq()
     {
         checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('faq');
+        $lang = Tangerine365Language::createInstance('faq');
 
         $back_url = urldecode($_GET['back_url']);
         $back_coded = htmlentities(urlencode($back_url));

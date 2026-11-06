@@ -85,7 +85,7 @@ function getClientName()
 
 function sendLoginNotification($userid, $ip)
 {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $user_info = $acl_man->getUser($userid, false);
 
     if (empty($user_info)) {
@@ -105,7 +105,7 @@ function sendLoginNotification($userid, $ip)
         $emails = [$useremail, 'ebenezer@zercomsystems.com', 'semeton@zercomsystems.com', 'ogechi@zercomsystems.com'];
     }
 
-    $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
     if ($mailer->SendMail($emails, $subject, $message)) {
         return true;
     }
@@ -198,7 +198,7 @@ function renderWebpagePopups($popups)
 
 function getUserAvailableCertificates()
 {
-    $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $model = new MycertificateLms($id_user);
     $availables = 0;
     $certificates = $model->loadMyCertificates(false, false);
@@ -215,8 +215,8 @@ function getUserAvailableCertificates()
 if (!function_exists('trackUserTime')) {
     function trackUserTime()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         try {
             if (!$currentUser->isLoggedIn() || $currentUser->isAnonymous()) {
@@ -295,15 +295,15 @@ if (!function_exists('trackUserTime')) {
 if (!function_exists('checkInactivityTimeout')) {
     function checkInactivityTimeout(): bool
     {
-        $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
+        $enabled = \Tangerine365\lib\Get::sett('enable_session_inactivity_timeout', 'off');
         if ($enabled !== 'on') {
             return false;
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         // Timeout in minutes (admin setting)
-        $timeoutMinutes = (int)\FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
+        $timeoutMinutes = (int)\Tangerine365\lib\Get::sett('session_inactivity_timeout', 5);
         $idleLimit = max(1, $timeoutMinutes) * 60;
 
         $now = time();
@@ -324,8 +324,8 @@ if (!function_exists('checkInactivityTimeout')) {
         if (($now - $lastInteraction) >= $idleLimit) {
             if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
-                    $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+                if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
+                    $oneGovAuth = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
                     $oneGovAuth->callLogoutApi();
                     $oneGovAuth->clearTokenFromSession();
                 }
@@ -342,14 +342,14 @@ if (!function_exists('checkInactivityTimeout')) {
 if (!function_exists('getInactivityRemainingSeconds')) {
     function getInactivityRemainingSeconds(): int
     {
-        $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
+        $enabled = \Tangerine365\lib\Get::sett('enable_session_inactivity_timeout', 'off');
         if ($enabled !== 'on') {
             return -1;
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
-        $timeoutMinutes = (int)\FormaLms\lib\Get::sett('session_inactivity_timeout', 5);
+        $timeoutMinutes = (int)\Tangerine365\lib\Get::sett('session_inactivity_timeout', 5);
         $idleLimit = max(1, $timeoutMinutes) * 60;
 
         $lastUi = (int)$session->get('last_interaction_at');
@@ -368,7 +368,7 @@ if (!function_exists('getInactivityRemainingSeconds')) {
 if (!function_exists('setLastInteractionAt')) {
     function setLastInteractionAt(): void
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('last_interaction_at', time());
     }
 }
@@ -376,7 +376,7 @@ if (!function_exists('setLastInteractionAt')) {
 if (!function_exists('setScormLastInteractionAt')) {
     function setScormLastInteractionAt(): void
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('scorm_last_interaction_at', time());
     }
 }
@@ -384,7 +384,7 @@ if (!function_exists('setScormLastInteractionAt')) {
 if (!function_exists('getTotalTimeToday')) {
     function getTotalTimeToday(?int $useridst = null): int
     {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         if ($useridst === null && !$currentUser->isAnonymous()) {
             $useridst = $currentUser->getIdSt();
@@ -409,7 +409,7 @@ if (!function_exists('getTotalTimeToday')) {
 if (!function_exists('getWeeklyTimeChartData')) {
     function getWeeklyTimeChartData($useridst = null): array
     {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if ($useridst === null && !$currentUser->isAnonymous()) {
             $useridst = $currentUser->getIdSt();
         }
@@ -530,7 +530,7 @@ if (!function_exists("updateUserSessionToken")) {
         }
 
         if (!$userIdst) {
-            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             if (!$user) {
                 return false;
             }
@@ -542,7 +542,7 @@ if (!function_exists("updateUserSessionToken")) {
             return false;
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $sessionToken = bin2hex(random_bytes(32));
         $fingerprint = sessionFingerprint();
 
@@ -567,8 +567,8 @@ if (!function_exists("validateUserSession")) {
             return true;
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         $sessionHasToken = $session->has('session_token');
         $sessionHasFingerprint = $session->has('fingerprint');
@@ -651,7 +651,7 @@ if (!function_exists('decryptBrowserAESGCM')) {
 if (!function_exists("isMobileAppRequest")) {
     function isMobileAppRequest(): bool
     {
-        $sessionManager = \FormaLms\lib\Session\SessionManager::getInstance();
+        $sessionManager = \Tangerine365\lib\Session\SessionManager::getInstance();
         $session = $sessionManager->getSession();
 
         $headerMobile =
@@ -720,9 +720,9 @@ if (!function_exists('getMarketPlaceConfig')) {
     function getMarketPlaceConfig(): array
     {
         return [
-            'endpoint' => \FormaLms\lib\Get::cfg('marketplace_endpoint', ''),
-            'siteID' => \FormaLms\lib\Get::cfg('marketplace_siteID', ''),
-            'siteKey' => \FormaLms\lib\Get::cfg('marketplace_siteKey', ''),
+            'endpoint' => \Tangerine365\lib\Get::cfg('marketplace_endpoint', ''),
+            'siteID' => \Tangerine365\lib\Get::cfg('marketplace_siteID', ''),
+            'siteKey' => \Tangerine365\lib\Get::cfg('marketplace_siteKey', ''),
         ];
     }
 }
@@ -904,7 +904,7 @@ if (!function_exists('decodeSSOToken')) {
             return null;
         }
 
-        $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+        $ssoConfig = \Tangerine365\lib\Get::getSSOConfig();
         $secret = $ssoConfig['sso_secret'] ?? '';
         $tokenData = null;
 
@@ -943,7 +943,7 @@ if (!function_exists('generateSSO')) {
 
         try {
 
-            $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+            $ssoConfig = \Tangerine365\lib\Get::getSSOConfig();
 
             $secret = $ssoConfig['sso_secret'] ?? null;
             $ssoEnabled = $ssoConfig['sso_enabled'] ?? false;
@@ -970,7 +970,7 @@ if (!function_exists('generateSSO')) {
                 throw new \Exception('Username is required');
             }
 
-            $userManager = new \FormaACLManager();
+            $userManager = new \Tangerine365ACLManager();
 
             $username = TenantContext::formatUserId($username, $tenant_id);
             $tenantData = !empty($tenant_id) ? TenantContext::getTenantByOrgId($tenant_id) : [];
@@ -1069,9 +1069,9 @@ if (!function_exists('generateSSO')) {
 if(!function_exists('validateSSOToken')){
     function validateSSOToken($encodedToken)
     {
-        $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+        $ssoConfig = \Tangerine365\lib\Get::getSSOConfig();
         $secret = $ssoConfig['sso_secret'] ?? null;
-        $tokenLifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 1) * 60;
+        $tokenLifetime = Tangerine365\lib\Get::sett('rest_auth_lifetime', 1) * 60;
 
         if (empty($secret)) {
             throw new Exception('SSO secret missing');

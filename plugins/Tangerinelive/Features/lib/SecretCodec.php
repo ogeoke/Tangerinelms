@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Plugin\Tangerinelive\Features\Lib;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 final class SecretCodec
 {
@@ -14,7 +14,7 @@ final class SecretCodec
             $json = '{}';
         }
 
-        $encrypted = \FormaLms\lib\Encryption\SSLEncryption::encryptString($json);
+        $encrypted = \Tangerine365\lib\Encryption\SSLEncryption::encryptString($json);
 
         return is_string($encrypted) ? $encrypted : '';
     }
@@ -26,7 +26,7 @@ final class SecretCodec
             return [];
         }
 
-        $decrypted = \FormaLms\lib\Encryption\SSLEncryption::decryptString($encoded);
+        $decrypted = \Tangerine365\lib\Encryption\SSLEncryption::decryptString($encoded);
         if (!is_string($decrypted) || $decrypted === '') {
             return [];
         }

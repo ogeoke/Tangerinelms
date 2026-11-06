@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\TalentMarketplace\Ai\AiAssist;
 use Plugin\TalentMarketplace\Repository\ApplicationRepository;
@@ -57,8 +57,8 @@ class TalentmarketplaceAdmController extends AdmController
             http_response_code(403);
             exit('Access denied.');
         }
-        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
-        \Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
+        \Util::get_js(\Tangerine365\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
     }
 
     public function viewPath()
@@ -252,7 +252,7 @@ class TalentmarketplaceAdmController extends AdmController
                     Text::t('You are invited to apply for "{title}"', ['{title}' => $vacancy['title']]),
                     [Text::t('Hello {name},', ['{name}' => $person['name']]), Text::t('Based on your skills, HR thinks you could be a good fit for the vacancy "{title}". You are welcome to look at it and apply in the Talent Marketplace.', ['{title}' => $vacancy['title']])],
                     [],
-                    rtrim((string)\FormaLms\lib\Get::site_url(), '/') . '/appLms/index.php?r=talentmarketplace/show',
+                    rtrim((string)\Tangerine365\lib\Get::site_url(), '/') . '/appLms/index.php?r=talentmarketplace/show',
                     Text::t('Open the Talent Marketplace')
                 );
                 Audit::record('talent.candidate_invited', 'An employee was invited to apply for a vacancy', 'talent.candidate_invited', 'opportunity', $id, ['Vacancy id' => (string)$id]);
@@ -572,7 +572,7 @@ class TalentmarketplaceAdmController extends AdmController
     {
         $out = [];
         foreach (array_keys(self::SETTINGS) as $name) {
-            $out[$name] = (string)\FormaLms\lib\Get::sett($name, '');
+            $out[$name] = (string)\Tangerine365\lib\Get::sett($name, '');
         }
 
         return $out;
@@ -580,7 +580,7 @@ class TalentmarketplaceAdmController extends AdmController
 
     private function userId(): int
     {
-        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     /** stops the request unless the administrator's profile has the permission (and, for a change, the token) */

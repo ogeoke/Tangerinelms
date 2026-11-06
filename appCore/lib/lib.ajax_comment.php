@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package admin-library
@@ -67,7 +68,7 @@ class AjaxComment
 
         $this->_comment_table = $GLOBALS['prefix_' . $resource_platform] . '_comment_ajax';
 
-        $this->reply_status = !\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous();
+        $this->reply_status = !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous();
     }
 
     // some abstraction function
@@ -346,7 +347,7 @@ class AjaxCommentRender
         }
         reset($this->_data);
 
-        $this->_acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->_acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->_authors = $this->_acl_man->getUsers($users);
 
         $this->profile = new UserProfile(0);
@@ -378,7 +379,7 @@ class AjaxCommentRender
         if ($this->_with_reply) {
         }
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/godadmin') {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/godadmin') {
             $html .= '<p><a href="javascript:;" onclick="delComment(' . $comment_data[AJCOMM_ID] . ',' . $comment_data[AJCOMM_EXTKEY] . ')">'
                 . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . Lang::t('_DEL', 'standard', 'framework') . '" />'
                 . '</a></p>';

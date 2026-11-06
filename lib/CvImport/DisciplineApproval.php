@@ -1,8 +1,8 @@
 <?php
 
-namespace FormaLms\lib\CvImport;
+namespace Tangerine365\lib\CvImport;
 
-use FormaLms\lib\Audit\AuditLog;
+use Tangerine365\lib\Audit\AuditLog;
 
 /*
  * Tangerine365 - The E-Learning Suite
@@ -247,7 +247,7 @@ final class DisciplineApproval
     /** The approval page; for a tenant, on the tenant's own address (its admins work there). */
     public static function approvalUrl(?int $tenantId = null): string
     {
-        $base = \FormaLms\lib\Get::site_url();
+        $base = \Tangerine365\lib\Get::site_url();
         if ($tenantId !== null && class_exists('\TenantContext')) {
             $tenant = \TenantContext::getTenantByOrgId($tenantId);
             if (!empty($tenant['tenant_url'])) {
@@ -267,7 +267,7 @@ final class DisciplineApproval
     {
         try {
             require_once _base_ . '/lib/lib.eventmanager.php';
-            $acl = \FormaLms\lib\Forma::getAclManager();
+            $acl = \Tangerine365\lib\Tangerine365::getAclManager();
             $user = $acl->getUser($addedBy, false);
             $addedByName = $user
                 ? trim(trim($user[ACL_INFO_FIRSTNAME] . ' ' . $user[ACL_INFO_LASTNAME]) . ' (' . $acl->relativeId($user[ACL_INFO_USERID]) . ')')
@@ -317,7 +317,7 @@ final class DisciplineApproval
     private static function username(int $idst): string
     {
         try {
-            $user = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+            $user = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($idst, false);
 
             return $user ? ltrim((string) $user[ACL_INFO_USERID], '/') : (string) $idst;
         } catch (\Throwable $e) {

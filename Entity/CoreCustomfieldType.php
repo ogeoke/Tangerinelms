@@ -5,7 +5,7 @@
 namespace Formalms\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use FormaLms\Entity\Timestamps;
+use Tangerine365\Entity\Timestamps;
 
 /**
  * CoreCustomfieldType

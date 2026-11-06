@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/folder_tree/class.client_tree.php';
 require_once _lms_ . '/lib/folder_tree/lib.category_tree.php';
@@ -26,7 +27,7 @@ class CategoryFolderTree extends ClientTree
         $this->jsClassName = 'CourseFolderTree';
         $this->serverUrl = 'ajax.adm_server.php?plf=lms&file=category_tree&sf=folder_tree';
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
         require_once _base_ . '/lib/lib.dialog.php';
         initDialogs();
 
@@ -48,7 +49,7 @@ class CategoryFolderTree extends ClientTree
             }
         }
 
-        $lang = &FormaLanguage::CreateInstance('course', 'lms');
+        $lang = &Tangerine365Language::CreateInstance('course', 'lms');
         //$this->setOption('langs', array('_ROOT'=>def('_CATEGORY', 'course', 'lms')));
         $this->addLangKey('_ROOT', $lang->def('_CATEGORY'));
         $this->addLangKey('_YES', $lang->def('_CONFIRM'));
@@ -64,7 +65,7 @@ class CategoryFolderTree extends ClientTree
         //$selected_node = (isset($SESSION['course_category']['filter_status']) ? $SESSION['course_category']['filter_status']['c_category'] : 0); //0 = root node
         $tree_status = $this->_getCourseTreeStatus(); //0 = root node
 
-        // $this->setOption('iconPath', FormaLms\lib\Get::tmpl_path() . 'images/');
+        // $this->setOption('iconPath', Tangerine365\lib\Get::tmpl_path() . 'images/');
         $this->setOption('dragdrop', true);
         //$this->setOption('initNodes', $initialShowedNodes);
         $this->setOption('useCheckboxes', false);

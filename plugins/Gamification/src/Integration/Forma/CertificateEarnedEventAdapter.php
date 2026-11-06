@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Repositories\LmsSourceRepository;
@@ -31,7 +31,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * assignment); the adapter maps it to the same occurrence only so that the
  * equivalence is tested.
  */
-final class CertificateEarnedEventAdapter implements FormaEventAdapter
+final class CertificateEarnedEventAdapter implements Tangerine365EventAdapter
 {
     public const FORMA_EVENT = 'lms.certificate_user.assigned';
     public const TIGA_EVENT = 'core.tiga.certificate_issued';

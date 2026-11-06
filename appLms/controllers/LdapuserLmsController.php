@@ -1,19 +1,20 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LdapuserLmsController extends LmsController
 {
@@ -31,7 +32,7 @@ class LdapuserLmsController extends LmsController
         require_once _base_ . '/lib/lib.json.php';
         $this->json = new Services_JSON();
 
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         $this->jump_url = 'index.php?r=' . $this->model->getHomeUrl();
     }
@@ -43,7 +44,7 @@ class LdapuserLmsController extends LmsController
     public function setupTask()
     {
         $result_message = '';
-        $res = FormaLms\lib\Get::req('res', DOTY_MIXED, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_MIXED, '');
         $msg= urldecode($res);
         switch ($msg) {
             case 'err':
@@ -54,7 +55,7 @@ class LdapuserLmsController extends LmsController
                 $result_message = $msg;
 
         }
-        $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $curUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $userid = $curUser->getUserId();
 
         $userInfo = $this->model->getLdapUserInfo($userid);
@@ -82,8 +83,8 @@ class LdapuserLmsController extends LmsController
         if ($this->session->get('first_time_ldap_user') != 1) {
             Util::jump_to('index.php?r=' . $redirection);
         }
-        $userData = FormaLms\lib\Get::req('ldapuserdata', DOTY_MIXED, []);
-        $userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+        $userData = Tangerine365\lib\Get::req('ldapuserdata', DOTY_MIXED, []);
+        $userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
         $userData['userid'] = $userid;
 
         $userInfo = $this->model->getLdapUserInfo($userid);
@@ -104,11 +105,11 @@ class LdapuserLmsController extends LmsController
             $this->session->remove('first_time_ldap_user');
             $this->session->remove('public_area_idst');
             $this->session->remove('user');
-            $user = new  \FormaLms\lib\FormaUser($userid);
+            $user = new  \Tangerine365\lib\Tangerine365User($userid);
 
             $user->loadUserSectionST();
             $user->saveInSession();
-            \FormaLms\lib\FormaUser::loadUserFromSession();
+            \Tangerine365\lib\Tangerine365User::loadUserFromSession();
             $this->session->save();
 
             if (self::_checkMandatoryFields()) {
@@ -137,11 +138,11 @@ class LdapuserLmsController extends LmsController
         ];
 
         $sender = NULL;
-        $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
-        $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, '');
-        $firstname = FormaLms\lib\Get::req('firstname', DOTY_MIXED, '');
-        $lastname = FormaLms\lib\Get::req('lastname', DOTY_MIXED, '');
-        $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, ''));
+        $usermail = Tangerine365\lib\Get::req('email', DOTY_MIXED, null);
+        $username = Tangerine365\lib\Get::req('userid', DOTY_MIXED, '');
+        $firstname = Tangerine365\lib\Get::req('firstname', DOTY_MIXED, '');
+        $lastname = Tangerine365\lib\Get::req('lastname', DOTY_MIXED, '');
+        $content = nl2br(Tangerine365\lib\Get::req('msg', DOTY_MIXED, ''));
 
         $subject = "SUPPORT REQUEST";
 
@@ -157,7 +158,7 @@ class LdapuserLmsController extends LmsController
 
         $msg .= '<p><strong>Message Content:</strong> ' . $content . "</p>\r\n";
 
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         $sendto = 'info@zeercomsystems.com';
         $mailer->addReplyTo(strip_tags($usermail));
         try{

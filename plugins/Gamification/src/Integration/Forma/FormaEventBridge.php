@@ -1,10 +1,10 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\Actor;
 use Plugin\Gamification\Infrastructure\Db;
-use Plugin\Gamification\Infrastructure\FormaActor;
+use Plugin\Gamification\Infrastructure\Tangerine365Actor;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Integration\LmsEventDispatcher;
 use Plugin\Gamification\Integration\OutboxProcessor;
@@ -20,7 +20,7 @@ use Plugin\Gamification\Services\RuleEngine;
  * receive() never throws: a Gamification failure is logged and never
  * breaks the LMS action that raised the event.
  */
-final class FormaEventBridge
+final class Tangerine365EventBridge
 {
     /**
      * Forma event => adapter(s), in processing order. One adapter per domain,
@@ -46,7 +46,7 @@ final class FormaEventBridge
 
     private static ?self $instance = null;
 
-    /** @var array<string, list<FormaEventAdapter>> */
+    /** @var array<string, list<Tangerine365EventAdapter>> */
     private array $adapters;
     private LmsEventDispatcher $dispatcher;
     /** @var callable(): TenantScope */
@@ -55,10 +55,10 @@ final class FormaEventBridge
     private $log;
     /** @var callable(): \DateTimeImmutable the application clock */
     private $clock;
-    /** @var callable(): Actor who raised the event, from server state (FormaActor::current()) */
+    /** @var callable(): Actor who raised the event, from server state (Tangerine365Actor::current()) */
     private $actor;
 
-    /** @param array<string, FormaEventAdapter|list<FormaEventAdapter>> $adapters Forma event => adapter(s) */
+    /** @param array<string, Tangerine365EventAdapter|list<Tangerine365EventAdapter>> $adapters Forma event => adapter(s) */
     public function __construct(array $adapters, LmsEventDispatcher $dispatcher, callable $scope, callable $log, ?callable $clock = null, ?callable $actor = null)
     {
         $this->adapters = array_map(static fn($a) => is_array($a) ? array_values($a) : [$a], $adapters);
@@ -66,7 +66,7 @@ final class FormaEventBridge
         $this->scope = $scope;
         $this->log = $log;
         $this->clock = $clock ?? static fn(): \DateTimeImmutable => new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-        $this->actor = $actor ?? [FormaActor::class, 'current'];
+        $this->actor = $actor ?? [Tangerine365Actor::class, 'current'];
     }
 
     /** The bridge of this LMS request. */

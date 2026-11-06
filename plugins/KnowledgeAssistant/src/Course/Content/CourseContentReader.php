@@ -112,12 +112,12 @@ class CourseContentReader extends SqlRepository
 
     private function lessonDirectory(): string
     {
-        return rtrim(_files_, '/\\') . '/' . _folder_lms_ . '/' . trim((string)\FormaLms\lib\Get::sett('pathlesson', 'item/'), '/\\');
+        return rtrim(_files_, '/\\') . '/' . _folder_lms_ . '/' . trim((string)\Tangerine365\lib\Get::sett('pathlesson', 'item/'), '/\\');
     }
 
     private function scormDirectory(): string
     {
-        return rtrim(_files_, '/\\') . '/' . _folder_lms_ . '/' . trim((string)\FormaLms\lib\Get::sett('pathscorm', 'scorm/'), '/\\');
+        return rtrim(_files_, '/\\') . '/' . _folder_lms_ . '/' . trim((string)\Tangerine365\lib\Get::sett('pathscorm', 'scorm/'), '/\\');
     }
 
     private function extractFile(array $source): array

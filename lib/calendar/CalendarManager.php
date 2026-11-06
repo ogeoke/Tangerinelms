@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
 use Eluceo\iCal\Domain\Enum\EventStatus;
 use Eluceo\iCal\Domain\ValueObject\Timestamp;
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 use Symfony\Component\Uid\Uuid;
 
 class CalendarManager
@@ -33,7 +34,7 @@ class CalendarManager
     {
         $dateManager = new DateManager();
         $dateManager->generateCalendarIdForDate($idDate);
-        $timezoneString = FormaLms\lib\Get::sett('timezone', 'Africa/Lagos');
+        $timezoneString = Tangerine365\lib\Get::sett('timezone', 'Africa/Lagos');
 
         $classroomModel = new ClassroomAlms($idCourse, $idDate);
 

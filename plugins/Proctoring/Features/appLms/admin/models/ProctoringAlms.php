@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/../../../lib/ProctoringGuard.php';
 require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
@@ -19,7 +19,7 @@ class ProctoringAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -58,7 +58,7 @@ class ProctoringAlms extends Model
         $settings = ProctoringReview::settings();
         $retention = ProctoringRetention::settings(ProctoringRetention::currentTenant());
 
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $where = ' WHERE (EXISTS (SELECT 1 FROM proctoring_violations pv0 WHERE pv0.testtrack_id = tt.idTrack) OR rv.testtrack_id IS NOT NULL)';
         $from = ' FROM learning_testtrack tt'
             . ' JOIN core_user u ON u.idst = tt.idUser' . getTenantQuery('core_user', 'u')

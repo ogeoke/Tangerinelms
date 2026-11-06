@@ -38,7 +38,7 @@ class CourseScope
     private function load(): void
     {
         if (!class_exists('CourseAlms', false)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/models/CourseAlms.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/models/CourseAlms.php');
         }
     }
 }

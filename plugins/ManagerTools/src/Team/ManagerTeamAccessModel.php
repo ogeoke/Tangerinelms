@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _plugins_ . '/ManagerTools/Plugin.php';
 
@@ -29,14 +29,14 @@ class ManagerTeamAccessModel
         if (!self::mayUse()) {
             return false;
         }
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $allowed = null;
         if ($user->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             // an administrator limited to a part of the company can only choose people of that part (the same rule as the course recommendations)
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new \AdminPreference();
             $tree = $adminManager->getAdminTree($user->getIdST());
-            $allowed = \FormaLms\lib\Forma::getAclManager()->getAllUsersFromIdst($tree);
+            $allowed = \Tangerine365\lib\Tangerine365::getAclManager()->getAllUsersFromIdst($tree);
         }
         $result = (new Assignments())->saveSelection((int)$user->getIdSt(), (int)$managerId, array_map('intval', $selection), $allowed);
 

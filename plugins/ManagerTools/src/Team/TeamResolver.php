@@ -90,7 +90,7 @@ class TeamResolver extends SqlRepository
         if (self::$expand !== null) {
             return array_map('intval', (array)(self::$expand)($idsts));
         }
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
 
         return array_map('intval', (array)$acl->getAllUsersFromIdst($idsts));
     }

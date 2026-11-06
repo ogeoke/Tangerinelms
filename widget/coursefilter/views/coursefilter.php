@@ -121,7 +121,7 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", "course");
 </nav>
 
 <script>
-    var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
+    var this_user = '<?php echo \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); ?>';
 
     $(function () {
         v = getCookie(this_user + '.my_course.type');

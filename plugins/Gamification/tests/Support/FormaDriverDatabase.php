@@ -9,7 +9,7 @@ namespace Plugin\Gamification\Tests\Support;
  * Server, PDO::prepare - exactly the path PluginmanagerAdm::importSqlFile()
  * uses when the plugin is installed.
  */
-final class FormaDriverDatabase implements Database
+final class Tangerine365DriverDatabase implements Database
 {
     private TestConnection $connection;
 
@@ -30,7 +30,7 @@ final class FormaDriverDatabase implements Database
 
     public function exec(string $sql): ?string
     {
-        $before = count(FormaRuntime::$loggedErrors);
+        $before = count(Tangerine365Runtime::$loggedErrors);
         $result = $this->connection->driver->query($sql);
         if ($result === false) {
             $error = '';
@@ -38,7 +38,7 @@ final class FormaDriverDatabase implements Database
                 $error = (string)$this->connection->driver->error();
             } catch (\Throwable $e) {
             }
-            return $error !== '' ? $error : (FormaRuntime::$loggedErrors[$before] ?? 'query failed');
+            return $error !== '' ? $error : (Tangerine365Runtime::$loggedErrors[$before] ?? 'query failed');
         }
         return null;
     }

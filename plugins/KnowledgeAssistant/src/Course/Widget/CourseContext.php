@@ -25,7 +25,7 @@ final class CourseContext
         if (AssessmentGuard::isAssessmentPage((string)($_REQUEST['modname'] ?? ''), (string)($_REQUEST['r'] ?? $route))) {
             return null;
         }
-        $courseId = (int)\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $courseId = (int)\Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if ($courseId <= 0) {
             return null;
         }

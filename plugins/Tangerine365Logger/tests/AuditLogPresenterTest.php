@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Audit\AuditLog;
+use Tangerine365\lib\Audit\AuditLog;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname(__DIR__, 3) . '/lib/Audit/AuditLog.php';

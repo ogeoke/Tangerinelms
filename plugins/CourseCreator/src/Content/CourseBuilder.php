@@ -49,7 +49,7 @@ class CourseBuilder extends SqlRepository
         if (!$menus) {
             throw new \RuntimeException('The LMS has no course menu to give the new course.');
         }
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $index = array_search(\Lang::get(), $languages, true);
         $params = self::params($draft, $code, $index === false ? 0 : (int)$index, (int)key($menus));
 
@@ -212,7 +212,7 @@ class CourseBuilder extends SqlRepository
                     throw new \RuntimeException('file');
                 }
                 $saved = $courseId . '_' . random_int(0, 100) . '_' . time() . '_' . $file['key'] . '_' . $file['file'];
-                $path = '/' . (defined('_folder_lms_') ? _folder_lms_ : 'appLms') . '/' . \FormaLms\lib\Get::sett('pathlesson') . $saved;
+                $path = '/' . (defined('_folder_lms_') ? _folder_lms_ : 'appLms') . '/' . \Tangerine365\lib\Get::sett('pathlesson') . $saved;
                 if (!$this->put($path, $bytes)) {
                     throw new \RuntimeException('file');
                 }
@@ -324,12 +324,12 @@ class CourseBuilder extends SqlRepository
 
     private function load(): void
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.manmenu.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.manmenu.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
         require_once _base_ . '/lib/FsMethod/UploadStrategyFactory.php';
         if (!class_exists('CourseAlms', false)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/models/CourseAlms.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/models/CourseAlms.php');
         }
     }
 }

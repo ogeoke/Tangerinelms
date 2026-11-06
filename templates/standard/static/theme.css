@@ -4296,10 +4296,11 @@ body.dark-skin .supportdesk-dashboard .supportdesk-filter-clear:hover {
   color: var(--theme-heading) !important;
 }
 
+/* header colours: --table-head-* tokens ("Table headers" below) */
 body.dark-skin .supportdesk-dashboard .support-table thead th {
-  background: var(--color-primary) !important;
+  background: var(--table-head-bg) !important;
   background-image: none !important;
-  color: var(--color-primary-text, #ffffff) !important;
+  color: var(--table-head-fg) !important;
 }
 
 body.dark-skin .supportdesk-dashboard .support-table tbody td,
@@ -7890,4 +7891,101 @@ body.dark-skin :is(.table-container-over, .table-container-below) {
     background: transparent !important;
     box-shadow: none !important;
   }
+}
+
+/* ==========================================================================
+   Table headers - all clients
+   Data grids (DataTables, Support Desk) get a header filled with the client's
+   primary colour; YUI admin grids, which carry selects and icons in their
+   headers, get a neutral one. Clients restyle both through these tokens
+   (1Gov: custom/1gov/css/1gov-components.css).
+   ========================================================================== */
+:root {
+  --table-head-bg: var(--color-primary);
+  --table-head-fg: #ffffff;
+  --table-head-border: color-mix(in srgb, var(--color-primary) 75%, #000000);
+  --table-head-neutral-bg: var(--theme-surface-muted, #f5f6f8);
+  --table-head-neutral-fg: var(--theme-heading, #212529);
+  --table-head-sorted-bg: color-mix(in srgb, var(--color-primary) 12%, var(--table-head-neutral-bg));
+}
+
+/* Text colour follows the primary's lightness: white on dark primaries, near-black on
+   light ones, whatever --color-primary-text a client has set. */
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --table-head-fg: oklch(from var(--color-primary) clamp(0.18, (0.7 - l) * 100, 1) 0 0);
+  }
+}
+
+html[data-theme="dark"],
+body.dark-skin {
+  --table-head-bg: color-mix(in srgb, var(--color-primary) 40%, var(--theme-surface-muted, #191919));
+  --table-head-fg: #f9fafb;
+  --table-head-border: var(--theme-border);
+  --table-head-neutral-bg: var(--theme-surface-muted, #191919);
+  --table-head-neutral-fg: var(--theme-heading, #f9fafb);
+  --table-head-sorted-bg: color-mix(in srgb, var(--color-primary) 22%, var(--theme-surface-muted, #191919));
+}
+
+/* Filled: DataTables (also the pinned header of scrolling tables) and Support Desk */
+:is(table.dataTable, .dataTables_scrollHead table) > thead > tr > :is(th, td),
+.supportdesk-dashboard .support-table > thead > tr > th {
+  background: var(--table-head-bg) !important;
+  color: var(--table-head-fg) !important;
+  font-size: 13px; /* px: clients set different root sizes */
+  font-weight: 600 !important;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-transform: none;
+  vertical-align: middle;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  padding-left: 14px;
+  border-bottom: 1px solid var(--table-head-border) !important;
+}
+
+/* The dark cell rule (body.dark-skin .dataTable > :not(caption) > * > *) paints headers
+   like body cells; filled headers keep their own colour */
+body.dark-skin :is(table.dataTable, .dataTables_scrollHead table) > thead > tr > :is(th, td) {
+  background: var(--table-head-bg) !important;
+  color: var(--table-head-fg) !important;
+}
+
+/* DataTables keeps 30px on the right of sortable columns for its arrows */
+:is(table.dataTable, .dataTables_scrollHead table) > thead > tr > :is(th, td):not([class*="sorting"]),
+.supportdesk-dashboard .support-table > thead > tr > th {
+  padding-right: 14px;
+}
+
+:is(table.dataTable, .dataTables_scrollHead table) > thead > tr > :is(th, td) :is(a, span, i, svg, label, .primary-color),
+.supportdesk-dashboard .support-table > thead > tr > th :is(a, span, i, svg) {
+  color: inherit !important;
+}
+
+/* Sort arrows (DataTables glyphs) take the header text colour */
+table.dataTable > thead :is(.sorting, .sorting_asc, .sorting_desc)::after,
+table.dataTable > thead :is(.sorting, .sorting_asc, .sorting_desc)::before {
+  color: inherit;
+}
+
+/* Neutral: YUI DataTable grids (Admin > Users, Courses, Groups, ...) */
+.yui-skin-sam .yui-dt th {
+  background: var(--table-head-neutral-bg);
+  border-color: var(--theme-border, #e5e7eb);
+}
+
+.yui-skin-sam .yui-dt th,
+.yui-skin-sam .yui-dt th a {
+  color: var(--table-head-neutral-fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The sorted column was white text on --color-primary-light, a pale tint on most clients */
+.yui-skin-sam .yui-dt th:is(.yui-dt-asc, .yui-dt-desc) {
+  background: var(--table-head-sorted-bg);
+}
+
+.yui-skin-sam .yui-dt th:is(.yui-dt-asc, .yui-dt-desc) :is(span, a) {
+  color: var(--table-head-neutral-fg) !important;
 }

@@ -361,12 +361,23 @@ body.theme-1gov :is(.table, table.dataTable, .yui-dt table, table.table-view, ta
   border-color: var(--og-border);
 }
 
+/* Table header tokens (static/theme.css): ECMS tables have neutral headers, so 1Gov's
+   "filled" header is neutral too, in both themes (the og tokens switch with the theme). */
+body.theme-1gov {
+  --table-head-bg: var(--og-background);
+  --table-head-fg: var(--og-foreground);
+  --table-head-border: var(--og-border);
+  --table-head-neutral-bg: var(--og-background);
+  --table-head-neutral-fg: var(--og-foreground);
+  --table-head-sorted-bg: var(--og-accent);
+}
+
 body.theme-1gov :is(.table, table.dataTable, .yui-dt table, table.table-view, table.styled) > thead > tr > :is(th, td),
 body.theme-1gov .yui-dt th {
   height: 2.5rem;
   padding: 0.0625rem 0.5rem;
   font-size: var(--og-text-sm);
-  font-weight: var(--og-weight-medium);
+  font-weight: var(--og-weight-semibold); /* 600 in both themes (dark rules force it anyway) */
   color: var(--og-foreground);
   text-transform: none;
   letter-spacing: 0;

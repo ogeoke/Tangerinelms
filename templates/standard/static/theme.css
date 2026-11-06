@@ -7989,3 +7989,99 @@ table.dataTable > thead :is(.sorting, .sorting_asc, .sorting_desc)::before {
 .yui-skin-sam .yui-dt th:is(.yui-dt-asc, .yui-dt-desc) :is(span, a) {
   color: var(--table-head-neutral-fg) !important;
 }
+
+/* ==========================================================================
+   Status badges - all clients
+   Light pills with dark text. Use .status-badge.status-badge--{active|inactive|
+   pending|expired|suspended|trial|brand}; Bootstrap badges in the page content
+   (.bg-* and the older .badge-*; not counters inside buttons or nav links) map
+   onto the same colours. Bootstrap's .bg-*
+   utilities are !important, hence the !important here.
+   ========================================================================== */
+:root {
+  --status-active-bg: #e8f5ee;
+  --status-active-fg: #167347;
+  --status-inactive-bg: #f1f3f5;
+  --status-inactive-fg: #59636e;
+  --status-pending-bg: #fff4db;
+  --status-pending-fg: #946200;
+  --status-danger-bg: #fdecec;
+  --status-danger-fg: #c62828;
+  --status-trial-bg: #eaf2ff;
+  --status-trial-fg: #2459a6;
+  --status-brand-bg: color-mix(in srgb, var(--color-primary) 12%, #ffffff);
+  --status-brand-fg: color-mix(in srgb, var(--color-primary) 85%, #000000);
+}
+
+html[data-theme="dark"],
+body.dark-skin {
+  --status-active-bg: rgba(34, 197, 94, 0.16);
+  --status-active-fg: #6ee7a0;
+  --status-inactive-bg: rgba(148, 163, 184, 0.16);
+  --status-inactive-fg: #cbd5e1;
+  --status-pending-bg: rgba(234, 179, 8, 0.16);
+  --status-pending-fg: #fcd34d;
+  --status-danger-bg: rgba(239, 68, 68, 0.16);
+  --status-danger-fg: #fca5a5;
+  --status-trial-bg: rgba(59, 130, 246, 0.18);
+  --status-trial-fg: #93c5fd;
+  --status-brand-bg: color-mix(in srgb, var(--color-primary) 26%, transparent);
+  --status-brand-fg: color-mix(in srgb, var(--color-primary) 35%, #ffffff);
+}
+
+.status-badge,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-success, .bg-secondary, .bg-light, .bg-warning, .bg-danger, .bg-info, .bg-primary,
+  .badge-success, .badge-secondary, .badge-light, .badge-warning, .badge-danger, .badge-info, .badge-primary) {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  padding: 0.125rem 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+.status-badge--active,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-success, .badge-success) {
+  background-color: var(--status-active-bg) !important;
+  color: var(--status-active-fg) !important;
+}
+
+.status-badge--inactive,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-secondary, .bg-light, .badge-secondary, .badge-light) {
+  background-color: var(--status-inactive-bg) !important;
+  color: var(--status-inactive-fg) !important;
+}
+
+.status-badge--pending,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-warning, .badge-warning) {
+  background-color: var(--status-pending-bg) !important;
+  color: var(--status-pending-fg) !important;
+}
+
+.status-badge--expired,
+.status-badge--suspended,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-danger, .badge-danger) {
+  background-color: var(--status-danger-bg) !important;
+  color: var(--status-danger-fg) !important;
+}
+
+.status-badge--trial,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-info, .badge-info) {
+  background-color: var(--status-trial-bg) !important;
+  color: var(--status-trial-fg) !important;
+}
+
+/* not a status (e.g. billing cycle): a light tint of the client's brand */
+.status-badge--brand,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-primary, .badge-primary) {
+  background-color: var(--status-brand-bg) !important;
+  color: var(--status-brand-fg) !important;
+}

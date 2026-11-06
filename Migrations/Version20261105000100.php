@@ -27,6 +27,7 @@ final class Version20261105000100 extends AbstractMigration
             return;
         }
         $this->addEvents($mssql);
+        $this->addReminderTask($mssql);
         if (!$this->hasColumn('core_rules', 'need_approval', $mssql)) {
             $this->addSql($mssql
                 ? 'ALTER TABLE core_rules ADD need_approval TINYINT NOT NULL CONSTRAINT DF_core_rules_need_approval DEFAULT 0'
@@ -40,17 +41,33 @@ final class Version20261105000100 extends AbstractMigration
         if (!$this->hasTable('core_rules_approval', $mssql)) {
             $this->addSql($mssql
                 ? "CREATE TABLE core_rules_approval (id INT IDENTITY(1,1) PRIMARY KEY, id_rule INT NOT NULL, trigger_action VARCHAR(64) NOT NULL DEFAULT '', requested_by INT NOT NULL DEFAULT 0,"
-                . " approver_ids VARCHAR(255) NOT NULL DEFAULT '', approval_status VARCHAR(10) NOT NULL DEFAULT 'pending', comment NVARCHAR(MAX) NULL, reviewed_by INT NULL, reviewed_at DATETIME NULL,"
+                . " approver_ids VARCHAR(255) NOT NULL DEFAULT '', approval_status VARCHAR(10) NOT NULL DEFAULT 'pending', comment NVARCHAR(MAX) NULL, reviewed_by INT NULL, reviewed_at DATETIME NULL, last_reminded_at DATETIME NULL,"
                 . ' created_at DATETIME NOT NULL DEFAULT GETDATE(), tenant_id INT NULL)'
                 : "CREATE TABLE core_rules_approval (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_rule INT NOT NULL, trigger_action VARCHAR(64) NOT NULL DEFAULT '', requested_by INT NOT NULL DEFAULT 0,"
-                . " approver_ids VARCHAR(255) NOT NULL DEFAULT '', approval_status VARCHAR(10) NOT NULL DEFAULT 'pending', comment TEXT NULL, reviewed_by INT NULL, reviewed_at DATETIME NULL,"
+                . " approver_ids VARCHAR(255) NOT NULL DEFAULT '', approval_status VARCHAR(10) NOT NULL DEFAULT 'pending', comment TEXT NULL, reviewed_by INT NULL, reviewed_at DATETIME NULL, last_reminded_at DATETIME NULL,"
                 . ' created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, tenant_id INT NULL, KEY idx_rules_approval_status (approval_status))');
+        }
+        if ($this->hasTable('core_rules_approval', $mssql) && !$this->hasColumn('core_rules_approval', 'last_reminded_at', $mssql)) {
+            $this->addSql($mssql
+                ? 'ALTER TABLE core_rules_approval ADD last_reminded_at DATETIME NULL'
+                : 'ALTER TABLE core_rules_approval ADD COLUMN last_reminded_at DATETIME NULL');
         }
         if (!$this->hasTable('core_rules_approval_item', $mssql)) {
             $this->addSql($mssql
                 ? 'CREATE TABLE core_rules_approval_item (id INT IDENTITY(1,1) PRIMARY KEY, id_approval INT NOT NULL, id_user INT NOT NULL, id_course INT NOT NULL)'
                 : 'CREATE TABLE core_rules_approval_item (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_approval INT NOT NULL, id_user INT NOT NULL, id_course INT NOT NULL, KEY idx_rules_approval_item (id_approval))');
         }
+    }
+
+    /** the scheduler task that reminds the approvers of the requests that wait (it can be switched off in the scheduler settings) */
+    private function addReminderTask(bool $mssql): void
+    {
+        if (!$this->hasTable('core_scheduler_tasks', $mssql)) {
+            return;
+        }
+        $this->addSql($mssql
+            ? "IF NOT EXISTS (SELECT 1 FROM core_scheduler_tasks WHERE task_name = 'Enrollment Approval Reminder Task') INSERT INTO core_scheduler_tasks (task_name, enabled, interval_minutes) VALUES ('Enrollment Approval Reminder Task', 1, 1440)"
+            : "INSERT IGNORE INTO core_scheduler_tasks (task_name, enabled, interval_minutes) VALUES ('Enrollment Approval Reminder Task', 1, 1440)");
     }
 
     private function addEvents(bool $mssql): void
@@ -75,6 +92,7 @@ final class Version20261105000100 extends AbstractMigration
             $this->addSql("DELETE FROM core_event_class WHERE class = '$class'");
             $this->addSql("DELETE FROM core_mail_templates WHERE emailCode = '" . str_replace("'", "''", $def['code']) . "'");
         }
+        $this->addSql("DELETE FROM core_scheduler_tasks WHERE task_name = 'Enrollment Approval Reminder Task'");
         $this->addSql('DROP TABLE IF EXISTS core_rules_approval_item');
         $this->addSql('DROP TABLE IF EXISTS core_rules_approval');
         if ($this->hasColumn('core_rules', 'approver_ids', $mssql)) {

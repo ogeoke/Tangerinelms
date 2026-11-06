@@ -19,6 +19,9 @@ class EnrollrulesApprovalAlms
 {
     public const EVENT = EnrollRulesEvents::APPROVAL;
 
+    /** a request that still waits after this many days gets a reminder, and again after the same number of days */
+    public const REMIND_AFTER_DAYS = 3;
+
     /** @var bool|null */
     private static $ready = null;
 
@@ -98,8 +101,10 @@ class EnrollrulesApprovalAlms
         return $out;
     }
 
-    /** the super administrators of this company: they approve when a rule names nobody */
-    private function superAdministrators(): array
+    /**
+     * the super administrators of a company (this one, or the one given: the scheduler works for every company): they approve when a rule names nobody
+     */
+    private function superAdministrators($tenant = false): array
     {
         $acl = \FormaLms\lib\Forma::getAclManager();
         $group = (int) $acl->getGroupST(ADMIN_GROUP_GODADMIN);
@@ -107,7 +112,8 @@ class EnrollrulesApprovalAlms
             return [];
         }
         $out = [];
-        $result = sql_query('SELECT DISTINCT u.idst FROM %adm_user AS u JOIN %adm_group_members AS m ON m.idstMember = u.idst WHERE u.valid = 1 AND m.idst = ' . $group . getTenantQuery('%adm_user', 'u'));
+        $scope = $tenant === false ? getTenantQuery('%adm_user', 'u') : ($tenant === null ? ' AND u.tenant_id IS NULL' : ' AND u.tenant_id = ' . (int) $tenant);
+        $result = sql_query('SELECT DISTINCT u.idst FROM %adm_user AS u JOIN %adm_group_members AS m ON m.idstMember = u.idst WHERE u.valid = 1 AND m.idst = ' . $group . $scope);
         while ($row = sql_fetch_row($result)) {
             $out[] = (int) $row[0];
         }
@@ -121,11 +127,62 @@ class EnrollrulesApprovalAlms
     }
 
     /** the approvers of a request or a rule: the ones named, else the super administrators */
-    private function approversOf(string $list): array
+    private function approversOf(string $list, $tenant = false): array
     {
         $named = self::ids($list);
 
-        return $named ?: $this->superAdministrators();
+        return $named ?: $this->superAdministrators($tenant);
+    }
+
+    /**
+     * Reminds the approvers of the requests that still wait: a request that has waited for $afterDays days since it was made (or since the last reminder) gets
+     * the reminder event again. Called by the scheduler (Enrollment Approval Reminder Task), once a day, for every company.
+     *
+     * @return int the number of requests reminded
+     */
+    public function remind(int $afterDays = self::REMIND_AFTER_DAYS): int
+    {
+        if (!self::ready() || !sql_column_exists('core_rules_approval', 'last_reminded_at')) {
+            return 0;
+        }
+        $limit = date('Y-m-d H:i:s', time() - max(1, $afterDays) * 86400);
+        $result = sql_query("SELECT a.id, a.id_rule, a.approver_ids, a.tenant_id, a.created_at, a.last_reminded_at FROM core_rules_approval a WHERE a.approval_status = 'pending'"
+            . " AND (CASE WHEN a.last_reminded_at IS NULL THEN a.created_at ELSE a.last_reminded_at END) <= '" . $limit . "' ORDER BY a.id");
+        $reminded = 0;
+        $due = [];
+        while ($row = sql_fetch_assoc($result)) {
+            $due[] = $row;
+        }
+        foreach ($due as $row) {
+            $tenant = $row['tenant_id'] === null ? null : (int) $row['tenant_id'];
+            $approvers = $this->approversOf((string) $row['approver_ids'], $tenant);
+            $counts = sql_fetch_row(sql_query('SELECT COUNT(DISTINCT id_user), COUNT(DISTINCT id_course) FROM core_rules_approval_item WHERE id_approval = ' . (int) $row['id']));
+            $rule = $this->rules->getRule((int) $row['id_rule']);
+            $days = max(1, (int) floor((time() - strtotime((string) $row['created_at'])) / 86400));
+            try {
+                \PluginEventNotifier::fire(EnrollRulesEvents::approvalReminder(), $approvers, [
+                    'rule' => htmlspecialchars((string) ($rule->title ?? ''), ENT_QUOTES, 'UTF-8'),
+                    'days' => $days,
+                    'people' => (int) ($counts[0] ?? 0),
+                    'courses' => (int) ($counts[1] ?? 0),
+                    'link' => htmlspecialchars(rtrim((string) \FormaLms\lib\Get::site_url(), '/') . '/appLms/index.php?r=alms/enrollrules/approvals&open=' . (int) $row['id'], ENT_QUOTES, 'UTF-8'),
+                ]);
+            } catch (\Throwable $e) {
+                continue;   // a message that cannot be sent never stops the others; it is tried again at the next run
+            }
+            sql_query('UPDATE core_rules_approval SET last_reminded_at = ' . sql_get_current_date() . ' WHERE id = ' . (int) $row['id']);
+            \FormaLms\lib\Audit\AuditLog::record('Enrollment Rule Approval Reminder', [
+                'summary' => 'Approvers reminded of a request that waits',
+                'event_type' => 'enrollment_rule.approval_reminded',
+                'category' => 'enrollment',
+                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('enrollment_rule_approval', (int) $row['id']),
+                'context' => ['Rule ID' => (int) $row['id_rule'], 'Days waiting' => $days, 'Approvers' => count($approvers)],
+            ]);
+            ++$reminded;
+        }
+
+        return $reminded;
     }
 
     // ---- requests

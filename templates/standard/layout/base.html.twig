@@ -133,7 +133,7 @@
     {% endif %}
 
     {% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}{{ Util_use1GovBranding() ? '.' ~ Template_getFileVersion('custom/1gov.css') }}">
     {% endif %}
     {% if Util_is1Gov() %}
         <style>:root { --onegov-header-height: 3.25rem; }</style>

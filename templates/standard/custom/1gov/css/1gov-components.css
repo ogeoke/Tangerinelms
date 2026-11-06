@@ -1056,31 +1056,6 @@ body.theme-1gov .course-card :is(.forma-button, .forma-button .forma-button__lab
   font-weight: var(--og-weight-medium) !important;
 }
 
-/* style_override.css: `body .tab_subnav` is a white card with a 12px radius
- * (!important). ECMS toolbars sit on the card surface with radius-xl. */
-body.theme-1gov .tab_subnav {
-  background: var(--og-card) !important;
-  border: 1px solid var(--og-border) !important;
-  border-radius: var(--og-radius-xl) !important;
-}
-
-/* style_override.css: `#catalog_nav.nav-pills .nav-link(.active)` sets the
- * active tab to a solid primary pill (!important). ECMS segmented controls
- * raise the active item on the muted track instead. */
-body.theme-1gov #catalog_nav.nav-pills .nav-link {
-  padding: 0.125rem 0.625rem !important;
-  font-weight: var(--og-weight-medium) !important;
-  color: var(--og-muted-foreground) !important;
-  background-color: transparent !important;
-  border-radius: var(--og-radius-md) !important;
-}
-
-body.theme-1gov #catalog_nav.nav-pills .nav-link.active {
-  color: var(--og-foreground) !important;
-  background-color: var(--og-background) !important;
-  box-shadow: var(--og-shadow-sm);
-}
-
 /* style/base.css: .quick_search_form { background-color: var(--color-primary-light) !important }
  * paints admin search panels with the primary tint. ECMS filter panels are neutral. */
 body.theme-1gov .quick_search_form:not(nav) {

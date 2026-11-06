@@ -176,6 +176,45 @@
 
 <div class="middlearea_container middlearea_container--margintop-small">
 
+{% if Util_use1GovBranding() %}
+    {# 1Gov: a real page header instead of a lone tab pill, catalogue tabs only
+       when there is more than one catalogue to switch between, and a lean
+       filter row. The control IDs are unchanged, so getCurrentTypeCourse()
+       and custom/1gov/js/1gov-catalog.js bind as before. #}
+    {{ Template_getContentHeader(
+        Lang_translate('_CATALOGUE'),
+        [{'label': Lang_translate('_CATALOGUE'), 'url': 'index.php?r=' ~ data.endpoint ~ '/show'}],
+        'Browse the courses available to you and enrol.'
+    ) }}
+
+    {% if data.show_user_catalogue_tab and data.user_catalogue|length > 1 %}
+        <nav class="og-catalog-tabs" aria-label="Catalogues">
+            {% for catalogue, catalogueInfo in data.user_catalogue %}
+                {% if ((data.id_catalogue == 0 or data.id_catalogue == catalogue) and not(og_tab_active)) %}
+                    {% set og_is_active = true %}
+                    {% set og_tab_active = true %}
+                {% else %}
+                    {% set og_is_active = false %}
+                {% endif %}
+                <a class="og-catalog-tabs__link{% if og_is_active %} is-active{% endif %}" href="index.php?r={{ data.endpoint }}/show&amp;id_catalogue={{ catalogue }}"{% if og_is_active %} aria-current="page"{% endif %}>{{ catalogueInfo.name }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
+    <div class="og-catalog-toolbar" role="search" aria-label="Filter courses">
+        <label class="visually-hidden" for="typeCourse">Course type</label>
+        <select class="form-select og-catalog-toolbar__type" id="typeCourse">
+            <option value=''>{{ Lang_translate('_ALL') }} course types</option>
+            <option value='elearning'>{{ Lang_translate('_ELEARNING', 'catalogue') }}</option>
+            <option value='classroom'>{{ Lang_translate('_CLASSROOM_COURSE', 'cart') }}</option>
+        </select>
+        <div class="og-catalog-toolbar__search">
+            <button type="button" class="og-catalog-toolbar__search-btn" id="course_search_filter_set2" aria-label="Search courses"><i data-lucide="search" aria-hidden="true"></i></button>
+            <label class="visually-hidden" for="course_search_filter_text">Search courses</label>
+            <input type="search" id="course_search_filter_text" name="filter_text" class="og-catalog-toolbar__input" placeholder="Search courses" autocomplete="off">
+        </div>
+    </div>
+{% else %}
     <!-- Course Catalogue tabs -->
     <div class="catalog-header-bar">
         <ul id="catalog_nav" class="nav nav-pills mb-3" role="tablist">
@@ -236,3 +275,4 @@
 
     </div>
 </div>
+{% endif %}

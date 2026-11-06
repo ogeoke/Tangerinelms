@@ -1,6 +1,6 @@
 <?php
 // Demo site: the English texts of the LMS (from xml_language/) and the default language. Run once after the tables exist.
-define('CORE', true); define('IN_FORMA', true); define('_deeppath_', '../');
+define('CORE', true); define('IN_TANGERINE365', true); define('_deeppath_', '../');
 chdir(dirname(__DIR__));
 require_once dirname(__DIR__) . '/base.php';
 require_once _base_ . '/lib/lib.bootstrap.php';

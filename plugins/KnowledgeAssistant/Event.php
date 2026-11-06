@@ -77,7 +77,7 @@ Events::listen('knowledge.repository.changed', static function ($event): void {
     try {
         $item = \Plugin\KnowledgeRepository\KnowledgeService::getInstance()->getItemDetail($itemId);
         if (($item['status'] ?? '') === 'published') {
-            (new KnowledgeUnansweredQuestionService())->resolvePublishedKnowledge($itemId, (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            (new KnowledgeUnansweredQuestionService())->resolvePublishedKnowledge($itemId, (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         }
     } catch (\Throwable $e) {
         require_once _base_ . '/lib/logging/ApplicationLogger.php';
@@ -126,7 +126,7 @@ Events::listen('knowledge.repository.widget', static function (): void {
         return;
     }
 
-    $user = \FormaLms\lib\FormaUser::getCurrentUser();
+    $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
     if (!$user->isLoggedIn() || $user->isAnonymous()) {
         return;
     }
@@ -163,7 +163,7 @@ Events::listen('knowledge.repository.widget', static function (): void {
         'suggestionsUrl' => 'index.php?r=lms/knowledgeassistant/suggestions',
         'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback',
         'fullUrl' => 'index.php?r=lms/knowledgeassistant/show',
-        'basePath' => \FormaLms\lib\Get::rel_path('base'),
+        'basePath' => \Tangerine365\lib\Get::rel_path('base'),
         'suggestions' => $knowledge ? (new \Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService())->getSuggestions($user, 3) : [],
         'knowledge' => $knowledge,
         'course' => $course === null ? null : $course + [
@@ -187,7 +187,7 @@ Events::listen('adm.setting.tabs', static function ($event): void {
             return;
         }
         require_once _plugins_ . '/KnowledgeAssistant/Features/appCore/controllers/KnowledgeusageAdmController.php';
-        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
         $html = \KnowledgeusageAdmController::embeddedHtml();
         if ($html === '') {
             return;

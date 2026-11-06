@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\CvImport;
+namespace Tangerine365\lib\CvImport;
 
 /** System variable groups used by CV import, identified by code instead of seeded IDs. */
 final class SystemVariables

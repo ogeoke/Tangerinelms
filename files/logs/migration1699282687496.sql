@@ -796,10 +796,10 @@ SET FOREIGN_KEY_CHECKS=1;
 SET FOREIGN_KEY_CHECKS=0;
 SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
 DROP TABLE IF EXISTS `core_db_upgrades`;
-UPDATE `core_event_consumer` SET `consumer_class`= "FormaSettingNotifier" WHERE `idConsumer` = 5;
-UPDATE `core_event_consumer` SET `consumer_class`= "FormaOrgchartNotifier" WHERE `idConsumer` = 3;
-UPDATE `core_event_consumer` SET `consumer_class`= "FormaCourseNotifier" WHERE `idConsumer` = 2;
-UPDATE `core_event_consumer` SET `consumer_class`= "FormaUserNotifier" WHERE `idConsumer` = 1;
+UPDATE `core_event_consumer` SET `consumer_class`= "Tangerine365SettingNotifier" WHERE `idConsumer` = 5;
+UPDATE `core_event_consumer` SET `consumer_class`= "Tangerine365OrgchartNotifier" WHERE `idConsumer` = 3;
+UPDATE `core_event_consumer` SET `consumer_class`= "Tangerine365CourseNotifier" WHERE `idConsumer` = 2;
+UPDATE `core_event_consumer` SET `consumer_class`= "Tangerine365UserNotifier" WHERE `idConsumer` = 1;
 SET FOREIGN_KEY_CHECKS=1;
 
 -- Version Formalms\Migrations\Version20230726000006

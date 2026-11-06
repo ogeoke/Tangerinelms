@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class FunctionalrolesAdm extends Model implements Accessible
 {
@@ -25,8 +26,8 @@ class FunctionalrolesAdm extends Model implements Accessible
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $this->_ugroups_cache = false;
         parent::__construct();
     }
@@ -93,7 +94,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 'fl.name';
         $_dir = 'ASC';
 
@@ -355,7 +356,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 'fgl.name';
         $_dir = 'ASC';
 
@@ -460,7 +461,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         }
 
         //initialize languages array
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $langs = [];
         for ($i = 0; $i < count($lang_codes); ++$i) {
             $langs[$lang_codes[$i]] = [
@@ -504,7 +505,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         }
 
         //initialize languages array
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $langs = [];
         for ($i = 0; $i < count($lang_codes); ++$i) {
             $langs[$lang_codes[$i]] = [
@@ -716,7 +717,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         if ($output) {
             //insert languages in database
             if (is_array($langs)) {
-                $_langs = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+                $_langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
                 $arr_langs = [];
                 foreach ($_langs as $lang_code) {
                     if (isset($langs[$lang_code])) {
@@ -769,7 +770,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         }
 
         if (is_array($langs)) {
-            $langcodes = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+            $langcodes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
             $arr_langs = [];
             foreach ($langcodes as $lang_code) {
                 if (isset($langs[$lang_code])) {
@@ -910,8 +911,8 @@ class FunctionalrolesAdm extends Model implements Accessible
         $userIdsts = $userIds = [];
         foreach ($arr_idst as $id_user) {
             $userIdsts[]=$id_user;
-            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
-            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+            $userRec = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($id_user, false);
+            $userIds[] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
         }
         if($res){
             // User Assignment to Role
@@ -923,7 +924,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds))  . "<br>".
-                            "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                            "Assigned By: Userid:". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", Username: " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -953,8 +954,8 @@ class FunctionalrolesAdm extends Model implements Accessible
         $userIdsts = $userIds = [];
         foreach ($arr_idst as $id_user) {
             $userIdsts[]=$id_user;
-            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
-            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+            $userRec = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($id_user, false);
+            $userIds[] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
         }
         if($res){
             // User Removed from Role
@@ -966,7 +967,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds))  . "<br>".
-                            "Removed By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                            "Removed By: Userid:". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", Username: " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -1032,7 +1033,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                             implode("<br>", array_map(function($competence_id, $u_userid) {
                                 return "Competence Id: $competence_id, Competence Name: $u_userid";
                             }, $competences, $competenceNames))  . "<br>".
-                            "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                            "Assigned By: Userid:". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", Username: " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
             ]);
@@ -1091,7 +1092,7 @@ class FunctionalrolesAdm extends Model implements Accessible
                             implode("<br>", array_map(function($competence_id, $u_userid) {
                                 return "Competence Id: $competence_id, Competence Name: $u_userid";
                             }, $competences, $competenceNames))  . "<br>".
-                            "Removed By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                            "Removed By: Userid:". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", Username: " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
             ]);
@@ -1122,7 +1123,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 'u.userid';
         $_dir = 'ASC';
 
@@ -1257,7 +1258,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 'cl.name';
         $_dir = 'ASC';
 
@@ -1440,7 +1441,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 'competence_name';
         $_dir = 'ASC';
 
@@ -1759,7 +1760,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . " ON (g.idst = f.id_fncrole) WHERE groupid LIKE '/fncroles/%'";
         $res = sql_query($query);
         if ($res) {
-            $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             while ($obj = $this->db->fetch_obj($res)) {
                 $t_obj = new stdClass();
                 $t_obj->id_fncrole = $obj->idst;
@@ -1861,7 +1862,7 @@ class FunctionalrolesAdm extends Model implements Accessible
         }
 
         //initialize languages array
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $_void_lang_arr = [];
         for ($i = 0; $i < count($lang_codes); ++$i) {
             $_void_lang_arr[$lang_codes[$i]] = [
@@ -1988,17 +1989,17 @@ class FunctionalrolesAdm extends Model implements Accessible
     public function searchFunctionalRolesByName($query, $limit = false, $language = false, $filter = false)
     {
         if ((int) $limit <= 0) {
-            $limit = FormaLms\lib\Get::sett('visuItem', 25);
+            $limit = Tangerine365\lib\Get::sett('visuItem', 25);
         }
         $output = [];
 
         $_qfilter = '';
         if ($filter) {
-            $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+            $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
             if ($ulevel != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                 $_qfilter .= ' AND g.idst IN (' . implode(',', $admin_tree) . ') ';
             }
         }

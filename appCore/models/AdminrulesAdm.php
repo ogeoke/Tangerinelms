@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class AdminrulesAdm extends Model
 {
@@ -24,7 +25,7 @@ class AdminrulesAdm extends Model
     {
         require_once _base_ . '/lib/lib.preference.php';
         $this->preference = new AdminPreference();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->rules_path = '/framework/adminrules/';
         $this->rules_cache = null;
         parent::__construct();
@@ -395,8 +396,8 @@ class AdminrulesAdm extends Model
 
             $p = $folder_abspath . '/models/' . $mvc_name . 'Adm.php';
 
-            // the model of a plugin lives in the plugin folder: Forma::inc gives the path of the file that is really used
-            $model_file = \FormaLms\lib\Forma::inc($folder_abspath . '/models/' . $mvc_name . $suffix . '.php');
+            // the model of a plugin lives in the plugin folder: Tangerine365::inc gives the path of the file that is really used
+            $model_file = \Tangerine365\lib\Tangerine365::inc($folder_abspath . '/models/' . $mvc_name . $suffix . '.php');
             if (file_exists($model_file)) {
             require_once $model_file;
             }
@@ -421,7 +422,7 @@ class AdminrulesAdm extends Model
                         $roleId = $perm_path . $perm_name;
                         list($perm_idst) = sql_fetch_row(sql_query("SELECT idst FROM %adm_role WHERE roleid = '" . $perm_path . $perm_name . "'"));
                         if(!$perm_idst){
-                            $am = \FormaLms\lib\Forma::getAclManager();
+                            $am = \Tangerine365\lib\Tangerine365::getAclManager();
                             $perm_idst = $am->registerRole($roleId, '');
                         }
 
@@ -453,7 +454,7 @@ class AdminrulesAdm extends Model
             }
 
             if (file_exists($folder_abspath . '/class.module/' . $class_file)) {
-                require_once \FormaLms\lib\Forma::inc($folder_abspath . '/class.module/' . $class_file);
+                require_once \Tangerine365\lib\Tangerine365::inc($folder_abspath . '/class.module/' . $class_file);
             } else {
                 $a = $a;
                 $a = $class_file;
@@ -481,7 +482,7 @@ class AdminrulesAdm extends Model
                     $roleId = $perm_path . $perm_name;
                     list($perm_idst) = sql_fetch_row(sql_query("SELECT idst FROM %adm_role WHERE roleid = '" . $perm_path . $perm_name . "'"));
                     if(!$perm_idst){
-                        $am = \FormaLms\lib\Forma::getAclManager();
+                        $am = \Tangerine365\lib\Tangerine365::getAclManager();
                         $perm_idst = $am->registerRole($roleId, '');
                     }
                     $module_perm[$class_name][$perm_name] = $perm_idst;

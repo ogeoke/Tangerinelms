@@ -1,4 +1,4 @@
-<?php FormaLms\lib\Get::title(Lang::t('_LANGUAGE', 'admin_lang')); ?>
+<?php Tangerine365\lib\Get::title(Lang::t('_LANGUAGE', 'admin_lang')); ?>
 
 <div class="lang-page lang-list">
 <div class="lang-card">

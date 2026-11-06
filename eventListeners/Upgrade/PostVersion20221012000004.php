@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\eventListeners\Upgrade;
+namespace Tangerine365\eventListeners\Upgrade;
 
 
 class PostVersion20221012000004 extends Upgrader{

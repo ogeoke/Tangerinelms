@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CourserecoAlms extends Model
 {
@@ -18,9 +18,9 @@ class CourserecoAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         parent::__construct();
     }
 
@@ -29,7 +29,7 @@ class CourserecoAlms extends Model
         if (!is_array($user_ids) || !is_array($course_ids)) {
             return false;
         }
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
         $values = [];
         $user_courses = [];
         foreach ($user_ids as $user_id) {
@@ -39,7 +39,7 @@ class CourserecoAlms extends Model
                     $userid = $this->acl_man->relativeId($user[ACL_INFO_USERID]);
 
                     $courseInfo = Man_Course::getCourseInfo($course_id);
-                    \FormaLms\lib\Forma::addError(Lang::t('_USER_ALREADY_SUBSCRIBED', 'course') . '-' . $courseInfo['name'] . ': ' . $userid);
+                    \Tangerine365\lib\Tangerine365::addError(Lang::t('_USER_ALREADY_SUBSCRIBED', 'course') . '-' . $courseInfo['name'] . ': ' . $userid);
                     continue;
                 }
                 $values[] = "($recommender_id, $user_id, $course_id)";
@@ -57,12 +57,12 @@ class CourserecoAlms extends Model
 
         $inserted = sql_query($query) ? true : false;
         if ($inserted) {
-            \FormaLms\lib\Audit\AuditLog::record('Course Recommendation Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Recommendation Creation', [
                 'summary' => 'Courses recommended to users',
                 'event_type' => 'course_recommendation.created',
                 'category' => 'enrollment',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_recommendation', null, 'Course recommendations', ['label' => 'Course Recommendation']),
-                'related' => \FormaLms\lib\Audit\AuditLog::users(array_keys($user_courses)),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_recommendation', null, 'Course recommendations', ['label' => 'Course Recommendation']),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users(array_keys($user_courses)),
                 'related_total' => count($user_courses),
                 'related_label' => 'Recommended To',
                 'context' => ['Courses' => implode(', ', array_map('intval', $course_ids)), 'Recommendations' => count($values)],
@@ -75,7 +75,7 @@ class CourserecoAlms extends Model
 
     private function sendRecommendationEmails($user_courses)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
         foreach ($user_courses as $user_id => $course_ids) {
             $user = $this->acl_man->getUser($user_id, null);
             $recipient = $user[ACL_INFO_EMAIL];
@@ -90,7 +90,7 @@ class CourserecoAlms extends Model
                 $message .= "- " . htmlspecialchars($courseInfo['name']) . "<br/><br/>";
             }
 
-            $siteUrl = \FormaLms\lib\Get::site_url();
+            $siteUrl = \Tangerine365\lib\Get::site_url();
 
             $message .= "Kindly <a href=\"$siteUrl\">login</a> to the LMS to view the recommendations<br/><br/>Best Regards,<br/>";
             $message .= "Your LMS Team";
@@ -191,11 +191,11 @@ class CourserecoAlms extends Model
         $res = sql_query($query);
 
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Course Recommendation Status Change', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Recommendation Status Change', [
                 'summary' => 'Course recommendation status changed',
                 'event_type' => 'course_recommendation.updated',
                 'category' => 'enrollment',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_recommendation', (int) $id, null, ['label' => 'Course Recommendation']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_recommendation', (int) $id, null, ['label' => 'Course Recommendation']),
                 'context' => ['New Status' => (string) $status],
             ]);
         }
@@ -217,11 +217,11 @@ class CourserecoAlms extends Model
         $query = "DELETE FROM learning_course_recommendations WHERE id IN ($idList)";
         $deleted = sql_query($query) ? true : false;
         if ($deleted) {
-            \FormaLms\lib\Audit\AuditLog::record('Course Recommendation Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Course Recommendation Deletion', [
                 'summary' => 'Course recommendations deleted',
                 'event_type' => 'course_recommendation.deleted',
                 'category' => 'enrollment',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_recommendation', count($ids) === 1 ? $ids[0] : null, 'Course recommendations', ['label' => 'Course Recommendation']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_recommendation', count($ids) === 1 ? $ids[0] : null, 'Course recommendations', ['label' => 'Course Recommendation']),
                 'context' => ['Recommendation Ids' => $idList],
             ]);
         }

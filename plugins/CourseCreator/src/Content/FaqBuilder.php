@@ -139,6 +139,6 @@ class FaqBuilder extends SqlRepository
 
     private function load(): void
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
     }
 }

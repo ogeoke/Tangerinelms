@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * This is the base library for import/export operations in Forma.
@@ -76,7 +77,7 @@ define('TASK_IMPORT_TYPE_INSERTREMOVE', '2');
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectionManager
+class Tangerine365ConnectionManager
 {
     public $rs_connection = false;
     public $rs_connector = false;
@@ -181,11 +182,11 @@ class FormaConnectionManager
         $query = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . '_connection'
             . " WHERE name = '" . $name . "'";
         if (sql_query($query)) {
-            \FormaLms\lib\Audit\AuditLog::record('Import/Export Connection Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Import/Export Connection Deletion', [
                 'summary' => 'Import/export connection deleted',
                 'event_type' => 'io_connection.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('io_connection', null, $name, ['label' => 'Connection']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_connection', null, $name, ['label' => 'Connection']),
             ]);
 
             return true;
@@ -200,15 +201,15 @@ class FormaConnectionManager
      * save a new connection or update an old connection.
      *
      * @param string          $old_name
-     * @param FormaConnector $connection
+     * @param Tangerine365Connector $connection
      **/
     public function save_connection($old_name, $connection)
     {
-        //		$name = \FormaLms\lib\Forma::db()->escape($connection->get_name());
-        //		$description = \FormaLms\lib\Forma::db()->escape($connection->get_description());
+        //		$name = \Tangerine365\lib\Tangerine365::db()->escape($connection->get_name());
+        //		$description = \Tangerine365\lib\Tangerine365::db()->escape($connection->get_description());
         $name = $connection->get_name();
         $description = $connection->get_description();
-        $type = FormaLms\lib\Get::filter($connection->get_type_name(), DOTY_ALPHANUM);
+        $type = Tangerine365\lib\Get::filter($connection->get_type_name(), DOTY_ALPHANUM);
         $params = $connection->get_config();
         $str_params = urlencode(Util::serialize($params));
         $lang = &$this->get_lang();
@@ -238,11 +239,11 @@ class FormaConnectionManager
                 updateTenantIdAfterInsert($GLOBALS['prefix_fw'] . '_connection');
             }
             // connection parameters (hosts, credentials) are never logged
-            \FormaLms\lib\Audit\AuditLog::record($old_name === '' ? 'Import/Export Connection Creation' : 'Import/Export Connection Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record($old_name === '' ? 'Import/Export Connection Creation' : 'Import/Export Connection Edit', [
                 'summary' => $old_name === '' ? 'Import/export connection created' : 'Import/export connection updated',
                 'event_type' => $old_name === '' ? 'io_connection.created' : 'io_connection.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('io_connection', null, $name, ['label' => 'Connection']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_connection', null, $name, ['label' => 'Connection']),
                 'context' => ['Connection Type' => (string) $type, 'Previous Name' => $old_name !== '' && $old_name !== $name ? $old_name : ''],
             ]);
 
@@ -382,7 +383,7 @@ class FormaConnectionManager
      *
      * @param string $type the type of the required connector
      *
-     * @return FormaConnector the requeste connector
+     * @return Tangerine365Connector the requeste connector
      **/
     public function create_connector_bytype($type)
     {
@@ -391,7 +392,7 @@ class FormaConnectionManager
             return false;
         }
         require_once _adm_ . '/lib/connectors/lib.connector.php';
-        require_once \FormaLms\lib\Forma::inc(
+        require_once \Tangerine365\lib\Tangerine365::inc(
             $GLOBALS['where_framework'] . '/lib/connectors/' . $arr_conn[CONNMGR_CONNTYPE_FILE]
         );
 
@@ -560,11 +561,11 @@ class FormaConnectionManager
         $query = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . '_task'
             . " WHERE name = '" . $name . "'";
         if (sql_query($query)) {
-            \FormaLms\lib\Audit\AuditLog::record('Import/Export Task Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Import/Export Task Deletion', [
                 'summary' => 'Import/export task deleted',
                 'event_type' => 'io_task.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('io_task', null, $name, ['label' => 'Import/Export Task']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_task', null, $name, ['label' => 'Import/Export Task']),
             ]);
 
             return true;
@@ -581,11 +582,11 @@ class FormaConnectionManager
         $query = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . '_task'
             . ' WHERE sequence = ' . $id_task;
         if (sql_query($query)) {
-            \FormaLms\lib\Audit\AuditLog::record('Import/Export Task Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Import/Export Task Deletion', [
                 'summary' => 'Import/export task deleted',
                 'event_type' => 'io_task.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('io_task', $id_task, null, ['label' => 'Import/Export Task']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_task', $id_task, null, ['label' => 'Import/Export Task']),
             ]);
 
             return true;
@@ -651,11 +652,11 @@ class FormaConnectionManager
             if($old_name === '') {
                 updateTenantIdAfterInsert($GLOBALS['prefix_fw'] . '_task', null, 'sequence');
             }
-            \FormaLms\lib\Audit\AuditLog::record($old_name === '' ? 'Import/Export Task Creation' : 'Import/Export Task Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record($old_name === '' ? 'Import/Export Task Creation' : 'Import/Export Task Edit', [
                 'summary' => $old_name === '' ? 'Import/export task created' : 'Import/export task updated',
                 'event_type' => $old_name === '' ? 'io_task.created' : 'io_task.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('io_task', null, $params[CONNMGR_TASK_NAME], ['label' => 'Import/Export Task']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_task', null, $params[CONNMGR_TASK_NAME], ['label' => 'Import/Export Task']),
                 'context' => [
                     'Source Connection' => (string) $params[CONNMGR_TASK_SOURCE],
                     'Destination Connection' => (string) $params[CONNMGR_TASK_DESTINATION],
@@ -699,7 +700,7 @@ class FormaConnectionManager
     {
         if (!isset($this->lang)) {
             //require_once(_i18n_.'/lib.lang.php');
-            $this->lang = FormaLanguage::createInstance('iotask', 'framework');
+            $this->lang = Tangerine365Language::createInstance('iotask', 'framework');
         }
 
         return $this->lang;
@@ -734,7 +735,7 @@ class FormaConnectionManager
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaImport
+class Tangerine365Import
 {
     public $source = null;
     public $destination = null;
@@ -742,16 +743,16 @@ class FormaImport
 
     public function execute_task($taskID)
     {
-        $connMgr = new FormaConnectionManager();
+        $connMgr = new Tangerine365ConnectionManager();
         $params = $connMgr->get_task_byID($taskID);
         $source = &$connMgr->create_connection_byname($params[CONNMGR_TASK_SOURCE]);
         $destination = &$connMgr->create_connection_byname($params[CONNMGR_TASK_DESTINATION]);
-        $lang = FormaLanguage::createInstance('iotask', 'framework');
+        $lang = Tangerine365Language::createInstance('iotask', 'framework');
 
         $result = $source->connect();
         if ($result === false) {
             return $source->get_error();
-        } elseif ($result === FORMA_IMPORT_NOTHINGTOPROCESS) {
+        } elseif ($result === TANGERINE365_IMPORT_NOTHINGTOPROCESS) {
             // $connMgr->set_execution_time($name);
             $connMgr->set_execution_time($taskID);
 
@@ -766,17 +767,17 @@ class FormaImport
         $result = $this->doImport($params[CONNMGR_TASK_IMPORT_TYPE]);
         $connMgr->set_execution_time($taskID);
 
-        \FormaLms\lib\Audit\AuditLog::record('Import/Export Task Execution', [
+        \Tangerine365\lib\Audit\AuditLog::record('Import/Export Task Execution', [
             'summary' => 'Import/export task executed',
             'event_type' => 'io_task.executed',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('io_task', $taskID, $params[CONNMGR_TASK_NAME] ?? null, ['label' => 'Import/Export Task']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_task', $taskID, $params[CONNMGR_TASK_NAME] ?? null, ['label' => 'Import/Export Task']),
             'context' => [
                 'Source Connection' => (string) ($params[CONNMGR_TASK_SOURCE] ?? ''),
                 'Destination Connection' => (string) ($params[CONNMGR_TASK_DESTINATION] ?? ''),
                 'Import Type' => (string) ($params[CONNMGR_TASK_IMPORT_TYPE] ?? ''),
             ],
-            'result' => $result === false ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
+            'result' => $result === false ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
         ]);
 
         return $result;
@@ -800,23 +801,23 @@ class FormaImport
     {
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('organization_chart', 'framework');
+        $lang = Tangerine365Language::createInstance('organization_chart', 'framework');
         $form = new Form();
-        $table = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_IMPORT_MAP'), $lang->def('_IMPORT_MAP'));
+        $table = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_IMPORT_MAP'), $lang->def('_IMPORT_MAP'));
 
         $src_cols = $this->source->get_cols_descripor();
         $dst_cols = $this->destination->get_cols_descripor();
 
         $combo_elements = [];
         foreach ($dst_cols as $col) {
-            if (isset($col[FORMAIMPORT_COLID])) {
-                $combo_elements[$col[FORMAIMPORT_COLID]] = $col[FORMAIMPORT_COLNAME];
+            if (isset($col[TANGERINE365IMPORT_COLID])) {
+                $combo_elements[$col[TANGERINE365IMPORT_COLID]] = $col[TANGERINE365IMPORT_COLNAME];
             } else {
-                $combo_elements[$col[FORMAIMPORT_COLNAME]] = $col[FORMAIMPORT_COLNAME];
+                $combo_elements[$col[TANGERINE365IMPORT_COLNAME]] = $col[TANGERINE365IMPORT_COLNAME];
             }
         }
 
-        $combo_elements[FORMAIMPORT_IGNORE] = $lang->def('_IMPORT_IGNORE');
+        $combo_elements[TANGERINE365IMPORT_IGNORE] = $lang->def('_IMPORT_IGNORE');
 
         $table_dst_labels = [];
         $table_src_labels = [];
@@ -829,7 +830,7 @@ class FormaImport
                 $pk = isset($this->import_map[$count]['pk']) ? $this->import_map[$count]['pk'] : '0';
                 $map = isset($this->import_map[$count]['map']) ? $this->import_map[$count]['map'] : '';
             }
-            $table_src_labels[] = $col[FORMAIMPORT_COLNAME] .
+            $table_src_labels[] = $col[TANGERINE365IMPORT_COLNAME] .
                 $form->getInputCheckbox('import_map_' . $count . '_pk',
                     'import_map[' . $count . '][pk]',
                     '1',
@@ -909,7 +910,7 @@ class FormaImport
                 // array( dst_colnameX => pk1, dst_colnameY => pk2 )
 
                 for ($index = 0; $index < count($this->import_map); ++$index) {
-                    if ($this->import_map[$index]['map'] != FORMAIMPORT_IGNORE) {
+                    if ($this->import_map[$index]['map'] != TANGERINE365IMPORT_IGNORE) {
                         $insrow[$this->import_map[$index]['map']] = $row[$index];
                         if (isset($this->import_map[$index]['pk'])) {
                             if ($this->import_map[$index]['pk'] == '1') {
@@ -922,7 +923,7 @@ class FormaImport
                     $arr_pk[] = $pk;
                 }
                 foreach ($dst_cols as $col) {
-                    $col_name = isset($col[FORMAIMPORT_COLID]) ? $col[FORMAIMPORT_COLID] : $col[FORMAIMPORT_COLNAME];
+                    $col_name = isset($col[TANGERINE365IMPORT_COLID]) ? $col[TANGERINE365IMPORT_COLID] : $col[TANGERINE365IMPORT_COLNAME];
                     if (!isset($insrow[$col_name])) {
                         $insrow[$col_name] = null;
                     }

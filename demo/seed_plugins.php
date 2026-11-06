@@ -1,6 +1,6 @@
 <?php
 // Demo site: installs and switches on the Knowledge Repository, the Knowledge AI Assistant (which holds the AI settings and the course help) and the two admin tools the way the Plugin Manager does, in the order it requires, and sets English as the default language.
-define('CORE', true); define('IN_FORMA', true); define('_deeppath_', '../');
+define('CORE', true); define('IN_TANGERINE365', true); define('_deeppath_', '../');
 chdir(dirname(__DIR__));
 require_once dirname(__DIR__) . '/base.php';
 require_once _base_ . '/lib/lib.bootstrap.php';

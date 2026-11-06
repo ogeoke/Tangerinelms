@@ -5,7 +5,7 @@ namespace Plugin\Gamification\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Install\SchemaNotReadyException;
-use Plugin\Gamification\Integration\Forma\FormaEventAdapter;
+use Plugin\Gamification\Integration\Tangerine365\Tangerine365EventAdapter;
 use Plugin\Gamification\Integration\LmsEventDispatcher;
 use Plugin\Gamification\Integration\OutboxProcessor;
 use Plugin\Gamification\Integration\PendingEvent;
@@ -35,7 +35,7 @@ final class LmsEventDispatcherTest extends TestCase
 
     private static function pending(): PendingEvent
     {
-        $adapter = new class implements FormaEventAdapter {
+        $adapter = new class implements Tangerine365EventAdapter {
             public function capture(string $formaEvent, array $args): array
             {
                 return [];

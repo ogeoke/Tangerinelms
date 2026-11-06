@@ -6,9 +6,9 @@ use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\DbException;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Infrastructure\TenantScopeException;
-use Plugin\Gamification\Integration\Forma\CertificateEarnedEventAdapter;
-use Plugin\Gamification\Integration\Forma\LearningObjectCompletionEventAdapter;
-use Plugin\Gamification\Integration\Forma\TestCompletionEventAdapter;
+use Plugin\Gamification\Integration\Tangerine365\CertificateEarnedEventAdapter;
+use Plugin\Gamification\Integration\Tangerine365\LearningObjectCompletionEventAdapter;
+use Plugin\Gamification\Integration\Tangerine365\TestCompletionEventAdapter;
 use Plugin\Gamification\Repositories\LmsSourceRepository;
 use Plugin\Gamification\Services\BadgeArtworkStorage;
 use Plugin\Gamification\Services\BadgeCatalogService;
@@ -884,7 +884,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([[], 0], [$noTenant->outcomes(), $this->ledger($t)]);
         // Garbage payloads for every connected event: no exception, nothing queued.
         $lms = $this->lms($t);
-        foreach (array_keys(\Plugin\Gamification\Integration\Forma\FormaEventBridge::ADAPTERS) as $event) {
+        foreach (array_keys(\Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::ADAPTERS) as $event) {
             foreach ([[], ['id_user' => 'x', 'id_course' => [], 'new_data' => 'y', 'users' => 'z', 'user' => 5, 'object_test' => null, 'idst' => -1], ['id_user' => PHP_INT_MAX, 'id_course' => 1.5]] as $args) {
                 $lms->deliver($event, $args);
             }

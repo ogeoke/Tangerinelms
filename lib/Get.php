@@ -1,21 +1,22 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib;
+namespace Tangerine365\lib;
 
-use FormaLms\appCore\Template\Services\ClientService;
+use Tangerine365\appCore\Template\Services\ClientService;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * Utils file, basic function for the nowadays use
@@ -313,7 +314,7 @@ class Get
     public static function getBaseUrl($onlyBasePath = false)
     {
 
-        $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
 
         $possiblePhpEndpoints = [];
         $path = '';
@@ -548,8 +549,8 @@ class Get
     public static function site_url($disableUrlSetting = false)
     {
         // 1Gov SSO: use tenant-specific URL when logged in via 1Gov
-        if (\FormaLms\lib\OneGov\OneGovAuthService::is1GovLogin()) {
-            $tenantUrl = \FormaLms\lib\OneGov\OneGovAuthService::getOneGovSiteUrl('lms');
+        if (\Tangerine365\lib\OneGov\OneGovAuthService::is1GovLogin()) {
+            $tenantUrl = \Tangerine365\lib\OneGov\OneGovAuthService::getOneGovSiteUrl('lms');
             if ($tenantUrl !== null) {
                 return rtrim($tenantUrl, '/') . '/';
             }
@@ -1000,15 +1001,15 @@ class Get
 
     public static function site_title()
     {
-        return \FormaLms\lib\Get::sett('title_organigram_chart', 'Tangerine365');
+        return \Tangerine365\lib\Get::sett('title_organigram_chart', 'Tangerine365');
     }
 
     public static function getMobileAppLinks()
     {
-        $imagePath = \FormaLms\lib\Get::path_image();
-        $androidUrl = \FormaLms\lib\Get::sett('android_app_url', '');
-        $iosUrl = \FormaLms\lib\Get::sett('ios_app_url', '');
-        $showButtons = \FormaLms\lib\Get::sett('show_app_buttons', false);
+        $imagePath = \Tangerine365\lib\Get::path_image();
+        $androidUrl = \Tangerine365\lib\Get::sett('android_app_url', '');
+        $iosUrl = \Tangerine365\lib\Get::sett('ios_app_url', '');
+        $showButtons = \Tangerine365\lib\Get::sett('show_app_buttons', false);
         $showButtons = $showButtons === 'on' ? true : false;
 
         if (!$showButtons || (empty($androidUrl) && empty($iosUrl))) {

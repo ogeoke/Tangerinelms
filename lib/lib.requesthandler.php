@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -44,7 +45,7 @@ class RequestHandler
         if (strtolower($this->mvc_app) !== 'adm' || in_array(strtolower($this->mvc_name), self::PUBLIC_ADM_CONTROLLERS, true)) {
             return false;
         }
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         return !$user->isLoggedIn() || $user->isAnonymous();
     }
@@ -71,7 +72,7 @@ class RequestHandler
                     exit("You can't access");
                 }
 
-                $user = \FormaLms\lib\FormaUser::getCurrentUser();
+                $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                 if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($task, ['check_inactivity', 'network_status'])) {
                     setLastInteractionAt();
                 }

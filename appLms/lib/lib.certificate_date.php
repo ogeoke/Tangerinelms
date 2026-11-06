@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or defined('CERT_DATE_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('CERT_DATE_TEST') or exit('Direct access is forbidden.');
 
 /**
  * The dates shown on the certificate pages. An empty date, a "zero" date of the database and a text that is not a date are shown as nothing, never as

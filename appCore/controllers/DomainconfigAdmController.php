@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 
 class DomainconfigAdmController extends AdmController
@@ -41,8 +42,8 @@ class DomainconfigAdmController extends AdmController
 
 
     public function show() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         $params = $this->getFieldsParams();
@@ -64,8 +65,8 @@ class DomainconfigAdmController extends AdmController
 
 
     public function insert() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
         $params = $this->getFieldsParams();
         $params['title'] = Lang::t('_INSERT', 'standard');
@@ -82,8 +83,8 @@ class DomainconfigAdmController extends AdmController
     }
 
     public function edit() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
         $params = $this->getFieldsParams();
         $params['title'] = Lang::t('_MOD', 'standard');
@@ -120,12 +121,12 @@ class DomainconfigAdmController extends AdmController
             foreach ($auditFields as $auditKey => $auditLabel) {
                 $auditOldValues[$auditKey] = $auditOld[$auditKey] ?? null;
             }
-            \FormaLms\lib\Audit\AuditLog::record($auditId ? 'Domain Configuration Edit' : 'Domain Configuration Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record($auditId ? 'Domain Configuration Edit' : 'Domain Configuration Creation', [
                 'summary' => $auditId ? 'Domain configuration updated' : 'Domain configuration created',
                 'event_type' => $auditId ? 'domain_config.updated' : 'domain_config.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('domain_config', $auditId, $this->requestObj['title'] ?? null, ['label' => 'Domain Configuration']),
-                'changes' => $auditId ? \FormaLms\lib\Audit\AuditLog::diff($auditOldValues, $auditNew, ['labels' => $auditFields]) : [],
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('domain_config', $auditId, $this->requestObj['title'] ?? null, ['label' => 'Domain Configuration']),
+                'changes' => $auditId ? \Tangerine365\lib\Audit\AuditLog::diff($auditOldValues, $auditNew, ['labels' => $auditFields]) : [],
                 'context' => $auditId ? [] : ['Domain' => $this->requestObj['domain'] ?? '', 'Template' => $this->requestObj['template'] ?? ''],
             ]);
             if($this->requestObj['parentId']) {
@@ -169,11 +170,11 @@ class DomainconfigAdmController extends AdmController
         $item = $this->model->read($this->queryString['id']);
         $result = $this->model->delete($this->queryString['id']);
         if ($result) {
-            \FormaLms\lib\Audit\AuditLog::record('Domain Configuration Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Domain Configuration Deletion', [
                 'summary' => 'Domain configuration deleted',
                 'event_type' => 'domain_config.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('domain_config', $this->queryString['id'], is_array($item) ? ($item['title'] ?? null) : null, ['label' => 'Domain Configuration']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('domain_config', $this->queryString['id'], is_array($item) ? ($item['title'] ?? null) : null, ['label' => 'Domain Configuration']),
                 'context' => is_array($item) ? ['Domain' => $item['domain'] ?? ''] : [],
             ]);
         }

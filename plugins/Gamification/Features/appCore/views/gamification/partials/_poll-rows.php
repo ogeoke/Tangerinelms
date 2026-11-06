@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // The Polls table rows (also re-rendered by the server after a write).
 // $polls: PollPresenter::rows().
 $formatDate = static fn(string $date): string => date('d M Y', strtotime($date));

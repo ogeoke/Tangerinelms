@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 // "New Rule" is a real getContentHeader() header action (see
 // partials/_page-open.php / overview.php for why $actions - not page body

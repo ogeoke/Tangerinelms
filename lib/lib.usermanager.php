@@ -1,20 +1,21 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
-use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
+use Tangerine365\lib\Domain\DomainHandler;
+use Tangerine365\lib\Mailer\Handlers\MailTemplateHandler;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * This file contains some class that must be used in all the platofrm to perform the
@@ -77,7 +78,7 @@ class UserManager
      */
     public function __construct($platform = false, $prefix = false, $db_conn = false)
     {
-        $this->_platform = ($platform !== false ? $platform : FormaLms\lib\Get::cur_plat());
+        $this->_platform = ($platform !== false ? $platform : Tangerine365\lib\Get::cur_plat());
         $this->prefix = ($prefix !== false ? $prefix : $GLOBALS['prefix_fw']);
         $this->db_conn = ($db_conn !== false ? $db_conn : null);
 
@@ -86,7 +87,7 @@ class UserManager
         $this->_option = new UserManagerOption();
 
         $this->_time_before_reactive = 10 * 60;
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     /**
@@ -124,7 +125,7 @@ class UserManager
     public function _getLoginResult()
     {
         if (UserManagerRenderer::loginAttempt()) {
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 return false;
             } else {
                 return true;
@@ -511,9 +512,9 @@ class UserManager
 
         $form = new Form();
 
-        $lang = FormaLanguage::createInstance('register');
+        $lang = Tangerine365Language::createInstance('register');
 
-        $random_code = FormaLms\lib\Get::req('code', DOTY_MIXED, '');
+        $random_code = Tangerine365\lib\Get::req('code', DOTY_MIXED, '');
         $exist_code = $this->getPwdRandomCode(false, $random_code);
 
         if (!isset($_POST['send'])) {
@@ -522,7 +523,7 @@ class UserManager
             }
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_man->getUser($exist_code['idst_user'], false);
         if (isset($_POST['send'])) {
             if ($_POST['new_password'] === $_POST['retype_new_password']) {
@@ -602,7 +603,7 @@ class UserManager
      */
     public function performLostpwdAction($mail_url)
     {
-        $lang = FormaLanguage::createInstance('register');
+        $lang = Tangerine365Language::createInstance('register');
 
         //lost userid
         if ($this->_render->haveToLostuserAction()) {
@@ -611,7 +612,7 @@ class UserManager
                 exit("This isn't a good email address !");
             }
 
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_info = $acl_man->getUserByEmail($mail);
 
             if ($user_info !== false) {
@@ -641,11 +642,11 @@ class UserManager
                     $intestazione .= "X-Mailer: PHP/". phpversion().$GLOBALS['mail_br'];*/
 
                 $mail_text = $lang->def('_LOST_USERID_MAILTEXT');
-                $mail_text = str_replace(['[date_request]', '[url]', '[dynamic_link]', '[userid]'], [date('d-m-Y'), FormaLms\lib\Get::site_url(), getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(), $acl_man->relativeId($user_info[ACL_INFO_USERID])], $mail_text);
+                $mail_text = str_replace(['[date_request]', '[url]', '[dynamic_link]', '[userid]'], [date('d-m-Y'), Tangerine365\lib\Get::site_url(), getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(), $acl_man->relativeId($user_info[ACL_INFO_USERID])], $mail_text);
 
                 //if(!@mail($user_info[ACL_INFO_EMAIL], $lang->def('_LOST_USERID_TITLE'), $mail_text, $from.$intestazione)) {
 
-                $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+                $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
                 $success = $mailer->SendMail(
                     [$user_info[ACL_INFO_EMAIL]],
                     $lang->def('_LOST_USERID_TITLE'),
@@ -671,7 +672,7 @@ class UserManager
         if ($this->_render->haveToLostpwdAction()) {
             $userid = $this->_render->getLostPwdParam();
 
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_info = $acl_man->getUser(false, $acl_man->absoluteId($userid));
 
             if ($user_info !== false) {
@@ -713,13 +714,13 @@ class UserManager
                     }
                 }
 
-                $dynamicUrl = getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url();
+                $dynamicUrl = getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url();
 
-                $link = FormaLms\lib\Get::site_url() . $mail_url . '&amp;pwd=retrpwd&amp;code=' . $code;
+                $link = Tangerine365\lib\Get::site_url() . $mail_url . '&amp;pwd=retrpwd&amp;code=' . $code;
                 $dynamicLink = $dynamicUrl . $mail_url . '&amp;pwd=retrpwd&amp;code=' . $code;
                 $mail_text = str_replace(['[link]', '[dynamic_link]'], [$link, $dynamicLink], $lang->def('_LOST_PWD_MAILTEXT'));
 
-                $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+                $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
 
                 $success = $mailer->SendMail(
@@ -834,7 +835,7 @@ class UserManager
 
     public function getProfile($id_user = false, $userid = false)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $user_info = &$acl_man->getUser($id_user, $userid);
         $user_info[ACL_INFO_USERID] = $acl_man->relativeId($user_info[ACL_INFO_USERID]);
@@ -857,7 +858,7 @@ class UserManager
         $res = true;
 
         $uma = new UsermanagementAdm();
-        $code_is_mandatory = (FormaLms\lib\Get::sett('mandatory_code', 'off') == 'on');
+        $code_is_mandatory = (Tangerine365\lib\Get::sett('mandatory_code', 'off') == 'on');
 
         if ($reg_code != '') {
             switch ($registration_code_type) {
@@ -873,7 +874,7 @@ class UserManager
                     //control course registration
                     require_once _lms_ . '/lib/lib.course.php';
                     $man_course_user = new Man_CourseUser();
-                    $jolly_code = FormaLms\lib\Get::sett('jolly_course_code', '');
+                    $jolly_code = Tangerine365\lib\Get::sett('jolly_course_code', '');
                     if ($jolly_code == '' || $jolly_code != $course_code) {
                         $course_registration_result = $man_course_user->checkCode($course_code);
                         if ($course_registration_result <= 0 && $code_is_mandatory) {
@@ -990,7 +991,7 @@ class UserManagerRenderer
         $this->_lostpwd_type = '';
         $this->_lostpwd_info = '';
 
-        $this->_style_to_use = FormaLms\lib\Get::rel_path(_base_) . '/template/standard/' . 'style/style_login.css';
+        $this->_style_to_use = Tangerine365\lib\Get::rel_path(_base_) . '/template/standard/' . 'style/style_login.css';
         $this->_show_accessibility_button = true;
         $this->_show_language_selection = true;
     }
@@ -1047,7 +1048,7 @@ class UserManagerRenderer
                 if ($_POST['login_lang'] == 'default') {
                     return '';
                 }
-                $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
                 return $all_languages[$_POST['login_lang']];
 
@@ -1074,8 +1075,8 @@ class UserManagerRenderer
             $pwd_plain = $encryptedPswd;
         }
 
-        $userid = FormaLms\lib\Get::req('login_userid', DOTY_STRING);
-        $orgCode = FormaLms\lib\Get::req('org_code', DOTY_STRING);
+        $userid = Tangerine365\lib\Get::req('login_userid', DOTY_STRING);
+        $orgCode = Tangerine365\lib\Get::req('org_code', DOTY_STRING);
 
         $tenantId = null;
         $tenantData = null;
@@ -1107,7 +1108,7 @@ class UserManagerRenderer
         if (!empty($userData) && isset($userData['idst'], $userData['userid'])) {
             $info['userid'] = $userData['userid'];
 
-            $acl = new \FormaACLManager();
+            $acl = new \Tangerine365ACLManager();
             $role = $acl->getUserLevelId($userData['idst']);
             $isGodAdmin = $role === ADMIN_GROUP_GODADMIN;
 
@@ -1118,9 +1119,9 @@ class UserManagerRenderer
             $info['email_verified'] = $isGodAdmin || (bool)$userData['email_verified'];
         }
 
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
-        $info['lang'] = FormaLms\lib\Get::req('login_lang', DOTY_STRING, false);
+        $info['lang'] = Tangerine365\lib\Get::req('login_lang', DOTY_STRING, false);
         if ($info['lang'] === 'default') {
             $info['lang'] = false;
         } else {
@@ -1132,7 +1133,7 @@ class UserManagerRenderer
             else $info['lang'] = $all_languages[$_POST['login_lang']];
         */
 
-        // $acl = new \FormaACLManager();
+        // $acl = new \Tangerine365ACLManager();
         // logDebugData($info,'',true);
         // logDebugData($acl->absoluteId($info['userid']),'Absolute ID',true);
 
@@ -1289,13 +1290,13 @@ class UserManagerRenderer
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('login', $platform);
+        $lang = Tangerine365Language::createInstance('login', $platform);
 
         if (!isset($GLOBALS['login_tabindex'])) {
             $GLOBALS['login_tabindex'] = 1;
         }
 
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $all_languages = array_merge(['default' => $lang->def('_LANGUAGE')], $all_languages);
 
         if ($this->_style_to_use != false) {
@@ -1338,7 +1339,7 @@ class UserManagerRenderer
             $out .= '<div class="form_elem_button">'
                 . Form::getButton('login_button', 'login_button', $lang->def('_LOGIN'), 'yui-button', ' tabindex="' . $GLOBALS['login_tabindex']++ . '"');
             if ($this->_show_accessibility_button === true) {
-                if (FormaLms\lib\Get::sett('accessibility') == 'on') {
+                if (Tangerine365\lib\Get::sett('accessibility') == 'on') {
                     $out .= '<br />'
                         . Form::getButton(
                             'login_button_access',
@@ -1367,7 +1368,7 @@ class UserManagerRenderer
         if ($register_type == 'self' || $register_type == 'moderate') {
             switch ($this->_register_type) {
                 case 'link':
-                    if (FormaLms\lib\Get::sett('register_with_code') == 'on') {
+                    if (Tangerine365\lib\Get::sett('register_with_code') == 'on') {
                         $out .= '<a href="' . $this->_register_info . '">' . $lang->def('_LOG_REGISTER_WITH_CODE') . '</a>';
                     } else {
                         $out .= '<a href="' . $this->_register_info . '">' . $lang->def('_REGISTER') . '</a>';
@@ -1375,7 +1376,7 @@ class UserManagerRenderer
 
                     break;
                 case 'button':
-                    if (FormaLms\lib\Get::sett('register_with_code') == 'on') {
+                    if (Tangerine365\lib\Get::sett('register_with_code') == 'on') {
                         $out .= Form::getButton('register_button', $this->_register_info, $lang->def('_LOG_REGISTER_WITH_CODE'), 'button_as_link');
                     } else {
                         $out .= Form::getButton('register_button', $this->_register_info, $lang->def('_REGISTER'), 'button_as_link');
@@ -1408,13 +1409,13 @@ class UserManagerRenderer
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('login', $platform);
+        $lang = Tangerine365Language::createInstance('login', $platform);
 
         if (!isset($GLOBALS['login_tabindex'])) {
             $GLOBALS['login_tabindex'] = 1;
         }
 
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $all_languages = array_merge(['default' => $lang->def('_LANGUAGE')], $all_languages);
 
         $out = '';
@@ -1463,7 +1464,7 @@ class UserManagerRenderer
         require_once _base_ . '/lib/lib.table.php';
         require_once _adm_ . '/lib/lib.field.php';
 
-        $lang = FormaLanguage::createInstance('register', $platform);
+        $lang = Tangerine365Language::createInstance('register', $platform);
 
         if ($options['register_type'] != 'self' && $options['register_type'] != 'self_optin' && $options['register_type'] != 'moderate') {
             return '<div class="register_noactive">' . Lang::t('_REG_NOT_ACTIVE', 'register', $platform) . '</div>';
@@ -1497,7 +1498,7 @@ class UserManagerRenderer
                 }
 
                 if ($this->error) {
-                    if ($options['use_advanced_form'] == 'on' || FormaLms\lib\Get::sett('register_with_code') == 'on') {
+                    if ($options['use_advanced_form'] == 'on' || Tangerine365\lib\Get::sett('register_with_code') == 'on') {
                         $out = $this->_special_field($options, $platform, $opt_link, $errors);
                     } else {
                         $out = $this->_first_of_all($options, $platform, $errors);
@@ -1591,8 +1592,8 @@ class UserManagerRenderer
     {
         $res = ['success' => true, 'msg' => ''];
 
-        $lang = FormaLanguage::createInstance('register', 'lms');
-        $code_is_mandatory = (FormaLms\lib\Get::sett('mandatory_code', 'off') == 'on');
+        $lang = Tangerine365Language::createInstance('register', 'lms');
+        $code_is_mandatory = (Tangerine365\lib\Get::sett('mandatory_code', 'off') == 'on');
 
         if ($reg_code != '') {
             switch ($registration_code_type) {
@@ -1608,7 +1609,7 @@ class UserManagerRenderer
                     //control course registration
                     require_once _lms_ . '/lib/lib.course.php';
                     $man_course_user = new Man_CourseUser();
-                    $jolly_code = FormaLms\lib\Get::sett('jolly_course_code', '');
+                    $jolly_code = Tangerine365\lib\Get::sett('jolly_course_code', '');
                     if ($jolly_code == '' || $jolly_code != $course_code) {
                         $course_registration_result = $man_course_user->subscribeUserWithCode($course_code, $iduser);
                         if ($course_registration_result <= 0 && $code_is_mandatory) {
@@ -1747,7 +1748,7 @@ class UserManagerRenderer
 
     public function _opt_in($options, $platform, $opt_link)
     {
-        $lang = FormaLanguage::createInstance('register', $platform);
+        $lang = Tangerine365Language::createInstance('register', $platform);
         $mailTemplateHandler = new MailTemplateHandler();
 
         // Check for error
@@ -1756,7 +1757,7 @@ class UserManagerRenderer
         // Insert temporary
         $random_code = bin2hex(random_bytes(16));
         // register as temporary user and send mail
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $iduser = '';
 
         $iduser = $acl_man->registerTempUser(
@@ -1795,10 +1796,10 @@ class UserManagerRenderer
         }
 
         //if the user had enter a code we must check if there are folder related to it and add the folder's field
-        $registration_code_type = FormaLms\lib\Get::sett('registration_code_type', '0');
+        $registration_code_type = Tangerine365\lib\Get::sett('registration_code_type', '0');
 
-        $code_is_mandatory = (FormaLms\lib\Get::sett('mandatory_code', 'off') == 'on');
-        $reg_code = FormaLms\lib\Get::req('reg_code', DOTY_MIXED, '');
+        $code_is_mandatory = (Tangerine365\lib\Get::sett('mandatory_code', 'off') == 'on');
+        $reg_code = Tangerine365\lib\Get::req('reg_code', DOTY_MIXED, '');
         if ($registration_code_type === 'custom') {
             $reg_code = 'change_by_custom_operation';
         }
@@ -1834,8 +1835,8 @@ class UserManagerRenderer
         $sender_name = DomainHandler::getInstance()->getMailerField('sender_name_system');
 
         // FIX BUG 399
-        $dynamicUrl = getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url();
-        $url = FormaLms\lib\Get::site_url();
+        $dynamicUrl = getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url();
+        $url = Tangerine365\lib\Get::site_url();
         $link = $url . 'index.php?r=adm/homepage/signup&random_code=' . $random_code;
         $dynamicLink = $dynamicUrl . 'index.php?r=adm/homepage/signup&random_code=' . $random_code;
         // END FIX BUG 399
@@ -1854,7 +1855,7 @@ class UserManagerRenderer
 
         //check register_type != self (include all previous cases except the new one "self without opt-in")
         if (strcmp($options['register_type'], 'self') != 0) {
-            $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+            $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
             if (!$mailer->SendMail([$_POST['register']['email']], $mail_subject, $text, $admin_mail, [], [MAIL_REPLYTO => $admin_mail, MAIL_SENDER_ACLNAME => $sender_name])) {
                 if ($registration_code_type == 'code_module') {
@@ -1887,7 +1888,7 @@ class UserManagerRenderer
             }
             $text_self = str_replace(['[userid]', '[firstname]', '[lastname]', '[password]', '[link]', '[dynamic_link]'], [$_POST['register']['userid'], $_POST['register']['firstname'], $_POST['register']['lastname'], $_POST['register']['pwd'], '' . $link . '', '' . $dynamicLink . ''], $text_self);
 
-            $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+            $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
             if (!$mailer->SendMail([$_POST['register']['email']], $mail_subject_self, $text_self, $admin_mail, [], [MAIL_REPLYTO => $admin_mail, MAIL_SENDER_ACLNAME => $sender_name])) {
                 $this->error = true;
                 $errors = ['registration' => false, 'error' => $this->error, 'msg' => $lang->def('_OPERATION_FAILURE')];
@@ -1904,16 +1905,16 @@ class UserManagerRenderer
 
     public function _special_field($options, $platform, $opt_link, $errors)
     {
-        $lang = FormaLanguage::createInstance('register', $platform);
+        $lang = Tangerine365Language::createInstance('register', $platform);
 
         // Check for error
         $out = '';
 
         // if the user had enter a code we must check if there are folder related to it and
         // add the folder's field
-        $registration_code_type = FormaLms\lib\Get::sett('registration_code_type', '0');
-        $code_is_mandatory = FormaLms\lib\Get::sett('mandatory_code', 'off');
-        $reg_code = FormaLms\lib\Get::req('reg_code', DOTY_MIXED, '');
+        $registration_code_type = Tangerine365\lib\Get::sett('registration_code_type', '0');
+        $code_is_mandatory = Tangerine365\lib\Get::sett('mandatory_code', 'off');
+        $reg_code = Tangerine365\lib\Get::req('reg_code', DOTY_MIXED, '');
 
         if ($registration_code_type === 'custom') {
             $reg_code = 'change_by_custom_operation';
@@ -1989,7 +1990,7 @@ class UserManagerRenderer
                 $folder_group = [];
             }
             foreach ($array_folder as $id_org_folder) {
-                $folder_group[] = \FormaLms\lib\Forma::getAclManager()->getGroupST('/oc_' . $id_org_folder);
+                $folder_group[] = \Tangerine365\lib\Tangerine365::getAclManager()->getGroupST('/oc_' . $id_org_folder);
             }
         }
 
@@ -2065,8 +2066,8 @@ class UserManagerRenderer
     private function _first_of_all($options, $platform, $errors = [])
     {
         $precompileLms = new PrecompileLms();
-        // $lang = FormaLanguage::createInstance('register', $platform);
-        $lang = FormaLanguage::createInstance('register', $platform);
+        // $lang = Tangerine365Language::createInstance('register', $platform);
+        $lang = Tangerine365Language::createInstance('register', $platform);
 
         $out = '<div class="row g-3">';
         if ($options['use_advanced_form'] == 'off') {
@@ -2079,7 +2080,7 @@ class UserManagerRenderer
 
         $lang_sel = Lang::get();
         $full_langs = [];
-        $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $full_langs = [];
         foreach ($langs as $v) {
             $full_langs[$v] = $v;
@@ -2116,7 +2117,7 @@ class UserManagerRenderer
         $errorMessage = $errors['email']['msg'] ?? '';
         $email = isset($_POST['register']['email'])
             ? stripslashes($_POST['register']['email'])
-            : \FormaLms\lib\Get::req('email', DOTY_STRING, '');
+            : \Tangerine365\lib\Get::req('email', DOTY_STRING, '');
 
         $out .= '
         <div class="col-md-12">
@@ -2224,8 +2225,8 @@ class UserManagerRenderer
 
         $out .= Form::getHidden('sop', 'sop', 'changelang');
 
-        $registration_code_type = FormaLms\lib\Get::sett('registration_code_type', '0');
-        $code_is_mandatory = FormaLms\lib\Get::sett('mandatory_code', 'off');
+        $registration_code_type = Tangerine365\lib\Get::sett('registration_code_type', '0');
+        $code_is_mandatory = Tangerine365\lib\Get::sett('mandatory_code', 'off');
         switch ($registration_code_type) {
             case '0':
                 //nothin to do
@@ -2248,7 +2249,7 @@ class UserManagerRenderer
                     $cssClass,
                     'reg_code',
                     'reg_code',
-                    FormaLms\lib\Get::req('reg_code', DOTY_MIXED, ''),
+                    Tangerine365\lib\Get::req('reg_code', DOTY_MIXED, ''),
                     '',
                     24,
                     'placeholder="' . $lang->def('_CODE') . ($code_is_mandatory ? ' ' . $mand_symbol : '') . '"'
@@ -2278,7 +2279,7 @@ class UserManagerRenderer
                         'reg_code',
                         'reg_code',
                         $tree_names,
-                        FormaLms\lib\Get::req('reg_code', DOTY_MIXED, ''),
+                        Tangerine365\lib\Get::req('reg_code', DOTY_MIXED, ''),
                         '',
                         true
                     );
@@ -2298,7 +2299,7 @@ class UserManagerRenderer
 
             $out .= $extraFiledsOut;
         } elseif ($options['use_advanced_form'] == 'on') {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $groups = &$acl_man->getAllGroupsId(['free', 'moderate']);
 
             if (!empty($groups)) {
@@ -2387,7 +2388,7 @@ class UserManagerRenderer
         $out .= '
     <div class="auth-page__footer-links mw-100">
     <div class="login__footer">
-      <a href="' . FormaLms\lib\Get::rel_path('base') . '/index.php">
+      <a href="' . Tangerine365\lib\Get::rel_path('base') . '/index.php">
         <i data-lucide="arrow-left" class="me-2"></i>
         Back to Login
       </a>
@@ -2403,9 +2404,9 @@ class UserManagerRenderer
 
     public function confirmRegister($platform, $options)
     {
-        $lang = FormaLanguage::createInstance('register', $platform);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $lang = Tangerine365Language::createInstance('register', $platform);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         if (!isset($_GET['random_code'])) {
         }
@@ -2420,7 +2421,7 @@ class UserManagerRenderer
             $out = '<div class="reg_err_data">' . $lang->def('_REG_ELAPSEDREQUEST', 'register') . '</div>';
             $time_limit = time() - 3600 * ((int)$options['hour_request_limit']);
 
-            if (FormaLms\lib\Get::sett('registration_code_type', '0') == 'code_module') {
+            if (Tangerine365\lib\Get::sett('registration_code_type', '0') == 'code_module') {
                 // free the code from the old association
                 require_once _adm_ . '/lib/lib.code.php';
                 $code_manager = new CodeManager();
@@ -2493,9 +2494,9 @@ class UserManagerRenderer
                 $msg_c_new = new EventMessageComposer();
 
                 $msg_c_new->setSubjectLangText('email', '_TO_NEW_USER_SBJ', false);
-                $msg_c_new->setBodyLangText('email', '_TO_NEW_USER_TEXT', ['[url]' => FormaLms\lib\Get::site_url()]);
+                $msg_c_new->setBodyLangText('email', '_TO_NEW_USER_TEXT', ['[url]' => Tangerine365\lib\Get::site_url()]);
 
-                $msg_c_new->setBodyLangText('sms', '_TO_NEW_USER_TEXT_SMS', ['[url]' => FormaLms\lib\Get::site_url()]);
+                $msg_c_new->setBodyLangText('sms', '_TO_NEW_USER_TEXT_SMS', ['[url]' => Tangerine365\lib\Get::site_url()]);
                 $idst_approve = $acl->getRoleST('/framework/admin/directory/approve_waiting_user');
 
                 $recipients = $acl_man->getAllRoleMembers($idst_approve);
@@ -2529,7 +2530,7 @@ class UserManagerRenderer
             }
         } elseif ($options['register_type'] == 'moderate') {
             if ($acl_man->confirmTempUser($request['idst'])) {
-                if (FormaLms\lib\Get::sett('use_code_module') == 'on') {
+                if (Tangerine365\lib\Get::sett('use_code_module') == 'on') {
                     require_once _adm_ . '/lib/lib.code.php';
 
                     $code_manager = new CodeManager();
@@ -2574,9 +2575,9 @@ class UserManagerRenderer
                 $msg_c_approve = new EventMessageComposer();
 
                 $msg_c_approve->setSubjectLangText('email', '_TO_APPROVE_USER_SBJ', false);
-                $msg_c_approve->setBodyLangText('email', '_TO_APPROVE_USER_TEXT', ['[url]' => FormaLms\lib\Get::site_url()]);
+                $msg_c_approve->setBodyLangText('email', '_TO_APPROVE_USER_TEXT', ['[url]' => Tangerine365\lib\Get::site_url()]);
 
-                $msg_c_approve->setBodyLangText('sms', '_TO_APPROVE_USER_TEXT_SMS', ['[url]' => FormaLms\lib\Get::site_url()]);
+                $msg_c_approve->setBodyLangText('sms', '_TO_APPROVE_USER_TEXT_SMS', ['[url]' => Tangerine365\lib\Get::site_url()]);
                 $idst_approve = $acl->getRoleST('/framework/admin/directory/approve_waiting_user');
 
                 $recipients = $acl_man->getAllRoleMembers($idst_approve);
@@ -2612,7 +2613,7 @@ class UserManagerRenderer
      */
     public function _checkField($source, $options, $platform, $control_extra_field = true)
     {
-        $lang = FormaLanguage::createInstance('register', $platform);
+        $lang = Tangerine365Language::createInstance('register', $platform);
 
         $errors = [];
 
@@ -2635,9 +2636,9 @@ class UserManagerRenderer
             }
         }
 
-        $codeIsMandatory = FormaLms\lib\Get::sett('mandatory_code', 'off') === 'on';
-        $regCode = FormaLms\lib\Get::req('reg_code', DOTY_MIXED, '');
-        $registrationCodeType = FormaLms\lib\Get::sett('registration_code_type', '0');
+        $codeIsMandatory = Tangerine365\lib\Get::sett('mandatory_code', 'off') === 'on';
+        $regCode = Tangerine365\lib\Get::req('reg_code', DOTY_MIXED, '');
+        $registrationCodeType = Tangerine365\lib\Get::sett('registration_code_type', '0');
 
         if ($codeIsMandatory && $registrationCodeType !== "0") {
             $codeIsValid = (new UserManager())->checkRegistrationCode($regCode, $registrationCodeType);
@@ -2653,7 +2654,7 @@ class UserManagerRenderer
         }
 
         // control mail is correct
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $source['register']['email'] = strtolower($source['register']['email']);
 
         if ($source['register']['email'] === '') {
@@ -2761,16 +2762,16 @@ class UserManagerRenderer
         }
 
         if ($control_extra_field) {
-            $selectedGroups = \FormaLms\lib\Get::pReq('group_sel_implode', DOTY_STRING, '');
+            $selectedGroups = \Tangerine365\lib\Get::pReq('group_sel_implode', DOTY_STRING, '');
             if (empty($selectedGroups)) {
                 $selectedGroups = explode(',', $selectedGroups);
             }
             if (empty($selectedGroups)) {
-                $selectedGroups = \FormaLms\lib\Get::pReq('group_sel', DOTY_MIXED, []);
+                $selectedGroups = \Tangerine365\lib\Get::pReq('group_sel', DOTY_MIXED, []);
             }
 
-            if ($options['use_advanced_form'] == 'on' || FormaLms\lib\Get::sett('register_with_code') == 'on') {
-                $reg_code = FormaLms\lib\Get::req('reg_code', DOTY_MIXED, '');
+            if ($options['use_advanced_form'] == 'on' || Tangerine365\lib\Get::sett('register_with_code') == 'on') {
+                $reg_code = Tangerine365\lib\Get::req('reg_code', DOTY_MIXED, '');
                 $uma = new UsermanagementAdm();
                 $array_folder = $uma->getFolderGroups($reg_code);
 
@@ -2814,7 +2815,7 @@ class UserManagerRenderer
      */
     public function getLostpwd($jump_url, $platform)
     {
-        $lang = FormaLanguage::createInstance('register', $platform);
+        $lang = Tangerine365Language::createInstance('register', $platform);
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -2826,7 +2827,7 @@ class UserManagerRenderer
             . '<span class="text_bold">' . $lang->def('_LOST_TITLE_USER') . ' - </span>'
             . $lang->def('_LOST_INSTRUCTION_USER');
 
-        if (FormaLms\lib\Get::sett('ldap_used') == 'off') {
+        if (Tangerine365\lib\Get::sett('ldap_used') == 'off') {
             $html .= Form::openForm('lost_user', $jump_url)
                 . Form::openElementSpace('form_right')
                 . Form::getLabel('email', $lang->def('_EMAIL'), 'text_bold')
@@ -2903,9 +2904,9 @@ class UserManagerRenderer
     public function getRenderedProfile($user_info)
     {
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('profile', 'framework');
+        $lang = Tangerine365Language::createInstance('profile', 'framework');
 
-        $path = FormaLms\lib\Get::site_url() . $GLOBALS['where_files_relative'] . '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+        $path = Tangerine365\lib\Get::site_url() . $GLOBALS['where_files_relative'] . '/appCore/' . Tangerine365\lib\Get::sett('pathphoto');
 
         $txt = '<div>'
             . '<div class="boxinfo_title">' . $lang->def('_USERPARAM') . '</div>'
@@ -2936,9 +2937,9 @@ class UserManagerRenderer
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('register', $platform);
+        $lang = Tangerine365Language::createInstance('register', $platform);
 
-        $res = \FormaLms\lib\FormaUser::getCurrentUser()->isPasswordElapsed();
+        $res = \Tangerine365\lib\Tangerine365User::getCurrentUser()->isPasswordElapsed();
 
         $html = '<ul class="instruction_list" style="padding: 0 10px;">';
 
@@ -3008,12 +3009,12 @@ class UserManagerRenderer
 
     public function saveElapsedPassword($platform, $options)
     {
-        $lang = FormaLanguage::createInstance('register', $platform);
+        $lang = Tangerine365Language::createInstance('register', $platform);
 
         $html = '';
 
-        $idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_man->getUser($idst, false);
 
         $password = new Password($_POST['oldpwd']);
@@ -3052,12 +3053,12 @@ class UserManagerRenderer
         }
         //check password history
 
-        if (FormaLms\lib\Get::sett('user_pwd_history_length') != 0) {
+        if (Tangerine365\lib\Get::sett('user_pwd_history_length') != 0) {
             $new_pwd = $acl_man->encrypt($_POST['newpwd']);
             if ($user_info[ACL_INFO_PASS] == $new_pwd) {
                 return [
                     'error' => true,
-                    'msg' => getErrorUi(str_replace('[diff_pwd]', FormaLms\lib\Get::sett('user_pwd_history_length'), $lang->def('_REG_PASS_MUST_DIFF'))),
+                    'msg' => getErrorUi(str_replace('[diff_pwd]', Tangerine365\lib\Get::sett('user_pwd_history_length'), $lang->def('_REG_PASS_MUST_DIFF'))),
                 ];
             }
             $re_pwd = sql_query('SELECT passw '
@@ -3066,11 +3067,11 @@ class UserManagerRenderer
                 . ' ORDER BY pwd_date DESC');
 
             list($pwd_history) = sql_fetch_row($re_pwd);
-            for ($i = 0; $pwd_history && $i < FormaLms\lib\Get::sett('user_pwd_history_length'); ++$i) {
+            for ($i = 0; $pwd_history && $i < Tangerine365\lib\Get::sett('user_pwd_history_length'); ++$i) {
                 if ($pwd_history == $new_pwd) {
                     return [
                         'error' => true,
-                        'msg' => getErrorUi(str_replace('[diff_pwd]', FormaLms\lib\Get::sett('user_pwd_history_length'), $lang->def('_REG_PASS_MUST_DIFF'))),
+                        'msg' => getErrorUi(str_replace('[diff_pwd]', Tangerine365\lib\Get::sett('user_pwd_history_length'), $lang->def('_REG_PASS_MUST_DIFF'))),
                     ];
                 }
                 list($pwd_history) = sql_fetch_row($re_pwd);
@@ -3137,7 +3138,7 @@ class UserManagerOption
      */
     public function getOption($option_name, $default = '')
     {
-        return \FormaLms\lib\Get::sett($option_name, $default);
+        return \Tangerine365\lib\Get::sett($option_name, $default);
     }
 
     /**
@@ -3167,7 +3168,7 @@ class UserManagerOption
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('user_managment', 'framework');
+        $lang = Tangerine365Language::createInstance('user_managment', 'framework');
 
         $reSetting = sql_query('
 		SELECT param_name, param_value, value_type, max_size

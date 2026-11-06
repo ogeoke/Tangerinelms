@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * The look of the "columns" step of the report builder: the time period in one row, the columns in groups with a search box, what is chosen on the

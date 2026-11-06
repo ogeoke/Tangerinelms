@@ -1,9 +1,9 @@
 <?php
 
-namespace FormaLms\lib\Services\Reports;
+namespace Tangerine365\lib\Services\Reports;
 
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
 class ReportService implements Accessible
 {
@@ -20,7 +20,7 @@ class ReportService implements Accessible
 
     public function __construct()
     {
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function getAccessList($resourceId): array
@@ -78,7 +78,7 @@ class ReportService implements Accessible
                 break;
         }
         $reportTempData[$filter][$keyUsers] = $selection;
-        $reportTempData[$filter][$keyAll] = (\FormaLms\lib\Get::req('all_idst', DOTY_INT, 0) > 0 ? true : false);
+        $reportTempData[$filter][$keyAll] = (\Tangerine365\lib\Get::req('all_idst', DOTY_INT, 0) > 0 ? true : false);
         //non utilizzato la selezione viene inviata per intero
         $reportTempData['id_report'] = $this->reportType;
         $this->session->set(self::_REPORT_SESSION, $reportTempData);

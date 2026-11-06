@@ -1,6 +1,6 @@
 <?php
 
-include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
 $csvUrl = 'index.php?r=coursestats/export_csv2&id_user=' . (int) $id_user;
 $xlsUrl = 'index.php?r=coursestats/export_xls2&id_user=' . (int) $id_user;

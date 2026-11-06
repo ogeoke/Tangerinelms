@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class PrecompileLms extends Model
 {
@@ -21,7 +22,7 @@ class PrecompileLms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->error = false;
         $this->pmodel = new PrivacypolicyAdm();
         parent::__construct();
@@ -29,18 +30,18 @@ class PrecompileLms extends Model
 
     public function compileRequired()
     {
-        // get privacy_policy --> con questo non funziona -->setting FormaLms\lib\Get::sett('privacy_policy', 'off')
+        // get privacy_policy --> con questo non funziona -->setting Tangerine365\lib\Get::sett('privacy_policy', 'off')
         $query = ' SELECT param_value FROM %adm_setting'
         . " WHERE param_name = 'privacy_policy'"
         . ' ORDER BY pack, sequence';
         $privacy_policy = $this->db->fetch_row(sql_query($query))[0];
 
 
-        if (FormaLms\lib\Get::sett('request_mandatory_fields_compilation', 'off') == 'off' && $privacy_policy == 'off') {
+        if (Tangerine365\lib\Get::sett('request_mandatory_fields_compilation', 'off') == 'off' && $privacy_policy == 'off') {
             return false;
         }
 
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $policy_checked = $this->getAcceptingPolicy($id_user);
 
         if ($privacy_policy == 'off') {
@@ -48,7 +49,7 @@ class PrecompileLms extends Model
         }
 
         $fields_checked = true;
-        if (FormaLms\lib\Get::sett('request_mandatory_fields_compilation', 'on') == 'on') {
+        if (Tangerine365\lib\Get::sett('request_mandatory_fields_compilation', 'on') == 'on') {
             require_once _adm_ . '/lib/lib.field.php';
             $fieldlist = new FieldList();
 
@@ -72,7 +73,7 @@ class PrecompileLms extends Model
         if (!$language) {
             $language = Lang::get();
         }
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         //retrieve the translation from DB
         $pmodel = new PrivacypolicyAdm();
@@ -108,7 +109,7 @@ class PrecompileLms extends Model
     {
         //initialize output
         $output = -1;
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $pmodel = new PrivacypolicyAdm();
         $policies = $pmodel->getUserPolicy($id_user);
@@ -146,13 +147,13 @@ class PrecompileLms extends Model
             // set value in DB - new method
             $query = 'INSERT INTO %adm_privacypolicy_user (id_policy, idst, accept_date) VALUES (' . (int) $id_policy . ', ' . (int) $id_user . ", '" . date('Y-m-d H:i:s') . "' ) ";
             $res = sql_query($query);
-            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Accepted', [
+            \Tangerine365\lib\Audit\AuditLog::record('Privacy Policy Accepted', [
                 'summary' => $res ? 'User accepted the privacy policy' : 'Privacy policy acceptance could not be saved',
                 'event_type' => 'privacy.policy_accepted',
                 'category' => 'privacy',
-                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', (int) $id_policy, null, ['label' => 'Privacy Policy']),
-                'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+                'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('privacy_policy', (int) $id_policy, null, ['label' => 'Privacy Policy']),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)],
                 'related_label' => 'User',
             ]);
         }
@@ -230,13 +231,13 @@ class PrecompileLms extends Model
             $tb_home = 'tb_elearning';
         }
 
-        if (FormaLms\lib\Get::sett('home_page_option') == 'catalogue') {
+        if (Tangerine365\lib\Get::sett('home_page_option') == 'catalogue') {
             $url = 'lms/catalog/show';
         } else {
-            if (FormaLms\lib\Get::sett('on_usercourse_empty') == 'off') {
+            if (Tangerine365\lib\Get::sett('on_usercourse_empty') == 'off') {
                 $url = $array_tab[$tb_home];
             } else {
-                $a = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                $a = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
                 $q = 'Select count(*) from learning_courseuser where idUser =' . $a;
                 list($n) = sql_fetch_row(sql_query($q));
                 if ($n == 0) { //showing catalogue if no enrollment
@@ -252,7 +253,7 @@ class PrecompileLms extends Model
 
     public function getForceChangeUser()
     {
-        $a = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $a = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $q = 'Select force_change from core_user where idst=' . $a;
         list($n) = sql_fetch_row(sql_query($q));
 

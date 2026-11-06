@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class SchedulerAdmController extends AdmController
 {
@@ -33,7 +33,7 @@ class SchedulerAdmController extends AdmController
 
         $tasks = $this->model->getAllTasks();
         $stats = $this->model->getTaskStats();
-        $msg = FormaLms\lib\Get::req('msg', DOTY_STRING, '');
+        $msg = Tangerine365\lib\Get::req('msg', DOTY_STRING, '');
 
         $message = '';
         $messageType = 'info';
@@ -79,7 +79,7 @@ class SchedulerAdmController extends AdmController
             exit;
         }
 
-        $taskId = FormaLms\lib\Get::req('taskId', DOTY_INT);
+        $taskId = Tangerine365\lib\Get::req('taskId', DOTY_INT);
 
         if (empty($taskId)) {
             Util::jump_to('index.php?r=adm/scheduler/show&msg=invalid_data');
@@ -108,14 +108,14 @@ class SchedulerAdmController extends AdmController
             exit;
         }
 
-        $taskId = FormaLms\lib\Get::req('taskId', DOTY_INT);
-        $enabled = FormaLms\lib\Get::req('enabled', DOTY_INT, 0);
-        $intervalMinutes = FormaLms\lib\Get::req('interval_minutes', DOTY_STRING, '');
+        $taskId = Tangerine365\lib\Get::req('taskId', DOTY_INT);
+        $enabled = Tangerine365\lib\Get::req('enabled', DOTY_INT, 0);
+        $intervalMinutes = Tangerine365\lib\Get::req('interval_minutes', DOTY_STRING, '');
 
         // If the client didn't post interval_minutes (e.g. JS disabled), support value+unit fallback
         if (empty($intervalMinutes)) {
-            $intervalValue = FormaLms\lib\Get::req('interval_value', DOTY_INT, 0);
-            $intervalUnit = FormaLms\lib\Get::req('interval_unit', DOTY_STRING, 'minutes');
+            $intervalValue = Tangerine365\lib\Get::req('interval_value', DOTY_INT, 0);
+            $intervalUnit = Tangerine365\lib\Get::req('interval_unit', DOTY_STRING, 'minutes');
             if (!empty($intervalValue) && is_numeric($intervalValue) && (int)$intervalValue > 0) {
                 $v = (int)$intervalValue;
                 switch ($intervalUnit) {
@@ -152,12 +152,12 @@ class SchedulerAdmController extends AdmController
         $auditOld = $this->model->getTaskById($taskId) ?: [];
         if ($this->model->updateTask($taskId, $enabled, $intervalMinutes)) {
             $auditNew = ['enabled' => $enabled, 'interval_minutes' => $intervalMinutes];
-            \FormaLms\lib\Audit\AuditLog::record('Scheduler Task Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('Scheduler Task Update', [
                 'summary' => 'Scheduler task configuration updated',
                 'event_type' => 'scheduler_task.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('scheduler_task', $taskId, $auditOld['task_name'] ?? null, ['label' => 'Scheduler Task']),
-                'changes' => \FormaLms\lib\Audit\AuditLog::diff(array_intersect_key($auditOld, $auditNew), $auditNew, ['labels' => ['enabled' => 'Enabled', 'interval_minutes' => 'Interval (minutes)']]),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('scheduler_task', $taskId, $auditOld['task_name'] ?? null, ['label' => 'Scheduler Task']),
+                'changes' => \Tangerine365\lib\Audit\AuditLog::diff(array_intersect_key($auditOld, $auditNew), $auditNew, ['labels' => ['enabled' => 'Enabled', 'interval_minutes' => 'Interval (minutes)']]),
             ]);
             Util::jump_to('index.php?r=adm/scheduler/show&msg=task_updated');
         } else {
@@ -174,7 +174,7 @@ class SchedulerAdmController extends AdmController
             die(json_encode(['success' => false, 'message' => 'Access denied']));
         }
 
-        $taskId = FormaLms\lib\Get::req('taskId', DOTY_INT);
+        $taskId = Tangerine365\lib\Get::req('taskId', DOTY_INT);
 
         if (empty($taskId)) {
             die(json_encode(['success' => false, 'message' => 'Invalid task ID']));
@@ -182,11 +182,11 @@ class SchedulerAdmController extends AdmController
 
         if ($this->model->toggleTask($taskId)) {
             $task = $this->model->getTaskById($taskId);
-            \FormaLms\lib\Audit\AuditLog::record($task['enabled'] ? 'Scheduler Task Enabled' : 'Scheduler Task Disabled', [
+            \Tangerine365\lib\Audit\AuditLog::record($task['enabled'] ? 'Scheduler Task Enabled' : 'Scheduler Task Disabled', [
                 'summary' => $task['enabled'] ? 'Scheduler task enabled' : 'Scheduler task disabled',
                 'event_type' => 'scheduler_task.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('scheduler_task', $taskId, $task['task_name'] ?? null, ['label' => 'Scheduler Task']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('scheduler_task', $taskId, $task['task_name'] ?? null, ['label' => 'Scheduler Task']),
             ]);
             die(json_encode([
                 'success' => true,
@@ -208,7 +208,7 @@ class SchedulerAdmController extends AdmController
         }
 
         // Verify CSRF token or get confirmation
-        $confirm = FormaLms\lib\Get::req('confirm', DOTY_INT, 0);
+        $confirm = Tangerine365\lib\Get::req('confirm', DOTY_INT, 0);
 
         if (!$confirm) {
             $this->render('confirm_reset');
@@ -216,11 +216,11 @@ class SchedulerAdmController extends AdmController
         }
 
         if ($this->model->resetAllTasks()) {
-            \FormaLms\lib\Audit\AuditLog::record('Scheduler Tasks Reset', [
+            \Tangerine365\lib\Audit\AuditLog::record('Scheduler Tasks Reset', [
                 'summary' => 'All scheduler tasks reset to default configuration',
                 'event_type' => 'scheduler_task.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('scheduler_task', null, 'All scheduler tasks', ['label' => 'Scheduler Task']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('scheduler_task', null, 'All scheduler tasks', ['label' => 'Scheduler Task']),
             ]);
             Util::jump_to('index.php?r=adm/scheduler/show&msg=task_reset');
         } else {

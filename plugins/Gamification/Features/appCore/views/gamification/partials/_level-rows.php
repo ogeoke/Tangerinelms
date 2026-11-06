@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Level Ladder rows, from LevelCatalogService::ladder() (ordered by
 // threshold; level_number is the position). Rendered with the page and
 // again for the JSON answer of every Levels write, so the table always

@@ -1,24 +1,25 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function organization_property(&$treeView, $idItem)
 {
     require_once _base_ . '/lib/lib.tab.php';
 
     $tv = new TabView('organization_properties', '#');
-    $lang = FormaLanguage::createInstance('organization', 'lms');
+    $lang = Tangerine365Language::createInstance('organization', 'lms');
 
     $tv->addTab(new TabElemDefault('prereqisites', $lang->def('_PREREQUISITES'), getPathImage() . 'organizations/prerequisites.gif'));
     $tv->addTab(new TabElemDefault('settings', $lang->def('_PROPERTIES'), getPathImage() . 'organizations/settings1.gif'));
@@ -143,7 +144,7 @@ function organization_property_settings(&$treeView, $idItem, &$form, &$lang)
 
     $isFolder = ($values['objectType'] === '');
     if (!$isFolder) {
-        if (\FormaLms\lib\Forma::course()->getValue('course_type') == 'classroom') {
+        if (\Tangerine365\lib\Tangerine365::course()->getValue('course_type') == 'classroom') {
             $GLOBALS['page']->add($form->getDropdown($lang->def('_PUBLISH'),
                                                 'publish_for',
                                                 'publish_for',
@@ -244,7 +245,7 @@ function organization_property_settings(&$treeView, $idItem, &$form, &$lang)
                                         $values['milestone']));
             $GLOBALS['page']->add('<br />');
 
-            $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+            $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
             $startFolder = $treeView->tdb->getMilestone('start', (int) $idCourse);
             $endFolder = $treeView->tdb->getMilestone('end', (int) $idCourse);
             $jsOut = '';
@@ -418,7 +419,7 @@ function organization_property_catalogation(&$treeView, $idItem, &$form, &$lang)
                                             )
                         );
 
-    $langArray = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $langArray = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
     if (isset($values['language'])) {
         $selLang = $values['language'];
     } else {
@@ -530,16 +531,16 @@ function organization_access(&$treeView, $idItem)
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.userselector.php';
     require_once _lms_ . '/lib/lib.repo.php';
-    $lang = FormaLanguage::createInstance('organization', 'lms');
+    $lang = Tangerine365Language::createInstance('organization', 'lms');
     $folder = $treeView->tdb->getFolderById($idItem);
 
     $user_select = new UserSelector();
     $user_select->learning_filter = 'course';
     $user_select->org_type = $folder->otherValues[REPOFIELDOBJECTTYPE];
 
-    $aclManager = new FormaACLManager();
+    $aclManager = new Tangerine365ACLManager();
     if (isset($_POST['okselector'])) {
-        $treeView->tdb->__setAccess($idItem, $user_select->getSelection($_POST), FormaLms\lib\Get::req('relation'));
+        $treeView->tdb->__setAccess($idItem, $user_select->getSelection($_POST), Tangerine365\lib\Get::req('relation'));
         Util::jump_to('index.php?modname=storage');
     } elseif (isset($_POST['cancelselector'])) {
         Util::jump_to('index.php?modname=storage');

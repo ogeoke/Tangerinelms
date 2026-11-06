@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-include_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_utils.php');
+include_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_utils.php');
 
 /**
  * @class CPManager
@@ -51,7 +52,7 @@ class CPManager
 
         if (strpos($filename, 'http') === 0) {
             // Remote manifest
-            require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.fsock_wrapper.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.fsock_wrapper.php');
             $fsock = new FSock();
             $contents = $fsock->send_request($filename, null, '');
             if (!$contents) {

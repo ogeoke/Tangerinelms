@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tmTabs = [
     'show' => [Plugin\TalentMarketplace\Support\Text::t('Vacancies'), 'index.php?r=lms/talentmarketplace/show'],
     'applications' => [Plugin\TalentMarketplace\Support\Text::t('My applications'), 'index.php?r=lms/talentmarketplace/applications'],

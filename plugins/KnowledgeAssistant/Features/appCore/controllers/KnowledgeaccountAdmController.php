@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/KnowledgeusageAdmController.php';
 
@@ -33,7 +33,7 @@ class KnowledgeaccountAdmController extends KnowledgeusageAdmController
             http_response_code(403);
             exit('Access denied.');
         }
-        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
     }
 
     public function show()

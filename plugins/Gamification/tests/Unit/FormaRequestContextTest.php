@@ -3,7 +3,7 @@
 namespace Plugin\Gamification\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Plugin\Gamification\Infrastructure\FormaRequestContext;
+use Plugin\Gamification\Infrastructure\Tangerine365RequestContext;
 
 /**
  * The plugin's request boundary against Forma's ACTUAL input escaping:
@@ -13,7 +13,7 @@ use Plugin\Gamification\Infrastructure\FormaRequestContext;
  * genuine backslashes kept - and nothing may be stripped when Forma did not
  * escape the request.
  */
-final class FormaRequestContextTest extends TestCase
+final class Tangerine365RequestContextTest extends TestCase
 {
     /** Values an admin or learner may legitimately type. */
     private const SENT = [
@@ -35,8 +35,8 @@ final class FormaRequestContextTest extends TestCase
         if (!is_file($file)) {
             self::markTestSkipped('Forma core (lib/lib.filterinput.php) is not available next to the plugin.');
         }
-        if (!defined('IN_FORMA')) {
-            define('IN_FORMA', true);
+        if (!defined('IN_TANGERINE365')) {
+            define('IN_TANGERINE365', true);
         }
         require_once $file;
         $saved = [$_GET, $_POST, $_COOKIE, $_SERVER];
@@ -58,8 +58,8 @@ final class FormaRequestContextTest extends TestCase
         $escaped = self::formaEscape(self::SENT);
         $this->assertSame("John\\'s Poll", $escaped['apostrophe'], 'the contract: Forma adds slashes');
         $this->assertSame('C:\\\\Training\\\\Course', $escaped['backslash'], 'a typed backslash is escaped to two');
-        $this->assertSame(self::SENT, FormaRequestContext::fromForma($escaped, true), 'every value restored exactly as typed');
-        $restored = FormaRequestContext::fromForma($escaped, true);
+        $this->assertSame(self::SENT, Tangerine365RequestContext::fromForma($escaped, true), 'every value restored exactly as typed');
+        $restored = Tangerine365RequestContext::fromForma($escaped, true);
         $this->assertSame(['operator' => 'equals', 'value' => 'John\'s "Course"'], json_decode($restored['json'], true), 'JSON from a builder decodes');
         $this->assertSame('C:\\Training\\Course', $restored['backslash'], 'genuine backslashes survive');
         $this->assertSame('Ẹ̀kọ́ & Training', $restored['unicode']);
@@ -67,7 +67,7 @@ final class FormaRequestContextTest extends TestCase
 
     public function testNothingIsStrippedWhenFormaDidNotEscape(): void
     {
-        $this->assertSame(self::SENT, FormaRequestContext::fromForma(self::SENT, false), 'an unescaped request keeps every backslash');
-        $this->assertFalse(FormaRequestContext::formaEscapedInput(), 'outside a Forma request (no Boot log), nothing is assumed escaped');
+        $this->assertSame(self::SENT, Tangerine365RequestContext::fromForma(self::SENT, false), 'an unescaped request keeps every backslash');
+        $this->assertFalse(Tangerine365RequestContext::formaEscapedInput(), 'outside a Forma request (no Boot log), nothing is assumed escaped');
     }
 }

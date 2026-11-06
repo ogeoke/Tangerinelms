@@ -110,7 +110,7 @@ final class OrganizerResolverClassifyTest extends TestCase
     }
 
     /**
-     * resolve() with creatorUserId = 0 never touches FormaUser/ACL (see
+     * resolve() with creatorUserId = 0 never touches Tangerine365User/ACL (see
      * OrganizerResolver::getInstructorEmail()'s own early-return), so its
      * no-instructor-email fallback paths are testable without a live app —
      * this is genuine coverage of resolve()'s public behavior, not just

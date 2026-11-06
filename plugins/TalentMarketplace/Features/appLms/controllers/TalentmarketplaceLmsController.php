@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\TalentMarketplace\Ai\AiAssist;
 use Plugin\TalentMarketplace\Repository\ApplicationRepository;
@@ -27,7 +27,7 @@ class TalentmarketplaceLmsController extends LmsController
     public function init()
     {
         \Plugin\TalentMarketplace\Plugin::bootstrap();
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!$user->isLoggedIn() || $user->isAnonymous()) {
             http_response_code(403);
             exit('Access denied.');
@@ -36,8 +36,8 @@ class TalentmarketplaceLmsController extends LmsController
             http_response_code(404);
             exit('The Talent Marketplace is not available.');
         }
-        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
-        \Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
+        \Util::get_js(\Tangerine365\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
     }
 
     public function viewPath()
@@ -216,7 +216,7 @@ class TalentmarketplaceLmsController extends LmsController
 
     private function userId(): int
     {
-        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     /** a change must be a POST with the session token */

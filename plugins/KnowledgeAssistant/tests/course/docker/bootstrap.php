@@ -2,7 +2,7 @@
 // Shims of the LMS database functions and settings, for running outside the LMS.
 
 namespace {
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 define('_files_', sys_get_temp_dir() . '/ca_files');
 define('_folder_lms_', 'appLms');
 mysqli_report(MYSQLI_REPORT_OFF);
@@ -40,7 +40,7 @@ function sql_column_exists($table, $column)
 
 }
 
-namespace FormaLms\lib {
+namespace Tangerine365\lib {
 
 class Get
 {

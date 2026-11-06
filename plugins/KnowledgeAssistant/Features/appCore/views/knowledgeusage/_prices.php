@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 // The super administrator's token prices: the bundles clients can buy, and what clients see when they pay by transfer.
 $from = $embedded ? '<input type="hidden" name="from" value="settings">' : '';
 $edit = $editTier;

@@ -1,8 +1,8 @@
 <?php
 
-namespace FormaLms\lib\CvImport;
+namespace Tangerine365\lib\CvImport;
 
-use FormaLms\lib\Helpers\ProfileCards;
+use Tangerine365\lib\Helpers\ProfileCards;
 
 /*
  * Tangerine365 - The E-Learning Suite

@@ -447,7 +447,7 @@
 
         function initiatePaystackPayment(packageId, frequency, amount) {
             let tx_ref = "T365-PAYSTACK-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
-            let customer_email = <?php echo json_encode(\FormaLms\lib\FormaUser::getCurrentUser()->getEmail()); ?>;
+            let customer_email = <?php echo json_encode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getEmail()); ?>;
             let customer_name = <?php echo json_encode($currentTenant['title']); ?>;
             let customer_id = <?php echo json_encode($currentTenant['tenant_id']); ?>;
             let paystack_public_key = <?php echo json_encode($paymentSettings['paystack_public_key']); ?>;
@@ -531,7 +531,7 @@
 
         function initiateFlutterwavePayment(packageId, frequency, amount) {
             let tx_ref = "T365-FWAVE-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
-            let customer_email = <?php echo json_encode(\FormaLms\lib\FormaUser::getCurrentUser()->getEmail()); ?>;
+            let customer_email = <?php echo json_encode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getEmail()); ?>;
             let customer_name = <?php echo json_encode($currentTenant['title']); ?>;
             let customer_id = <?php echo json_encode($currentTenant['tenant_id']); ?>;
             let flutterwave_public_key = <?php echo json_encode($paymentSettings['flutterwave_public_key']); ?>;

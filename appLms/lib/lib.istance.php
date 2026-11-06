@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @author        Fabio Pirovano <fabio@docebo.com>
@@ -32,20 +33,20 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 function createModule($module_name, $class_name = null, $fileName=null)
 {
     $module_name = preg_replace('/[^a-zA-Z0-9\-\_]+/', '', $module_name);
-    include_once \FormaLms\lib\Forma::include(dirname(__DIR__, 1) . '/class.module/', 'class.definition.php');
+    include_once \Tangerine365\lib\Tangerine365::include(dirname(__DIR__, 1) . '/class.module/', 'class.definition.php');
     $dirPath = dirname(__DIR__, 1) . '/class.module/';
     $fileName = !empty($fileName) ? $fileName : 'class.' . strtolower($module_name) . '.php';
 
     $class_name = !empty($class_name) ? $class_name : 'Module_' . ucfirst($module_name);
 
     if (file_exists($dirPath . $fileName)) {
-        include_once \FormaLms\lib\Forma::include($dirPath, $fileName);
+        include_once \Tangerine365\lib\Tangerine365::include($dirPath, $fileName);
     } else {
         $class_name = 'LmsModule';
     }
 
     if (checkIfPlugin($module_name) == 'plugin') {
-        $pluginClassPath = FormaLms\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
+        $pluginClassPath = Tangerine365\lib\Get::rel_path('plugins') . '/' . ucfirst($module_name) . '/class/class.' . strtolower($module_name) . '.php';
         if (file_exists($pluginClassPath) && !class_exists('Module_' . ucfirst($module_name))) {
             include_once $pluginClassPath;
         }

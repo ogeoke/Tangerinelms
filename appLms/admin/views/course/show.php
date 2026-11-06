@@ -107,7 +107,7 @@ $_tree_params = [
     "ajaxUrl" => "ajax.adm_server.php?r=" . $base_link_course . "/gettreedata",
     "treeClass" => "CourseFolderTree",
     "treeFile" =>
-        FormaLms\lib\Get::rel_path("lms") .
+        Tangerine365\lib\Get::rel_path("lms") .
         "/admin/views/course/coursefoldertree.js",
     "languages" => $languages,
     "initialSelectedNode" => $initial_selected_node,
@@ -315,7 +315,7 @@ if ($permissions["mod"]) {
     ];
 }
 
-if ($permissions["del"] && !FormaLms\lib\Get::cfg("demo_mode")) {
+if ($permissions["del"] && !Tangerine365\lib\Get::cfg("demo_mode")) {
     $columns_arr[] = [
         "key" => "del",
         "label" => '<i data-lucide="trash-2" title="' . Lang::t("_DEL", "course") . '"></i>',
@@ -357,9 +357,9 @@ $_table_params = [
     "id" => "course_table",
     "ajaxUrl" =>
         "ajax.adm_server.php?r=" . $base_link_course . "/getcourselist" .  (!empty($courseStatus) ? '&view=' . $courseStatus : ''),
-    "rowsPerPage" => FormaLms\lib\Get::sett("visuItem", 25),
+    "rowsPerPage" => Tangerine365\lib\Get::sett("visuItem", 25),
     "startIndex" => 0,
-    "results" => FormaLms\lib\Get::sett("visuItem", 25),
+    "results" => Tangerine365\lib\Get::sett("visuItem", 25),
     "sort" => "name",
     "dir" => "asc",
     "columns" => $event["columns"],

@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 require_once(_lms_ . '/admin/models/CommunicationAlms.php');
 /**
  * Class DashboardBlockNewsLms.
@@ -101,7 +102,7 @@ class DashboardBlockCommunicationLms extends DashboardBlockLms
   {
     $communication = [];
 
-    $communication = $this->model->findAllUnread(0, $limit, 'publish_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), ['viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(), 'only_to_read' => (bool) $only_to_read]);
+    $communication = $this->model->findAllUnread(0, $limit, 'publish_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), ['viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(), 'only_to_read' => (bool) $only_to_read]);
 
     return $communication;
   }

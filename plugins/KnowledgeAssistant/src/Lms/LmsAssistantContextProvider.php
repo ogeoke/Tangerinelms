@@ -6,9 +6,9 @@ final class LmsAssistantContextProvider
 {
     public function platformName(): string
     {
-        $name = trim((string)\FormaLms\lib\Get::sett('page_title', ''));
+        $name = trim((string)\Tangerine365\lib\Get::sett('page_title', ''));
         if ($name === '') {
-            $name = trim((string)\FormaLms\lib\Get::sett('title_organigram_chart', ''));
+            $name = trim((string)\Tangerine365\lib\Get::sett('title_organigram_chart', ''));
         }
         return $name !== '' ? $name : 'this learning platform';
     }

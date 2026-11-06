@@ -1,20 +1,21 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.object.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.object.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
 
 class Learning_Test extends Learning_Object
 {
@@ -71,7 +72,7 @@ class Learning_Test extends Learning_Object
 
         $res = sql_query("SELECT fileName, className FROM %lms_lo_types WHERE objectType = '" . $testObj->getObjectType() . "'");
         list($type_file, $type_class) = sql_fetch_row($res);
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $type_file);
 
         return new $type_class($id);
     }
@@ -104,9 +105,9 @@ class Learning_Test extends Learning_Object
     {
         $this->back_url = $back_url;
 
-//        \FormaLms\lib\Forma::removeErrors();
+//        \Tangerine365\lib\Tangerine365::removeErrors();
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/test.php');
         addtest($this);
     }
 
@@ -124,9 +125,9 @@ class Learning_Test extends Learning_Object
         $this->id = $id;
         $this->back_url = $back_url;
 
-//        \FormaLms\lib\Forma::removeErrors();
+//        \Tangerine365\lib\Tangerine365::removeErrors();
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/test.php');
         modtestgui($this);
     }
 
@@ -144,7 +145,7 @@ class Learning_Test extends Learning_Object
 
         $deleteFinalVote = 0;
         $deleteCourseReportIds = [];
-//        \FormaLms\lib\Forma::removeErrors();
+//        \Tangerine365\lib\Tangerine365::removeErrors();
 
         //cancello registro valutazioni
         //seleziono i record da course report attenzionando l'id del corso e il campo use for final
@@ -193,18 +194,18 @@ class Learning_Test extends Learning_Object
         }
         //deleting answer
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
-            \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+            \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
 
             $quest_obj = new $type_class( $idQuest );
             if (!$quest_obj->del()) {
-                \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
                 return false;
             }
             if (!sql_query("
 			DELETE FROM %lms_testtrack_quest
 			WHERE idQuest = '" . (int) $idQuest . "'")) {
-                \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
                 return false;
             }
@@ -214,24 +215,24 @@ class Learning_Test extends Learning_Object
             if (!sql_query('
 			DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page
 			WHERE idTrack IN ('" . implode(',', $id_tracks) . "') ")) {
-                \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
                 return false;
             }
         }
 
         if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testtrack WHERE idTest = '" . $id . "'")) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
             return false;
         }
         if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_testquest WHERE idTest = '" . $id . "'")) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
             return false;
         }
         if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_test WHERE idTest = '" . $id . "'")) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
             return false;
         }
@@ -331,7 +332,7 @@ class Learning_Test extends Learning_Object
             $new_id = $quest_obj->copy($id_new_test);
             if (!$new_id) {
                 $this->del($id_new_test);
-                \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE') . ' : ' . $type_class . '( ' . $idQuest . ' )');
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE') . ' : ' . $type_class . '( ' . $idQuest . ' )');
 
                 return false;
             }
@@ -373,7 +374,7 @@ class Learning_Test extends Learning_Object
      **/
     public function play($id, $id_param, $back_url)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/do.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/do.test.php');
 
         $this->id = $id;
         $this->back_url = $back_url;
@@ -547,7 +548,7 @@ class Learning_Test extends Learning_Object
 
     public function trackDetails($user, $org)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orgresults.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orgresults.php');
         getCompilationTable($user, $org);
     }
 }

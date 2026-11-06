@@ -116,7 +116,7 @@ class MaterialReader extends SqlRepository
             return ['text' => '', 'note' => 'The file is missing.'];
         }
         $description = MaterialText::fromHtml((string)$row['description']);
-        $folder = rtrim(_files_, '/\\') . '/' . _folder_lms_ . '/' . trim((string)\FormaLms\lib\Get::sett('pathlesson', 'item/'), '/\\');
+        $folder = rtrim(_files_, '/\\') . '/' . _folder_lms_ . '/' . trim((string)\Tangerine365\lib\Get::sett('pathlesson', 'item/'), '/\\');
         $extractor = new FileTextExtractor($folder);
         $name = basename((string)$row['path']);
         $attachment = ['original_filename' => $name, 'stored_filename' => $name];

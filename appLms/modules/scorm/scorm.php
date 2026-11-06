@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @module scorm.php
@@ -29,8 +30,8 @@ function additem($object_item)
 {
     //checkPerm( 'view', FALSE, 'storage' );
 
-    $lang = FormaLanguage::createInstance('scorm', 'lms');
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.form.php');
+    $lang = Tangerine365Language::createInstance('scorm', 'lms');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.form.php');
     $form = new Form();
 
     // effective limit = the smaller of what PHP accepts for one upload and for the whole request
@@ -61,7 +62,7 @@ function additem($object_item)
         '<div class="si-head"><div>'
         . '<h2 class="si-sub">SCORM 1.2 and 2004 importer</h2>'
         . '<p class="si-desc">Upload a SCORM package (.zip or .pif) to import the learning object into the course. The package will be validated before import.</p>'
-        . '</div><div>' . (Events::trigger('lms.scorm.create.actions', ['idCourse' => (int) \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'), 'actions' => ''])['actions'] ?? '') . '<a class="si-back" href="' . $backUrl . '">' . $ico['back'] . '<span>' . $lang->getLangText('_BACK_TOLIST') . '</span></a></div></div>'
+        . '</div><div>' . (Events::trigger('lms.scorm.create.actions', ['idCourse' => (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'), 'actions' => ''])['actions'] ?? '') . '<a class="si-back" href="' . $backUrl . '">' . $ico['back'] . '<span>' . $lang->getLangText('_BACK_TOLIST') . '</span></a></div></div>'
     );
 
     $GLOBALS['page']->add(
@@ -201,11 +202,11 @@ function insitem()
     // check permissions (if needed)
     //checkPerm( 'view', FALSE, 'storage' );
 
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/RendererDb.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/CPManager.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.upload.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/RendererDb.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/CPManager.php');
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     $idCourse = $session->get('idCourse');
     $back_url = html_entity_decode(
@@ -222,14 +223,14 @@ function insitem()
     // PHP drops $_POST and $_FILES entirely when the body is larger than post_max_size
     if (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         $msg = 'The uploaded file exceeds the maximum allowed size.';
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg, '', 'File too large');
     }
 
     // Check if a file is uploaded
     if (($_FILES['attach']['name'] ?? '') == '') {
         $msg = Lang::t('_FILEUNSPECIFIED');
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
@@ -239,14 +240,14 @@ function insitem()
             ? 'Uploaded file exceeds the maximum allowed size.'
             : 'File upload failed. Please try again.';
 
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to($back_url . '&create_result=0');
     }
 
     if (!in_array(strtolower(pathinfo($_FILES['attach']['name'], PATHINFO_EXTENSION)), ['zip', 'pif'], true)) {
         $msg = 'Only .zip and .pif SCORM packages can be uploaded.';
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg, '', 'Unsupported file type');
         Util::jump_to('' . $back_url . '&create_result=0');
     }
@@ -254,7 +255,7 @@ function insitem()
     // Validate the SCORM package
     if (!Validator::validateScorm($_FILES['attach']['tmp_name'])) {
         $msg = 'Invalid file type specified';
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
@@ -262,23 +263,23 @@ function insitem()
     // Check if it's an executable or web app file
     if (Validator::isExecutableOrWebAppFile($_FILES['attach']['tmp_name'])) {
         $msg = 'Suspicious file type detected';
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
     // Reject the whole package if it carries scripts or unsafe paths
     if (($rejection = Validator::scormZipRejection($_FILES['attach']['tmp_name'])) !== null) {
-        \FormaLms\lib\Forma::addError($rejection);
+        \Tangerine365\lib\Tangerine365::addError($rejection);
         scorm_ajax_response($isAjax, false, $rejection);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
     // Define the path and file saving mechanism
-    $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
+    $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . Tangerine365\lib\Get::sett('pathscorm'));
     // the stored copy is always <sanitized base name>.zip, whatever extension the client sent
     $safeName = substr(sanitize_filename(str_replace('.', '_', pathinfo($_FILES['attach']['name'], PATHINFO_FILENAME))), 0, 100) . '.zip';
-    $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
+    $savefile = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
 
     $isScorm = true;
     $extractedDir = null;
@@ -297,7 +298,7 @@ function insitem()
         logError($uploadResponse);
         if (!$uploadResponse['success'] || empty($uploadResponse['data']['file']['path'])) {
             $msg = 'Upload failed';
-            \FormaLms\lib\Forma::addError($msg);
+            \Tangerine365\lib\Tangerine365::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         }
@@ -311,14 +312,14 @@ function insitem()
             if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
                 sl_close_fileoperations();
                 $msg = Lang::t('_ERROR_UPLOAD');
-                \FormaLms\lib\Forma::addError($msg);
+                \Tangerine365\lib\Tangerine365::addError($msg);
                 scorm_ajax_response($isAjax, false, $msg);
                 Util::jump_to('' . $back_url . '&create_result=0');
             }
         } else {
             sl_close_fileoperations();
             $msg = Lang::t('_ERROR_UPLOAD');
-            \FormaLms\lib\Forma::addError($msg);
+            \Tangerine365\lib\Tangerine365::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         }
@@ -334,7 +335,7 @@ function insitem()
             foreach ($zip_content as $file_info) {
                 if (strpos($file_info['filename'], '../') !== false) {
                     $msg = Lang::t('_ERROR_UPLOAD');
-                    \FormaLms\lib\Forma::addError($msg);
+                    \Tangerine365\lib\Tangerine365::addError($msg);
                     scorm_ajax_response($isAjax, false, $msg);
                     Util::jump_to('' . $back_url . '&create_result=0');
                 }
@@ -347,7 +348,7 @@ function insitem()
             if (Util::exceed_quota(false, (int)$quota, (int)$used, (int)$zip_extracted_size)) {
                 sl_unlink($path . $savefile);
                 $msg = Lang::t('_QUOTA_EXCEDED', 'course');
-                \FormaLms\lib\Forma::addError($msg);
+                \Tangerine365\lib\Tangerine365::addError($msg);
                 scorm_ajax_response($isAjax, false, $msg);
                 Util::jump_to('' . $back_url . '&create_result=0');
             }
@@ -370,7 +371,7 @@ function insitem()
             $releaseQuota();
             sl_unlink($path . $savefile);
             sl_close_fileoperations();
-            \FormaLms\lib\Forma::addError($rejection);
+            \Tangerine365\lib\Tangerine365::addError($rejection);
             scorm_ajax_response($isAjax, false, $rejection);
             Util::jump_to('' . $back_url . '&create_result=0');
         }
@@ -393,7 +394,7 @@ function insitem()
             sl_unlink($path . $savefile);
             sl_close_fileoperations();
             $msg = Lang::t('_ERROR_UPLOAD');
-            \FormaLms\lib\Forma::addError($msg);
+            \Tangerine365\lib\Tangerine365::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         }
@@ -415,7 +416,7 @@ function insitem()
             $releaseQuota();
         }
         [$title, $msg] = scorm_safe_package_error($cpm->errCode);
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg, '', $title, $cpm->errCode);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
@@ -426,12 +427,12 @@ function insitem()
         . " ('" . sanitizeData($cpm->identifier)
         . $insert_furl
         . "','" . sanitizeData($cpm->defaultOrg)
-        . "','" . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
+        . "','" . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()
         . "','" . $cpm->scorm_version
         . "')";
     if (!($result = sql_query($query))) {
         $msg = Lang::t('_OPERATION_FAILURE', 'standard');
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
@@ -447,7 +448,7 @@ function insitem()
         }
     });
 
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Creation', 'SCORM package uploaded', 'learning_object.created', 'scormorg', $idscorm_package, $_REQUEST['title'] ?? null);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Creation', 'SCORM package uploaded', 'learning_object.created', 'scormorg', $idscorm_package, $_REQUEST['title'] ?? null);
 
     // Create the resources entries
     for ($i = 0; $i < $cpm->GetResourceNumber(); ++$i) {
@@ -462,12 +463,12 @@ function insitem()
 
         if (!$result) {
             $msg = Lang::t('_OPERATION_FAILURE', 'standard');
-            \FormaLms\lib\Forma::addError($msg);
+            \Tangerine365\lib\Tangerine365::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         } elseif (sql_affected_rows() == 0) {
             $msg = Lang::t('_OPERATION_FAILURE', 'standard');
-            \FormaLms\lib\Forma::addError($msg);
+            \Tangerine365\lib\Tangerine365::addError($msg);
             scorm_ajax_response($isAjax, false, $msg);
             Util::jump_to('' . $back_url . '&create_result=0');
         }
@@ -489,7 +490,7 @@ function insitem()
     if ($so->err_code > 0) {
         logError('SCORM import failed: ' . $so->getErrorText() . ' [' . $so->getErrorCode() . ']');
         [$title, $msg] = scorm_safe_package_error($so->getErrorCode());
-        \FormaLms\lib\Forma::addError($msg);
+        \Tangerine365\lib\Tangerine365::addError($msg);
         scorm_ajax_response($isAjax, false, $msg, '', $title, $so->getErrorCode());
         Util::jump_to('' . $back_url . '&create_result=0');
     }
@@ -503,11 +504,11 @@ function insitem()
 }
 
 function updateitem(){
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/RendererDb.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/CPManager.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.upload.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/RendererDb.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/CPManager.php');
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     $idCourse = $session->get('idCourse');
     $back_url = html_entity_decode(
@@ -519,41 +520,41 @@ function updateitem(){
 
     // there is a file?
     if ($_FILES['attach']['name'] == '') {
-        \FormaLms\lib\Forma::addError(Lang::t('_FILEUNSPECIFIED'));
+        \Tangerine365\lib\Tangerine365::addError(Lang::t('_FILEUNSPECIFIED'));
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
     if(!Validator::validateScorm($_FILES['attach']['tmp_name'])){
-        \FormaLms\lib\Forma::addError('Invalid File Type Secified');
+        \Tangerine365\lib\Tangerine365::addError('Invalid File Type Secified');
         Util::jump_to('' . $back_url . '&create_result=0');
     }
     if(Validator::isExecutableOrWebAppFile($_FILES['attach']['tmp_name'])){
-        \FormaLms\lib\Forma::addError('Suspicious File Type Detected');
+        \Tangerine365\lib\Tangerine365::addError('Suspicious File Type Detected');
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
     if (($rejection = Validator::scormZipRejection($_FILES['attach']['tmp_name'])) !== null) {
-        \FormaLms\lib\Forma::addError($rejection);
+        \Tangerine365\lib\Tangerine365::addError($rejection);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
-    $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
+    $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . Tangerine365\lib\Get::sett('pathscorm'));
 
     // the stored copy is always <sanitized base name>.zip, whatever extension the client sent
     $safeName = substr(sanitize_filename(str_replace('.', '_', pathinfo($_FILES['attach']['name'], PATHINFO_FILENAME))), 0, 100) . '.zip';
-    $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
+    $savefile = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
     if (!file_exists(_files_ . $path . $savefile)) {
         sl_open_fileoperations();
         if (!sl_upload($_FILES['attach']['tmp_name'], $path . $savefile)) {
             //if( !move_uploaded_file($_FILES['attach']['tmp_name'], _files_.$path.$savefile ) ) {
             sl_close_fileoperations();
-            \FormaLms\lib\Forma::addError(Lang::t('_ERROR_UPLOAD'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_ERROR_UPLOAD'));
             Util::jump_to('' . $back_url . '&create_result=0');
         }
     }
     else {
         sl_close_fileoperations();
-        \FormaLms\lib\Forma::addError(Lang::t('_ERROR_UPLOAD'));
+        \Tangerine365\lib\Tangerine365::addError(Lang::t('_ERROR_UPLOAD'));
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
@@ -570,7 +571,7 @@ function updateitem(){
         $zip_extracted_size = 0;
         foreach ($zip_content as $file_info) {
             if (strpos($file_info['filename'], '../') !== false) {
-                \FormaLms\lib\Forma::addError(Lang::t('_ERROR_UPLOAD'));
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_ERROR_UPLOAD'));
 
                 Util::jump_to('' . $back_url . '&create_result=0');
             }
@@ -582,7 +583,7 @@ function updateitem(){
 
         if (Util::exceed_quota(false, (int)$quota, (int)$used, (int)$zip_extracted_size)) {
             sl_unlink($path . $savefile);
-            \FormaLms\lib\Forma::addError(Lang::t('_QUOTA_EXCEDED'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_QUOTA_EXCEDED'));
             Util::jump_to('' . $back_url . '&create_result=0');
         }
         $GLOBALS['course_descriptor']->addFileToUsedSpace(false, $zip_extracted_size);
@@ -600,7 +601,7 @@ function updateitem(){
         recursiveRmdir(_files_ . $filepath);
         sl_unlink($path . $savefile);
         sl_close_fileoperations();
-        \FormaLms\lib\Forma::addError($rejection);
+        \Tangerine365\lib\Tangerine365::addError($rejection);
         Util::jump_to('' . $back_url . '&edit_result=0');
     }
 
@@ -619,7 +620,7 @@ function updateitem(){
 
     if ($zip->errorCode() != PCLZIP_ERR_NO_ERROR && $zip->errorCode() != 1) {
         sl_unlink($path . $savefile);
-        \FormaLms\lib\Forma::addError(Lang::t('_ERROR_UPLOAD'));
+        \Tangerine365\lib\Tangerine365::addError(Lang::t('_ERROR_UPLOAD'));
         sl_close_fileoperations();
 
         Util::jump_to('' . $back_url . '&edit_result=0');
@@ -633,33 +634,33 @@ function updateitem(){
     // try to open content package
     if (!$cpm->Open(_files_ . $filepath)) {
         recursiveRmdir(_files_ . $filepath);
-        \FormaLms\lib\Forma::addError('Error1: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
+        \Tangerine365\lib\Tangerine365::addError('Error1: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
         Util::jump_to('' . $back_url . '&edit_result=0');
     }
     // and parse the manifest
     if (!$cpm->ParseManifest()) {
         recursiveRmdir(_files_ . $filepath);
-        \FormaLms\lib\Forma::addError('Error2: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
+        \Tangerine365\lib\Tangerine365::addError('Error2: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
         Util::jump_to('' . $back_url . '&edit_result=0');
     }
 
     $oldCpm = new CPManager();
     if (!$oldCpm->Open(_files_ . $oldfilepath)) {
         recursiveRmdir(_files_ . $filepath);
-        \FormaLms\lib\Forma::addError('Error3: ' . $oldCpm->errText . ' [' . $oldCpm->errCode . ']');
+        \Tangerine365\lib\Tangerine365::addError('Error3: ' . $oldCpm->errText . ' [' . $oldCpm->errCode . ']');
         Util::jump_to('' . $back_url . '&edit_result=0');
     }
 
      if (!$oldCpm->ParseManifest()) {
          recursiveRmdir(_files_ . $filepath);
-         \FormaLms\lib\Forma::addError('Error4: ' . $oldCpm->errText . ' [' . $cpm->errCode . ']');
+         \Tangerine365\lib\Tangerine365::addError('Error4: ' . $oldCpm->errText . ' [' . $cpm->errCode . ']');
          Util::jump_to('' . $back_url . '&edit_result=0');
      }
 
     //update entry in content package table
-    $query = "UPDATE %lms_scorm_package SET path='" . str_replace("'", "\'", $savefile) . STRPOSTCONTENT . "', idpackage='" . sanitizeData($cpm->identifier) ."',defaultOrg='" . sanitizeData($cpm->defaultOrg) ."',idUser='".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."',scormVersion='" . $cpm->scorm_version . "' WHERE idscorm_package='$idscorm_package'";
+    $query = "UPDATE %lms_scorm_package SET path='" . str_replace("'", "\'", $savefile) . STRPOSTCONTENT . "', idpackage='" . sanitizeData($cpm->identifier) ."',defaultOrg='" . sanitizeData($cpm->defaultOrg) ."',idUser='".(int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()."',scormVersion='" . $cpm->scorm_version . "' WHERE idscorm_package='$idscorm_package'";
      if (!($result = sql_query($query))) {
-         \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
+         \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
          Util::jump_to('' . $back_url . '&edit_result=0');
      }
 
@@ -667,7 +668,7 @@ function updateitem(){
 
 //     if($cpm->identifier != $oldCpm->identifier){
 //         recursiveRmdir(_files_ . $newFilepath);
-//         \FormaLms\lib\Forma::addError('Error: Scorm package manifest ID mismatched');
+//         \Tangerine365\lib\Tangerine365::addError('Error: Scorm package manifest ID mismatched');
 //         Util::jump_to('' . $back_url . '&edit_result=0');
 //     }
 
@@ -709,14 +710,14 @@ function updateitem(){
         $result = sql_query($query);
 
         if (!$result || sql_affected_rows() == 0) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
             Util::jump_to($back_url . '&edit_result=0');
         }
     }
 
      sql_query("UPDATE %lms_scorm_organizations SET org_identifier='".$cpm->defaultOrg."', title='" . sanitizeData($scorm_title) . "' WHERE idscorm_package=$idscorm_package");
 
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Update', 'SCORM package re-uploaded', 'learning_object.updated', 'scormorg', $idscorm_package, $scorm_title, ['context' => ['File Name' => $_FILES['attach']['name'] ?? null]]);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Update', 'SCORM package re-uploaded', 'learning_object.updated', 'scormorg', $idscorm_package, $scorm_title, ['context' => ['File Name' => $_FILES['attach']['name'] ?? null]]);
 
     Util::jump_to('' . $back_url . '&id_lo=' . $idscorm_package . '&edit_result=0');
 
@@ -726,9 +727,9 @@ function moditem($object_item)
 {
     checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('scorm', 'lms');
+    $lang = Tangerine365Language::createInstance('scorm', 'lms');
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
     //area title
     $query = 'SELECT idOrg ' .
@@ -736,7 +737,7 @@ function moditem($object_item)
         ' WHERE idResource = ' . (int) $object_item->id . " AND objectType = 'scormorg' ";
     list($id_reference) = sql_fetch_row(sql_query($query));
 
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.table.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.table.php');
     $tb = new Table();
     $h_type = ['', ''];
     $h_content = [
@@ -753,14 +754,14 @@ function moditem($object_item)
         ' ORDER BY idscorm_item ';
 
     $res = sql_query($qry);
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
     while ($row = sql_fetch_row($res)) {
         $line = [];
         $line[] = $row[2];
         $line[] = ($row[1] != 0
-            ? FormaLms\lib\Get::abs_path('lms') . '/index.php?id_course=' . $idCourse . '&amp;act=playsco&amp;courseid=' . $idCourse . '&amp;id_item=' . $id_reference . '&amp;chapter=' . $row[0] . ''
+            ? Tangerine365\lib\Get::abs_path('lms') . '/index.php?id_course=' . $idCourse . '&amp;act=playsco&amp;courseid=' . $idCourse . '&amp;id_item=' . $id_reference . '&amp;chapter=' . $row[0] . ''
             : '');
         $tb->addBody($line);
     }
@@ -785,11 +786,11 @@ function modscorm($object_item)
 {
     //checkPerm('view', false, 'storage');
 
-    $lang = FormaLanguage::createInstance('scorm', 'lms');
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.form.php');
+    $lang = Tangerine365Language::createInstance('scorm', 'lms');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.form.php');
     $form = new Form();
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
     $qry = 'SELECT sp.* ' .
@@ -798,7 +799,7 @@ function modscorm($object_item)
         '';
 
     $res = sql_query($qry);
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
     $row = sql_fetch_assoc($res);
@@ -825,9 +826,9 @@ function export_scorm()
 {
     try {
 
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, false);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, false);
         $back_url = 'index.php?r=lms/lomanager/completeAction&amp;edit_result=0';
-        $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
+        $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . Tangerine365\lib\Get::sett('pathscorm'));
 
         if (empty($id)) {
             throw new Exception('Missing SCORM organization ID');
@@ -894,7 +895,7 @@ function play($aidResource, $aidReference, $aback_url, $aautoplay, $aplayertempl
     $GLOBALS['autoplay'] = $aautoplay;
     $GLOBALS['playertemplate'] = $aplayertemplate;
     $GLOBALS['environment'] = $environment;
-    require \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_frameset.php');
+    require \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_frameset.php');
 }
 
 function _scorm_deleteitem($idscorm_package, $idscorm_organization, $erasetrackcontent = false)
@@ -923,8 +924,8 @@ function _scorm_deleteitem($idscorm_package, $idscorm_organization, $erasetrackc
         or exit(sql_error());
 
         list($path) = sql_fetch_row($rs);
-        $scopath = str_replace('\\', '/', _files_ . '/appLms/' . FormaLms\lib\Get::sett('pathscorm'));
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $scopath = str_replace('\\', '/', _files_ . '/appLms/' . Tangerine365\lib\Get::sett('pathscorm'));
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $idCourse = $session->get('idCourse');
         /* remove all zip directory */
         if (file_exists($scopath . $path)) {
@@ -932,9 +933,9 @@ function _scorm_deleteitem($idscorm_package, $idscorm_organization, $erasetrackc
             $rs = sql_query('SELECT idscorm_package FROM %lms_scorm_package'
                 . " WHERE path = '" . $path . "'");
             if (sql_num_rows($rs) == 1) {
-                $size = FormaLms\lib\Get::dir_size($scopath . $path);
+                $size = Tangerine365\lib\Get::dir_size($scopath . $path);
 
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_utils.php'); // for del tree
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_utils.php'); // for del tree
                 delDirTree($scopath . $path);
 
                 if (isset($idCourse) && defined('LMS')) {
@@ -950,25 +951,25 @@ function _scorm_deleteitem($idscorm_package, $idscorm_organization, $erasetrackc
         sql_query('DELETE FROM %lms_scorm_package WHERE idscorm_package=' . $idscorm_package);
     }
 
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Deletion', 'SCORM package deleted', 'learning_object.deleted', 'scormorg', $idscorm_package);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Deletion', 'SCORM package deleted', 'learning_object.deleted', 'scormorg', $idscorm_package);
 }
 
 function _scorm_copyitem($idscorm_package, $idscorm_organization)
 {
-    require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.upload.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/RendererDb.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/CPManager.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.upload.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/RendererDb.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/CPManager.php');
 
     if (($rs = sql_query('SELECT path FROM %lms_scorm_package '
             . "WHERE idscorm_package='"
             . (int) $idscorm_package . "'")) === false) {
-        \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'standard') . ': ' . sql_error());
+        \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'standard') . ': ' . sql_error());
 
         return false;
     }
 
     list($path) = sql_fetch_row($rs);
-    $scopath = str_replace('\\', '/', _files_ . '/appLms/' . FormaLms\lib\Get::sett('pathscorm'));
+    $scopath = str_replace('\\', '/', _files_ . '/appLms/' . Tangerine365\lib\Get::sett('pathscorm'));
 
     /* copy package record */
     $rs_package = sql_query("SELECT idpackage,idProg,'" . $path . "',defaultOrg,idUser,scormVersion "
@@ -991,7 +992,7 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
 
     $new_idscorm_package = sql_insert_id();
 
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Cloning', 'SCORM package copied', 'learning_object.copied', 'scormorg', $new_idscorm_package, null, ['context' => ['Copied From Package ID' => $idscorm_package]]);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Cloning', 'SCORM package copied', 'learning_object.copied', 'scormorg', $new_idscorm_package, null, ['context' => ['Copied From Package ID' => $idscorm_package]]);
 
     /* copy resources */
     $rs_resources = sql_query(" SELECT idsco,'" . $new_idscorm_package . "',scormtype,href "
@@ -1015,14 +1016,14 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
     $cpm = new CPManager();
     // try to open content package
     if (!$cpm->Open($scopath . $path)) {
-        \FormaLms\lib\Forma::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
+        \Tangerine365\lib\Tangerine365::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
 
         return false;
     }
 
     // and parse the manifest
     if (!$cpm->ParseManifest()) {
-        \FormaLms\lib\Forma::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
+        \Tangerine365\lib\Tangerine365::addError('Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
 
         return false;
     }
@@ -1044,7 +1045,7 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
 
     $so = new Scorm_Organization($org_identifier, $new_idscorm_package, $GLOBALS['dbConn']);
     if ($so->err_code > 0) {
-        \FormaLms\lib\Forma::addError('Error: ' . $so->getErrorText() . ' [' . $so->getErrorCode() . ']');
+        \Tangerine365\lib\Tangerine365::addError('Error: ' . $so->getErrorText() . ' [' . $so->getErrorCode() . ']');
 
         return false;
     } else {
@@ -1083,19 +1084,19 @@ if (isset($GLOBALS['op'])) {
 
             break;
         case 'tree':
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_page_tree.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_page_tree.php');
 
             break;
         case 'head':
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_page_head.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_page_head.php');
 
             break;
         case 'body':
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_page_body.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_page_body.php');
 
             break;
         case 'scoload':
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/soaplms.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/soaplms.php');
 
             break;
         case 'updateitem':

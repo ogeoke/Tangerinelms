@@ -4,12 +4,12 @@
 // writes, the exports, the draft storage (tenant separation) and the service (who may use a course, what the AI is given,
 // what is changed in a course).
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 if (!class_exists('Util')) { class Util { public static function getSignature() { return 'test-signature'; } } }
 
 $stub = sys_get_temp_dir() . '/cc_test_' . getmypid();
 @mkdir($stub, 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
+file_put_contents($stub . '/get.php', '<?php namespace Tangerine365\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
 require_once $stub . '/get.php';
 
 $GLOBALS['sql_log'] = [];
@@ -31,7 +31,7 @@ function getCurrentTenantId() { return $GLOBALS['tenant']; }
 
 // the audit log, recorded instead of sent
 $GLOBALS['audit'] = [];
-file_put_contents($stub . '/audit.php', '<?php namespace FormaLms\lib\Audit; class AuditLog { public static function record($a, $e = []) { $GLOBALS["audit"][] = [$a, $e]; return true; } public static function resource($t, $id, $n, $x = []) { return ["type" => $t, "id" => $id, "name" => $n]; } public static function diff($o, $n) { return ["old" => $o, "new" => $n]; } }');
+file_put_contents($stub . '/audit.php', '<?php namespace Tangerine365\lib\Audit; class AuditLog { public static function record($a, $e = []) { $GLOBALS["audit"][] = [$a, $e]; return true; } public static function resource($t, $id, $n, $x = []) { return ["type" => $t, "id" => $id, "name" => $n]; } public static function diff($o, $n) { return ["old" => $o, "new" => $n]; } }');
 require_once $stub . '/audit.php';
 
 foreach (['Plugin\\CourseCreator\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeAssistant\\Core\\' => __DIR__ . '/../../KnowledgeAssistant/src/Core/'] as $prefix => $dir) {
@@ -63,7 +63,7 @@ class AnswerRaw
     public $score_penalty = 0;
 }
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface;
 use Plugin\KnowledgeAssistant\Core\Ai\AiResponse;
 use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;

@@ -56,9 +56,9 @@ check('scorm: but not when the course is not one the administrator may use', thr
 
 // --- the converter is part of this plugin: the export is offered when its setting is on
 check('scorm: the default check follows the converter setting (on by default)', (new ScormExport())->available() === true);
-\FormaLms\lib\Get::$settings['coursecreator_scorm_enabled'] = 'off';
+\Tangerine365\lib\Get::$settings['coursecreator_scorm_enabled'] = 'off';
 check('scorm: and says no when the converter is switched off', (new ScormExport())->available() === false);
-\FormaLms\lib\Get::$settings = [];
+\Tangerine365\lib\Get::$settings = [];
 
 // --- the screens
 $scormCourseDraft = ['id' => 6, 'course_id' => 0, 'kind' => 'course', 'status' => 'draft', 'created_at' => 'now', 'course' => ['name' => 'C'], 'sources' => ['pasted' => false], 'content' => $exportDraft];

@@ -1,5 +1,5 @@
 <?php
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/Sms/SmsGatewayManager.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/Sms/SmsGatewayManager.php');
 try {
     $credit = SmsGatewayManager::getCredit();
 } catch (SmsGatewayException $e) {

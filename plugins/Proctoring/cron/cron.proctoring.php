@@ -1,8 +1,8 @@
 <?php
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 const CORE = true;
-const IN_FORMA = true;
+const IN_TANGERINE365 = true;
 const _deeppath_ = '../';
 require_once dirname(__DIR__,3) . '/base.php';
 

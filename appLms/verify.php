@@ -5,7 +5,7 @@
  * No sign-in is needed. It shows who got the certificate, for which course, from whom and when, and nothing else about the learner.
  */
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../');
 require dirname(__FILE__) . '/../base.php';
 

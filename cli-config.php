@@ -1,6 +1,6 @@
 <?php
-if (!defined('IN_FORMA')){
-    define('IN_FORMA',true);
+if (!defined('IN_TANGERINE365')){
+    define('IN_TANGERINE365',true);
 }
 
 use Doctrine\ORM\Tools\Console\ConsoleRunner;

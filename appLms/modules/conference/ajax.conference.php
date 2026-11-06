@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -15,7 +16,7 @@ if (isset($_REQUEST['GLOBALS'])) {
     exit('GLOBALS overwrite attempt detected');
 }
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 
 $path_to_root = '../..';
 
@@ -51,7 +52,7 @@ session_start();
 
 // load current user from session -----------------------------------------------------
 
-\FormaLms\lib\FormaUser::loadUserFromSession();
+\Tangerine365\lib\Tangerine365User::loadUserFromSession();
 
 //require_once(_i18n_.'/lib.lang.php');
 require_once _base_ . '/lib/lib.template.php';
@@ -76,7 +77,7 @@ $op = importVar('op');
 switch ($op) {
     case 'getmaxroom':
         $room_type = importVar('room_type');
-        $maxp = FormaLms\lib\Get::sett($room_type . '_max_participant');
+        $maxp = Tangerine365\lib\Get::sett($room_type . '_max_participant');
         aout($maxp);
         break;
 

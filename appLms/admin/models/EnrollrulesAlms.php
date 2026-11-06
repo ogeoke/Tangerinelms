@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class EnrollrulesAlms extends Model implements Accessible
 {
@@ -26,7 +27,7 @@ class EnrollrulesAlms extends Model implements Accessible
     {
         parent::__construct();
         $this->json = new Services_JSON();
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -126,7 +127,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function createRule($data)
     {
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         array_unshift($languages, 'all');
 
         $query = 'INSERT INTO %adm_rules ( title, lang_code, rule_type, creation_date, rule_active )'
@@ -141,7 +142,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function updateRule($data)
     {
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         array_unshift($languages, 'all');
 
         $query = 'UPDATE %adm_rules SET '
@@ -205,7 +206,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
     public function getBaseEntityRule($id_rule, $id_entities = false, $only_existing = false)
     {
-        $entities = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $entities = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         array_unshift($entities, 'all');
 
         $entities_name = [];
@@ -258,7 +259,7 @@ class EnrollrulesAlms extends Model implements Accessible
                 $entities_name = $folders['idst'];
              break;
             case 'group':
-                $aclman = \FormaLms\lib\Forma::getAclManager();
+                $aclman = \Tangerine365\lib\Tangerine365::getAclManager();
                 $names = $aclman->getGroups($id_entities);
                 if ($names) {
                     foreach ($names as $group) {
@@ -453,7 +454,7 @@ class EnrollrulesAlms extends Model implements Accessible
         $ent = [];
 
         if ($id_org != 0) {
-            $acl_manager = \FormaLms\lib\Forma::getAclManager();
+            $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
             $oc_sn = $acl_manager->getGroupST('oc_' . $id_org);
 
             $um_adm = new UsermanagementAdm();
@@ -520,7 +521,7 @@ class EnrollrulesAlms extends Model implements Accessible
     {
         $ent = [];
         if ($id_org != false) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $oc_sn = $acl_man->getGroupST('oc_' . $id_org);
 
             $um_adm = new UsermanagementAdm();
@@ -654,14 +655,14 @@ class EnrollrulesAlms extends Model implements Accessible
         $courses = array_values(array_unique((array) $courses));
         $related = [];
         foreach (array_slice($courses, 0, 20) as $id_course) {
-            $related[] = \FormaLms\lib\Audit\AuditLog::course((int) $id_course);
+            $related[] = \Tangerine365\lib\Audit\AuditLog::course((int) $id_course);
         }
-        \FormaLms\lib\Audit\AuditLog::record('Enrollment Rules Applied', [
+        \Tangerine365\lib\Audit\AuditLog::record('Enrollment Rules Applied', [
             'summary' => $ok ? 'Enrollment rules applied' : 'Enrollment rules applied (some enrollments failed)',
             'event_type' => 'enrollment_rule.applied',
             'category' => 'enrollment',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('enrollment_rule_log', $id_log),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('enrollment_rule_log', $id_log),
             'related' => $related,
             'related_total' => count($courses),
             'related_label' => 'Courses',

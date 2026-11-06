@@ -2,7 +2,7 @@
 
 namespace Plugin\CourseCreator;
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     public static function getModule()
     {
@@ -49,7 +49,7 @@ class Plugin extends \FormaPlugin
         foreach (self::settingDefinitions() as $name => $definition) {
             parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
         }
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $admins = [$acl->getGroupST(ADMIN_GROUP_ADMIN), $acl->getGroupST(ADMIN_GROUP_GODADMIN)];
         // no menu entry is shown: the AI help is offered in the course's content and on the course list (Event.php). The entry stays (hidden) because it carries the permission.
         $menu = ['name' => '_COURSE_CREATOR', 'idParent' => '2', 'ofPlatform' => 'alms', 'isActive' => false];

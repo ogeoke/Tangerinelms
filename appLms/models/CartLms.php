@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CartLms extends Model
 {
@@ -32,14 +33,14 @@ class CartLms extends Model
         $this->edition_man = new EditionManager();
         $this->classroom_man = new DateManager();
 
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         parent::__construct();
     }
 
     public function getCartList($old_key = false)
     {
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'name');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'name');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $cart = $this->session->get('lms_cart', []);
         $order = [];
@@ -206,7 +207,7 @@ class CartLms extends Model
     public function createTransaction()
     {
         $query = 'INSERT INTO %adm_transaction (id_user, location, date_creation)'
-                    . " VALUES ('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', 'lms', '" . date('Y-m-d H:i:s') . "')";
+                    . " VALUES ('" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', 'lms', '" . date('Y-m-d H:i:s') . "')";
 
         $res = sql_query($query);
 

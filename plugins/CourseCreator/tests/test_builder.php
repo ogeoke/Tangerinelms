@@ -3,7 +3,7 @@
 // The test builder's questions: the kinds of question, how what the author's browser or the AI sends is rebuilt, and the test's options.
 // No database, no browser, no AI provider.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Plugin\\CourseCreator\\';
     if (strpos($class, $prefix) === 0) {

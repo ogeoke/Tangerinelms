@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tr = static function (string $s, array $v = []): string {
     return \Plugin\KnowledgeAssistant\Core\Support\Text::t($s, $v, 'knowledgeassistant');
 };
@@ -62,7 +62,7 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $
     return $out . '</select><noscript><button type="submit" class="forma-button forma-button--border">' . $e(\Plugin\KnowledgeAssistant\Core\Support\Text::t('Show', [], 'knowledgeassistant')) . '</button></noscript></form>';
 };
 ?>
-<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeAssistant/assets/knowledgeusage.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../assets/knowledgeusage.css') ?>">
+<link rel="stylesheet" href="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeAssistant/assets/knowledgeusage.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../assets/knowledgeusage.css') ?>">
 <div class="std_block aiu-page">
     <div class="aiu-top">
         <?php if ($client) { ?>
@@ -289,5 +289,5 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $
         </div>
     <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 <?php } ?>
-<script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeAssistant/assets/knowledgeusage.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../assets/knowledgeusage.js') ?>" defer></script>
+<script src="<?= $e(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeAssistant/assets/knowledgeusage.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../assets/knowledgeusage.js') ?>" defer></script>
 </div>

@@ -4,7 +4,7 @@
  * MySQL or MSSQL container. Environment: DB_DRIVER (mysqli|mssql), DB_HOST, DB_USER, DB_PASS, DB_NAME.
  * MSSQL: this PHP has no pdo_sqlsrv, so the driver class is extended to connect with PDO_ODBC; everything else is the real driver.
  */
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 define('_base_', dirname(__DIR__, 2));
 define('_adm_', _base_ . '/appCore');
 define('_lms_', _base_ . '/appLms');
@@ -31,7 +31,7 @@ $GLOBALS['prefix_fw'] = 'core';
 $GLOBALS['prefix_lms'] = 'learning';
 require _base_ . '/vendor/autoload.php';
 // there is no web session in a command line run: an in-memory one stands in
-$sm = \FormaLms\lib\Session\SessionManager::getInstance();
+$sm = \Tangerine365\lib\Session\SessionManager::getInstance();
 $sp = new ReflectionProperty($sm, 'session');
 $sp->setAccessible(true);
 $sp->setValue($sm, new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
@@ -118,7 +118,7 @@ if ($driver === 'mssql') {
         }
     }
 
-    class OdbcMssql extends \FormaLms\db\drivers\Mssql
+    class OdbcMssql extends \Tangerine365\db\drivers\Mssql
     {
         public function connect($host, $user, $pwd, $dbname = null)
         {
@@ -137,18 +137,18 @@ if ($driver === 'mssql') {
     }
     $inst = new OdbcMssql();
     $inst->connect(getenv('DB_HOST'), getenv('DB_USER'), getenv('DB_PASS'), getenv('DB_NAME'));
-    $ref = new ReflectionProperty(\FormaLms\db\DbConn::class, 'instance');
+    $ref = new ReflectionProperty(\Tangerine365\db\DbConn::class, 'instance');
     $ref->setAccessible(true);
     $ref->setValue(null, $inst);
 }
-\FormaLms\db\DbConn::getInstance();
+\Tangerine365\db\DbConn::getInstance();
 
 require_once _base_ . '/lib/lib.utils.php';
 // the same files the LMS bootstrap loads (lib/lib.bootstrap.php, utility())
 require_once _base_ . '/lib/lib.autoload.php';
 require_once _base_ . '/lib/lib.utils_ext.php';
 require_once _base_ . '/multitenancy/lib.tenant_utils.php';
-class_exists('Lang'); // loads i18n/lib.lang.php, which also holds FormaLangManager
+class_exists('Lang'); // loads i18n/lib.lang.php, which also holds Tangerine365LangManager
 
 // the LMS's page header and translation helpers (lib.template.php, lib.lang.php), used by the Course Creator screens
 if (!function_exists('getContentHeader')) { function getContentHeader($title, $breadcrumbs = []) { return '<h3 class="page-title">' . $title . '</h3>'; } }

@@ -289,7 +289,7 @@ final class CourseCreatorService
             throw new \RuntimeException('The course description could not be saved.');
         }
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_USED);
-        $changes = class_exists('FormaLms\\lib\\Audit\\AuditLog') ? \FormaLms\lib\Audit\AuditLog::diff(['description' => (string)$draft['course']['description']], ['description' => $html]) : [];
+        $changes = class_exists('Tangerine365\\lib\\Audit\\AuditLog') ? \Tangerine365\lib\Audit\AuditLog::diff(['description' => (string)$draft['course']['description']], ['description' => $html]) : [];
         $this->audit('Course Creator Description Applied', 'Course description replaced with an AI draft', 'course_creator.description_applied', $draft['course_id'], $draft['course']['name'], ['Draft' => (string)$draftId], $changes);
     }
 
@@ -647,7 +647,7 @@ final class CourseCreatorService
         }
         $info = AttachmentPolicy::inspect($bytes, $name, $this->maxFileBytes());
         // the site's own list of file types it accepts as uploads is honoured too
-        $siteList = array_map('trim', explode(',', strtolower(trim((string)\FormaLms\lib\Get::sett('file_upload_whitelist', ''), ','))));
+        $siteList = array_map('trim', explode(',', strtolower(trim((string)\Tangerine365\lib\Get::sett('file_upload_whitelist', ''), ','))));
         if ($siteList !== [''] && !in_array($info['ext'], $siteList, true)) {
             throw new \InvalidArgumentException('This site does not accept .' . $info['ext'] . ' files as uploads.');
         }

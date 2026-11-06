@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../lib/CvImport/SkillDictionary.php';
 require_once __DIR__ . '/../../lib/CvImport/RulesExtractor.php';
 require_once __DIR__ . '/../../lib/CvImport/Mapper.php';
 
-use FormaLms\lib\CvImport\{TextExtractor, RulesExtractor, Mapper};
+use Tangerine365\lib\CvImport\{TextExtractor, RulesExtractor, Mapper};
 
 $path = $argv[1] ?? '';
 $text = TextExtractor::fromFile($path, pathinfo($path, PATHINFO_EXTENSION));

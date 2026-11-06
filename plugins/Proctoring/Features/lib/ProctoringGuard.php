@@ -7,7 +7,7 @@
  * a teacher of the course the test belongs to, or an administrator, may read it. Nobody else. Every number that reaches a query is made a whole number here.
  */
 
-defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
 
 final class ProctoringGuard
 {

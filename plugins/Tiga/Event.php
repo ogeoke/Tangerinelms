@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
- use \FormaLms\plugins\Tiga\Features\Events\TigaEvent;
+ use \Tangerine365\plugins\Tiga\Features\Events\TigaEvent;
 
 Events::listen('core.tiga.incompleteprofile',function($event){
     $tigaEvent = new TigaEvent();

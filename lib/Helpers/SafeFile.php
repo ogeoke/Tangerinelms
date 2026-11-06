@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Helpers;
+namespace Tangerine365\lib\Helpers;
 
 class SafeFile
 {

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class TigaAlms extends Model
 {
@@ -20,8 +20,8 @@ class TigaAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         parent::__construct();
     }
 
@@ -242,7 +242,7 @@ class TigaAlms extends Model
                         $filename = $badgefilepath . $defaultfilename;
                     }
                 }
-                $badges[$badgecount]['badgepath'] = FormaLms\lib\Get::abs_path('') . $filename;
+                $badges[$badgecount]['badgepath'] = Tangerine365\lib\Get::abs_path('') . $filename;
                 $badgecount++;
             }
         }
@@ -307,7 +307,7 @@ class TigaAlms extends Model
             return false;
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $year_received = $year_received ?? date('Y');
         $badgeId = $this->getBadgeId($badgeType, $threshold);
 
@@ -366,7 +366,7 @@ class TigaAlms extends Model
                     $filename = _folder_files_ . $badgeuploadpath . $row['filename'];
                 }
                 $user_has_badge = $row['user_has_badge'] == 1 ? true : false;
-                $badges[$badgecount]['badgepath'] = FormaLms\lib\Get::abs_path('') . $filename;
+                $badges[$badgecount]['badgepath'] = Tangerine365\lib\Get::abs_path('') . $filename;
                 $badges[$badgecount]['user_has_badge'] = $user_has_badge;
 
                 $badgecount++;

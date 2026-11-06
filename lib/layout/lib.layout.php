@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-use FormaLms\lib\Session\SessionManager;
+use Tangerine365\lib\Session\SessionManager;
 
 class Layout
 {
@@ -48,7 +49,7 @@ class Layout
     public static function lang_code()
     {
         if (!self::$_lang) {
-            self::$_lang = \FormaLms\lib\Forma::langManager()->getLanguageInfo(Lang::get());
+            self::$_lang = \Tangerine365\lib\Tangerine365::langManager()->getLanguageInfo(Lang::get());
         }
         if (!isset(self::$_lang->lang_browsercode)) {
             return 'en';
@@ -72,11 +73,11 @@ class Layout
         }
 
 
-        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+        if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()) {
             return (is1GovSource() ? 'Gov Knowledge' : 'Tangerine365') . ' | ' . $pageName;
         }
 
-        return FormaLms\lib\Get::sett('page_title', 'Tangerine365') . ' | ' . $pageName;
+        return Tangerine365\lib\Get::sett('page_title', 'Tangerine365') . ' | ' . $pageName;
     }
 
     public static function description()
@@ -91,14 +92,14 @@ class Layout
 
     public static function path()
     {
-        return FormaLms\lib\Get::tmpl_path('base');
+        return Tangerine365\lib\Get::tmpl_path('base');
     }
 
     public static function meta()
     {
         return '<meta http-equiv="Content-Type" content="text/html; charset=' . self::charset() . '" />' . "\n"
-            . "\t\t" . '<meta name="Copyright" content="' . FormaLms\lib\Get::sett('owned_by', 'Copyright &copy; forma.lms') . '" />' . "\n"
-            . "\t\t" . '<meta name="Generator" content="www.tangerine365.com ' . FormaLms\lib\Get::sett('core_version', '') . '" />' . "\n"
+            . "\t\t" . '<meta name="Copyright" content="' . Tangerine365\lib\Get::sett('owned_by', 'Copyright &copy; forma.lms') . '" />' . "\n"
+            . "\t\t" . '<meta name="Generator" content="www.tangerine365.com ' . Tangerine365\lib\Get::sett('core_version', '') . '" />' . "\n"
             . "\t\t" . '<link rel="Copyright" href="http://www.tangerine365.com/copyright" title="Copyright Notice" />' . "\n"
             . "\t\t" . '<link rel="Author" href="http://www.tangerine365.com/about" title="About" />' . "\n";
     }
@@ -179,7 +180,7 @@ class Layout
     {
         echo '<link rel="stylesheet" type="text/css" href="' . Layout::path() . 'style/reset-fonts-grids.css" />';
         if (!self::$_lang) {
-            self::$_lang = \FormaLms\lib\Forma::langManager()->getLanguageInfo(Lang::get());
+            self::$_lang = \Tangerine365\lib\Tangerine365::langManager()->getLanguageInfo(Lang::get());
         }
         if (isset(self::$_lang->lang_direction) && self::$_lang->lang_direction == 'rtl') {
             echo '<link rel="stylesheet" type="text/css" href="' . Layout::path() . 'style/reset-fonts-grids-rtl.css" />';
@@ -190,7 +191,7 @@ class Layout
     {
         $retval = '<link rel="stylesheet" type="text/css" href="' . Layout::path() . 'style/reset-fonts-grids.css" />' . "\n";
         if (!self::$_lang) {
-            self::$_lang = \FormaLms\lib\Forma::langManager()->getLanguageInfo(Lang::get());
+            self::$_lang = \Tangerine365\lib\Tangerine365::langManager()->getLanguageInfo(Lang::get());
         }
         if (isset(self::$_lang->lang_direction) && self::$_lang->lang_direction == 'rtl') {
             $retval .= '<link rel="stylesheet" type="text/css" href="' . Layout::path() . 'style/reset-fonts-grids-rtl.css" />' . "\n";
@@ -202,7 +203,7 @@ class Layout
     public static function rtl()
     {
         if (!self::$_lang) {
-            self::$_lang = \FormaLms\lib\Forma::langManager()->getLanguageInfo(Lang::get());
+            self::$_lang = \Tangerine365\lib\Tangerine365::langManager()->getLanguageInfo(Lang::get());
         }
         if (isset(self::$_lang->lang_direction) && self::$_lang->lang_direction == 'rtl') {
             echo '<link rel="stylesheet" type="text/css" href="' . Layout::path() . 'style/base-rtl.css" />';
@@ -245,7 +246,7 @@ class Layout
     public static function lang_flag()
     {
         $lang_sel = Lang::get();
-        $langs_var = \FormaLms\lib\Forma::langManager()->getAllLanguages();
+        $langs_var = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages();
         if (count($langs_var) <= 1) {
             return '';
         }
@@ -255,7 +256,7 @@ class Layout
             $html .= '<li><a ' . ($v[0] == $lang_sel ? 'class="current" ' : '')
                 . 'href="' . (isset($args['redirect_on']) ? $args['redirect_on'] : 'index.php')
                 . '?special=changelang&amp;new_lang=' . rawurlencode($v[0]) . '" title="' . $v[1] . '">'
-                . FormaLms\lib\Get::img('language/' . rawurlencode($v[0]) . '.png', $v[0])
+                . Tangerine365\lib\Get::img('language/' . rawurlencode($v[0]) . '.png', $v[0])
                 . '</a></li>';
         }
         $html .= '</ul>';
@@ -287,7 +288,7 @@ class Layout
      */
     public static function buildLanguages()
     {
-        $r = FormaLms\lib\Get::req('r', DOTY_MIXED, '');
+        $r = Tangerine365\lib\Get::req('r', DOTY_MIXED, '');
         $lang_sel = Lang::get();
         $lang_model = new LangAdm();
         $lang_list = $lang_model->getLangListNoStat(false, false, 'lang_description', 'ASC');
@@ -391,7 +392,7 @@ class Layout
     public static function lang_dropdown()
     {
         $lang_sel = Lang::get();
-        $langs_var = \FormaLms\lib\Forma::langManager()->getAllLanguages();
+        $langs_var = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages();
 
         $html = Form::openForm('language_selection', '?special=changelang')
             . '<select id="new_lang" name="new_lang" onchange="submit();">';
@@ -410,17 +411,17 @@ class Layout
     {
         $session = SessionManager::getInstance()->getSession();
 
-        if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && defined('CORE') && CORE === true) {
-            // if ($session->has('template') && $session->get('template') !== getTemplate() && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && CORE === true) {
+        if ($session->has('template') && $session->get('template') !== getTemplate() && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && defined('CORE') && CORE === true) {
+            // if ($session->has('template') && $session->get('template') !== getTemplate() && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && CORE === true) {
             $msgChangeTemplate = Lang::t('_MSG_CHANGE_TEMPLATE', 'standard');
             $msgChangeTemplate = !empty($session->get('template')) ? str_replace('[template_name]', $session->get('template'), $msgChangeTemplate) : '';
-            $msgChangeTemplate = str_replace('[template_min_version]', \FormaLms\lib\Version\VersionChecker::getMinimumTemplateVersion(), $msgChangeTemplate);
+            $msgChangeTemplate = str_replace('[template_min_version]', \Tangerine365\lib\Version\VersionChecker::getMinimumTemplateVersion(), $msgChangeTemplate);
 
             if (!empty($msgChangeTemplate)) {
                 UIFeedback::notice($msgChangeTemplate);
             }
         }
-        $browser = FormaLms\lib\Get::user_agent();
+        $browser = Tangerine365\lib\Get::user_agent();
         header('Content-Type: text/html; charset=' . self::charset() . '');
         if ($browser !== 'msie') {
             $intest = '<?xml version="1.0" encoding="' . self::charset() . '"?' . '>' . "\n";
@@ -439,14 +440,14 @@ class Layout
             if (file_exists($custmoLayoutPath . $layoutFile . '.html.twig')) {
                 $dataforview = array_merge($dataForView, self::PrepareInclude($layout));
 
-                echo FormaLms\appCore\Template\TwigManager::getInstance()->render($layoutFile . '.html.twig', $dataforview, $custmoLayoutPath);
+                echo Tangerine365\appCore\Template\TwigManager::getInstance()->render($layoutFile . '.html.twig', $dataforview, $custmoLayoutPath);
             } else {
                 include $custmoLayoutPath . $layoutFile . '.php';
             }
         } else {
             if (file_exists($layoutPath . $layout . '.html.twig')) {
                 $dataforview = array_merge($dataForView, self::PrepareInclude($layout));
-                echo FormaLms\appCore\Template\TwigManager::getInstance()->render($layout . '.html.twig', $dataforview, $layoutPath);
+                echo Tangerine365\appCore\Template\TwigManager::getInstance()->render($layout . '.html.twig', $dataforview, $layoutPath);
             } else {
                 include $layoutPath . $layout . '.php';
             }
@@ -530,15 +531,15 @@ class Layout
     public static function courseMenu()
     {
         $sessionIdCourse = SessionManager::getInstance()->getSession()->get('idCourse');
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $sessionIdCourse) {
-            $db = \FormaLms\db\DbConn::getInstance();
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() && $sessionIdCourse) {
+            $db = \Tangerine365\db\DbConn::getInstance();
 
             $query_course = 'SELECT name, img_course FROM %lms_course WHERE idCourse = ' . $sessionIdCourse . ' ';
             $course_data = $db->query($query_course);
-            $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
+            $path_course = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
             while ($course = $db->fetch_obj($course_data)) {
                 $course_name = $course->name;
-                $course_img = (empty($course->img_course) || is_null($course->img_course) || !is_file($path_course . $course->img_course)) ? FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path_course . $course->img_course;
+                $course_img = (empty($course->img_course) || is_null($course->img_course) || !is_file($path_course . $course->img_course)) ? Tangerine365\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path_course . $course->img_course;
             }
 
             // get select menu
@@ -547,8 +548,8 @@ class Layout
             $query = 'SELECT idMain AS id, name FROM %lms_menucourse_main WHERE idCourse = ' . $sessionIdCourse . ' ORDER BY sequence';
             $re_main = $db->query($query);
 
-            $main_menu_id = FormaLms\lib\Get::req('id_main_sel', DOTY_INT, 0);
-            $module_menu_id = FormaLms\lib\Get::req('id_module_sel', DOTY_INT, 0);
+            $main_menu_id = Tangerine365\lib\Get::req('id_main_sel', DOTY_INT, 0);
+            $module_menu_id = Tangerine365\lib\Get::req('id_module_sel', DOTY_INT, 0);
 
             if ($main_menu_id > 0) {
                 SessionManager::getInstance()->getSession()->set('current_main_menu', $main_menu_id);
@@ -608,12 +609,12 @@ class Layout
             }
             // horizontal menu
             $courseAlms = new CourseAlms();
-            $courseStats = $courseAlms->getCourseCompletedPercentage($sessionIdCourse, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $courseStats = $courseAlms->getCourseCompletedPercentage($sessionIdCourse, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
             $stats = [];
             if (SessionManager::getInstance()->getSession()->has('is_ghost') || SessionManager::getInstance()->getSession()->get('is_ghost') !== true) {
-                if (\FormaLms\lib\Forma::course()->getValue('show_time') == 1) {
-                    $tot_time_sec = TrackUser::getUserPreviousSessionCourseTime(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $sessionIdCourse);
+                if (\Tangerine365\lib\Tangerine365::course()->getValue('show_time') == 1) {
+                    $tot_time_sec = TrackUser::getUserPreviousSessionCourseTime(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $sessionIdCourse);
                     $partial_time_sec = TrackUser::getUserCurrentSessionCourseTime($sessionIdCourse);
                     $tot_time_sec += $partial_time_sec;
 
@@ -646,17 +647,17 @@ class Layout
             }
 
             // who is online ---------------------------------------------------------
-            $stats['user_stats']['who_is_online']['type'] = \FormaLms\lib\Forma::course()->getValue('show_who_online');
+            $stats['user_stats']['who_is_online']['type'] = \Tangerine365\lib\Tangerine365::course()->getValue('show_who_online');
             $stats['user_stats']['who_is_online']['user_online'] = TrackUser::getWhoIsOnline($sessionIdCourse);
 
             $total = getNumCourseItems(
                 $sessionIdCourse,
                 false,
-                \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 false
             );
             $tot_complete = getStatStatusCount(
-                \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 $sessionIdCourse,
                 ['completed', 'passed']
             );
@@ -664,20 +665,20 @@ class Layout
             $tot_incomplete = $total - $tot_complete;
 
             $tot_failed = getStatStatusCount(
-                \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 $sessionIdCourse,
                 ['failed']
             );
             // print first pannel
 
             // print progress bar -------------------------------------------------
-            if (\FormaLms\lib\Forma::course()->getValue('show_progress') == 1) {
+            if (\Tangerine365\lib\Tangerine365::course()->getValue('show_progress') == 1) {
                 $show_progress = true;
                 require_once _lms_ . '/lib/lib.stats.php';
 
 
                 $tot_passed = getStatStatusCount(
-                    \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                    \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                     $sessionIdCourse,
                     ['passed']
                 );
@@ -718,7 +719,7 @@ class Layout
       </div>
 
       <p class="powered_by">
-        <span class="ownedby"> &copy;' . DATE('Y') . ' ' . trim(FormaLms\lib\Get::sett('owned_by', 'Tangerine365')) . '. All rights reserved.' . '</span>
+        <span class="ownedby"> &copy;' . DATE('Y') . ' ' . trim(Tangerine365\lib\Get::sett('owned_by', 'Tangerine365')) . '. All rights reserved.' . '</span>
         <br />
       </p>
     </div>';
@@ -727,10 +728,10 @@ class Layout
 
     public static function getCopyright()
     {
-        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && !is1GovSource()) {
+        if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov() && !is1GovSource()) {
             return "&copy;" . DATE('Y') . " Tangerine365. All rights reserved.";
         }
-        $content = "&copy;" . DATE('Y') . " " . trim(FormaLms\lib\Get::sett('title_organigram_chart', 'Tangerine365')) . ". All rights reserved.";
+        $content = "&copy;" . DATE('Y') . " " . trim(Tangerine365\lib\Get::sett('title_organigram_chart', 'Tangerine365')) . ". All rights reserved.";
         return $content;
     }
 
@@ -755,20 +756,20 @@ class Layout
 
     public static function analytics()
     {
-        if (FormaLms\lib\Get::sett('google_stat_in_lms', '0') == '1' && FormaLms\lib\Get::sett('google_stat_code', '') != '') {
-            return FormaLms\lib\Get::sett('google_stat_code');
+        if (Tangerine365\lib\Get::sett('google_stat_in_lms', '0') == '1' && Tangerine365\lib\Get::sett('google_stat_code', '') != '') {
+            return Tangerine365\lib\Get::sett('google_stat_code');
         }
     }
 
     public static function cssvariables($inline = true)
     {
-        $primaryColor = FormaLms\lib\Get::sett('color_primary', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY');
-        $primaryLightColor = FormaLms\lib\Get::sett('color_primary_light', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_LIGHT');
-        $primaryLighterColor = FormaLms\lib\Get::sett('color_primary_lighter', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_LIGHTER');
-        $primaryTextColor = FormaLms\lib\Get::sett('color_primary_text', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_TEXT');
-        $secondaryColor = FormaLms\lib\Get::sett('color_secondary', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY');
-        $secondaryTextColor = FormaLms\lib\Get::sett('color_secondary_text', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY_TEXT');
-        $footerBgColor = FormaLms\lib\Get::sett('color_footer_bg', '') ?: \EnvUtil::getEnv('COLOR_FOOTER_BG');
+        $primaryColor = Tangerine365\lib\Get::sett('color_primary', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY');
+        $primaryLightColor = Tangerine365\lib\Get::sett('color_primary_light', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_LIGHT');
+        $primaryLighterColor = Tangerine365\lib\Get::sett('color_primary_lighter', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_LIGHTER');
+        $primaryTextColor = Tangerine365\lib\Get::sett('color_primary_text', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY_TEXT');
+        $secondaryColor = Tangerine365\lib\Get::sett('color_secondary', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY');
+        $secondaryTextColor = Tangerine365\lib\Get::sett('color_secondary_text', '') ?: \EnvUtil::getEnv('COLOR_SECONDARY_TEXT');
+        $footerBgColor = Tangerine365\lib\Get::sett('color_footer_bg', '') ?: \EnvUtil::getEnv('COLOR_FOOTER_BG');
 
         // Check if this is a 1Gov instance with 1Gov source (not direct base domain access)
         $is1Gov = self::use1GovBranding();
@@ -777,9 +778,9 @@ class Layout
         if ($is1Gov) {
             $mainLogo = 'onegov_logo.png';
         } else {
-            $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
+            $mainLogo = Tangerine365\lib\Get::sett('main_logo', '');
         }
-        $loginBgImage = FormaLms\lib\Get::sett('login_page_bg', '');
+        $loginBgImage = Tangerine365\lib\Get::sett('login_page_bg', '');
 
 
         $logo = '';
@@ -868,9 +869,9 @@ class Layout
 
         // Custom logo settings (unless 1Gov, where we use defaults)
         if (!$is1Gov) {
-            $mainLogo = FormaLms\lib\Get::sett('main_logo', '');
-            $secondaryLogo = FormaLms\lib\Get::sett('secondary_logo', '');
-            $favicon = FormaLms\lib\Get::sett('favicon', '');
+            $mainLogo = Tangerine365\lib\Get::sett('main_logo', '');
+            $secondaryLogo = Tangerine365\lib\Get::sett('secondary_logo', '');
+            $favicon = Tangerine365\lib\Get::sett('favicon', '');
             $logoPath = (fsMethod()) ? '/common/brands/' : _folder_files_ . '/common/brands/';
 
             // Update logo paths if custom logos exist
@@ -883,7 +884,7 @@ class Layout
             if (fsMethod()) {
                 return $logo[$logotype];
             }
-            return $relative ? FormaLms\lib\Get::rel_path('base') . $logo[$logotype] : FormaLms\lib\Get::abs_path('base') . $logo[$logotype];
+            return $relative ? Tangerine365\lib\Get::rel_path('base') . $logo[$logotype] : Tangerine365\lib\Get::abs_path('base') . $logo[$logotype];
         }
 
         return '';
@@ -892,7 +893,7 @@ class Layout
     private static function updateLogoPath(&$logo, $type, $customLogo, $logoPath)
     {
         if (fsMethod()) {
-            $logo[$type] = \FormaLms\lib\Get::cfg("fsfilepath") . $logoPath . $customLogo;
+            $logo[$type] = \Tangerine365\lib\Get::cfg("fsfilepath") . $logoPath . $customLogo;
         } else {
             if (is_file(_files_ . '/common/brands/' . $customLogo)) {
                 $logo[$type] = $logoPath . $customLogo;
@@ -951,19 +952,19 @@ class Layout
     public static function getFooter()
     {
         return '<footer class="main-footer">
-	  &copy; ' . DATE('Y') . ' <a href="https://tangerine365.com/" target="_blank">' . trim(FormaLms\lib\Get::sett('title_organigram_chart', 'Tangerine365')) . '</a>. All Rights Reserved.
+	  &copy; ' . DATE('Y') . ' <a href="https://tangerine365.com/" target="_blank">' . trim(Tangerine365\lib\Get::sett('title_organigram_chart', 'Tangerine365')) . '</a>. All Rights Reserved.
   </footer>';
     }
 
     public static function getLoginLayoutData(): array
     {
         // Fetch settings
-        $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');
-        $showLoginTitle = \FormaLms\lib\Get::sett('show_headline', 'on') === 'on';
-        $loginTitle = \FormaLms\lib\Get::sett('welcome_headline', 'Unlock Potential. Drive Growth.');
-        $showLoginLead = \FormaLms\lib\Get::sett('show_text', 'on') === 'on';
-        $loginLead = \FormaLms\lib\Get::sett('welcome_text', 'Empower your team with Tangerine365 — your all-in-one platform for smarter onboarding, continuous learning, and workplace excellence.');
-        $formPosition = \FormaLms\lib\Get::sett('login_form_position', 'right');
+        $layoutType = \Tangerine365\lib\Get::sett('welcome_layout', 'split');
+        $showLoginTitle = \Tangerine365\lib\Get::sett('show_headline', 'on') === 'on';
+        $loginTitle = \Tangerine365\lib\Get::sett('welcome_headline', 'Unlock Potential. Drive Growth.');
+        $showLoginLead = \Tangerine365\lib\Get::sett('show_text', 'on') === 'on';
+        $loginLead = \Tangerine365\lib\Get::sett('welcome_text', 'Empower your team with Tangerine365 — your all-in-one platform for smarter onboarding, continuous learning, and workplace excellence.');
+        $formPosition = \Tangerine365\lib\Get::sett('login_form_position', 'right');
 
         if ($layoutType == 'split' && $formPosition == 'center') {
             $formPosition = 'right';
@@ -1208,7 +1209,7 @@ class Layout
             return 'home_landing';
         }
 
-        $layoutType = \FormaLms\lib\Get::sett('welcome_layout', 'split');
+        $layoutType = \Tangerine365\lib\Get::sett('welcome_layout', 'split');
         $allowedLayouts = ['split', 'card'];
 
         if (!in_array($layoutType, $allowedLayouts)) {
@@ -1237,7 +1238,7 @@ class Layout
      */
     private static function use1GovBranding(): bool
     {
-        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov()
+        return \Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()
             && (is1GovSource() || self::isDev());
     }
 

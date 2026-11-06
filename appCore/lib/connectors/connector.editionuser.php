@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib.connector.php';
 require_once _lms_ . '/lib/lib.course.php';
@@ -23,7 +24,7 @@ require_once _base_ . '/lib/lib.eventmanager.php';
  *
  * @version 	1.0
  **/
-class ConnectorEditionUser extends FormaConnector
+class ConnectorEditionUser extends Tangerine365Connector
 {
     public $last_error = '';
 
@@ -68,7 +69,7 @@ class ConnectorEditionUser extends FormaConnector
     public int $position;
     public $today;
     /**
-     * @var FormaLanguage|mixed
+     * @var Tangerine365Language|mixed
      */
     public mixed $lang;
 
@@ -81,7 +82,7 @@ class ConnectorEditionUser extends FormaConnector
     {
         require_once _lms_ . '/lib/lib.edition.php';
 
-        $this->acl_man = new FormaACLManager();
+        $this->acl_man = new Tangerine365ACLManager();
         $this->sub_man = new EditionManager();
 
         if ($params === null) {
@@ -131,7 +132,7 @@ class ConnectorEditionUser extends FormaConnector
     /**
      * get configuration UI.
      *
-     * @return FormaConnectorUI
+     * @return Tangerine365ConnectorUI
      **/
     public function get_configUI()
     {
@@ -143,7 +144,7 @@ class ConnectorEditionUser extends FormaConnector
      **/
     public function connect()
     {
-        $this->lang = FormaLanguage::createInstance('rg_report');
+        $this->lang = Tangerine365Language::createInstance('rg_report');
 
         $this->_readed_end = false;
         $this->today = mktime(0, 0, 0, date('m'), date('d'), date('Y'));
@@ -255,18 +256,18 @@ class ConnectorEditionUser extends FormaConnector
 
     public function get_cols_descripor()
     {
-        $lang = FormaLanguage::createInstance('subscribe', 'lms');
+        $lang = Tangerine365Language::createInstance('subscribe', 'lms');
 
         $col_descriptor = [];
         foreach ($this->all_cols as $k => $col) {
             $col_descriptor[] = [
-                FORMAIMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
-                FORMAIMPORT_COLID => $col[0],
-                FORMAIMPORT_COLMANDATORY => (array_search($col[0], $this->mandatory_cols) === false
+                TANGERINE365IMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
+                TANGERINE365IMPORT_COLID => $col[0],
+                TANGERINE365IMPORT_COLMANDATORY => (array_search($col[0], $this->mandatory_cols) === false
                                                     ? false
                                                     : true),
-                FORMAIMPORT_DATATYPE => $col[1],
-                FORMAIMPORT_DEFAULT => ($in = array_search($col[0], $this->default_cols) === false
+                TANGERINE365IMPORT_DATATYPE => $col[1],
+                TANGERINE365IMPORT_DEFAULT => ($in = array_search($col[0], $this->default_cols) === false
                                                     ? ''
                                                     : $this->default_cols[$in]),
             ];
@@ -415,7 +416,7 @@ class ConnectorEditionUser extends FormaConnector
     }
 }
 
-class ConnectorUI_EditionUserUI extends FormaConnectorUI
+class ConnectorUI_EditionUserUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;

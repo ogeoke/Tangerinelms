@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\CvImport;
+namespace Tangerine365\lib\CvImport;
 
 /*
  * Tangerine365 - The E-Learning Suite

@@ -2,8 +2,8 @@
 
 use PHPUnit\Framework\TestCase;
 
-if (!defined('IN_FORMA')) {
-    define('IN_FORMA', true);
+if (!defined('IN_TANGERINE365')) {
+    define('IN_TANGERINE365', true);
 }
 
 require_once dirname(__DIR__) . '/Features/lib/OrganizerResolver.php';

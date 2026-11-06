@@ -1,19 +1,20 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: lib.usernotifier.php 955 2007-02-03 15:19:40Z fabio $
@@ -24,11 +25,11 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  **/
 require_once _base_ . '/lib/lib.event.php';
 
-class FormaUserNotifier extends FormaEventConsumer
+class Tangerine365UserNotifier extends Tangerine365EventConsumer
 {
     public function _getConsumerName()
     {
-        return 'FormaUserNotifier';
+        return 'Tangerine365UserNotifier';
     }
 
     public function actionEvent(&$event)
@@ -38,9 +39,9 @@ class FormaUserNotifier extends FormaEventConsumer
         // initializing
         require_once _adm_ . '/lib/lib.field.php';
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $field_man = new FieldList();
-        $send_to_field = FormaLms\lib\Get::sett('sms_cell_num_field');
+        $send_to_field = Tangerine365\lib\Get::sett('sms_cell_num_field');
 
         $arr_mail_recipients = [];
         $arr_sms_recipients = [];
@@ -127,8 +128,8 @@ class FormaUserNotifier extends FormaEventConsumer
 
     public function _sendMail($subject, $body, $attachments, &$mail_recipients, &$users_info = false)
     {
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         foreach ($mail_recipients as $id => $mail) {
             $base_body = $body;
@@ -156,7 +157,7 @@ class FormaUserNotifier extends FormaEventConsumer
 
     public function _sendSms($body, &$sms_recipients, &$users_info = false)
     {
-        require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/Sms/SmsGatewayManager.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/Sms/SmsGatewayManager.php');
         SmsGatewayManager::send($sms_recipients, strip_tags($body));
     }
 }

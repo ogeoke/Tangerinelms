@@ -38,8 +38,8 @@ $model = $read('appLms/models/ReportLms.php');
     preg_match('/public function saveOrder\(\)\s*\{.*?\n    \}\n/s', $controller, $m);
     $source = $m[0] ?? '';
     class FakeAuditLog { const RESULT_SUCCESS = 'success'; const RESULT_FAILED = 'failed'; }
-    class_alias('FakeAuditLog', 'FormaLmsAuditLogStub');
-    $source = str_replace('\\FormaLms\\lib\\Audit\\AuditLog::', 'FakeAuditLog::', $source);
+    class_alias('FakeAuditLog', 'Tangerine365LmsAuditLogStub');
+    $source = str_replace('\\Tangerine365\\lib\\Audit\\AuditLog::', 'FakeAuditLog::', $source);
     eval('class FakeGradebook { public $idCourse = 7622; public $json; public $audits = []; function _auditGradebook($a, $s, $t, $e = []) { $this->audits[] = [$t, $e["result"] ?? null]; } function checkPermStub() {} ' . str_replace("checkPerm('mod', true, \$this->_mvc_name);", '', $source) . ' }');
     $json = new class { public function encode($v) { return json_encode($v); } };
     $run = static function (array $order, array $rows) use ($json) {
@@ -91,7 +91,7 @@ $check('detail tab: the recording is the one of the proctored test, not of the f
 $check('charts: no fatal error when the chart library is not installed', preg_match('/function showchart\(\).*?is_file\(_base_ \. \'\/appCore\/addons\/pchart\/pChart\/pData\.class\'\)/s', $controller) === 1);
 
 $check('test report of a learner: asks for the permission first', preg_match('/function testreport\(\)\s*\{\s*\/\/[^\n]*\n\s*checkPerm\(\'view\'/', $controller) === 1);
-$check('test report of a learner: the numbers are whole numbers before the query and the names are escaped', strpos($controller, "(int) FormaLms\\lib\\Get::gReq('idTrack')") !== false && strpos($controller, "(int) FormaLms\\lib\\Get::gReq('idTest')") !== false && strpos($controller, "htmlspecialchars((string) FormaLms\\lib\\Get::gReq('testName')") !== false);
+$check('test report of a learner: the numbers are whole numbers before the query and the names are escaped', strpos($controller, "(int) Tangerine365\\lib\\Get::gReq('idTrack')") !== false && strpos($controller, "(int) Tangerine365\\lib\\Get::gReq('idTest')") !== false && strpos($controller, "htmlspecialchars((string) Tangerine365\\lib\\Get::gReq('testName')") !== false);
 $check('a report that does not exist (a wrong address) goes back to the grade book instead of a fatal error', strpos($controller, 'if (empty($info_report)) {') !== false);
 $check('the pages behind the grade book load the style sheet of the grade book', substr_count($controller, '$this->gradebookCss();') >= 2);
 

@@ -12,8 +12,8 @@ final class JitsiProvider implements ProviderInterface
         $providerUuid = $this->generateUuid();
         $password = $this->generatePassword();
 
-        $domain = rtrim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain'), '/');
-        $appId = trim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_app_id', ''));
+        $domain = rtrim((string)\Tangerine365\lib\Get::sett('tangerinelive_jitsimeet_domain'), '/');
+        $appId = trim((string)\Tangerine365\lib\Get::sett('tangerinelive_jitsimeet_app_id', ''));
 
         $isJaas = str_contains($domain, '8x8.vc');
 
@@ -36,8 +36,8 @@ final class JitsiProvider implements ProviderInterface
         $providerUuid = trim((string) ($data['provider_uuid'] ?? '')) ?: $this->generateUuid();
         $password = trim((string) ($data['meeting_password'] ?? $data['password'] ?? '')) ?: $this->generatePassword();
 
-        $domain = rtrim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain'), '/');
-        $appId = trim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_app_id', ''));
+        $domain = rtrim((string)\Tangerine365\lib\Get::sett('tangerinelive_jitsimeet_domain'), '/');
+        $appId = trim((string)\Tangerine365\lib\Get::sett('tangerinelive_jitsimeet_app_id', ''));
 
         $isJaas = str_contains($domain, '8x8.vc');
 
@@ -64,7 +64,7 @@ final class JitsiProvider implements ProviderInterface
     {
         $domain = $domainOverride !== null
             ? rtrim($domainOverride, '/')
-            : rtrim((string)\FormaLms\lib\Get::sett('tangerinelive_jitsimeet_domain', ''), '/');
+            : rtrim((string)\Tangerine365\lib\Get::sett('tangerinelive_jitsimeet_domain', ''), '/');
         if ($domain === '') {
             $domain = 'meet.jit.si';
         }

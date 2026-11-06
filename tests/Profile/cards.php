@@ -2,7 +2,7 @@
 // Usage: php tests/Profile/cards.php
 // Tests the building blocks of the profile page and the Skills & Career card (no database: the SQL layer is faked).
 
-namespace FormaLms\lib\Helpers {
+namespace Tangerine365\lib\Helpers {
     // HelperTool stands in for the real one (it needs the database): a code becomes "Name of <code>"
     class HelperTool
     {
@@ -31,8 +31,8 @@ namespace {
     require_once __DIR__ . '/../../lib/CvImport/CvImportService.php';
     require_once __DIR__ . '/../../lib/CvImport/CvImportView.php';
 
-    use FormaLms\lib\CvImport\CvImportView;
-    use FormaLms\lib\Helpers\ProfileCards as P;
+    use Tangerine365\lib\CvImport\CvImportView;
+    use Tangerine365\lib\Helpers\ProfileCards as P;
 
     $fail = 0;
     $check = function ($ok, $msg) use (&$fail) { if (!$ok) { $fail++; echo "FAIL: $msg\n"; } };

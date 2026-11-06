@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // One learner poll card and its results (Polls page, and the card the server
 // re-renders after a vote). $p: a PollResponseService card view model;
 // `results` is present only when the learner may see them.

@@ -468,10 +468,10 @@ CREATE TABLE IF NOT EXISTS `core_event_consumer` (
             UNIQUE KEY `consumer_class` (`consumer_class`)
             ) ENGINE=InnoDB  DEFAULT CHARSET=utf8 COMMENT='Table of consumer with PHP classes and files';
 INSERT INTO `core_event_consumer` (`idConsumer`, `consumer_class`, `consumer_file`) VALUES
-                (1, 'FormaUserNotifier', '/lib/lib.usernotifier.php'),
-                (2, 'FormaCourseNotifier', '/lib/lib.coursenotifier.php'),
-                (3, 'FormaOrgchartNotifier', '/lib/lib.orgchartnotifier.php'),
-                (5, 'FormaSettingNotifier', '/lib/lib.settingnotifier.php');
+                (1, 'Tangerine365UserNotifier', '/lib/lib.usernotifier.php'),
+                (2, 'Tangerine365CourseNotifier', '/lib/lib.coursenotifier.php'),
+                (3, 'Tangerine365OrgchartNotifier', '/lib/lib.orgchartnotifier.php'),
+                (5, 'Tangerine365SettingNotifier', '/lib/lib.settingnotifier.php');
 CREATE TABLE IF NOT EXISTS `core_event_consumer_class` (
                 `idConsumer` int(11) NOT NULL DEFAULT '0',
                 `idClass` int(11) NOT NULL DEFAULT '0',
@@ -960,7 +960,7 @@ CREATE TABLE IF NOT EXISTS `core_plugin` (
             PRIMARY KEY (`plugin_id`),
             UNIQUE KEY `name` (`name`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
-INSERT IGNORE INTO `core_plugin` (`name`, `title`, `category`, `version`, `author`, `link`, `priority`, `description`, `active`, `core`) VALUES ('FormaAuth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1');
+INSERT IGNORE INTO `core_plugin` (`name`, `title`, `category`, `version`, `author`, `link`, `priority`, `description`, `active`, `core`) VALUES ('Tangerine365Auth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1');
 CREATE TABLE IF NOT EXISTS `core_privacypolicy` (
             `id_policy` int(11) unsigned NOT NULL AUTO_INCREMENT,
             `name` varchar(255) NOT NULL DEFAULT '',
@@ -4745,10 +4745,10 @@ SET FOREIGN_KEY_CHECKS=1;
 SET FOREIGN_KEY_CHECKS=0;
 SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
 DROP TABLE IF EXISTS `core_db_upgrades`;
-UPDATE `core_event_consumer` SET `consumer_class`= "FormaSettingNotifier" WHERE `idConsumer` = 5;
-UPDATE `core_event_consumer` SET `consumer_class`= "FormaOrgchartNotifier" WHERE `idConsumer` = 3;
-UPDATE `core_event_consumer` SET `consumer_class`= "FormaCourseNotifier" WHERE `idConsumer` = 2;
-UPDATE `core_event_consumer` SET `consumer_class`= "FormaUserNotifier" WHERE `idConsumer` = 1;
+UPDATE `core_event_consumer` SET `consumer_class`= "Tangerine365SettingNotifier" WHERE `idConsumer` = 5;
+UPDATE `core_event_consumer` SET `consumer_class`= "Tangerine365OrgchartNotifier" WHERE `idConsumer` = 3;
+UPDATE `core_event_consumer` SET `consumer_class`= "Tangerine365CourseNotifier" WHERE `idConsumer` = 2;
+UPDATE `core_event_consumer` SET `consumer_class`= "Tangerine365UserNotifier" WHERE `idConsumer` = 1;
 SET FOREIGN_KEY_CHECKS=1;
 
 -- Version Formalms\Migrations\Version20230726000006
@@ -5001,8 +5001,8 @@ UPDATE `learning_testtrack_page` SET `display_to` = NULL WHERE `display_to` = "0
 DELETE FROM `core_hteditor` WHERE `core_hteditor`.`hteditor` = 'yui';
 
 -- Version Formalms\Migrations\Version20231024000009
-UPDATE `core_connector` SET `file` = 'connector.formaadmin.php', `type` = 'forma-admin', `class` = 'FormaConnectorFormaAdmin' WHERE `file` = 'connector.doceboadmin.php' ;
-UPDATE `core_connector` SET `file` = 'connector.formacourses.php', `type` = 'forma-courses', `class` = 'FormaConnectorFormaCourses' WHERE `file` = 'connector.docebocourses.php' ;
-UPDATE `core_connector` SET `file` = 'connector.formacourseuser.php', `type` = 'forma-courseuser', `class` = 'FormaConnectorFormaCourseUser' WHERE `file` = 'connector.docebocourseuser.php' ;
-UPDATE `core_connector` SET `file` = 'connector.formaorgchart.php', `type` = 'forma-orgchart', `class` = 'FormaConnectorFormaOrgChart' WHERE `file` = 'connector.doceboorgchart.php' ;
-UPDATE `core_connector` SET `file` = 'connector.formausers.php', `type` = 'forma-users', `class` = 'FormaConnectorFormaUsers' WHERE `file` = 'connector.docebousers.php' ;
+UPDATE `core_connector` SET `file` = 'connector.formaadmin.php', `type` = 'forma-admin', `class` = 'Tangerine365ConnectorFormaAdmin' WHERE `file` = 'connector.doceboadmin.php' ;
+UPDATE `core_connector` SET `file` = 'connector.formacourses.php', `type` = 'forma-courses', `class` = 'Tangerine365ConnectorFormaCourses' WHERE `file` = 'connector.docebocourses.php' ;
+UPDATE `core_connector` SET `file` = 'connector.formacourseuser.php', `type` = 'forma-courseuser', `class` = 'Tangerine365ConnectorFormaCourseUser' WHERE `file` = 'connector.docebocourseuser.php' ;
+UPDATE `core_connector` SET `file` = 'connector.formaorgchart.php', `type` = 'forma-orgchart', `class` = 'Tangerine365ConnectorFormaOrgChart' WHERE `file` = 'connector.doceboorgchart.php' ;
+UPDATE `core_connector` SET `file` = 'connector.formausers.php', `type` = 'forma-users', `class` = 'Tangerine365ConnectorFormaUsers' WHERE `file` = 'connector.docebousers.php' ;

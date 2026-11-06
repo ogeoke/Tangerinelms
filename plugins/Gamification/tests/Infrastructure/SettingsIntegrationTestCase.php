@@ -15,7 +15,7 @@ use Plugin\Gamification\Settings\SettingsSaveHandler;
 use Plugin\Gamification\Settings\SettingsSchema;
 use Plugin\Gamification\Tests\Support\FakeRequestContext;
 use Plugin\Gamification\Tests\Support\FakeTenantEnvironment;
-use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
@@ -28,7 +28,7 @@ use Plugin\Gamification\Tests\Support\TestConnection;
 abstract class SettingsIntegrationTestCase extends TestCase
 {
     private static ?TestConnection $connection = null;
-    private static FormaDriverDatabase $raw;
+    private static Tangerine365DriverDatabase $raw;
 
     abstract protected static function open(): ?TestConnection;
 
@@ -38,7 +38,7 @@ abstract class SettingsIntegrationTestCase extends TestCase
     {
         self::$connection = static::open();
         if (self::$connection) {
-            self::$raw = new FormaDriverDatabase(self::$connection);
+            self::$raw = new Tangerine365DriverDatabase(self::$connection);
             SchemaSetup::install(self::$connection);
         }
     }

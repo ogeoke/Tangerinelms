@@ -3,13 +3,13 @@
 // What the lesson editor asks of the server (Service\LessonEditor): opening a draft, saving a lesson or the outline with the rev check, the uploads of
 // pictures, videos and files, and the serving of a draft's media. In-memory drafts and real files in a temporary folder; no database, no browser.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 $stub = sys_get_temp_dir() . '/cc_le_stub_' . getmypid();
 @mkdir($stub, 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
+file_put_contents($stub . '/get.php', '<?php namespace Tangerine365\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
 require_once $stub . '/get.php';
 $GLOBALS['audit'] = [];
-file_put_contents($stub . '/audit.php', '<?php namespace FormaLms\lib\Audit; class AuditLog { public static function record($a, $e = []) { $GLOBALS["audit"][] = [$a, $e]; return true; } public static function resource($t, $id, $n, $x = []) { return ["type" => $t, "id" => $id, "name" => $n]; } public static function diff($o, $n) { return ["old" => $o, "new" => $n]; } }');
+file_put_contents($stub . '/audit.php', '<?php namespace Tangerine365\lib\Audit; class AuditLog { public static function record($a, $e = []) { $GLOBALS["audit"][] = [$a, $e]; return true; } public static function resource($t, $id, $n, $x = []) { return ["type" => $t, "id" => $id, "name" => $n]; } public static function diff($o, $n) { return ["old" => $o, "new" => $n]; } }');
 require_once $stub . '/audit.php';
 function getCurrentTenantId() { return null; }
 function isCloudInstance() { return false; }
@@ -24,7 +24,7 @@ foreach (['Plugin\\CourseCreator\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeA
     });
 }
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\CourseCreator\Draft\Editor;
 use Plugin\CourseCreator\Image\ImageStore;

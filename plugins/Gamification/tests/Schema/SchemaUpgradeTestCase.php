@@ -7,7 +7,7 @@ use Plugin\Gamification\Install\InstallReport;
 use Plugin\Gamification\Install\SchemaGuard;
 use Plugin\Gamification\Install\SchemaInstaller;
 use Plugin\Gamification\Tests\Support\Database;
-use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 
@@ -52,10 +52,10 @@ abstract class SchemaUpgradeTestCase extends TestCase
     }
 
     /** A new, empty database for one scenario. */
-    private function fresh(): FormaDriverDatabase
+    private function fresh(): Tangerine365DriverDatabase
     {
         $db = static::connect();
-        if (!$db instanceof FormaDriverDatabase) {
+        if (!$db instanceof Tangerine365DriverDatabase) {
             $db?->drop();
             $this->markTestSkipped(static::driverLabel() . ' with Forma\'s driver is not configured (see tests/bootstrap.php).');
         }
@@ -63,7 +63,7 @@ abstract class SchemaUpgradeTestCase extends TestCase
         return $db;
     }
 
-    private function installer(FormaDriverDatabase $db): SchemaInstaller
+    private function installer(Tangerine365DriverDatabase $db): SchemaInstaller
     {
         return SchemaSetup::installer($db->connection());
     }
@@ -75,7 +75,7 @@ abstract class SchemaUpgradeTestCase extends TestCase
         }
     }
 
-    private function installed(FormaDriverDatabase $db, string $what): InstallReport
+    private function installed(Tangerine365DriverDatabase $db, string $what): InstallReport
     {
         $report = $this->installer($db)->install();
         $this->assertTrue($report->ok, "$what:\n" . implode("\n", $report->messages()));

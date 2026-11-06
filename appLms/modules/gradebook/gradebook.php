@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -24,9 +25,9 @@ function showgrade($return=false)
     require_once _lms_ . '/lib/lib.test.php';
     require_once _lms_ . '/lib/lib.coursereport.php';
     require_once _base_ . '/lib/lib.table.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
-    $lang = FormaLanguage::createInstance('gradebook', 'lms');
+    $lang = Tangerine365Language::createInstance('gradebook', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
@@ -107,8 +108,8 @@ function showgrade($return=false)
     }
 
     // XXX: retrive report and test score
-    $report_score = &$report_man->getReportsScores($id_report, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-    $tests_score = &$test_man->getTestsScores($id_test, [\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()]);
+    $report_score = &$report_man->getReportsScores($id_report, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+    $tests_score = &$test_man->getTestsScores($id_test, [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()]);
 
     // XXX: create table
     $table = new Table(0, $lang->def('_GRADEBOOK_CAPTION'), $lang->def('_GRADEBOOK_SUMMARY'));
@@ -149,7 +150,7 @@ function showgrade($return=false)
     $table->setColsStyle($type_h);
     $table->addHead($cont_h);
 
-    $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $records = [];
     // XXX: construct table data
     if (!empty($reports)) {
@@ -307,12 +308,12 @@ function coursereport()
     global $test_title;
 
     checkPerm('view');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     require_once _lms_ . '/lib/lib.test.php';
     require_once _lms_ . '/lib/lib.coursereport.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('gradebook', 'lms');
+    $lang = Tangerine365Language::createInstance('gradebook', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
@@ -389,10 +390,10 @@ function coursereport()
         }
     }
 
-    $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     if (count($id_test)) {
         $title = $GLOBALS['course_descriptor']->getValue('name');
-        $username = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
+        $username = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName();
 
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_GRADEBOOK_AREATITLE'), 'gradebook')
@@ -458,7 +459,7 @@ function user_test_report($idUser, $idTest, $id_track)
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
         exit("You can't access");
     }
-    $lang = FormaLanguage::createInstance('gradebook', 'lms');
+    $lang = Tangerine365Language::createInstance('gradebook', 'lms');
     $idTrack = $id_track;
 
     //test info---------------------------------------------------------
@@ -508,7 +509,7 @@ function user_test_report($idUser, $idTest, $id_track)
         }
         $reQuest = sql_query($query_question);
         while (list($id_quest, $title_quest, $type_quest, $type_file, $type_class, $id_cat) = sql_fetch_row($reQuest)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
 
             $quest_point_do = 0;
 
@@ -585,13 +586,13 @@ function exportreport($dltype = ''){
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
     //get course Title
     $query = "SELECT name FROM learning_course WHERE idCourse = '" . $idCourse . "' ";
     list($courseName) = sql_fetch_row(sql_query($query));
 
-    $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
     $dltype = !empty($dltype) ? $dltype :'csv';
     $exportType = ($dltype == 'pdf') ? 'html' : $dltype;
 
@@ -676,11 +677,11 @@ function exportToFile($headers, $records, $reportTitle, $dltype) {
     $buffer->setFoot($foot);
     $buffer->closeTable();
     $html .= $buffer->get();
-    sendStrAsFile($html, 'report_card_' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '.' . strtolower($dltype));
+    sendStrAsFile($html, 'report_card_' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '.' . strtolower($dltype));
 }
 
 function getPdf($html, $name, $img = false, $orientation = 'P', $download = true, $facs_simile = false, $for_saving = false){
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/pdf/lib.pdf.php');
 
     $pdf = new PDF($orientation);
 
@@ -712,7 +713,7 @@ function gradebookDispatch($op)
             break;
 
         case 'export':
-            exportreport(FormaLms\lib\Get::req('dltype', DOTY_STRING, ''));
+            exportreport(Tangerine365\lib\Get::req('dltype', DOTY_STRING, ''));
          break;
     }
 }

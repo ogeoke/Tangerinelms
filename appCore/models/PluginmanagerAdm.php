@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class PluginmanagerAdm extends Model
 {
@@ -29,12 +30,12 @@ class PluginmanagerAdm extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->table = '%adm_plugin';
         $this->plugin_core = [
-            'FormaAuth',
+            'Tangerine365Auth',
         ];
-        $this->systemManager = \FormaLms\lib\System\SystemManager::getInstance();
+        $this->systemManager = \Tangerine365\lib\System\SystemManager::getInstance();
         parent::__construct();
     }
 
@@ -92,10 +93,10 @@ class PluginmanagerAdm extends Model
     {
         switch ($type_id) {
             case 'plugin_id':
-                $where_id = '  plugin_id = ' . FormaLms\lib\Get::filter($id, DOTY_INT);
+                $where_id = '  plugin_id = ' . Tangerine365\lib\Get::filter($id, DOTY_INT);
                 break;
             case 'name':
-                $where_id = "  name = '" . FormaLms\lib\Get::filter($id, DOTY_MIXED) . "' ";
+                $where_id = "  name = '" . Tangerine365\lib\Get::filter($id, DOTY_MIXED) . "' ";
                 break;
         }
 
@@ -228,7 +229,7 @@ class PluginmanagerAdm extends Model
     {
         foreach ($this->requiredDependencyErrors($manifest) as $dependency) {
             $requirement = $dependency['version'] !== '' ? ' >= ' . $dependency['version'] : '';
-            \FormaLms\lib\Forma::addError(($manifest['title'] ?? $manifest['name']) . ' requires ' . $dependency['title'] . $requirement . '.');
+            \Tangerine365\lib\Tangerine365::addError(($manifest['title'] ?? $manifest['name']) . ' requires ' . $dependency['title'] . $requirement . '.');
         }
     }
 
@@ -253,7 +254,7 @@ class PluginmanagerAdm extends Model
         if ($dependence) {
             $manifest = self::readPluginManifest($dependence);
         }
-        $forma_version = FormaLms\lib\Get::sett('core_version');
+        $forma_version = Tangerine365\lib\Get::sett('core_version');
         $check['dependencies'] = [];
         $check['forma_version'] = [];
 
@@ -320,7 +321,7 @@ class PluginmanagerAdm extends Model
 
     public function getActivePlugins()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if ($this->systemManager->checkSystemRoutes()) {
             self::$plugins_active = [];
@@ -403,11 +404,11 @@ class PluginmanagerAdm extends Model
                                 $info['active'] = 0;
                                 $this->setupPlugin($info['name'], false);
                                 if ($wasActive) {
-                                    \FormaLms\lib\Audit\AuditLog::record('Plugin Deactivation', [
+                                    \Tangerine365\lib\Audit\AuditLog::record('Plugin Deactivation', [
                                         'summary' => 'Plugin disabled automatically: it does not suit this version of the platform',
                                         'event_type' => 'plugin.disabled_automatically',
                                         'category' => 'plugin',
-                                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('plugin', null, $info['name'], ['label' => 'Plugin']),
+                                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('plugin', null, $info['name'], ['label' => 'Plugin']),
                                         'context' => ['Version' => (string)($manifest['version'] ?? ''), 'Triggered By' => 'Plugin list check'],
                                     ]);
                                 }
@@ -476,7 +477,7 @@ class PluginmanagerAdm extends Model
                             $q = sql_query($qtxt);
                             if (!$q) {
                                 $res['log'] .= sql_error() . "\n";
-                                \FormaLms\lib\Forma::addError(sql_error() ?? '');
+                                \Tangerine365\lib\Tangerine365::addError(sql_error() ?? '');
                                 $res['ok'] = false;
                             }
                         }
@@ -677,7 +678,7 @@ class PluginmanagerAdm extends Model
     private static function installerIdst(): ?int
     {
         try {
-            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $idst = $user && !$user->isAnonymous() ? (int)$user->getIdSt() : 0;
         } catch (\Throwable $e) {
             $idst = 0;
@@ -718,7 +719,7 @@ class PluginmanagerAdm extends Model
     public function uninstallPlugin($plugin_id, $update = false)
     {
         if (!$update && ($dependants = $this->getActiveDependants($plugin_id))) {
-            \FormaLms\lib\Forma::addError('Cannot uninstall ' . $plugin_id . '. Active plugins depend on it: ' . implode(', ', $dependants) . '.');
+            \Tangerine365\lib\Tangerine365::addError('Cannot uninstall ' . $plugin_id . '. Active plugins depend on it: ' . implode(', ', $dependants) . '.');
             return false;
         }
         $reSetting = true;
@@ -761,7 +762,7 @@ class PluginmanagerAdm extends Model
                 return false;
             }
         } elseif ($dependants = $this->getActiveDependants($plugin_id)) {
-            \FormaLms\lib\Forma::addError('Cannot deactivate ' . $plugin_id . '. Active plugins depend on it: ' . implode(', ', $dependants) . '.');
+            \Tangerine365\lib\Tangerine365::addError('Cannot deactivate ' . $plugin_id . '. Active plugins depend on it: ' . implode(', ', $dependants) . '.');
             return false;
         }
         $reSetting = true;

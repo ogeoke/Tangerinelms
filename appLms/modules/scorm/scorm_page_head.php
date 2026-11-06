@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -14,19 +15,19 @@
 ob_end_clean();
 ob_start();
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 $idCourse = $session->get('idCourse');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() || !$idCourse) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn() || !$idCourse) {
     exit('Malformed request');
 }
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/config.scorm.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/config.scorm.php');
 
 @sql_query("SET NAMES '" . $GLOBALS['db_conn_names'] . "'", $dbconn);
 @sql_query("SET CHARACTER SET '" . $GLOBALS['db_conn_char_set'] . "'", $dbconn);
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
 
 $idscorm_organization = (int) $_GET['idscorm_organization'];
 $idReference = (int) $_GET['idReference'];

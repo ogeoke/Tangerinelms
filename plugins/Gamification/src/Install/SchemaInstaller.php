@@ -41,7 +41,7 @@ final class SchemaInstaller
     /** Enterprise settings row recording the verified schema version (see SchemaGuard). */
     public const MARKER = '_schema_verified';
 
-    /** @var object Forma driver (FormaLms\db\drivers\Mysqli|Mssql) */
+    /** @var object Forma driver (Tangerine365\db\drivers\Mysqli|Mssql) */
     private $conn;
     private string $driver;
     private string $schemaFile;
@@ -63,8 +63,8 @@ final class SchemaInstaller
     /** The installer for the LMS connection of the current request. */
     public static function forLms(): self
     {
-        $conn = \FormaLms\db\DbConn::getInstance();
-        return new self($conn, $conn instanceof \FormaLms\db\drivers\Mssql ? 'mssql' : 'mysqli');
+        $conn = \Tangerine365\db\DbConn::getInstance();
+        return new self($conn, $conn instanceof \Tangerine365\db\drivers\Mssql ? 'mssql' : 'mysqli');
     }
 
     /** @return string[] the executable statements, in order */

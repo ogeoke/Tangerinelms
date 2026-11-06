@@ -3,7 +3,7 @@
 // The videos of a lesson: which files are accepted (VideoPolicy) and how the draft keeps and publishes them (ImageStore). Real files in a temporary folder;
 // no database, no browser.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Plugin\\CourseCreator\\';
     if (strpos($class, $prefix) === 0) {

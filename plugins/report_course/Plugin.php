@@ -13,8 +13,8 @@
 
 namespace Plugin\report_course;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
 }

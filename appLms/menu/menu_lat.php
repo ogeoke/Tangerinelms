@@ -1,21 +1,22 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('idCourse')) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() && $session->get('idCourse')) {
     $query = 'SELECT course_type'
                 . ' FROM %lms_course'
                 . ' WHERE idCourse = ' . (int) $session->get('idCourse');
@@ -23,10 +24,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
     list($course_type) = sql_fetch_row(sql_query($query));
 
     YuiLib::load('base');
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
 
-    $id_main_sel = FormaLms\lib\Get::req('id_main_sel', DOTY_INT, 0);
-    $id_module_sel = FormaLms\lib\Get::req('id_module_sel', DOTY_INT, 0);
+    $id_main_sel = Tangerine365\lib\Get::req('id_main_sel', DOTY_INT, 0);
+    $id_module_sel = Tangerine365\lib\Get::req('id_module_sel', DOTY_INT, 0);
 
     if ($id_main_sel > 0) {
         $session->set('current_main_menu', $id_main_sel);
@@ -86,10 +87,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
 
     $logo_panel = '';
     if ($session->get('idCourse')) {
-        $path = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse');
-        $course_name = \FormaLms\lib\Forma::course()->getValue('name');
-        if (\FormaLms\lib\Forma::course()->getValue('use_logo_in_courselist')) {
-            $course_img = (\FormaLms\lib\Forma::course()->getValue('img_course') == '' ? FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path . \FormaLms\lib\Forma::course()->getValue('img_course'));
+        $path = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse');
+        $course_name = \Tangerine365\lib\Tangerine365::course()->getValue('name');
+        if (\Tangerine365\lib\Tangerine365::course()->getValue('use_logo_in_courselist')) {
+            $course_img = (\Tangerine365\lib\Tangerine365::course()->getValue('img_course') == '' ? Tangerine365\lib\Get::tmpl_path() . 'images/course/course_nologo.png' : $path . \Tangerine365\lib\Tangerine365::course()->getValue('img_course'));
         }
 
         $img_course = '';
@@ -196,9 +197,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
     //**  horizontal menu **
     //
 
-    if ($course_type === 'assessment' && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
+    if ($course_type === 'assessment' && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
         cout('<li class="main-v">'
-                . '<a class="main-av" href="' . FormaLms\lib\Get::rel_path('adm') . '/index.php?modname=preassessment&op=assesmentlist&of_platform=lms">' . Lang::t('_BACK_TO_ADMINISTRATION', 'course') . '</a></li>', 'menu');
+                . '<a class="main-av" href="' . Tangerine365\lib\Get::rel_path('adm') . '/index.php?modname=preassessment&op=assesmentlist&of_platform=lms">' . Lang::t('_BACK_TO_ADMINISTRATION', 'course') . '</a></li>', 'menu');
     }
     cout('</ul>'
         . '</div>'
@@ -207,18 +208,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
     // todo: redo the following
     $info_panel = '';
     if ($session->get('idCourse')) {
-        $path = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse');
+        $path = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse');
         $GLOBALS['page']->add('<li><a href="#your_info">' . Lang::t('_BLIND_YOUR_INFO', 'menu_over') . '</a></li>', 'blind_navigation');
 
-        $userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
-        $sponsor_link = \FormaLms\lib\Forma::course()->getValue('linkSponsor');
-        $sponsor_img = \FormaLms\lib\Forma::course()->getValue('imgSponsor');
+        $userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
+        $sponsor_link = \Tangerine365\lib\Tangerine365::course()->getValue('linkSponsor');
+        $sponsor_img = \Tangerine365\lib\Tangerine365::course()->getValue('imgSponsor');
         $info_panel .= '<div class="lmsmenu_block">' . "\n";
 
         $user_stats = ['head' => [], 'body' => []];
         if (!$session->get('is_ghost', false) !== true) {
-            if (\FormaLms\lib\Forma::course()->getValue('show_time') == 1) {
-                $tot_time_sec = TrackUser::getUserPreviousSessionCourseTime(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $session->get('idCourse'));
+            if (\Tangerine365\lib\Tangerine365::course()->getValue('show_time') == 1) {
+                $tot_time_sec = TrackUser::getUserPreviousSessionCourseTime(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $session->get('idCourse'));
                 $partial_time_sec = TrackUser::getUserCurrentSessionCourseTime($session->get('idCourse'));
                 $tot_time_sec += $partial_time_sec;
 
@@ -244,7 +245,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
                 }
                 $tot_time = ($hours != 0 ? $hours . 'h ' : '') . $minutes . 'm '; //.$seconds.'s ';
 
-                Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/lib/lib.track_user.js', true, true);
+                Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/lib/lib.track_user.js', true, true);
                 $GLOBALS['page']->add(
                     '<script type="text/javascript">'
                     . '	userCounterStart(' . (int) $partial_time_sec . ', ' . (int) $tot_time_sec . ');'
@@ -260,13 +261,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
 
         // who is online ---------------------------------------------------------
 
-        if (\FormaLms\lib\Forma::course()->getValue('show_who_online') == _SHOW_INSTMSG) {
+        if (\Tangerine365\lib\Tangerine365::course()->getValue('show_who_online') == _SHOW_INSTMSG) {
             addCss('instmsg');
             addJs($GLOBALS['where_lms_relative'] . '/modules/instmsg/', 'instmsg.js');
 
             $GLOBALS['page']->add(
                 '<script type="text/javascript">'
-                . " setup_instmsg( '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', "
+                . " setup_instmsg( '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', "
                 . "'" . $userid . "', "
                 . "'" . getPathImage('fw') . "' ); "
                 . '</script>' . "\n", 'page_head');
@@ -276,7 +277,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
                 . '<a id="open_users_list" href="javascript:void(0)">'
                     . TrackUser::getWhoIsOnline($session->get('idCourse'))
                 . '</a></b>';
-        } elseif (\FormaLms\lib\Forma::course()->getValue('show_who_online') == _SHOW_COUNT) {
+        } elseif (\Tangerine365\lib\Tangerine365::course()->getValue('show_who_online') == _SHOW_COUNT) {
             $user_stats['head'][2] = Lang::t('_WHOIS_ONLINE', 'course');
             $user_stats['body'][2] = '<b id="user_online_n">'
                     . TrackUser::getWhoIsOnline($session->get('idCourse'))
@@ -313,16 +314,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
         }
 
         // print progress bar -------------------------------------------------
-        if (\FormaLms\lib\Forma::course()->getValue('show_progress') == 1) {
+        if (\Tangerine365\lib\Tangerine365::course()->getValue('show_progress') == 1) {
             require_once _lms_ . '/lib/lib.stats.php';
             $total = getNumCourseItems($session->get('idCourse'),
                                         false,
-                                        \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                                        \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                                         false);
-            $tot_complete = getStatStatusCount(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+            $tot_complete = getStatStatusCount(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 $session->get('idCourse'),
                                                 ['completed', 'passed']);
-            $tot_failed = getStatStatusCount(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+            $tot_failed = getStatStatusCount(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 $session->get('idCourse'),
                                                 ['failed']);
 
@@ -364,7 +365,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
             cout('<div class="col-sm-3">' . $logo_panel . '</div>', 'menu_over');
 
             cout('<div class="col-sm-9" >', 'menu_over');
-            cout('<div class="col-md-7"><div><h1>' . \FormaLms\lib\Forma::course()->getValue('name') . '</h1></div></div>
+            cout('<div class="col-md-7"><div><h1>' . \Tangerine365\lib\Tangerine365::course()->getValue('name') . '</h1></div></div>
                         <div class="col-md-4"><div>' . $info_panel_progress . '</div></div>
                         <div class="col-md-1"><div><br> <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#formaModal"><i data-lucide="chart-column"></i></button></div></div>
                         ', 'menu_over');
@@ -375,7 +376,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
             cout('<div class="col-sm-3">' . $logo_panel . '</div>', 'menu_over');
 
             cout('<div class="col-sm-9" >', 'menu_over');
-            cout('<div class="col-md-7"><div><h1>' . \FormaLms\lib\Forma::course()->getValue('name') . '</h1></div></div>', 'menu_over');
+            cout('<div class="col-md-7"><div><h1>' . \Tangerine365\lib\Tangerine365::course()->getValue('name') . '</h1></div></div>', 'menu_over');
 
             cout('</div></div><br><br>&nbsp;', 'menu_over');
         }
@@ -433,7 +434,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->get('
                         </div>';
     $GLOBALS['page']->add($pop_up_modal, 'menu');
 
-    if ((FormaLms\lib\Get::sett('use_tag', 'off') == 'on') && checkPerm('view', true, 'forum')) {
+    if ((Tangerine365\lib\Get::sett('use_tag', 'off') == 'on') && checkPerm('view', true, 'forum')) {
         YuiLib::load(['tabview' => 'tabview-min.js'], ['tabview/assets/skins/sam/' => 'tabview.css']);
 
         require_once _adm_ . '/lib/lib.tags.php';

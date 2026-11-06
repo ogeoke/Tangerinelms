@@ -4,13 +4,13 @@ namespace Plugin\Gamification\Tests\Support;
 
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\TenantScope;
-use Plugin\Gamification\Integration\Forma\FormaEventBridge;
+use Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge;
 use Plugin\Gamification\Integration\LmsEventDispatcher;
 use Plugin\Gamification\Integration\OutboxProcessor;
 use Plugin\Gamification\Services\RuleEngine;
 
 /**
- * The production FormaEventBridge pipeline (real adapters, real
+ * The production Tangerine365EventBridge pipeline (real adapters, real
  * LmsEventDispatcher, real event outbox and OutboxProcessor, real
  * RuleEngine / RewardEngine / BadgeService) on a test connection, with the
  * request-level collaborators observable: the tenant of the "request", the
@@ -18,7 +18,7 @@ use Plugin\Gamification\Services\RuleEngine;
  */
 final class LmsBridge
 {
-    public FormaEventBridge $bridge;
+    public Tangerine365EventBridge $bridge;
     public LmsEventDispatcher $dispatcher;
     /** @var list<string> */
     public array $log = [];
@@ -52,14 +52,14 @@ final class LmsBridge
         );
         $instances = [];
         $adapters = [];
-        foreach (FormaEventBridge::ADAPTERS as $event => $classes) {
+        foreach (Tangerine365EventBridge::ADAPTERS as $event => $classes) {
             foreach ($classes as $class) {
                 $adapters[$event][] = $instances[$class] ??= new $class();
             }
         }
         // The Tiga twin of the certificate event is mapped by the adapter but not registered in Event.php.
         $adapters['core.tiga.certificate_issued'] = $adapters['lms.certificate_user.assigned'];
-        $this->bridge = new FormaEventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $this->logger(), $clock, $actor);
+        $this->bridge = new Tangerine365EventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $this->logger(), $clock, $actor);
     }
 
     private function logger(): callable
@@ -109,7 +109,7 @@ final class LmsBridge
     }
 }
 
-/** The parts of FormaLms\lib\FormaUser the login adapter reads. */
+/** The parts of Tangerine365\lib\Tangerine365User the login adapter reads. */
 final class FakeFormaUser
 {
     private int $id;

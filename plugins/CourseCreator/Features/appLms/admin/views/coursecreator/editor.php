@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 $tr = static function (string $s, array $v = []): string {
     return \Plugin\KnowledgeAssistant\Core\Support\Text::t($s, $v, 'coursecreator');
 };
@@ -8,7 +8,7 @@ $e = static function ($v): string {
 };
 $c = $draft['content'];
 $assets = __DIR__ . '/../../../../../assets/';
-$base = $e(\FormaLms\lib\Get::rel_path('base')) . '/plugins/CourseCreator/assets/';
+$base = $e(\Tangerine365\lib\Get::rel_path('base')) . '/plugins/CourseCreator/assets/';
 $scripts = ['cce-core.js', 'cce-blocks.js', 'cce-app.js'];
 // every text the editor's scripts show, in the language of the LMS (a script asks for a text by its English words)
 $texts = [];

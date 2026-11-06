@@ -16,7 +16,7 @@
  */
 require_once _plugins_ ."/Proctoring/Features/lib/lib.proctoring.php";
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class ProctoringController extends LmsController
 {
@@ -47,7 +47,7 @@ class ProctoringController extends LmsController
     /** @return int the signed-in user; a request from nobody is answered with 401 and stops */
     private function userId(): int
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $id = (int) $user->getIdSt();
         if ($id <= 0 || $user->isAnonymous()) {
             $this->stop(401, 'Authentication required.');
@@ -65,7 +65,7 @@ class ProctoringController extends LmsController
     private function releaseSession(): void
     {
         try {
-            \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->save();
+            \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->save();
         } catch (\Throwable $e) {
             // nothing to release
         }
@@ -96,8 +96,8 @@ class ProctoringController extends LmsController
             'message' => 'An error occurred while saving proctoring video',
         ];
 
-        $videoData = FormaLms\lib\Get::req('proctoringvideo', DOTY_MIXED, '');
-        $idTrack = $this->ownTrack(FormaLms\lib\Get::req('idTrack', DOTY_INT, ''));
+        $videoData = Tangerine365\lib\Get::req('proctoringvideo', DOTY_MIXED, '');
+        $idTrack = $this->ownTrack(Tangerine365\lib\Get::req('idTrack', DOTY_INT, ''));
 
         $videoData = str_replace('data:video/mp4;base64,', '', $videoData);
 
@@ -209,7 +209,7 @@ class ProctoringController extends LmsController
     {
         $data = json_decode((string) file_get_contents('php://input'), true);
         $idTrack = $this->ownTrack(is_array($data) ? ($data['idTrack'] ?? 0) : 0);
-        $rules = (string) FormaLms\lib\Get::sett('Proctoring_rules', '');
+        $rules = (string) Tangerine365\lib\Get::sett('Proctoring_rules', '');
         header('Content-Type: application/json');
         echo json_encode(['success' => ProctoringRetention::recordConsent($idTrack, $this->userId(), $rules)]);
     }
@@ -217,8 +217,8 @@ class ProctoringController extends LmsController
     /** @return int the attempt asked for, only for a reviewer (an administrator, or a teacher of the course) of that attempt */
     private function reviewTrack(): int
     {
-        $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $idTrack = ProctoringGuard::trackId((string) Tangerine365\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!ProctoringGuard::canReview($idTrack, $this->userId(), (string) $user->getUserLevelId())) {
             $this->stop(403, 'You cannot see the recording of this attempt.');
         }
@@ -233,7 +233,7 @@ class ProctoringController extends LmsController
     public function video()
     {
         $idTrack = $this->reviewTrack();
-        $download = FormaLms\lib\Get::req('mode', DOTY_ALPHANUM, '') === 'download';
+        $download = Tangerine365\lib\Get::req('mode', DOTY_ALPHANUM, '') === 'download';
         $result = sql_query('SELECT proctoring_video_path FROM learning_testtrack WHERE idTrack = ' . $idTrack);
         $row = $result ? sql_fetch_assoc($result) : false;
         $file = ProctoringRetention::safePath(is_array($row) ? $row['proctoring_video_path'] : null);
@@ -339,7 +339,7 @@ class ProctoringController extends LmsController
 
         if ($data) {
             $idTrack = ProctoringGuard::trackId($data['idTrack'] ?? 0);
-            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             if (!ProctoringGuard::canRead($idTrack, $this->userId(), (string) $user->getUserLevelId())) {
                 $this->stop(403, 'You cannot see the violations of this attempt.');
             }

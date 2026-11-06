@@ -33,7 +33,7 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", 'course');
                         <?php echo isset($_label_list) ? $_label_list : ''; ?>
                     </fieldset>
                     <script>
-                        var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
+                        var this_user = '<?php echo \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); ?>';
 		    	$(function() {
 	      		v = getCookie(this_user + '.my_course.type');
 	      		if (v != '') {

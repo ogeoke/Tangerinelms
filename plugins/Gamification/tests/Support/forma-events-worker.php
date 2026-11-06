@@ -4,7 +4,7 @@
  * End-to-end worker for the Phase 4A tests: Forma's REAL event system
  * (lib/lib.events.php, lib/lib.eventshandler.php, Symfony EventDispatcher)
  * with the plugin's REAL Event.php registering its listeners, so
- * Events::trigger() -> listener -> FormaEventBridge -> adapter ->
+ * Events::trigger() -> listener -> Tangerine365EventBridge -> adapter ->
  * LmsEventDispatcher -> event outbox -> RuleEngine runs exactly as in the LMS. Only the
  * bridge's collaborators point at the test connection.
  * Arguments: <kind> <database> <tenant|enterprise> <JSON list of
@@ -12,7 +12,7 @@
  * returned, log.
  */
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 // Forma's vendored Symfony triggers PHP 8.4 deprecations: keep them off stdout (the JSON result).
 error_reporting(E_ALL & ~E_DEPRECATED);
 ini_set('display_errors', 'stderr');
@@ -37,7 +37,7 @@ require dirname(__DIR__) . '/bootstrap.php';
 
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\TenantScope;
-use Plugin\Gamification\Integration\Forma\FormaEventBridge;
+use Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge;
 use Plugin\Gamification\Tests\Support\LmsBridge;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
@@ -50,7 +50,7 @@ try {
     $lms = new LmsBridge($db, $tenantId, null, $broken ? static function (): void {
         throw new \RuntimeException('Gamification failure');
     } : null);
-    FormaEventBridge::useInstance($lms->bridge);
+    Tangerine365EventBridge::useInstance($lms->bridge);
     require dirname(__DIR__, 2) . '/Event.php';
     $returned = [];
     foreach (json_decode($opsJson, true) as $op) {

@@ -7,7 +7,7 @@ class Notification {
     const INFO = 'info';
 
     public static function add($type, $message, $title = '', $options = []) {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if (!$session->has("notifications")) {
             $session->set('notifications', []);
             $session->save();
@@ -33,7 +33,7 @@ class Notification {
     }
 
     public static function get() {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if ($session->has("notifications")) {
             $notifications = $session->get('notifications',[]);
             $session->remove('notifications');

@@ -6,7 +6,7 @@ final class Settings
 {
     public static function get(string $name, $default = null)
     {
-        return \FormaLms\lib\Get::sett('admininsights_' . $name, $default);
+        return \Tangerine365\lib\Get::sett('admininsights_' . $name, $default);
     }
 
     public static function enabled(): bool

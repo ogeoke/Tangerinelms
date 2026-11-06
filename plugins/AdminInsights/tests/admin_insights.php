@@ -4,12 +4,12 @@
 // reports and what they send to the database (above all that every query carries the administrator's scope), the scope itself,
 // the service, the audit, the CSV and the screen.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 if (!class_exists('Util')) { class Util { public static function getSignature() { return 'test-signature'; } } }
 
 $stub = sys_get_temp_dir() . '/ai_test_' . getmypid();
 @mkdir($stub . '/lib', 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
+file_put_contents($stub . '/get.php', '<?php namespace Tangerine365\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
 require_once $stub . '/get.php';
 
 // the database: queries are recorded and answered with prepared rows (the first pattern that matches)
@@ -49,14 +49,14 @@ function getTenantQuery($table, $alias = '')
 
 // the audit log, recorded instead of sent
 $GLOBALS['audit'] = [];
-file_put_contents($stub . '/audit.php', '<?php namespace FormaLms\lib\Audit; class AuditLog { public static function record($a, $e = []) { $GLOBALS["audit"][] = [$a, $e]; return true; } }');
+file_put_contents($stub . '/audit.php', '<?php namespace Tangerine365\lib\Audit; class AuditLog { public static function record($a, $e = []) { $GLOBALS["audit"][] = [$a, $e]; return true; } }');
 require_once $stub . '/audit.php';
 
 // what the LMS provides to the scope
 define('ADMIN_GROUP_GODADMIN', '/framework/level/godadmin');
 $GLOBALS['user'] = ['id' => 5, 'level' => '/framework/level/admin'];
 $GLOBALS['adminQuery'] = '( cu.idUser IN (1,2) )';
-file_put_contents($stub . '/user.php', '<?php namespace FormaLms\lib; class FormaUser { public static function getCurrentUser() { return new self(); } public function getIdSt() { return $GLOBALS["user"]["id"]; } public function getUserLevelId() { return $GLOBALS["user"]["level"]; } }');
+file_put_contents($stub . '/user.php', '<?php namespace Tangerine365\lib; class Tangerine365User { public static function getCurrentUser() { return new self(); } public function getIdSt() { return $GLOBALS["user"]["id"]; } public function getUserLevelId() { return $GLOBALS["user"]["level"]; } }');
 require_once $stub . '/user.php';
 file_put_contents($stub . '/lib/lib.preference.php', '<?php class AdminPreference { public function getAdminUsersQuery($id, $col) { $GLOBALS["adminAsked"][] = [$id, $col]; return $GLOBALS["adminQuery"]; } }');
 define('_base_', $stub);

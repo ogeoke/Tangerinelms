@@ -14,7 +14,7 @@ final class Settings
             return (string)(self::$override[$name] ?? $default);
         }
 
-        return (string)\FormaLms\lib\Get::sett($name, $default);
+        return (string)\Tangerine365\lib\Get::sett($name, $default);
     }
 
     public static function enabled(): bool

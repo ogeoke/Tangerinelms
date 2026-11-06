@@ -1,17 +1,18 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 /**
  * Class DashboardBlockRecommendedLms.
  *
@@ -146,12 +147,12 @@ class DashboardBlockRecommendedLms extends DashboardBlockLms
                 $rows[(int) $row['idCourse']] = $row;
             }
         }
-        $path = $GLOBALS['where_files_relative'] . '/appLms/' . \FormaLms\lib\Get::sett('pathcourse') . '/';
+        $path = $GLOBALS['where_files_relative'] . '/appLms/' . \Tangerine365\lib\Get::sett('pathcourse') . '/';
         foreach ($items as &$item) {
             $row = $rows[$item['id']] ?? [];
             // the same picture as the course boxes of the site: the course picture when its file exists, else the "no logo" picture of the theme
             $file = (string) ($row['img_course'] ?? '');
-            $item['img'] = $file !== '' && is_file($path . $file) ? $path . $file : \FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
+            $item['img'] = $file !== '' && is_file($path . $file) ? $path . $file : \Tangerine365\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
             $text = trim(strip_tags((string) (!empty($row['box_description']) ? $row['box_description'] : ($row['description'] ?? ''))));
             $item['summary'] = mb_strlen($text) > 110 ? mb_substr($text, 0, 107) . '...' : $text;
         }

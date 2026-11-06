@@ -1,24 +1,25 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @version  $Id: coursepath.php 767 2006-10-31 10:09:25Z fabio $
  * @author	 Fabio Pirovano <fabio [at] docebo [dot] com>
  */
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     /**
      * Audit event for a curriculum (course path) change; $related lists users or courses involved.
      */
@@ -33,16 +34,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => $category,
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('coursepath', $id_path, $path_info['path_name'] ?? null, ['label' => 'Curriculum', 'code' => $path_info['path_code'] ?? '']),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('coursepath', $id_path, $path_info['path_name'] ?? null, ['label' => 'Curriculum', 'code' => $path_info['path_code'] ?? '']),
             'context' => array_filter($context),
         ];
         if ($related) {
-            $event['related'] = array_slice($related, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED);
+            $event['related'] = array_slice($related, 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED);
             $event['related_total'] = count($related);
             $event['related_label'] = $related_label;
         }
-        \FormaLms\lib\Audit\AuditLog::record($action, $event);
+        \Tangerine365\lib\Audit\AuditLog::record($action, $event);
     }
 
     function pathlist()
@@ -53,14 +54,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.table.php';
 
         $out = &$GLOBALS['page'];
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $subscribe_perm = checkPerm('subscribe', true);
         $mod_perm = checkPerm('mod', true);
         $del_perm = checkPerm('mod', true);
 
-        if (FormaLms\lib\Get::cfg('demo_mode')) {
+        if (Tangerine365\lib\Get::cfg('demo_mode')) {
             $del_perm = false;
         }
 
@@ -68,10 +69,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	SELECT id_path, path_code, path_name, path_descr
 	FROM %lms_coursepath WHERE 1 ' . $tenant_query;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $all_courses = false;
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
@@ -88,7 +89,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $admin_courses['coursepath'][$id_path] = $id_path;
                 }
 
-                if (!empty($admin_courses['coursepath']) && FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                if (!empty($admin_courses['coursepath']) && Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -119,10 +120,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	SELECT id_path, COUNT(idUser), SUM(waiting)
 	FROM %lms_coursepath_user WHERE 1  ";
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
 
             if (!empty($admin_users)) {
@@ -232,7 +233,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
 
         $out = &$GLOBALS['page'];
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
         $path_code = '';
         $path_name = '';
@@ -326,10 +327,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if ($re) {
                 updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_coursepath", null, 'id_path');
             }
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $adminManager->addAdminCoursepath($id_path, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $adminManager->addAdminCoursepath($id_path, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             }
         }
 
@@ -382,13 +383,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('mod');
 
-        if (FormaLms\lib\Get::cfg('demo_mode')) {
+        if (Tangerine365\lib\Get::cfg('demo_mode')) {
             exit('Cannot delete coursepath during demo mode.');
         }
 
         $id_path = importVar('id_path', true, 0);
 
-        $confirm = FormaLms\lib\Get::req('confirm', DOTY_INT, 0);
+        $confirm = Tangerine365\lib\Get::req('confirm', DOTY_INT, 0);
 
         if ($confirm == 1) {
             $re = true;
@@ -427,7 +428,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		ORDER BY path_name";
             list($path_name, $path_descr) = sql_fetch_row(sql_query($query_pathlist));
 
-            $lang = FormaLanguage::createInstance('coursepath', 'lms');
+            $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
             $GLOBALS['page']->add(
             getTitleArea($lang->def('_COURSEPATH'), 'coursepath')
@@ -470,7 +471,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.coursepath.php';
 
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
         $id_path = importVar('id_path', true, 0);
         $mod_perm = checkPerm('mod', true);
@@ -514,11 +515,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $cont_h = [$lang->def('_CODE'), $lang->def('_COURSE_NAME'), $lang->def('_PREREQUISITES')];
         $type_h = ['coursepath_code', 'coursepath_name', '', 'image'];
         if ($mod_perm) {
-            $cont_h[] = FormaLms\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath'));
             $type_h[] = 'image';
-            $cont_h[] = FormaLms\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath'));
             $type_h[] = 'image';
-            $cont_h[] = FormaLms\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath'));
             $type_h[] = 'image';
             $cont_h[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />';
             $type_h[] = 'image';
@@ -539,12 +540,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 $all_courses = true;
                 $admin_courses = [];
-                if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+                if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                     $all_courses = false;
 
                     require_once _base_ . '/lib/lib.preference.php';
                     $adminManager = new AdminPreference();
-                    $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                    $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                     $all_course = false;
                     if (isset($admin_courses['course'][0])) {
                         $all_course = true;
@@ -552,7 +553,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         require_once _lms_ . '/lib/lib.catalogue.php';
                         $cat_man = new Catalogue_Manager();
 
-                        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         if (count($user_catalogue) > 0) {
                             $courses = [0];
 
@@ -567,7 +568,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                                     $admin_courses['course'][$id_course] = $id_course;
                                 }
                             }
-                        } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                        } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                             $all_courses = true;
                         }
                     } else {
@@ -604,7 +605,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                             if ($i != $num_course - 1) {
                                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=downelem&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                         . 'title="' . $lang->def('_MOVE_DOWN') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                    . FormaLms\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath')) . '</a>';
+                                    . Tangerine365\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath')) . '</a>';
                             } else {
                                 $cont[] = '';
                             }
@@ -612,14 +613,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                             if ($i != 0) {
                                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=upelem&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                         . 'title="' . $lang->def('_MOVE_UP') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                    . FormaLms\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath')) . '</a>';
+                                    . Tangerine365\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath')) . '</a>';
                             } else {
                                 $cont[] = '';
                             }
 
                             $cont[] = '<a href="index.php?modname=coursepath&amp;op=modprerequisites&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                     . 'title="' . $lang->def('_MOD') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                . FormaLms\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath') . ' : ' . $course_info[$id_item]['name']) . '</a>';
+                                . Tangerine365\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath') . ' : ' . $course_info[$id_item]['name']) . '</a>';
 
                             $cont[] = '<a href="index.php?modname=coursepath&amp;op=delcoursepath&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                     . 'title="' . $lang->def('_DEL') . ' : ' . $course_info[$id_item]['name'] . '">'
@@ -671,7 +672,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $path_man = new CoursePath_Manager();
         $path_man->moveDown($id_path, $id_slot, $id_course);
-        coursepathAudit('Curriculum Order Change', 'Course moved down in curriculum', 'coursepath.reordered', $id_path, true, ['Slot ID' => $id_slot], [\FormaLms\lib\Audit\AuditLog::course($id_course)], 'Course');
+        coursepathAudit('Curriculum Order Change', 'Course moved down in curriculum', 'coursepath.reordered', $id_path, true, ['Slot ID' => $id_slot], [\Tangerine365\lib\Audit\AuditLog::course($id_course)], 'Course');
         Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
     }
 
@@ -687,7 +688,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $path_man = new CoursePath_Manager();
         $path_man->moveUp($id_path, $id_slot, $id_course);
-        coursepathAudit('Curriculum Order Change', 'Course moved up in curriculum', 'coursepath.reordered', $id_path, true, ['Slot ID' => $id_slot], [\FormaLms\lib\Audit\AuditLog::course($id_course)], 'Course');
+        coursepathAudit('Curriculum Order Change', 'Course moved up in curriculum', 'coursepath.reordered', $id_path, true, ['Slot ID' => $id_slot], [\Tangerine365\lib\Audit\AuditLog::course($id_course)], 'Course');
         Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
     }
 
@@ -700,7 +701,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
         $id_path = importVar('id_path', true, 0);
         $id_slot = importVar('id_slot', true, 0);
@@ -759,7 +760,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 'Courses removed' => count($removed_courses),
                 'Enrolled users updated' => !empty($users) ? count($users) : '',
             ], array_map(static function ($id_c) {
-                return \FormaLms\lib\Audit\AuditLog::course($id_c);
+                return \Tangerine365\lib\Audit\AuditLog::course($id_c);
             }, array_merge($added_courses, $removed_courses)), 'Courses added or removed');
             if (!$re) {
                 exit('<a href="index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path . '">waths happen in insert ???</a>');
@@ -818,7 +819,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
 
         $out = &$GLOBALS['page'];
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
         $id_path = importVar('id_path', true, 0);
         $id_course = importVar('id_course', true, 0);
@@ -920,7 +921,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_coursepath_courses
 	SET prerequisites = '" . $new_prerequisites . "'
 	WHERE id_path = '" . $id_path . "' AND id_item = '" . $id_course . "'");
-        coursepathAudit('Curriculum Prerequisites Edit', 'Course prerequisites in curriculum updated', 'coursepath.prerequisites_updated', $id_path, (bool) $re, ['Prerequisite course IDs' => $new_prerequisites], [\FormaLms\lib\Audit\AuditLog::course($id_course)], 'Course');
+        coursepathAudit('Curriculum Prerequisites Edit', 'Course prerequisites in curriculum updated', 'coursepath.prerequisites_updated', $id_path, (bool) $re, ['Prerequisite course IDs' => $new_prerequisites], [\Tangerine365\lib\Audit\AuditLog::course($id_course)], 'Course');
 
         Util::jump_to('index.php?modname=coursepath&op=pathelem&amp;id_path=' . $id_path . '&amp;result=' . ($re ? 'ok' : 'err'));
     }
@@ -949,7 +950,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $re = $re && $subs_man->unsubscribeUsers($users, $id_course);
                 }
             }
-            coursepathAudit('Curriculum Course Removal', 'Course removed from curriculum', 'coursepath.course_removed', $id_path, (bool) $re, ['Slot ID' => $id_slot, 'Enrolled users unenrolled from the course' => !empty($users) ? count($users) : ''], [\FormaLms\lib\Audit\AuditLog::course($id_course)], 'Course');
+            coursepathAudit('Curriculum Course Removal', 'Course removed from curriculum', 'coursepath.course_removed', $id_path, (bool) $re, ['Slot ID' => $id_slot, 'Enrolled users unenrolled from the course' => !empty($users) ? count($users) : ''], [\Tangerine365\lib\Audit\AuditLog::course($id_course)], 'Course');
             Util::jump_to('index.php?modname=coursepath&op=pathelem&amp;id_path=' . $id_path . '&amp;result=' . ($re ? 'ok' : 'err'));
         } else {
             require_once _base_ . '/lib/lib.form.php';
@@ -957,7 +958,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $arr_course = [$id_course => $id_course];
             $course_info = &getCoursesInfo($arr_course);
-            $lang = FormaLanguage::createInstance('coursepath', 'lms');
+            $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
             $query_pathlist = '
 		SELECT path_name
@@ -1004,8 +1005,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.subscribe.php';
 
         $id_path = importVar('id_path', true, 0);
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if (isset($_POST['accept'])) {
             $cpath_man = new CoursePath_Manager();
@@ -1044,10 +1045,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
             }
             if (!empty($users_subsc)) {
-                coursepathAudit('Approve Curriculum Subscription', 'Curriculum enrollment requests approved', 'enrollment.coursepath_approved', $id_path, (bool) $re, ['Users' => count($users_subsc), 'Courses' => count($courses)], \FormaLms\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
+                coursepathAudit('Approve Curriculum Subscription', 'Curriculum enrollment requests approved', 'enrollment.coursepath_approved', $id_path, (bool) $re, ['Users' => count($users_subsc), 'Courses' => count($courses)], \Tangerine365\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
             }
             if (!empty($_POST['deny_user'])) {
-                coursepathAudit('Deny Curriculum Subscription', 'Curriculum enrollment requests denied', 'enrollment.coursepath_denied', $id_path, (bool) $re, ['Users' => count($_POST['deny_user'])], \FormaLms\lib\Audit\AuditLog::users(array_map('intval', array_keys($_POST['deny_user']))), 'Users', 'enrollment');
+                coursepathAudit('Deny Curriculum Subscription', 'Curriculum enrollment requests denied', 'enrollment.coursepath_denied', $id_path, (bool) $re, ['Users' => count($_POST['deny_user'])], \Tangerine365\lib\Audit\AuditLog::users(array_map('intval', array_keys($_POST['deny_user']))), 'Users', 'enrollment');
             }
             Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
         }
@@ -1133,9 +1134,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $id_path = importVar('id_path', true, 0);
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
         $out = &$GLOBALS['page'];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if (isset($_POST['cancelselector'])) {
             Util::jump_to('index.php?modname=coursepath&amp;op=pathlist');
@@ -1148,10 +1149,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $user_select->show_orgchart_selector = true;
         $user_select->show_orgchart_simple_selector = true;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
 
             $user_select->setUserFilter('user', $admin_users);
@@ -1172,7 +1173,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $user_select->resetSelection($users);
         }
         if (isset($_POST['okselector'])) {
-            $acl_manager = new FormaACLManager();
+            $acl_manager = new Tangerine365ACLManager();
 
             $user_selected = $user_select->getSelection($_POST);
 
@@ -1185,10 +1186,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $user_selected = array_diff($user_selected, $users);
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                 $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
 
                 $user_selected = array_intersect($user_selected, $admin_users);
@@ -1277,7 +1278,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $text_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_coursepath_user
 				( id_path, idUser, waiting, subscribed_by ) VALUES
-				( '" . $id_path . "', '" . $id_user . "', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' )";
+				( '" . $id_path . "', '" . $id_user . "', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' )";
                     $re_s = sql_query($text_query);
                     if ($re_s == true) {
                         $users_subsc[] = $id_user;
@@ -1292,7 +1293,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 if ($waiting == 0) {
                     $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
                 }
-                coursepathAudit('Subscribe Users to a curriculum', $waiting ? 'Users requested enrollment in curriculum (waiting approval)' : 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, (bool) $re, ['Users' => count($user_selected), 'Courses' => count($courses)], \FormaLms\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
+                coursepathAudit('Subscribe Users to a curriculum', $waiting ? 'Users requested enrollment in curriculum (waiting approval)' : 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, (bool) $re, ['Users' => count($user_selected), 'Courses' => count($courses)], \Tangerine365\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
 
                 Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
             }
@@ -1313,8 +1314,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $cpath_man = new CoursePath_Manager();
         $subs_man = new CourseSubscribe_Management();
 
-        $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
-        $user_selected = Util::unserialize(urldecode(FormaLms\lib\Get::req('users', DOTY_MIXED, [])));
+        $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
+        $user_selected = Util::unserialize(urldecode(Tangerine365\lib\Get::req('users', DOTY_MIXED, [])));
 
         $courses = $cpath_man->getAllCourses([$id_path]);
 
@@ -1348,16 +1349,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         if (!empty($classroom)) {
             foreach ($classroom as $id_course => $info) {
-                if (FormaLms\lib\Get::req('classroom_' . $id_course, DOTY_INT, 0) != 0) {
-                    $array_id_date[FormaLms\lib\Get::req('classroom_' . $id_course, DOTY_INT, 0)] = FormaLms\lib\Get::req('classroom_' . $id_course, DOTY_INT, 0);
+                if (Tangerine365\lib\Get::req('classroom_' . $id_course, DOTY_INT, 0) != 0) {
+                    $array_id_date[Tangerine365\lib\Get::req('classroom_' . $id_course, DOTY_INT, 0)] = Tangerine365\lib\Get::req('classroom_' . $id_course, DOTY_INT, 0);
                 }
             }
         }
 
         if (!empty($edition)) {
             foreach ($edition as $id_course => $info) {
-                if (FormaLms\lib\Get::req('edition_' . $id_course, DOTY_INT, 0) != 0) {
-                    $array_id_edition[FormaLms\lib\Get::req('edition_' . $id_course, DOTY_INT, 0)] = FormaLms\lib\Get::req('edition_' . $id_course, DOTY_INT, 0);
+                if (Tangerine365\lib\Get::req('edition_' . $id_course, DOTY_INT, 0) != 0) {
+                    $array_id_edition[Tangerine365\lib\Get::req('edition_' . $id_course, DOTY_INT, 0)] = Tangerine365\lib\Get::req('edition_' . $id_course, DOTY_INT, 0);
                 }
             }
         }
@@ -1372,7 +1373,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $text_query = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_coursepath_user
 		( id_path, idUser, waiting, subscribed_by ) VALUES
-		( '" . $id_path . "', '" . $id_user . "', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' )";
+		( '" . $id_path . "', '" . $id_user . "', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' )";
             $re_s = sql_query($text_query);
             if ($re_s == true) {
                 $users_subsc[] = $id_user;
@@ -1389,7 +1390,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             if (!empty($array_id_date)) {
                 foreach ($array_id_date as $id_date) {
-                    $date_man->addUserToDate($id_date, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    $date_man->addUserToDate($id_date, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 }
 
                 reset($array_id_date);
@@ -1397,7 +1398,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             if (!empty($array_id_edition)) {
                 foreach ($array_id_edition as $id_edition) {
-                    $edition_man->addUserToEdition($id_edition, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    $edition_man->addUserToEdition($id_edition, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 }
 
                 reset($array_id_edition);
@@ -1407,7 +1408,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($waiting == 0) {
             $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
         }
-        coursepathAudit('Subscribe Users to a curriculum', $waiting ? 'Users requested enrollment in curriculum (waiting approval)' : 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, (bool) $re, ['Users' => count($user_selected), 'Courses' => count($courses), 'Classroom dates' => count($array_id_date), 'Editions' => count($array_id_edition)], \FormaLms\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
+        coursepathAudit('Subscribe Users to a curriculum', $waiting ? 'Users requested enrollment in curriculum (waiting approval)' : 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, (bool) $re, ['Users' => count($user_selected), 'Courses' => count($courses), 'Classroom dates' => count($array_id_date), 'Editions' => count($array_id_edition)], \Tangerine365\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
 
         Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
     }
@@ -1420,7 +1421,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
         $id_slot = importVar('id_slot');
         $id_path = importVar('id_path');
@@ -1480,7 +1481,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/lib/lib.coursepath.php';
 
         $out = &$GLOBALS['page'];
-        $lang = FormaLanguage::createInstance('coursepath', 'lms');
+        $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
         $id_slot = importVar('id_slot');
         $id_path = importVar('id_path');

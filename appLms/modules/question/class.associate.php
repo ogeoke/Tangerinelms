@@ -1,19 +1,20 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
 
 class Associate_Question extends Question
 {
@@ -31,7 +32,7 @@ class Associate_Question extends Question
 
     public function create($idTest, $back_test)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
@@ -184,7 +185,7 @@ class Associate_Question extends Question
                 }
             }
 
-            Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
             $all_types = Question::getAllTypes();
 
             $template_data = [
@@ -205,7 +206,7 @@ class Associate_Question extends Question
                 'custom_fields' => '',
             ];
 
-            $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
                 'question_form.html.twig',
                 $template_data,
                 _templates_ . '/standard/layout/appLms/question'
@@ -221,8 +222,8 @@ class Associate_Question extends Question
             );
         } else {
             // STEP 1 INITIAL FORM
-            Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
-            Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
             require_once _lms_ . '/lib/lib.questcategory.php';
             $categories = Questcategory::getCategory();
@@ -260,7 +261,7 @@ class Associate_Question extends Question
                 'custom_fields' => $fields_mask,
             ];
 
-            $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
                 'question_form.html.twig',
                 $template_data,
                 _templates_ . '/standard/layout/appLms/question'
@@ -279,7 +280,7 @@ class Associate_Question extends Question
 
     public function edit($back_test)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
@@ -508,7 +509,7 @@ class Associate_Question extends Question
                 }
             }
 
-            Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
             $all_types = Question::getAllTypes();
 
             list($idTest) = sql_fetch_row(sql_query('SELECT idTest FROM ' . $GLOBALS['prefix_lms'] . "_testquest WHERE idQuest = '" . (int)$this->id . "'"));
@@ -531,7 +532,7 @@ class Associate_Question extends Question
                 'custom_fields' => '',
             ];
 
-            $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
                 'question_form.html.twig',
                 $template_data,
                 _templates_ . '/standard/layout/appLms/question'
@@ -602,8 +603,8 @@ class Associate_Question extends Question
                 }
             }
 
-            Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
-            Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
             $template_data = [
                 'form_action' => 'index.php?modname=question&op=edit',
@@ -627,7 +628,7 @@ class Associate_Question extends Question
                 'custom_fields' => $fields_mask,
             ];
 
-            $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+            $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
                 'question_form.html.twig',
                 $template_data,
                 _templates_ . '/standard/layout/appLms/question'
@@ -774,7 +775,7 @@ class Associate_Question extends Question
      */
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $shuffle_answer = (bool) $shuffle_answer;
         $freeze = (bool) $freeze;
@@ -1015,7 +1016,7 @@ class Associate_Question extends Question
      */
     public function displayUserResult($id_track, $num_quest, $show_solution, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $quest = '';
         $comment = '';

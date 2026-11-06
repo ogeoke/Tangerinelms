@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\ManagerTools\Support\Settings;
 use Plugin\ManagerTools\Team\Assignments;
@@ -31,9 +31,9 @@ class ManagertoolsAdmController extends AdmController
             http_response_code(403);
             exit('Access denied.');
         }
-        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
-        \Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
-        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/ManagerTools/assets/managertools.css?v=' . (int)filemtime(_plugins_ . '/ManagerTools/assets/managertools.css'), true, true);
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
+        \Util::get_js(\Tangerine365\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/ManagerTools/assets/managertools.css?v=' . (int)filemtime(_plugins_ . '/ManagerTools/assets/managertools.css'), true, true);
     }
 
     public function viewPath()
@@ -48,7 +48,7 @@ class ManagertoolsAdmController extends AdmController
 
     private function actorId(): int
     {
-        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     private function back(string $url): void
@@ -158,14 +158,14 @@ class ManagertoolsAdmController extends AdmController
                 'people' => count($resolver->usersOf($m['manager_id'])),
             ];
         }
-        $word = trim((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''));
+        $word = trim((string)\Tangerine365\lib\Get::req('q', DOTY_STRING, ''));
         $this->render('show', [
             'managers' => $rows,
             'canManage' => $this->canManage(),
             'word' => $word,
             'found' => $this->canManage() ? $this->searchUsers($word, array_column($list, 'manager_id')) : [],
             'administrators' => $this->canManage() ? $this->administrators(array_column($list, 'manager_id')) : [],
-            'msg' => (string)\FormaLms\lib\Get::req('msg', DOTY_ALPHANUM, ''),
+            'msg' => (string)\Tangerine365\lib\Get::req('msg', DOTY_ALPHANUM, ''),
             'csrf' => Csrf::field() . Csrf::signatureField(),
         ]);
     }
@@ -173,7 +173,7 @@ class ManagertoolsAdmController extends AdmController
     /** one manager: what was chosen for them, the team that gives, and the button that opens the people selector */
     public function team()
     {
-        $managerId = (int)\FormaLms\lib\Get::req('manager', DOTY_INT, 0);
+        $managerId = (int)\Tangerine365\lib\Get::req('manager', DOTY_INT, 0);
         $managers = new ManagerRepository();
         if (!$managers->isManager($managerId)) {
             $this->back('index.php?r=adm/managertools/show&msg=unknown');
@@ -181,7 +181,7 @@ class ManagertoolsAdmController extends AdmController
         $resolver = new TeamResolver($managers);
         $people = $resolver->usersOf($managerId);
         $names = $this->names(array_merge([$managerId], array_slice($people, 0, 200)));
-        $labels = (new SelectionLabels())->describe($managers->selection($managerId), \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN);   // only a super administrator, who sees every company in the selector, is told who they are
+        $labels = (new SelectionLabels())->describe($managers->selection($managerId), \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN);   // only a super administrator, who sees every company in the selector, is told who they are
         $others = [];
         foreach ($people as $id) {
             $others[$id] = count(array_diff($resolver->managersOf($id), [$managerId]));
@@ -197,7 +197,7 @@ class ManagertoolsAdmController extends AdmController
             'sharedWithOthers' => count(array_filter($others)),
             'canManage' => $this->canManage(),
             'selectorUrl' => 'index.php?r=adm/userselector/show&instance=managerteam&id=' . $managerId . '&load=1',
-            'msg' => (string)\FormaLms\lib\Get::req('msg', DOTY_ALPHANUM, ''),
+            'msg' => (string)\Tangerine365\lib\Get::req('msg', DOTY_ALPHANUM, ''),
             'csrf' => Csrf::field() . Csrf::signatureField(),
         ]);
     }
@@ -205,7 +205,7 @@ class ManagertoolsAdmController extends AdmController
     public function addmanager()
     {
         $this->requirePost();
-        $userId = (int)\FormaLms\lib\Get::req('user', DOTY_INT, 0);
+        $userId = (int)\Tangerine365\lib\Get::req('user', DOTY_INT, 0);
         $added = (new Assignments())->addManager($this->actorId(), $userId);
         $this->back($added ? 'index.php?r=adm/managertools/team&manager=' . $userId . '&msg=added' : 'index.php?r=adm/managertools/show&msg=notadded');
     }
@@ -213,7 +213,7 @@ class ManagertoolsAdmController extends AdmController
     public function removemanager()
     {
         $this->requirePost();
-        $managerId = (int)\FormaLms\lib\Get::req('manager', DOTY_INT, 0);
+        $managerId = (int)\Tangerine365\lib\Get::req('manager', DOTY_INT, 0);
         (new Assignments())->removeManager($this->actorId(), $managerId);
         $this->back('index.php?r=adm/managertools/show&msg=removed');
     }

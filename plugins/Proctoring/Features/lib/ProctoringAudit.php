@@ -7,7 +7,7 @@
  * What is recorded is the attempt, the size and the reason; never the video or what was seen in it.
  */
 
-defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
 
 final class ProctoringAudit
 {
@@ -20,10 +20,10 @@ final class ProctoringAudit
     public static function record(string $type, string $summary, string $action, int $idTrack, array $context, ?int $by = null): void
     {
         $event = ['summary' => $summary, 'event_type' => $type, 'category' => 'proctoring', 'context' => $context];
-        if (class_exists('\\FormaLms\\lib\\Audit\\AuditLog')) {
-            $event['result'] = \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS;
+        if (class_exists('\\Tangerine365\\lib\\Audit\\AuditLog')) {
+            $event['result'] = \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS;
             if ($idTrack > 0) {
-                $event['resource'] = \FormaLms\lib\Audit\AuditLog::resource('test_attempt', $idTrack, 'Attempt ' . $idTrack);
+                $event['resource'] = \Tangerine365\lib\Audit\AuditLog::resource('test_attempt', $idTrack, 'Attempt ' . $idTrack);
             }
         }
         if (self::$sink !== null) {
@@ -31,9 +31,9 @@ final class ProctoringAudit
 
             return;
         }
-        if (class_exists('\\FormaLms\\lib\\Audit\\AuditLog')) {
+        if (class_exists('\\Tangerine365\\lib\\Audit\\AuditLog')) {
             try {
-                \FormaLms\lib\Audit\AuditLog::record($action, $event);
+                \Tangerine365\lib\Audit\AuditLog::record($action, $event);
             } catch (\Throwable $e) {
                 // the audit log must never stop the work it describes
             }

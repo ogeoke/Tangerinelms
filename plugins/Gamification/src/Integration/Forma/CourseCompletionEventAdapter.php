@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\Gamification\Integration\Forma;
+namespace Plugin\Gamification\Integration\Tangerine365;
 
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Repositories\LmsSourceRepository;
@@ -33,7 +33,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * persisted completion identity plus RuleEngine / RewardEngine idempotency
  * are the protection.
  */
-final class CourseCompletionEventAdapter implements FormaEventAdapter
+final class CourseCompletionEventAdapter implements Tangerine365EventAdapter
 {
     public const COMPLETED = 2;
 

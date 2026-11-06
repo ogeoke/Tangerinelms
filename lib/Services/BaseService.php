@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Services;
+namespace Tangerine365\lib\Services;
 
 
 
@@ -16,9 +16,9 @@ class BaseService
 
     public function __construct() {
 
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
-        $this->request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $this->request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
     }
 
 }

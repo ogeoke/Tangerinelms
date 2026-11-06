@@ -1,10 +1,10 @@
 <?php
 
-namespace FormaLms\lib\Services\Courses;
+namespace Tangerine365\lib\Services\Courses;
 
-use FormaACLManager;
-use FormaLms\lib\Services\BaseService;
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365ACLManager;
+use Tangerine365\lib\Services\BaseService;
+use Tangerine365\lib\Interfaces\Accessible;
 
 
 
@@ -14,11 +14,11 @@ require_once _lms_.'/lib/lib.course.php';
 class LearningGroupService extends BaseService implements Accessible
 {
 
-    protected FormaACLManager $aclManager;
+    protected Tangerine365ACLManager $aclManager;
 
     public function __construct() {
 
-        $this->aclManager = new FormaACLManager();
+        $this->aclManager = new Tangerine365ACLManager();
         parent::__construct();
     }
 

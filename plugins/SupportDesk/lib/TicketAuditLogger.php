@@ -12,7 +12,7 @@
  *   TicketAuditLogger::log($ticketId, TicketAuditLogger::STATUS_CHANGED, 'Changed status', 'Open', 'In Progress');
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class TicketAuditLogger
 {
@@ -49,7 +49,7 @@ class TicketAuditLogger
 
         self::ensureTable();
 
-        $userId = !empty($userId) ? (int) $userId : (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = !empty($userId) ? (int) $userId : (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $userRole = self::detectRole($userId);
 
         $oldJson = (self::isEmpty($oldValue)) ? null : json_encode($oldValue);

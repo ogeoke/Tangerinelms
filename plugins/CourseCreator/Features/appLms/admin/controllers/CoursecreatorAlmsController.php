@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 use Plugin\CourseCreator\Draft\DraftExporter;
 use Plugin\CourseCreator\Draft\DraftRepository;
@@ -41,22 +41,22 @@ class CoursecreatorAlmsController extends AlmsController
     /** The start page: the course list; with a course, its lessons and drafts. */
     public function show()
     {
-        $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
+        $courseId = (int)\Tangerine365\lib\Get::req('course_id', DOTY_INT, 0);
         $service = new CourseCreatorService();
-        $section = (string)\FormaLms\lib\Get::req('section', DOTY_ALPHANUM, '');
+        $section = (string)\Tangerine365\lib\Get::req('section', DOTY_ALPHANUM, '');
         $params = [
             'section' => in_array($section, ['questions', 'faqs'], true) ? $section : '',
-            'testId' => (int)\FormaLms\lib\Get::req('test_id', DOTY_INT, 0),
-            'faqId' => (int)\FormaLms\lib\Get::req('faq_id', DOTY_INT, 0),
+            'testId' => (int)\Tangerine365\lib\Get::req('test_id', DOTY_INT, 0),
+            'faqId' => (int)\Tangerine365\lib\Get::req('faq_id', DOTY_INT, 0),
             'overview' => null, 'token' => $this->token(), 'courseId' => $courseId,
             'levels' => array_keys(CourseCreatorService::LEVELS), 'courseLevels' => CourseCreatorService::COURSE_LEVELS,
             'unanswered' => null, 'canCreate' => $this->canCreate(), 'openCourses' => $this->canCreate() ? $service->openCourseDrafts($this->userId()) : [],
             'into' => 0, 'intoName' => '',
             // opened from the SCORM Builder entry of a course: first a choice (an AI SCORM course or an AI test), then the page of the choice ('course' = the planner)
-            'mode' => (string)\FormaLms\lib\Get::req('mode', DOTY_ALPHANUM, '') === 'course' ? 'course' : '',
+            'mode' => (string)\Tangerine365\lib\Get::req('mode', DOTY_ALPHANUM, '') === 'course' ? 'course' : '',
         ];
         // opened from "SCORM Builder" in the Create new list of a course: the lessons are for that course
-        $into = $courseId > 0 ? 0 : $this->intoCourse((int)\FormaLms\lib\Get::req('into', DOTY_INT, 0));
+        $into = $courseId > 0 ? 0 : $this->intoCourse((int)\Tangerine365\lib\Get::req('into', DOTY_INT, 0));
         if ($into > 0) {
             try {
                 $params['into'] = $into;
@@ -81,7 +81,7 @@ class CoursecreatorAlmsController extends AlmsController
     public function questions()
     {
         $this->post();
-        $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
+        $courseId = (int)\Tangerine365\lib\Get::req('course_id', DOTY_INT, 0);
         $this->run($courseId, 'draft', function (CourseCreatorService $service, int $userId) use ($courseId) {
             return $service->draftQuestions($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''), (int)($_POST['count'] ?? 5), (string)($_POST['level'] ?? 'medium'), (int)($_POST['test_id'] ?? 0), is_array($_POST['types'] ?? null) ? array_values(array_filter($_POST['types'], 'is_string')) : []);
         }, 'questions');
@@ -105,7 +105,7 @@ class CoursecreatorAlmsController extends AlmsController
     public function course()
     {
         $this->mustCreate();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             $draft = (new CourseCreatorService())->draft($id, $this->userId());
         } catch (\RuntimeException $e) {
@@ -156,7 +156,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->mustCreate();
         $this->editorCall(function (): array {
-            return ['lesson' => (new LessonEditor())->lesson($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)\FormaLms\lib\Get::req('lid', DOTY_ALPHANUM, ''))];
+            return ['lesson' => (new LessonEditor())->lesson($this->userId(), (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), (string)\Tangerine365\lib\Get::req('lid', DOTY_ALPHANUM, ''))];
         });
     }
 
@@ -170,7 +170,7 @@ class CoursecreatorAlmsController extends AlmsController
         $this->post();
         $this->mustCreate();
         $this->editorCall(function (): array {
-            $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+            $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
             $rev = isset($_POST['rev']) && is_numeric($_POST['rev']) ? (int)$_POST['rev'] : -1;
             $data = $this->postedPayload();
             $editor = new LessonEditor();
@@ -219,7 +219,7 @@ class CoursecreatorAlmsController extends AlmsController
                 throw new \InvalidArgumentException($this->t('The file could not be received. Please try again.'));
             }
 
-            return ['media' => (new LessonEditor())->upload($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)($_POST['lid'] ?? ''), (string)($_POST['kind'] ?? ''), $upload)];
+            return ['media' => (new LessonEditor())->upload($this->userId(), (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), (string)($_POST['lid'] ?? ''), (string)($_POST['kind'] ?? ''), $upload)];
         });
     }
 
@@ -228,7 +228,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->mustCreate();
         try {
-            $media = (new LessonEditor())->media($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)\FormaLms\lib\Get::req('kind', DOTY_ALPHANUM, ''), (string)\FormaLms\lib\Get::req('k', DOTY_ALPHANUM, ''));
+            $media = (new LessonEditor())->media($this->userId(), (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), (string)\Tangerine365\lib\Get::req('kind', DOTY_ALPHANUM, ''), (string)\Tangerine365\lib\Get::req('k', DOTY_ALPHANUM, ''));
         } catch (\RuntimeException | \InvalidArgumentException $e) {
             $media = null;
         }
@@ -283,9 +283,9 @@ class CoursecreatorAlmsController extends AlmsController
     public function editorpreview()
     {
         $this->mustCreate();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
-            $body = (new LessonEditor())->preview($this->userId(), $id, (string)\FormaLms\lib\Get::req('lid', DOTY_ALPHANUM, ''), static function (string $kind, string $key) use ($id): ?string {
+            $body = (new LessonEditor())->preview($this->userId(), $id, (string)\Tangerine365\lib\Get::req('lid', DOTY_ALPHANUM, ''), static function (string $kind, string $key) use ($id): ?string {
                 return 'index.php?r=alms/coursecreator/editormedia&id=' . $id . '&kind=' . rawurlencode($kind) . '&k=' . rawurlencode($key);
             });
         } catch (\RuntimeException | \InvalidArgumentException $e) {
@@ -310,8 +310,8 @@ class CoursecreatorAlmsController extends AlmsController
     public function reopen()
     {
         $this->mustCreate();
-        $course = $this->intoCourse((int)\FormaLms\lib\Get::req('into', DOTY_INT, 0));
-        $item = (int)\FormaLms\lib\Get::req('item', DOTY_INT, 0);
+        $course = $this->intoCourse((int)\Tangerine365\lib\Get::req('into', DOTY_INT, 0));
+        $item = (int)\Tangerine365\lib\Get::req('item', DOTY_INT, 0);
         if ($course <= 0 || $item <= 0) {
             $this->redirect('show', ['error' => $this->t('That item could not be opened.')]);
         }
@@ -330,7 +330,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $this->mustCreate();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             $into = (int)((new CourseCreatorService())->draft($id, $this->userId())['content']['into_course'] ?? 0);
         } catch (\RuntimeException $e) {
@@ -341,11 +341,11 @@ class CoursecreatorAlmsController extends AlmsController
             $this->deny('create');
         }
         try {
-            $output = (string)\FormaLms\lib\Get::req('as', DOTY_ALPHANUM, 'scorm') === 'pages' ? 'pages' : 'scorm';
-            $built = (new CourseCreatorService())->createCourse($this->userId(), $id, $output, (string)\FormaLms\lib\Get::req('scorm_version', DOTY_MIXED, '1.2'));
+            $output = (string)\Tangerine365\lib\Get::req('as', DOTY_ALPHANUM, 'scorm') === 'pages' ? 'pages' : 'scorm';
+            $built = (new CourseCreatorService())->createCourse($this->userId(), $id, $output, (string)\Tangerine365\lib\Get::req('scorm_version', DOTY_MIXED, '1.2'));
             if (!empty($built['into']) && !empty($built['scorm_added'])) {
                 // lessons added to a course that exists: back to the learning objects of the course, with the message shown there (as the built-in object types do)
-                \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->set('cc_flash', $this->createdMessage($built));
+                \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->set('cc_flash', $this->createdMessage($built));
                 \Util::jump_to('index.php?r=lms/lomanager/show');
             }
             $this->redirect('draft', ['id' => $id, 'ok' => $this->createdMessage($built)]);
@@ -363,7 +363,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $this->mustCreate();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             $this->exportAndGo(new CourseCreatorService(), $id);
         } catch (\InvalidArgumentException | \RuntimeException $e) {
@@ -416,7 +416,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $this->mustCreate();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $emitter = \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled() ? new \Plugin\KnowledgeAssistant\Core\Stream\SseEmitter() : null;
         try {
             $service = new CourseCreatorService();
@@ -450,7 +450,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $this->mustCreate();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $emitter = \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled() ? new \Plugin\KnowledgeAssistant\Core\Stream\SseEmitter() : null;
         try {
             if (!preg_match('/^(\d+)-(\d+)$/', (string)($_POST['write'] ?? ''), $m)) {
@@ -482,7 +482,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $this->mustCreate();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             if (!preg_match('/^(\d+)-(\d+)-(\d+)$/', (string)($_POST['slot'] ?? ''), $m)) {
                 throw new \InvalidArgumentException('That picture is not in the draft.');
@@ -523,7 +523,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $this->mustCreate();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $service = new CourseCreatorService();
         try {
             $service->saveCourse($this->userId(), $id, $_POST);
@@ -565,7 +565,7 @@ class CoursecreatorAlmsController extends AlmsController
     public function draft()
     {
         try {
-            $draft = (new CourseCreatorService())->draft((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), $this->userId());
+            $draft = (new CourseCreatorService())->draft((int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), $this->userId());
         } catch (\RuntimeException $e) {
             $this->redirect('show', ['error' => $this->t($e->getMessage())]);
         }
@@ -590,7 +590,7 @@ class CoursecreatorAlmsController extends AlmsController
             $this->deny('test');
         }
         $this->editorCall(function (): array {
-            $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+            $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
             $data = $this->postedPayload();
 
             return (new CourseCreatorService())->saveQuestions($this->userId(), $id, $data['questions'] ?? [], is_string($data['title'] ?? null) ? $data['title'] : '', $data['options'] ?? []);
@@ -607,7 +607,7 @@ class CoursecreatorAlmsController extends AlmsController
         if (!checkPerm('mod', true, 'course', 'lms')) {
             $this->deny('test');
         }
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             $built = (new CourseCreatorService())->addToTest($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
             if (!empty($built['appended'])) {
@@ -619,7 +619,7 @@ class CoursecreatorAlmsController extends AlmsController
             $made = $built['questions'] === 1
                 ? $this->t('The test "{title}" was made in the course with 1 question. Open it in the course to set its options and check the questions.', ['{title}' => $built['title']]) . $this->approvalNote()
                 : $this->t('The test "{title}" was made in the course with {n} questions. Open it in the course to set its options and check the questions.', ['{title}' => $built['title'], '{n}' => $built['questions']]) . $this->approvalNote();
-            \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->set('cc_flash', $made);
+            \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->set('cc_flash', $made);
             \Util::jump_to('index.php?r=lms/lomanager/show');
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'test', 0);
@@ -634,7 +634,7 @@ class CoursecreatorAlmsController extends AlmsController
     public function faqs()
     {
         $this->post();
-        $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
+        $courseId = (int)\Tangerine365\lib\Get::req('course_id', DOTY_INT, 0);
         try {
             $id = (new CourseCreatorService())->draftFaqs($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : [], (int)($_POST['faq_id'] ?? 0));
             $this->redirect('draft', ['id' => $id, 'ok' => $this->t('The FAQ answers are ready. Read them carefully before you use them.')]);
@@ -651,7 +651,7 @@ class CoursecreatorAlmsController extends AlmsController
     public function dismissquestions()
     {
         $this->post();
-        $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
+        $courseId = (int)\Tangerine365\lib\Get::req('course_id', DOTY_INT, 0);
         try {
             $n = (new CourseCreatorService())->dismissQuestions($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
             $this->redirect('show', ['course_id' => $courseId, 'ok' => $n === 1 ? $this->t('1 question was set aside.') : $this->t('{n} questions were set aside.', ['{n}' => $n])]);
@@ -673,7 +673,7 @@ class CoursecreatorAlmsController extends AlmsController
         if (!checkPerm('mod', true, 'course', 'lms')) {
             $this->deny('faq');
         }
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             $built = (new CourseCreatorService())->addToFaq($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['f'] ?? null) ? $_POST['f'] : []);
             if (!empty($built['appended'])) {
@@ -697,7 +697,7 @@ class CoursecreatorAlmsController extends AlmsController
     public function exportscorm()
     {
         $this->post();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             $this->exportAndGo(new CourseCreatorService(), $id);
         } catch (\InvalidArgumentException | \RuntimeException $e) {
@@ -727,7 +727,7 @@ class CoursecreatorAlmsController extends AlmsController
         $this->mustCreate();
         $found = null;
         try {
-            $found = (new CourseCreatorService())->fileBytes($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)($_GET['k'] ?? ''));
+            $found = (new CourseCreatorService())->fileBytes($this->userId(), (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), (string)($_GET['k'] ?? ''));
         } catch (\RuntimeException $e) {
             $found = null;
         }
@@ -807,7 +807,7 @@ class CoursecreatorAlmsController extends AlmsController
         $this->mustCreate();
         $bytes = null;
         try {
-            $bytes = (new CourseCreatorService())->imageBytes($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)($_GET['k'] ?? ''));
+            $bytes = (new CourseCreatorService())->imageBytes($this->userId(), (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), (string)($_GET['k'] ?? ''));
         } catch (\RuntimeException $e) {
             $bytes = null;
         }
@@ -848,12 +848,12 @@ class CoursecreatorAlmsController extends AlmsController
     public function download()
     {
         try {
-            $draft = (new CourseCreatorService())->draft((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), $this->userId());
+            $draft = (new CourseCreatorService())->draft((int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), $this->userId());
         } catch (\RuntimeException $e) {
             http_response_code(404);
             exit('Not found.');
         }
-        $format = \FormaLms\lib\Get::req('format', DOTY_ALPHANUM, 'txt');
+        $format = \Tangerine365\lib\Get::req('format', DOTY_ALPHANUM, 'txt');
         $csv = false;
         if ($draft['kind'] === DraftRepository::KIND_QUESTIONS) {
             $csv = $format === 'csv';
@@ -879,7 +879,7 @@ class CoursecreatorAlmsController extends AlmsController
     public function apply()
     {
         $this->post();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             (new CourseCreatorService())->useDescription($this->userId(), $id, !empty($_POST['with_objectives']));
             $this->redirect('draft', ['id' => $id, 'ok' => $this->t('The course description was replaced with this draft.')]);
@@ -891,7 +891,7 @@ class CoursecreatorAlmsController extends AlmsController
     public function discard()
     {
         $this->post();
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         try {
             $service = new CourseCreatorService();
             $draft = $service->draft($id, $this->userId());
@@ -1025,7 +1025,7 @@ class CoursecreatorAlmsController extends AlmsController
 
     private function userId(): int
     {
-        $id = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         if ($id <= 0) {
             http_response_code(401);
             exit('Authentication required.');

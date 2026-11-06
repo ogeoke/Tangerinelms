@@ -116,7 +116,7 @@ final class StreakRebuildCommandTest extends TestCase
     {
         $cli = file_get_contents(dirname(__DIR__, 2) . '/tools/streaks.php');
         $this->assertStringContainsString("if (PHP_SAPI !== 'cli')", $cli);
-        $this->assertStringContainsString('TenantScope::forCommandLine($opts[\'tenant\'], new FormaTenantRegistry($system))', $cli);
+        $this->assertStringContainsString('TenantScope::forCommandLine($opts[\'tenant\'], new Tangerine365TenantRegistry($system))', $cli);
         $this->assertStringContainsString("--tenant is required", $cli);
         $this->assertStringContainsString('$db = $system->withScope($scope);', $cli);
         $this->assertDoesNotMatchRegularExpression('/TenantScope::(current|forTenant)|Db::current|\$_(GET|POST|REQUEST|COOKIE|SERVER)|getenv|TenantContext/', $cli);

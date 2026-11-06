@@ -1,8 +1,8 @@
 <?php
 
-use FormaLms\lib\FormaUser;
+use Tangerine365\lib\Tangerine365User;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
@@ -81,7 +81,7 @@ class Announcements_API extends API
             return ['success' => false, 'message' => 'Announcement not found'];
         }
 
-        $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+        $idUser = (int)Tangerine365User::getCurrentUser()->getIdSt();
         $result = sql_query("SELECT idUser FROM %lms_adviceuser WHERE idAdvice=$id AND idUser=$idUser");
         if ($result && sql_num_rows($result) > 0) {
             $saved = sql_query("UPDATE %lms_adviceuser SET archivied='1' WHERE idAdvice=$id AND idUser=$idUser");
@@ -107,7 +107,7 @@ class Announcements_API extends API
 
     private function findEnrolledCourses(): array
     {
-        $idUser = (int)FormaUser::getCurrentUser()->getId();
+        $idUser = (int)Tangerine365User::getCurrentUser()->getId();
         $excluded = [];
 
         require_once _lms_ . '/lib/lib.coursepath.php';
@@ -115,7 +115,7 @@ class Announcements_API extends API
         $subscriptions = $coursepathManager->getUserSubscriptionsInfo($idUser);
         if (!empty($subscriptions)) {
             $pathCourses = $coursepathManager->getAllCourses(array_keys($subscriptions));
-            if (count($pathCourses) > 1 && \FormaLms\lib\Get::sett('on_path_in_mycourses') === 'off') {
+            if (count($pathCourses) > 1 && \Tangerine365\lib\Get::sett('on_path_in_mycourses') === 'off') {
                 $query = 'SELECT idCourse FROM %lms_courseuser WHERE idUser=' . $idUser
                     . ' AND level <= 3 AND idCourse IN (' . implode(',', array_map('intval', $pathCourses)) . ')';
                 $result = sql_query($query);
@@ -144,7 +144,7 @@ class Announcements_API extends API
 
     private function getArchivedAdviceIds(): array
     {
-        $idUser = (int)FormaUser::getCurrentUser()->getIdSt();
+        $idUser = (int)Tangerine365User::getCurrentUser()->getIdSt();
         $result = sql_query("SELECT DISTINCT idAdvice FROM %lms_adviceuser WHERE idUser=$idUser AND COALESCE(archivied, '0')='1'");
         $ids = [];
         while ($result && ($row = sql_fetch_assoc($result))) {
@@ -174,7 +174,7 @@ class Announcements_API extends API
             return $html;
         }
 
-        $base = rtrim((string)\FormaLms\lib\Get::site_url(), '/') . '/';
+        $base = rtrim((string)\Tangerine365\lib\Get::site_url(), '/') . '/';
         $parts = parse_url($base);
         $origin = isset($parts['scheme'], $parts['host'])
             ? $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '')

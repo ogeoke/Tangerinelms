@@ -7575,3 +7575,338 @@ html[data-theme="dark"] #logout.text-danger:hover {
     overflow: hidden !important;
   }
 }
+
+/* ==========================================================================
+   Admin > Users > User Management (appCore/views/usermanagement) - all clients
+   ========================================================================== */
+
+/* Suspended users: a red-tinted row with a red edge instead of a badge.
+   Rows get .user-row--suspended from UserManagement.decorateRows(). */
+#usertable_table_container {
+  --um-suspended-bg: #fef2f2;
+  --um-suspended-bg-hover: #fee2e2;
+  --um-suspended-edge: #dc2626;
+}
+
+html[data-theme="dark"] #usertable_table_container,
+body.dark-skin #usertable_table_container {
+  --um-suspended-bg: rgba(220, 38, 38, 0.14);
+  --um-suspended-bg-hover: rgba(220, 38, 38, 0.22);
+  --um-suspended-edge: #dc2626;
+}
+
+#usertable tbody.yui-dt-data > tr.user-row--suspended > td {
+  background-color: var(--um-suspended-bg) !important;
+}
+
+/* Only where a pointer really hovers: a tap on a phone leaves :hover stuck */
+@media (hover: hover) {
+  #usertable tbody.yui-dt-data > tr.user-row--suspended:hover > td {
+    background-color: var(--um-suspended-bg-hover) !important;
+  }
+}
+
+#usertable tbody.yui-dt-data > tr.user-row--suspended > td:first-child {
+  box-shadow: inset 3px 0 0 var(--um-suspended-edge) !important;
+}
+
+#usertable .user-row__status {
+  color: var(--um-suspended-edge);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Tree action bar and table toolbars draw light-grey rules (#ccc, #eee) in every theme */
+html[data-theme="dark"] .folder_action_space,
+body.dark-skin .folder_action_space,
+html[data-theme="dark"] :is(.table-container-over, .table-container-below),
+body.dark-skin :is(.table-container-over, .table-container-below) {
+  border-color: var(--theme-border) !important;
+}
+
+/* Checkbox options under the search: each box stays with its label */
+.common_options__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-right: 1.25rem;
+}
+
+.common_options__item label {
+  margin: 0;
+}
+
+@media (max-width: 767.98px) {
+  /* --- Advanced search: full-width field, wrapping options --- */
+  #usermanagement_simple_filter_options .input-group {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  #usermanagement_simple_filter_options .input-group > .form-control {
+    min-width: 0;
+  }
+
+  .common_options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .common_options__item {
+    margin-right: 0;
+  }
+
+  /* --- Bulk actions and pagination of YUI tables: wrap instead of overflowing --- */
+  .table-container-over .table-actions,
+  .table-container-below .table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .table-actions > .d-inline-flex {
+    margin-left: 0 !important;
+  }
+
+  .table-actions .ma_selected_users {
+    white-space: nowrap;
+  }
+
+  .table-actions .user_filter {
+    max-width: none !important;
+  }
+
+  .table-container-over .yui-pg-container,
+  .table-container-below .yui-pg-container {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem 0.5rem;
+    float: none !important;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0.5rem 0 !important;
+    white-space: normal !important;
+    text-align: center;
+  }
+
+  .yui-pg-container .yui-pg-pages {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .yui-pg-container :is(.yui-pg-first, .yui-pg-previous, .yui-pg-next, .yui-pg-last, .yui-pg-page) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    margin: 0 !important;
+  }
+
+  .yui-pg-container .yui-pg-range-records,
+  .yui-pg-container .yui-pg-rpp-options {
+    margin: 0 !important;
+  }
+
+  /* --- Org chart tree: labels wrap, actions keep their own column --- */
+  .folder_tree {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .folder_tree .ygtvitem table {
+    table-layout: auto;
+  }
+
+  .folder_tree td.ygtvhtml.ygtvcontent {
+    width: 100%;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    white-space: normal !important;
+    overflow-wrap: break-word; /* wrap between words; split one only if it can't fit */
+    line-height: 1.35;
+  }
+
+  .folder_tree td.ygtvoptions {
+    width: 1%;
+    padding-left: 0;
+    white-space: nowrap !important;
+    text-align: right;
+    vertical-align: top;
+  }
+
+  .folder_tree td.ygtvoptions .node_option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 2rem;
+  }
+
+  .folder_tree td.ygtvoptions .node_option:empty,
+  .folder_tree td.ygtvoptions .node_option:has(> i.fa:empty:only-child) {
+    display: none;
+  }
+
+  /* --- User table: one card per user, label/value pairs, actions in a row --- */
+  #usertable,
+  #usertable > table {
+    width: 100% !important;
+    overflow: visible;
+  }
+
+  #usertable > table,
+  #usertable > table > tbody.yui-dt-data {
+    display: block;
+  }
+
+  /* keep the header (select-all, sorting, column pickers) in the DOM, off screen */
+  #usertable > table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 0.75rem;
+    padding: 0.75rem 0.75rem 0.5rem 2.75rem;
+    background: var(--theme-surface) !important;
+    border: 1px solid var(--theme-border);
+    border-radius: 0.75rem;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td {
+    display: grid;
+    flex: 1 1 100%;
+    width: auto !important; /* YUI injects per-column widths */
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: baseline;
+    min-width: 0;
+    padding: 0.1875rem 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    text-align: left;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-hidden {
+    display: none;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td::before {
+    content: attr(data-label);
+    color: var(--theme-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  /* YUI writes a fixed column width on each liner (style="width: …") */
+  #usertable > table > tbody.yui-dt-data > tr > td > .yui-dt-liner {
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--theme-text);
+    font-size: 0.875rem;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* selection checkbox: top-left corner of the card */
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-_select {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: block;
+    flex: none;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-_select::before {
+    content: none;
+  }
+
+  /* username: the card title, with the status beside it */
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-userid {
+    display: block;
+    padding-bottom: 0.375rem !important;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-userid::before {
+    content: none;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-userid > .yui-dt-liner {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* Bootstrap's .visually-hidden is all !important */
+  #usertable tr.user-row--suspended .user-row__status {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 0 0 0.5rem !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* actions (view, remove from node, suspend, edit, delete): one row at the bottom */
+  #usertable > table > tbody.yui-dt-data > tr > td.img-cell:not(.yui-dt-col-_select) {
+    display: block;
+    flex: 0 0 auto;
+    margin-top: 0.5rem;
+    padding: 0 !important;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.img-cell:not(.yui-dt-col-_select)::before {
+    content: none;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td:not(.img-cell) + td.img-cell {
+    margin-left: auto;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td:not(.img-cell):has(+ td.img-cell) {
+    padding-bottom: 0.5rem !important;
+    border-bottom: 1px solid var(--theme-border) !important;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.img-cell:not(.yui-dt-col-_select) > .yui-dt-liner > :is(a, span) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  /* suspended card: tint plus a red left edge */
+  #usertable > table > tbody.yui-dt-data > tr.user-row--suspended {
+    background: var(--um-suspended-bg) !important;
+    border-left: 3px solid var(--um-suspended-edge);
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td,
+  #usertable > table > tbody.yui-dt-data > tr:hover > td,
+  #usertable > table > tbody.yui-dt-data > tr.user-row--suspended > td,
+  #usertable > table > tbody.yui-dt-data > tr.user-row--suspended:hover > td,
+  #usertable > table > tbody.yui-dt-data > tr.user-row--suspended > td:first-child {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}

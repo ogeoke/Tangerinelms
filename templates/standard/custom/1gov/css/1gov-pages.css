@@ -110,30 +110,7 @@ body.theme-1gov .box.pull-up:hover {
   box-shadow: none;
 }
 
-/* ---------- My Courses: filter toolbar and status filters ----------
- * ECMS pattern: outline select triggers, a primary "Apply", an outline
- * "Reset", and ghost filter toggles with the active one filled (the ECMS
- * overview's Starred / Assigned to me / All Tasks row).
- * The colours ride on the --chip-* variables that style_override.css
- * already reads, so they need no !important. */
-body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
-  --chip-bg: transparent;
-  --chip-border: transparent;
-  --chip-text: var(--og-foreground);
-  --chip-hover-bg: var(--og-accent);
-  --chip-active-bg: var(--og-primary);
-}
-
-body.theme-1gov .lms-layout nav.filterBar .filterBar__reset,
-body.theme-1gov .lms-layout nav.filterBar .filterBar__search {
-  font-style: normal;
-}
-
-body.theme-1gov .lms-layout nav.filterBar .bootstrap-select > .dropdown-toggle {
-  height: var(--og-control-h);
-  font-size: var(--og-text-sm);
-  color: var(--og-foreground);
-}
+/* My Courses filter bar: see the dedicated section at the end of this file. */
 
 /* ---------- My Courses / catalogue: course cards ----------
  * Cards are drawn by style_override.css (all !important) from the same
@@ -412,14 +389,6 @@ body.theme-1gov .folderTree__link.ft-is-selected {
   background-color: var(--og-primary-soft);
 }
 
-/* My Courses: the mobile "Filter tab open" toggle label */
-body.theme-1gov .lms-layout nav.filterBar .filter-label {
-  font-size: var(--og-text-sm);
-  font-weight: var(--og-weight-medium);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
 /* ---------- Admin dashboard (appCore/views/dashboard/css/show.css) ----------
  * The dashboard reads --dash-* variables; point them at the 1Gov tokens so
  * text, borders and surfaces follow ECMS in both modes. */
@@ -471,4 +440,427 @@ body.theme-1gov #global_conf .tab-content .tab-pane h3 {
  * the page background with cards providing the surfaces. */
 body.theme-1gov #lms_main_container {
   background-color: transparent;
+}
+
+/* =========================================================================
+   My Courses filter bar (widget/coursefilter/views/coursefilter.php)
+   -------------------------------------------------------------------------
+   Markup (shared with every client, so it is not edited):
+     nav.filterBar
+       .filterBar__legacyContainer
+         #filter-container.collapse.navbar-collapse   selects, Apply/Reset, search
+         .filterBar__buttons > ul.filterBar            status: All open / Completed / New / In progress
+         .filterBar__mobile > button.navbar-toggle     Bootstrap collapse trigger for #filter-container
+   Layout:
+     >= 768px  row 1 toolbar (selects, Apply, Reset, search filling the rest; it
+               wraps to two rows when the content is narrow), row 2 segmented status.
+     <  768px  segmented status on one line, a "Filters" trigger, then the
+               collapsible panel: search, category, type + year, Apply + Reset.
+   768px is the breakpoint where Bootstrap's navbar collapse already switches.
+   The shared rules this has to beat are in static/style_override.css
+   (search "My Courses status filters" and "From tablets up the fields").
+   ========================================================================= */
+
+/* Container: one bordered card that grows with its content. style_override.css
+ * forces the gradient, border and radius (!important). */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
+  --chip-bg: transparent;
+  --chip-border: transparent;
+  --chip-text: var(--og-secondary-foreground);
+  --chip-hover-bg: color-mix(in srgb, var(--og-background) 70%, transparent);
+  --chip-active-bg: var(--og-primary);
+  min-height: 0;
+  background: var(--og-card) !important;
+  border: 1px solid var(--og-border) !important;
+  border-radius: var(--og-radius-xl) !important;
+}
+
+/* The bar's own content box: a flex column whose `order` decides what comes
+ * first per breakpoint (hidden children leave no gap, unlike grid rows). */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__legacyContainer {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) #filter-container { order: 1; }
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__buttons { order: 2; }
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mobile { order: 3; }
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) :is(#filter-container, .simple_search_box, .filterBar__mainsearch, .filterBar__buttons) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- Toolbar: selects, Apply, Reset, search ---- */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The selects become direct flex items; the fieldset's legends and labels are
+ * visually hidden (.screenreader) and stay in the accessibility tree. */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch fieldset {
+  display: contents;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch > *,
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch fieldset > * {
+  margin: 0;
+}
+
+/* Each select is 12.5rem: wide enough for "All types of course" with its
+ * caret; longer multi-category selections end in an ellipsis. (Auto width
+ * would follow bootstrap-select's hidden menu, not the label.)
+ * bootstrap-select.css fixes them at 220px and style_override.css at 165px. */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch .btn-group.bootstrap-select {
+  flex: 1 0 12.5rem; /* grows only when the selects end up on a row of their own */
+  width: 12.5rem;
+  max-width: 100%;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle {
+  width: 100%;
+  height: var(--og-control-h);
+  padding: 0 1.75rem 0 0.625rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  text-align: left;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: var(--og-background);
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+}
+
+/* The label is a 28px block with a 14px line-height (text sat at the top),
+ * and main.min.css positions the caret with a 40px line-height. */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .filter-option {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .bs-caret {
+  position: absolute;
+  top: 50%;
+  right: 0.625rem;
+  height: auto;
+  line-height: 0;
+  color: var(--og-muted-foreground);
+  transform: translateY(-50%);
+}
+
+/* Option menus fit their longest option instead of wrapping inside the
+ * field's width. */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu.open {
+  width: max-content;
+  min-width: 100%;
+  max-width: min(20rem, calc(100vw - 2rem));
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li a {
+  white-space: nowrap;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchAndReset {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto;
+  height: var(--og-control-h);
+  min-height: 0;
+}
+
+/* Apply is the primary action (chip-active colour); Reset is a quiet ghost
+ * action. Sizes beat style_override.css's 36px/10px chip buttons (!important). */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) :is(a.filterBar__search, a.filterBar__reset) {
+  height: var(--og-control-h) !important;
+  padding: 0 0.75rem !important;
+  font-size: var(--og-text-sm) !important;
+  margin: 0;
+  font-style: normal;
+  font-weight: var(--og-weight-medium);
+  white-space: nowrap;
+  border-radius: var(--og-radius) !important;
+  box-shadow: none;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset {
+  color: var(--og-muted-foreground) !important;
+  border-color: transparent !important;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset:hover {
+  color: var(--og-foreground) !important;
+  background: var(--og-accent) !important;
+}
+
+/* Search takes whatever the row has left (style_override.css caps it at 420px
+ * and pushes it right with an auto margin). The submit button sits inside the
+ * field as an icon. */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput {
+  position: relative;
+  display: flex;
+  flex: 999 1 14rem;
+  align-items: center;
+  width: auto;
+  height: var(--og-control-h);
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput > label {
+  position: absolute;
+  margin: 0;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control {
+  flex: 1 1 auto;
+  width: 100%;
+  height: var(--og-control-h);
+  padding: 0 2.25rem 0 0.625rem;
+  font-style: normal;
+  background-color: var(--og-background);
+  /* main.min.css: `.filterBar__searchInput input { border: 0 !important }` */
+  border: 1px solid var(--og-input) !important;
+  border-radius: var(--og-radius) !important;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control:focus {
+  border-color: var(--og-ring) !important;
+  box-shadow: var(--og-focus-ring);
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control::placeholder {
+  font-style: normal;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn {
+  position: absolute;
+  top: 0;
+  right: 0.125rem;
+  display: flex;
+  align-items: center;
+  height: var(--og-control-h);
+  width: auto;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn .btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+  color: var(--og-muted-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn .btn:hover {
+  color: var(--og-foreground);
+  background: var(--og-accent);
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+/* ---- Status: one segmented control ----
+ * A 30px muted track holding four equal-height 24px segments; the active one
+ * uses the primary colour. style_override.css sizes these as separate 36px
+ * chips with 10px radii, 15px left padding and, on phones, a 2x2 grid, all
+ * !important. */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar.nav-pills {
+  display: inline-flex !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.125rem;
+  width: fit-content;
+  max-width: 100%;
+  height: var(--og-control-h);
+  margin: 0;
+  padding: 0.1875rem !important;
+  overflow-x: auto;
+  list-style: none;
+  background-color: var(--og-muted);
+  border-radius: var(--og-radius);
+  scrollbar-width: none;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar.nav-pills::-webkit-scrollbar {
+  display: none;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar > li.filterBar__button {
+  flex: 0 0 auto;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar .filterBar__buttonLink {
+  gap: 0.375rem;
+  width: 100%;
+  height: 1.5rem !important;
+  padding: 0 0.75rem !important;
+  font-size: var(--og-text-sm) !important;
+  font-weight: var(--og-weight-medium);
+  border: 0 !important;
+  border-radius: var(--og-radius-md) !important;
+  box-shadow: none;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar .filterBar__buttonLink > :is(svg, i) {
+  width: 0.875rem !important;
+  height: 0.875rem !important;
+}
+
+/* ---- Mobile "Filters" trigger ----
+ * The Bootstrap collapse button. js/1gov-theme.js gives it a filter icon, a
+ * "Filters" label and a chevron and adds .og-filter-toggle; without the script
+ * the original "Filter tab open/close" labels stay visible. */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mobile {
+  display: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mobile .navbar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: var(--og-control-h);
+  margin: 0;
+  padding: 0 0.625rem;
+  float: none;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+  box-shadow: none;
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mobile .navbar-toggle:hover {
+  background: var(--og-accent);
+}
+
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .og-filter-toggle .filter-label {
+  display: none;
+}
+
+body.theme-1gov .og-filter-toggle__icon {
+  width: var(--og-icon);
+  height: var(--og-icon);
+  flex: 0 0 auto;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-filter-toggle__chevron {
+  width: var(--og-icon);
+  height: var(--og-icon);
+  margin-left: auto;
+  color: var(--og-muted-foreground);
+  transition: transform 0.15s ease;
+}
+
+body.theme-1gov .og-filter-toggle[aria-expanded="true"] .og-filter-toggle__chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- Below 768px: status first, then Filters, then the panel ---- */
+@media (max-width: 767.98px) {
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__legacyContainer {
+    gap: 0.5rem;
+    padding: 0.625rem;
+  }
+
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__buttons { order: 1; }
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mobile { order: 2; display: block; }
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) #filter-container { order: 3; }
+
+  /* Segments share the full width; style_override.css turns the list into a
+   * 2x2 grid here with `display: grid !important`. */
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar.nav-pills {
+    display: flex !important;
+    width: 100%;
+  }
+
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar > li.filterBar__button {
+    flex: 1 1 auto;
+    min-width: max-content;
+  }
+
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar .filterBar__buttonLink {
+    gap: 0.25rem;
+    padding: 0 0.375rem !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* Panel: search first (the most used control), then the selects, then the
+   * actions as a full-width pair. */
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput {
+    order: -1;
+    flex: 1 1 100%;
+  }
+
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch .btn-group.bootstrap-select {
+    flex: 1 1 calc(50% - 0.25rem);
+    width: auto;
+  }
+
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch .btn-group.bootstrap-select:first-of-type {
+    flex-basis: 100%;
+  }
+
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchAndReset {
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+  }
+
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchAndReset > a {
+    width: 100%;
+  }
+}
+
+/* Below 420px two selects side by side would clip "All types of course": stack them. */
+@media (max-width: 419.98px) {
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch .btn-group.bootstrap-select {
+    flex-basis: 100%;
+  }
+}
+
+/* Narrow phones: the icons go so all four status labels still fit on one line
+ * (the track scrolls sideways if they ever do not). */
+@media (max-width: 359.98px) {
+  body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar .filterBar__buttonLink > :is(svg, i) {
+    display: none;
+  }
+
 }

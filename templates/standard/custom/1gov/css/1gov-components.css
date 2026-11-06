@@ -273,7 +273,9 @@ body.theme-1gov .form-switch .form-check-input:checked {
 
 /* bootstrap-select wraps its trigger in a .form-control div: only the inner
  * button draws the field, or the control gets a double border. */
-body.theme-1gov .bootstrap-select.form-control {
+/* .btn-group lifts this above the generic field rule above, whose
+ * :not(.select2-search__field) gives it the same specificity. */
+body.theme-1gov .btn-group.bootstrap-select.form-control {
   height: auto;
   min-height: 0;
   padding: 0;
@@ -1046,29 +1048,6 @@ body.theme-1gov .forma-button.btn-sm {
   padding: 0 0.5rem !important;
   font-size: var(--og-text-xs) !important;
   border-radius: var(--og-radius-md) !important;
-}
-
-/* style_override.css: the My Courses filter bar is a gradient card
- * (`.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1)`,
- * background/border/radius !important). ECMS toolbars sit on a plain bordered panel. */
-body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
-  background: var(--og-card) !important;
-  border: 1px solid var(--og-border) !important;
-  border-radius: var(--og-radius-xl) !important;
-}
-
-/* style_override.css: filter chips and Apply/Reset are 36px tall with a 10px
- * radius (!important). ECMS controls are 30px with radius-lg. */
-body.theme-1gov .lms-layout ul.filterBar .filterBar__buttonLink,
-body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) :is(a.filterBar__search, a.filterBar__reset) {
-  height: var(--og-control-h) !important;
-  padding: 0 0.625rem !important;
-  border-radius: var(--og-radius) !important;
-  font-size: var(--og-text-sm) !important;
-}
-
-body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset {
-  border-color: var(--og-input) !important;
 }
 
 /* style_override.css: course-card CTAs are font-weight 600 !important.

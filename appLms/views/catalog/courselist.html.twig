@@ -156,10 +156,16 @@
   {% endif %}
   {% if pager and pager.total == 0 %}
     <div class="og-catalog-empty">
-      <i data-lucide="search-x" aria-hidden="true"></i>
-      <p class="og-catalog-empty__title">No courses match your filters</p>
-      <p class="og-catalog-empty__text">Try another category, course type or search term.</p>
-      <button type="button" class="btn btn-default" data-og-reset>Reset filters</button>
+      {% if data.filtered %}
+        <i data-lucide="search-x" aria-hidden="true"></i>
+        <p class="og-catalog-empty__title">No courses match your filters</p>
+        <p class="og-catalog-empty__text">Try another category, course type or search term.</p>
+        <button type="button" class="btn btn-default" data-og-reset>Reset filters</button>
+      {% else %}
+        <i data-lucide="library" aria-hidden="true"></i>
+        <p class="og-catalog-empty__title">No courses in this catalogue yet</p>
+        <p class="og-catalog-empty__text">Courses added to this catalogue will appear here.</p>
+      {% endif %}
     </div>
   {% endif %}
   <div class="mycourses-list catalog_courselist">

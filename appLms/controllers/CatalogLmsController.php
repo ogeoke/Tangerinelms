@@ -138,6 +138,8 @@ class CatalogLmsController extends LmsController
                 'courses' => $result['courses'],
                 'id_catalogue' => $id_catalogue,
                 'pagination' => $this->buildPagination($result),
+                // an empty result with no filter means the catalogue itself is empty
+                'filtered' => trim($filter_text) !== '' || $typeCourse !== '' || $id_category > 0,
             ]);
 
             $this->render('courselist', ['data' => $data]);

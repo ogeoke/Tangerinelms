@@ -7580,38 +7580,25 @@ html[data-theme="dark"] #logout.text-danger:hover {
    Admin > Users > User Management (appCore/views/usermanagement) - all clients
    ========================================================================== */
 
-/* Suspended users: a red-tinted row with a red edge instead of a badge.
+/* Suspended users: their details are written in red (no badge, no row tint).
    Rows get .user-row--suspended from UserManagement.decorateRows(). */
 #usertable_table_container {
-  --um-suspended-bg: #fef2f2;
-  --um-suspended-bg-hover: #fee2e2;
-  --um-suspended-edge: #dc2626;
+  --um-suspended-text: #dc2626;
 }
 
+/* #dc2626 is too dark to read on the dark surfaces */
 html[data-theme="dark"] #usertable_table_container,
 body.dark-skin #usertable_table_container {
-  --um-suspended-bg: rgba(220, 38, 38, 0.14);
-  --um-suspended-bg-hover: rgba(220, 38, 38, 0.22);
-  --um-suspended-edge: #dc2626;
+  --um-suspended-text: #f87171;
 }
 
-#usertable tbody.yui-dt-data > tr.user-row--suspended > td {
-  background-color: var(--um-suspended-bg) !important;
-}
-
-/* Only where a pointer really hovers: a tap on a phone leaves :hover stuck */
-@media (hover: hover) {
-  #usertable tbody.yui-dt-data > tr.user-row--suspended:hover > td {
-    background-color: var(--um-suspended-bg-hover) !important;
-  }
-}
-
-#usertable tbody.yui-dt-data > tr.user-row--suspended > td:first-child {
-  box-shadow: inset 3px 0 0 var(--um-suspended-edge) !important;
+#usertable tbody.yui-dt-data > tr.user-row--suspended > td:not(.img-cell) > .yui-dt-liner,
+#usertable tbody.yui-dt-data > tr.user-row--suspended > td:not(.img-cell) > .yui-dt-liner * {
+  color: var(--um-suspended-text) !important;
 }
 
 #usertable .user-row__status {
-  color: var(--um-suspended-edge);
+  color: var(--um-suspended-text);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -7893,12 +7880,6 @@ body.dark-skin :is(.table-container-over, .table-container-below) {
     justify-content: center;
     min-width: 2.75rem;
     min-height: 2.75rem;
-  }
-
-  /* suspended card: tint plus a red left edge */
-  #usertable > table > tbody.yui-dt-data > tr.user-row--suspended {
-    background: var(--um-suspended-bg) !important;
-    border-left: 3px solid var(--um-suspended-edge);
   }
 
   #usertable > table > tbody.yui-dt-data > tr > td,

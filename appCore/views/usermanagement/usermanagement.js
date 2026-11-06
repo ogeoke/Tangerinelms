@@ -850,7 +850,7 @@ var UserManagement = {
         YAHOO.util.Event.purgeElement(elList);
     },
 
-    // Marks suspended rows (theme.css: tr.user-row--suspended) and labels every cell with its
+    // Marks suspended rows (theme.css writes them in red) and labels every cell with its
     // column header, which the phone layout shows as label/value pairs (td[data-label]).
     decorateRows: function () {
         var table = YAHOO.util.Dom.get('usertable');

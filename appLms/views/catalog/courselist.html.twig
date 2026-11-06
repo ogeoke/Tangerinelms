@@ -154,17 +154,19 @@
       {% endif %}
     </p>
   {% endif %}
-  {% if pager and pager.total == 0 %}
-    <div class="og-catalog-empty">
+  {% if pager ? pager.total == 0 : data.courses is empty %}
+    {# catalog-empty: base style for every instance (style_override.css);
+       og-catalog-empty: the 1Gov theme's version (1gov-pages.css) #}
+    <div class="catalog-empty og-catalog-empty" role="status">
       {% if data.filtered %}
         <i data-lucide="search-x" aria-hidden="true"></i>
-        <p class="og-catalog-empty__title">No courses match your filters</p>
-        <p class="og-catalog-empty__text">Try another category, course type or search term.</p>
+        <p class="catalog-empty__title og-catalog-empty__title">No courses match your filters</p>
+        <p class="catalog-empty__text og-catalog-empty__text">Try another category, course type or search term.</p>
         <button type="button" class="btn btn-default" data-og-reset>Reset filters</button>
       {% else %}
         <i data-lucide="library" aria-hidden="true"></i>
-        <p class="og-catalog-empty__title">No courses in this catalogue yet</p>
-        <p class="og-catalog-empty__text">Courses added to this catalogue will appear here.</p>
+        <p class="catalog-empty__title og-catalog-empty__title">No courses in this catalogue yet</p>
+        <p class="catalog-empty__text og-catalog-empty__text">Courses added to this catalogue will appear here.</p>
       {% endif %}
     </div>
   {% endif %}

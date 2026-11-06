@@ -159,7 +159,10 @@ class CatalogLmsController extends LmsController
 
         $data = $this->getBaseData();
 
-        $data = array_merge($data, compact('courses', 'id_catalogue'));
+        $data = array_merge($data, compact('courses', 'id_catalogue'), [
+            // an empty result with no filter means the catalogue itself is empty
+            'filtered' => trim($filter_text) !== '' || $typeCourse !== '' || $id_category > 0,
+        ]);
 
         $this->render('courselist', ['data' => $data]);
     }

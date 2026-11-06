@@ -3835,6 +3835,50 @@ h1.section-coourse__title {
     font-weight: 600 !important;
 }
 
+/* Catalogue empty state (appLms/views/catalog/courselist.html.twig): an empty
+   catalogue, or no course matching the filters. The 1Gov theme restyles it. */
+.catalog-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 48px 16px;
+    border: 1px dashed #d0d5dd;
+    border-radius: 12px;
+    background: #fff;
+    color: #667085;
+    text-align: center;
+}
+
+.catalog-empty > svg {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 4px;
+}
+
+.catalog-empty__title {
+    margin: 0;
+    color: #101828;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.catalog-empty__text {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+body.dark-skin .catalog-empty,
+html[data-theme="dark"] .catalog-empty {
+    border-color: var(--dark-border, #1f2937);
+    background: var(--dark-surface, #111827);
+}
+
+body.dark-skin .catalog-empty__title,
+html[data-theme="dark"] .catalog-empty__title {
+    color: #f3f4f6;
+}
+
 /* Welcome card: the admin dashboard greeting, also used on the learner dashboard. */
 .dashboard-welcome {
     background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 7%, white), color-mix(in srgb, var(--color-primary) 2%, white));

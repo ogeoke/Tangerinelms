@@ -54,6 +54,19 @@
                         $("#div_course").html('course catalogue load failed')
                     })
                 }
+
+                // "Reset filters" in the empty state (courselist.html.twig): clear the
+                // search and course type, back to all courses.
+                $(document).on('click', '#div_course [data-og-reset]', function (event) {
+                    event.preventDefault();
+                    $('#course_search_filter_text').val('');
+                    setCookie('catalog[' + current_catalogue + '].type_course', '', 60);
+                    $('#typeCourse').val('');
+                    if ($treeview.data('treeview')) {
+                        $treeview.treeview('selectNode', [0, {silent: true}]);
+                    }
+                    callAjaxCatalog(0);
+                });
                 {% endif %}
 
                 function checkSticky() {

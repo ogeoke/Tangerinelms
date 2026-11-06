@@ -160,11 +160,16 @@ class HomepageAdmController extends AdmController
 
         $result = null;
         if ($submitted) {
-            $certificate = new Certificate();
-            $verified = $certificate->verifyCertificateNumber($certNumber);
+            try {
+                $verified = (new Certificate())->verifyCertificateNumber($certNumber);
+            } catch (\Throwable $ex) {
+                // never show internal errors on this public page: treat it as not found
+                $verified = null;
+            }
             if ($verified) {
                 $result = [
-                    'valid' => true,
+                    'valid' => $verified['status'] === 'valid',
+                    'revoked' => $verified['status'] === 'revoked',
                     'certNumber' => $verified['certNumber'],
                     'certificateName' => $verified['certificateName'],
                     'courseName' => $verified['courseName'],
@@ -206,6 +211,14 @@ class HomepageAdmController extends AdmController
             'another' => $t('_CERT_VERIFY_ANOTHER', 'Verify Another Certificate'),
             'home' => $t('_CERT_VERIFY_HOME', 'Go to Homepage'),
             'support' => $t('_CERT_VERIFY_SUPPORT', 'Contact Support'),
+            'revoked' => $t('_CERT_VERIFY_REVOKED', 'Certificate Revoked'),
+            'revokedHint' => $t('_CERT_VERIFY_REVOKED_HINT', 'This certificate was issued but has since been revoked and is no longer valid.'),
+            'statusRevoked' => $t('_CERT_VERIFY_STATUS_REVOKED', 'Revoked'),
+            'required' => $t('_CERT_VERIFY_REQUIRED', 'Enter a certificate number.'),
+            'format' => $t('_CERT_VERIFY_FORMAT', 'Use letters, numbers and hyphens only, for example TNG-XXXX-XXXX-XXXX.'),
+            'loading' => $t('_CERT_VERIFY_LOADING', 'Verifying...'),
+            'copy' => $t('_CERT_VERIFY_COPY', 'Copy certificate number'),
+            'copied' => $t('_CERT_VERIFY_COPIED', 'Copied'),
         ];
 
         // the preview LinkedIn and others show for a shared link: the certificate, never the learner

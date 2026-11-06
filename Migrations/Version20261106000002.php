@@ -40,6 +40,14 @@ final class Version20261106000002 extends AbstractMigration
         ['certificate', '_CERT_VERIFY_ANOTHER', 'Verify Another Certificate'],
         ['certificate', '_CERT_VERIFY_HOME', 'Go to Homepage'],
         ['certificate', '_CERT_VERIFY_SUPPORT', 'Contact Support'],
+        ['certificate', '_CERT_VERIFY_REVOKED', 'Certificate Revoked'],
+        ['certificate', '_CERT_VERIFY_REVOKED_HINT', 'This certificate was issued but has since been revoked and is no longer valid.'],
+        ['certificate', '_CERT_VERIFY_STATUS_REVOKED', 'Revoked'],
+        ['certificate', '_CERT_VERIFY_REQUIRED', 'Enter a certificate number.'],
+        ['certificate', '_CERT_VERIFY_FORMAT', 'Use letters, numbers and hyphens only, for example TNG-XXXX-XXXX-XXXX.'],
+        ['certificate', '_CERT_VERIFY_LOADING', 'Verifying...'],
+        ['certificate', '_CERT_VERIFY_COPY', 'Copy certificate number'],
+        ['certificate', '_CERT_VERIFY_COPIED', 'Copied'],
     ];
 
     public function getDescription(): string

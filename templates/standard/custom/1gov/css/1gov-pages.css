@@ -3468,3 +3468,80 @@ body.theme-1gov .og-mail .og-mail__back:hover > :is(span, svg) {
 body.theme-1gov .og-mail .og-mail__row-delete:hover > svg {
   color: var(--og-destructive);
 }
+
+/* ---------- Plugin Manager toolbar (appCore/views/pluginmanager/show.php) ----------
+ * One row of 2.5rem controls. .plugin-search is the field; the generic 1Gov
+ * input rule would draw a second 30px box inside it, so the input is bare.
+ * The selects are matched by id: that generic rule outranks a class selector. */
+body.theme-1gov .plugin-toolbar {
+  align-items: center;
+  gap: 0.75rem;
+}
+
+body.theme-1gov .plugin-toolbar :is(.plugin-search, #plugin-status, #plugin-category, #plugin-sort, .plugin-view-toggle) {
+  height: 2.5rem;
+  min-height: 2.5rem;
+}
+
+body.theme-1gov .plugin-toolbar :is(.plugin-search, #plugin-status, #plugin-category, #plugin-sort) {
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-md);
+  background-color: var(--plugin-input-bg);
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.theme-1gov .plugin-toolbar :is(#plugin-status, #plugin-category, #plugin-sort) {
+  padding: 0 2.5rem 0 0.75rem; /* chevron from show.php sits 12px from the edge */
+}
+
+body.theme-1gov .plugin-toolbar .plugin-search {
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0 0.75rem;
+  cursor: text;
+}
+
+body.theme-1gov .plugin-toolbar .plugin-search svg {
+  flex: 0 0 auto;
+  width: var(--og-icon);
+  height: var(--og-icon);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .plugin-toolbar #plugin-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  line-height: normal;
+}
+
+body.theme-1gov .plugin-toolbar #plugin-search::placeholder {
+  color: var(--og-muted-foreground);
+  opacity: 1;
+}
+
+body.theme-1gov .plugin-toolbar :is(.plugin-search:focus-within, #plugin-status:focus, #plugin-category:focus, #plugin-sort:focus) {
+  border-color: var(--og-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--og-primary-soft);
+}
+
+body.theme-1gov .plugin-toolbar .plugin-view-toggle {
+  border-color: var(--og-border);
+  border-radius: var(--og-radius-md);
+  background: var(--og-muted);
+}
+
+body.theme-1gov .plugin-toolbar .plugin-view-toggle button {
+  border-radius: var(--og-radius-sm);
+}

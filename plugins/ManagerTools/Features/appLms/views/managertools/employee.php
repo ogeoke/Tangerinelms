@@ -111,5 +111,4 @@ $bar = static function (array $s): int {
             <?php } ?>
         </div>
     </div>
-    <p class="mgt-note"><i class="ti ti-lock" aria-hidden="true"></i> <?php echo $e($t('Opening this page is recorded in the audit log. Skills the person lists themselves are shown only because they agreed to share them.')); ?></p>
 </div>

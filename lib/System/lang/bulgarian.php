@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Инсталиране');
+define('_INSTALLER_TITLE', 'Tangerine365 - Инсталиране');
 define('_NEXT', 'Следваща стъпка');
 define('_BACK', 'Назад');
 define('_LOADING', 'Зареждане');
@@ -20,22 +20,7 @@ define('_TRY_AGAIN', 'Опитайте пак');
 //--------------------------------------
 define('_TITLE_STEP1', 'Стъпка 1: Посочете език');
 define('_LANGUAGE', 'Език');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org е компания, която е разработила собствен продукт с отворен код за електронно обучение наречен forma.lms, подходящ за големи организации, корпоративния пазар, правителството и здравеопазването.
-	<p><b>Основни функции</b></p>
-	<ul>
-		<li>Scorm 1.2 и поддръжка за 2004</li>
-		<li>Пригоден да покрие няколко модела за обучение (самообучение, смесено обучение, съвместни учения, социално обучение)</li>
-		<li>Авторски инструмент, който позволява да управлявате тестове, изтегляне на файлове от всякакъв формат, уеб страници, "Често задавани въпроси", речници, колекции от връзки</li>
-		<li>Съвместни функции, като <b>форум</b>, <b>Wiki</b>, <b>Чат</b>, <b>управление на проекти</b>, <b>хранилище</b></li>
-		<li>Управление на таланти и компетенции, анализ на пропуските и личен план за развитие</li>
-		<li>Генериране и принтиране PDF сертификати</li>
-		<li>Поддръжка за интерфейс от трета страна със софтуер за управление на човешките ресурси (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) и други фирмени услуги (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> и други поръчкови решения)</li>
-		<li>Поддръжка на социални услуги като <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> и <b>Linkedin</b></li>
-		<li>Изцяло адаптивна система за отчетност и бизнес информация</li>
-		<li>Специализирани функции на под-администратори, функции за ареални и регионални мениджъри</li>
-		<li>Мулти-езикова поддръжка, и LTR(left-to-right) и RTL (right-to-left) поддръжка. Поддържани са 25 езика</li>
-		<li>Поддръжка на мобилни устройства</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Стъпка 2: Информация');
 define('_SERVERINFO', 'Информация за сървъра');
@@ -60,7 +45,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'Включено ');
 define('_OFF', 'Изключено');
 
-define('_VERSION', 'forma.lms версия');
+define('_VERSION', 'Tangerine365 версия');
 define('_START', 'Начало');
 define('_END', 'Край');
 // -----------------------------------------
@@ -129,7 +114,7 @@ define('_DOWNLOAD_CONFIG', 'Свалете config');
 define('_CHECKED_DIRECTORIES', 'Някои папки, където се съхраняват файловете не съществуват или не са разрешени за ползване');
 define('_CHECKED_FILES', 'Определени файлове не разполагат с подходящите разрешителни');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Upgrade');
+define('_UPGRADER_TITLE', 'Tangerine365 - Upgrade');
 define('_UPGRADE_CONFIG', 'Обновяване на файла config.php');
 define('_UPG_CONFIG_OK', 'Файлът Config.php е обновен успешно');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

@@ -34,16 +34,17 @@ $mask .= Lang::t('_USERS', 'standard') . ': <b>' . (int) $users_count . '</b>';
 
 $mask .= $_open_table;
 
+// passwords of users imported from 1Gov are refused server-side (multimod_action)
 $mask .= $_open_row . $_open_cell;
 $mask .= Form::getInputCheckbox('multimod_sel_password', 'multimod_sel[password]', 1, false, '');
 $mask .= $_close_cell . $_open_cell;
-$mask .= Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 50, '');
+$mask .= Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 50, '', '', '', '', 'autocomplete="new-password"');
 $mask .= $_close_cell . $_close_row;
 
 $mask .= $_open_row . $_open_cell;
 $mask .= '&nbsp;';
 $mask .= $_close_cell . $_open_cell;
-$mask .= Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 50, '');
+$mask .= Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 50, '', '', '', '', 'autocomplete="new-password"');
 $mask .= $_close_cell . $_close_row;
 
 $mask .= $_open_row . $_open_cell;

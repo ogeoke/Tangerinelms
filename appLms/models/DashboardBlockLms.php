@@ -445,8 +445,10 @@ abstract class DashboardBlockLms extends Model
 
     public function getAllowedFileTypes()
     {
-        $upload_whitelist = Tangerine365\lib\Get::sett('file_upload_whitelist', 'rar,exe,zip,jpg,gif,png,txt,csv,rtf,xml,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,pdf,xps,mp4,mp3,flv,swf,mov,wav,ogg,flac,wma,wmv,jpeg,m4v,mkv');
+        $upload_whitelist = Tangerine365\lib\Get::sett('file_upload_whitelist', 'rar,zip,jpg,gif,png,txt,csv,rtf,xml,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,pdf,xps,mp4,mp3,flv,swf,mov,wav,ogg,flac,wma,wmv,jpeg,m4v,mkv');
         $allowedFileTypes = explode(',', trim($upload_whitelist, ','));
+        // sl_upload refuses executables whatever the saved whitelist says, so do not offer them
+        $allowedFileTypes = array_values(array_filter($allowedFileTypes, fn($ext) => !Validator::isDangerousPackagedFile('file.' . trim($ext))));
 
         return $allowedFileTypes;
     }

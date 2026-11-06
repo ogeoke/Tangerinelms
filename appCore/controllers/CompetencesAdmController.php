@@ -585,6 +585,22 @@ class CompetencesAdmController extends AdmController
         ]);
     }
 
+    /** Echo a JSON error and return true when a category name or description has disallowed characters. */
+    protected function invalidCategoryInput($langs)
+    {
+        foreach ($langs as $translation) {
+            foreach (['name' => 'label', 'description' => 'plain_text'] as $field => $kind) {
+                if (!Validator::isValidField($translation[$field], $kind)) {
+                    echo $this->json->encode(['success' => false, 'message' => Validator::fieldError(ucfirst($field), $kind)]);
+
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public function ifCatNodeExists($id_parent, $langs,  $id_category = null){
         $if_node_exists = $this->model->ifCatNodeExists($id_parent, $langs, $id_category);
         if($if_node_exists){
@@ -636,6 +652,9 @@ class CompetencesAdmController extends AdmController
             if(!empty($translation['name'])){
                 $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
+        }
+        if ($this->invalidCategoryInput($langs)) {
+            return;
         }
         if($this->ifCatNodeExists($id_parent, $langs)){
             return;
@@ -719,6 +738,9 @@ class CompetencesAdmController extends AdmController
             if(!empty($translation['name'])){
                 $langs[$lang]['name'] = sanitizeData($translation['name']);
             }
+        }
+        if ($this->invalidCategoryInput($langs)) {
+            return;
         }
         if($this->ifCatNodeExists(null, $langs, $id_category)){
             return;
@@ -855,6 +877,13 @@ class CompetencesAdmController extends AdmController
             break;
         }
 
+        foreach ($_arr_langs as $translation) {
+            if (!Validator::isValidField($translation['name'], 'label')) {
+                Notification::error(Validator::fieldError('Name', 'label'), 'Validation Error');
+                Util::jump_to('index.php?r=adm/competences/add_competence&id=0');
+            }
+        }
+
         $params->langs = $_arr_langs;
 
         foreach($_arr_langs as $lang => $translation){
@@ -914,6 +943,12 @@ class CompetencesAdmController extends AdmController
                 'name' => (isset($_lang_name[$lang_code]) ? $_lang_name[$lang_code] : ''),
                 'description' => (isset($_lang_desc[$lang_code]) ? $_lang_desc[$lang_code] : ''),
             ];
+        }
+        foreach ($_arr_langs as $translation) {
+            if (!Validator::isValidField($translation['name'], 'label')) {
+                Notification::error(Validator::fieldError('Name', 'label'), 'Validation Error');
+                Util::jump_to('index.php?r=adm/competences/mod_competence&id=' . $id_competence);
+            }
         }
         $params->langs = $_arr_langs;
         foreach($_arr_langs as $lang => $translation){
@@ -1927,7 +1962,7 @@ class CompetencesAdmController extends AdmController
 
         //insert newly selected competences in database
         $res1 = $this->model->assignCourseCompetences($id_course, $_scores);
-        $res2 = $this->model->deleteCourseCompetences($id_course, $_del_selection);
+        $res2 = $this->model->deleteCourseCompetences($id_course, $del_selection);
 
         \Tangerine365\lib\Audit\AuditLog::record('Course Competences Update', [
             'summary' => 'Competences assigned to a course changed',
@@ -2285,6 +2320,10 @@ class CompetencesAdmController extends AdmController
         } else {
             switch ($column) {
                 case 'name':
+                    if (!Validator::isValidField($new_value, 'label')) {
+                        echo $this->json->encode(['success' => false, 'message' => Validator::fieldError('Name', 'label')]);
+                        break;
+                    }
                     $res = $this->model->updateCompetenceName($id_competence, $new_value, $language);
                     $output = ['success' => $res ? true : false];
                     if ($res) {

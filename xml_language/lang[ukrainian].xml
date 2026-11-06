@@ -379,8 +379,8 @@
         <key id="configuration&amp;_ACCESSIBILITY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Активувати спрощений режим]]></key>
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Конфігурація "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Конфігурація "allow_url_include"]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr> та <abbr title="Single Sign On">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr> та <abbr title="Single Sign On">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Запит коду, створеного модулем коду]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Запит дерева коду, вибраного користувачем з випадаючого списку]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Запит дерева коду, що має бути введене безпосередньо користувачем]]></key>
@@ -839,16 +839,16 @@ Otherwise, you must register in our system, following this link: <br />
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Користувачі, зареєстровані сьогодні]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Користувачі, зареєстровані вчора]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Супер-адміністратори]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Мережа forma.lms]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Мережа Tangerine365]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Заморозити користувачів]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Сайт консультацій]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Сайт підтримки forma.lms]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Сайт підтримки Tangerine365]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Кількість курсів]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Кількість підписчиків]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Зареєстровані користувачі]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Помилка під час отримання останньої доступної версії]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Комерційні сервіси forma.lms]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms open source community]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Комерційні сервіси Tangerine365]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 open source community]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Інформація про користувачів]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Чекає на підписку]]></key>
       </module>
@@ -867,7 +867,7 @@ Otherwise, you must register in our system, following this link: <br />
 
 [text]
 
-Ви можете прочитати це на forma.lms за адресою <a href="[url]">[url]</a>]]></key>
+Ви можете прочитати це на Tangerine365 за адресою <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Запит на підписку підтверджено]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Ваш запит на підписку на курс [course] був одобрений адміністратором. Ви можете увійти на курс перейшовши за посиланням <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Адміністратор підтвердив ваш запит на підписку на <a href="[url]">[url]</a>]]></key>
@@ -1250,7 +1250,7 @@ Otherwise, you must register in our system, following this link: <br />
 <br/>
 <br/>
 Щоб змініти ці слова, будь ласка перейдіьт до Адміністратор/Управління мовами, знайдить <b>login</b> та відредагуйте ключ <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms це платформа e-навчання з відкритим кодом (LMS та LCMS) застосовується на корпоративних ринках та ринках вищої освіти.]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 це платформа e-навчання з відкритим кодом (LMS та LCMS) застосовується на корпоративних ринках та ринках вищої освіти.]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Перехід до форми входу]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Авторизація LDAP активна, функціонал недоступний. Будь ласка, зателефонуйте вашому адміністратору]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Вхід]]></key>
@@ -1937,7 +1937,7 @@ To complete  the registration process, please click on the link below, (or copy 
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Підключені профілі:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[З'єднайте ваш аккаунт forma.lms з:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[З'єднайте ваш аккаунт Tangerine365 з:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Розпочаті]]></key>

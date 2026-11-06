@@ -1719,6 +1719,47 @@ class Validator
         return preg_match('/^[\w\s-]+$/u', $text);
     }
 
+    /**
+     * Allowed characters per kind of plain (non rich text) field.
+     * Rich text / WYSIWYG fields are deliberately not covered: they exist to hold any character.
+     */
+    private const FIELD_PATTERNS = [
+        // given names and surnames: letters in any script, space, apostrophe, dot, hyphen (O'Neil, Jean-Luc)
+        'person_name' => "/^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u",
+        // usernames: letters, digits, the separators of e-mail style ids and the tenant / prefix
+        'username' => '/^[\p{L}\p{M}\p{N}._@\/-]+$/u',
+        'phone' => '/^\+?[0-9 ()-]{4,20}$/',
+        // short codes: letters, digits, dot, underscore, hyphen, slash
+        'code' => '/^[\p{L}\p{N}._\/-]+$/u',
+        // titles and labels: letters, digits, space and everyday punctuation only
+        'label' => "/^[\p{L}\p{M}\p{N} _.,:;'()&\/+-]+$/u",
+        // free plain text (descriptions, messages): anything but markup brackets and control characters
+        'plain_text' => '/^[^<>\x00-\x08\x0B\x0C\x0E-\x1F]*$/u',
+    ];
+
+    /** True when a plain text field only uses the characters its kind allows; empty is left to required checks. */
+    public static function isValidField($value, string $kind): bool
+    {
+        // request data arrives slash-escaped and entity-encoded by FilterInput; check what the user typed
+        $value = trim(html_entity_decode(stripslashes((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        return $value === '' || preg_match(self::FIELD_PATTERNS[$kind], $value) === 1;
+    }
+
+    public static function fieldError(string $label, string $kind): string
+    {
+        $allowed = [
+            'person_name' => 'letters, spaces, apostrophes, dots and hyphens',
+            'username' => 'letters, numbers, dots, underscores, hyphens, @ and /',
+            'phone' => 'digits, spaces, brackets, hyphens and a leading +',
+            'code' => 'letters, numbers, dots, underscores, hyphens and slashes',
+            'label' => 'letters, numbers, spaces and the punctuation . , : ; \' ( ) & / + - _',
+            'plain_text' => 'any text except < and >',
+        ];
+
+        return $label . ' contains characters that are not allowed. Use only ' . $allowed[$kind] . '.';
+    }
+
     public static function validateNumber($input)
     {
         $input = filter_var($input, FILTER_SANITIZE_NUMBER_INT);
@@ -2028,6 +2069,69 @@ class Validator
     }
 
     /**
+     * Check an uploaded file by its content, not only its name.
+     * Rejects blocked extensions anywhere in the name (chide.exe.pdf), executable or script
+     * content whatever the name says, and files whose leading bytes do not match their extension.
+     *
+     * @return string|null reason the file must be rejected, or null when it is acceptable
+     */
+    public static function uploadRejection(string $srcFile, string $fileName): ?string
+    {
+        if (self::isDangerousPackagedFile($fileName)) {
+            return 'The file name contains a blocked extension';
+        }
+        if (!is_file($srcFile)) {
+            return null;
+        }
+
+        $head = (string) file_get_contents($srcFile, false, null, 0, 16);
+        $mime = class_exists('finfo') ? (string) (new finfo(FILEINFO_MIME_TYPE))->file($srcFile) : (string) mime_content_type($srcFile);
+
+        $executableSignatures = ['MZ', "\x7FELF", "\xCF\xFA\xED\xFE", "\xCE\xFA\xED\xFE", "\xCA\xFE\xBA\xBE", '#!', '<?php', '<?='];
+        foreach ($executableSignatures as $signature) {
+            if (strncmp($head, $signature, strlen($signature)) === 0) {
+                return 'The file content is an executable or a script';
+            }
+        }
+        $executableMimeTypes = [
+            'application/x-msdownload', 'application/x-msdos-program', 'application/x-ms-dos-executable',
+            'application/x-dosexec', 'application/x-executable', 'application/x-mach-binary', 'application/x-sharedlib',
+            'application/x-msi', 'application/x-sh', 'application/x-csh', 'text/x-shellscript',
+            'text/x-php', 'application/x-php', 'application/x-httpd-php',
+        ];
+        if (in_array($mime, $executableMimeTypes, true)) {
+            return 'The file content is an executable or a script';
+        }
+
+        // magic bytes expected for the extension the file claims
+        $extension = strtolower(pathinfo(rtrim(basename($fileName), '. '), PATHINFO_EXTENSION));
+        $ole = "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1";
+        $signatures = [
+            'pdf' => ['%PDF-'],
+            'zip' => ["PK\x03\x04", "PK\x05\x06"],
+            'docx' => ["PK\x03\x04"], 'xlsx' => ["PK\x03\x04"], 'pptx' => ["PK\x03\x04"],
+            'odt' => ["PK\x03\x04"], 'ods' => ["PK\x03\x04"], 'odp' => ["PK\x03\x04"],
+            'doc' => [$ole], 'xls' => [$ole], 'ppt' => [$ole],
+            'rar' => ["Rar!\x1A\x07"],
+        ];
+        if (in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'ico'], true)) {
+            if (@getimagesize($srcFile) === false || strpos($mime, 'image/') !== 0) {
+                return 'The file content is not a valid image';
+            }
+        } elseif (isset($signatures[$extension])) {
+            $matches = false;
+            foreach ($signatures[$extension] as $signature) {
+                $matches = $matches || strncmp($head, $signature, strlen($signature)) === 0;
+            }
+            if (!$matches) {
+                return 'The file content does not match its extension';
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Inspect a SCORM zip before anything is extracted.
      *
      * @return string|null reason the package must be rejected, or null when it is clean
@@ -2287,6 +2391,13 @@ class Tangerine2FA
             return [
                 "success" => false,
                 "message" => "User ID is required",
+            ];
+        }
+        // 1Gov users authenticate (and use their second factor) in Gov Workspace: never email them a code
+        if (function_exists('is1Gov') && is1Gov() && function_exists('is1GovImportedUsers') && !empty(is1GovImportedUsers([(int)$useridst]))) {
+            return [
+                "success" => false,
+                "message" => "Verification codes are not sent to 1Gov users",
             ];
         }
         $user = $acl_man->getUser($useridst, null);
@@ -2567,8 +2678,25 @@ class Tangerine2FA
         ];
     }
 
+    /**
+     * A user imported from 1Gov (core_user.onegov_id) is signed in by Gov Workspace, which owns their second factor.
+     */
+    private static function isOneGovManagedUser($userid): bool
+    {
+        if (!function_exists('is1Gov') || !is1Gov() || empty($userid)) {
+            return false;
+        }
+        $user = \Tangerine365\lib\Tangerine365::getAclManager()->getUser(false, $userid);
+
+        return !empty($user) && function_exists('is1GovImportedUsers') && !empty(is1GovImportedUsers([(int)$user[ACL_INFO_IDST]]));
+    }
+
     public static function require2FAIfAllowed($userid, $userLevelId): bool
     {
+        if (self::isOneGovManagedUser($userid)) {
+            return false;
+        }
+
         $twoFADisabled = filter_var(\EnvUtil::getEnv('DISABLE_2FA') ?? false, FILTER_VALIDATE_BOOLEAN);
 
         return

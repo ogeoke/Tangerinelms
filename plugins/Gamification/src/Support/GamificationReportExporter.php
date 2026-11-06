@@ -13,16 +13,16 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  *   - csv:  UTF-8 (with BOM for Excel) RFC 4180 CSV, header + rows only,
  *           streamed row by row, with plain numbers and ISO dates; text
  *           cells get M8a's formula guard (TransactionService::safe);
- *   - xlsx: an Office Open XML workbook (ZipArchive, which Forma's plugin
+ *   - xlsx: an Office Open XML workbook (ZipArchive, which Tangerine365's plugin
  *           manager already requires): a metadata block, a bold header
  *           row and typed numeric cells. The sheet is written to a
  *           temporary file row by row (never one string in memory); text
  *           cells are inline strings, which a spreadsheet never evaluates,
  *           so they are stored exactly as shown;
  *   - pdf:  a landscape, management-friendly table (TCPDF, bundled with
- *           Forma) with the metadata header, capped at PDF_ROW_LIMIT rows
+ *           Tangerine365) with the metadata header, capped at PDF_ROW_LIMIT rows
  *           (only that many are read).
- * Forma's legacy lib/dataexport is not used: its DataExport class is
+ * Tangerine365's legacy lib/dataexport is not used: its DataExport class is
  * disabled, its CSV escapes quotes with backslashes (not RFC 4180) and its
  * "xls" is an HTML table.
  */

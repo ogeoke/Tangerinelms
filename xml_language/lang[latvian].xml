@@ -447,7 +447,7 @@
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:24"><![CDATA["allow_url_fopen" konfigurācija]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA["allow_url_include" konfigurācija]]></key>
         <key id="configuration&amp;_ALREADY_ASSIGNED" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[jau piesaistīts]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms API]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 API]]></key>
         <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[API un Autentifikācija]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Jautāt kodu kas izveidots kodu modulī]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Jautāt struktūras kodu ko lietotajs izvālas no fiksētas izvēlnes]]></key>
@@ -580,7 +580,7 @@ Piemēram: $user@domain2.domain1 (priekš W2k3)]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_DEACTIVATE_DEPENDENCE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Spraudni nevar atslēgt jo tam ir pakārtoti citi spraudņi]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_NOT_ONLINE_UPDATE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Spraudņa tiešsaistes atjaunināšana nav pieejama]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_NO_DEPENDENCIES" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Spraudni nevar uzinstalēt jo trūkst komponentu no kā tas ir atkarīgs]]></key>
-        <key id="configuration&amp;_PLUGIN_ERROR_OLD_VERSION" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Spraudņa faila versija neatbilst forma.lms versijai]]></key>
+        <key id="configuration&amp;_PLUGIN_ERROR_OLD_VERSION" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Spraudņa faila versija neatbilst Tangerine365 versijai]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_UNINSTALL_DEPENDENCE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Spraudni nevar atinstalēt jo tam ir pakārtoti citi spraudņi]]></key>
         <key id="configuration&amp;_PLUGIN_INSTALL" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Instalēt]]></key>
         <key id="configuration&amp;_PLUGIN_NAME" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Nosaukums]]></key>
@@ -1015,16 +1015,16 @@ Ja neesat lietotājs, varat reģistrēties platformā izmantojot šo saiti: <br 
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotāji kas reģistrējušies šodien]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotāji kas reģistrējušies vakar]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Super-Administratori]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms Tiešsaistē]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 Tiešsaistē]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Atskaitītie lietotāji]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Konsultāciju saite]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms atbalsta saite]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 atbalsta saite]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Kursu skaits]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Pieteikumu skaits]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Reģistrētie lietotāji]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Kļūda saņemot pēdējo pieejamo versiju]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms Officiālā Mājas lapa]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms atvērtā koda kopiena]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 Officiālā Mājas lapa]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 atvērtā koda kopiena]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotāja informācija]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Gaida pieteikumu]]></key>
       </module>
@@ -1103,9 +1103,9 @@ Lietotājvārds: [userid]]]></key>
         <key id="email&amp;_TO_APPROVE_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Jauns lietotājs reģistrējies saitē [url] un gaida apstiprinājumu]]></key>
         <key id="email&amp;_TO_NEW_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Pieteicies jauns lietotājs]]></key>
         <key id="email&amp;_TO_NEW_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Pieteicies jauns lietotājs]]></key>
-        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotājs ir pabeidzis kursu platformā forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotājs [user] ir pabeidzis kursu platformā forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotājs ir pabeidzis kursu platformā forma.lms]]></key>
+        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotājs ir pabeidzis kursu platformā Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotājs [user] ir pabeidzis kursu platformā Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Lietotājs ir pabeidzis kursu platformā Tangerine365]]></key>
         <key id="email&amp;_WAITING_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Lietotājs ir reģistrēts un gaida Jūsu apstiprinājumu]]></key>
         <key id="email&amp;_WAITING_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Saitē <a href="[url]">[url]</a> ir jauns lietotājs kas gaida apstiprinājumu]]></key>
         <key id="email&amp;_YOU_RECIVE_MSG_SUBJECT" attributes="email" save_date="2020-09-15 14:47:24"><![CDATA[Jūs esat saņēmis jaunu ziņu]]></key>
@@ -1474,7 +1474,7 @@ Lietotājvārds: [userid]]]></key>
 </br>
 </br>
 Lai mainītu šo tekstu dodies uz Administrēšana/Valodas pārvaldība un mēklējiet moduli <b>pierakstīšanās</b>. Veiciet izmaiņas reģistros:  <b>_INTRO_STD_TEXT_TITLE</b> and <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[forma.lms ir atvērtā koda e-apmācību programmatūra  (LMS un LCMS) ko lieto korporatīvās apmācības un augstākās izglītības sektoros]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Tangerine365 ir atvērtā koda e-apmācību programmatūra  (LMS un LCMS) ko lieto korporatīvās apmācības un augstākās izglītības sektoros]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Doties uz pierakstīšanās formu]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Ir aktivizēta LDAP autorizēšanās un šī funkcija nav pieejama. Sazinieties ar administratoru]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Pierakstīties]]></key>
@@ -2229,7 +2229,7 @@ Lietotajvārds: [userid]]]></key>
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Pieslēgtie konti:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Savienojiet savu forma.lms kontu ar:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Savienojiet savu Tangerine365 kontu ar:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:24"><![CDATA[Sākts]]></key>

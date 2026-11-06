@@ -22,7 +22,7 @@ $kinds = [
     'level' => ['ti-shield', Text::t('Levels')],
 ];
 ?>
-<div class="mgt">
+<div class="mgt tm-page">
     <p><a class="forma-button forma-button-v1" href="index.php?r=adm/managertools/show"><i class="ti ti-arrow-left" aria-hidden="true"></i> <?php echo $e(Text::t('Back to managers')); ?></a></p>
     <?php if (isset($messages[$msg])) { ?><div class="mgt-flash <?php echo $msg === 'refused' ? 'is-error' : ''; ?>" role="status"><?php echo $e($messages[$msg]); ?></div><?php } ?>
 
@@ -39,11 +39,11 @@ $kinds = [
         <?php $anything = false; foreach ($kinds as $kind => [$icon, $title]) { if (!$labels[$kind]) { continue; } $anything = true; ?>
             <div class="mgt-kind"><i class="ti <?php echo $e($icon); ?>" aria-hidden="true"></i> <?php echo $e($title); ?></div>
             <div class="mgt-chips">
-                <?php foreach ($labels[$kind] as $c) { ?><span class="mgt-chip"><?php echo $e($c['label']); ?><?php echo $c['note'] !== '' ? ' <small>' . $e($c['note']) . '</small>' : ''; ?></span><?php } ?>
+                <?php foreach ($labels[$kind] as $c) { ?><span class="mgt-chip"><?php echo $e($c['label']); ?><?php echo $c['note'] !== '' ? ' <small>' . $e(Text::t($c['note'])) . '</small>' : ''; ?></span><?php } ?>
             </div>
         <?php } ?>
         <?php if (!empty($labels['otherCompany'])) { $anything = true; ?>
-            <p class="mgt-note"><i class="ti ti-alert-circle" aria-hidden="true"></i> <?php echo $e(Text::t('{n} chosen people belong to another company, so they are not in this team.', ['{n}' => (int)$labels['otherCompany']])); ?></p>
+            <p class="mgt-note"><i class="ti ti-alert-circle" aria-hidden="true"></i> <?php echo $e(Text::t('{n} chosen people are registered under another company of this LMS (not a job role), and companies never see each other\'s people, so they are not in this team.', ['{n}' => (int)$labels['otherCompany']])); ?></p>
         <?php } ?>
         <?php if (!$anything) { ?><p class="mgt-empty"><?php echo $e(Text::t('Nothing is chosen yet.')); ?></p><?php } ?>
     </div>
@@ -52,16 +52,32 @@ $kinds = [
     <?php if (!$people) { ?>
         <div class="mgt-card"><p class="mgt-empty"><?php echo $e(Text::t('Nobody yet.')); ?></p></div>
     <?php } else { ?>
-        <div class="mgt-box">
-            <table class="mgt-table">
-                <thead><tr><th><?php echo $e(Text::t('Person')); ?></th><th><?php echo $e(Text::t('Username')); ?></th><th><?php echo $e(Text::t('Other managers')); ?></th></tr></thead>
-                <tbody>
-                <?php foreach ($people as $p) { ?>
-                    <tr><td><?php echo $e($p['name']); ?></td><td><?php echo $e($p['userid']); ?></td><td><?php echo $p['otherManagers'] ? (int)$p['otherManagers'] : '-'; ?></td></tr>
-                <?php } ?>
-                </tbody>
-            </table>
+        <?php
+        $sortIcon = '<svg class="tm-sort-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>';
+        $searchIcon = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+        ?>
+        <div class="tm-listbar">
+            <div class="tm-searchbox tm-searchbox--right">
+                <?php echo $searchIcon; ?>
+                <input type="search" id="mgt-team-search" placeholder="<?php echo $e(Text::t('Search users...')); ?>" aria-label="<?php echo $e(Text::t('Search users...')); ?>" autocomplete="off">
+            </div>
         </div>
+        <div class="tm-table-wrap"><table class="tm-table tm-paged tm-sortable" id="mgt-team" data-search="mgt-team-search"<?php echo Text::pagerAttrs('Showing {from} - {to} of {total} users.'); ?>>
+            <thead><tr>
+                <th data-sort="text"><?php echo $e(Text::t('User')); ?> <?php echo $sortIcon; ?></th>
+                <th data-sort="text"><?php echo $e(Text::t('Username')); ?> <?php echo $sortIcon; ?></th>
+                <th data-sort="num"><?php echo $e(Text::t('Other managers')); ?> <?php echo $sortIcon; ?></th>
+            </tr></thead>
+            <tbody>
+            <?php foreach ($people as $p) { ?>
+                <tr>
+                    <td data-value="<?php echo $e(mb_strtolower($p['name'], 'UTF-8')); ?>"><strong><?php echo $e($p['name']); ?></strong></td>
+                    <td data-value="<?php echo $e(mb_strtolower($p['userid'], 'UTF-8')); ?>"><?php echo $e($p['userid']); ?></td>
+                    <td data-value="<?php echo (int)$p['otherManagers']; ?>"><?php echo $p['otherManagers'] ? (int)$p['otherManagers'] : '-'; ?></td>
+                </tr>
+            <?php } ?>
+            </tbody>
+        </table></div>
         <?php if ($total > count($people)) { ?><p class="mgt-note"><?php echo $e(Text::t('The first {shown} of {total} are listed.', ['{shown}' => count($people), '{total}' => (int)$total])); ?></p><?php } ?>
         <?php if ($sharedWithOthers) { ?><p class="mgt-note"><?php echo $e(Text::t('{n} of these people also have another manager.', ['{n}' => (int)$sharedWithOthers])); ?></p><?php } ?>
     <?php } ?>

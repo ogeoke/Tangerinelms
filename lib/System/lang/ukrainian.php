@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Встановлення');
+define('_INSTALLER_TITLE', 'Tangerine365 - Встановлення');
 define('_NEXT', 'Наступний крок');
 define('_BACK', 'Назад');
 define('_LOADING', 'Завантаження');
@@ -20,22 +20,7 @@ define('_TRY_AGAIN', 'Спробувати знову');
 //--------------------------------------
 define('_TITLE_STEP1', 'Крок 1: Оберіть мову');
 define('_LANGUAGE', 'Мова');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org - це компанія, що розробила систему електронного навчання з відкритим кодом яка називається forma.lms і найкраще підходить для великих організацій, корпоративної, держвної галузі та галузі охорони здоров’я.
-	<p><b>Основні властивості</b></p>
-	<ul>
-		<li>Підтримка Scorm 1.2 та 2004</li>
-		<li>Налаштування для підтримки декілька моделей навчання (самостійно, змішано, у співпраці, соціальне навчання)</li>
-		<li>Авторський інструмент що дозволяє керувати тестами, завантаженням файлів будь якого формату, Web сторінок, Faq, Глосаріїв, Колекцій посиланнь</li>
-		<li>Можливості для співпраці, як <b>Форум</b>, <b>Wiki</b>, <b>Чат</b>, <b>Управління проектами</b>, <b>Репозиторій</b></li>
-		<li>Талановите та Компетентне керування, gap-аналіз та особистий план розробок</li>
-		<li>Сертифікати у форматі Pdf для друку</li>
-		<li>Підтримка сторонніх інтерфейсів з управління людськими ресурсамиan (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) і інші сервіси компаній (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> та інші персоніфіковані рішення)</li>
-		<li>Підтримка соціальних функцій, як <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Повністю настроювана система звітів та бізнес-розвідки</li>
-		<li>Виділені адміністративні можливості, функції регіноальних менеджерів та менеджерів країн</li>
-                <li>Багатомовна підтримка та підтримка LTR(з-ліва-на-право) та RTL (з-права-на-ліво). 25 мов всього</li>
-		<li>Підтримка мобільних пристроїв</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Крок 2: Інформація');
 define('_SERVERINFO', 'Інформація про сервер');
@@ -60,7 +45,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'Версія forma.lms');
+define('_VERSION', 'Версія Tangerine365');
 define('_START', 'Початок');
 define('_END', 'Кінець');
 // -----------------------------------------
@@ -129,7 +114,7 @@ define('_DOWNLOAD_CONFIG', 'Завантажити конфіг');
 define('_CHECKED_DIRECTORIES', 'Деякі директорії для збереження файлів не існують або мають не вірні параметри доступу');
 define('_CHECKED_FILES', 'Деякі файли мають невірні права доступу');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Оновлення');
+define('_UPGRADER_TITLE', 'Tangerine365 - Оновлення');
 define('_UPGRADE_CONFIG', 'Оновлення файлу config.php');
 define('_UPG_CONFIG_OK', 'Файл Config.php повністю оновлено');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

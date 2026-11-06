@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - 安装');
+define('_INSTALLER_TITLE', 'Tangerine365 - 安装');
 define('_NEXT', '下一步');
 define('_BACK', '返回');
 define('_LOADING', '载入中');
@@ -20,22 +20,7 @@ define('_TRY_AGAIN', '请重试');
 //--------------------------------------
 define('_TITLE_STEP1', '第一步：选择语言');
 define('_LANGUAGE', '语言');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org是一家开发网络学习系统框架的公司，产品的名称叫forma.lms， 是一种开放源码的平台，适合复杂的机构组织、企业集团、政府和卫生部门使用。
-	<p><b>特色功能</b></p>
-	<ul>
-		<li>支持Scorm 1.2和2004</li>
-		<li>可以根据不同的训练模式进行配置(自学，混合式学习，合作学习，社交学习)</li>
-		<li>授权工具让您可以方便地管理测试，任何类型的文件下载，网页，概念，常见问题以及大量的链接</li>
-		<li>互动合作功能，如<b>论坛</b>, <b>维基</b>, <b>聊天</b>, <b>项目管理</b>, <b>知识库</b></li>
-		<li>智能管理，差距分析和个人发展计划</li>
-		<li>Pdf证书创建和打印</li>
-		<li>支持第三方接口，如人力资源管理软件(<b>SAP</b>，<b>Cezanne</b>，<b>Lotus Notes</b>， ...)，还有其它公司的服务，如(<b>LDAP</b>，<b>活动目录</b>，<b>CRM</b>，<b>Erp</b>，以及定制的解决方案)</li>
-		<li>社交功能支持，如<b>谷歌应用</b>，<b>Facebook</b>，<b>Twitter</b>和<b>Linkedin</b></li>
-		<li>可进行全面定制的报表系统以及商业智能</li>
-		<li>完善的分权管理功能，地区和国家经理</li>
-		<li>多语言支持，包括支持双向字符集(LTR和RTL）和25种语言</li>
-		<li>移动设备支持</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', '第二步：信息');
 define('_SERVERINFO', '服务器信息');
@@ -125,7 +110,7 @@ define('_DOWNLOAD_CONFIG', '下载配置文件');
 define('_CHECKED_DIRECTORIES', '文件存储的某些目录不存在或没有相应的权限');
 define('_CHECKED_FILES', '某些文件没有足够的权限');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - 升级');
+define('_UPGRADER_TITLE', 'Tangerine365 - 升级');
 define('_UPGRADE_CONFIG', '正在升级 config.php file 文件');
 define('_UPG_CONFIG_OK', 'Config.php 已经成功升级');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

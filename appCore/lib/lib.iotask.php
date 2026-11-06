@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
- * This is the base library for import/export operations in Forma.
+ * This is the base library for import/export operations in Tangerine365.
  * You should import this library if you want to develop your own
  * source or destination connector. This file is also imported in
  * modules/ioTask.php

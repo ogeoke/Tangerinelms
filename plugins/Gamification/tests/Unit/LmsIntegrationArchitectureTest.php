@@ -7,7 +7,7 @@ use Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge;
 
 /**
  * Phase 4A invariants on the source of the LMS event integration:
- *  - Event.php registers the bridge for exactly the mapped Forma events and
+ *  - Event.php registers the bridge for exactly the mapped Tangerine365 events and
  *    contains no logic;
  *  - adapters only build NormalizedEvents from the payload and the read-only
  *    LmsSourceRepository: no RuleEngine, RewardEngine, BadgeService, ledger /
@@ -62,14 +62,14 @@ final class LmsIntegrationArchitectureTest extends TestCase
     {
         $code = self::code('Event.php');
         $this->assertSame(3, substr_count($code, 'Events::listen('), 'the bridge loop, the notification feed and the new-tenant defaults');
-        // Default configuration: Forma's core.tenant.created only marks the new tenant's defaults as owed (no seeding in core's transaction).
+        // Default configuration: Tangerine365's core.tenant.created only marks the new tenant's defaults as owed (no seeding in core's transaction).
         $this->assertMatchesRegularExpression('/Events::listen\\(\'core\.tenant\.created\', static function \(\$event\): void \{\s*\\\\Plugin\\\\Gamification\\\\Install\\\\TenantDefaultsListener::onTenantCreated\(\$event\);\s*\}\);/', $code);
-        // Notifications: Forma's lms.layout.selecting only adds the toast feed; the listener never touches the layout.
+        // Notifications: Tangerine365's lms.layout.selecting only adds the toast feed; the listener never touches the layout.
         $this->assertSame('lms.layout.selecting', \Plugin\Gamification\Integration\NotificationFeed::EVENT);
         $this->assertMatchesRegularExpression('/Events::listen\(\\\\Plugin\\\\Gamification\\\\Integration\\\\NotificationFeed::EVENT, static function \(\$event\): void \{\s*\\\\Plugin\\\\Gamification\\\\Integration\\\\NotificationFeed::inject\(\);\s*\}\);/', $code);
         $this->assertDoesNotMatchRegularExpression('/\$event\[/', $code, 'no listener writes the event (e.g. the layout)');
         $this->assertStringContainsString('array_keys(\Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge::ADAPTERS)', $code);
-        $this->assertStringContainsString('Tangerine365EventBridge::receive($gamificationFormaEvent, $event)', $code);
+        $this->assertStringContainsString('Tangerine365EventBridge::receive($gamificationTangerine365Event, $event)', $code);
         $this->assertDoesNotMatchRegularExpression('/RuleEngine|RewardEngine|BadgeService|NormalizedEvent|Db::|register_shutdown_function|->(select|insert|update)\(/', $code);
         foreach (['Plugin.php', 'Gamification.php'] as $file) {
             $this->assertDoesNotMatchRegularExpression('/Events::listen|addListener/', self::code($file), $file);
@@ -100,7 +100,7 @@ final class LmsIntegrationArchitectureTest extends TestCase
             '/xp|amount/i' => 'XP',
         ];
         foreach (self::ADAPTERS as $adapter) {
-            $path = 'src/Integration/Forma/' . $adapter . '.php';
+            $path = 'src/Integration/Tangerine365/' . $adapter . '.php';
             $code = self::code($path);
             $this->assertStringContainsString('implements Tangerine365EventAdapter', $code, $path);
             foreach ($forbidden as $pattern => $what) {
@@ -136,7 +136,7 @@ final class LmsIntegrationArchitectureTest extends TestCase
         $processor = self::code('src/Integration/OutboxProcessor.php');
         $this->assertDoesNotMatchRegularExpression('/RewardEngine|BadgeService|XpLedger|UserState|TenantScope::current|\$_(GET|POST|REQUEST|COOKIE|SESSION)/', $processor, 'rewards only through RuleEngine; the tenant only from the row');
         $this->assertStringContainsString('TenantScope::forTenant(', $processor);
-        $bridge = self::code('src/Integration/Forma/Tangerine365EventBridge.php');
+        $bridge = self::code('src/Integration/Tangerine365/Tangerine365EventBridge.php');
         $this->assertStringContainsString('TenantScope::current()', $bridge, 'the tenant comes from the trusted request scope');
         $this->assertDoesNotMatchRegularExpression('/\$_(GET|POST|REQUEST|COOKIE)|TenantContext|tenant_id/', $bridge);
         // The worker accepts no event, learner, XP or badge from its command line.

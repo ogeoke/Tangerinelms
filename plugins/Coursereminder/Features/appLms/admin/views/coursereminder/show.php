@@ -2,31 +2,26 @@
 echo getContentHeader('Course Reminder Configuration', [['label' => 'Course Reminder']]);
 ?>
 <?php
-if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_reminder', 'end_reminder', 'courses_reminder']))) {
+if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_reminder', 'end_reminder']))) {
     $activeTab = 'login_reminder';
 }
 ?>
-<div class="std_block">
+<div class="std_block box">
     <div id="global_conf" class="tabs-wrapper">
-        <ul class="nav nav-tabs">
+        <ul class="<?php echo Layout::getTabClass(); ?>">
             <li class="<?php echo $activeTab == 'login_reminder' ? 'active' : '' ?>">
-                <a data-toggle="tab" href="#tab_login_reminder" class="nav-link">
+                <a data-toggle="pill" href="#tab_login_reminder" class="nav-link">
                     Course Login Reminder
                 </a>
             </li>
             <li class="<?php echo $activeTab == 'start_reminder' ? 'active' : '' ?>">
-                <a data-toggle="tab" href="#tab_start_reminder" class="nav-link">
+                <a data-toggle="pill" href="#tab_start_reminder" class="nav-link">
                     Course Start Reminder
                 </a>
             </li>
             <li class="<?php echo $activeTab == 'end_reminder' ? 'active' : '' ?>">
-                <a data-toggle="tab" href="#tab_end_reminder" class="nav-link">
+                <a data-toggle="pill" href="#tab_end_reminder" class="nav-link">
                     Course End Reminder
-                </a>
-            </li>
-            <li class="<?php echo $activeTab == 'courses_reminder' ? 'active' : '' ?>">
-                <a href="index.php?r=alms/coursereminder/show&amp;activeTab=courses_reminder" class="nav-link">
-                    Courses
                 </a>
             </li>
         </ul>
@@ -272,67 +267,6 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                 </div>
             </div>
 
-            <!-- Courses: which courses have reminders, and which intervals they use -->
-            <div class="tab-pane <?php echo $activeTab == 'courses_reminder' ? 'active' : '' ?>" id="tab_courses_reminder">
-                <?php if ($activeTab == 'courses_reminder') {
-                    $typeNames = ['course_login' => 'Login', 'course_start' => 'Start', 'course_end' => 'End'];
-                    $pages = (int) ceil(($coursesTotal ?? 0) / max(1, $perPage));
-                    $pageUrl = function ($n) use ($search) {
-                        return 'index.php?r=alms/coursereminder/show&amp;activeTab=courses_reminder&amp;page=' . (int) $n . '&amp;search=' . urlencode($search);
-                    };
-                    ?>
-                    <h2 class="mb-1">Reminders by course</h2>
-                    <h5 class="mb-3">Switch reminders on or off for a course, and give a course its own intervals. A course that has none of its own uses the default intervals set in the other tabs (login: <?php echo (int) $defaultCounts['course_login']; ?>, start: <?php echo (int) $defaultCounts['course_start']; ?>, end: <?php echo (int) $defaultCounts['course_end']; ?>).</h5>
-                    <form method="get" action="index.php" class="cr-search">
-                        <input type="hidden" name="r" value="alms/coursereminder/show">
-                        <input type="hidden" name="activeTab" value="courses_reminder">
-                        <input type="text" name="search" class="form-control" value="<?php echo htmlspecialchars($search, ENT_QUOTES); ?>" placeholder="Search courses by name or code...">
-                        <button type="submit" class="forma-button">Search</button>
-                    </form>
-                    <div class="cr-table-wrap">
-                        <table class="table table-hover cr-courses">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Course</th>
-                                    <th scope="col">Reminders</th>
-                                    <th scope="col">Intervals</th>
-                                    <th scope="col" class="dt-right"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($courses as $c) {
-                                    $own = (int) $c['reminders_custom'] === 1;
-                                    $on = (int) $c['reminders_enabled'] === 1; ?>
-                                    <tr>
-                                        <td><strong><?php echo htmlspecialchars((string) $c['name'], ENT_QUOTES); ?></strong><br><small><?php echo htmlspecialchars((string) $c['code'], ENT_QUOTES); ?></small></td>
-                                        <td><span class="cr-badge <?php echo $on ? 'on' : 'off'; ?>"><?php echo $on ? 'On' : 'Off'; ?></span></td>
-                                        <td>
-                                            <?php if ($own) {
-                                                foreach ($typeNames as $type => $label) {
-                                                    echo '<span class="cr-chip">' . $label . ': ' . (int) ($ownCounts[(int) $c['idCourse']][$type] ?? 0) . '</span> ';
-                                                }
-                                            } else { ?>
-                                                <span class="cr-chip default">Default</span>
-                                            <?php } ?>
-                                        </td>
-                                        <td class="dt-right"><a class="forma-button forma-button-v1" href="index.php?r=alms/coursereminder/course&amp;id=<?php echo (int) $c['idCourse']; ?>"><i data-lucide="bell"></i> Manage</a></td>
-                                    </tr>
-                                <?php } ?>
-                                <?php if (empty($courses)) { ?>
-                                    <tr><td colspan="4">No course found.</td></tr>
-                                <?php } ?>
-                            </tbody>
-                        </table>
-                    </div>
-                    <?php if ($pages > 1) { ?>
-                        <nav class="cr-paging" aria-label="Pages">
-                            <?php if ($page > 1) { ?><a href="<?php echo $pageUrl($page - 1); ?>">&lsaquo; Previous</a><?php } ?>
-                            <span>Page <?php echo (int) $page; ?> of <?php echo $pages; ?> (<?php echo (int) $coursesTotal; ?> courses)</span>
-                            <?php if ($page < $pages) { ?><a href="<?php echo $pageUrl($page + 1); ?>">Next &rsaquo;</a><?php } ?>
-                        </nav>
-                    <?php } ?>
-                <?php } ?>
-            </div>
         </div>
         <div class="nofloat">&nbsp;</div>
     </div>

@@ -8,7 +8,7 @@ class CatalogLmsQuery
   {
     extract($params, EXTR_SKIP);
 
-    return "SELECT idCategory, path, iLeft, iRight, [status] FROM %lms_category WHERE lev = 1 ORDER BY path";
+    return "SELECT idCategory, path, iLeft, iRight, [status] FROM %lms_category WHERE lev = 1" . getTenantQuery('%lms_category') . " ORDER BY path";
 
   }
 
@@ -16,7 +16,7 @@ class CatalogLmsQuery
   {
     extract($params, EXTR_SKIP);
 
-    return "SELECT idCategory, path, idParent, lev, iLeft, iRight, [status]  FROM %lms_category WHERE iLeft > " . (int)$ileft . " AND iRight < " . $iright . " AND lev=" . $lev;
+    return "SELECT idCategory, path, idParent, lev, iLeft, iRight, [status]  FROM %lms_category WHERE iLeft > " . (int)$ileft . " AND iRight < " . $iright . " AND lev=" . $lev . getTenantQuery('%lms_category');
 
   }
 
@@ -24,7 +24,7 @@ class CatalogLmsQuery
   {
     extract($params, EXTR_SKIP);
 
-    return "SELECT idCategory FROM %lms_category WHERE [status] = '0' OR [status] IS NULL";
+    return "SELECT idCategory FROM %lms_category WHERE ([status] = '0' OR [status] IS NULL)" . getTenantQuery('%lms_category') . "";
 
   }
 

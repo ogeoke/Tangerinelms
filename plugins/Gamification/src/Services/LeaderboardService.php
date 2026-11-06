@@ -18,9 +18,6 @@ use Plugin\Gamification\Streaks\StreakCalculator;
  *   leaderboard_anonymize           other learners show as initials ("J. D.");
  *                                   a name search then only finds the viewer
  *   leaderboard_default_period      the period a learner sees first
- *   leaderboard_show_department     no department source exists in Forma for
- *                                   the plugin yet (see docs): no column, no
- *                                   department scope
  *
  * The current learner is matched by id server-side and flagged (is_you);
  * no row carries a user id, username or e-mail.
@@ -106,8 +103,8 @@ final class LeaderboardService
         $anonymize = (bool)$this->settings->get('leaderboard_anonymize');
         $base = [
             'period' => $period, 'defaultPeriod' => $this->defaultPeriod(), 'periods' => array_map(static fn($p) => $p[0], self::PERIODS),
-            'scope' => 'global', 'scopes' => ['global' => 'Global'], 'search' => $search,
-            'showDepartment' => false, 'departmentName' => null, 'visibility' => $visibility, 'showStreaks' => $this->showStreaks(),
+            'search' => $search,
+            'visibility' => $visibility, 'showStreaks' => $this->showStreaks(),
         ];
         if ($visibility === 'none') {
             return $base + ['rows' => [], 'pinned' => null, 'total' => 0, 'page' => 1, 'pages' => 1, 'from' => 0, 'to' => 0];
@@ -187,7 +184,7 @@ final class LeaderboardService
         return [
             'standings' => array_map(function (array $r): array {
                 [$name, $initials, $anonymous] = self::names($r['firstname'], $r['lastname']);
-                return ['rank' => $r['rank'], 'name' => $name, 'initials' => $initials, 'anonymous' => $anonymous, 'department' => '', 'level' => $r['level_number'] ?? 0, 'xp' => $r['xp'], 'badges' => $r['badges'], 'streak' => $r['streak']];
+                return ['rank' => $r['rank'], 'name' => $name, 'initials' => $initials, 'anonymous' => $anonymous, 'level' => $r['level_number'] ?? 0, 'xp' => $r['xp'], 'badges' => $r['badges'], 'streak' => $r['streak']];
             }, $rows),
             'total' => $total, 'page' => $page, 'pages' => $pages, 'search' => $search, 'period' => $period,
             'from' => $total ? $offset + 1 : 0, 'to' => $offset + count($rows),

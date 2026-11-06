@@ -90,7 +90,7 @@ class Certificates_API extends API
     }
 
     /**
-     * Return the existing Fabric.js design and Forma substitutions for mobile.
+     * Return the existing Fabric.js design and Tangerine365 substitutions for mobile.
      * Route: GET /api/certificates/render/{certificateId}/{courseId}
      */
     public function render($params)

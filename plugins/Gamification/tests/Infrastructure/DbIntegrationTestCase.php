@@ -13,7 +13,7 @@ use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
 /**
- * Db against a real server through Forma's own driver (including its query
+ * Db against a real server through Tangerine365's own driver (including its query
  * rewriting), on a freshly installed Gamification schema. Fixtures:
  * Tenant A = 101, Tenant B = 202, Enterprise = NULL.
  */

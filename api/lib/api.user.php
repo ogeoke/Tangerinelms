@@ -1503,7 +1503,7 @@ class User_API extends API
     }
 
     /**
-     * Count the users of this Forma installation.
+     * Count the users of this Tangerine365 installation.
      *
      * @param array $params parameters:
      *                      - status: filter by "active", "suspended", "all"
@@ -1773,7 +1773,7 @@ class User_API extends API
 
     private function getCatalogueID($catalogue_name)
     {
-        $cat_str = implode("','", $catalogue_name);
+        $cat_str = implode("','", array_map('sanitizeData', (array) $catalogue_name));
         $q = "select idCatalogue from learning_catalogue where name in ('" . $cat_str . "')";
         $r = sql_query($q);
         if ($r) {
@@ -1789,8 +1789,8 @@ class User_API extends API
 
     private function getCoursePathID($coursepath_name)
     {
-        $cat_str = implode("','", $coursepath_name);
-        $q = "select id_path from learning_coursepath where path_name in ('" . $cat_str . "')";
+        $cat_str = implode("','", array_map('sanitizeData', (array) $coursepath_name));
+        $q = "select id_path from learning_coursepath where path_name in ('" . $cat_str . "')" . getTenantQuery('learning_coursepath');
         $r = sql_query($q);
         if ($r) {
             while ($row = $this->db->fetch_array($r)) {

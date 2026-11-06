@@ -751,7 +751,8 @@ if (!function_exists('getTenantSettingsQuery')) {
 if (!function_exists('getTenantQuery')) {
     function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true, $tenantIdOverride = null): string
     {
-        if($tenantIdOverride === 'default') {
+        // the override comes from the request (course/category tenant filter): a tenant can never pick another scope
+        if ($tenantIdOverride === 'default' || (isCloudInstance() && isTenantInstance())) {
             $tenantIdOverride = null;
         }
         // Use override if provided
@@ -792,6 +793,45 @@ if (!function_exists('getTenantQuery')) {
         $prefix = $tablePrefix ? rtrim($tablePrefix, '.') . '.' : '';
 
         return " AND {$prefix}{$tenantIdField} = " . intval($tenant_id) . " ";
+    }
+}
+
+if (!function_exists('isTenantAccessible')) {
+    /**
+     * Whether the current tenant may open a record by id, using the same rule as the lists (getTenantQuery).
+     * A record that does not exist counts as accessible so the caller's own not-found handling still applies.
+     */
+    function isTenantAccessible(string $table, string $idColumn, $id, string $tenantIdField = 'tenant_id'): bool
+    {
+        $id = (int)$id;
+        if ($id <= 0 || !isCloudInstance()) {
+            return true;
+        }
+
+        $scope = getTenantQuery($table, '', $tenantIdField);
+        if ($scope === '') {
+            return true;
+        }
+
+        $query = 'SELECT 1 FROM ' . $table . ' WHERE ' . $idColumn . ' = ' . $id;
+        $exists = sql_query($query);
+        if (!$exists || sql_num_rows($exists) === 0) {
+            return true;
+        }
+
+        $visible = sql_query($query . $scope);
+
+        return $visible && sql_num_rows($visible) > 0;
+    }
+}
+
+if (!function_exists('requireTenantAccess')) {
+    /** Stops the request with the same message as a failed permission check when the record belongs to another tenant. */
+    function requireTenantAccess(string $table, string $idColumn, $id, string $tenantIdField = 'tenant_id'): void
+    {
+        if (!isTenantAccessible($table, $idColumn, $id, $tenantIdField)) {
+            exit("You can't access");
+        }
     }
 }
 

@@ -18,7 +18,7 @@ $gmfActions = [
 // The page title is "Gamification Quizzes" but the trailing crumb stays
 // "Quizzes" (the nav tab name), so the breadcrumb is set explicitly.
 $gmfBreadcrumbs = [
-    ['label' => 'LMS Gamification', 'url' => 'index.php?r=adm/gamification/overview'],
+    ['label' => 'Gamification', 'url' => 'index.php?r=adm/gamification/overview'],
     ['label' => 'Quizzes', 'url' => '#'],
 ];
 include __DIR__ . '/partials/_page-open.php';

@@ -379,8 +379,8 @@
         <key id="configuration&amp;_ACCESSIBILITY" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Ενεργοποίηση δυνατοτήτων προσβασιμότητας]]></key>
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Ρύθμιση του "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Ρύθμιση του "allow_url_include"]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[<abbr title="Application Programming Interface">API</abbr> του forma.lms]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[<abbr title="Application Programming Interface">API</abbr> και <abbr title="Single Sign On">SSO</abbr> του forma.lms]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[<abbr title="Application Programming Interface">API</abbr> του Tangerine365]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[<abbr title="Application Programming Interface">API</abbr> και <abbr title="Single Sign On">SSO</abbr> του Tangerine365]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Ζητήστε έναν κωδικό που δημιουργείται μέσω της υπομονάδας κωδικού]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Ζητήστε έναν κωδικό δέντρου που επιλέγεται από το χρηστη από μια λίστα]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Ζητήστε έναν κωδικό δέντρου που συμπληρώνεται χειροκίνητα από το χρηστη]]></key>
@@ -839,7 +839,7 @@
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Χρήστες που εγγράφηκαν σήμερα]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Χρήστες που εγγράφηκαν χθες]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Χρήστες Υπερ-διαχειριστές]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Δίκτυο forma.lms]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Δίκτυο Tangerine365]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Αποβληθέντες χρήστες]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Ιστότοπος συμβουλευτικής]]></key>
         <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Ιστοσελίδα υποστήριξης Ηλεκτρονικής μάθησης]]></key>
@@ -847,8 +847,8 @@
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Αριθμός εγγραφών]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Εγγεγραμμένοι χρήστες]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Σφάλμα κατά την ανάκτηση της πιο πρόφατης διαθέσιμης έκδοσης]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Εμπορικές υπηρεσίες forma.lms]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Κοινότητα Ανοιχτού Κώδικα forma.lms]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Εμπορικές υπηρεσίες Tangerine365]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Κοινότητα Ανοιχτού Κώδικα Tangerine365]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Πηροφορίες χρηστών]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Αναμένουν εγγραφή]]></key>
       </module>
@@ -867,7 +867,7 @@
 
 [text]
 
-Μπορείτε να τη διαβάσετε στο forma.lms στο URl <a href="[url]">[url]</a>]]></key>
+Μπορείτε να τη διαβάσετε στο Tangerine365 στο URl <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:16"><![CDATA[Η αίτηση εγγραφής εγκρίθηκε]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:16"><![CDATA[Η αίτηση εγγραφής σας στο μάθημα [course] έγινε δεκτή από το διαχειριστή. Μπορείτε να μπείτε στο μάθημα πατώντας στο URL που βρίσκεται στο <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:16"><![CDATA[Ο διαχειριστής επιβεβαίωσε την αίτηση εγγραφής σας στο <a href="[url]">[url]</a>]]></key>
@@ -1250,7 +1250,7 @@
 <br/>
 <br/>
 Για να αλλάξετε αυτό το κείμενο παρακαλώ πηγαίνετε Διαχειριστής/Διαχείριση γλωσσών, αναζητήσεις <b>login</b> και επεξεργαστείτε τα κλειδια <b>_INTRO_STD_TEXT_TITLE</b> και <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Το forma.lms είναι μια πλατφόρμα Ανοιχτού Κώδικα, για Ηλεκτρονική Μάθηση (LMS και LCMS) που χρησιμοποιείται σε εμπορικές αγορές και αγορές ανώτατης εκπαίδευσης.]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Το Tangerine365 είναι μια πλατφόρμα Ανοιχτού Κώδικα, για Ηλεκτρονική Μάθηση (LMS και LCMS) που χρησιμοποιείται σε εμπορικές αγορές και αγορές ανώτατης εκπαίδευσης.]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Μετάβαση στη φόρμα εισαγωγής]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Η ταυτοποίηση LDAP είναι ενεργή, αλλά η λειτουργία δεν είναι διαθέσιμη, παρακαλώ επικοινωνήστε με το διαχειριστή]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Εισαγωγή]]></key>
@@ -1937,7 +1937,7 @@
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Συνδεδεμένοι λογαριασμοί:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Συνδέστε το λογαριασμό σας στο forma.lms με:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Συνδέστε το λογαριασμό σας στο Tangerine365 με:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:16"><![CDATA[Έχει εκκινηθεί]]></key>

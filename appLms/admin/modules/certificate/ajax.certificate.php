@@ -46,6 +46,8 @@ switch ($op) {
         $id_certificate = Tangerine365\lib\Get::req('id_certificate', DOTY_INT, -1);
         $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, -1);
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        requireTenantAccess('%lms_course', 'idCourse', $id_course);
+        requireTenantAccess('%adm_user', 'idst', $id_user);
         ob_start();
         if ($id_user > 0 && $id_course > 0 && $id_certificate > 0) {
             $cert = new Certificate();
@@ -170,6 +172,8 @@ switch ($op) {
         $id_certificate = importVar('certificate_id', true, 0);
         $id_course = importVar('course_id', true, 0);
         $id_user = importVar('user_id', true, 0);
+        requireTenantAccess('%lms_course', 'idCourse', $id_course);
+        requireTenantAccess('%adm_user', 'idst', $id_user);
 
         $certificate = new Certificate();
         $output = ['success' => false];

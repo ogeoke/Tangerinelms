@@ -83,34 +83,54 @@ function getClientName()
     return $clientName;
 }
 
-function sendLoginNotification($userid, $ip)
+/**
+ * Emails a user that their account was signed in from a device or network we had not seen before.
+ * $details: device (e.g. "Chrome on Windows"), reason, time (Y-m-d H:i:s). Detection lives in
+ * \Tangerine365\lib\Auth\LoginDeviceNotifier.
+ */
+function sendLoginNotification($userid, $ip, array $details = [])
 {
     $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $user_info = $acl_man->getUser($userid, false);
 
-    if (empty($user_info)) {
+    if (empty($user_info) || empty($user_info['email'])) {
         return false;
     }
-    $username = $user_info['firstname'];
-    $useremail = $user_info['email'];
-    $subject = "New Device Login Detected";
 
-    $message = "<p>Dear $username,</p>
-            <p>A new login to your LMS account was detected from IP address: <strong>$ip</strong>.</p>
-            <p>If this wasn't you, please secure your account immediately</a>.</p>
-            <p>Best regards,<br/>LMS Security Team</p>";
+    $esc = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+    $platform = trim((string)\Tangerine365\lib\Get::sett('page_title', '')) ?: 'your learning platform';
+    $firstName = trim((string)$user_info['firstname']) ?: 'there';
+    $time = !empty($details['time']) ? strtotime($details['time']) : time();
+    $reason = $details['reason'] ?? 'a device or network we have not seen before';
+    $rows = [
+        'Date and time' => date('j F Y, H:i T', $time ?: time()),
+        'Device' => $details['device'] ?? 'Unknown device',
+        'IP address' => $ip,
+    ];
 
-    $emails = [$useremail];
+    $table = '';
+    foreach ($rows as $label => $value) {
+        $table .= '<tr><td style="padding:6px 16px 6px 0;color:#6b7280;white-space:nowrap;">' . $esc($label)
+            . '</td><td style="padding:6px 0;color:#111827;"><strong>' . $esc($value) . '</strong></td></tr>';
+    }
+
+    $subject = 'New sign-in to your ' . $platform . ' account';
+    $message = '<p>Hello ' . $esc($firstName) . ',</p>'
+        . '<p>Your ' . $esc($platform) . ' account was just signed in to from ' . $esc($reason) . '.</p>'
+        . '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:12px 0 18px;font-size:14px;">' . $table . '</table>'
+        . '<p><strong>If this was you</strong>, no action is needed.</p>'
+        . '<p><strong>If you do not recognise this sign-in</strong>, change your password right away and contact your administrator or support team so they can secure your account.</p>'
+        . '<p style="color:#6b7280;font-size:13px;">We send this notice when we see a sign-in from a new device or network. We never ask for your password by email.</p>'
+        . '<p>Regards,<br/>The ' . $esc($platform) . ' Security Team</p>';
+
+    $emails = [$user_info['email']];
     if (isSpecialUser()) {
-        $emails = [$useremail, 'ebenezer@zercomsystems.com', 'semeton@zercomsystems.com', 'ogechi@zercomsystems.com'];
+        $emails = [$user_info['email'], 'ebenezer@zercomsystems.com', 'semeton@zercomsystems.com', 'ogechi@zercomsystems.com'];
     }
 
     $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
-    if ($mailer->SendMail($emails, $subject, $message)) {
-        return true;
-    }
 
-    return false;
+    return (bool)$mailer->SendMail($emails, $subject, $message);
 }
 
 function getWebpagePopups()
@@ -645,6 +665,32 @@ if (!function_exists('decryptBrowserAESGCM')) {
         }
 
         return $plaintext;
+    }
+}
+
+if (!function_exists('decryptPostPasswords')) {
+    /**
+     * Replaces the given password fields of an encrypt-on-submit form (see form-utils.js) with their plaintext.
+     * A field that was not sent encrypted, or does not decrypt, becomes '' so a cleartext password is never accepted.
+     */
+    function decryptPostPasswords(array $fields): void
+    {
+        static $done = [];
+        $token = $_POST['authentic_request'] ?? '';
+        $encrypted = ($_POST['encrypted'] ?? '') === '1';
+
+        foreach ($fields as $field) {
+            if (!isset($_POST[$field]) || isset($done[$field])) {
+                continue;
+            }
+            try {
+                $plain = $encrypted ? decryptBrowserAESGCM((string) $_POST[$field], $token) : '';
+            } catch (Exception $e) {
+                $plain = '';
+            }
+            $_POST[$field] = $_REQUEST[$field] = $plain;
+            $done[$field] = true;
+        }
     }
 }
 
@@ -1193,6 +1239,56 @@ if(!function_exists('is1Gov')){
         $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
 
         return $clientName === '1gov' || $instance === '1gov';
+    }
+}
+
+if (!function_exists('is1GovImportedUsers')) {
+    /**
+     * The idsts, among the given ones, of users imported from 1Gov (core_user.onegov_id set), keyed by idst.
+     * Always empty outside the 1Gov instance.
+     */
+    function is1GovImportedUsers(array $idsts): array
+    {
+        static $hasColumn = null;
+        $idsts = array_values(array_unique(array_filter(array_map('intval', $idsts))));
+        if (empty($idsts) || !is1Gov()) {
+            return [];
+        }
+        // the column check reads INFORMATION_SCHEMA: do it once per request
+        $hasColumn = $hasColumn ?? sql_column_exists('core_user', 'onegov_id');
+        if (!$hasColumn) {
+            return [];
+        }
+        $imported = [];
+        // chunked so a "select all pages" bulk action never builds a huge IN list
+        foreach (array_chunk($idsts, 1000) as $chunk) {
+            $res = sql_query("SELECT idst FROM core_user WHERE onegov_id IS NOT NULL AND onegov_id <> '' AND idst IN (" . implode(',', $chunk) . ')');
+            while ($res && ($row = sql_fetch_assoc($res))) {
+                $imported[(int)$row['idst']] = true;
+            }
+        }
+
+        return $imported;
+    }
+}
+
+if (!function_exists('is1GovAccountLocked')) {
+    /**
+     * On 1Gov, accounts are managed in Gov Workspace.
+     * - With $idst: the user's password and sign-in details are locked when that user was imported from 1Gov
+     *   (core_user.onegov_id set), for everyone; any other user's password stays manageable by the admin.
+     * - Without $idst (creating or importing users): only a Super Administrator may do it.
+     */
+    function is1GovAccountLocked(?int $idst = null): bool
+    {
+        if (!is1Gov()) {
+            return false;
+        }
+        if ($idst === null) {
+            return !isSuperAdmin();
+        }
+
+        return $idst > 0 && !empty(is1GovImportedUsers([$idst]));
     }
 }
 

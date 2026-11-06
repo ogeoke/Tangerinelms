@@ -1,4 +1,3 @@
-.mgt { max-width: 1100px; }
 .mgt-note { color: #667085; font-size: .9rem; margin: .4rem 0 .8rem; }
 .mgt-card { background: #fff; border: 1px solid rgba(16, 24, 40, .08); border-radius: 12px; padding: 16px 18px; margin: 0 0 14px; }
 .mgt-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
@@ -12,14 +11,9 @@
 .mgt-chip small { color: #667085; }
 .mgt-table-wrap { overflow-x: auto; }
 .mgt-title { font-size: 1.05rem; margin: 18px 0 8px; }
-/* the same look as the other tables of the LMS screens (Talent Marketplace): bordered box, shaded small-caps heading, row highlight */
-.mgt-box { overflow-x: auto; background: var(--theme-surface, #fff); border: 1px solid var(--theme-border, #e5e7eb); border-radius: 8px; margin: 0 0 14px; }
-.mgt-table { width: 100%; border-collapse: collapse; margin: 0; }
-.mgt-table th, .mgt-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--theme-surface-muted, #f5f6f8); vertical-align: middle; font-size: 12.25px; color: var(--theme-text, #323338); }
-.mgt-table th { font-weight: 600; color: var(--theme-text-muted, #6b7280); background: var(--theme-surface-muted, #f5f6f8); font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
-.mgt-table tbody tr:hover td { background: color-mix(in srgb, var(--color-primary, #43672b) 10%, var(--theme-surface, #fff)); }
-.mgt-table tbody tr:last-child td { border-bottom: 0; }
-.mgt-table .mgt-right { text-align: right; }
+/* the tables are the Talent Marketplace's (tm-table, with its search, sorting and pages), so they look like the other LMS tables */
+.mgt-right { text-align: right; }
+.mgt .tm-listbar { margin-top: 6px; }
 .mgt-search { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .mgt-search input { flex: 1 1 240px; max-width: 420px; }
 .mgt-found { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid rgba(16, 24, 40, .06); }
@@ -60,8 +54,9 @@
 .mgt-av-lg { width: 52px; height: 52px; font-size: 1rem; }
 .mgt-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .mgt-head-text { flex: 1 1 200px; } .mgt-head-text h2 { margin: 0; font-size: 1.3rem; }
-.mgt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
-.mgt-grid .mgt-card { margin: 0; }
+/* cards of different heights flow into columns, so no empty space is left under the short ones */
+.mgt-grid { columns: 340px; column-gap: 14px; }
+.mgt-grid .mgt-card { margin: 0 0 14px; break-inside: avoid; }
 .mgt-grid h3 i { color: #667085; margin-right: 4px; }
 .mgt-skill { display: grid; grid-template-columns: minmax(90px, 140px) minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 0 0 10px; font-size: .9rem; padding: 4px 6px; border-radius: 8px; }
 .mgt-skill.is-focus { background: #fffaeb; outline: 1px solid #fec84b; }

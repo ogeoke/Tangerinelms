@@ -195,7 +195,8 @@ class Selector_Course
         $query_course = '
 		FROM %lms_course AS c
 		WHERE ' . ($with_assesment ? '1' : "c.course_type <> 'assessment'") .
-            ' AND c.idCategory IN ( ' . (!$this->filter['course_flat'] ? $category_selected : implode(',', $id_categories)) . ' )';
+            ' AND c.idCategory IN ( ' . (!$this->filter['course_flat'] ? $category_selected : implode(',', $id_categories)) . ' )'
+            . getTenantQuery('%lms_course', 'c');
         if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $all_courses = false;
 

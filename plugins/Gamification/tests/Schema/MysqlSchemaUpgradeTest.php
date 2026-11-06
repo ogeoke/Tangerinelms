@@ -6,7 +6,7 @@ use Plugin\Gamification\Tests\Support\Database;
 use Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
-/** Schema upgrade tests on MySQL / MariaDB through Forma's real Mysqli driver. */
+/** Schema upgrade tests on MySQL / MariaDB through Tangerine365's real Mysqli driver. */
 final class MysqlSchemaUpgradeTest extends SchemaUpgradeTestCase
 {
     protected static function connect(): ?Database

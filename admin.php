@@ -16,5 +16,6 @@ $base = dirname($_SERVER['PHP_SELF'] ?? '/');
 if ($base === '\\' || $base === '.') $base = '/';
 $base = rtrim(str_replace('\\', '/', $base), '/');
 
+header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
 header('Location: ' . ($base === '' ? '' : $base) . '/appCore/', true, 302);
 exit;

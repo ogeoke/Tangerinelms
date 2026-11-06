@@ -128,7 +128,7 @@ final class SettingsRepository
             $this->db->insert('settings', ['setting_key' => SqlValue::string($key, 64)] + $columns);
             return true;
         } catch (DbException $e) {
-            // Forma's MSSQL driver does not expose error codes, so a unique
+            // Tangerine365's MSSQL driver does not expose error codes, so a unique
             // violation is recognised by the row now existing.
             if ($this->exists($key)) {
                 return false;

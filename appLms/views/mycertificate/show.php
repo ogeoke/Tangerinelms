@@ -89,7 +89,7 @@ $(function() {
       type: "POST",
       complete: function(json) {},
     },
-    drawCallback: function () { $('#cert-count').text('(' + this.api().page.info().recordsTotal + ')'); if (window.lucide) { lucide.createIcons(); } },
+    drawCallback: function () { (function c() { try { $('#cert-count').text('(' + $('#mycertificates').DataTable().page.info().recordsTotal + ')'); } catch (e) { setTimeout(c, 150); } }()); if (window.lucide) { lucide.createIcons(); } },
     language:languageObj
   });
 
@@ -133,7 +133,7 @@ $(function() {
                     }
        }}
        ],
-       drawCallback: function () { $('#meta-count').text('(' + this.api().page.info().recordsTotal + ')'); if (window.lucide) { lucide.createIcons(); } },
+       drawCallback: function () { (function c() { try { $('#meta-count').text('(' + $('#mymetacertificates').DataTable().page.info().recordsTotal + ')'); } catch (e) { setTimeout(c, 150); } }()); if (window.lucide) { lucide.createIcons(); } },
        scrollX: false,
        autoWidth: false,
        language:metaLanguageObj

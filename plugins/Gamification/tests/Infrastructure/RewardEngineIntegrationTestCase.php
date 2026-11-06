@@ -18,7 +18,7 @@ use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
 /**
- * RewardEngine on a real server through Forma's driver.
+ * RewardEngine on a real server through Tangerine365's driver.
  *
  * Fixtures (core_user): Enterprise users 1-99 (tenant_id NULL), Tenant A
  * (5001) users 1000-1999, Tenant B (5002) users 2000-2999. Tenant A's

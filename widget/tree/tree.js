@@ -548,6 +548,17 @@ FolderTree.prototype = {
 		var clickNo = function() { this.destroy(); }
 
 
+		// same confirmation dialog as the other deletes (confirmAction in base.js); the YUI dialog below is the fallback
+		if (typeof window.confirmAction === 'function') {
+			var nodeLabel = node.getContentHtml().replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+			window.confirmAction({
+				isDelete: true,
+				message: 'Are you sure you want to delete "' + nodeLabel + '"? This action cannot be reversed.',
+				onConfirm: function() { clickYes.call({destroy: function() {}}); }
+			});
+			return;
+		}
+
 		var dialogEl = document.createElement("div");
 		dialogEl.id = idDialog;
 		document.body.appendChild(dialogEl);

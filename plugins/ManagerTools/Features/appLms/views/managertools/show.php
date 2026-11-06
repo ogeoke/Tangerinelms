@@ -17,7 +17,7 @@ $cols = $matrix['columns'];
 $sum = $matrix['summary'];
 $tot = $sum['totals'];
 ?>
-<div class="mgt">
+<div class="mgt tm-page">
     <?php if (!$rows) { ?>
         <div class="mgt-card mgt-empty-state"><h3><?php echo $e($t('Your team has nobody yet')); ?></h3><p><?php echo $e($t('Ask an administrator to choose the people you manage. People who join a chosen department, group or role will appear by themselves.')); ?></p></div>
     <?php } else { ?>
@@ -46,8 +46,15 @@ $tot = $sum['totals'];
         <?php if (!$cols) { ?>
             <div class="mgt-card mgt-empty-state"><p><?php echo $e($t('Nobody in your team has a company role with skills yet, so there is nothing to show in the matrix.')); ?></p></div>
         <?php } else { ?>
-            <div class="mgt-card mgt-table-wrap mgt-desktop">
-                <table class="mgt-matrix">
+            <div class="mgt-desktop">
+            <div class="tm-listbar">
+                <div class="tm-searchbox tm-searchbox--right">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input type="search" id="mgt-matrix-search" placeholder="<?php echo $e($t('Search users...')); ?>" aria-label="<?php echo $e($t('Search users...')); ?>" autocomplete="off">
+                </div>
+            </div>
+            <div class="tm-table-wrap">
+                <table class="mgt-matrix tm-paged" id="mgt-matrix" data-search="mgt-matrix-search"<?php echo Text::pagerAttrs('Showing {from} - {to} of {total} users.'); ?>>
                     <thead>
                     <tr>
                         <th class="who"><?php echo $e($t('Person')); ?></th>
@@ -69,6 +76,7 @@ $tot = $sum['totals'];
                     <?php } ?>
                     </tbody>
                 </table>
+            </div>
             </div>
             <?php if ($matrix['hidden_columns']) { ?><p class="mgt-note"><?php echo $e($t('{n} more skills are not shown: the ones most people lack come first.', ['{n}' => (int)$matrix['hidden_columns']])); ?></p><?php } ?>
 

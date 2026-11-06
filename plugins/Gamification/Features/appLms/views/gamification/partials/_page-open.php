@@ -1,6 +1,6 @@
 <?php
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
-$gmfTitle = $gmfTitle ?? 'LMS Gamification';
+$gmfTitle = $gmfTitle ?? 'Gamification';
 $gmfSubtitle = $gmfSubtitle ?? '';
 ?>
 <div id="gmf-app">

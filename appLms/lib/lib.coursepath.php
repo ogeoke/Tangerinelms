@@ -363,7 +363,7 @@ class CoursePath_Manager
         $select = 'SELECT p.' . implode(', p.', $this->_path_field) . ', COUNT(u.idUser), SUM(u.waiting) ';
         $from = 'FROM ' . $this->_getPathTable() . ' AS p
 			LEFT JOIN ' . $this->_getPathUserTable() . ' AS u ON ( p.id_path = u.id_path ) ';
-        $where = ' 1 ';
+        $where = ' 1 ' . getTenantQuery($this->_getPathTable(), 'p');
         $group_by = 'GROUP BY p.' . $this->_path_field[COURSEPATH_ID] . ' ';
         $order_by = 'ORDER BY p.' . $this->_path_field[COURSEPATH_NAME] . '';
         if ($result_number != 0) {

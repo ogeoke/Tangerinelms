@@ -20,20 +20,10 @@ function change_rules_status(e) {
 	YAHOO.util.Event.preventDefault(e);
 	YAHOO.util.Connect.asyncRequest("POST", this.href, {
 		success:function(o) {
-			var icon = o.argument[0].querySelector('i');
-			if (icon.getAttribute('data-lucide') === 'toggle-left') {
-				icon.setAttribute('data-lucide', 'toggle-right');
-				icon.classList.remove('text-muted');
-				icon.classList.add('text-primary');
-			} else {
-				icon.setAttribute('data-lucide', 'toggle-left');
-				icon.classList.remove('text-primary');
-				icon.classList.add('text-muted');
-			}
-			lucide.createIcons({root: icon.parentElement});
+			// lucide replaces the <i> with an <svg>, so patching the icon fails; reload the rows instead
+			DataTable_enrollrules.refresh();
 		},
-		failure:function(o) {},
-		argument: [this]
+		failure:function(o) {}
 	});
 }
 

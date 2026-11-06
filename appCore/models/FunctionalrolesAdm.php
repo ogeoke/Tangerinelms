@@ -216,6 +216,8 @@ class FunctionalrolesAdm extends Model implements Accessible
         //validate language for name and description
         $_language = (!empty($filter) && isset($filter['language']) ? $filter['language'] : Lang::get());
 
+        // the total must count what the list shows: same tenant scope
+        $tenant_query = getTenantQuery($this->_getRolesLangTable(), "fl");
         //mount query
         $query = 'SELECT COUNT(*) '
             . ' FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f ON g.idst = f.id_fncrole '
@@ -223,7 +225,7 @@ class FunctionalrolesAdm extends Model implements Accessible
             . " ON g.idst = fl.id_fncrole AND fl.lang_code = '" . $_language . "' "
             . ' LEFT JOIN ' . $this->_getGroupsLangTable() . ' as fgl '
             . " ON f.id_group = fgl.id_group AND fgl.lang_code = '" . $_language . "'"
-            . " WHERE g.groupid LIKE '/fncroles/%' " . ($_filter != '' ? $_filter . ' ' : '');
+            . " WHERE g.groupid LIKE '/fncroles/%' $tenant_query " . ($_filter != '' ? $_filter . ' ' : '');
 
         if(count($columnsFilter) && !$filter) {
             foreach($columnsFilter as $columnName => $columnValue) {
@@ -1756,8 +1758,11 @@ class FunctionalrolesAdm extends Model implements Accessible
 
         //get roles
         //$query = "SELECT * FROM ".$this->_getRolesTable();
+        // "select all" must not reach roles of other tenants
+        $tenant_scope = getTenantQuery($this->_getRolesLangTable(), 'fl');
         $query = 'SELECT g.idst, f.id_group FROM %adm_group as g LEFT JOIN ' . $this->_getRolesTable() . ' as f '
-            . " ON (g.idst = f.id_fncrole) WHERE groupid LIKE '/fncroles/%'";
+            . " ON (g.idst = f.id_fncrole) WHERE groupid LIKE '/fncroles/%'"
+            . ' AND g.idst IN (SELECT fl.id_fncrole FROM ' . $this->_getRolesLangTable() . " as fl WHERE 1 = 1 $tenant_scope)";
         $res = sql_query($query);
         if ($res) {
             $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();

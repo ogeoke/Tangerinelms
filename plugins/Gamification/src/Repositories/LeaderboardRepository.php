@@ -17,8 +17,8 @@ use Plugin\Gamification\Infrastructure\SqlValue;
  *   a period   SUM(xp_ledger.applied_amount) of the rows created in
  *              [from, to): awards minus deductions / reversals made then
  *
- * Board = eligible learners with a metric above 0. Eligible: a Forma user
- * of the tenant (core_user, tenant column where Forma has one) that is
+ * Board = eligible learners with a metric above 0. Eligible: a Tangerine365 user
+ * of the tenant (core_user, tenant column where Tangerine365 has one) that is
  * active (core_user.valid = 1); a deleted user has no core_user row.
  *
  * Order: metric descending, then user id ascending (a stable, engine-
@@ -120,7 +120,7 @@ final class LeaderboardRepository
 
     /**
      * The database-clock wall time of an instant. Ledger created_at is the
-     * database's CURRENT_TIMESTAMP: the server's zone, or - with Forma's
+     * database's CURRENT_TIMESTAMP: the server's zone, or - with Tangerine365's
      * set_mysql_tz - the fixed UTC offset PHP had when the connection opened.
      * Either way a fixed offset from UTC, measured once (rounded to 15
      * minutes). The instant itself comes from a DST-aware local date, so a
@@ -150,7 +150,7 @@ final class LeaderboardRepository
     }
 
     /**
-     * FROM clause of the board - b (user_id, xp) joined to the Forma user u -
+     * FROM clause of the board - b (user_id, xp) joined to the Tangerine365 user u -
      * and its WHERE clause (eligibility, search), which callers may extend
      * with AND.
      *

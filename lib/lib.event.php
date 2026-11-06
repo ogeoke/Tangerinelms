@@ -28,7 +28,7 @@ define('PROPERTY_CASUALTIES', 50);
  *
  * @author   Emanuele Sandri <esandri@docebo.com>
  *
- * This is the class for ClassEvents in Forma
+ * This is the class for ClassEvents in Tangerine365
  **/
 class Tangerine365EventClass
 {
@@ -142,7 +142,7 @@ class Tangerine365EventClass
  *
  * @author   Emanuele Sandri <esandri@docebo.com>
  *
- * This is the base class for Events in Forma.
+ * This is the base class for Events in Tangerine365.
  */
 class Tangerine365Event
 {
@@ -347,7 +347,7 @@ class Tangerine365Event
  *
  * @author   Emanuele Sandri <esandri@docebo.com>
  *
- * This is the base class for Consumer Events in Forma.
+ * This is the base class for Consumer Events in Tangerine365.
  **/
 class Tangerine365EventConsumer
 {

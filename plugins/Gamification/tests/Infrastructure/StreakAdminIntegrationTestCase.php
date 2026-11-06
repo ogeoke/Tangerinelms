@@ -274,7 +274,7 @@ abstract class StreakAdminIntegrationTestCase extends M7IntegrationTestCase
             $zip->close();
             @unlink($xlsx);
             if (!class_exists('TCPDF')) {
-                require_once dirname(__DIR__, 4) . '/vendor/tecnickcom/tcpdf/tcpdf.php'; // Forma's bundled TCPDF
+                require_once dirname(__DIR__, 4) . '/vendor/tecnickcom/tcpdf/tcpdf.php'; // Tangerine365's bundled TCPDF
             }
             $pdf = self::pdfText(GamificationReportExporter::pdf(GamificationReports::run($this->params(null, $in), $this->catalog(null), true), ['Report' => $report]));
             $last = [-1, -1];

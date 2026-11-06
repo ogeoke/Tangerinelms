@@ -17,7 +17,7 @@ use Plugin\Gamification\Events\EventRegistry;
  *   ASSESSMENT  test.completed, quiz.completed (test.passed / quiz.passed
  *               always come with the completion of the same attempt, so they
  *               are not listed: one attempt is one assessment)
- *   LOGIN       user.login (Forma's completed sign-in, second factor included)
+ *   LOGIN       user.login (Tangerine365's completed sign-in, second factor included)
  *
  * Never a streak category: poll.completed (named or anonymous - approved
  * decision 1.2), course.enrolled, certificate.earned, competency.earned,

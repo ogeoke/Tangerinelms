@@ -21,10 +21,6 @@ $pageUrl = static fn(array $change): string => gmf_query_url('adm/gamification/l
                 <label class="gmf-switch"><input type="checkbox" name="enabled" data-gmf-lb="enabled" aria-labelledby="gmf-lb-enabled-label" aria-describedby="gmf-lb-enabled-help"<?= $config['enabled'] ? ' checked' : '' ?>><span class="gmf-switch__track"></span></label>
             </div>
             <div class="gmf-toggle-row">
-                <div><strong id="gmf-lb-department-label">Show department column</strong><span id="gmf-lb-department-help">Display department in the leaderboard table</span></div>
-                <label class="gmf-switch"><input type="checkbox" name="show_department" data-gmf-lb="show_department" aria-labelledby="gmf-lb-department-label" aria-describedby="gmf-lb-department-help"<?= $config['show_department'] ? ' checked' : '' ?>><span class="gmf-switch__track"></span></label>
-            </div>
-            <div class="gmf-toggle-row">
                 <div><strong id="gmf-lb-anonymize-label">Anonymize learner names</strong><span id="gmf-lb-anonymize-help">Show initials only</span></div>
                 <label class="gmf-switch"><input type="checkbox" name="anonymize" data-gmf-lb="anonymize" aria-labelledby="gmf-lb-anonymize-label" aria-describedby="gmf-lb-anonymize-help"<?= $config['anonymize'] ? ' checked' : '' ?>><span class="gmf-switch__track"></span></label>
             </div>
@@ -34,15 +30,6 @@ $pageUrl = static fn(array $change): string => gmf_query_url('adm/gamification/l
                     <span class="gmf-select-icon__icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span>
                     <select id="gmf-lb-period" name="period">
                         <?php foreach ($config['periods'] as $value => $label): ?><option value="<?= gmf_e($value) ?>"<?= $value === $config['period'] ? ' selected' : '' ?>><?= gmf_e($label) ?></option><?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
-            <div class="gmf-field">
-                <label for="gmf-lb-scope">Default scope</label>
-                <div class="gmf-select-icon">
-                    <span class="gmf-select-icon__icon" aria-hidden="true"><i data-lucide="globe"></i></span>
-                    <select id="gmf-lb-scope" name="scope">
-                        <?php foreach ($config['scopes'] as $value => $label): ?><option value="<?= gmf_e($value) ?>"<?= $value === $config['scope'] ? ' selected' : '' ?>><?= gmf_e($label) ?></option><?php endforeach; ?>
                     </select>
                 </div>
             </div>
@@ -80,12 +67,11 @@ $pageUrl = static fn(array $change): string => gmf_query_url('adm/gamification/l
         </div>
 
         <div class="gmf-table-wrap" data-gmf-lb-wrap<?= $standings ? '' : ' hidden' ?>>
-            <table class="gmf-table gmf-lb-table<?= $config['show_department'] ? '' : ' is-hide-department' ?><?= $config['anonymize'] ? ' is-anonymized' : '' ?>" data-gmf-lb-table>
+            <table class="gmf-table gmf-lb-table<?= $config['anonymize'] ? ' is-anonymized' : '' ?>" data-gmf-lb-table>
                 <thead>
                 <tr>
                     <th scope="col" class="gmf-lb-table__rank">Rank</th>
                     <th scope="col">Learner</th>
-                    <th scope="col" class="gmf-lb-col-department">Department</th>
                     <th scope="col">Level</th>
                     <th scope="col"><?= gmf_e($pointLabel) ?></th>
                     <th scope="col">Badges</th>
@@ -103,7 +89,6 @@ $pageUrl = static fn(array $change): string => gmf_query_url('adm/gamification/l
                                 <span class="gmf-lb-learner__anon"><?= gmf_e($row['anonymous']) ?></span>
                             </span>
                         </td>
-                        <td data-label="Department" class="gmf-lb-col-department gmf-muted-ink"><?= gmf_e($row['department']) ?></td>
                         <td data-label="Level" class="gmf-muted-ink"><?= (int)$row['level'] ?></td>
                         <td data-label="<?= gmf_e($pointLabel) ?>" class="gmf-lb-table__xp"><?= number_format($row['xp']) ?></td>
                         <td data-label="Badges" class="gmf-muted-ink"><?= (int)$row['badges'] ?></td>

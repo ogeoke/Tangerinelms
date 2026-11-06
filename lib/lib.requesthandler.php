@@ -14,6 +14,16 @@
 
 class RequestHandler
 {
+    /** Routes that only read data and never write the session: see the session release in run(). */
+    private const READ_ONLY_ROUTES = [
+        'lms/lomanagerrepo/getfoldertree',
+        'lms/lomanagerorganization/getfoldertree',
+        'lms/lomanagerhomerepo/getfoldertree',
+        'lms/lomanagerrepo/get',
+        'lms/lomanagerorganization/get',
+        'lms/lomanagerhomerepo/get',
+    ];
+
     private $mvc_app;
     private $mvc_name;
     private $task;
@@ -50,6 +60,17 @@ class RequestHandler
         return !$user->isLoggedIn() || $user->isAnonymous();
     }
 
+    /** admin LMS actions that target a course (edit, subscriptions, editions...) only work on the current tenant's courses. */
+    private function guardTenantCourse(): void
+    {
+        if (strtolower($this->mvc_app) !== 'alms') {
+            return;
+        }
+        foreach (['id_course', 'idCourse'] as $key) {
+            requireTenantAccess('%lms_course', 'idCourse', \Tangerine365\lib\Get::req($key, DOTY_INT, 0));
+        }
+    }
+
     private function valid()
     {
         if (isset($this->mvc_app) && isset($this->mvc_name) && isset($this->task)) {
@@ -72,9 +93,17 @@ class RequestHandler
                     exit("You can't access");
                 }
 
+                $this->guardTenantCourse();
+
                 $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                 if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($task, ['check_inactivity', 'network_status'])) {
                     setLastInteractionAt();
+                }
+
+                // read-only requests that a page sends in bursts (the learning object manager sends 7 or more at once):
+                // release the session file lock, otherwise they wait for each other one by one
+                if (in_array(strtolower($mvc_app . '/' . $mvc_name . '/' . $task), self::READ_ONLY_ROUTES, true)) {
+                    \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->save();
                 }
 
                 if (!$controller = PluginManager::get_feature($mvc_app, $mvc_name)) {

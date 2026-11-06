@@ -22,7 +22,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
                     </td>
                     <td data-label="Type"><?= gmf_e($c['type']) ?></td>
                     <td data-label="Requirement" class="gmf-muted-ink"><?= gmf_e($c['requirement']) ?></td>
-                    <td data-label="Reward" class="gmf-cell-figure"<?= $c['reward_badge'] ? ' title="Also awards the ' . gmf_e($c['reward_badge']) . ' badge"' : '' ?>>+<?= gmf_e(ltrim($c['reward_label'], '+')) ?></td>
+                    <td data-label="Reward" class="gmf-cell-figure"<?= $c['reward_badge'] ? ' title="Also awards the ' . gmf_e($c['reward_badge']) . ' badge"' : '' ?>>+<?= gmf_e(ltrim($c['reward_label'], '+')) ?><?php if ($c['reward_gift']): ?><span class="gmf-muted-ink" style="display:flex;align-items:center;gap:6px;margin-top:4px"><?php if ($c['reward_gift']['image']): ?><img src="<?= gmf_e($c['reward_gift']['image']) ?>" alt="" width="24" height="24" style="object-fit:cover;border-radius:4px"><?php else: ?><i data-lucide="gift" aria-hidden="true"></i><?php endif; ?> <?= gmf_e($c['reward_gift']['name']) ?></span><?php endif; ?></td>
                     <td data-label="Winners" class="gmf-muted-ink"><?= gmf_e($c['winners_label']) ?></td>
                     <td data-label="Window" class="gmf-muted-ink gmf-challenges-table__window"><?= gmf_e(date('d M Y', strtotime($c['start_date']))) ?> &ndash;<br><?= gmf_e(date('d M Y', strtotime($c['end_date']))) ?></td>
                     <td data-label="Participants" class="gmf-cell-figure"><?= number_format($c['participants']) ?></td>

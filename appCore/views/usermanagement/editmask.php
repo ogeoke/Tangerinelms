@@ -34,13 +34,16 @@ if (!$is_editing) {
     echo Form::getTextField(Lang::t('_LASTNAME', 'standard'), 'lastname', 'lastname', 30, $info->lastname, '', '', '', 'required');
     echo Form::getTextField(Lang::t('_EMAIL', 'standard'), 'email', 'email', 255, $info->email, '', '', '', 'required');
 
-if ($is_editing) {
-    echo Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 255, '');
-    echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 255, '');
+if (is1GovAccountLocked($is_editing ? (int)$idst : null)) {
+    // passwords and sign-in are managed by Gov Workspace
+    echo '<div class="alert alert-info py-2 mb-2" role="note">This user is managed in Gov Workspace. Their password and sign-in details cannot be changed here.</div>';
+} elseif ($is_editing) {
+    echo Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 255, '', '', '', '', 'autocomplete="new-password"');
+    echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 255, '', '', '', '', 'autocomplete="new-password"');
     echo Form::getCheckBox(Lang::t('_FORCE_PASSWORD_CHANGE', 'admin_directory'), 'force_changepwd', 'force_changepwd', 1, $info->force_change > 0);
 } else {
-    echo Form::getPassword(Lang::t('_PASSWORD', 'standard'), 'password', 'password', 255, '');
-    echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'password_confirm', 'password_confirm', 255, '');
+    echo Form::getPassword(Lang::t('_PASSWORD', 'standard'), 'password', 'password', 255, '', '', '', '', 'autocomplete="new-password"');
+    echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'password_confirm', 'password_confirm', 255, '', '', '', '', 'autocomplete="new-password"');
     echo Form::getCheckBox(Lang::t('_FORCE_PASSWORD_CHANGE', 'admin_directory'), 'force_changepwd', 'force_changepwd', 1, false);
 }
 

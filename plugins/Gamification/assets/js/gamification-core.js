@@ -487,10 +487,25 @@
         return div.innerHTML;
     }
 
+    // A select inside a narrow container can clip a long selected value; the full text stays available as the
+    // select's tooltip (kept in step with the selection, delegated so selects added later are covered).
+    function selectTitles() {
+        function sync(select) {
+            if (select.multiple || !select.options.length || select.selectedIndex < 0) return;
+            select.title = select.options[select.selectedIndex].text;
+        }
+        function inScope(el) { return el.closest && el.closest('#gmf-app, .gmf-modal-overlay'); }
+        document.querySelectorAll('#gmf-app select, .gmf-modal-overlay select').forEach(sync);
+        document.addEventListener('change', function (event) {
+            if (event.target.tagName === 'SELECT' && inScope(event.target)) sync(event.target);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initTabs(document);
         initSectionNav();
         initModals(document);
+        selectTitles();
         refreshIcons();
     });
 

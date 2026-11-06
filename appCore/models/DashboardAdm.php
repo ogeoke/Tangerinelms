@@ -191,19 +191,6 @@ class DashboardAdm extends Model
             }
         }
 
-        if (Tangerine365\lib\Get::sett('welcome_use_feed') == 'on') {
-            require_once _base_ . '/lib/lib.fsock_wrapper.php';
-            $fp = new Fsock();
-            $versions_raw = $fp->send_request('http://www.formalms.org/versions/list');
-            if ($versions_raw
-                && ($versions = json_decode($versions_raw, true))
-                && isset($versions[0])
-                && isset($versions[0]['version'])
-            ) {
-                $version['online_version'] = $versions[0]['version'];
-            }
-        }
-
         return $version;
     }
 
@@ -449,6 +436,55 @@ class DashboardAdm extends Model
     /**
      * Safe, high-level deployment information for the administrator dashboard.
      */
+    /**
+     * What a tenant admin sees instead of the platform's System Information: their own organization.
+     * Null when the tenant has no domain configuration.
+     */
+    public function getTenantInformation(int $tenantId): ?array
+    {
+        $res = sql_query('SELECT title, domain, orgCode, created_at, is_active FROM core_domain_configs WHERE orgId = ' . $tenantId);
+        $row = $res ? sql_fetch_assoc($res) : false;
+        if (!$row) {
+            return null;
+        }
+
+        $tenant = \TenantContext::getTenantByOrgId($tenantId);
+
+        $res = sql_query("SELECT COUNT(*) FROM core_user WHERE tenant_id = " . $tenantId . " AND valid = 1 AND userid <> '/Anonymous'");
+        $users = $res ? (int) sql_fetch_row($res)[0] : 0;
+
+        // tenants provisioned through the API (1Gov) have no subscription: only show a plan when there is one
+        $plan = null;
+        $usersLimit = null;
+        $now = date('Y-m-d H:i:s');
+        $res = sql_query("SELECT p.name, p.active_users_limit, s.end_date, s.is_trial
+            FROM core_tenant_subscriptions s
+            JOIN core_subscription_packages p ON p.id = s.package_id
+            WHERE s.tenant_id = " . $tenantId . " AND s.status = 'active' AND (s.end_date IS NULL OR s.end_date > '" . $now . "')
+            ORDER BY s.id DESC");
+        $subscription = $res ? sql_fetch_assoc($res) : false;
+        if ($subscription) {
+            $plan = [
+                'name' => $subscription['name'],
+                'ends' => $subscription['end_date'],
+                'trial' => (bool) $subscription['is_trial'],
+            ];
+            $usersLimit = (int) $subscription['active_users_limit'] > 0 ? (int) $subscription['active_users_limit'] : null;
+        }
+
+        return [
+            'name' => $row['title'],
+            'code' => $row['orgCode'],
+            'domain' => $row['domain'],
+            'url' => $tenant['tenant_url'] ?? '',
+            'active' => (int) $row['is_active'] === 1,
+            'since' => $row['created_at'],
+            'users' => $users,
+            'users_limit' => $usersLimit,
+            'plan' => $plan,
+        ];
+    }
+
     public function getSystemInformation()
     {
         $environment = strtolower(trim((string) EnvUtil::getEnv('APP_ENV')));
@@ -486,12 +522,22 @@ class DashboardAdm extends Model
         $activeTenants = null;
         if ($cloud) {
             $now = date('Y-m-d H:i:s');
-            $query = "SELECT COUNT(DISTINCT s.tenant_id)
-                FROM core_tenant_subscriptions s
-                JOIN core_domain_configs d ON d.orgId = s.tenant_id
-                WHERE s.status = 'active'
-                    AND d.is_active = 1
-                    AND (s.end_date IS NULL OR s.end_date > '" . $now . "')";
+            // A tenant is active when its domain is active and it either has a live subscription or none at all:
+            // tenants provisioned through the API (1Gov) never get a subscription row, so requiring one counted none of them.
+            // A tenant whose subscriptions are all expired or not active is not counted.
+            $query = "SELECT COUNT(DISTINCT d.orgId)
+                FROM core_domain_configs d
+                WHERE d.is_active = 1
+                    AND d.orgId IS NOT NULL AND d.orgId <> 0
+                    AND (
+                        NOT EXISTS (SELECT 1 FROM core_tenant_subscriptions s WHERE s.tenant_id = d.orgId)
+                        OR EXISTS (
+                            SELECT 1 FROM core_tenant_subscriptions s
+                            WHERE s.tenant_id = d.orgId
+                                AND s.status = 'active'
+                                AND (s.end_date IS NULL OR s.end_date > '" . $now . "')
+                        )
+                    )";
             list($activeTenants) = $this->db->fetch_row(sql_query($query));
             $activeTenants = (int) $activeTenants;
         }

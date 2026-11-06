@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Formalms\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 use Doctrine\Migrations\AbstractMigration;
 
 /**

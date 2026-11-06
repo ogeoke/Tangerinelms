@@ -6,7 +6,7 @@ namespace Plugin\Gamification\Settings;
  * Maps the approved Settings page form (field names such as "xp_singular",
  * "modules[polls]", "notifications[position]") to setting keys and back.
  *
- * fromRequest() accepts only the page's own fields (plus Forma's CSRF
+ * fromRequest() accepts only the page's own fields (plus Tangerine365's CSRF
  * field): anything else - including tenant_id - is a validation error, not
  * silently ignored. Checkboxes follow HTML semantics: absent = off.
  */
@@ -36,9 +36,7 @@ final class SettingsForm
         'notifications[new_items]' => 'notify_new_items',
         'notifications[expiry_hours]' => 'notification_expiry_hours',
         'leaderboard[default_period]' => 'leaderboard_default_period',
-        'leaderboard[default_scope]' => 'leaderboard_default_scope',
         'leaderboard[anonymize]' => 'leaderboard_anonymize',
-        'leaderboard[show_department]' => 'leaderboard_show_department',
         'streak[qualifying_activity]' => 'streak_qualifying_activity',
         'privacy[leaderboard_visibility]' => 'leaderboard_visibility',
     ];
@@ -134,8 +132,8 @@ final class SettingsForm
                 'expiry_hours' => $s['notification_expiry_hours'],
             ],
             'leaderboard' => [
-                'default_period' => $s['leaderboard_default_period'], 'default_scope' => $s['leaderboard_default_scope'],
-                'anonymize' => $s['leaderboard_anonymize'], 'show_department' => $s['leaderboard_show_department'],
+                'default_period' => $s['leaderboard_default_period'],
+                'anonymize' => $s['leaderboard_anonymize'],
             ],
             'streak' => ['qualifying_activity' => $s['streak_qualifying_activity']],
             'privacy' => ['leaderboard_visibility' => $s['leaderboard_visibility']],

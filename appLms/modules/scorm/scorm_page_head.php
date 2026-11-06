@@ -32,7 +32,7 @@ require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_i
 $idscorm_organization = (int) $_GET['idscorm_organization'];
 $idReference = (int) $_GET['idReference'];
 $imagesPath = getPathImage() . 'scorm/';
-$playertemplate = (isset($_GET['template']) ? htmlspecialchars($_GET['template'], ENT_QUOTES, 'UTF-8') : '');
+$playertemplate = (isset($_GET['template']) ? preg_replace('/[^A-Za-z0-9_-]/', '', (string) $_GET['template']) : '');
 
 echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1 Strict//EN"';
 echo '    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">';

@@ -1,20 +1,22 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2023 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
  * from FORMA 4.0.5 CE 2008-2012 (c) FORMA
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2023 (Forma), https://www.formalms.org
  */
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
- * This is the base library for import/export operations in Forma.
+ * This is the base library for import/export operations in Tangerine365.
  * You should import this library if you want to develop your own
  * source or destination connector. This file is also imported in
  * modules/ioTask.php

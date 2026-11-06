@@ -70,19 +70,16 @@ class CoursereminderAlms extends Model
         }
 
         $res = sql_query($query);
-        if($res && sql_num_rows($res) > 0){
-            if(!empty($reminderType)){
-                $row = sql_fetch_assoc($res);
+        if(!empty($reminderType)){
+            // Intervals are saved independently of the message row, so read them even when that row is missing
+            $reminders = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res) : ['reminder_type' => $reminderType];
+            $reminders['intervals'] = $this->getReminderInterval($reminderType);
+        }
+        elseif($res && sql_num_rows($res) > 0){
+            while($row = sql_fetch_assoc($res)){
                 $intervals = $this->getReminderInterval($row['reminder_type']);
                 $row['intervals'] = $intervals;
-                $reminders = $row;
-            }
-            else{
-                while($row = sql_fetch_assoc($res)){
-                    $intervals = $this->getReminderInterval($row['reminder_type']);
-                    $row['intervals'] = $intervals;
-                    $reminders[] = $row;
-                }
+                $reminders[] = $row;
             }
         }
 
@@ -184,33 +181,6 @@ class CoursereminderAlms extends Model
         }
 
         return null;
-    }
-
-    /**
-     * Courses for the overview: name or code search, one page. Returns ['rows' => [...], 'total' => n].
-     */
-    public function getCourses($search = '', $offset = 0, $limit = 25)
-    {
-        $where = ' WHERE 1 = 1 ' . getTenantQuery('learning_course');
-        $search = trim((string) $search);
-        if ($search !== '') {
-            $like = sanitizeData($search);
-            $where .= " AND (name LIKE '%$like%' OR code LIKE '%$like%') ";
-        }
-        $total = 0;
-        $res = sql_query("SELECT COUNT(*) FROM learning_course $where");
-        if ($res) {
-            list($total) = sql_fetch_row($res);
-        }
-        $rows = [];
-        $res = sql_query("SELECT idCourse, code, name, reminders_enabled, reminders_custom FROM learning_course $where ORDER BY name ASC " . sql_get_limit((int) $limit, (int) $offset, true));
-        if ($res) {
-            while ($row = sql_fetch_assoc($res)) {
-                $rows[] = $row;
-            }
-        }
-
-        return ['rows' => $rows, 'total' => (int) $total];
     }
 
     /**

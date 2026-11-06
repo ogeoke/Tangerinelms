@@ -1828,14 +1828,21 @@ class UserProfileViewer
       return '<div class="p-3"><h4>Your Courses</h4><p>Courses content goes here...</p></div>';
   }
   
+  /**
+   * A user who never signed in has no last access date (empty or a zero date): say so instead of showing 1 January 1970.
+   */
+  private function formatLastEnter($value)
+  {
+      $time = empty($value) || strpos((string)$value, '0000-00-00') === 0 ? false : strtotime($value);
+
+      return $time > 0 ? date('F j, Y g:i A', $time) : 'Never';
+  }
+
   private function renderPersonalInfo()
   {
       $viewer = $this->getViewer();
       $edit_mode = $this->_user_profile->editMode();
-      $lastenter = date(
-          'F j, Y g:i A',
-          strtotime($this->user_info[ACL_INFO_LASTENTER])
-      );
+      $lastenter = $this->formatLastEnter($this->user_info[ACL_INFO_LASTENTER]);
       
     $edit_html = '';
     if ($edit_mode) {
@@ -2936,7 +2943,7 @@ class UserProfileViewer
           ? getLastEnter()
           : $this->user_info[ACL_INFO_LASTENTER];
 
-    $lastenter = date('F j, Y g:i A', strtotime($lastenter));
+    $lastenter = $this->formatLastEnter($lastenter);
 
     $html .= '</div></div>'; // /row
 
@@ -3482,7 +3489,9 @@ class UserProfileViewer
         . '<div class="box-body">'
       . '<div class="up_name mb-5">' . $this->resolveUsername(false, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) . '</div>';
     // user standard info -----------------------------------------------------------------
-    $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'));
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/sjcl/sjcl.js?v=' . filemtime(_base_ . '/templates/modern/assets/vendor_components/sjcl/sjcl.js'), true, true, 'text/javascript', 'defer');
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js?v=' . filemtime(_base_ . '/templates/modern/assets/js/form-utils.js'), true, true, 'text/javascript', 'defer');
+    $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'), false, false, '', ' autocomplete="off" data-encrypt="true" data-password-ids="up_old_pwd,up_new_pwd,up_repeat_pwd" data-auth-selector="authentic_request_mod_pwd" ');
 
         $html .='<ul class="mt-3">';
           foreach (PasswordPolicies::describe() as $rule) {
@@ -3531,6 +3540,7 @@ class UserProfileViewer
    */
     public function checkUserPwd()
     {
+        decryptPostPasswords(['up_old_pwd', 'up_new_pwd', 'up_repeat_pwd']);
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $this->loadUserData(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
@@ -3587,6 +3597,8 @@ class UserProfileViewer
    */
   public function getFilledPwd()
   {
+    decryptPostPasswords(['up_new_pwd']);
+
     return Tangerine365\lib\Get::req('up_new_pwd', DOTY_MIXED, '');
   }
 

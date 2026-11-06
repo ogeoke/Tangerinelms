@@ -20,36 +20,39 @@ final class Version20260519000001 extends AbstractMigration
             return;
         }
 
-        $tenants = sql_query("SELECT orgId FROM core_domain_configs WHERE orgId > 1");
+        // Reads go through the migrator's own connection and the writes are queued with addSql(), like any other
+        // migration: sql_query() uses a second connection that, on SQL Server, waits forever for the locks this run
+        // holds, and writing straight to the database would also change data on a dry run.
+        $tenantIds = $this->connection->fetchFirstColumn('SELECT DISTINCT orgId FROM core_domain_configs WHERE orgId > 1');
 
-        while ($tenant = sql_fetch_assoc($tenants)) {
+        foreach ($tenantIds as $tenantId) {
+            $tenantId = (int) $tenantId;
 
-            $tenantId = (int)$tenant['orgId'];
-
-            $exists = sql_query("SELECT id FROM core_system_variables WHERE tenant_id = $tenantId LIMIT 1");
-
-            if ($exists && sql_num_rows($exists) > 0) {
+            if ((int) $this->connection->fetchOne('SELECT COUNT(*) FROM core_system_variables WHERE tenant_id = ?', [$tenantId]) > 0) {
                 continue;
             }
 
-            try {
+            // children are matched to their cloned parent by code
+            $this->abortIf(
+                (int) $this->connection->fetchOne('SELECT COUNT(*) FROM (SELECT code FROM core_system_variables WHERE parent_id = 0 AND tenant_id IS NULL GROUP BY code HAVING COUNT(*) > 1) d') > 0,
+                'core_system_variables has parent variables sharing a code, so they cannot be cloned by code.'
+            );
 
-                sql_query("START TRANSACTION");
+            $this->addSql("
+                INSERT INTO core_system_variables (parent_id, code, description, tenant_id)
+                SELECT 0, code, description, {$tenantId}
+                FROM core_system_variables
+                WHERE parent_id = 0 AND tenant_id IS NULL
+            ");
 
-                $result = \TenantHelper::cloneSystemVariablesForTenant($tenantId);
-
-                if (!$result['success']) {
-                    throw new Exception(implode(', ', $result['errors']));
-                }
-
-                sql_query("COMMIT");
-
-            } catch (\Throwable $e) {
-
-                sql_query("ROLLBACK");
-
-                throw $e;
-            }
+            $this->addSql("
+                INSERT INTO core_system_variables (parent_id, code, description, tenant_id)
+                SELECT np.id, c.code, c.description, {$tenantId}
+                FROM core_system_variables c
+                JOIN core_system_variables p ON p.id = c.parent_id AND p.parent_id = 0 AND p.tenant_id IS NULL
+                JOIN core_system_variables np ON np.code = p.code AND np.parent_id = 0 AND np.tenant_id = {$tenantId}
+                WHERE c.parent_id != 0 AND c.tenant_id IS NULL
+            ");
         }
     }
 

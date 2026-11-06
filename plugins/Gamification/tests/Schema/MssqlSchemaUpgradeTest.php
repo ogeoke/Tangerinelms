@@ -8,7 +8,7 @@ use Plugin\Gamification\Tests\Support\MssqlDatabase;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
 /**
- * Schema tests on SQL Server through Forma's real Mssql driver (pdo_sqlsrv).
+ * Schema tests on SQL Server through Tangerine365's real Mssql driver (pdo_sqlsrv).
  * Without pdo_sqlsrv, GMF_TEST_MSSQL_SQLCMD runs the same statements through
  * sqlcmd instead (no driver rewriting; see MssqlDatabase).
  */

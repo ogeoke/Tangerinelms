@@ -1,12 +1,13 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
- * Copyright (c) 2013-2022 (Forma)
- * https://www.formalms.org
+ * Copyright (c) 2013-2026 (Tangerine365)
+ * https://www.tangerinelms.com
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  *
+ * based on FORMA - The E-Learning Suite, Copyright (c) 2013-2022 (Forma), https://www.formalms.org
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
@@ -476,6 +477,8 @@ function insadvice()
             break;
     }
     $members[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+    // the announcement is already saved: a failing alert or log entry must not turn the redirect into an error page
+    try {
     require_once _base_ . '/lib/lib.eventmanager.php';
 
     $msg_composer = new EventMessageComposer();
@@ -513,6 +516,9 @@ function insadvice()
         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         'other_info' => ''
     ]);
+    } catch (\Throwable $e) {
+        error_log('Announcement alert failed: ' . $e->getMessage());
+    }
     Util::jump_to('index.php?modname=advice&op=advice&result=ok');
 }
 

@@ -27,7 +27,7 @@
 
     <script type="text/javascript"
             src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
-    <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}.{{ Template_getFileVersion('script/base.js') }}"></script>
     <script>
         window.LMS_TOUR = {
             userId: "{{ Util_getCurrentUserIdSt()|e('js') }}",

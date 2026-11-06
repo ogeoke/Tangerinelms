@@ -2406,3 +2406,167 @@ body.theme-1gov :is(.ka-source, .ka-widget__source):hover {
   border-color: color-mix(in srgb, var(--og-primary) 45%, var(--og-border));
   color: var(--og-primary-text);
 }
+
+/* =========================================================================
+   Catalogue header (appLms/views/catalog/partials/catalog_header.html.twig)
+   The shared styles split it into two unrelated boxes: a white shadowed
+   strip for the catalogue tabs (style_override.css .catalog-header-bar)
+   and a separate toolbar card (.tab_subnav) holding a 25%-wide select and
+   a 1.5px-bordered search box (main.min.css .search-bx). ECMS shows one
+   card: tabs on top, a hairline, then a compact filter row.
+   The !important flags below only answer style_override.css rules that are
+   themselves !important (quoted per rule).
+   ========================================================================= */
+
+/* style_override.css .catalog-header-bar { background:#fff; border-radius:8px;
+   padding:16px 20px 4px; box-shadow:0 2px 8px … } (all !important) */
+body.theme-1gov .catalog-header-bar {
+  padding: 0.625rem 0.875rem !important;
+  border: 1px solid var(--og-border);
+  border-bottom: 0;
+  border-radius: var(--og-radius-xl) var(--og-radius-xl) 0 0 !important;
+  background: var(--og-kx-surface) !important;
+  box-shadow: none !important;
+}
+
+/* the <ul> carries Bootstrap's .mb-3 utility (margin-bottom: 1rem !important) */
+body.theme-1gov .catalog-header-bar #catalog_nav.nav-pills {
+  margin: 0 !important;
+}
+
+/* style_override.css #catalog_nav .nav-link.active { border-color: primary } and
+   .nav-link:hover { background/border: primary } (!important): the segmented
+   control raises the active item instead of outlining it in green */
+body.theme-1gov #catalog_nav.nav-pills .nav-link {
+  height: var(--og-control-h-sm);
+  display: inline-flex;
+  align-items: center;
+  border-color: transparent !important;
+}
+
+body.theme-1gov #catalog_nav.nav-pills .nav-link:hover {
+  border-color: transparent !important;
+  background-color: var(--og-kx-surface) !important;
+  color: var(--og-foreground) !important;
+}
+
+body.theme-1gov #catalog_nav.nav-pills .nav-link.active {
+  background-color: var(--og-kx-surface) !important;
+}
+
+body.theme-1gov #catalog_nav.nav-pills .nav-link:focus-visible {
+  outline: 2px solid var(--og-ring);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* 1gov-components.css (answering style_override.css body .tab_subnav, !important)
+   draws it as its own card; here it is the lower half of the header card */
+body.theme-1gov .catalog-header-bar + .tab_subnav {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--og-border) !important;
+  border-top-color: var(--og-border-subtle) !important;
+  border-radius: 0 0 var(--og-radius-xl) var(--og-radius-xl) !important;
+  background: var(--og-kx-surface) !important;
+}
+
+/* Bootstrap grid -> one flex row: type select left, search right */
+body.theme-1gov .catalog-header-bar + .tab_subnav > .row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+body.theme-1gov .catalog-header-bar + .tab_subnav > .row > [class*="col-"] {
+  width: auto;
+  padding: 0;
+}
+
+body.theme-1gov .tab_subnav .col-md-3 {
+  flex: 0 1 13rem;
+  min-width: 0;
+}
+
+body.theme-1gov .tab_subnav .col-md-9 {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+body.theme-1gov .tab_subnav .col-md-9 > .row {
+  margin: 0;
+}
+
+body.theme-1gov .tab_subnav .col-md-9 > .row > div {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+body.theme-1gov .tab_subnav #typeCourse {
+  width: 100%;
+}
+
+/* style_override.css .tab_subnav .search-bx { background:#fff; padding:0 15px;
+   max-width:320px } (!important); main.min.css .search-bx { border:1.5px solid
+   #b7b7b7; min-width:250px; box-shadow } */
+body.theme-1gov .tab_subnav .search-bx {
+  width: 100% !important;
+  max-width: 20rem !important;
+  min-width: 0;
+  height: var(--og-control-h);
+  padding: 0 0.625rem !important;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+  background: transparent !important;
+  box-shadow: var(--og-shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.theme-1gov .tab_subnav .search-bx:focus-within {
+  border-color: var(--og-ring);
+  box-shadow: var(--og-focus-ring);
+}
+
+/* style_override.css .tab_subnav .search-bx .form-control { padding:5px 10px;
+   font-size:14px; color:#333 } (!important) */
+body.theme-1gov .tab_subnav #course_search_filter_text {
+  height: calc(var(--og-control-h) - 2px);
+  min-height: 0;
+  padding: 0 0 0 0.5rem !important;
+  border: 0;
+  box-shadow: none;
+  color: var(--og-foreground) !important;
+  font-size: var(--og-text-sm) !important;
+}
+
+body.theme-1gov .tab_subnav #course_search_filter_text:focus {
+  box-shadow: none;
+}
+
+/* style_override.css .tab_subnav .search-bx button.btn { font-size:16px } (!important) */
+body.theme-1gov .tab_subnav #course_search_filter_set2 {
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-icon) !important;
+  line-height: 1;
+}
+
+body.theme-1gov .tab_subnav #course_search_filter_set2:hover,
+body.theme-1gov .tab_subnav #course_search_filter_set2:focus-visible {
+  color: var(--og-foreground);
+}
+
+@media (max-width: 575.98px) {
+  body.theme-1gov .tab_subnav .col-md-3,
+  body.theme-1gov .tab_subnav .col-md-9 {
+    flex-basis: 100%;
+  }
+
+  body.theme-1gov .tab_subnav .search-bx {
+    max-width: none !important;
+  }
+}

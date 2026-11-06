@@ -34,7 +34,6 @@ $kinds = [
             </div>
             <?php if ($canManage) { ?><a class="forma-button" href="<?php echo $e($selectorUrl); ?>"><?php echo $e(Text::t('Add users')); ?></a><?php } ?>
         </div>
-        <p class="mgt-note"><?php echo $e(Text::t('The team is everything chosen below. It updates by itself when people join or leave a chosen department, group or role. A person chosen twice counts once, and a manager is never in their own team.')); ?></p>
 
         <?php $anything = false; foreach ($kinds as $kind => [$icon, $title]) { if (!$labels[$kind]) { continue; } $anything = true; ?>
             <div class="mgt-kind"><i class="ti <?php echo $e($icon); ?>" aria-hidden="true"></i> <?php echo $e($title); ?></div>

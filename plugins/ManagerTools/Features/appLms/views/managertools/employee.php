@@ -63,10 +63,9 @@ $bar = static function (array $s): int {
                     <span class="mgt-pill st-<?php echo $e($s['state']); ?>"><?php echo $e($label[$s['state']]); ?></span>
                 </div>
             <?php } ?>
-            <?php if ($page['skills']) { ?><p class="mgt-note"><?php echo $e($t('Each bar shows the level on record against the level the role needs. Where nothing is recorded it says "No data", never "Gap".')); ?></p><?php } ?>
-            <?php if (!$page['shared']) { ?><p class="mgt-note"><?php echo $e($t('This person has not agreed to share the skills they list themselves, so only what the LMS verified is shown.')); ?></p><?php } ?>
         </div>
 
+        <div class="mgt-stack">
         <div class="mgt-card">
             <h3><i class="ti ti-school" aria-hidden="true"></i> <?php echo $e($t('Training progress')); ?></h3>
             <?php foreach ($page['courses']['in_progress'] as $c) { ?><div class="mgt-line"><span><?php echo $e($c['name']); ?></span><span class="mgt-note"><?php echo $c['since'] !== '' ? $e($t('since {d}', ['{d}' => $c['since']])) : ''; ?></span></div><?php } ?>
@@ -76,7 +75,7 @@ $bar = static function (array $s): int {
             <div class="mgt-line"><span><?php echo $e($t('Enrolled, not started')); ?></span><strong><?php echo count($page['courses']['subscribed']); ?></strong></div>
         </div>
 
-        <div class="mgt-card">
+        <div class="mgt-card mgt-grow">
             <h3><i class="ti ti-award" aria-hidden="true"></i> <?php echo $e($t('Badges and certificates')); ?></h3>
             <?php if ($page['badges']['available']) { ?>
                 <div class="mgt-chips"><?php foreach ($page['badges']['items'] as $b) { ?><span class="mgt-chip"><?php echo $e($b['name']); ?></span><?php } ?></div>
@@ -86,7 +85,9 @@ $bar = static function (array $s): int {
             <?php if (!$page['certificates']) { ?><p class="mgt-empty"><?php echo $e($t('No certificate yet.')); ?></p><?php } ?>
         </div>
 
-        <div class="mgt-card">
+        </div>
+
+        <div class="mgt-card mgt-card-reco">
             <h3><i class="ti ti-thumb-up" aria-hidden="true"></i> <?php echo $e($t('Recommended courses')); ?></h3>
             <?php foreach ($page['recommendations'] as $r) { ?>
                 <div class="mgt-line"><span><?php echo $e($r['course']); ?></span><span class="mgt-pill st-<?php echo $r['status'] === 'rejected' ? 'unknown' : ($r['status'] === 'accepted' ? 'met' : 'self'); ?>"><?php echo $e($statusLabel[$r['status']] ?? $r['status']); ?> · <?php echo $e($r['on']); ?></span></div>
@@ -104,7 +105,6 @@ $bar = static function (array $s): int {
                         <?php } ?>
                     <?php } ?>
                     <button type="submit" class="forma-button"><?php echo $e($t('Recommend')); ?></button>
-                    <p class="mgt-note"><?php echo $e($t('The person gets an e-mail and sees it on their dashboard, with the courses you recommended.')); ?></p>
                 </form>
             <?php } elseif ($canRecommend && $page['skills']) { ?>
                 <p class="mgt-note"><?php echo $e($t('No available course is linked to the skills to work on. An administrator can link courses to competences.')); ?></p>

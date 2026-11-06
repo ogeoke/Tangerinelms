@@ -14,8 +14,6 @@
 /* the tables are the Talent Marketplace's (tm-table, with its search, sorting and pages), so they look like the other LMS tables */
 .mgt-right { text-align: right; }
 .mgt .tm-listbar { margin-top: 6px; }
-.mgt-search { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.mgt-search input { flex: 1 1 240px; max-width: 420px; }
 .mgt-found { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid rgba(16, 24, 40, .06); }
 .mgt-found small { color: #667085; }
 @media (max-width: 575px) { .mgt-card { padding: 14px; } .mgt-head .forma-button { width: 100%; text-align: center; } }
@@ -54,9 +52,14 @@
 .mgt-av-lg { width: 52px; height: 52px; font-size: 1rem; }
 .mgt-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .mgt-head-text { flex: 1 1 200px; } .mgt-head-text h2 { margin: 0; font-size: 1.3rem; }
-/* cards of different heights flow into columns, so no empty space is left under the short ones */
-.mgt-grid { columns: 340px; column-gap: 14px; }
-.mgt-grid .mgt-card { margin: 0 0 14px; break-inside: avoid; }
+/* three columns of equal height: the skills, the training (with the badges under it) and the recommendations */
+.mgt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: stretch; }
+.mgt-grid .mgt-card { margin: 0; }
+.mgt-stack { display: flex; flex-direction: column; gap: 14px; }
+.mgt-stack .mgt-grow { flex: 1; }
+.mgt-card-reco { display: flex; flex-direction: column; }
+.mgt-card-reco .mgt-recommend { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+.mgt-card-reco .mgt-recommend .forma-button { align-self: flex-start; margin-top: 10px; }
 .mgt-grid h3 i { color: #667085; margin-right: 4px; }
 .mgt-skill { display: grid; grid-template-columns: minmax(90px, 140px) minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 0 0 10px; font-size: .9rem; padding: 4px 6px; border-radius: 8px; }
 .mgt-skill.is-focus { background: #fffaeb; outline: 1px solid #fec84b; }
@@ -66,8 +69,6 @@
 .mgt-recommend { border-top: 1px solid rgba(16, 24, 40, .08); margin-top: 12px; padding-top: 10px; }
 .mgt-recommend h4 { font-size: .95rem; margin: 0 0 6px; }
 .mgt-check { display: block; font-size: .9rem; margin: 4px 0; } .mgt-check small { color: #667085; }
-.mgt-search { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
-.mgt-search .grow { flex: 1 1 260px; } .mgt-search label { display: block; font-size: .8rem; color: #667085; margin-bottom: 4px; }
 .mgt-match { display: flex; gap: 14px; }
 .mgt-rank { width: 32px; height: 32px; border-radius: 50%; background: #f2f4f7; display: flex; align-items: center; justify-content: center; font-weight: 600; flex: none; }
 .mgt-match-body { flex: 1; min-width: 0; }
@@ -84,3 +85,12 @@
   .mgt-skill { grid-template-columns: 1fr auto; } .mgt-skill .mgt-bar { grid-column: 1 / -1; order: 3; }
   .mgt-match { flex-direction: column; } .mgt-rank { width: 28px; height: 28px; }
 }
+
+/* the forms of the Manager tools page: the same fields as the rest of the LMS (42px high, 8px corners), a field and its button on one line */
+.mgt-search { display: flex; align-items: flex-end; gap: 12px; margin: 0 0 14px; }
+.mgt-search .grow { flex: 1 1 auto; min-width: 0; }
+.mgt-search label { display: block; font-size: .85rem; font-weight: 600; color: #344054; margin: 0 0 6px; }
+.mgt-search select, .mgt-search input[type="search"] { display: block; width: 100%; height: 42px; padding: 6px 12px; border: 1px solid rgba(16, 24, 40, .18); border-radius: 8px; font-size: 14px; background-color: #fff; box-shadow: none; }
+.mgt-search select:focus, .mgt-search input[type="search"]:focus { outline: 0; border-color: var(--color-primary, #3f6a2b); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #3f6a2b) 15%, transparent); }
+.mgt-search .forma-button { flex: 0 0 160px; width: 160px; height: 42px; padding: 0 12px; margin: 0; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 575px) { .mgt-search { flex-direction: column; align-items: stretch; } .mgt-search .forma-button { flex: none; width: 100%; } }

@@ -33,27 +33,27 @@ include __DIR__ . '/_tabs.php'; ?>
             API key.</small></label>
     <label>Model<input type="text" name="model" value="<?= htmlspecialchars($settings['model'], ENT_QUOTES, 'UTF-8') ?>"
                        maxlength="80"></label>
-    <label>Maximum Sources<input type="number" name="max_sources" min="1" max="12"
+    <label><?= help_tip_label('Maximum Sources', 'How many passages from the Knowledge Repository the AI gets as context for each answer (1 to 12).') ?><input type="number" name="max_sources" min="1" max="12"
                                  value="<?= (int)$settings['max_sources'] ?>"></label>
     <label>Maximum Response Tokens<input type="number" name="max_tokens" min="100" max="4000"
                                          value="<?= (int)$settings['max_tokens'] ?>"></label>
-    <label>Conversation History Messages<input type="number" name="history_limit" min="0" max="12"
+    <label><?= help_tip_label('Conversation History Messages', 'How many earlier messages in the same conversation go to the AI with each new question (0 to 12). 0 makes each question stand alone.') ?><input type="number" name="history_limit" min="0" max="12"
                                                value="<?= (int)$settings['history_limit'] ?>"></label>
     <label>Show Sources<select name="show_sources">
             <option value="on" <?= $settings['show_sources'] === 'on' ? 'selected' : '' ?>>On</option>
             <option value="off" <?= $settings['show_sources'] === 'off' ? 'selected' : '' ?>>Off</option>
         </select></label>
-    <label>Strict Grounded Mode<select name="grounded_mode">
+    <label><?= help_tip_label('Strict Grounded Mode', 'Answers come only from the Knowledge Repository, not from the general knowledge of the AI model. This version keeps it on.') ?><select name="grounded_mode">
             <option value="on" selected>On</option>
         </select><small>Version 1 intentionally supports repository-only grounding.</small></label>
-    <label>High Confidence Score<input type="number" name="confidence_high" min="10" max="100"
+    <label><?= help_tip_label('High Confidence Score', 'A top match at or above this score (10 to 100) gets an answer with high confidence. An exact FAQ or heading match always counts as high.') ?><input type="number" name="confidence_high" min="10" max="100"
                                        value="<?= (int)$settings['confidence_high'] ?>"><small>Exact FAQ matches score
             at least 40.</small></label>
-    <label>Medium Confidence Score<input type="number" name="confidence_medium" min="4" max="100"
+    <label><?= help_tip_label('Medium Confidence Score', 'A top match at or above this score gets an answer with medium confidence. It cannot be higher than the High Confidence Score.') ?><input type="number" name="confidence_medium" min="4" max="100"
                                          value="<?= (int)$settings['confidence_medium'] ?>"></label>
-    <label>Related Fallback Score<input type="number" name="confidence_related" min="1" max="100"
+    <label><?= help_tip_label('Related Fallback Score', 'Below this score (1 to 100) the assistant does not answer and lists related items instead. Between this score and the Medium Confidence Score, it answers only when the top result is at least 8 points ahead of the next one. It cannot be higher than the Medium Confidence Score.') ?><input type="number" name="confidence_related" min="1" max="100"
                                         value="<?= (int)$settings['confidence_related'] ?>"></label>
-    <label>Maximum Related Items<input type="number" name="related_limit" min="1" max="5"
+    <label><?= help_tip_label('Maximum Related Items', 'How many related items the assistant lists when it does not answer (1 to 5).') ?><input type="number" name="related_limit" min="1" max="5"
                                        value="<?= (int)$settings['related_limit'] ?>"></label>
     <label>Follow-up Suggestions<select name="follow_ups_enabled">
             <option value="on" <?= $settings['follow_ups_enabled'] === 'on' ? 'selected' : '' ?>>On</option>

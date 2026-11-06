@@ -8,10 +8,10 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * The English texts of sharing a certificate on LinkedIn and of the public page that verifies a certificate, as keys of the Language management, so that they can
+ * The English texts of sharing a certificate on LinkedIn and of the certificate verification page, as keys of the Language management, so that they can
  * be translated there. Nothing is changed when a key already exists.
  */
-final class Version20261025000001 extends AbstractMigration
+final class Version20261106000002 extends AbstractMigration
 {
     /** module, key, English text */
     public const TEXTS = [
@@ -21,19 +21,25 @@ final class Version20261025000001 extends AbstractMigration
         ['certificate', '_CERT_LINKEDIN_POST_HINT', 'Opens LinkedIn to post about this certificate'],
         ['certificate', '_CERT_COPY_LINK', 'Copy link'],
         ['certificate', '_CERT_COPY_LINK_HINT', 'Copies the link where anyone can check that this certificate is genuine'],
-        ['certificate', '_CERT_VERIFY_TITLE', 'Certificate verification'],
-        ['certificate', '_CERT_VERIFY_VALID', 'This certificate is genuine'],
-        ['certificate', '_CERT_VERIFY_AWARDED_TO', 'Awarded to'],
-        ['certificate', '_CERT_VERIFY_COURSE', 'Course'],
+        ['certificate', '_CERT_VERIFY_TITLE', 'Certificate Verification'],
+        ['certificate', '_CERT_VERIFY_SUBTITLE', 'Verify the authenticity of a certificate issued through our learning platform.'],
+        ['certificate', '_CERT_VERIFY_VALID', 'Certificate Verified'],
+        ['certificate', '_CERT_VERIFY_VALID_HINT', 'This certificate number matches a genuinely issued certificate.'],
+        ['certificate', '_CERT_VERIFY_NOT_FOUND', 'Certificate Not Verified'],
+        ['certificate', '_CERT_VERIFY_NOT_FOUND_HINT', 'We could not verify a certificate with the supplied certificate number. Check the number and try again.'],
+        ['certificate', '_CERT_VERIFY_ENTER', 'Verify a Certificate'],
+        ['certificate', '_CERT_VERIFY_CODE', 'Certificate Number'],
+        ['certificate', '_CERT_VERIFY_AWARDED_TO', 'Recipient'],
         ['certificate', '_CERT_VERIFY_CERT', 'Certificate'],
-        ['certificate', '_CERT_VERIFY_ISSUED_BY', 'Issued by'],
-        ['certificate', '_CERT_VERIFY_DATE', 'Date issued'],
-        ['certificate', '_CERT_VERIFY_CODE', 'Verification code'],
-        ['certificate', '_CERT_VERIFY_NOT_FOUND', 'No certificate was found for this code'],
-        ['certificate', '_CERT_VERIFY_NOT_FOUND_HINT', 'Check that the code was copied in full, or ask the person who shared it for the link again.'],
-        ['certificate', '_CERT_VERIFY_ENTER', 'Check a certificate'],
-        ['certificate', '_CERT_VERIFY_ENTER_HINT', 'Type the verification code that is printed on the certificate or in its link.'],
-        ['certificate', '_CERT_VERIFY_BUTTON', 'Verify'],
+        ['certificate', '_CERT_VERIFY_COURSE', 'Course'],
+        ['certificate', '_CERT_VERIFY_DATE', 'Date Issued'],
+        ['certificate', '_CERT_VERIFY_COMPLETED', 'Completion Date'],
+        ['certificate', '_CERT_VERIFY_STATUS', 'Status'],
+        ['certificate', '_CERT_VERIFY_STATUS_VALID', 'Valid'],
+        ['certificate', '_CERT_VERIFY_BUTTON', 'Verify Certificate'],
+        ['certificate', '_CERT_VERIFY_ANOTHER', 'Verify Another Certificate'],
+        ['certificate', '_CERT_VERIFY_HOME', 'Go to Homepage'],
+        ['certificate', '_CERT_VERIFY_SUPPORT', 'Contact Support'],
     ];
 
     public function getDescription(): string

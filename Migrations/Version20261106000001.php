@@ -14,7 +14,7 @@ use Doctrine\Migrations\AbstractMigration;
  * and reports. This removes such copies (the oldest row of each group is kept) and adds a unique key on (id_certificate, id_course, id_user), so it
  * cannot happen again. Where there is nothing to do (the key exists already, or SQL Server) it does nothing, so it can run again.
  */
-final class Version20251105161545 extends AbstractMigration
+final class Version20261106000001 extends AbstractMigration
 {
     public function getDescription(): string
     {

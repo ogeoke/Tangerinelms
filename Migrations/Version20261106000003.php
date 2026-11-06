@@ -11,7 +11,7 @@ use Doctrine\Migrations\AbstractMigration;
  * The English texts of the new look of My certificates, the meta-certificates and the profile photo page, as keys of the Language management, so that they can
  * be translated there. Nothing is changed when a key already exists.
  */
-final class Version20261025000002 extends AbstractMigration
+final class Version20261106000003 extends AbstractMigration
 {
     /** module, key, English text */
     public const TEXTS = [

@@ -230,6 +230,32 @@
         root.__ogDrawer = trigger;
     }
 
+    // Knowledge Assistant widget: its script never sizes the textarea (the
+    // full page one does), so grow it with the text up to the CSS max-height
+    // and shrink it back once a question is sent.
+    function autoGrowWidgetQuestion() {
+        var input = document.getElementById('ka-widget-question');
+        if (!input || !document.body.classList.contains('theme-1gov')) {
+            return;
+        }
+        var resize = function () {
+            input.style.height = 'auto';
+            input.style.height = input.scrollHeight + 'px';
+        };
+        input.addEventListener('input', resize);
+        if (input.form) {
+            input.form.addEventListener('submit', function () {
+                window.setTimeout(resize, 0);
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', autoGrowWidgetQuestion);
+    } else {
+        autoGrowWidgetQuestion();
+    }
+
     window.OneGovTheme = {
         font: FONT,
         palette: PALETTE,

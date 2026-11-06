@@ -1403,3 +1403,1006 @@ body.theme-1gov :is(.og-catalog-empty__text, .og-catalog-error__text) {
     font-size: 0;
   }
 }
+
+/* =========================================================================
+   Knowledge Repository search + Knowledge Assistant (page and widget)
+   plugins/KnowledgeRepository/assets/knowledgerepo.css,
+   plugins/KnowledgeAssistant/assets/knowledgeassistant.css and
+   knowledge-assistant-widget.css.
+
+   Root cause of the "box in a box" search field and the oversized
+   composers: the generic 1Gov control rules in 1gov-components.css
+   (30px input with border and shadow; textarea min-height 4rem with a
+   border) also matched the field *inside* these compound controls. Here
+   the container is the control and the inner field is bare. IDs anchor
+   the inner-field rules so they outrank the generic ones without
+   !important.
+   ========================================================================= */
+body.theme-1gov {
+  --og-kx-surface: #ffffff;
+  --og-kx-border-hover: #bfbfbf;
+  --og-kx-ring: 0 0 0 3px rgb(23 114 72 / 0.14);
+  --og-kx-panel-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.22), 0 4px 10px -6px rgb(0 0 0 / 0.1);
+  --og-kx-icon-bot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6V2H8'/%3E%3Cpath d='m8 18-4 4V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2Z'/%3E%3Cpath d='M2 12h2'/%3E%3Cpath d='M9 11v2'/%3E%3Cpath d='M15 11v2'/%3E%3Cpath d='M20 12h2'/%3E%3C/svg%3E");
+  --og-kx-icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
+  --og-kx-icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
+}
+
+html[data-theme="dark"] body.theme-1gov,
+body.theme-1gov.dark-skin {
+  --og-kx-surface: var(--og-card);
+  --og-kx-border-hover: #4d4d4d;
+  --og-kx-ring: 0 0 0 3px rgb(22 136 83 / 0.3);
+}
+
+/* ---- Repository hero ---- */
+body.theme-1gov .kr-user-hero {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-color: var(--og-border);
+  border-radius: var(--og-radius-xl);
+  background: linear-gradient(135deg, var(--og-primary-soft), var(--og-kx-surface) 70%);
+}
+
+body.theme-1gov .kr-user-hero h1 {
+  margin: 0.375rem 0 0.5rem;
+  color: var(--og-foreground);
+  font-size: clamp(1.625rem, 3.4vw, 2.375rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+body.theme-1gov .kr-user-hero__copy p {
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-base);
+}
+
+/* ---- Repository search: one control (icon, field, button) ---- */
+body.theme-1gov .kr-user-search {
+  max-width: 46rem;
+  min-height: 3.25rem;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0.3125rem 0.3125rem 0.3125rem 1rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+  background: var(--og-kx-surface);
+  box-shadow: var(--og-shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.theme-1gov .kr-user-search:hover {
+  border-color: var(--og-kx-border-hover);
+}
+
+body.theme-1gov .kr-user-search:focus-within {
+  border-color: var(--og-primary);
+  box-shadow: var(--og-kx-ring);
+}
+
+body.theme-1gov .kr-user-search > :is(i, svg.lucide) {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .kr-user-search:focus-within > svg.lucide {
+  color: var(--og-primary);
+}
+
+body.theme-1gov .kr-user-search #kr_user_search {
+  flex: 1 1 auto;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: var(--og-text-base);
+}
+
+body.theme-1gov .kr-user-search #kr_user_search:focus {
+  box-shadow: none;
+}
+
+body.theme-1gov #kr_user_search + .forma-button {
+  flex: 0 0 auto;
+  width: auto;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
+  border-radius: calc(var(--og-radius-xl) - 0.3125rem);
+  font-weight: 500;
+}
+
+body.theme-1gov #kr_user_search + .forma-button:active {
+  transform: translateY(1px);
+}
+
+body.theme-1gov #kr_user_search + .forma-button:focus-visible {
+  outline: 2px solid var(--og-primary);
+  outline-offset: 2px;
+}
+
+/* ---- Popular tags ---- */
+body.theme-1gov .kr-user-popular-tags {
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .kr-user-popular-tags > span {
+  margin-right: 0.125rem;
+  font-weight: var(--og-weight-medium);
+}
+
+body.theme-1gov .kr-user-popular-tags a {
+  display: inline-flex;
+  align-items: center;
+  height: 1.625rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--og-border);
+  border-radius: 999px;
+  background: var(--og-kx-surface);
+  color: var(--og-secondary-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+body.theme-1gov .kr-user-popular-tags a:hover {
+  border-color: color-mix(in srgb, var(--og-primary) 45%, var(--og-border));
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .kr-user-popular-tags a:focus-visible {
+  outline: none;
+  border-color: var(--og-primary);
+  box-shadow: var(--og-kx-ring);
+}
+
+@media (max-width: 575.98px) {
+  body.theme-1gov .kr-user-hero::after {
+    display: none;
+  }
+
+  body.theme-1gov .kr-user-search {
+    min-height: 3rem;
+    margin-top: 1.125rem;
+    padding-left: 0.75rem;
+  }
+
+  body.theme-1gov .kr-user-search #kr_user_search {
+    flex-basis: 0;
+    font-size: var(--og-text-sm);
+  }
+
+  body.theme-1gov #kr_user_search + .forma-button {
+    width: auto;
+    padding: 0 0.875rem;
+  }
+}
+
+/* ---- Assistant page: frame and header ---- */
+body.theme-1gov .ka-app {
+  border-color: var(--og-border);
+  border-radius: var(--og-radius-xl);
+  background: var(--og-kx-surface);
+  box-shadow: var(--og-shadow-sm);
+}
+
+body.theme-1gov .ka-chat > header {
+  min-height: 3.75rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom-color: var(--og-border);
+  background: var(--og-kx-surface);
+}
+
+body.theme-1gov .ka-assistant-mark {
+  flex-basis: 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--og-radius);
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .ka-assistant-mark svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+body.theme-1gov .ka-chat-heading strong {
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: 600;
+}
+
+body.theme-1gov .ka-chat > header small {
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .ka-browse-link {
+  height: var(--og-control-h);
+  padding: 0 0.625rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  transition: background-color 0.15s ease;
+}
+
+body.theme-1gov .ka-browse-link:hover {
+  background: var(--og-accent);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .ka-browse-link svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+body.theme-1gov .ka-messages {
+  background: var(--og-background);
+}
+
+/* ---- Empty state (page and widget share the starter buttons) ---- */
+body.theme-1gov .ka-empty {
+  padding: 1.5rem 1rem;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov :is(.ka-empty-icon, .ka-widget__avatar) {
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid color-mix(in srgb, var(--og-primary) 18%, transparent);
+  border-radius: var(--og-radius-xl);
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov :is(.ka-empty-icon, .ka-widget__avatar) svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+body.theme-1gov .ka-empty h2 {
+  margin: 1rem 0 0.375rem;
+  color: var(--og-foreground);
+  font-size: var(--og-text-lg);
+  font-weight: 600;
+}
+
+body.theme-1gov .ka-empty > p {
+  max-width: 34rem;
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .ka-starters {
+  max-width: 40rem;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+body.theme-1gov .ka-starter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.625rem 2.25rem 0.625rem 0.875rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  background: var(--og-kx-surface);
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  line-height: 1.4;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+body.theme-1gov .ka-starter::after {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: -0.4375rem;
+  background: var(--og-muted-foreground);
+  -webkit-mask: var(--og-kx-icon-arrow) center / contain no-repeat;
+  mask: var(--og-kx-icon-arrow) center / contain no-repeat;
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  content: "";
+}
+
+body.theme-1gov .ka-starter:hover,
+body.theme-1gov .ka-starter:focus-visible {
+  border-color: color-mix(in srgb, var(--og-primary) 45%, var(--og-border));
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+  outline: none;
+}
+
+body.theme-1gov .ka-starter:focus-visible {
+  box-shadow: var(--og-kx-ring);
+}
+
+body.theme-1gov .ka-starter:is(:hover, :focus-visible)::after {
+  background: var(--og-primary-text);
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Composer (page and widget): one bordered box, bare textarea ---- */
+body.theme-1gov :is(.ka-composer, .ka-widget__composer) {
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+  background: var(--og-kx-surface);
+  box-shadow: var(--og-shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.theme-1gov .ka-composer {
+  margin: 0 1.25rem 1.25rem;
+}
+
+body.theme-1gov :is(.ka-composer, .ka-widget__composer):hover {
+  border-color: var(--og-kx-border-hover);
+}
+
+body.theme-1gov :is(.ka-composer, .ka-widget__composer):focus-within {
+  border-color: var(--og-primary);
+  box-shadow: var(--og-kx-ring);
+}
+
+body.theme-1gov :is(#ka-question, #ka-widget-question) {
+  flex: 1 1 auto;
+  align-self: center;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  max-height: 10rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  line-height: 1.25rem;
+  overflow-y: auto;
+  resize: none;
+}
+
+body.theme-1gov #ka-widget-question {
+  max-height: 7.5rem;
+}
+
+body.theme-1gov :is(#ka-question, #ka-widget-question):focus {
+  border: 0;
+  box-shadow: none;
+}
+
+body.theme-1gov :is(.ka-composer, .ka-widget__composer) button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--og-radius);
+  background: var(--og-primary);
+  color: var(--og-primary-foreground);
+  box-shadow: none;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+body.theme-1gov :is(.ka-composer, .ka-widget__composer) button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+body.theme-1gov :is(.ka-composer, .ka-widget__composer) button:hover {
+  background: var(--og-primary-hover);
+}
+
+body.theme-1gov :is(.ka-composer, .ka-widget__composer) button:focus-visible {
+  outline: 2px solid var(--og-primary);
+  outline-offset: 2px;
+}
+
+/* nothing typed yet: the send button reads as unavailable (the textarea is
+   `required`, so an empty submit is already refused) */
+body.theme-1gov :is(.ka-composer, .ka-widget__composer):has(textarea:placeholder-shown) button {
+  opacity: 0.45;
+}
+
+/* a request in flight: the scripts disable the button until the answer lands */
+body.theme-1gov :is(.ka-composer, .ka-widget__composer) button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+body.theme-1gov :is(.ka-composer, .ka-widget__composer) button:disabled svg {
+  animation: og-kx-pulse 1s ease-in-out infinite;
+}
+
+@keyframes og-kx-pulse {
+  50% { opacity: 0.35; }
+}
+
+body.theme-1gov .ka-status:not(:empty) {
+  padding: 0.25rem 1.25rem 0.5rem;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+}
+
+/* ---- Assistant page: conversation list ---- */
+body.theme-1gov .ka-sidebar {
+  border-right-color: var(--og-border);
+  background: var(--og-sidebar);
+}
+
+body.theme-1gov .ka-sidebar h3 {
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body.theme-1gov .ka-conversation-row > a {
+  border-radius: var(--og-radius-md);
+  color: var(--og-sidebar-foreground);
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .ka-conversation-row > a svg {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .ka-conversation-row > a time {
+  color: var(--og-muted-foreground);
+  font-size: 0.6875rem;
+}
+
+body.theme-1gov .ka-conversation-row > a:hover {
+  background: var(--og-sidebar-accent);
+}
+
+body.theme-1gov .ka-conversation-row > a.is-active {
+  background: var(--og-kx-surface);
+  color: var(--og-primary-text);
+  font-weight: var(--og-weight-medium);
+  box-shadow: inset 0 0 0 1px var(--og-border);
+}
+
+body.theme-1gov .ka-conversation-row > a.is-active svg {
+  color: var(--og-primary-text);
+}
+
+@media (max-width: 768px) {
+  body.theme-1gov .ka-chat > header {
+    padding: 0.625rem 0.75rem;
+  }
+
+  body.theme-1gov .ka-composer {
+    margin: 0 0.625rem 0.625rem;
+  }
+
+  body.theme-1gov .ka-starters {
+    max-width: 30rem;
+  }
+}
+
+@media (max-width: 390px) {
+  body.theme-1gov .ka-browse-link {
+    padding: 0 0.5rem;
+  }
+}
+
+/* ---- Floating widget ---- */
+body.theme-1gov .ka-widget__trigger {
+  display: inline-grid;
+  place-items: center;
+  background: var(--og-primary);
+  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.35);
+}
+
+body.theme-1gov .ka-widget__trigger:hover {
+  background: var(--og-primary-hover);
+  filter: none;
+}
+
+body.theme-1gov .ka-widget__trigger svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+body.theme-1gov .ka-widget__panel {
+  width: 25rem;
+  /* clear the 52px app header: launcher offset + gap + header + margin */
+  height: min(40rem, calc(100vh - 10.5rem));
+  border-color: var(--og-border);
+  border-radius: var(--og-radius-xl);
+  background: var(--og-kx-surface);
+  box-shadow: var(--og-kx-panel-shadow);
+  color: var(--og-foreground);
+}
+
+@media (min-width: 768px) {
+  body.theme-1gov .ka-widget__panel.is-sidebar-open {
+    width: min(42rem, calc(100vw - 3rem));
+  }
+}
+
+/* .ka-widget (z-index 1030) is the panel's stacking context and the app
+   header is 1040, so an open panel went under the header (on phones it hid
+   the panel's own close button). Stay below Bootstrap modals (1050+). */
+body.theme-1gov.ka-widget-open .ka-widget {
+  z-index: 1045;
+}
+
+/* header: assistant mark (the template has none) + title + 3 icon buttons */
+body.theme-1gov .ka-widget__header {
+  min-height: 3.5rem;
+  padding: 0.625rem 0.625rem 0.625rem 0.875rem;
+  border-bottom-color: var(--og-border);
+  background: var(--og-kx-surface);
+}
+
+body.theme-1gov .ka-widget__identity {
+  position: relative;
+  padding-left: 2.625rem;
+}
+
+body.theme-1gov .ka-widget__identity::before,
+body.theme-1gov .ka-widget__identity::after {
+  position: absolute;
+  top: 50%;
+  content: "";
+}
+
+body.theme-1gov .ka-widget__identity::before {
+  left: 0;
+  width: 2rem;
+  height: 2rem;
+  margin-top: -1rem;
+  border-radius: var(--og-radius);
+  background: var(--og-primary-soft);
+}
+
+body.theme-1gov .ka-widget__identity::after {
+  left: 0.5rem;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.5rem;
+  background: var(--og-primary-text);
+  -webkit-mask: var(--og-kx-icon-bot) center / contain no-repeat;
+  mask: var(--og-kx-icon-bot) center / contain no-repeat;
+}
+
+body.theme-1gov .ka-widget__identity strong {
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+body.theme-1gov .ka-widget__identity small {
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .ka-widget__actions {
+  gap: 0.125rem;
+}
+
+body.theme-1gov .ka-widget__actions button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: var(--og-radius-md);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .ka-widget__actions button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+body.theme-1gov .ka-widget__actions button:hover {
+  background: var(--og-accent);
+  color: var(--og-foreground);
+  outline: none;
+}
+
+body.theme-1gov .ka-widget__actions button:focus-visible {
+  background: var(--og-accent);
+  color: var(--og-foreground);
+  outline: 2px solid var(--og-ring);
+  outline-offset: 0;
+}
+
+body.theme-1gov .ka-widget__actions button[aria-expanded="true"] {
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+/* the close control is a "×" text glyph: hide it and draw the lucide x so all
+   three icons match in size and weight */
+body.theme-1gov .ka-widget__actions .ka-widget__close {
+  color: transparent;
+}
+
+body.theme-1gov .ka-widget__actions .ka-widget__close::before {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1rem;
+  height: 1rem;
+  background: var(--og-muted-foreground);
+  -webkit-mask: var(--og-kx-icon-x) center / contain no-repeat;
+  mask: var(--og-kx-icon-x) center / contain no-repeat;
+  content: "";
+}
+
+body.theme-1gov .ka-widget__actions .ka-widget__close:is(:hover, :focus-visible) {
+  color: transparent;
+}
+
+body.theme-1gov .ka-widget__actions .ka-widget__close:is(:hover, :focus-visible)::before {
+  background: var(--og-foreground);
+}
+
+/* New Chat: a compact outlined button, not a full-width bar */
+body.theme-1gov .ka-widget__chat {
+  background: var(--og-kx-surface);
+}
+
+body.theme-1gov .ka-widget__chat-toolbar {
+  min-height: 0;
+  padding: 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--og-border-subtle);
+  background: var(--og-kx-surface);
+}
+
+body.theme-1gov :is(.ka-widget__chat-toolbar .ka-widget__toolbar-new, .ka-widget__new) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: auto;
+  height: var(--og-control-h-sm);
+  min-height: 0;
+  padding: 0 0.625rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-md);
+  background: var(--og-kx-surface);
+  color: var(--og-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  box-shadow: var(--og-shadow-sm);
+}
+
+body.theme-1gov .ka-widget__new {
+  flex: 1 1 auto;
+  height: var(--og-control-h);
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov :is(.ka-widget__chat-toolbar .ka-widget__toolbar-new, .ka-widget__new) svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov :is(.ka-widget__chat-toolbar .ka-widget__toolbar-new, .ka-widget__new):hover {
+  background: var(--og-accent);
+  outline: none;
+}
+
+body.theme-1gov :is(.ka-widget__chat-toolbar .ka-widget__toolbar-new, .ka-widget__new):focus-visible {
+  border-color: var(--og-primary);
+  box-shadow: var(--og-kx-ring);
+  outline: none;
+}
+
+/* conversation history */
+body.theme-1gov .ka-widget__sidebar {
+  border-right-color: var(--og-border);
+  background: var(--og-sidebar);
+}
+
+body.theme-1gov .ka-widget__sidebar-head {
+  padding: 0.625rem 0.625rem 0.5rem;
+}
+
+body.theme-1gov .ka-widget__sidebar-close {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--og-radius-md);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .ka-widget__sidebar-close:is(:hover, :focus-visible) {
+  background: var(--og-sidebar-accent);
+  color: var(--og-foreground);
+  outline: none;
+}
+
+body.theme-1gov .ka-widget__sidebar-label {
+  padding: 0.5rem 0.875rem 0.25rem;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body.theme-1gov .ka-widget__conversation-list {
+  padding: 0 0.5rem 0.5rem;
+}
+
+body.theme-1gov .ka-widget__conversation {
+  grid-template-columns: minmax(0, 1fr) 1.75rem;
+  margin-bottom: 0.125rem;
+  border: 0;
+  border-radius: var(--og-radius-md);
+  color: var(--og-sidebar-foreground);
+}
+
+body.theme-1gov .ka-widget__conversation:is(:hover, :focus-within) {
+  background: var(--og-sidebar-accent);
+  outline: none;
+}
+
+body.theme-1gov .ka-widget__conversation.is-active {
+  background: var(--og-kx-surface);
+  color: var(--og-primary-text);
+  box-shadow: inset 0 0 0 1px var(--og-border);
+}
+
+body.theme-1gov .ka-widget__conversation-open {
+  gap: 0.125rem;
+  padding: 0.4375rem 0.25rem 0.4375rem 0.625rem;
+}
+
+body.theme-1gov .ka-widget__conversation-open:focus-visible {
+  border-radius: var(--og-radius-md);
+  box-shadow: inset 0 0 0 2px var(--og-ring);
+}
+
+body.theme-1gov .ka-widget__conversation-title {
+  font-size: var(--og-text-sm);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+body.theme-1gov .ka-widget__conversation.is-active .ka-widget__conversation-title {
+  font-weight: var(--og-weight-medium);
+}
+
+body.theme-1gov .ka-widget__conversation-time {
+  color: var(--og-muted-foreground);
+  font-size: 0.6875rem;
+}
+
+body.theme-1gov .ka-widget__conversation-menu {
+  display: inline-grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: var(--og-radius-sm);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .ka-widget__conversation-menu svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+body.theme-1gov .ka-widget__conversation-menu:hover {
+  background: var(--og-kx-surface);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .ka-widget__conversation-popover {
+  border-color: var(--og-border);
+  border-radius: var(--og-radius);
+  background: var(--og-popover);
+  box-shadow: var(--og-shadow-popover);
+}
+
+body.theme-1gov .ka-widget__conversation-popover button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--og-radius-sm);
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .ka-widget__conversation-popover button:hover {
+  background: var(--og-accent);
+}
+
+body.theme-1gov .ka-widget__conversation-popover button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+body.theme-1gov .ka-widget__archive-view {
+  margin: 0.25rem 0.5rem 0.625rem;
+  padding: 0 0.625rem;
+  height: var(--og-control-h);
+  border-color: var(--og-border);
+  border-radius: var(--og-radius-md);
+  background: var(--og-kx-surface);
+  color: var(--og-secondary-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+}
+
+body.theme-1gov .ka-widget__archive-view svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+body.theme-1gov .ka-widget__archive-view:is(:hover, :focus-visible) {
+  border-color: var(--og-border);
+  background: var(--og-accent);
+  color: var(--og-foreground);
+  outline: none;
+}
+
+/* messages and empty state */
+body.theme-1gov .ka-widget__messages {
+  padding: 1rem 0.875rem;
+  background: var(--og-background);
+}
+
+body.theme-1gov .ka-widget__empty {
+  justify-content: center;
+  padding: 0.5rem 0.25rem;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .ka-widget__empty > strong {
+  margin: 0.875rem 0 0.25rem;
+  color: var(--og-foreground);
+  font-size: var(--og-text-base);
+  font-weight: 600;
+}
+
+body.theme-1gov .ka-widget__empty p {
+  margin: 0 0 1.25rem;
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .ka-widget__try {
+  margin-bottom: 0.5rem;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+}
+
+body.theme-1gov .ka-widget__suggestion {
+  width: 100%;
+  min-height: 2.5rem;
+  margin: 0 0 0.375rem;
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .ka-widget__status {
+  min-height: 0;
+  padding: 0 0.875rem;
+  background: var(--og-kx-surface);
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .ka-widget__status:not(:empty) {
+  padding: 0.375rem 0.875rem 0;
+}
+
+body.theme-1gov .ka-widget__composer {
+  margin: 0.625rem 0.75rem 0.75rem;
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  body.theme-1gov .ka-widget__panel {
+    width: 24rem;
+    height: min(38rem, calc(100vh - 10.5rem));
+  }
+}
+
+@media (max-width: 767px) {
+  /* full-screen sheet: the launcher would sit on the send button, and the
+     header's close control already closes the panel */
+  body.theme-1gov.ka-widget-open .ka-widget__trigger {
+    display: none;
+  }
+
+  body.theme-1gov .ka-widget__panel {
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  body.theme-1gov .ka-widget__header {
+    padding: max(0.625rem, env(safe-area-inset-top)) 0.5rem 0.625rem 0.75rem;
+  }
+
+  body.theme-1gov .ka-widget__composer {
+    margin: 0.5rem 0.625rem max(0.625rem, env(safe-area-inset-bottom));
+  }
+
+  body.theme-1gov .ka-widget__sidebar {
+    width: min(85vw, 18rem);
+  }
+}
+
+/* thin neutral scrollbars inside the assistant (the theme's green page
+   scrollbar is too heavy inside a textarea or a conversation list) */
+body.theme-1gov :is(#ka-question, #ka-widget-question, .ka-messages, .ka-sidebar,
+  .ka-widget__messages, .ka-widget__conversation-list) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--og-border) transparent;
+}
+
+/* the open history panel has its own New Chat; don't show two */
+@media (min-width: 768px) {
+  body.theme-1gov .ka-widget__panel.is-sidebar-open .ka-widget__chat-toolbar {
+    display: none;
+  }
+}
+
+/* message bubbles and source cards: the plugin paints them #fff, which left
+   light text on white once the panel text follows the theme (dark mode) */
+body.theme-1gov .ka-message--assistant .ka-bubble,
+body.theme-1gov .ka-widget__message:not(.ka-widget__message--user) .ka-widget__bubble {
+  border-color: var(--og-border);
+  background: var(--og-kx-surface);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov :is(.ka-source, .ka-widget__source) {
+  border-color: var(--og-border);
+  background: var(--og-kx-surface);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov :is(.ka-source, .ka-widget__source) small {
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov :is(.ka-source, .ka-widget__source):hover {
+  border-color: color-mix(in srgb, var(--og-primary) 45%, var(--og-border));
+  color: var(--og-primary-text);
+}

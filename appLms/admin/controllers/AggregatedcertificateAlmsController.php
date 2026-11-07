@@ -1285,6 +1285,8 @@ class AggregatedcertificateAlmsController extends AlmsController
         checkPerm('mod', true);
         Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
         Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate_storage.php');
+        CertificateStorage::addScript();
         Util::get_js('../appLms/admin/modules/certificate/certificate.js', true, true);
 
 

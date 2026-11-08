@@ -14,6 +14,16 @@
 .main-footer{
     display: none !important;
 }
+/* 1Gov layout: its two-column sidebar and header are other elements, and 1gov.css sets the content offsets with !important rules,
+   so the id is what lets these win (this file is loaded by the certificate and the meta-certificate builders only) */
+.onegov-general-sidebar,
+#content-container .onegov-main-header{
+    display: none !important;
+}
+#content-container.content-wrapper{
+    margin-left: 0 !important;
+    padding-top: 30px !important;
+}
 .tangerine-certificate-header {
     display: flex;
     width: 100%;

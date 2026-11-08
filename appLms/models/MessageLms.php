@@ -65,16 +65,19 @@ class MessageLms extends Model
             return false;
         }
 
-        $query = "SELECT idMessage FROM %adm_message_user WHERE idMessage = '" . (int) $id . "'";
+        // Deleting removes only this user's copy. The message and its attachment go once nobody,
+        // sender (their Sent copy is a row too) or recipient, still keeps one.
+        $query = "SELECT COUNT(*) FROM %adm_message_user WHERE idMessage = '" . (int) $id . "'"
+            . " AND (deleted = '" . _MESSAGE_VALID . "' OR deleted IS NULL)";
         $res = sql_query($query);
-        if ($res && $this->db->num_rows($res) > 0) {
+        list($kept) = $res ? $this->db->fetch_row($res) : [1];
+        if ((int) $kept === 0) {
             $query = "SELECT attach FROM %adm_message WHERE idMessage = '" . (int) $id . "'";
             $res = sql_query($query);
             list($attach) = $this->db->fetch_row($res);
             if ($attach != '') {
-                if (!$this->deleteAttachment($attach)) {
-                    return false;
-                }
+                // a file that is already gone must not keep the message rows alive
+                $this->deleteAttachment($attach);
             }
 
             if (!sql_query("DELETE FROM %adm_message_user WHERE idMessage = '" . (int) $id . "'")) {

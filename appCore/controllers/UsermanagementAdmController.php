@@ -347,8 +347,8 @@ class UsermanagementAdmController extends AdmController
                 $userId = $acl_man->relativeId($record['userid']);
                 $record_row = [
                     'id' => (int)$record['idst'],
-                    'userid' => Layout::highlight($acl_man->relativeId($record['userid']), $filter_text)
-                        . ((int)$record['valid'] > 0 ? '' : ' <span class="badge bg-secondary">Suspended</span>'),
+                    // suspended rows are marked by the table itself (UserManagement.decorateRows)
+                    'userid' => Layout::highlight($acl_man->relativeId($record['userid']), $filter_text),
                     'firstname' => Layout::highlight($record['firstname'], $filter_text),
                     'lastname' => Layout::highlight($record['lastname'], $filter_text),
                     'email' => Layout::highlight($record['email'], $filter_text),

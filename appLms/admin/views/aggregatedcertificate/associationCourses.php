@@ -25,7 +25,31 @@ include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
     #treecategory ul.list-group li.list-group-item{
         display: flex;
         justify-content: start;
-        align-items: flex-start;
+        align-items: center;
+    }
+    /* the tree draws its folder icons as svg (see enableLucideTreeview): keep them in the row, beside the name, instead of on top of it */
+    #treecategory ul.list-group li.list-group-item > svg.icon {
+        position: static;
+        flex: 0 0 auto;
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+    }
+    #treecategory ul.list-group li.list-group-item > .indent {
+        display: inline-block;
+        flex: 0 0 20px;
+        width: 20px;
+    }
+    /* a node without children has no folder: an empty space of the same width keeps its name in line with the others */
+    #treecategory ul.list-group li.list-group-item > span.icon.glyphicon {
+        position: static;
+        display: inline-block;
+        flex: 0 0 20px;
+        width: 20px;
+        margin-right: 8px;
+    }
+    #treecategory ul.list-group li.list-group-item > span.icon.node-icon {
+        display: none;
     }
 </style>
 <?php

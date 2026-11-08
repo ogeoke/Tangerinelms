@@ -298,6 +298,15 @@ function download_certificate(id_user, id_course, id_certificate, type, id_assoc
                     multiplier: scaleFactor
                 });
 
+                // a copy for the server, in the formats it still needs (Certificate storage settings)
+                if (window.CertificateStore) {
+                    CertificateStore.save({certificate_id: id_certificate, course_id: id_course, user_id: id_user, id_association: id_association}, data.store_formats, imgData, function () {
+                        const copy = new jsPDF({orientation: orientation, unit: 'px', format: [pdfWidth, pdfHeight], compress: true});
+                        copy.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+                        return copy.output('blob');
+                    }, authenticReq);
+                }
+
                 if (type === 'pdf') {
                     const pdf = new jsPDF({
                         orientation: orientation,

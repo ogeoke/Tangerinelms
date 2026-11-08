@@ -140,6 +140,10 @@ class Layout
 
     public static function getRobotsMeta(?string $requestUri = null, ?string $scriptName = null): string
     {
+        if (defined('_verifycert_') && ($_GET['r'] ?? '') === _verifycert_) {
+            return 'noindex,nofollow,noarchive';
+        }
+
         return self::isIndexableSeoRoute($requestUri, $scriptName) ? 'index,follow' : 'noindex,follow';
     }
 

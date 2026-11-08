@@ -146,7 +146,7 @@ class EnrollrulesAlmsController extends AlmsController
         $i = 0;
         foreach ($logs as $key => $log) {
             if ($i >= $start_index && $i < $start_index + $results) {
-                $log->log_action = Lang::t($log->log_action, 'enrollrules');
+                $log->log_action = $log->log_action === '_RULE_APPROVED' ? Lang::t('_RULE_APPROVED', 'enrollrules', [], false, 'Approval accepted') : Lang::t($log->log_action, 'enrollrules');
                 $log->log_detail = 'index.php?r=alms/enrollrules/logdetails&amp;id_log=' . $log->id_log;
                 $log->rollback = 'ajax.adm_server.php?r=alms/enrollrules/logrollback&amp;id_log=' . $log->id_log;
                 $logs[$key] = $log;
@@ -799,11 +799,12 @@ class EnrollrulesAlmsController extends AlmsController
 
         // a rule that is switched off enrols nobody, whatever its type
         if (!$rule->rule_active) {
-            echo $this->json->encode(['success' => false, 'reason' => 'inactive', 'users' => 0, 'courses' => 0]);
+            echo $this->json->encode(['success' => false, 'reason' => 'inactive', 'users' => 0, 'courses' => 0, 'message' => $this->applyMessage(false, 'inactive')]);
 
             return;
         }
 
+        $ok = true;
         // Get user for rule
         if ($rule->rule_type == 'base') {
             // the new-user rule is applied to the people who already exist (it was switched off); a rule that is switched off enrols nobody
@@ -813,6 +814,7 @@ class EnrollrulesAlmsController extends AlmsController
                 'reason' => $base['reason'],
                 'users' => $base['users'],
                 'courses' => $base['courses'],
+                'message' => $this->applyMessage($base['applied'], $base['reason'], $base['users'], $base['courses']),
             ]);
 
             return;
@@ -835,7 +837,7 @@ class EnrollrulesAlmsController extends AlmsController
                     $listUsers[] = $userGroup->idst;
                 }
                 // Apply enroll rule
-                $this->model->applyRulesMultiLang('_LOG_USERS_TO_GROUP', $listUsers, false, $entity->id_entity, false, $id_rule);
+                $ok = $this->model->applyRulesMultiLang('_LOG_USERS_TO_GROUP', $listUsers, false, $entity->id_entity, false, $id_rule) && $ok;
             }
         } elseif ($rule->rule_type == 'orgchart') {
             require_once _adm_ . '/models/UsermanagementAdm.php';
@@ -868,7 +870,7 @@ class EnrollrulesAlmsController extends AlmsController
                     ['startIndex' => 0, 'results' => 9999999, 'sort' => 'u.userid', 'dir' => 'ASC']);
                 $listUsers = array_keys($listUsersOrgchart);
                 // Apply enroll rule
-                $this->model->applyRulesMultiLang('_LOG_USERS_TO_ORGCHART', $listUsers, false, $entity->id_entity, false, $id_rule);
+                $ok = $this->model->applyRulesMultiLang('_LOG_USERS_TO_ORGCHART', $listUsers, false, $entity->id_entity, false, $id_rule) && $ok;
             }
         } elseif ($rule->rule_type == 'fncrole') {
             require_once _adm_ . '/models/FunctionalrolesAdm.php';
@@ -889,12 +891,35 @@ class EnrollrulesAlmsController extends AlmsController
                     $listUsers[] = $userFncrole->idst;
                 }
                 // Apply enroll rule
-                $this->model->applyRulesMultiLang('_LOG_USERS_TO_FNCROLE', $listUsers, false, $entity->id_entity, false, $id_rule);
+                $ok = $this->model->applyRulesMultiLang('_LOG_USERS_TO_FNCROLE', $listUsers, false, $entity->id_entity, false, $id_rule) && $ok;
             }
         }
-        $result = [
-            'success' => true,
-        ];
-        echo $this->json->encode($result);
+        $reason = $this->model->sentForApproval ? 'approval' : '';
+        echo $this->json->encode(['success' => $ok, 'reason' => $reason, 'message' => $this->applyMessage($ok, $reason)]);
+    }
+
+    /** what the screen says after Apply rule; $users is null where the number of people is not known */
+    private function applyMessage(bool $ok, string $reason, ?int $users = null, int $courses = 0): string
+    {
+        $t = static function (string $key, string $english, array $vars = []): string {
+            return Lang::t($key, 'enrollrules', $vars, false, $english);
+        };
+        if ($reason === 'inactive') {
+            return $t('_ER_APPLY_INACTIVE', 'This rule is switched off, so nobody was enrolled.');
+        }
+        if (!$ok) {
+            return $t('_ER_APPLY_FAILED', 'The rule could not be applied.');
+        }
+        if ($reason === 'approval') {
+            return $t('_ER_APPLY_APPROVAL', 'Nobody is enrolled yet: the request is waiting for an approver (see Approvals).');
+        }
+        if ($users === null) {
+            return $t('_ER_APPLY_DONE', 'The rule was applied.');
+        }
+        if ($users === 0) {
+            return $t('_ER_APPLY_NOTHING', 'Nothing to enrol: this rule has no courses.');
+        }
+
+        return $t('_ER_APPLY_DONE_N', 'The rule was applied to {users} people and {courses} courses.', ['{users}' => $users, '{courses}' => $courses]);
     }
 }

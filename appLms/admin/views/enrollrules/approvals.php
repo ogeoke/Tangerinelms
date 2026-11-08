@@ -15,6 +15,7 @@ $messages = [
     'closed' => $er('_ER_MSG_CLOSED', 'This request was already decided.'),
     'forbidden' => $er('_ER_MSG_FORBIDDEN', 'You are not an approver of this request.'),
     'unknown' => $er('_ER_MSG_UNKNOWN', 'That request was not found.'),
+    'failed' => $er('_ER_MSG_FAILED', 'The enrolment failed. The request is waiting again; you can accept it again.'),
 ];
 $statusText = ['pending' => $er('_ER_ST_PENDING', 'Waiting'), 'approved' => $er('_ER_ST_APPROVED', 'Approved'), 'rejected' => $er('_ER_ST_REJECTED', 'Refused')];
 $why = [

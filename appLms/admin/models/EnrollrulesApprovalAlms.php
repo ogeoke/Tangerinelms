@@ -394,7 +394,10 @@ class EnrollrulesApprovalAlms
      * An approver accepts or refuses a request. Accepting enrols the people in the courses (those not in a course yet, active users, courses that still exist),
      * under one entry of the rule log, so that it can be rolled back; refusing enrols nobody.
      *
-     * @return array ['done' => bool, 'reason' => '' | 'unknown' | 'forbidden' | 'closed', 'enrolled' => int]
+     * The request is claimed first, so two decisions at the same moment cannot both go through. If the enrolment fails the request waits again and can be accepted again
+     * (the people enrolled so far are skipped then).
+     *
+     * @return array ['done' => bool, 'reason' => '' | 'unknown' | 'forbidden' | 'closed' | 'failed', 'enrolled' => int]
      */
     public function decide(int $id, string $decision, string $comment, int $user): array
     {
@@ -416,45 +419,38 @@ class EnrollrulesApprovalAlms
             return $result;
         }
 
+        // the claim: only one decision can move the request out of "pending". The mark in the comment says which one did (the number of changed rows is not reliable on every database driver)
         $approve = $decision === 'approved';
+        $claim = 'claim-' . bin2hex(random_bytes(8));
+        sql_query("UPDATE core_rules_approval SET approval_status = '" . ($approve ? 'approved' : 'rejected') . "', reviewed_by = " . $user . ', reviewed_at = ' . sql_get_current_date()
+            . ", comment = '" . $claim . "' WHERE id = " . $id . " AND approval_status = 'pending'");
+        $owner = sql_fetch_row(sql_query('SELECT comment FROM core_rules_approval WHERE id = ' . $id));
+        if (!$owner || (string) $owner[0] !== $claim) {
+            $result['reason'] = 'closed';
+
+            return $result;
+        }
+
         if ($approve) {
-            require_once _lms_ . '/lib/lib.subscribe.php';
-            $cs = new CourseSubscribe_Management();
-            $id_log = $this->rules->addLogEntry('_RULE_APPROVED', [$request['id_rule']]);
-            if (!$id_log) {
-                $result['reason'] = 'unknown';
+            $enrolled = $this->enrol($request);
+            if ($enrolled === null) {
+                sql_query("UPDATE core_rules_approval SET approval_status = 'pending', reviewed_by = NULL, reviewed_at = NULL, comment = NULL WHERE id = " . $id);
+                \Tangerine365\lib\Audit\AuditLog::record('Enrollment Rule Approval Failed', [
+                    'summary' => 'Enrollment rule approval could not enrol the people; the request waits again',
+                    'event_type' => 'enrollment_rule.approval_failed',
+                    'category' => 'enrollment',
+                    'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('enrollment_rule_approval', $id),
+                    'context' => ['Rule ID' => (int) $request['id_rule'], 'People' => (int) $request['people'], 'Courses' => (int) $request['courses']],
+                ]);
+                $result['reason'] = 'failed';
 
                 return $result;
             }
-            $all = [];
-            foreach ($request['courses_list'] as $course) {
-                $all[] = (int) $course['id'];
-            }
-            $exists = $this->rules->onlyExistingCourses($all);
-            $result_items = sql_query('SELECT i.id_user, i.id_course FROM core_rules_approval_item i WHERE i.id_approval = ' . $id);
-            $byCourse = [];
-            while (list($u, $c) = sql_fetch_row($result_items)) {
-                if (in_array((int) $c, $exists, true)) {
-                    $byCourse[(int) $c][] = (int) $u;
-                }
-            }
-            foreach ($byCourse as $course => $users) {
-                $active = [];
-                foreach (array_chunk($users, 400) as $chunk) {
-                    $r = sql_query('SELECT idst FROM %adm_user WHERE valid = 1 AND idst IN (' . implode(',', $chunk) . ')' . getTenantQuery('%adm_user'));
-                    while (list($idst) = sql_fetch_row($r)) {
-                        $active[] = (int) $idst;
-                    }
-                }
-                if ($active) {
-                    $cs->subscribeUsers($active, $course, 3, $id_log);
-                    $result['enrolled'] += count($active);
-                }
-            }
+            $result['enrolled'] = $enrolled;
         }
 
-        sql_query("UPDATE core_rules_approval SET approval_status = '" . ($approve ? 'approved' : 'rejected') . "', reviewed_by = " . $user . ', reviewed_at = ' . sql_get_current_date()
-            . ", comment = '" . sanitizeData(substr($comment, 0, 1000)) . "' WHERE id = " . $id . " AND approval_status = 'pending'");
+        sql_query("UPDATE core_rules_approval SET comment = '" . sanitizeData(substr($comment, 0, 1000)) . "' WHERE id = " . $id);
         \Tangerine365\lib\Audit\AuditLog::record($approve ? 'Enrollment Rule Approval Accepted' : 'Enrollment Rule Approval Refused', [
             'summary' => $approve ? 'Enrollment rule approval accepted' : 'Enrollment rule approval refused',
             'event_type' => $approve ? 'enrollment_rule.approval_approved' : 'enrollment_rule.approval_rejected',
@@ -466,5 +462,47 @@ class EnrollrulesApprovalAlms
         $result['done'] = true;
 
         return $result;
+    }
+
+    /** @return int|null the number of people enrolled, null when an enrolment failed */
+    private function enrol(array $request): ?int
+    {
+        try {
+            require_once _lms_ . '/lib/lib.subscribe.php';
+            $cs = new CourseSubscribe_Management();
+            $id_log = $this->rules->addLogEntry('_RULE_APPROVED', [$request['id_rule']]);
+            if (!$id_log) {
+                return null;
+            }
+            $exists = $this->rules->onlyExistingCourses(array_column($request['courses_list'], 'id'));
+            $result_items = sql_query('SELECT i.id_user, i.id_course FROM core_rules_approval_item i WHERE i.id_approval = ' . (int) $request['id']);
+            $byCourse = [];
+            while (list($u, $c) = sql_fetch_row($result_items)) {
+                if (in_array((int) $c, $exists, true)) {
+                    $byCourse[(int) $c][] = (int) $u;
+                }
+            }
+            $ok = true;
+            $enrolled = 0;
+            foreach ($byCourse as $course => $users) {
+                $active = [];
+                foreach (array_chunk($users, 400) as $chunk) {
+                    $r = sql_query('SELECT idst FROM %adm_user WHERE valid = 1 AND idst IN (' . implode(',', $chunk) . ')' . getTenantQuery('%adm_user'));
+                    while (list($idst) = sql_fetch_row($r)) {
+                        $active[] = (int) $idst;
+                    }
+                }
+                if ($active) {
+                    $ok = $cs->subscribeUsers($active, $course, 3, $id_log) && $ok;   // keeps going: the other courses are not held back by one that fails
+                    $enrolled += count($active);
+                }
+            }
+
+            return $ok ? $enrolled : null;
+        } catch (\Throwable $e) {
+            error_log('Enrollment rule approval ' . (int) $request['id'] . ': ' . $e->getMessage());
+
+            return null;
+        }
     }
 }

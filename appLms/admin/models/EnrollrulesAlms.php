@@ -596,7 +596,7 @@ class EnrollrulesAlms extends Model implements Accessible
         }
 
         if (!$re_query) {
-            return false;
+            return empty($users_arr);   // nobody to enrol is not a failure
         }
 
         $arr_users = [];
@@ -628,6 +628,7 @@ class EnrollrulesAlms extends Model implements Accessible
                 }
             }
             $this->approval()->queue($request['id_rule'], $request['approvers'], $log_action, $targets, $this->onlyExistingCourses($request['courses']));
+            $this->sentForApproval = true;
         }
 
         // what has to be done, per language; courses that do not exist any more are left out
@@ -725,7 +726,7 @@ class EnrollrulesAlms extends Model implements Accessible
             }
         }
         if (empty($plan)) {
-            return $result + ['applied' => true];
+            return ['applied' => true] + $result;
         }
 
         // a rule that asks for approval enrols nobody now: the people wait in a request for the approver
@@ -768,6 +769,9 @@ class EnrollrulesAlms extends Model implements Accessible
     {
         return EnrollrulesApprovalAlms::ready() ? ', r.need_approval, r.approver_ids' : ", 0 AS need_approval, '' AS approver_ids";
     }
+
+    /** @var bool true once applyRulesMultiLang has put people in a request instead of enrolling them */
+    public $sentForApproval = false;
 
     /** @var EnrollrulesApprovalAlms|null */
     private $approvalModel = null;
@@ -888,9 +892,10 @@ class EnrollrulesAlms extends Model implements Accessible
         if (!sql_query($query)) {
             return false;
         }
-        updateTenantIdAfterInsert("%adm_rules_log", null, 'id_log');
+        $id_log = $this->db->insert_id();   // read first: the tenant update below runs other queries, after which this returns 0
+        updateTenantIdAfterInsert('%adm_rules_log', $id_log, 'id_log');
 
-        return $this->db->insert_id();
+        return $id_log;
     }
 
     public function logInfo($id_log)

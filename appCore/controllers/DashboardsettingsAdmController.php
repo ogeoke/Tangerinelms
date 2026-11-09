@@ -86,8 +86,7 @@ class DashboardsettingsAdmController extends AdmController
             'templatePath' => getPathTemplate(),
         ];
 
-        // the old view of the list stays available: index.php?r=adm/dashboardsettings/show&legacy=1
-        $this->render(Tangerine365\lib\Get::req('legacy', DOTY_INT, 0) ? 'show_old' : 'show', $data);
+        $this->render('show', $data);
     }
 
     public function edit()
@@ -115,8 +114,7 @@ class DashboardsettingsAdmController extends AdmController
             'dashboardId' => $dashboardId,
         ];
 
-        // the old view of the page stays available: index.php?r=adm/dashboardsettings/edit&dashboard=ID&legacy=1
-        $this->render(Tangerine365\lib\Get::req('legacy', DOTY_INT, 0) ? 'edit_old' : 'edit', $data);
+        $this->render('edit', $data);
     }
 
     // add permission to layout
@@ -560,6 +558,6 @@ class DashboardsettingsAdmController extends AdmController
         /** @var DashboardBlockLms $blockObj */
         $blockObj = new $block('');
 
-        return $this->render(Tangerine365\lib\Get::req('legacy', DOTY_INT, 0) ? 'new-block-form_old' : 'new-block-form', ['block' => $blockObj->getSettingsCommonViewData(), 'index' => $index, 'type' => $type]);
+        return $this->render('new-block-form', ['block' => $blockObj->getSettingsCommonViewData(), 'index' => $index, 'type' => $type]);
     }
 }

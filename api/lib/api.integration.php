@@ -77,6 +77,7 @@ class Integration_API extends API
     {
         require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
         require_once _lms_ . '/lib/lib.course.php';
+        require_once _lms_ . '/lib/lib.ecms_task.php';
 
         $ministry = $this->callerMinistry();
         if (isset($ministry['success'])) {
@@ -89,7 +90,6 @@ class Integration_API extends API
         $scope = ' FROM %lms_course WHERE tenant_id = ' . $idOrg . ' AND status IN (' . CST_AVAILABLE . ', ' . CST_EFFECTIVE . ')';
 
         [$total] = sql_fetch_row(sql_query('SELECT COUNT(*)' . $scope));
-        $site = rtrim((string) \Tangerine365\lib\OneGov\OneGovAuthService::getOneGovSiteUrl('lms', $tenant), '/');
 
         $courses = [];
         $res = sql_query('SELECT idCourse, code, name, description, course_type' . $scope . ' ORDER BY name' . sql_get_limit($limit, ($page - 1) * $limit, true));
@@ -97,7 +97,7 @@ class Integration_API extends API
             $courses[] = [
                 'course_id' => (string) $row['idCourse'],
                 'course_title' => $row['name'],
-                'course_url' => $site . '/appLms/index.php?modname=course&op=aula&idCourse=' . (int) $row['idCourse'],
+                'course_url' => EcmsTask::courseUrl($tenant, (int) $row['idCourse']),
                 'code' => $row['code'],
                 'course_type' => $row['course_type'],
                 'description' => trim(strip_tags((string) $row['description'])),

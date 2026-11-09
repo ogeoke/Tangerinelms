@@ -65,8 +65,8 @@ switch ($op) {
         requireTenantAccess('%lms_course', 'idCourse', $id_course);
         requireTenantAccess('%adm_user', 'idst', $id_user);
         ob_start();
-        if ($id_user > 0 && $id_course > 0 && $id_certificate > 0) {
-            $cert = new Certificate();
+        $cert = new Certificate();
+        if ($id_user > 0 && $id_course > 0 && $id_certificate > 0 && !$cert->heldByEcms($id_certificate, $id_course, $id_user)) {
             $subs = $cert->getSubstitutionArray($id_user, $id_course, 0, $id_certificate);
             $cert->generate_certificate($id_certificate, $id_user, $id_course, $subs, true );
 

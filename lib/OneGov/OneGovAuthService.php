@@ -1076,6 +1076,10 @@ class OneGovAuthService
             if ($idOrg) {
                 require_once _lms_ . '/lib/lib.ecms_task.php';
                 \EcmsTask::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
+                $token = self::getToken();
+                if ($token !== null) {
+                    \EcmsTask::openPending((int) $userInfo[ACL_INFO_IDST], $token);
+                }
             }
         } catch (\Throwable $e) {
             self::logSsoError('ECMS tasks could not be claimed at sign-in', ['error' => $e->getMessage()]);

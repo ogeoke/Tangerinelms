@@ -1,0 +1,127 @@
+/* Course Creator screens: the LMS's own colours (--color-primary and friends from the template), buttons (.forma-button) and header. */
+.cc-page { --cc-line: color-mix(in srgb, var(--color-primary) 16%, #ffffff); --cc-tint: color-mix(in srgb, var(--color-primary) 5%, #ffffff); }
+.cc-page .cc-section { margin: 0 0 24px; padding: 16px 20px; border: 1px solid var(--cc-line); border-radius: 8px; background: #fff; }
+.cc-page .cc-section h2 { margin: 0 0 8px; font-size: 18px; color: var(--color-primary); }
+.cc-page .cc-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin: 12px 0; }
+.cc-page .cc-row label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.cc-page .cc-note { color: var(--bs-secondary-color, #6c757d); font-size: 13px; }
+.cc-page .cc-module { border: 1px solid var(--cc-line); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
+.cc-page .cc-module > legend { width: auto; font-size: 16px; padding: 0 6px; color: var(--color-primary); }
+.cc-page .cc-lesson { border-top: 1px solid var(--cc-line); padding-top: 10px; margin-top: 10px; }
+.cc-page .cc-box { background: var(--cc-tint); border: 1px solid var(--cc-line); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+.cc-page .cc-box .cc-sep { border-top: 1px solid var(--cc-line); padding-top: 8px; margin-top: 8px; }
+.cc-page .cc-picture-img { max-width: 320px; height: auto; border: 1px solid var(--cc-line); border-radius: 4px; display: block; margin: 6px 0; }
+.cc-page .cc-picture.is-working { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.cc-page .cc-error { color: var(--bs-danger, #b02a37); }
+.cc-page .cc-correct { font-weight: 600; color: var(--color-primary); }
+.cc-page .cc-form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+.cc-page .forma-button { margin-bottom: 0; }
+.cc-page .cc-choice { margin-bottom: 18px; }
+.cc-page .cc-choice-body { margin-left: 22px; }
+
+/* the heading of a page of the plugin (the trail of pages, then the title): the trail is a small line of its own, the title has air around it, and a thin rule separates the heading from the page */
+.cc-head { margin: 0 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid color-mix(in srgb, var(--color-primary, #1f6f3d) 14%, #ffffff); }
+.cc-head .content-header { margin: 0; padding: 0; }
+.cc-head .breadcrumb { margin: 0 0 .5rem; padding: 0; font-size: .875rem; line-height: 1.4; flex-wrap: wrap; row-gap: .15rem; }
+.cc-head .breadcrumb-item + .breadcrumb-item { padding-left: .5rem; }
+.cc-head .breadcrumb-item.active { color: #5f6b66; font-weight: 600; }
+.cc-head .page-title { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+
+/* the Back link under a heading, as on the built-in learning object pages */
+.cc-head .cc-back { display: inline-block; margin: .35rem 0 0; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.cc-head .cc-back:hover { text-decoration: underline; }
+
+/* the first screen of the SCORM Builder in a course: two cards, an AI SCORM course or an AI test */
+.cc-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.cc-choice__card { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem 1.4rem; border: 1px solid color-mix(in srgb, var(--color-primary, #1f6f3d) 18%, #ffffff); border-radius: 14px; background: #fff; color: #1f2a24; text-decoration: none; box-shadow: 0 1px 2px rgba(16, 24, 20, .05); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.cc-choice__card:hover, .cc-choice__card:focus-visible { border-color: var(--color-primary, #1f6f3d); box-shadow: 0 8px 24px rgba(16, 24, 20, .1); transform: translateY(-2px); text-decoration: none; color: #1f2a24; }
+.cc-choice__card:focus-visible { outline: 3px solid #1b5fcf; outline-offset: 2px; }
+.cc-choice__card strong { font-size: 1.15rem; color: var(--color-primary, #1f6f3d); }
+.cc-choice__card span { color: #4a5751; line-height: 1.5; }
+.cc-choice__card em { margin-top: auto; font-style: normal; font-weight: 700; color: var(--color-primary, #1f6f3d); }
+@media (prefers-reduced-motion: reduce) { .cc-choice__card { transition: none; } .cc-choice__card:hover { transform: none; } }
+
+/* tick boxes on the AI help page: the box is a proper size and sits on the same line as its words; the LMS theme's own rules for inputs are overridden */
+.cc-page .cc-checks { list-style: none; margin: .5rem 0 1rem; padding: 0; display: grid; gap: .15rem; }
+.cc-page .cc-checks label, .cc-page .cc-check { display: flex; flex-direction: row; align-items: center; gap: .7rem; margin: 0; padding: .5rem .65rem; border-radius: 8px; font-weight: 600; line-height: 1.35; cursor: pointer; }
+.cc-page .cc-checks label:hover, .cc-page .cc-check:hover { background: #f3f7f4; }
+.cc-page .cc-checks input[type=checkbox], .cc-page .cc-check input[type=checkbox] { position: static !important; flex: 0 0 auto; width: 20px !important; height: 20px !important; min-height: 0 !important; margin: 0 !important; accent-color: var(--color-primary, #1f6f3d); cursor: pointer; }
+.cc-page .cc-checks small { font-weight: 400; color: #5f6b66; }
+.cc-page .cc-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; margin: 1rem 0; }
+.cc-page .cc-kinds > strong { flex: 0 0 auto; }
+.cc-page .cc-kinds__list { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
+.cc-page .cc-kinds > .forma-button { margin-left: auto; }
+
+/* a draft in progress: its link, its date and a small Delete button on one line */
+.cc-page .cc-draftrow { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .25rem 0; }
+.cc-page .cc-inline { display: inline; margin: 0; }
+.cc-page .cc-linkbtn { background: none; border: 0; padding: 0; font: inherit; font-size: .9rem; color: #b42318; text-decoration: underline; cursor: pointer; }
+.cc-page .cc-linkbtn:hover { color: #7a1810; }
+
+/* a small round i that explains a field: opens on hover, keyboard focus or tap; used only where a field is not obvious */
+.cc-page .cc-labeltext { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.cc-page .cc-tipwrap { position: relative; display: inline-flex; vertical-align: middle; }
+.cc-page .cc-tip { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; min-height: 0 !important; padding: 0 !important; border: 1px solid #98a2b3 !important; border-radius: 50% !important; background: #fff; color: #475467; font: 700 .75rem/1 Georgia, serif; cursor: help; }
+.cc-page .cc-tip:hover, .cc-page .cc-tip:focus-visible { background: var(--color-primary, #1f6f3d); border-color: var(--color-primary, #1f6f3d) !important; color: #fff; }
+.cc-page .cc-tip__bubble { display: none; position: absolute; top: calc(100% + .35rem); left: 0; z-index: 40; box-sizing: border-box; width: min(320px, 80vw); padding: .6rem .75rem; border-radius: 6px; background: #1d2939; color: #fff; font-size: .82rem; font-weight: 400; line-height: 1.45; text-align: left; box-shadow: 0 6px 18px rgba(16, 24, 40, .25); }
+.cc-page .cc-tip:hover + .cc-tip__bubble, .cc-page .cc-tip.is-open + .cc-tip__bubble, .cc-page .cc-tip:focus-visible + .cc-tip__bubble { display: block; }
+.cc-page .cc-tip__bubble { pointer-events: none; }
+
+/* the AI help page: two cards side by side (the material and the questions), one under the other on a narrow screen */
+.cc-page .cc-banner { display: flex; align-items: center; gap: .6rem; margin: .5rem 0 1rem; padding: .6rem .9rem; border: 1px solid #cfe3d6; border-radius: 8px; background: #eef6f0; color: #26402f; }
+.cc-page .cc-banner__i { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font: 700 .7rem/1 Georgia, serif; }
+.cc-page .cc-aigrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.cc-page .cc-card { box-sizing: border-box; min-width: 0; padding: 1.1rem 1.2rem 1.2rem; border: 1px solid var(--color-border, #dce3df); border-radius: 12px; background: #fff; }
+.cc-page .cc-card h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+.cc-page .cc-card__sub { margin: 0 0 .8rem; color: #526058; }
+.cc-page .cc-card__note { margin: .6rem 0 0; color: #526058; font-size: .92rem; }
+.cc-page .cc-lessonrow { display: flex !important; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; }
+.cc-page .cc-lessonrow__title { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.cc-page .cc-pill { display: inline-block; padding: .1rem .6rem; border-radius: 999px; background: #e8f0ea; color: #26402f; font-size: .78rem; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.cc-page .cc-pill--soft { background: #f1f3f2; color: #5a655f; }
+.cc-page .cc-paste { margin: 1rem 0 .4rem; }
+.cc-page .cc-card textarea { width: 100%; box-sizing: border-box; }
+.cc-page .cc-card__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; margin: .4rem 0 0; color: #526058; font-size: .88rem; }
+.cc-page .cc-card .cc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; margin-bottom: 1rem; }
+.cc-page .cc-card .cc-row label { display: block; margin: 0; }
+.cc-page .cc-card .cc-row .form-control { width: 100% !important; box-sizing: border-box; margin-top: .3rem; }
+.cc-page .cc-card .cc-kinds { display: block; margin: 0 0 1rem; }
+.cc-page .cc-card .cc-kinds__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15rem .6rem; margin-top: .3rem; }
+.cc-page .cc-actions { margin: 0 0 .4rem; }
+.cc-page .cc-callout { display: flex; gap: .6rem; margin: .8rem 0 0; padding: .7rem .9rem; border-top: 1px solid #e3e8e5; color: #526058; font-size: .92rem; }
+.cc-page .cc-faqcard { margin-top: 1rem; padding: 1rem 1.2rem; border: 1px solid #cfe3d6; border-radius: 12px; background: #eef6f0; }
+.cc-page .cc-faqhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .3rem; }
+.cc-page .cc-faqhead h2 { margin: 0; font-size: 1.25rem; }
+@media (max-width: 900px) {
+  .cc-page .cc-aigrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .cc-page .cc-card { padding: .9rem; }
+  .cc-page .cc-card .cc-row, .cc-page .cc-card .cc-kinds__list { grid-template-columns: minmax(0, 1fr); }
+  .cc-page .cc-actions .forma-button { width: 100%; }
+}
+
+/* a tip near the right edge opens towards the left, and never wider than the screen */
+.cc-page .cc-tip__bubble { max-width: calc(100vw - 2rem); }
+.cc-page .cc-aigrid .cc-card + .cc-card .cc-tip__bubble,
+.cc-page .cc-row label:nth-last-child(-n+2) .cc-tip__bubble { left: auto; right: -6px; }
+
+/* the planner of an AI SCORM course: the description on the left, the steps on the right */
+.cc-page .cc-aigrid--plan { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.cc-page .cc-field { display: block; margin: 0 0 .2rem; font-weight: 600; }
+.cc-page .cc-field .form-control, .cc-page .cc-card > form > textarea { width: 100%; box-sizing: border-box; margin-top: .3rem; }
+.cc-page .cc-plangrid { display: grid; grid-template-columns: 2fr 1.2fr .8fr 1fr; gap: .8rem; margin: .9rem 0; align-items: end; }
+.cc-page .cc-plangrid .cc-field { margin: 0; }
+.cc-page .cc-check--lock { display: flex; gap: .6rem; align-items: flex-start; margin: .2rem 0 1rem; }
+.cc-page .cc-check--lock small { display: block; color: #526058; font-weight: 400; margin-top: 2px; }
+.cc-page .cc-steplist { list-style: none; margin: .6rem 0 1.1rem; padding: 0; display: grid; gap: 1.1rem; }
+.cc-page .cc-steplist li { display: flex; gap: .9rem; align-items: flex-start; }
+.cc-page .cc-steplist li > div { display: flex; flex-direction: column; gap: 2px; }
+.cc-page .cc-steplist li > div > span { color: #526058; }
+.cc-page .cc-stepno { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #e3f0e6; color: var(--color-primary, #2f5d34); font-weight: 700; }
+.cc-page .cc-callout--ok, .cc-page .cc-callout--info { border: 0; border-radius: 8px; padding: .8rem 1rem; align-items: center; }
+.cc-page .cc-callout--ok { background: #e7f3ea; color: #26402f; }
+.cc-page .cc-callout--info { background: #eef2f6; }
+.cc-page .cc-drafts { margin-top: 1rem; }
+@media (max-width: 900px) { .cc-page .cc-aigrid--plan { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .cc-page .cc-plangrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cc-page .cc-field--wide { grid-column: 1 / -1; } }

@@ -487,3 +487,104 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleResolution();
     }
 });
+
+
+/* ---- Suggested answers on a ticket: knowledge base articles, and an optional AI draft for the reply -------------------------------------------- */
+(function () {
+    'use strict';
+    // the script is loaded before the page body: start when the page is there
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', startSuggestions); } else { startSuggestions(); }
+
+    function startSuggestions() {
+    var box = document.getElementById('sdSuggest');
+    if (!box) { return; }
+    var note = document.getElementById('sdSuggestNote');
+    var list = document.getElementById('sdSuggestList');
+    var draftBtn = document.getElementById('sdDraftBtn');
+
+    function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) { e.className = cls; }
+        if (text) { e.textContent = text; }
+        return e;
+    }
+
+    // put some HTML into the reply editor, opening the reply window first
+    function insertIntoReply(html, replace) {
+        var opener = document.querySelector('.sd-reply-open');
+        if (opener) { opener.click(); }
+        var tries = 0;
+        var timer = setInterval(function () {
+            tries++;
+            var editor = (typeof tinymce !== 'undefined') ? tinymce.get('description') : null;
+            if (editor && editor.initialized) {
+                clearInterval(timer);
+                if (replace && !editor.getContent({format: 'text'}).trim()) { editor.setContent(html); } else { editor.insertContent(html); }
+            } else if (tries > 40) {
+                clearInterval(timer);
+                var area = document.getElementById('description');
+                if (area) { area.value += html; }
+            }
+        }, 150);
+    }
+
+    function render(data) {
+        list.innerHTML = '';
+        if (!data.articles.length) {
+            note.textContent = 'No matching article was found in the knowledge base.';
+        } else {
+            note.textContent = 'These knowledge base articles match this ticket. Open one to check it, or add its link to your reply.';
+        }
+        data.articles.forEach(function (a) {
+            var li = el('li', 'sd-suggest__item');
+            var head = el('div', 'sd-suggest__head');
+            head.appendChild(el('strong', 'sd-suggest__title', a.title));
+            head.appendChild(el('span', 'sd-suggest__tag', a.faq ? 'FAQ' : (a.type ? a.type.charAt(0).toUpperCase() + a.type.slice(1) : 'Article')));
+            li.appendChild(head);
+            if (a.snippet) { li.appendChild(el('p', 'sd-suggest__snippet', a.snippet)); }
+            var actions = el('div', 'sd-suggest__actions');
+            var open = el('a', 'sd-btn sd-btn--ghost sd-btn--sm', 'Open');
+            open.href = a.url; open.target = '_blank'; open.rel = 'noopener';
+            var add = el('button', 'sd-btn sd-btn--outline sd-btn--sm', 'Add link to reply');
+            add.type = 'button';
+            add.addEventListener('click', function () {
+                var p = document.createElement('p');
+                p.appendChild(document.createTextNode('You can find more information here: '));
+                var link = document.createElement('a'); link.href = a.url; link.setAttribute('data-mce-href', a.url); link.textContent = a.title;   // data-mce-href: the editor keeps the complete address
+                p.appendChild(link);
+                insertIntoReply(p.outerHTML, false);
+            });
+            actions.appendChild(open); actions.appendChild(add);
+            li.appendChild(actions);
+            list.appendChild(li);
+        });
+        if (data.ai && data.articles.length) { draftBtn.hidden = false; }
+    }
+
+    fetch(box.getAttribute('data-url'), {credentials: 'same-origin'})
+        .then(function (r) { return r.json(); })
+        .then(function (data) { if (data && data.success) { render(data); } else { note.textContent = 'Suggestions are not available now.'; } })
+        .catch(function () { note.textContent = 'Suggestions are not available now.'; });
+
+    draftBtn.addEventListener('click', function () {
+        draftBtn.disabled = true;
+        var old = draftBtn.innerHTML;
+        draftBtn.textContent = 'Writing a draft...';
+        var body = new FormData();
+        body.append('ticket_id', box.getAttribute('data-ticket'));
+        body.append('authentic_request', box.getAttribute('data-signature'));
+        fetch(box.getAttribute('data-draft-url'), {method: 'POST', body: body, credentials: 'same-origin'})
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.success) {
+                    insertIntoReply(data.html, true);
+                    note.textContent = 'A draft was written by AI from these articles and put in your reply. Please read it and correct it before you send it.';
+                } else {
+                    note.textContent = (data && data.message) || 'No draft could be made now.';
+                }
+            })
+            .catch(function () { note.textContent = 'No draft could be made now.'; })
+            .then(function () { draftBtn.disabled = false; draftBtn.innerHTML = old; });
+    });
+    }
+})();

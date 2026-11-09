@@ -167,7 +167,7 @@ final class Knowledgeai_ApiChatTest extends TestCase
 
         $payload = json_encode($result);
         foreach (['sk-', 'api_key', 'Traceback', '.php on line', 'SELECT ', 'mysqli', 'Stack trace'] as $forbidden) {
-            $this->assertNotContains($forbidden, $payload, "Error response leaked \"$forbidden\"");
+            $this->assertStringNotContainsString($forbidden, $payload, "Error response leaked \"$forbidden\"");
         }
     }
 }

@@ -122,9 +122,7 @@ Events::listen('knowledge.repository.rebuild', static function (): void {
 });
 
 Events::listen('knowledge.repository.widget', static function (): void {
-    if (!defined('LMS') || LMS !== true
-        || !\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()
-        || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()) {
+    if (!defined('LMS') || LMS !== true || !\Plugin\KnowledgeAssistant\Plugin::aiAvailable()) {
         return;
     }
 
@@ -134,7 +132,22 @@ Events::listen('knowledge.repository.widget', static function (): void {
     }
 
     $route = trim((string)($GLOBALS['req'] ?? ''), '/');
-    if (strpos($route, 'lms/knowledgeassistant') === 0 || !checkPerm('view', true, 'knowledgeassistant')) {
+    if (strpos($route, 'lms/knowledgeassistant') === 0) {
+        return;
+    }
+
+    // inside a course the same assistant helps with that course (its lessons, a summary, a practice quiz) and never with a test
+    $course = null;
+    try {
+        $course = \Plugin\KnowledgeAssistant\Course\Widget\CourseContext::forCurrentPage((int)$user->getIdSt(), $route);
+    } catch (\Throwable $e) {
+        // the course help must never break a page
+    }
+
+    $knowledge = \Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()
+        && \Plugin\KnowledgeAssistant\Support\Settings::enabled()
+        && checkPerm('view', true, 'knowledgeassistant');
+    if (!$knowledge && $course === null) {
         return;
     }
 
@@ -151,8 +164,52 @@ Events::listen('knowledge.repository.widget', static function (): void {
         'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback',
         'fullUrl' => 'index.php?r=lms/knowledgeassistant/show',
         'basePath' => \Tangerine365\lib\Get::rel_path('base'),
-        'suggestions' => (new \Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService())->getSuggestions($user, 3),
+        'suggestions' => $knowledge ? (new \Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService())->getSuggestions($user, 3) : [],
+        'knowledge' => $knowledge,
+        'course' => $course === null ? null : $course + [
+            'askUrl' => 'index.php?r=lms/knowledgecourse/ask',
+            'statusUrl' => 'index.php?r=lms/knowledgecourse/status',
+            'privacyUrl' => \Plugin\KnowledgeAssistant\Core\Support\Settings::privacyUrl(),
+            'privacyText' => \Plugin\KnowledgeAssistant\Core\Support\Settings::privacyText(),
+        ],
     ];
 
     include __DIR__ . '/Features/appLms/views/knowledgeassistant/_widget.php';
+});
+
+// The Settings button of the Plugin Manager opens the settings screen of this plugin (the one with its own help texts and connection test) instead of the plain form
+// the LMS makes for every plugin. Both show the same stored settings. Without the permission to manage them the plain form is still what the administrator gets.
+// System configuration > Settings gets a tab of its own for the AI usage and limits, for the platform's super administrator only (the same figures and forms as the screen
+// under Contents, which stays as it is).
+Events::listen('adm.setting.tabs', static function ($event): void {
+    try {
+        \Plugin\KnowledgeAssistant\Plugin::bootstrap();
+        if (!\Plugin\KnowledgeAssistant\Core\Usage\UsageAccess::currentUserAllowed()) {
+            return;
+        }
+        require_once _plugins_ . '/KnowledgeAssistant/Features/appCore/controllers/KnowledgeusageAdmController.php';
+        \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        $html = \KnowledgeusageAdmController::embeddedHtml();
+        if ($html === '') {
+            return;
+        }
+        $tabs = is_array($event['tabs'] ?? null) ? $event['tabs'] : [];
+        $tabs[] = ['id' => 'ka_usage', 'label' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('AI Usage and Limits', [], 'knowledgeassistant'), 'html' => $html];
+        $event->setArgument('tabs', $tabs);
+    } catch (\Throwable $e) {
+        error_log('[KnowledgeAssistant] the usage tab of Settings could not be drawn: ' . $e->getMessage() . ' at ' . basename($e->getFile()) . ':' . $e->getLine());
+    }
+});
+
+Events::listen('adm.pluginmanager.settings_page', static function ($event): void {
+    if ((string)($event['plugin'] ?? '') !== 'KnowledgeAssistant') {
+        return;
+    }
+    try {
+        if (checkPerm('manage_settings', true, 'knowledgeassistant', 'framework')) {
+            $event->setArgument('url', 'index.php?r=adm/knowledgeassistant/settings');
+        }
+    } catch (\Throwable $e) {
+        // the plain form is the fallback: a settings button must never break
+    }
 });

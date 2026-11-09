@@ -2,10 +2,10 @@
 
 namespace Plugin\KnowledgeAssistant\Conversation;
 
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
-use Plugin\KnowledgeAssistant\Retrieval\DatabaseKnowledgeRetriever;
+use Plugin\KnowledgeAssistant\Retrieval\HybridKnowledgeRetriever;
 use Plugin\KnowledgeAssistant\Retrieval\KnowledgeChatContextBuilder;
 use Plugin\KnowledgeAssistant\Retrieval\KnowledgeChatQueryRewriter;
 use Plugin\KnowledgeAssistant\Retrieval\KnowledgeRetrievalConfidenceEvaluator;
@@ -14,20 +14,23 @@ use Plugin\KnowledgeAssistant\Analytics\KnowledgeUnansweredQuestionService;
 use Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatFollowUpSuggestionService;
 use Plugin\KnowledgeAssistant\Support\Settings;
 use Plugin\KnowledgeAssistant\Intent\KnowledgeChatIntentRouter;
+use Plugin\KnowledgeAssistant\Learner\LearnerAnswerComposer;
+use Plugin\KnowledgeAssistant\Learner\LearnerDataProvider;
+use Plugin\KnowledgeAssistant\Learner\LearnerQuestionMatcher;
 use Plugin\KnowledgeAssistant\Lms\KnowledgeChatLmsResponder;
 use Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp;
 
 final class KnowledgeChatService
 {
-    private $conversations; private $messages; private $retriever; private $contextBuilder; private $providers; private $rateLimiter; private $intentRouter; private $conversationResponder; private $lmsResponder; private $queryRewriter; private $confidence; private $related; private $unanswered; private $followUps;
+    private $conversations; private $messages; private $retriever; private $contextBuilder; private $providers; private $rateLimiter; private $intentRouter; private $conversationResponder; private $lmsResponder; private $queryRewriter; private $confidence; private $related; private $unanswered; private $followUps; private $learner;
 
     public function __construct()
     {
         $this->conversations = new KnowledgeChatConversationRepository();
         $this->messages = new KnowledgeChatMessageRepository();
-        $this->retriever = new DatabaseKnowledgeRetriever();
+        $this->retriever = new HybridKnowledgeRetriever();
         $this->contextBuilder = new KnowledgeChatContextBuilder();
-        $this->providers = new KnowledgeAiProviderFactory();
+        $this->providers = new ProviderFactory('knowledgeassistant');
         $this->rateLimiter = new KnowledgeChatRateLimiter();
         $this->intentRouter = new KnowledgeChatIntentRouter();
         $this->conversationResponder = new KnowledgeChatConversationResponder();
@@ -37,9 +40,14 @@ final class KnowledgeChatService
         $this->related = new KnowledgeRelatedFallbackService();
         $this->unanswered = new KnowledgeUnansweredQuestionService();
         $this->followUps = new KnowledgeChatFollowUpSuggestionService();
+        $this->learner = new LearnerDataProvider();
     }
 
-    public function ask(int $userId, string $question, ?int $conversationId = null): array
+    /**
+     * @param callable|null $onDelta fn(string $text): mixed, given each piece of an AI answer as it is written (false = the reader has gone,
+     *                               stop and keep what was written); answers that are not written by the AI come whole in the result
+     */
+    public function ask(int $userId, string $question, ?int $conversationId = null, ?callable $onDelta = null): array
     {
         if (!Settings::enabled()) throw new \RuntimeException('The Knowledge Assistant is currently unavailable.');
         $question = trim((string)preg_replace('/\s+/u', ' ', $question));
@@ -47,6 +55,10 @@ final class KnowledgeChatService
         if (mb_strlen($question) > 2000) throw new \InvalidArgumentException('Your question is too long.');
         if (!$this->rateLimiter->consume($userId)) throw new \RuntimeException('Too many questions were sent. Please wait a moment and try again.');
         $intent = $this->intentRouter->classify($question);
+        // the personal assistant can be switched off: such questions then go to the Knowledge Repository as before
+        if ($intent === KnowledgeChatIntentRouter::MY_LEARNING && Settings::get('personal_enabled', 'on') === 'off') {
+            $intent = KnowledgeChatIntentRouter::KNOWLEDGE_QUERY;
+        }
         $isConversational = in_array($intent, [KnowledgeChatIntentRouter::GREETING, KnowledgeChatIntentRouter::SMALL_TALK], true);
         if ($conversationId) {
             $conversation = $this->conversations->owned($conversationId, $userId);
@@ -61,7 +73,12 @@ final class KnowledgeChatService
         $rewriteContext = $intent === KnowledgeChatIntentRouter::KNOWLEDGE_QUERY
             ? $this->messages->history($conversationId, 6)
             : [];
+        $personalHistory = $intent === KnowledgeChatIntentRouter::MY_LEARNING ? $this->messages->history($conversationId, Settings::int('history_limit', 6, 0, 12)) : [];
         $userMessageId = $this->messages->add($conversationId, 'user', $question);
+
+        if ($intent === KnowledgeChatIntentRouter::MY_LEARNING) {
+            return $this->answerAboutLearner($conversationId, $userId, $userMessageId, $question, $personalHistory, $onDelta);
+        }
 
         if ($intent !== KnowledgeChatIntentRouter::KNOWLEDGE_QUERY) {
             $answer = $intent === KnowledgeChatIntentRouter::LMS_INFO
@@ -81,7 +98,7 @@ final class KnowledgeChatService
                 ? "I couldn't find a strong enough match to answer confidently, but these Knowledge Repository items may help."
                 : "I couldn't find enough information in the Knowledge Repository to answer that question.";
             $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
-            $this->unanswered->record($userId, $question, $confidence, $ranked);
+            $this->unanswered->record($question, $confidence, $ranked);
             $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $confidence]);
             $this->conversations->touch($conversationId);
             return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], $confidence['level'], $related, []);
@@ -91,7 +108,7 @@ final class KnowledgeChatService
             $answer = "I couldn't find enough information in the Knowledge Repository to answer that question. Try rephrasing your question or search the Knowledge Repository.";
             $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
             $noneConfidence = array_merge($confidence, ['level' => 'none']);
-            $this->unanswered->record($userId, $question, $noneConfidence, $ranked);
+            $this->unanswered->record($question, $noneConfidence, $ranked);
             $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $noneConfidence]);
             $this->conversations->touch($conversationId);
             return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], 'none', [], []);
@@ -102,13 +119,97 @@ final class KnowledgeChatService
         $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
         $aiMessages = [['role' => 'system', 'content' => $system]];
         foreach ($history as $message) $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
-        $response = $provider->generateResponse($aiMessages, ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)]);
+        $aiOptions = ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)];
+        $response = $onDelta !== null ? $provider->streamResponse($aiMessages, $aiOptions, $onDelta) : $provider->generateResponse($aiMessages, $aiOptions);
         $sources = Settings::get('show_sources', 'on') === 'off' ? [] : $built['sources'];
-        $followUps = Settings::get('follow_ups_enabled', 'on') === 'off' ? [] : $this->followUps->getSuggestions($ranked, $question, Settings::int('follow_up_limit', 3, 1, 3));
-        $messageId = $this->messages->add($conversationId, 'assistant', $response->text, $sources, $response->tokenUsage);
+        // an answer the reader stopped is kept as far as it got, marked as stopped, with no follow-up suggestions
+        $followUps = $response->stopped || Settings::get('follow_ups_enabled', 'on') === 'off' ? [] : $this->followUps->getSuggestions($ranked, $question, Settings::int('follow_up_limit', 3, 1, 3));
+        $messageId = $this->messages->add($conversationId, 'assistant', $response->text, $sources, $response->tokenUsage, $response->stopped ? 'stopped' : 'answered');
         $this->conversations->touch($conversationId);
         $this->event('answered', $userId, $conversationId, ['sources' => count($sources), 'chunks' => $built['chunks'], 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $confidence]);
         return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $response->text, $sources, $confidence['level'], [], $followUps);
+    }
+
+    /**
+     * An answer from the Knowledge Repository alone, for a question asked somewhere else: the help inside a course asks it when the course itself has
+     * nothing for the question. Nothing is kept here (the caller keeps the conversation). The learner sees only what they may see in the repository.
+     *
+     * @param array[] $history earlier exchanges, role and content, oldest first
+     *
+     * @return array|null answer, sources, confidence; null when the repository is not there or has nothing good enough for the question
+     */
+    public function answerFromRepository(int $userId, string $question, array $history = [], ?callable $onDelta = null): ?array
+    {
+        if (!Settings::enabled() || !\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()
+            || (function_exists('checkPerm') && !checkPerm('view', true, 'knowledgeassistant'))) {
+            return null;
+        }
+        $context = array_map(static function (array $m): array {
+            return ['role' => (string)($m['role'] ?? 'user'), 'message' => (string)($m['content'] ?? $m['message'] ?? '')];
+        }, array_slice($history, -6));
+        $rewrite = $this->queryRewriter->rewrite($question, $context);
+        $retrievalQuery = $rewrite['retrieval_query'];
+        $limit = Settings::int('max_sources', 8, 1, 12);
+        $ranked = $this->retriever->search($retrievalQuery, $userId, $limit * 2);
+        $confidence = $this->confidence->evaluate($retrievalQuery, $ranked);
+        if (in_array($confidence['level'], ['low', 'none'], true)) {
+            return null;
+        }
+        $built = $this->contextBuilder->build($ranked, $limit);
+        if ($built['context'] === '') {
+            return null;
+        }
+        $provider = $this->providers->create();
+        if (!$provider->isConfigured()) {
+            return null;
+        }
+        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
+        $aiMessages = [['role' => 'system', 'content' => $system]];
+        foreach ($context as $message) {
+            $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
+        }
+        $aiMessages[] = ['role' => 'user', 'content' => $question];
+        $aiOptions = ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)];
+        $response = $onDelta !== null ? $provider->streamResponse($aiMessages, $aiOptions, $onDelta) : $provider->generateResponse($aiMessages, $aiOptions);
+
+        return ['answer' => $response->text, 'sources' => Settings::get('show_sources', 'on') === 'off' ? [] : $built['sources'], 'confidence' => $confidence['level']];
+    }
+
+    /**
+     * Questions about the learner's own courses, deadlines, progress and certificates. The facts come from the learner's
+     * own LMS data (never from the request); the AI, when configured, only words them. Without the AI, or if it fails,
+     * the plain answer is given.
+     */
+    private function answerAboutLearner(int $conversationId, int $userId, int $userMessageId, string $question, array $history, ?callable $onDelta = null): array
+    {
+        $snapshot = $this->learner->snapshot($userId);
+        $topic = LearnerQuestionMatcher::match($question);
+        $composed = LearnerAnswerComposer::compose($snapshot, $topic);
+        $text = $composed['text'];
+        $tokens = null;
+        $usedAi = false;
+        if ($composed['has_data'] && Settings::get('personal_use_ai', 'on') !== 'off') {
+            try {
+                $provider = $this->providers->create();
+                if ($provider->isConfigured()) {
+                    $aiMessages = [['role' => 'system', 'content' => LearnerAnswerComposer::systemPrompt(LearnerAnswerComposer::dataBlock($snapshot))]];
+                    foreach ($history as $message) $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
+                    $aiMessages[] = ['role' => 'user', 'content' => $question];
+                    $aiOptions = ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)];
+                    $response = $onDelta !== null ? $provider->streamResponse($aiMessages, $aiOptions, $onDelta) : $provider->generateResponse($aiMessages, $aiOptions);
+                    $text = $response->text;
+                    $tokens = $response->tokenUsage;
+                    $usedAi = true;
+                }
+            } catch (\Throwable $e) {
+                // keep the plain answer
+            }
+        }
+        $messageId = $this->messages->add($conversationId, 'assistant', $text, $composed['sources'], $tokens, 'learner');
+        $this->conversations->touch($conversationId);
+        $this->event('learner', $userId, $conversationId, ['topic' => $topic, 'ai' => $usedAi, 'courses' => $snapshot['summary']['total']]);
+
+        return $this->responsePayload('learner', $conversationId, $userId, $userMessageId, $messageId, $text, $composed['sources'], null, [], []);
     }
 
     private function saveDirectResponse(int $conversationId, int $userId, int $userMessageId, string $answer, string $intent): array

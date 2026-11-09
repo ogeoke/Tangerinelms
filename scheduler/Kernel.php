@@ -8,6 +8,7 @@ require_once __DIR__ . '/Tasks/ProctoringMergeTask.php';
 require_once __DIR__ . '/Tasks/InactiveUserLockTask.php';
 require_once __DIR__ . '/Tasks/SubscriptionMaintenanceTask.php';
 require_once __DIR__ . '/Tasks/EnrollmentApprovalReminderTask.php';
+require_once __DIR__ . '/Tasks/AiMaintenanceTask.php';
 
 class Kernel {
     protected array $tasks = [];
@@ -26,6 +27,7 @@ class Kernel {
         $this->tasks[] = new InactiveUserLockTask();
         $this->tasks[] = new SubscriptionMaintenanceTask();
         $this->tasks[] = new EnrollmentApprovalReminderTask();
+        $this->tasks[] = new AiMaintenanceTask();
 
         // Heavy operation always last
         $this->tasks[] = new DBBackupTask();

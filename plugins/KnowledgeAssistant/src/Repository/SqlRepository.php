@@ -9,18 +9,13 @@ abstract class SqlRepository
         return $value === null ? 'NULL' : "'" . sql_escape_string(stripslashes($value)) . "'";
     }
 
-    /** ' AND <condition>', or '' when the condition is empty (KnowledgeTenantScope returns '' when nothing is filtered). */
-    protected function scopeAnd(string $condition): string
+    /**
+     * A JSON text for SQL. The backslashes in JSON are part of it (the line break is "\n", a quote is "\""), so unlike q() this does not take
+     * slashes off: q() would turn every line break in the data into the letter n and make a quote break the JSON.
+     */
+    protected function qJson($data, int $flags = JSON_UNESCAPED_UNICODE): string
     {
-        return $condition === '' ? '' : ' AND ' . $condition;
-    }
-
-    /** Conversations of the users the viewer may analyse (KnowledgeTenantScope::usersSql()), '' when unrestricted. */
-    protected function conversationScopeSql(string $conversationColumn): string
-    {
-        $users = \Plugin\KnowledgeRepository\KnowledgeTenantScope::usersSql('sc.user_id');
-
-        return $users === '' ? '' : $conversationColumn . ' IN (SELECT sc.id FROM knowledge_chat_conversations sc WHERE ' . $users . ')';
+        return \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::literal($data, $flags);
     }
 
     protected function now(): string

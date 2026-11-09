@@ -3,19 +3,16 @@
 namespace Plugin\KnowledgeAssistant\Analytics;
 
 use Plugin\KnowledgeAssistant\Repository\KnowledgeUnansweredQuestionRepository;
-use Plugin\KnowledgeRepository\KnowledgeTenantScope;
 
 final class KnowledgeUnansweredQuestionService
 {
-    /** Records a gap under the asking user's tenant (0: the main site, and always outside cloud mode). */
-    public function record(int $userId, string $question, array $confidence, array $ranked): void
+    public function record(string $question, array $confidence, array $ranked): void
     {
         $normalized = mb_strtolower(trim((string)preg_replace('/[^\pL\pN+#.-]+/u', ' ', $question)));
         $normalized = mb_substr($normalized, 0, 190);
         if ($normalized === '') return;
         $best = $ranked[0] ?? null;
-        $tenantId = (int)KnowledgeTenantScope::asUser($userId, static function (): ?int { return KnowledgeTenantScope::tenantId(); });
-        (new KnowledgeUnansweredQuestionRepository())->record($tenantId, $normalized, mb_substr(trim($question), 0, 500), (string)$confidence['level'], $best ? (int)$best['knowledge_item_id'] : null, $best ? (float)$best['score'] : null);
+        (new KnowledgeUnansweredQuestionRepository())->record($normalized, mb_substr(trim($question), 0, 500), (string)$confidence['level'], $best ? (int)$best['knowledge_item_id'] : null, $best ? (float)$best['score'] : null);
     }
 
     public function getCreateContext(int $unansweredQuestionId): ?array

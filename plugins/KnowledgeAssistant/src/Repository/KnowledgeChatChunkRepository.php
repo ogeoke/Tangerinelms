@@ -16,7 +16,7 @@ final class KnowledgeChatChunkRepository extends SqlRepository
                 . $itemId . ', ' . $this->nullableInt($chunk['content_id'] ?? null) . ', ' . $this->nullableInt($chunk['faq_item_id'] ?? null) . ', '
                 . $this->nullableInt($chunk['attachment_id'] ?? null) . ', ' . $this->q($chunk['chunk_type']) . ', ' . $this->q($chunk['title']) . ', '
                 . $this->q($chunk['content']) . ', ' . $this->q(hash('sha256', $chunk['content'])) . ', '
-                . $this->q(json_encode($chunk['metadata'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . ', '
+                . $this->qJson($chunk['metadata'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ', '
                 . (int)($chunk['sort_order'] ?? 0) . ', ' . $this->now() . ', ' . $this->now() . ')';
             if (!sql_query($sql)) {
                 sql_rollback();
@@ -43,20 +43,18 @@ final class KnowledgeChatChunkRepository extends SqlRepository
         return (bool)sql_query('DELETE FROM knowledge_chat_chunks');
     }
 
-    /** $itemCondition (alias ki, no leading AND) limits the figures to some knowledge items, e.g. one tenant's. */
-    public function stats(string $itemCondition = ''): array
+    public function stats(): array
     {
-        $where = $itemCondition === '' ? '' : ' WHERE knowledge_item_id IN (SELECT ki.id FROM knowledge_items ki WHERE ' . $itemCondition . ')';
-        $row = $this->row('SELECT COUNT(*) AS chunks, COUNT(DISTINCT knowledge_item_id) AS items, MAX(updated_at) AS last_indexed FROM knowledge_chat_chunks' . $where);
+        $row = $this->row('SELECT COUNT(*) AS chunks, COUNT(DISTINCT knowledge_item_id) AS items, MAX(updated_at) AS last_indexed FROM knowledge_chat_chunks');
         return ['chunks' => (int)($row['chunks'] ?? 0), 'items' => (int)($row['items'] ?? 0), 'last_indexed' => $row['last_indexed'] ?? null];
     }
 
-    public function diagnostics(int $limit = 100, string $itemCondition = ''): array
+    public function diagnostics(int $limit = 100): array
     {
         return $this->rows("SELECT ki.id, ki.title, ki.status, COUNT(kc.id) AS chunk_count, COUNT(DISTINCT kc.attachment_id) AS file_count, "
             . "COUNT(DISTINCT CASE WHEN kc.metadata_json LIKE '%\"extraction_status\":\"success\"%' THEN kc.attachment_id ELSE NULL END) AS extracted_files, "
             . "COUNT(DISTINCT CASE WHEN kc.metadata_json LIKE '%\"extraction_status\":\"failed\"%' THEN kc.attachment_id ELSE NULL END) AS failed_files, "
-            . 'MAX(kc.updated_at) AS last_indexed FROM knowledge_items ki LEFT JOIN knowledge_chat_chunks kc ON kc.knowledge_item_id = ki.id' . ($itemCondition === '' ? '' : ' WHERE ' . $itemCondition) . ' GROUP BY ki.id, ki.title, ki.status ORDER BY ki.title ASC ' . sql_get_limit($limit, 0, true));
+            . 'MAX(kc.updated_at) AS last_indexed FROM knowledge_items ki LEFT JOIN knowledge_chat_chunks kc ON kc.knowledge_item_id = ki.id GROUP BY ki.id, ki.title, ki.status ORDER BY ki.title ASC ' . sql_get_limit($limit, 0, true));
     }
 
     public function faqQuestionsForItems(array $itemIds, int $limit = 20): array

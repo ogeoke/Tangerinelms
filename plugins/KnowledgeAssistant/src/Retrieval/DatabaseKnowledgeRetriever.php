@@ -3,7 +3,6 @@
 namespace Plugin\KnowledgeAssistant\Retrieval;
 
 use Plugin\KnowledgeRepository\KnowledgeService;
-use Plugin\KnowledgeRepository\KnowledgeTenantScope;
 
 final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
 {
@@ -14,19 +13,7 @@ final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
         $this->knowledge = $knowledge ?: KnowledgeService::getInstance();
     }
 
-    /**
-     * Chunks the asking user may read: published knowledge of their tenant and published global knowledge,
-     * filtered in SQL before anything reaches the model.
-     */
     public function search(string $query, int $userId, int $limit = 8): array
-    {
-        if ($userId <= 0) return [];
-        return KnowledgeTenantScope::asUser($userId, function () use ($query, $userId, $limit): array {
-            return $this->searchAsUser($query, $userId, $limit);
-        });
-    }
-
-    private function searchAsUser(string $query, int $userId, int $limit): array
     {
         $query = trim((string)preg_replace('/\s+/u', ' ', $query));
         if ($query === '' || $userId <= 0) return [];
@@ -54,7 +41,7 @@ final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
                 $itemId = (int)$row['knowledge_item_id'];
                 if (!array_key_exists($itemId, $visible)) $visible[$itemId] = $this->knowledge->getVisibleItem($itemId, false) !== null;
                 if (!$visible[$itemId] || (float)$row['relevance'] <= 0) continue;
-                $metadata = json_decode((string)$row['metadata_json'], true) ?: [];
+                $metadata = \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($row['metadata_json']);
                 $rows[] = ['knowledge_item_id' => $itemId, 'content_id' => $row['content_id'] !== null ? (int)$row['content_id'] : null, 'faq_item_id' => $row['faq_item_id'] !== null ? (int)$row['faq_item_id'] : null, 'attachment_id' => $row['attachment_id'] !== null ? (int)$row['attachment_id'] : null, 'chunk_type' => $row['chunk_type'], 'title' => $row['title'], 'content' => $row['content'], 'score' => (float)$row['relevance'], 'source_title' => $row['source_title'], 'source_type' => $row['source_type'], 'source_url' => $metadata['source_url'] ?? ('index.php?r=lms/knowledgerepo/view&id=' . $itemId), 'section' => $metadata['section'] ?? $row['title'], 'filename' => $metadata['filename'] ?? null, 'extension' => $metadata['extension'] ?? null];
                 if (count($rows) >= $limit) break;
             }

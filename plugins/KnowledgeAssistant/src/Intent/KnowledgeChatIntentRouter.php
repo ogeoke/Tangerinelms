@@ -9,6 +9,7 @@ final class KnowledgeChatIntentRouter
     public const CAPABILITY = 'capability';
     public const LMS_INFO = 'lms_info';
     public const OUT_OF_SCOPE = 'out_of_scope';
+    public const MY_LEARNING = 'my_learning';
     public const KNOWLEDGE_QUERY = 'knowledge_query';
 
     public function classify(string $message): string
@@ -40,6 +41,11 @@ final class KnowledgeChatIntentRouter
             || preg_match('/^(where (are|is|can i find|do i find|can i see) (my )?(courses|course catalogue|catalogue|certificates|competences|curricula|messages|communications|knowledge repository)|how do i access my (courses|certificates|competences|curricula|messages))$/u', $text)
             || in_array($text, ['what is the knowledge repository', 'what is this lms', 'where is the knowledge repository'], true)) {
             return self::LMS_INFO;
+        }
+
+        // the learner's own courses, deadlines, progress and certificates
+        if (\Plugin\KnowledgeAssistant\Learner\LearnerQuestionMatcher::match($message) !== null) {
+            return self::MY_LEARNING;
         }
 
         if (preg_match('/^(who is the president of .+|who won the world cup|what is the weather|what is the weather .+|write me a poem|solve (this )?(calculus|math) problem)$/u', $text)) {

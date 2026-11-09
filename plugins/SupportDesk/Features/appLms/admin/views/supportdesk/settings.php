@@ -96,6 +96,36 @@ echo getContentHeader('Support Desk', $breadcrumbs);
         <?php echo Form::closeForm(); ?>
     </section>
 
+    <section class="supportdesk-ticket-list supportdesk-settings-card sd-ai-settings" aria-labelledby="suggestions-heading">
+        <header class="supportdesk-ticket-list__header supportdesk-settings__header">
+            <h2 id="suggestions-heading"><i data-lucide="lightbulb" aria-hidden="true"></i> Answer Suggestions</h2>
+        </header>
+        <?php echo Form::openForm('suggestion_settings_form', 'index.php?r=alms/supportdesk/savesuggestionsettings', 'form-horizontal', false, 'multipart/form-data'); ?>
+        <div class="supportdesk-settings__body">
+            <label class="sd-ai-row">
+                <input type="checkbox" name="suggest_articles" value="1" <?php echo !empty($suggestArticles) ? 'checked' : ''; ?>>
+                <span><strong>Suggest knowledge base articles on a ticket</strong>
+                    <small>Agents who can reply see the articles of the knowledge base that match the ticket, found for the person who asked it. No AI is used.</small></span>
+            </label>
+            <label class="sd-ai-row">
+                <input type="checkbox" name="ai_draft" value="1" <?php echo !empty($aiDraft) ? 'checked' : ''; ?>>
+                <span><strong>Let agents ask AI for a draft reply</strong>
+                    <small>AI writes a first draft from the matching articles only. The agent reads and edits it; nothing is sent by itself. The subject and the description of the ticket
+                        (without e-mail addresses, phone numbers and web addresses) and the article passages are sent to the AI provider chosen in the AI settings, never a name.
+                        It counts against the monthly AI allowance, and without AI the articles stay.
+                        <?php echo empty($aiEngineReady) ? '<br><em>The AI engine is not active or not set up on this site, so no draft can be made yet.</em>' : ''; ?></small></span>
+            </label>
+            <div class="sd-cat-field">
+                <label for="ai_draft_per_hour" class="sd-field-label">AI drafts per agent per hour</label>
+                <input type="number" min="1" max="200" class="sd-control" name="ai_draft_per_hour" id="ai_draft_per_hour" value="<?php echo (int) ($aiDraftPerHour ?? 20); ?>">
+            </div>
+        </div>
+        <div class="sd-form-actions sd-form-actions--footer">
+            <button type="submit" class="sd-btn sd-btn--primary"><i class="bi bi-save"></i> Save Settings</button>
+        </div>
+        <?php echo Form::closeForm(); ?>
+    </section>
+
     <!-- ==================== SUPPORT EMAIL MODAL ==================== -->
     <div class="modal fade" id="supportEmailModal" tabindex="-1" role="dialog"
          aria-labelledby="supportEmailModalTitle" aria-hidden="true" style="background: hsla(0, 0%, 90%, 0.584);">

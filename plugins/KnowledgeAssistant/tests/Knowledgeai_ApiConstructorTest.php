@@ -55,7 +55,7 @@ final class Knowledgeai_ApiConstructorTest extends TestCase
             $constructor->getEndLine() - $constructor->getStartLine() + 1
         ));
 
-        $this->assertContains(
+        $this->assertStringContainsString(
             "_lms_ . '/lib/lib.permission.php'",
             $body,
             "Knowledge_ai_API::__construct() must require appLms/lib/lib.permission.php (matching api.course.php's precedent), or checkPerm() is undefined under api/rest.php's bootstrap."
@@ -76,6 +76,6 @@ final class Knowledgeai_ApiConstructorTest extends TestCase
         // still the one that defines checkPerm(), independent of whatever
         // stub other test files may have already registered in-process.
         $source = file_get_contents(_lms_ . '/lib/lib.permission.php');
-        $this->assertContains('function checkPerm(', $source);
+        $this->assertStringContainsString('function checkPerm(', $source);
     }
 }

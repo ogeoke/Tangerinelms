@@ -121,7 +121,7 @@ class CourserecoAlms extends Model
         $filterQuery = "";
 
         if (!empty($recommender)) {
-            $filterQuery .= " AND r.recommender_id = '$recommender' ";
+            $filterQuery .= ' AND r.recommender_id = ' . (int) $recommender . ' ';
         }
 
         //Calculate pagination OFFSET and LIMIT
@@ -165,7 +165,7 @@ class CourserecoAlms extends Model
             return [];
         }
 
-        $query = "SELECT * FROM learning_course_recommendations WHERE id=$id ";
+        $query = 'SELECT * FROM learning_course_recommendations WHERE id=' . (int) $id . ' ';
 
         $res = sql_query($query);
 
@@ -181,6 +181,11 @@ class CourserecoAlms extends Model
         if (empty($id)) {
             return false;
         }
+        // only the three statuses the table knows (a value from a request is never put in the query as it is)
+        if (!in_array($status, ['pending', 'accepted', 'rejected'], true)) {
+            return false;
+        }
+        $id = (int) $id;
         $currentDate = Date('Y-m-d H:i:s');
         $query = "UPDATE learning_course_recommendations SET status = '$status', updated_at = '$currentDate' WHERE id = $id";
         $res = sql_query($query);

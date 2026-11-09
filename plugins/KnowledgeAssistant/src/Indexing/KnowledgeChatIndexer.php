@@ -3,7 +3,6 @@
 namespace Plugin\KnowledgeAssistant\Indexing;
 
 use Plugin\KnowledgeRepository\KnowledgeService;
-use Plugin\KnowledgeRepository\KnowledgeTenantScope;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 
 final class KnowledgeChatIndexer
@@ -11,31 +10,35 @@ final class KnowledgeChatIndexer
     private $knowledge;
     private $chunks;
     private $extractor;
+    private $embeddings;
 
-    public function __construct(?KnowledgeService $knowledge = null, ?KnowledgeChatChunkRepository $chunks = null, ?KnowledgeFileTextExtractorInterface $extractor = null)
+    public function __construct(?KnowledgeService $knowledge = null, ?KnowledgeChatChunkRepository $chunks = null, ?KnowledgeFileTextExtractorInterface $extractor = null, ?KnowledgeChatEmbeddingIndexer $embeddings = null)
     {
+        $this->embeddings = $embeddings ?: new KnowledgeChatEmbeddingIndexer();
         $this->knowledge = $knowledge ?: KnowledgeService::getInstance();
         $this->chunks = $chunks ?: new KnowledgeChatChunkRepository();
         $this->extractor = $extractor ?: new KnowledgeFileTextExtractor();
     }
 
     /**
-     * The index holds every published item of every tenant; it runs without tenant rules because it is
-     * maintenance done for the platform (often inside an admin's request). Retrieval applies the asking user's
-     * tenant rules (DatabaseKnowledgeRetriever).
+     * @param bool $embed also make the embeddings (for search by meaning) of the item's new or changed chunks; a rebuild
+     *                    turns this off and makes them all at the end, in batches
      */
-    public function reindexItem(int $knowledgeItemId): bool
+    public function reindexItem(int $knowledgeItemId, bool $embed = true): bool
     {
         if ($knowledgeItemId <= 0) {
             return false;
         }
-        return KnowledgeTenantScope::system(function () use ($knowledgeItemId): bool {
-            $item = $this->knowledge->getVisibleItem($knowledgeItemId, false);
-            if ($item === null) {
-                return $this->removeItem($knowledgeItemId);
-            }
-            return $this->chunks->replaceItem($knowledgeItemId, $this->buildChunks($item));
-        });
+        $item = $this->knowledge->getVisibleItem($knowledgeItemId, false);
+        if ($item === null) {
+            return $this->removeItem($knowledgeItemId);
+        }
+        $ok = $this->chunks->replaceItem($knowledgeItemId, $this->buildChunks($item));
+        if ($ok && $embed) {
+            $this->embeddings->embedMissing(10.0, $knowledgeItemId);
+        }
+
+        return $ok;
     }
 
     public function removeItem(int $knowledgeItemId): bool
@@ -43,60 +46,17 @@ final class KnowledgeChatIndexer
         return $knowledgeItemId > 0 && $this->chunks->removeItem($knowledgeItemId);
     }
 
-    /**
-     * The index is shared by every tenant. The base Super Admin (or a single-tenant install) rebuilds all of it;
-     * a tenant's Super Admin rebuilds only the knowledge that tenant owns, never the shared index or another
-     * tenant's chunks.
-     */
     public function rebuildIndex(): array
     {
-        if (self::isTenantScoped()) {
-            return $this->indexOwnItems();
-        }
         $this->chunks->clear();
-        return $this->indexAllEligibleItems();
-    }
+        $result = $this->indexAllEligibleItems();
+        $this->embeddings->purge();
+        $result['embeddings'] = $this->embeddings->embedMissing(20.0);
 
-    /** Whether the current viewer is limited to their own tenant's knowledge. */
-    public static function isTenantScoped(): bool
-    {
-        return KnowledgeTenantScope::active() && !KnowledgeTenantScope::isPlatformAdmin();
-    }
-
-    /** Condition (alias ki, no leading AND) for the items the tenant viewer owns, '' when not tenant scoped. */
-    public static function ownItemsCondition(string $alias = 'ki'): string
-    {
-        return self::isTenantScoped() ? KnowledgeTenantScope::writeSql($alias) : '';
-    }
-
-    private function indexOwnItems(): array
-    {
-        $condition = self::ownItemsCondition();
-        $ids = [];
-        $res = sql_query('SELECT ki.id FROM knowledge_items ki WHERE ' . $condition);
-        while ($res && ($row = sql_fetch_assoc($res))) {
-            $ids[] = (int)$row['id'];
-        }
-        $indexed = 0;
-        $failed = [];
-        foreach ($ids as $id) {
-            try {
-                $this->reindexItem($id) ? ++$indexed : $failed[] = $id;
-            } catch (\Throwable $e) {
-                $failed[] = $id;
-            }
-        }
-        return ['indexed' => $indexed, 'failed' => $failed, 'stats' => $this->chunks->stats($condition)];
+        return $result;
     }
 
     public function indexAllEligibleItems(): array
-    {
-        return KnowledgeTenantScope::system(function (): array {
-            return $this->indexAllAsSystem();
-        });
-    }
-
-    private function indexAllAsSystem(): array
     {
         $indexed = 0;
         $failed = [];
@@ -105,7 +65,7 @@ final class KnowledgeChatIndexer
             $page = $this->knowledge->listItems(['public_only' => true], $start, 100, 'id', 'asc');
             foreach ($page['rows'] as $item) {
                 try {
-                    $this->reindexItem((int)$item['id']) ? ++$indexed : $failed[] = (int)$item['id'];
+                    $this->reindexItem((int)$item['id'], false) ? ++$indexed : $failed[] = (int)$item['id'];
                 } catch (\Throwable $e) {
                     $failed[] = (int)$item['id'];
                 }

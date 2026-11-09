@@ -15,6 +15,8 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 require_once dirname(__FILE__) . '/../../../../lib/TicketAuditLogger.php';
+require_once dirname(__FILE__) . '/../../../../lib/SupportdeskAssistant.php';
+require_once dirname(__FILE__) . '/../../../../lib/SupportdeskAudit.php';
 
 class SupportdeskAlmsController extends AlmsController
 {
@@ -534,6 +536,10 @@ class SupportdeskAlmsController extends AlmsController
             'viewPath' => $this->viewPath(),
             'supportEmails' => $supportEmails,
             'supportCC' => \Tangerine365\lib\Get::sett('supportdesk_supportcc', ''),
+            'suggestArticles' => SupportdeskAssistant::articlesOn(),
+            'aiDraft' => SupportdeskAssistant::draftOn(),
+            'aiDraftPerHour' => SupportdeskAssistant::perHour(),
+            'aiEngineReady' => SupportdeskAssistant::engineReady(),
             'analytics' => $analytics,
             'model' => $this->model
         ];
@@ -567,6 +573,110 @@ class SupportdeskAlmsController extends AlmsController
         $query = "UPDATE %adm_setting SET param_value = '" . sql_escape_string($cc) . "' WHERE param_name = 'supportdesk_supportcc'";
         sql_query($query);
 
+        Util::jump_to('index.php?r=alms/supportdesk/settings&res=ok');
+    }
+
+    /**
+     * Answer suggestions for a ticket (JSON, for the agents who may reply): the knowledge base articles that match it, and whether an AI draft can
+     * be asked for. Needs no AI.
+     */
+    public function suggest()
+    {
+        $ticket = $this->ticketForAssistant();
+        if ($ticket === null) {
+            return;
+        }
+        $articles = SupportdeskAssistant::articlesOn() ? SupportdeskAssistant::articles($ticket) : [];
+        $list = array_map(static function (array $a): array {
+            return ['id' => $a['id'], 'title' => $a['title'], 'type' => $a['type'], 'faq' => $a['faq'], 'snippet' => $a['snippet'], 'url' => $a['url']];
+        }, $articles);
+
+        echo $this->json->encode([
+            'success' => true,
+            'enabled' => SupportdeskAssistant::articlesOn(),
+            'articles' => $list,
+            'ai' => SupportdeskAssistant::aiAvailable(),
+        ]);
+    }
+
+    /**
+     * A first draft of the reply from the matching articles, written by AI (JSON). It is only a draft for the agent to read and edit; nothing is sent.
+     */
+    public function draftreply()
+    {
+        $ticket = $this->ticketForAssistant();
+        if ($ticket === null) {
+            return;
+        }
+        $agentId = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $ticketNumber = (string) $ticket['ticket_id'];
+        $articles = SupportdeskAssistant::articlesOn() ? SupportdeskAssistant::articles($ticket) : [];
+        $draft = SupportdeskAssistant::aiAvailable() && $articles ? SupportdeskAssistant::draft($ticket, $articles, $agentId) : null;
+
+        if ($draft === null) {
+            SupportdeskAudit::record('Support Desk AI Draft', 'An AI reply draft could not be made for a ticket', 'support_desk.ai_draft_created', $ticketNumber, [
+                'Reason' => !SupportdeskAssistant::aiAvailable() ? 'not available' : (!$articles ? 'no articles' : 'no usable answer'),
+            ], 'failed');
+            echo $this->json->encode(['success' => false, 'message' => 'No draft could be made now. The suggested articles are still there.']);
+
+            return;
+        }
+        SupportdeskAudit::record('Support Desk AI Draft', 'An AI reply draft was made for a ticket', 'support_desk.ai_draft_created', $ticketNumber, [
+            'Articles used' => count($draft['sources']),
+        ]);
+        echo $this->json->encode(['success' => true, 'html' => $draft['html'], 'sources' => $draft['sources']]);
+    }
+
+    /**
+     * The ticket for the suggestion calls, or null after answering that the call is not allowed. The agent must be able to reply and to see the ticket.
+     */
+    private function ticketForAssistant(): ?array
+    {
+        $ticketId = (string) ($this->requestObj['ticket_id'] ?? $this->queryString['id'] ?? '');
+        if ($ticketId === '' || !$this->can('reply') || !$this->model->canAccessTicket($ticketId)) {
+            http_response_code(403);
+            echo $this->json->encode(['success' => false, 'message' => 'Not allowed.']);
+
+            return null;
+        }
+        $ticket = $this->model->getTicket($ticketId, false);
+        if (empty($ticket)) {
+            http_response_code(404);
+            echo $this->json->encode(['success' => false, 'message' => 'Ticket not found.']);
+
+            return null;
+        }
+
+        return $ticket;
+    }
+
+    /** Saves the three settings of the answer suggestions (Settings page, administrators who may manage settings). */
+    public function savesuggestionsettings()
+    {
+        if (!$this->can('manage_settings')) {
+            $this->denyAccess();
+            return;
+        }
+        \Plugin\SupportDesk\Plugin::ensureSuggestionSettings();
+        $new = [
+            'supportdesk_suggest_articles' => !empty($this->requestObj['suggest_articles']) ? 'on' : 'off',
+            'supportdesk_ai_draft' => !empty($this->requestObj['ai_draft']) ? 'on' : 'off',
+            'supportdesk_ai_draft_per_hour' => (string) max(1, min(200, (int) ($this->requestObj['ai_draft_per_hour'] ?? 20))),
+        ];
+        $old = [];
+        foreach ($new as $name => $value) {
+            $old[$name] = (string) \Tangerine365\lib\Get::sett($name, '');
+            sql_query("UPDATE %adm_setting SET param_value = '" . sql_escape_string($value) . "' WHERE param_name = '" . $name . "'");
+        }
+        $labels = [
+            'supportdesk_suggest_articles' => 'Suggested articles',
+            'supportdesk_ai_draft' => 'AI reply draft',
+            'supportdesk_ai_draft_per_hour' => 'AI drafts per agent per hour',
+        ];
+        $changes = class_exists('Tangerine365\\lib\\Audit\\AuditLog') ? \Tangerine365\lib\Audit\AuditLog::diff($old, $new, ['labels' => $labels]) : [];
+        if ($changes) {
+            SupportdeskAudit::record('Support Desk Suggestion Settings', 'The settings of the Support Desk answer suggestions were changed', 'support_desk.settings_changed', null, [], 'success', $changes);
+        }
         Util::jump_to('index.php?r=alms/supportdesk/settings&res=ok');
     }
 

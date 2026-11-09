@@ -68,14 +68,14 @@
                                         <div class="input-group-text">
                                         <input class="check filled-in mt-0" type="checkbox" id="hide_price" name="hide_price" value="1"
                                             <?php echo isset($package['hide_price']) && $package['hide_price'] ? 'checked' : ''; ?>>
-                                            <label class="form-check-label ms-2 mb-0" for="hide_price">Hide Price</label>
+                                            <label class="form-check-label ms-2 mb-0" for="hide_price"><?= help_tip_label('Hide Price', 'Hides the price of this package.') ?></label>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label class="fw-700 fs-16 form-label" for="annual_discount">Annual Discount(%)</label>
+                                    <label class="fw-700 fs-16 form-label" for="annual_discount"><?= help_tip_label('Annual Discount(%)', 'The percentage off the price when a customer pays yearly. Leave empty for no discount.') ?></label>
                                     <div class="input-group">
                                         <span class="input-group-text"><i class="ti-cut"></i></span>
                                     <input type="number" class="form-control" id="annual_discount" name="annual_discount"
@@ -138,7 +138,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label class="fw-700 fs-16 form-label" for="support_level">Support Level</label>
+                                    <label class="fw-700 fs-16 form-label" for="support_level"><?= help_tip_label('Support Level', 'The support level included with this package. Basic is the default.') ?></label>
                                     <select class="form-control" id="support_level" name="support_level">
                                     <option value="basic" <?php echo isset($package['support_level']) && $package['support_level'] == 'basic' ? 'selected' : ''; ?>>Basic</option>
                                     <option value="priority" <?php echo isset($package['support_level']) && $package['support_level'] == 'priority' ? 'selected' : ''; ?>>Priority</option>
@@ -166,7 +166,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label class="fw-700 fs-16 form-label" for="is_trial">Trial Package</label>
+                                    <label class="fw-700 fs-16 form-label" for="is_trial"><?= help_tip_label('Trial Package', 'Makes this a trial package. Set its length in days in the Trial Duration field.') ?></label>
                                     <select class="form-control" id="is_trial" name="is_trial">
                                         <option value="0" <?php echo isset($package['is_trial']) && !$package['is_trial'] ? 'selected' : ''; ?>>No</option>
                                         <option value="1" <?php echo isset($package['is_trial']) && $package['is_trial'] ? 'selected' : ''; ?>>Yes</option>

@@ -182,7 +182,7 @@
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label>Upload CSV (Emails only):</label>
+                    <label><?= help_tip_label('Upload CSV (Emails only):', 'A .csv file of email addresses. Each address gets its own result in the upload report.') ?></label>
                     <input type="file" name="csv_file" accept=".csv" class="form-control" required>
                 </div>
                 <div class="form-group mt-2">

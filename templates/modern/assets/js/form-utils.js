@@ -40,7 +40,9 @@
     }
 
     function ensureHidden(form, name, value) {
-        const prev = form.querySelector('input[name="' + name + '"]');
+        // only an earlier hidden copy: the submit button shares this name, and
+        // removing it made the Sign in button vanish on every submit
+        const prev = form.querySelector('input[type="hidden"][name="' + name + '"]');
         if (prev) prev.remove();
         const input = document.createElement("input");
         input.type = "hidden";
@@ -99,9 +101,14 @@
                 // form.submit() drops the clicked button, which handlers check by name
                 if (evt.submitter && evt.submitter.name) ensureHidden(form, evt.submitter.name, evt.submitter.value);
                 // never fall back to sending the password in cleartext
+                const fail = () => {
+                    alert(INSECURE_MSG);
+                    // a page script may have disabled the button while signing in
+                    form.querySelectorAll('[type="submit"]:disabled').forEach(btn => { btn.disabled = false; });
+                };
                 handleFormSubmit(form)
-                    .then(ok => ok ? form.submit() : alert(INSECURE_MSG))
-                    .catch(() => alert(INSECURE_MSG));
+                    .then(ok => ok ? form.submit() : fail())
+                    .catch(fail);
             }, {passive: false});
         });
     }

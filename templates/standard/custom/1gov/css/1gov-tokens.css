@@ -1,0 +1,262 @@
+/*
+ * 1Gov design tokens.
+ *
+ * Values are taken from the live Gov ECMS stylesheet (shadcn/ui on Tailwind,
+ * root font size 15px) and cross-checked against Gov Mail. See ../README.md.
+ *
+ * Everything is scoped to body.theme-1gov, which base.html.twig only renders
+ * when Util_use1GovBranding() is true. The second half of this file re-points
+ * the LMS's existing variables (--color-*, --theme-*, --bs-*, --onegov-*) at
+ * these tokens, so shared stylesheets pick up the 1Gov palette without any
+ * selector of theirs being overridden.
+ */
+
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The rem scale of every 1Gov app: ECMS sets html { font-size: 15px }. */
+html:has(> body.theme-1gov) {
+  font-size: 15px;
+}
+
+body.theme-1gov {
+  /* ---- Typography ---- */
+  --og-font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --og-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --og-text-xs: 0.75rem;      /* 11.25px  badges, captions, sidebar group labels */
+  --og-text-sm: 0.875rem;     /* 13.125px controls, tables, body copy */
+  --og-text-base: 1rem;       /* 15px     card and dialog titles, page titles */
+  --og-text-lg: 1.125rem;     /* 16.875px */
+  --og-text-xl: 1.25rem;      /* 18.75px  dashboard greeting */
+  --og-text-2xl: 1.5rem;      /* 22.5px   stat values */
+  --og-weight-normal: 400;
+  --og-weight-medium: 500;
+  --og-weight-semibold: 600;
+  --og-weight-bold: 700;
+  --og-leading: 1.5;
+
+  /* ---- Shape ---- */
+  --og-radius: 0.625rem;                       /* 9.375px  lg: buttons, inputs, cards */
+  --og-radius-md: calc(var(--og-radius) - 2px); /* 7.375px  nav items, menu items */
+  --og-radius-sm: calc(var(--og-radius) - 4px); /* 5.375px  badges, checkboxes */
+  --og-radius-xl: 0.75rem;                     /* 11.25px  cards, stat cards, table panels */
+  --og-radius-dialog: 1rem;                    /* 15px     dialogs */
+
+  /* ---- Sizing ---- */
+  --og-control-h: 2rem;       /* 30px buttons, inputs, selects */
+  --og-control-h-sm: 1.75rem; /* 26.25px */
+  /* Sidebar menu, measured from Gov ECMS and Gov InMail (shadcn sidebar):
+     2rem items with no gap between them, 0.5rem group padding, 2rem labels. */
+  --og-nav-item-h: 2rem;      /* 30px items and section labels */
+  --og-nav-item-px: 0.5rem;   /* link padding: icon starts 1rem from the sidebar edge */
+  --og-nav-inset: 0.5rem;     /* group padding: side margin around each item */
+  --og-nav-group-gap: 1rem;   /* above a section label: two group paddings */
+  --og-nav-gap: 0.5rem;       /* icon to label (gap-2) */
+  --og-nav-sub-indent: 0.875rem; /* submenu guide line (mx-3.5) */
+  --og-nav-sub-item-h: 1.75rem;  /* submenu items (h-7) */
+  --og-header-h: 3.25rem;     /* ~49px, rendered at 52px with its border */
+  --og-rail-w: 62px;          /* app switcher rail */
+  --og-sidebar-w: 232px;      /* module sidebar */
+  --og-sidebar-w-mobile: 18rem; /* 270px off-canvas drawer below 992px (shadcn SIDEBAR_WIDTH_MOBILE) */
+  --og-icon: 1rem;            /* 15px lucide size-4 */
+  --og-icon-sm: 0.875rem;
+  --og-gap: 1rem;             /* page gutter */
+  --og-focus-ring: 0 0 0 3px rgb(166 166 166 / 0.5);
+
+  /* ---- Light palette (ECMS :root) ---- */
+  --og-background: #fafafa;
+  --og-foreground: #171717;
+  --og-card: #fafafa;
+  --og-popover: #fafafa;
+  --og-primary: #177248;
+  --og-primary-hover: #135f3c;
+  --og-primary-foreground: #fafafa;
+  --og-primary-soft: rgb(23 114 72 / 0.1);
+  --og-primary-text: #177248; /* primary used as text on neutral surfaces */
+  --og-secondary: #ededed;
+  --og-secondary-foreground: #333333;
+  --og-muted: #ededed;
+  --og-muted-foreground: #737373;
+  --og-accent: #e6e6e6;
+  --og-accent-foreground: #333333;
+  --og-border: #d9d9d9;
+  --og-border-subtle: #e5e7eb;
+  --og-input: #d9d9d9;
+  --og-ring: #a6a6a6;
+  --og-sidebar: #f5f5f5;
+  --og-sidebar-foreground: #333333;
+  --og-sidebar-accent: #e6e6e6;
+  --og-success: #248f4f;
+  --og-success-soft: rgb(36 143 79 / 0.1);
+  --og-warning: #f59f0a;
+  --og-warning-soft: rgb(245 159 10 / 0.12);
+  --og-destructive: #ef4444;
+  --og-destructive-soft: rgb(239 68 68 / 0.1);
+  --og-info: #3c83f6;
+  --og-info-soft: rgb(60 131 246 / 0.1);
+  --og-overlay: rgb(0 0 0 / 0.1);
+  --og-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --og-shadow-popover: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --og-chart-1: #177248;
+  --og-chart-2: #26bf79;
+  --og-chart-3: #ec9c13;
+  --og-chart-4: #e05269;
+  --og-chart-5: #8c4dcb;
+  /* ECMS stat card gradients (Tailwind emerald/blue/orange/amber stops) */
+  --og-gradient-green: linear-gradient(to left bottom, #059669, #34d399);
+  --og-gradient-blue: linear-gradient(to left bottom, #2563eb, #60a5fa);
+  --og-gradient-orange: linear-gradient(to left bottom, #f97316, #fb923c);
+  --og-gradient-amber: linear-gradient(to left bottom, #f59e0b, #fbbf24);
+
+  font-family: var(--og-font-sans);
+}
+
+/* ---- Dark palette (ECMS .dark), set by script/theme.js on <html> and <body> ---- */
+html[data-theme="dark"] body.theme-1gov,
+body.theme-1gov.dark-skin {
+  --og-background: #171717;
+  --og-foreground: #f5f5f5;
+  --og-card: #1f1f1f;
+  --og-popover: #1f1f1f;
+  --og-primary: #168853;
+  --og-primary-hover: #1a9d60;
+  --og-primary-foreground: #fafafa;
+  --og-primary-soft: rgb(22 136 83 / 0.18);
+  /* #168853 on the dark sidebar is 3.9:1; emerald-400 keeps active text legible. */
+  --og-primary-text: #34d399;
+  --og-secondary: #2e2e2e;
+  --og-secondary-foreground: #e6e6e6;
+  --og-muted: #2e2e2e;
+  --og-muted-foreground: #8c8c8c;
+  --og-accent: #383838;
+  --og-accent-foreground: #e6e6e6;
+  --og-border: #333333;
+  --og-border-subtle: #2e2e2e;
+  --og-input: #333333;
+  --og-ring: #737373;
+  --og-sidebar: #1c1c1c;
+  --og-sidebar-foreground: #cccccc;
+  --og-sidebar-accent: #2e2e2e;
+  --og-success: #39ac67;
+  --og-success-soft: rgb(57 172 103 / 0.16);
+  --og-warning: #eea62b;
+  --og-warning-soft: rgb(238 166 43 / 0.16);
+  --og-destructive: #da3e3e;
+  --og-destructive-soft: rgb(218 62 62 / 0.16);
+  --og-info: #5593f7;
+  --og-info-soft: rgb(85 147 247 / 0.16);
+  --og-overlay: rgb(0 0 0 / 0.5);
+  --og-chart-1: #168853;
+  --og-chart-2: #91edc3;
+  --og-focus-ring: 0 0 0 3px rgb(115 115 115 / 0.5);
+}
+
+/*
+ * Bridge to the LMS's own variables. Body-level declarations beat :root ones
+ * (theme.css, Layout_getCssVariables(), the legacy 1gov.css) for everything
+ * inside <body>, and the two-class selectors outrank theme.css's
+ * body.light-skin / body.dark-skin blocks.
+ */
+body.theme-1gov,
+html[data-theme="dark"] body.theme-1gov,
+body.theme-1gov.light-skin,
+body.theme-1gov.dark-skin {
+  --color-primary: var(--og-primary);
+  --color-primary-hover: var(--og-primary-hover);
+  --color-primary-dark: var(--og-primary-hover);
+  --color-primary-text: var(--og-primary-foreground);
+  --color-primary-light: var(--og-primary-soft);
+  --color-primary-lighter: var(--og-primary-soft);
+  --color-primary-selected: var(--og-primary-soft);
+  --color-primary-color-light: var(--og-primary-soft);
+  --color-secondary: var(--og-primary);
+  --color-secondary-light: var(--og-muted);
+  --color-positive: var(--og-success);
+  --color-success: var(--og-success);
+  --color-negative: var(--og-destructive);
+  --color-delete: var(--og-destructive);
+  --color-warning: var(--og-warning);
+  --color-info: var(--og-info);
+  --color-dark: var(--og-foreground);
+  --color-heading: var(--og-foreground);
+  --color-wrapper-text: var(--og-foreground);
+  --color-wrapper-bg: var(--og-background);
+  --color-ui-grey: var(--og-border);
+  --color-ui-riverstone: var(--og-sidebar);
+  --color-wolf-grey: var(--og-muted-foreground);
+  --color-grey: var(--og-muted);
+
+  --onegov-header-height: var(--og-header-h);
+  --onegov-govapps-width: var(--og-rail-w);
+  --onegov-lmsmenu-width: var(--og-sidebar-w);
+  --onegov-sidebar-width: calc(var(--og-rail-w) + var(--og-sidebar-w));
+  --onegov-border-color: var(--og-border);
+  --onegov-sidebar-bg: var(--og-sidebar);
+  --onegov-sidebar-bg2: var(--og-sidebar);
+
+  --theme-background: var(--og-background);
+  --theme-surface: var(--og-card);
+  --theme-surface-raised: var(--og-popover);
+  --theme-surface-muted: var(--og-muted);
+  --theme-text: var(--og-foreground);
+  --theme-text-muted: var(--og-muted-foreground);
+  --theme-heading: var(--og-foreground);
+  --theme-border: var(--og-border);
+  --theme-control: transparent;
+  --theme-control-text: var(--og-foreground);
+  --theme-header: var(--og-background);
+  --theme-header-control: transparent;
+  --theme-sidebar: var(--og-sidebar);
+  --theme-sidebar-surface: var(--og-sidebar);
+  --theme-primary-contrast: var(--og-primary);
+  --theme-primary-text: var(--og-primary-text);
+  --theme-primary-soft: var(--og-primary-soft);
+  --theme-danger: var(--og-destructive);
+  --theme-danger-soft: var(--og-destructive-soft);
+  --theme-chart-text: var(--og-muted-foreground);
+  --theme-chart-grid: var(--og-border);
+
+  --bs-body-font-family: var(--og-font-sans);
+  --bs-body-font-size: var(--og-text-sm);
+  --bs-body-bg: var(--og-background);
+  --bs-body-color: var(--og-foreground);
+  --bs-emphasis-color: var(--og-foreground);
+  --bs-secondary-color: var(--og-muted-foreground);
+  --bs-heading-color: var(--og-foreground);
+  --bs-border-color: var(--og-border);
+  --bs-border-radius: var(--og-radius);
+  --bs-border-radius-sm: var(--og-radius-sm);
+  --bs-border-radius-lg: var(--og-radius);
+  --bs-link-color: var(--og-primary);
+  --bs-link-hover-color: var(--og-primary-hover);
+  --bs-primary: var(--og-primary);
+  --bs-primary-rgb: 23, 114, 72;
+  --bs-success: var(--og-success);
+  --bs-danger: var(--og-destructive);
+  --bs-warning: var(--og-warning);
+  --bs-info: var(--og-info);
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--og-foreground);
+  --bs-table-border-color: var(--og-border);
+  --bs-table-striped-bg: transparent;
+  --bs-table-hover-bg: var(--og-muted);
+  --bs-table-hover-color: var(--og-foreground);
+}
+
+html[data-theme="dark"] body.theme-1gov,
+body.theme-1gov.dark-skin {
+  --bs-primary-rgb: 22, 136, 83;
+}

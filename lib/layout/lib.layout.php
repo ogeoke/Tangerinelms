@@ -140,6 +140,10 @@ class Layout
 
     public static function getRobotsMeta(?string $requestUri = null, ?string $scriptName = null): string
     {
+        if (defined('_verifycert_') && ($_GET['r'] ?? '') === _verifycert_) {
+            return 'noindex,nofollow,noarchive';
+        }
+
         return self::isIndexableSeoRoute($requestUri, $scriptName) ? 'index,follow' : 'noindex,follow';
     }
 
@@ -1225,7 +1229,7 @@ class Layout
      * true when the instance is 1Gov AND the request either originates from
      * the 1Gov portal, or we're in a local/dev environment (no gateway header).
      */
-    private static function use1GovBranding(): bool
+    public static function use1GovBranding(): bool
     {
         return \Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()
             && (is1GovSource() || self::isDev());

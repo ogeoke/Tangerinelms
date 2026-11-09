@@ -2,37 +2,36 @@
 
 include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
-echo getTitleArea(Lang::t('_MY_CERTIFICATE', 'certificate'));
+$certIcon = static function (string $name): string {
+    return '<i data-lucide="' . $name . '" aria-hidden="true"></i>';
+};
+echo '<div class="cert-head"><h1 class="cert-heading">' . Lang::t('_MY_CERTIFICATE', 'certificate') . '</h1><p class="cert-subtitle">' . Lang::t('_CERT_PAGE_SUBTITLE', 'certificate') . '</p></div>';
 
 $cert_columns = [
     ['key' => 'on_date', 'label' => Lang::t('_DATE'), 'className' => 'min-cell', 'sortable' => true],
     ['key' => 'code', 'label' => Lang::t('_CODE')],
     ['key' => 'course_name', 'label' => Lang::t('_COURSE', 'certificate')],
     ['key' => 'cert_name', 'label' => Lang::t('_CERTIFICATE_NAME', 'course')],
-    ['key' => 'date_complete', 'label' => Lang::t('_DATE_COMPLETE', 'certificate')],
-    ['key' => 'download', 'label' => Lang::t('_TAKE_A_COPY', 'certificate'), 'className' => 'img-cell'],
+    ['key' => 'date_complete', 'label' => Lang::t('_CERT_COL_COURSE_COMPLETED', 'certificate')],
+    ['key' => 'download', 'label' => Lang::t('_CERT_COL_DOWNLOAD', 'certificate'), 'className' => 'img-cell'],
 ];
 
 // tabs
 $selected_tab = Tangerine365\lib\Get::req('current_tab', DOTY_STRING, 'cert');
-$tabs_header = '<ul class="nav nav-tabs" role="tablist">
-                    <li role="presentation" class="active" ' . ($selected_tab == 'cert' ? ' class="selected"' : '') . '>
-                        <a href="#cert" aria-controls="cert" role="tab" data-toggle="tab"><em>' . Lang::t('_CERTIFICATE', 'menu') . '</em>
-                        </a>
-                    </li>
-                    <li role="presentation" ' . ($selected_tab == 'meta' ? ' class="selected"' : '') . '>
-                        <a href="#meta" aria-controls="meta" role="tab" data-toggle="tab"><em>' . Lang::t('_TITLE_META_CERTIFICATE', 'certificate') . '</em>
-                        </a>
-                    </li>
-               </ul>';
+$tabs_header = '<ul class="nav nav-tabs cert-tabs" role="tablist">'
+    . '<li role="presentation" class="' . ($selected_tab == 'cert' ? 'active' : '') . '"><a href="#cert" aria-controls="cert" role="tab" data-toggle="tab">' . $certIcon('award') . ' <em>' . Lang::t('_CERT_TAB_CERTS', 'certificate') . '</em></a></li>'
+    . '<li role="presentation" class="' . ($selected_tab == 'meta' ? 'active' : '') . '"><a href="#meta" aria-controls="meta" role="tab" data-toggle="tab">' . $certIcon('file-text') . ' <em>' . Lang::t('_CERT_TAB_META', 'certificate') . '</em></a></li>'
+    . '</ul>';
 
 ?>
 
-    <div class="std_block">
+    <div class="std_block cert-page">
         <?php echo $tabs_header; ?>
         <div class="tab-content">
             <div role="tabpanel" class="tab-pane fade in <?php echo ($selected_tab == 'cert' ? ' active show ' : '');?>" id="cert">
-                <table class="table table-striped table-bordered display" style="width:100%" id="mycertificates">
+                <div class="cert-card">
+                <h2 class="cert-card-title"><?php echo Lang::t('_CERT_TITLE_CERTS', 'certificate'); ?> <span id="cert-count"></span></h2>
+                <table class="table display cert-table" style="width:100%" id="mycertificates">
                   <thead>
                     <tr><?php
                       foreach ($cert_columns as $column) {?>
@@ -41,11 +40,16 @@ $tabs_header = '<ul class="nav nav-tabs" role="tablist">
                     </tr>
                   </thead>
                 </table>
+                </div>
             </div><!-- close tabs -->
 
             <div role="tabpanel" class="tab-pane fade in <?php echo ($selected_tab == 'meta' ? ' active show ' : '');?>" id="meta">
-                    <table class="table table-striped table-bordered display" style="width:100%" id="mymetacertificates">
+                    <div class="cert-card">
+                    <h2 class="cert-card-title"><?php echo Lang::t('_CERT_TITLE_META', 'certificate'); ?> <span id="meta-count"></span></h2>
+                    <table class="table display cert-table" style="width:100%" id="mymetacertificates">
                     </table>
+                    </div>
+                    <p class="cert-note"><?php echo Lang::t('_CERT_META_NOTE', 'certificate'); ?></p>
             </div> <!-- close tabs -->
         </div> <!-- close content -->
     </div> <!-- close std_block -->
@@ -61,22 +65,31 @@ $("body").on("click", "#pdf_download", function () {
 $(function() {
   var tableId = '#mycertificates';
   var languageObj = {
-                    'sInfo' :"<?php echo Lang::t('_FROM'); ?> _START_  <?php echo Lang::t('_TO'); ?> _END_ <?php echo Lang::t('_OF'); ?>   _TOTAL_ ",
+                    'sInfo' : <?php echo json_encode(Lang::t('_CERT_SHOWING_CERTS', 'certificate')); ?>,
                     'infoEmpty': '',
+                    'sSearch': <?php echo json_encode(Lang::t('_CERT_SEARCH_CERTS', 'certificate')); ?>,
+                    'searchPlaceholder': <?php echo json_encode(Lang::t('_CERT_SEARCH_CERTS_PLACEHOLDER', 'certificate')); ?>,
                     'sEmptyTable' : '<?php echo Lang::t('_NO_CERT_AVAILABLE', 'certificate'); ?> '
                  }
+  var metaLanguageObj = Object.assign({}, languageObj, {
+                    'sInfo' : <?php echo json_encode(Lang::t('_CERT_SHOWING_META', 'certificate')); ?>,
+                    'sSearch': <?php echo json_encode(Lang::t('_CERT_SEARCH_META', 'certificate')); ?>,
+                    'searchPlaceholder': <?php echo json_encode(Lang::t('_CERT_SEARCH_META_PLACEHOLDER', 'certificate')); ?>
+                 });
 
 
   $(tableId).FormaTable({
     processing: true,
     serverSide: true,
-    scrollX: true,
+    scrollX: false,
+    autoWidth: false,
     order: [[ 0, "asc" ]],
     ajax: {
       url: 'ajax.server.php?r=mycertificate/getMyCertificates',
       type: "POST",
       complete: function(json) {},
     },
+    drawCallback: function () { try { $('#cert-count').text('(' + $('#mycertificates').DataTable().page.info().recordsTotal + ')'); } catch (e) {} if (window.lucide) { lucide.createIcons(); } },
     language:languageObj
   });
 
@@ -88,25 +101,28 @@ $(function() {
        { data: 'id_certificate', title: 'id_certificate', sortable: false, visible: false, searchable: false },
        { data: 'idAssociation', title: 'idAssociation', sortable: false, visible: false, searchable: false },
        { data: 'on_date', title: '<?php echo Lang::t('_DATE'); ?>', sortable: true, visible: true, searchable: false, render: function(data){
-           if (data !=  '' && data != '0000/00/00') {
-               d = new Date(data)
-               return d.toLocaleDateString()
+           // an empty or zero date, or one that is not a date (or is 1970), is shown as nothing
+           if (data && !/^0{4}[-\/]0{2}[-\/]0{2}/.test(data)) {
+               var d = new Date(data);
+               if (!isNaN(d.getTime()) && d.getFullYear() > 1970) {
+                   return d.toLocaleDateString();
+               }
            }
            return '';
        }},
        { data: 'code', title: '<?php echo Lang::t('_CODE'); ?>', sortable: true, visible: true, searchable: false },
        { data: 'name', title: '<?php echo Lang::t('_CERTIFICATE_NAME', 'course'); ?>', sortable: true, visible: true, searchable: true },
        { data: 'course_name', title: '<?php echo Lang::t('_COURSES'); ?>', sortable: true, visible: true, searchable: true, render: function(data){return data.split("|").join("<br>");} },
-       { data: 'path_name', title: '<?php echo Lang::t('_COURSEPATH'); ?>', sortable: true, visible: true, searchable: true, render: function(data){return data.split("|").join("<br>");} },
-       { data: 'cert_file', title: '<?php echo Lang::t('_TAKE_A_COPY', 'certificate'); ?>',
+       { data: 'path_name', title: '<?php echo Lang::t('_CERT_COL_CURRICULA', 'certificate'); ?>', sortable: true, visible: true, searchable: true, render: function(data){return data.split("|").join("<br>");} },
+       { data: 'cert_file', title: '<?php echo Lang::t('_CERT_COL_DOWNLOAD', 'certificate'); ?>',
                 sortable: false, visible: true, searchable: false, render: function(data, type, row){
                     if(row.on_date){
-                        return  `<div class="btn-group mb-5">
-                                    <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate( <?php echo $this->id_user; ?>, 0, ${row.id_certificate}, 'pdf',  ${row.idAssociation} );">
+                        return  `<div class="cert-actions">
+                                    <button type="button" class="cert-btn" onclick="download_certificate( <?php echo $this->id_user; ?>, 0, ${row.id_certificate}, 'pdf',  ${row.idAssociation} );">
                                         <i data-lucide="file-text"></i> PDF
                                     </button>
-                                    <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate( <?php echo $this->id_user; ?>, 0, ${row.id_certificate}, 'png',  ${row.idAssociation} );">
-                                        <i data-lucide="file-image"></i> PNG
+                                    <button type="button" class="cert-btn" onclick="download_certificate( <?php echo $this->id_user; ?>, 0, ${row.id_certificate}, 'png',  ${row.idAssociation} );">
+                                        <i data-lucide="image"></i> PNG
                                     </button>
                                 </div>`;
                     }else{
@@ -117,13 +133,26 @@ $(function() {
                     }
        }}
        ],
-       language:languageObj
+       drawCallback: function () { try { $('#meta-count').text('(' + $('#mymetacertificates').DataTable().page.info().recordsTotal + ')'); } catch (e) {} if (window.lucide) { lucide.createIcons(); } },
+       scrollX: false,
+       autoWidth: false,
+       language:metaLanguageObj
 
 
   })
 
 
 });
+// the icons of the buttons are made as the rows are drawn
+(function () {
+    var page = document.querySelector('.cert-page'), timer = null;
+    if (!page || !window.MutationObserver) { return; }
+    new MutationObserver(function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { if (window.lucide && page.querySelector('i[data-lucide]')) { lucide.createIcons(); } }, 40);
+    }).observe(page, { childList: true, subtree: true });
+})();
+
 function download_certificate(id_user, id_course, id_certificate, type, id_association = 0) {
     const authenticReq = '<?php echo Util::getSignature(); ?>';
 
@@ -213,6 +242,15 @@ function download_certificate(id_user, id_course, id_certificate, type, id_assoc
                     quality: 1,
                     multiplier: scaleFactor
                 });
+
+                // a copy for the server, in the formats it still needs (Certificate storage settings)
+                if (window.CertificateStore) {
+                    CertificateStore.save({certificate_id: id_certificate, course_id: id_course, user_id: id_user, id_association: id_association}, data.store_formats, imgData, function () {
+                        const copy = new jsPDF({orientation: orientation, unit: 'px', format: [pdfWidth, pdfHeight], compress: true});
+                        copy.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+                        return copy.output('blob');
+                    }, authenticReq);
+                }
 
                 if (type === 'pdf') {
                     const pdf = new jsPDF({

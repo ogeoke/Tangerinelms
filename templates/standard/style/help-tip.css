@@ -1,0 +1,60 @@
+/* A small "i" beside a field name. Hover or keyboard focus shows the text (CSS only).
+   A tap or Enter opens it, see script/help-tip.js. Markup: help_tip_label() in lib/lib.template.php. */
+
+.help-tip-title {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem
+}
+
+.help-tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 1px solid #98a2b3;
+    border-radius: 50%;
+    background: #fff;
+    color: #475467;
+    font: 700 .75rem/1 Georgia, serif;
+    cursor: help
+}
+
+.help-tip:hover,
+.help-tip:focus-visible,
+.help-tip.is-open {
+    background: var(--color-primary, #3b6d2a);
+    border-color: var(--color-primary, #3b6d2a);
+    color: #fff
+}
+
+.help-tip__bubble {
+    display: none;
+    position: absolute;
+    top: calc(100% + .3rem);
+    left: 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    width: min(340px, 86vw);
+    padding: .6rem .75rem;
+    border-radius: 6px;
+    background: #1d2939;
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    box-shadow: 0 6px 18px rgba(16, 24, 40, .25);
+    pointer-events: none
+}
+
+.help-tip:hover + .help-tip__bubble,
+.help-tip:focus-visible + .help-tip__bubble,
+.help-tip.is-open + .help-tip__bubble {
+    display: block
+}

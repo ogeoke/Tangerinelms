@@ -7,7 +7,8 @@ require_once _base_ . '/api/lib/lib.api.php';
 /**
  * Endpoints other 1Gov applications call on the LMS (see api/routes.php):
  * POST /api/ecms/webhook  events from Gov ECMS, authenticated by their signature
- * GET  /api/courses       the course list of the caller's ministry for Gov PMS, authenticated by a 1Gov SSO token
+ * GET  /api/courses       the course list of a ministry for Gov PMS, authenticated by a 1Gov SSO token (the user's ministry)
+ *                         or, when no one is signed in, by a service token with a Tenant-ID header naming the ministry
  */
 class Integration_API extends API
 {
@@ -77,22 +78,11 @@ class Integration_API extends API
         require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
         require_once _lms_ . '/lib/lib.course.php';
 
-        $authorization = (string) $this->request->headers->get('Authorization', '');
-        if (!preg_match('/^Bearer\s+(\S+)$/i', $authorization, $matches)) {
-            return $this->failure(401, 'A 1Gov token is required');
+        $ministry = $this->callerMinistry();
+        if (isset($ministry['success'])) {
+            return $ministry;
         }
-
-        $sso = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
-        $user = $sso->validateToken($matches[1]);
-        if ($user === null) {
-            return $this->failure(401, 'The 1Gov token was rejected');
-        }
-
-        $tenant = (string) ($user['tenantId'] ?? '');
-        $idOrg = $tenant !== '' ? (int) $sso->getOrgIdByTenantId($tenant) : 0;
-        if ($idOrg <= 0) {
-            return $this->failure(403, 'This ministry is not set up on the LMS');
-        }
+        [$idOrg, $tenant] = $ministry;
 
         $page = max(1, (int) ($params['page'] ?? 1));
         $limit = min(self::MAX_LIMIT, max(1, (int) ($params['limit'] ?? self::DEFAULT_LIMIT)));
@@ -115,6 +105,38 @@ class Integration_API extends API
         }
 
         return ['success' => true, 'courses' => $courses, 'meta' => ['page' => $page, 'limit' => $limit, 'total' => (int) $total]];
+    }
+
+    /** @return array [LMS org id, 1Gov tenant id] of the ministry the caller may read, or a failure response */
+    private function callerMinistry(): array
+    {
+        $authorization = (string) $this->request->headers->get('Authorization', '');
+        if (!preg_match('/^Bearer\s+(\S+)$/i', $authorization, $matches)) {
+            return $this->failure(401, 'A 1Gov token or service token is required');
+        }
+
+        if (RestAPI::serviceTokenIsValid($matches[1], (string) \EnvUtil::getEnv('API_SERVICE_TOKENS'))) {
+            $tenant = trim((string) $this->request->headers->get('Tenant-ID', ''));
+            if ($tenant === '') {
+                return $this->failure(400, 'Tenant-ID is required with a service token');
+            }
+            $safeTenant = sql_escape_string($tenant);
+            $res = sql_query("SELECT orgId, domain FROM core_domain_configs WHERE domain = '$safeTenant' OR ecms_tenant_id = '$safeTenant'");
+            $row = $res ? sql_fetch_assoc($res) : false;
+
+            return $row ? [(int) $row['orgId'], (string) $row['domain']] : $this->failure(403, 'This ministry is not set up on the LMS');
+        }
+
+        $sso = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
+        $user = $sso->validateToken($matches[1]);
+        if ($user === null) {
+            return $this->failure(401, 'The token was rejected');
+        }
+
+        $tenant = (string) ($user['tenantId'] ?? '');
+        $idOrg = $tenant !== '' ? (int) $sso->getOrgIdByTenantId($tenant) : 0;
+
+        return $idOrg > 0 ? [$idOrg, $tenant] : $this->failure(403, 'This ministry is not set up on the LMS');
     }
 
     private function failure(int $status, string $message): array

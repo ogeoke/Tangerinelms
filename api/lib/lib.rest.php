@@ -29,6 +29,24 @@ if (!defined('_REST_AUTH_TOKEN')) {
 
 class RestAPI
 {
+    private const SERVICE_TOKEN_MIN_LENGTH = 32;
+
+    /**
+     * Checks a token against the comma-separated service tokens of the environment. A list lets an old and a new token work together
+     * while a caller changes over. Values too short to be safe are never accepted.
+     */
+    public static function serviceTokenIsValid(string $token, string $configured): bool
+    {
+        foreach (explode(',', $configured) as $allowed) {
+            $allowed = trim($allowed);
+            if (strlen($allowed) >= self::SERVICE_TOKEN_MIN_LENGTH && hash_equals($allowed, $token)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Finds the route of api/routes.php for a request.
      *

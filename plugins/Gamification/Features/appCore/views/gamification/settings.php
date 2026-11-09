@@ -77,7 +77,7 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
                     <div class="gmf-field"><label for="gmf-xp-symbol">Symbol (optional)</label><input type="text" id="gmf-xp-symbol" name="xp_symbol" value="<?= gmf_e($terminology['symbol']) ?>" placeholder="e.g. pt" maxlength="<?= (int)$settingsLimits['xp_symbol'] ?>"></div>
                 </div>
                 <div class="gmf-field">
-                    <label for="gmf-xp-preset">Preset</label>
+                    <label for="gmf-xp-preset"><?= help_tip_label('Preset', 'A preset fills the singular name, plural name and symbol fields with a ready set of words. You can edit those fields afterwards.') ?></label>
                     <select id="gmf-xp-preset" data-gmf-terminology-preset data-presets="<?= gmf_e(json_encode($settings['terminology_presets'])) ?>" aria-describedby="gmf-xp-preset-help">
                         <?php foreach ($settings['terminology_presets'] as $preset): ?>
                             <option value="<?= gmf_e($preset['label']) ?>"><?= gmf_e($preset['label']) ?></option>
@@ -128,7 +128,7 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
             <div class="gmf-settings__panel" role="group" aria-labelledby="gmf-set-streak">
                 <h4 id="gmf-set-streak">Streak configuration</h4>
                 <div class="gmf-settings__row">
-                    <div class="gmf-field"><label for="gmf-set-streak-activity">Streak qualifying activity</label><?php $select('gmf-set-streak-activity', 'streak[qualifying_activity]', $options['streak'], $settings['streak']['qualifying_activity']); ?>
+                    <div class="gmf-field"><label for="gmf-set-streak-activity"><?= help_tip_label('Streak qualifying activity', 'The activity that counts toward a learning streak: a login, course or learning object progress, a quiz or test attempt, or any tracked activity.') ?></label><?php $select('gmf-set-streak-activity', 'streak[qualifying_activity]', $options['streak'], $settings['streak']['qualifying_activity']); ?>
                         <?php if (!$streakSummaries['current']): ?>
                             <small class="gmf-streak-summary-status" data-gmf-streak-status="updating"><i data-lucide="refresh-cw" aria-hidden="true"></i> Streak values in reports are updating for this setting<?= $streakSummaries['total'] > 0 ? ' (' . number_format($streakSummaries['done']) . ' of ' . number_format($streakSummaries['total']) . ' learners)' : '' ?><?= $streakSummaries['failed'] > 0 ? '; ' . number_format($streakSummaries['failed']) . ' will be retried' : '' ?>. The event worker finishes this in the background; learner screens are already up to date.</small>
                         <?php elseif (!empty($streakSummaries['reconciling'])): ?>
@@ -137,7 +137,7 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
                             <small class="gmf-streak-summary-status" data-gmf-streak-status="current">Changing it updates streak values in reports in the background; recorded activity is kept.</small>
                         <?php endif; ?>
                     </div>
-                    <div class="gmf-field"><label for="gmf-set-visibility">Leaderboard visibility</label><?php $select('gmf-set-visibility', 'privacy[leaderboard_visibility]', $options['visibility'], $settings['privacy']['leaderboard_visibility']); ?></div>
+                    <div class="gmf-field"><label for="gmf-set-visibility"><?= help_tip_label('Leaderboard visibility', 'Who can see the leaderboard rows: everyone, admins only, or the learner and their own row only.') ?></label><?php $select('gmf-set-visibility', 'privacy[leaderboard_visibility]', $options['visibility'], $settings['privacy']['leaderboard_visibility']); ?></div>
                 </div>
             </div>
         </section>
@@ -145,8 +145,8 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
         <section class="gmf-card gmf-settings__card gmf-settings__card--notifications" aria-labelledby="gmf-set-notifications">
             <div class="gmf-card__header"><div><h3 id="gmf-set-notifications">Notifications</h3><p>Configure how and when learners receive gamification notifications.</p></div></div>
             <div class="gmf-settings__row">
-                <div class="gmf-field"><label for="gmf-set-position">Position</label><?php $select('gmf-set-position', 'notifications[position]', $options['position'], $notifications['position']); ?></div>
-                <div class="gmf-field"><label for="gmf-set-celebration">Celebration level</label><?php $select('gmf-set-celebration', 'notifications[celebration]', $options['celebration'], $notifications['celebration']); ?></div>
+                <div class="gmf-field"><label for="gmf-set-position"><?= help_tip_label('Position', 'The corner of the screen where gamification notifications appear.') ?></label><?php $select('gmf-set-position', 'notifications[position]', $options['position'], $notifications['position']); ?></div>
+                <div class="gmf-field"><label for="gmf-set-celebration"><?= help_tip_label('Celebration level', 'Whether learners see a celebration toast when they earn a reward. None shows no toast, but rewards are still granted.') ?></label><?php $select('gmf-set-celebration', 'notifications[celebration]', $options['celebration'], $notifications['celebration']); ?></div>
             </div>
             <div class="gmf-settings__row">
                 <div class="gmf-field"><label for="gmf-set-expiry">Show rewards earned in the last (hours)</label><input type="number" id="gmf-set-expiry" name="notifications[expiry_hours]" value="<?= (int)$notifications['expiry_hours'] ?>" min="1" max="720" step="1" inputmode="numeric" required aria-describedby="gmf-set-expiry-help"><small id="gmf-set-expiry-help">A reward the learner has not seen within this time is not shown later (1&ndash;720 hours; default 48).</small></div>

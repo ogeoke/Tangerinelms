@@ -30,6 +30,28 @@ if (!defined('_REST_AUTH_TOKEN')) {
 class RestAPI
 {
     /**
+     * Finds the route of api/routes.php for a request.
+     *
+     * @param string $method HTTP verb
+     * @param string $path   the q parameter, e.g. /api/courses/12
+     * @param array  $routes the list from api/routes.php
+     *
+     * @return array|null [module, method, named params], null when the path is not a route
+     */
+    public static function matchRoute($method, $path, array $routes)
+    {
+        $path = trim(preg_replace('#^/api/#', '', (string) $path), '/');
+        foreach ($routes as [$verb, $pattern, $module, $function]) {
+            $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#D';
+            if ($verb === $method && preg_match($regex, $path, $matches)) {
+                return [$module, $function, array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY)];
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Error handling.
      *
      * @param <type> $error error message to print

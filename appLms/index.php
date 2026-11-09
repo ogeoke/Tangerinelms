@@ -57,7 +57,11 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 $oneGovAuth = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
 
                 if ($oneGovAuth->authenticate()) {
-                    Util::jump_to('index.php?r=' . $oneGovAuth->getPostLoginRedirect());
+                    // a course link from another 1Gov app (course_url) goes on to the course after sign-in
+                    $linkedCourse = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '') === 'aula' ? Tangerine365\lib\Get::req('idCourse', DOTY_INT, 0) : 0;
+                    Util::jump_to($linkedCourse > 0
+                        ? 'index.php?modname=course&op=aula&idCourse=' . $linkedCourse
+                        : 'index.php?r=' . $oneGovAuth->getPostLoginRedirect());
                     exit;
                 }
 

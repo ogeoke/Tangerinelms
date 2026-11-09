@@ -154,10 +154,12 @@ class OneGovAuthService
      * @param string $app The app identifier (e.g. "lms", "adm")
      * @return string|null The tenant URL, or null if not a 1Gov login
      */
-    public static function getOneGovSiteUrl(string $app = 'lms'): ?string
+    public static function getOneGovSiteUrl(string $app = 'lms', ?string $tenantId = null): ?string
     {
-        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
-        $tenantId = $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, '');
+        if ($tenantId === null) {
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+            $tenantId = $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, '');
+        }
 
         if (empty($tenantId)) {
             return null;
@@ -401,11 +403,13 @@ class OneGovAuthService
     /**
      * Validate the token against the 1Gov API and retrieve user data.
      *
+     * @param string|null $token A token sent to the API; the signed-in user's token when omitted
+     *
      * @return array|null User data array on success, null on failure
      */
-    public function validateToken(): ?array
+    public function validateToken(?string $token = null): ?array
     {
-        $token = self::getToken();
+        $token = $token ?? self::getToken();
         if ($token === null) {
             self::logSsoError('Token is null or empty');
 
@@ -944,7 +948,7 @@ class OneGovAuthService
      * @param string $tenantId The 1Gov tenant ID string
      * @return int|false       The orgId integer on success, false if not found
      */
-    private function getOrgIdByTenantId(string $tenantId)
+    public function getOrgIdByTenantId(string $tenantId)
     {
         $tenantId = sql_escape_string(trim($tenantId));
 
@@ -1064,6 +1068,20 @@ class OneGovAuthService
        }
     }
 
+    /** Courses recommended through PMS before the learner's first sign-in are enrolled now; a problem here never stops the login. */
+    private function claimEcmsTasks(array $userInfo, array $userData): void
+    {
+        try {
+            $idOrg = $this->getOrgIdByTenantId((string) ($userData['tenantId'] ?? ''));
+            if ($idOrg) {
+                require_once _lms_ . '/lib/lib.ecms_task.php';
+                \EcmsTask::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
+            }
+        } catch (\Throwable $e) {
+            self::logSsoError('ECMS tasks could not be claimed at sign-in', ['error' => $e->getMessage()]);
+        }
+    }
+
     // =========================================================================
     // Main SSO Entry Point
     // =========================================================================
@@ -1154,6 +1172,7 @@ return false;
 
         // Establish Tangerine365 LMS session
         $result = $this->loginUser($userInfo);
+        $this->claimEcmsTasks($userInfo, $userData);
 
         if ($result === USER_SAVED) {
             $this->persistTokenToSession($userData);

@@ -663,6 +663,32 @@ class SettingAdm extends Model
                             $var_value
                         );
                         break;
+                    // a list of choices kept in extra_info as "value=Label|value=Label"
+                    case 'select':
+                        $choices = [];
+                        foreach (explode('|', (string)$extra_info) as $choice) {
+                            [$choiceValue, $choiceLabel] = array_pad(explode('=', $choice, 2), 2, '');
+                            if ($choiceValue !== '') {
+                                $choices[$choiceValue] = $choiceLabel !== '' ? $choiceLabel : $choiceValue;
+                            }
+                        }
+                        echo Form::getDropdown(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name, 'option[' . $var_name . ']', $choices, $var_value, $i_after);
+                        break;
+                    // a password or key: stored encrypted, never sent back to the page; left empty, the saved value is kept
+                    case 'secret':
+                        $hint = $var_value !== '' && $var_value !== null ? Lang::t('_SECRET_SAVED', 'configuration', [], false, 'Saved. Leave empty to keep it, or type a new value to replace it.') : '';
+                        echo Form::getPassword(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $max_size,
+                            '',
+                            $i_after,
+                            '',
+                            '',
+                            'autocomplete="new-password" placeholder="' . htmlspecialchars($hint, ENT_QUOTES, 'UTF-8') . '"'
+                        );
+                        break;
                     case 'textarea':
                         echo Form::getSimpletextarea(
                             Lang::t('_' . strtoupper($var_name), 'configuration'),
@@ -1081,6 +1107,24 @@ class SettingAdm extends Model
                 case 'int':
                     $new_value = (int)$_POST['option'][$var_name];
                     break;
+                case 'select':
+                    $allowed = array_map(static function ($choice) {
+                        return explode('=', $choice, 2)[0];
+                    }, explode('|', (string)$extra_info));
+                    $new_value = (string)($_POST['option'][$var_name] ?? '');
+                    if (!in_array($new_value, $allowed, true)) {
+                        $skip = true;
+                    }
+                    break;
+                case 'secret':
+                    $new_value = trim((string)($_POST['option'][$var_name] ?? ''));
+                    if ($new_value === '') {
+                        $skip = true;
+                    } else {
+                        require_once _lms_ . '/lib/lib.certificate_storage.php';
+                        $new_value = CertificateStorage::encryptSecret($new_value);
+                    }
+                    break;
                 //if is enum switch value to on or off
                 case 'on_usercourse_empty':
                 case 'enum':
@@ -1136,7 +1180,7 @@ class SettingAdm extends Model
                     // only changed parameters are audited; secrets never keep their values
                     $change = \Tangerine365\lib\Audit\AuditLog::diff([$var_name => $param_value], [$var_name => stripslashes((string)$new_value)], [
                         'labels' => [$var_name => $var_name],
-                        'sensitive' => $value_type === 'password' ? [$var_name] : [],
+                        'sensitive' => in_array($value_type, ['password', 'secret'], true) ? [$var_name] : [],
                     ]);
                     $auditChanges += $change;
                 }

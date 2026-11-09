@@ -754,7 +754,7 @@ class Certificate
             if ($resolvedCertificateId > 0) {
                 $certNumber = $this->getOrCreateCertificateNumber($resolvedCertificateId, (int)$id_course, (int)$id_user);
                 $subst['[cert_number]'] = $certNumber;
-                $subst['[cert_verification_url]'] = $this->buildVerificationUrl($certNumber);
+                $subst['[cert_verification_url]'] = self::buildVerificationUrl($certNumber);
             }
         }
 
@@ -779,7 +779,7 @@ class Certificate
             return $existing;
         }
 
-        $candidate = $this->generateCertificateNumberValue($id_user, $id_course);
+        $candidate = self::generateCertificateNumberValue();
         $insert = 'INSERT INTO %lms_certificate_number'
             . ' (id_certificate, id_course, id_user, cert_number, created_at)'
             . ' VALUES (' . $id_certificate . ', ' . $id_course . ', ' . $id_user . ', '
@@ -823,24 +823,44 @@ class Certificate
         return count($ids) === 1 ? $ids[0] : 0;
     }
 
-    private function generateCertificateNumberValue($id_user, $id_course)
+    /** the prefix of new certificate numbers: CERT_NUMBER_PREFIX in .env (letters and digits, up to 16), TNG when it is missing or not valid */
+    public static function certificateNumberPrefix(): string
     {
-        $input = $id_user . '-' . $id_course . '-' . microtime(true) . '-' . random_int(0, PHP_INT_MAX);
-        $hash = hash('sha256', $input);
-        $base36 = base_convert(substr($hash, 0, 12), 16, 36);
+        $prefix = strtoupper(trim((string)\EnvUtil::getEnv('CERT_NUMBER_PREFIX')));
 
-        return strtoupper($base36);
+        return preg_match('/^[A-Z0-9]{1,16}$/', $prefix) ? $prefix : 'TNG';
     }
 
-    private function buildVerificationUrl($certNumber)
+    /** a new, unused certificate number: PREFIX-XXXX-XXXX-XXXX (12 random characters from A-Z and 0-9) */
+    public static function generateCertificateNumberValue(): string
     {
-        return rtrim(getSiteUrl(), '/') . '/index.php?r=' . _verifycert_ . '&cert_number=' . rawurlencode($certNumber);
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $prefix = self::certificateNumberPrefix();
+        for ($attempt = 0; $attempt < 10; ++$attempt) {
+            $body = '';
+            for ($i = 0; $i < 12; ++$i) {
+                $body .= $alphabet[random_int(0, 35)];
+            }
+            $number = $prefix . '-' . implode('-', str_split($body, 4));
+            $res = sql_query("SELECT 1 FROM %lms_certificate_number WHERE cert_number = '" . $number . "'");
+            if (!$res || !sql_fetch_row($res)) {
+                return $number;
+            }
+        }
+
+        throw new \RuntimeException('Could not generate a unique certificate number');
+    }
+
+    public static function buildVerificationUrl($certNumber)
+    {
+        return rtrim(getSiteUrl(), '/') . '/verify-certificate.php?cert_number=' . rawurlencode((string)$certNumber);
     }
 
     public function verifyCertificateNumber($certNumber)
     {
         $certNumber = strtoupper(trim((string)$certNumber));
-        if ($certNumber === '' || !preg_match('/^[A-Z0-9]{1,64}$/', $certNumber)) {
+        // new numbers are PREFIX-XXXX-XXXX-XXXX, older ones are letters and digits only: both are matched exactly, hyphens included
+        if (strlen($certNumber) > 64 || !preg_match('/^[A-Z0-9]+(-[A-Z0-9]+)*$/', $certNumber)) {
             return null;
         }
 
@@ -1025,6 +1045,10 @@ class Certificate
                 . ' ( id_certificate, id_course, id_user, on_date, cert_file ) '
                 . ' VALUES '
                 . " ( '" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_file) . "' ) ";
+            if (!isMssql()) {
+                // the table has a unique key on (certificate, course, user): a second release updates the row instead of failing
+                $query .= ' ON DUPLICATE KEY UPDATE on_date = VALUES(on_date), cert_file = VALUES(cert_file) ';
+            }
         } else {
             $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
                 . " SET on_date = '" . $the_date
@@ -1132,11 +1156,15 @@ class Certificate
         $cert_structure = fillSiteBaseUrlTag($cert_structure);
         $cert_structure = $this->injectQrCodeBase64IntoTemplate($cert_structure);
 
+        // The template is JSON, so it is escaped for SQL as it is. sanitizeData() must not be used for it: it runs stripslashes() first, which removes every
+        // backslash of the JSON (an escaped quote, a line break or an accented letter written as \u00e9) and saves a template that can no longer be read.
+        $cert_structure_sql = sql_escape_string(normalize_utf8($cert_structure));
+
         $the_date = date('Y-m-d H:i:s');
         if (!$isAggregatedCert) {
             if ($certificate_exists) { 
                 $query = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate_assign " 
-                    . " SET cert_template = '" . sanitizeData($cert_structure) . "', " 
+                    . " SET cert_template = '" . $cert_structure_sql . "', " 
                     . " on_date = '" . $the_date . "' " . " 
                     WHERE id_certificate = '" . $id_certificate . "' " . " AND id_course = '" . $id_course . "' " . " 
                     AND id_user = '" . $id_user . "' ";
@@ -1144,11 +1172,11 @@ class Certificate
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate_assign "
                     . " (id_certificate, id_course, id_user, on_date, cert_template) "
                     . " VALUES "
-                    . " ('" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_structure) . "') ";
+                    . " ('" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . $cert_structure_sql . "') ";
             }
         } else {
             $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
-                . " SET cert_template = '" . sanitizeData($cert_structure) . "', on_date = '" . $the_date . "' "
+                . " SET cert_template = '" . $cert_structure_sql . "', on_date = '" . $the_date . "' "
                 . " WHERE idUser = " . intval($id_user)
                 . ' AND idCertificate = ' . intval($id_certificate)
                 . ' AND idAssociation = ' . intval($id_association);

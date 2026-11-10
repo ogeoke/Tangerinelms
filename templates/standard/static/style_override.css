@@ -8847,3 +8847,9 @@ body.dark-skin .ut-card {
 .ut-fields .form_line_l:has(> button) {
   display: flex !important;
 }
+
+/* A radio button and its label stay on one line. The block rule for form labels would stack them. */
+.ut-fields input[type="radio"] + label {
+  display: inline;
+  vertical-align: middle;
+}

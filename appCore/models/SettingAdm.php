@@ -912,19 +912,20 @@ class SettingAdm extends Model
                             placeholder="john.doe"
                         />
             
+                        <button
+                            type="button"
+                            id="ldap_test_btn"
+                            class="forma-button forma-button-secondary"
+                        >
+                            Test LDAP Connection
+                        </button>
+
                         <small class="text-muted">
                             Used only for testing LDAP user lookup. Not saved.
                         </small>
                     </div>
             
-                    <button
-                        type="button"
-                        id="ldap_test_btn"
-                        class="forma-button forma-button-secondary mt-2"
-                    >
-                        Test LDAP Connection
-                    </button>
-            
+                                
                     <div id="ldap_test_result" class="mt-3"></div>
                 
                     <script>

@@ -8751,3 +8751,94 @@ body.dark-skin .ut-card {
 .ut-fields .form_line_l:has(> button) > small {
   flex: 0 0 100%;
 }
+
+/* Settings tabs: the groups sit in two columns in the order of the classic layout (row by row, General settings | Appearance, Homepage | Logo, ...).
+   The rows are dense: the label on the left, the field on the right, checkboxes on one line. */
+.ut-main.settings-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+  align-items: start;
+}
+.ut-main.settings-groups > .ut-group {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+}
+
+/* the background image is part of the homepage column, under it: placed after the other groups, in the left column */
+.ut-main.settings-groups > .ut-group[data-pack="background_sett"] {
+  order: 1;
+  grid-column: 1;
+}
+.ut-main.settings-groups > .ut-group > .ut-group-title {
+  margin: 0 0 8px;
+  padding: 0 2px;
+  font-size: 1rem;
+}
+.ut-main.settings-groups > .ut-group > .ut-fields {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > p {
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > input,
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> textarea) > p {
+  margin: 0 0 4px;
+}
+.ut-main.settings-groups .form_line_l:has(> textarea) > textarea {
+  width: 100%;
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  column-gap: 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) > p {
+  margin: 0;
+  padding-top: 2px;
+}
+.ut-main.settings-groups .grouping > .form_line_l {
+  margin: 0;
+  line-height: 1.7em;
+}
+
+/* getRadioSet puts the radios and their labels straight in .grouping: each label sits beside its radio, the <br> ends the line */
+.ut-main.settings-groups .form_line_l:has(> .grouping) > .grouping > label {
+  display: inline;
+  vertical-align: middle;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) > .grouping > input[type="radio"] {
+  vertical-align: middle;
+}
+@media (max-width: 991px) {
+  .ut-main.settings-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A checkbox or radio and its label stay on one line; the block rule above is for text fields and selects */
+.ut-fields .form_line_l:has(> input[type="checkbox"]) label,
+.ut-fields .form_line_l:has(> input[type="radio"]) label {
+  display: inline;
+  vertical-align: middle;
+}
+.ut-fields .form_line_l:has(> input[type="checkbox"]) > input[type="checkbox"],
+.ut-fields .form_line_l:has(> input[type="radio"]) > input[type="radio"] {
+  vertical-align: middle;
+}

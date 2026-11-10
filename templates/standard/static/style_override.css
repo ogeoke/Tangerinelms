@@ -8853,3 +8853,9 @@ body.dark-skin .ut-card {
   display: inline;
   vertical-align: middle;
 }
+
+/* A group title may wrap inside its column. The core label width would run it into the radio or checkbox column. */
+.ut-fields .form_line_l:has(> .grouping) > p .label_effect {
+  width: auto;
+  max-width: 100%;
+}

@@ -8842,3 +8842,8 @@ body.dark-skin .ut-card {
 .ut-fields .form_line_l:has(> input[type="radio"]) > input[type="radio"] {
   vertical-align: middle;
 }
+
+/* Keeps a field's button on the field's row. The grid rule for input and select lines would otherwise win and move the button below. */
+.ut-fields .form_line_l:has(> button) {
+  display: flex !important;
+}

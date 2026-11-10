@@ -292,6 +292,28 @@ class SettingAdm extends Model
     }
 
     /**
+     * Icon (lucide name) of a settings group, chosen from the words of its title.
+     */
+    private function settingsGroupIcon(string $title): string
+    {
+        $icons = [
+            'appear' => 'palette', 'homepage' => 'house', 'logo' => 'image', 'password' => 'key-round',
+            'register' => 'user-plus', 'commerce' => 'shopping-cart', 'debug' => 'bug', 'google' => 'globe',
+            'newsletter' => 'mail', 'upload' => 'folder', 'report' => 'bar-chart-3', 'security' => 'shield-check',
+            'twig' => 'database', 'api' => 'plug', 'ldap' => 'network', 'sso' => 'log-in',
+            'factor' => 'smartphone',
+        ];
+        $title = strtolower($title);
+        foreach ($icons as $word => $icon) {
+            if (strpos($title, $word) !== false) {
+                return $icon;
+            }
+        }
+
+        return 'settings';
+    }
+
+    /**
      * REturnes the displayable information for a selected group.
      *
      * @return string
@@ -316,17 +338,19 @@ class SettingAdm extends Model
 
         $groups = sql_query("SELECT DISTINCT(pack) FROM core_setting WHERE regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) ORDER BY pack");
 
-        echo '<div class="row">';
+        echo '<div class="ut-main settings-groups">';
+        $groupIndex = 0;
         while (list($groupPack) = sql_fetch_row($groups)) {
             if ($this->shouldExcludePackForTenant($regroup, $groupPack)) {
                 continue;
             }
-            echo '<div class="col-sm-6">';
-            if ($groupPack) {
-                echo '<h3>' . strtoupper(Lang::t('_' . strtoupper($groupPack), 'configuration')) . '</h3>';
-            } else {
-                echo '<h3>' . strtoupper(Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration')) . '</h3>';
-            }
+            $groupTitle = $groupPack
+                ? Lang::t('_' . strtoupper($groupPack), 'configuration')
+                : Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration');
+            // the same look as the Utilities tab: a tinted panel with an icon and a title, the settings in a white card
+            echo '<section class="ut-group tone-' . ($groupIndex++ % 3) . '" data-pack="' . htmlspecialchars((string) $groupPack, ENT_QUOTES, 'UTF-8') . '">'
+                . '<h4 class="ut-group-title"><i data-lucide="' . $this->settingsGroupIcon($groupTitle) . '"></i> ' . $groupTitle . '</h4>'
+                . '<div class="ut-card stack ut-fields">';
 
             $tenantConditions = getTenantSettingsQuery('core_setting');
 
@@ -977,9 +1001,9 @@ class SettingAdm extends Model
                     </script>
                     ';
             }
-            echo '<br></div>';
+            echo '</div></section>';
         }
-        echo '</div>';
+        echo '</div><script>if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }</script>';
 
         return;
     }

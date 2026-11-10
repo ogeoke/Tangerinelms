@@ -8719,3 +8719,35 @@ body.dark-skin .ut-card {
     padding: 12px;
   }
 }
+
+/* A button that belongs to a field stays on the field's line, to its right. Headings and standalone buttons take a full row. */
+.ut-fields > br {
+  display: none;
+}
+.ut-fields > h4,
+.ut-fields > a.forma-button,
+.ut-fields > #ldap_test_result {
+  grid-column: 1 / -1;
+}
+.ut-fields > a.forma-button {
+  justify-self: start;
+}
+.ut-fields .form_line_l:has(> button) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ut-fields .form_line_l:has(> button) > p {
+  flex: 0 0 100%;
+  margin: 0 0 6px;
+}
+.ut-fields .form_line_l:has(> button) > select,
+.ut-fields .form_line_l:has(> button) > input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.ut-fields .form_line_l:has(> button) > small {
+  flex: 0 0 100%;
+}

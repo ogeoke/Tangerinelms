@@ -672,7 +672,7 @@ class SettingAdm extends Model
                         echo '<div class="form_line_l"><p><b>' .
                             Lang::t('_LANDING_PAGE') . '</b></p>';
                         echo Form::getInputDropdown('dropdown', $var_name, $var_name, $tab_list, $var_value, '')
-                            . '</div><p>&nbsp;</p>';
+                            . '</div>';
                         break;
                     // Common types
                     case 'password':
@@ -863,7 +863,7 @@ class SettingAdm extends Model
                                   <button type="button" class="btn-sm forma-button ms-2" data-bs-toggle="modal" data-bs-target="#welcome_layout_modal">
                 	               Preview
                 				  </button>
-                                </div><p>&nbsp;</p>';
+                                </div>';
                         break;
                     case 'login_form_position':
                         $layout_list = [];
@@ -874,7 +874,7 @@ class SettingAdm extends Model
                         echo '<div class="form_line_l">
                             <p><label class="floating" for="' . $var_name . '">' . Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins) . '</label></p>';
                         echo Form::getInputDropdown('dropdown', $var_name, 'option[' . $var_name . ']', $layout_list, $var_value, '')
-                            . '</div><p>&nbsp;</p>';
+                            . '</div>';
                         break;
                     default:
                         //string or int

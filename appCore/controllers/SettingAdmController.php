@@ -234,7 +234,22 @@ class SettingAdmController extends AdmController
             } else {
                 Util::jump_to('index.php?r=adm/setting/show&active_tab=' . $active_tab);
             }
-        } elseif ($model->saveElement($active_tab)) {
+        }
+
+        // settings upload only images (logos, favicon, backgrounds): refuse the whole save, before anything is written, if one is not
+        foreach ($_FILES['option']['name'] ?? [] as $field => $name) {
+            if ($_FILES['option']['error'][$field] == UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $rejection = $_FILES['option']['error'][$field] != UPLOAD_ERR_OK ? 'The file could not be uploaded'
+                : Validator::imageUploadRejection($_FILES['option']['tmp_name'][$field], $name);
+            if ($rejection !== null) {
+                Notification::error('"' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '" cannot be uploaded. ' . $rejection . '.', 'Upload rejected');
+                Util::jump_to($plugin ? 'index.php?r=adm/pluginmanager/showSettings&plugin=' . $plugin : 'index.php?r=adm/setting/show&active_tab=' . $active_tab);
+            }
+        }
+
+        if ($model->saveElement($active_tab)) {
             if ($plugin) {
                 Util::jump_to('index.php?r=adm/pluginmanager/showSettings&plugin=' . $plugin . '&result=ok');
             } else {

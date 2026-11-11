@@ -568,6 +568,9 @@ class Boot
     {
         $step_report = [];
 
+        // on the raw values: FilterInput below would already have encoded or stripped the brackets
+        self::rejectMarkupInPlainFields();
+
         // todo: check if we can do in other way the same thing
         // save login password from modification
         $ldap_used = Tangerine365\lib\Get::sett("ldap_used");
@@ -662,18 +665,63 @@ class Boot
             return;
         }
 
-        $message = '"' . htmlspecialchars($bad, ENT_QUOTES, 'UTF-8') . '" cannot be uploaded. The file name must have only one extension.';
+        self::rejectRequest('"' . htmlspecialchars($bad, ENT_QUOTES, 'UTF-8') . '" cannot be uploaded. The file name must have only one extension.', 'Upload rejected');
+    }
+
+    /**
+     * Refuse a POST, before any screen saves it, when a plain field holds < or > (markup or script).
+     * Rich text editors and HTML settings register their fields with Validator::allowMarkup() when rendered.
+     * Passwords may hold any character and are left out, as are the comparison operators of report filters.
+     */
+    private static function rejectMarkupInPlainFields(): void
+    {
+        if (defined('IS_API') || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            return;
+        }
+        $bad = null;
+        $walk = function (array $values, string $prefix) use (&$walk, &$bad) {
+            foreach ($values as $key => $value) {
+                $name = $prefix === '' ? (string) $key : $prefix . '[' . $key . ']';
+                if (is_array($value)) {
+                    $walk($value, $name);
+                } elseif ($bad === null && is_string($value) && strpbrk($value, '<>') !== false
+                    && !preg_match('/pass|pwd/i', $name) && !preg_match('/^\s*(<|>|<=|>=|<>)\s*$/', $value)
+                    && !Validator::markupAllowed($name)) {
+                    $bad = $name;
+                }
+            }
+        };
+        $walk($_POST, '');
+        if ($bad === null) {
+            return;
+        }
+
+        // name the field after its base name (name[english] -> Name), or its last part when the base only groups
+        // fields (option[site_title] -> Site title, settings[0][settings][title] -> Title)
+        $parts = array_values(array_filter(preg_split('/[\[\]]+/', $bad), fn ($part) => $part !== '' && !ctype_digit($part)));
+        $label = in_array($parts[0] ?? '', ['option', 'options', 'settings', 'setting', 'data', 'field', 'fields', 'values', 'params', 'form'], true)
+            ? end($parts) : ($parts[0] ?? 'This field');
+        $readable = ['msg' => 'Message', 'oggetto' => 'Subject', 'telefono' => 'Phone number', 'course_box_descr' => 'Course box description',
+            'descr' => 'Description', 'userid' => 'Username', 'groupid' => 'Group name', 'firstname' => 'First name', 'lastname' => 'Last name'];
+        $label = $readable[$label] ?? ucfirst(str_replace('_', ' ', $label));
+        self::rejectRequest(htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . ' cannot contain the characters < or >.', 'Validation Error');
+    }
+
+    /** Stop the request: AJAX gets a 422 JSON error, a form goes back to its page with the message. */
+    private static function rejectRequest(string $message, string $title): void
+    {
         $ajax = defined('IS_AJAX') || defined('IS_API')
             || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest'
             || stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'json') !== false;
         if ($ajax) {
             http_response_code(422);
             header('Content-Type: application/json');
-            echo json_encode(['success' => false, 'error' => $message, 'message' => $message]);
+            // "rejected" lets script/field-check.js show the message whatever the screen does with the error
+            echo json_encode(['success' => false, 'rejected' => true, 'title' => $title, 'error' => $message, 'message' => $message]);
             exit();
         }
 
-        Notification::error($message, 'Upload rejected');
+        Notification::error($message, $title);
         $referer = $_SERVER['HTTP_REFERER'] ?? '';
         $sameHost = parse_url($referer, PHP_URL_HOST) === parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
         header('Location: ' . ($referer !== '' && $sameHost ? $referer : Tangerine365\lib\Get::abs_path() . 'index.php'));

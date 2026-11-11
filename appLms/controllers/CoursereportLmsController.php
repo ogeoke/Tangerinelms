@@ -1247,6 +1247,43 @@ class CoursereportLmsController extends LmsController
     }
 
     /**
+     * The order of the lines of the grade book, as the teacher dragged them: the places (sequence) the lines had are given again in the new order, so
+     * the lines that are not in the list (the final score) keep theirs.
+     */
+    public function saveOrder()
+    {
+        checkPerm('mod', true, $this->_mvc_name);
+        $ids = [];
+        foreach ((array) ($_POST['order'] ?? []) as $id) {
+            if (is_scalar($id) && ctype_digit((string) $id)) {
+                $ids[(int) $id] = (int) $id;
+            }
+        }
+        $ids = array_values($ids);
+        $ok = false;
+        if ($ids) {
+            $places = [];
+            $result = sql_query('SELECT id_report, sequence FROM %lms_coursereport WHERE id_course = ' . (int) $this->idCourse . ' AND id_report IN (' . implode(',', $ids) . ')');
+            while ($result && ($row = sql_fetch_assoc($result))) {
+                $places[(int) $row['id_report']] = (int) $row['sequence'];
+            }
+            if (count($places) === count($ids)) {
+                $sequences = array_values($places);
+                sort($sequences);
+                $ok = true;
+                foreach ($ids as $i => $id) {
+                    $ok = sql_query('UPDATE %lms_coursereport SET sequence = ' . $sequences[$i] . ' WHERE id_report = ' . $id . ' AND id_course = ' . (int) $this->idCourse) && $ok;
+                }
+            }
+        }
+        $this->_auditGradebook('Gradebook Column Moved', $ok ? 'Gradebook lines reordered' : 'Gradebook lines reorder failed', 'gradebook.reordered', [
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Lines' => count($ids)],
+        ]);
+        echo $this->json->encode(['status' => $ok ? 200 : 500]);
+    }
+
+    /**
      * Per-session token authorising a test-track deletion link (HMAC, so it cannot be computed from the visible ids).
      */
     private function deleteTrackToken($idTest, $idUser, $numberTime): string

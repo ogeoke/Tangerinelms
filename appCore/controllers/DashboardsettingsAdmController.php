@@ -86,7 +86,6 @@ class DashboardsettingsAdmController extends AdmController
             'templatePath' => getPathTemplate(),
         ];
 
-        //render view
         $this->render('show', $data);
     }
 
@@ -115,7 +114,6 @@ class DashboardsettingsAdmController extends AdmController
             'dashboardId' => $dashboardId,
         ];
 
-        //render view
         $this->render('edit', $data);
     }
 

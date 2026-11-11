@@ -8700,3 +8700,207 @@ html[data-theme="dark"] .main-header .dark-logo {
 .cert-page .dataTables_info { font-size: 15px; font-weight: 400; color: #111827; }
 .cert-page .cert-tabs > li > a, .std_block.cert-page ul.cert-tabs > li > a { font-size: 16px !important; }
 .cert-page .cert-note, .cert-subtitle { font-size: 16px; font-weight: 400; }
+
+/* Settings tabs: the same look as the Utilities tab (tinted group panel, white card, icon). */
+.ut-main.settings-groups {
+  background: transparent;
+}
+.ut-group.tone-0 {
+  background: #f3f9f5;
+}
+.ut-group.tone-1 {
+  background: #f1f5fa;
+}
+.ut-group.tone-2 {
+  background: #fdf8ee;
+}
+html[data-theme="dark"] .ut-group,
+body.dark-skin .ut-group {
+  background: var(--theme-surface-alt, rgba(255, 255, 255, .04));
+}
+html[data-theme="dark"] .ut-card,
+body.dark-skin .ut-card {
+  background: var(--theme-surface, #1d2430);
+  border-color: var(--theme-border, rgba(255, 255, 255, .12));
+}
+.ut-fields {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px 28px;
+  align-items: start;
+  padding: 18px 20px;
+}
+.ut-fields > * {
+  min-width: 0;
+}
+.ut-fields > .form_line_l,
+.ut-fields > .form_line_l.mb-10 {
+  margin: 0 !important;
+}
+.ut-fields .form_line_l > p {
+  margin: 0 0 6px;
+}
+.ut-fields .form_line_l label {
+  font-weight: 600;
+  font-size: .9rem;
+}
+.ut-fields .form-control,
+.ut-fields select {
+  width: 100%;
+  max-width: 100%;
+}
+.ut-fields .form_line_l p,
+.ut-fields .form_line_l label {
+  float: none;
+  width: auto;
+  display: block;
+}
+@media (max-width: 575px) {
+  .ut-fields {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .ut-group {
+    padding: 12px;
+  }
+}
+
+/* A button that belongs to a field stays on the field's line, to its right. Headings and standalone buttons take a full row. */
+.ut-fields > br {
+  display: none;
+}
+.ut-fields > h4,
+.ut-fields > a.forma-button,
+.ut-fields > #ldap_test_result {
+  grid-column: 1 / -1;
+}
+.ut-fields > a.forma-button {
+  justify-self: start;
+}
+.ut-fields .form_line_l:has(> button) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ut-fields .form_line_l:has(> button) > p {
+  flex: 0 0 100%;
+  margin: 0 0 6px;
+}
+.ut-fields .form_line_l:has(> button) > select,
+.ut-fields .form_line_l:has(> button) > input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.ut-fields .form_line_l:has(> button) > small {
+  flex: 0 0 100%;
+}
+
+/* Settings tabs: the groups sit in two columns in the order of the classic layout (row by row, General settings | Appearance, Homepage | Logo, ...).
+   The rows are dense: the label on the left, the field on the right, checkboxes on one line. */
+.ut-main.settings-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+  align-items: start;
+}
+.ut-main.settings-groups > .ut-group {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+}
+
+/* the background image is part of the homepage column, under it: placed after the other groups, in the left column */
+.ut-main.settings-groups > .ut-group[data-pack="background_sett"] {
+  order: 1;
+  grid-column: 1;
+}
+.ut-main.settings-groups > .ut-group > .ut-group-title {
+  margin: 0 0 8px;
+  padding: 0 2px;
+  font-size: 1rem;
+}
+.ut-main.settings-groups > .ut-group > .ut-fields {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > p {
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > input,
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> textarea) > p {
+  margin: 0 0 4px;
+}
+.ut-main.settings-groups .form_line_l:has(> textarea) > textarea {
+  width: 100%;
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  column-gap: 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) > p {
+  margin: 0;
+  padding-top: 2px;
+}
+.ut-main.settings-groups .grouping > .form_line_l {
+  margin: 0;
+  line-height: 1.7em;
+}
+
+/* getRadioSet puts the radios and their labels straight in .grouping: each label sits beside its radio, the <br> ends the line */
+.ut-main.settings-groups .form_line_l:has(> .grouping) > .grouping > label {
+  display: inline;
+  vertical-align: middle;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) > .grouping > input[type="radio"] {
+  vertical-align: middle;
+}
+@media (max-width: 991px) {
+  .ut-main.settings-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A checkbox or radio and its label stay on one line; the block rule above is for text fields and selects */
+.ut-fields .form_line_l:has(> input[type="checkbox"]) label,
+.ut-fields .form_line_l:has(> input[type="radio"]) label {
+  display: inline;
+  vertical-align: middle;
+}
+.ut-fields .form_line_l:has(> input[type="checkbox"]) > input[type="checkbox"],
+.ut-fields .form_line_l:has(> input[type="radio"]) > input[type="radio"] {
+  vertical-align: middle;
+}
+
+/* Keeps a field's button on the field's row. The grid rule for input and select lines would otherwise win and move the button below. */
+.ut-fields .form_line_l:has(> button) {
+  display: flex !important;
+}
+
+/* A radio button and its label stay on one line. The block rule for form labels would stack them. */
+.ut-fields input[type="radio"] + label {
+  display: inline;
+  vertical-align: middle;
+}
+
+/* A group title may wrap inside its column. The core label width would run it into the radio or checkbox column. */
+.ut-fields .form_line_l:has(> .grouping) > p .label_effect {
+  width: auto;
+  max-width: 100%;
+}

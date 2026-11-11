@@ -185,13 +185,14 @@
 .ebk-result { font-weight: 600; }
 .ebk-result a { color: inherit; text-decoration: underline; }
 
-/* the book list never scrolls sideways: the buttons of a row are stacked */
+/* the book list never scrolls sideways: the buttons of a row wrap onto more lines, each with an icon */
 .ebk-nowrap-scroll { overflow-x: visible; }
-.ebk-stack { white-space: normal; width: 170px; }
-.ebk-stack .forma-button, .ebk-stack .ebk-inline { display: flex; width: 100%; justify-content: center; margin: 0 0 6px; box-sizing: border-box; }
-.ebk-stack .ebk-inline .forma-button { margin: 0; }
+.ebk-rowactions { white-space: normal; }
+.ebk-rowactions.ebk-stack { min-width: 250px; max-width: 290px; }
+.ebk-rowactions .forma-button, .ebk-rowactions .ebk-inline { display: inline-flex; align-items: center; gap: 6px; vertical-align: top; }
+.ebk-rowactions .ebk-inline .forma-button { margin: 2px 4px 2px 0; }
+.ebk-rowactions .forma-button svg, .ebk-rowactions .forma-button i { width: 16px; height: 16px; flex: none; }
 td.ebk-rowactions .forma-button[data-ebk-edit] { margin-right: 6px; }
 .ebk-nowrap-scroll .ebk-table th, .ebk-nowrap-scroll .ebk-table td { padding-left: 10px; padding-right: 10px; }
 .ebk-nowrap-scroll .ebk-table th { white-space: normal; }
-.ebk-stack { width: 150px; }
 @media (max-width: 760px) { .ebk-nowrap-scroll { overflow-x: auto; } }

@@ -32,11 +32,11 @@ echo getContentHeader($t('Categories'), [['label' => $t('Contents')], ['label' =
                     <td><?php echo (int)$c['books']; ?></td>
                     <?php if ($canManage) { ?>
                     <td class="ebk-rowactions">
-                        <button type="button" class="forma-button forma-button-v1" data-ebk-edit><?php echo $e($t('Edit')); ?></button>
+                        <button type="button" class="forma-button forma-button-v1" data-ebk-edit><i data-lucide="pencil" aria-hidden="true"></i> <?php echo $e($t('Edit')); ?></button>
                         <form method="post" action="index.php?r=adm/ebooks/deletecategory" class="ebk-inline" data-confirm="<?php echo $e($t('Remove this category? Its books stay, without a category.')); ?>">
                             <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
                             <input type="hidden" name="id" value="<?php echo (int)$c['id']; ?>">
-                            <button type="submit" class="forma-button forma-button-v1 ebk-danger"><?php echo $e($t('Remove')); ?></button>
+                            <button type="submit" class="forma-button forma-button-v1 ebk-danger"><i data-lucide="trash-2" aria-hidden="true"></i> <?php echo $e($t('Remove')); ?></button>
                         </form>
                     </td>
                     <?php } ?>

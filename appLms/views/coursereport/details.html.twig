@@ -1,3 +1,4 @@
+{# The detail tab of the grade book: one row for each learner, one column for each activity. Every control has a description that shows when the mouse is over it. #}
 <div class="gb-card">
     <div class="gb-toolbar gb-filters" id="filter-container">
         <label class="gb-field">
@@ -12,11 +13,14 @@
                 {% endfor %}
             </select>
         </label>
-        <select class="filter js-editions-filter is-disabled" style="position: relative; display: none;" disabled title="Show the learners of one edition of the course only"></select>
+        <label class="gb-field js-editions-field" style="display: none;">
+            <span>Edition</span>
+            <select class="filter js-editions-filter is-disabled" disabled title="Show the learners of one edition of the course only"></select>
+        </label>
         <div class="gb-search">
             <input type="text" class="form-control" placeholder="Search a learner..." id="searchInput" title="Type a name, user name or e-mail and press Enter" aria-label="Search a learner">
-            <button class="forma-button" id="searchButton" title="Show the learners that match what you typed">Search</button>
-            <button class="forma-button forma-button-v1" id="clearButton" title="Empty the search and show all the learners">Clear</button>
+            <button type="button" class="forma-button" id="searchButton" title="Show the learners that match what you typed">Search</button>
+            <button type="button" class="forma-button forma-button-v1" id="clearButton" title="Empty the search and show all the learners">Clear</button>
         </div>
         <a class="gb-export" href="index.php?r=lms/coursereport/export" title="Download the grade book (the scores of all the learners) as a CSV file that opens in Excel">
             <i data-lucide="download" aria-hidden="true"></i><span>{{ Lang_translate('_EXPORT_CSV','standard') }}</span>
@@ -73,4 +77,3 @@
         </div>
     </div>
 </div> #}
-

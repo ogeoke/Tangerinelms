@@ -657,11 +657,21 @@ window.CourseReport = (function ($) {
       beforeSend: function () {
         el.addClass("is-disabled");
       },
-      success: function () {
+      success: function (answer) {
         el.removeClass("is-disabled");
+        var _answer = {};
+        try {
+          _answer = typeof answer === "string" ? JSON.parse(answer) : answer;
+        } catch (e) {}
+        if (_answer.status && _answer.status !== 200) {
+          showGradebookMessage("This could not be saved.", true);
+          $('.js-set-detail-visibility[data-value="' + id + '"]').prop("checked", !state);
+        }
       },
       error: function (e) {
-        console.log(e);
+        el.removeClass("is-disabled");
+        showGradebookMessage("This could not be saved.", true);
+        $('.js-set-detail-visibility[data-value="' + id + '"]').prop("checked", !state);
       },
     });
   };
@@ -674,6 +684,20 @@ window.CourseReport = (function ($) {
       html = '<th class="js-activity-name acivity-name">' + elem + "</th>";
       $(html).insertBefore(el);
     });
+  };
+
+  /**
+   * a short message at the top of the grade book (it goes away by itself)
+   */
+  var showGradebookMessage = function (text, isError) {
+    $(".gb-message").remove();
+    var box = $('<div class="gb-message' + (isError ? " is-error" : "") + '" role="status"></div>').text(text);
+    $("body").append(box);
+    setTimeout(function () {
+      box.fadeOut(300, function () {
+        box.remove();
+      });
+    }, 3500);
   };
 
   var setInteractions = function () {

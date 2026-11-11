@@ -1175,3 +1175,21 @@ table.table-bordered.dataTable tbody td {
     width: 16px;
     height: 16px;
 }
+
+/* a short message at the top of the grade book (it goes away by itself) */
+.gb-message {
+    position: fixed;
+    top: 84px;
+    right: 24px;
+    z-index: 99999;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #1a7f37;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+}
+
+.gb-message.is-error {
+    background: #b42318;
+}

@@ -727,8 +727,15 @@ window.CourseReport = (function ($) {
       fillActivitiesFilter();
     });
 
-    $(".js-finals-filter").on("click", function () {
+    $(".js-finals-filter").on("click", function (event) {
       var _selectedFilter;
+      var _question = $(this).hasClass("round-report")
+        ? "Round the final scores to whole numbers? The saved final scores are changed."
+        : "Calculate the final scores again from the scores and the weights of the activities? The saved final scores, also the ones typed by hand, are replaced.";
+      event.preventDefault();
+      if (!window.confirm(_question)) {
+        return;
+      }
 
       if ($(this).hasClass("round-report")) {
         _selectedFilter = "a" + $(this).attr("data-reportid");

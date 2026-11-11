@@ -912,7 +912,7 @@ class CoursereportLmsController extends LmsController
                                     $value = [
                                         'icon' => 'proctoring-button',
                                         'showIcon' => false,
-                                        'value' => '<button type="button" class="forma-button forma-button-v1 btn-proctoring-summary mt-3" title="Show Proctoring Violations" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i data-lucide="camera" aria-hidden="true"></i></button>',
+                                        'value' => '<button type="button" class="gb-camera btn-proctoring-summary" title="Show Proctoring Violations" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i data-lucide="camera" aria-hidden="true"></i></button>',
                                         'link' => 'javascript:void(0)',
                                         'active' => false,
                                     ];

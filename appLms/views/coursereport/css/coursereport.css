@@ -1080,3 +1080,28 @@ table.table-bordered.dataTable tbody td {
         justify-content: center;
     }
 }
+
+.gb-camera {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-left: 8px;
+    padding: 0;
+    border: 1px solid #d5d9de;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-primary);
+    cursor: pointer;
+}
+
+.gb-camera:hover {
+    border-color: var(--color-primary);
+    background: #f3f8f0;
+}
+
+.gb-camera .lucide {
+    width: 16px;
+    height: 16px;
+}

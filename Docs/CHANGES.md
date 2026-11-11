@@ -9,6 +9,8 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 ---
 ## 2026-11-11 — Ebooks 1.1.9: the reader's name over the pages is removed
 
+(1.1.10: on the Categories page the *New category* field is now above the table.)
+
 **What.** The option "Write the reader's name faintly over the pages" is gone from the book form, from Bulk upload and from the plugin Settings, and the reader never writes a name over the pages any more (books that had it on no longer show it). The database column and the old setting stay in place, unused.
 
 **Where.** `plugins/Ebooks`: `edit.php`, `bulk.php`, `settings.php`, `assets/bulk.js`, `EbooksAdmController.php`, `src/Support/Settings.php`, `README.md`, `translations`, `manifest.xml` (1.1.9). **Database / audit log.** No change.

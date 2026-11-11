@@ -11,6 +11,13 @@ echo getContentHeader($t('Categories'), [['label' => $t('Contents')], ['label' =
 ?>
 <div class="ebk ebk-admin">
     <p><a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/show"><i class="ti ti-arrow-left" aria-hidden="true"></i> <?php echo $e($t('Back to the books')); ?></a></p>
+    <?php if ($canManage) { ?>
+        <form method="post" action="index.php?r=adm/ebooks/addcategory" class="ebk-addcategory">
+            <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
+            <div class="ebk-field grow"><label for="ebk-newcat"><?php echo $e($t('New category')); ?></label><input type="text" id="ebk-newcat" name="name" maxlength="150" required></div>
+            <button type="submit" class="forma-button"><?php echo $e($t('Add category')); ?></button>
+        </form>
+    <?php } ?>
     <div class="ebk-table-wrap">
         <table class="ebk-table">
             <thead><tr><th><?php echo $e($t('Category')); ?></th><th><?php echo $e($t('Books')); ?></th><?php if ($canManage) { ?><th><?php echo $e($t('Actions')); ?></th><?php } ?></tr></thead>
@@ -46,11 +53,4 @@ echo getContentHeader($t('Categories'), [['label' => $t('Contents')], ['label' =
             </tbody>
         </table>
     </div>
-    <?php if ($canManage) { ?>
-        <form method="post" action="index.php?r=adm/ebooks/addcategory" class="ebk-addcategory">
-            <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
-            <div class="ebk-field grow"><label for="ebk-newcat"><?php echo $e($t('New category')); ?></label><input type="text" id="ebk-newcat" name="name" maxlength="150" required></div>
-            <button type="submit" class="forma-button"><?php echo $e($t('Add category')); ?></button>
-        </form>
-    <?php } ?>
 </div>

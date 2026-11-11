@@ -237,3 +237,4 @@ td.ebk-rowactions .forma-button[data-ebk-edit] { margin-right: 6px; }
 .ebk-shelf .ebk-card-book { flex: 0 0 220px; }
 .ebk-check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .ebk-checkfield small { display: block; margin-top: 4px; color: var(--ebk-muted); }
+.ebk-addcategory { margin: 0 0 16px; }

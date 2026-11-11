@@ -54,7 +54,7 @@ foreach ($categories as $c) {
                 <select id="ebk-b-all-status" aria-label="<?php echo $e($t('Status for all the books')); ?>"></select>
             </div>
             <div class="ebk-table-wrap ebk-bulk-list">
-                <table class="ebk-table"><thead><tr><th><?php echo $e($t('Book')); ?></th><th><?php echo $e($t('Category')); ?></th><th><?php echo $e($t('Status')); ?></th><th><?php echo $e($t('Result')); ?></th><th></th></tr></thead><tbody id="ebk-b-list"></tbody></table>
+                <table class="ebk-table"><thead><tr><th><?php echo $e($t('Title')); ?></th><th><?php echo $e($t('Category')); ?></th><th><?php echo $e($t('Status')); ?></th><th><?php echo $e($t('Result')); ?></th><th></th></tr></thead><tbody id="ebk-b-list"></tbody></table>
             </div>
             <div class="ebk-checks">
                 <label><input type="checkbox" id="ebk-b-download"> <?php echo $e($t('Learners may download the files')); ?></label>

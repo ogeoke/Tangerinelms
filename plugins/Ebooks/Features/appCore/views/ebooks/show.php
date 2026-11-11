@@ -62,7 +62,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
             <table class="ebk-table ebk-paged" id="ebk-books" data-search="ebk-books-search" data-template="<?php echo $e($t('Showing {from} - {to} of {total} books.')); ?>" data-rows="<?php echo $e($t('Rows per page')); ?>">
                 <thead><tr>
                     <?php if ($canManage) { ?><th class="ebk-tick"><input type="checkbox" id="ebk-tick-all" aria-label="<?php echo $e($t('Tick all the books on this page')); ?>"></th><?php } ?>
-                    <th><?php echo $e($t('Book')); ?></th>
+                    <th><?php echo $e($t('Title')); ?></th>
                     <th><?php echo $e($t('Category')); ?></th>
                     <th><?php echo $e($t('Format')); ?></th>
                     <th><?php echo $e($t('Status')); ?></th>

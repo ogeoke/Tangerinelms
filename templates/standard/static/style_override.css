@@ -8574,6 +8574,164 @@ html[data-theme="dark"] .main-header .dark-logo {
 #global_conf .tab-content .tab-pane .card-title{
     font-weight: 600 !important;
 }
+/* =====================================================================================================================================================
+   One look for every table of the LMS. The reference is the table of My certificates: a rounded card with a thin outline, a grey header row with bold text,
+   thin lines between rows and columns, an even white body (no striping, no shaded sorted column) and a soft green row under the mouse.
+   The list inside :is( ... ) names every kind of data table the LMS builds: the YUI lists (div.yui-dt), the tables made by the Table class (table-view), the
+   Bootstrap and jQuery DataTables tables, and the tables of the plugins. A table that is not named here (a form laid out with a table, a calendar, a grid made
+   for one screen) keeps its own look. The light values are the reference's own; the dark theme takes the colours of the theme. Paging follows below.
+   ===================================================================================================================================================== */
+:root {
+  --tbl-card: #fff;
+  --tbl-head: #f3f4f6;
+  --tbl-text: #111827;
+  --tbl-line: #e5e7eb;
+  --tbl-hover: #f9fbf9;
+  --tbl-link: var(--theme-primary-text, var(--color-primary));
+  --tbl-font: 13px; /* the LMS body size */
+}
+body.theme-1gov {
+  --tbl-font: var(--og-text-sm); /* 1Gov body size, 13.125px: custom/1gov/css/1gov-tokens.css */
+}
+html[data-theme="dark"] {
+  --tbl-card: var(--theme-surface);
+  --tbl-head: var(--theme-surface-muted);
+  --tbl-text: var(--theme-text);
+  --tbl-line: var(--theme-border);
+  --tbl-hover: color-mix(in srgb, var(--color-primary) 14%, var(--theme-surface));
+}
+
+/* the table itself: the card */
+body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
+  table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table) {
+  width: 100%; border-collapse: separate !important; border-spacing: 0 !important; margin: 0;
+  border: 1px solid var(--tbl-line) !important; border-radius: 10px !important; overflow: hidden; background: var(--tbl-card);
+}
+
+/* the header row */
+body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
+  table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > thead > tr > :is(th, td) {
+  background: var(--tbl-head) !important; color: var(--tbl-text) !important; font-size: var(--tbl-font) !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: normal !important;
+  text-align: left; vertical-align: middle; padding: 8px 12px !important; box-shadow: none !important; box-sizing: border-box;
+  border: 0 !important; border-bottom: 1px solid var(--tbl-line) !important; border-right: 1px solid var(--tbl-line) !important;
+}
+body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
+  table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > thead > tr > :is(th, td):last-child { border-right: 0 !important; }
+/* one padding per cell: the th or td carries it, the YUI inner box adds none */
+body .yui-dt table thead th .yui-dt-liner { padding: 0 !important; }
+body .yui-dt table thead th .yui-dt-label, body .yui-dt table thead th .yui-dt-label a, body :is(table.table, table.table-view, table.dataTable) thead th a {
+  color: inherit !important; font-size: var(--tbl-font) !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: normal !important; text-decoration: none;
+}
+/* a header cell that is sorted or under the mouse keeps the same colour (the older stylesheet shades it) */
+body .yui-dt table thead th.yui-dt-asc, body .yui-dt table thead th.yui-dt-desc, body .yui-dt table thead th.yui-dt-sortable:hover, body .yui-dt table thead th.yui-dt-sortable:focus { background: var(--tbl-head) !important; background-color: var(--tbl-head) !important; }
+
+/* the body: even white rows, thin lines, the sorted column is not shaded */
+body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
+  table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > tbody > tr > :is(td, th) {
+  background: var(--tbl-card) !important; color: var(--tbl-text); font-size: var(--tbl-font); font-weight: 400; vertical-align: middle; padding: 8px 12px !important; box-shadow: none !important; box-sizing: border-box;
+  border: 0 !important; border-bottom: 1px solid var(--tbl-line) !important; border-right: 1px solid var(--tbl-line) !important;
+}
+body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
+  table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > tbody > tr > :is(td, th):last-child { border-right: 0 !important; }
+body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
+  table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > tbody > tr:last-child > :is(td, th) { border-bottom: 0 !important; }
+body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
+  table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > tbody > tr:hover > :is(td, th) { background: var(--tbl-hover) !important; }
+/* the YUI inner box adds no padding of its own (the td carries it) */
+body .yui-dt table tbody td .yui-dt-liner { padding: 0 !important; }
+/* links in a cell take the colour of the theme; a button keeps its own */
+body :is(.yui-dt table, table.table, table.table-view, table.dataTable) tbody td a:not(.forma-button):not(.btn):not([class*="button"]) { color: var(--tbl-link); }
+/* a message inside a table ("Loading...", "No records") */
+body .yui-dt table tbody td.yui-dt-loading .yui-dt-liner, body .yui-dt table tbody td.yui-dt-empty .yui-dt-liner { padding: 26px 16px !important; text-align: center; color: var(--theme-text-muted, #6b7280); }
+
+/* ---------- paging, the same for the three kinds ---------- */
+/* YUI */
+body .yui-pg-container { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; font-size: 15px; color: var(--tbl-text); }
+body .yui-pg-container .yui-pg-pages { display: inline-flex; gap: 6px; }
+body .yui-pg-container a, body .yui-pg-container span.yui-pg-first, body .yui-pg-container span.yui-pg-previous, body .yui-pg-container span.yui-pg-next, body .yui-pg-container span.yui-pg-last, body .yui-pg-container span.yui-pg-page {
+  display: inline-block; min-width: 38px; padding: 7px 12px; border: 1px solid transparent; border-radius: 8px; box-sizing: border-box; background: transparent !important; text-align: center; text-decoration: none; line-height: 1.3;
+}
+body .yui-pg-container a { color: var(--tbl-link) !important; }
+body .yui-pg-container a:hover, body .yui-pg-container a:focus-visible { background: var(--tbl-hover) !important; border-color: var(--tbl-line); outline: 0; }
+body .yui-pg-container span.yui-pg-first, body .yui-pg-container span.yui-pg-previous, body .yui-pg-container span.yui-pg-next, body .yui-pg-container span.yui-pg-last { color: var(--theme-text-muted, #9ca3af); }
+body .yui-pg-container span.yui-pg-current-page { background: var(--color-primary) !important; border-color: var(--color-primary); color: var(--color-primary-text, #fff) !important; font-weight: 600; }
+body .yui-pg-container select.yui-pg-rpp-options { height: 38px; padding: 0 28px 0 12px; border: 1px solid var(--theme-border, #d1d5db); border-radius: 8px; background-color: var(--tbl-card) !important; color: var(--tbl-text) !important; font-size: 15px; }
+/* the tables made by the Table class */
+body .nav-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 12px 0; font-size: 15px; color: var(--tbl-text); }
+body .nav-bar .nofloat { display: none; }
+body .nav-bar .nav-info { float: none; }
+body .nav-bar ul.nav-pages { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; float: none; }
+body .nav-bar ul.nav-pages li { margin: 0; padding: 0; float: none; }
+body .nav-bar ul.nav-pages a, body .nav-bar ul.nav-pages span, body .nav-bar ul.nav-pages input[type="submit"] {
+  display: inline-block; min-width: 38px; padding: 7px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; box-sizing: border-box; font-size: 15px; text-align: center; text-decoration: none; line-height: 1.3;
+}
+body .nav-bar ul.nav-pages a, body .nav-bar ul.nav-pages input[type="submit"] { color: var(--tbl-link); cursor: pointer; }
+body .nav-bar ul.nav-pages a:hover, body .nav-bar ul.nav-pages input[type="submit"]:hover { background: var(--tbl-hover); border-color: var(--tbl-line); }
+body .nav-bar ul.nav-pages span.nav-bar-prev_disabled, body .nav-bar ul.nav-pages span.nav-bar-next_disabled { color: var(--theme-text-muted, #9ca3af); }
+body .nav-bar ul.nav-pages span.nav-current { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text, #fff); font-weight: 600; }
+/* jQuery DataTables */
+body .dataTables_wrapper .dataTables_paginate { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 12px; }
+body .dataTables_wrapper .dataTables_paginate .paginate_button {
+  display: inline-block; min-width: 38px; margin: 0 !important; padding: 7px 12px !important; border: 1px solid transparent !important; border-radius: 8px; box-sizing: border-box; background: transparent !important; color: var(--tbl-link) !important; font-size: 15px; text-align: center; line-height: 1.3;
+}
+body .dataTables_wrapper .dataTables_paginate .paginate_button:hover { background: var(--tbl-hover) !important; border-color: var(--tbl-line) !important; color: var(--tbl-link) !important; }
+body .dataTables_wrapper .dataTables_paginate .paginate_button.disabled, body .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover { background: transparent !important; border-color: transparent !important; color: var(--theme-text-muted, #9ca3af) !important; cursor: default; }
+body .dataTables_wrapper .dataTables_paginate .paginate_button.current, body .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover { background: var(--color-primary) !important; border-color: var(--color-primary) !important; color: var(--color-primary-text, #fff) !important; font-weight: 600; }
+body .dataTables_wrapper .dataTables_info { color: var(--tbl-text); font-size: 15px; padding-top: 14px; }
+
+/* ---------- paging made by the pages and plugins themselves: the same look (Audit log, E-mail log, Knowledge repository, Live meetings, Gamification, Mail templates,
+   Service account, Talent marketplace, Support desk): a link or button for each page, the current page in the brand colour, the unavailable ones grey ---------- */
+body :is(nav.audit-pagination, nav.el-pagination, nav.knr-pagination, nav.tl-pagination, nav.gmf-pagination, .mt-pagination-nav, .sa-pager, .tm-pager-nav, .supportdesk-pagination ul.pagination) {
+  display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px !important; margin: 12px 0; padding: 0; list-style: none;
+}
+body :is(nav.audit-pagination, nav.el-pagination, nav.knr-pagination, nav.tl-pagination, nav.gmf-pagination, .mt-pagination-nav, .sa-pager, .tm-pager-nav) :is(a, button, span.is-active, span.is-current, span.is-disabled, span[class*="__item"], span[aria-current="page"]),
+body .mt-pagination-nav span, body .supportdesk-pagination ul.pagination > li > :is(a, span) {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: auto; margin: 0 !important; padding: 7px 12px !important; box-sizing: border-box;
+  border: 1px solid transparent !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important;
+  color: var(--tbl-link) !important; font-size: 15px !important; font-weight: 400; line-height: 1.3; text-decoration: none; cursor: pointer;
+}
+body .supportdesk-pagination ul.pagination > li { margin: 0; padding: 0; border: 0; background: none; list-style: none; }
+html body :is(nav.audit-pagination, nav.el-pagination, nav.knr-pagination, nav.tl-pagination, nav.gmf-pagination, .mt-pagination-nav, .sa-pager, .tm-pager-nav) :is(a, button):hover,
+body .supportdesk-pagination ul.pagination > li > a:hover { background: var(--tbl-hover) !important; border-color: var(--tbl-line) !important; }
+html body :is(nav.audit-pagination, nav.el-pagination, nav.knr-pagination, nav.tl-pagination, nav.gmf-pagination, .mt-pagination-nav, .sa-pager, .tm-pager-nav) :is(.is-active, .is-current, .active, [aria-current="page"], [class*="--active"]),
+body .supportdesk-pagination ul.pagination > li.active > :is(a, span) {
+  background: var(--color-primary) !important; border-color: var(--color-primary) !important; color: var(--color-primary-text, #fff) !important; font-weight: 600;
+}
+html body :is(nav.audit-pagination, nav.el-pagination, nav.knr-pagination, nav.tl-pagination, nav.gmf-pagination, .mt-pagination-nav, .sa-pager, .tm-pager-nav) :is(.is-disabled, .disabled, [disabled], [aria-disabled="true"], [class*="--disabled"]),
+body .supportdesk-pagination ul.pagination > li.disabled > :is(a, span) {
+  background: transparent !important; border-color: transparent !important; color: var(--theme-text-muted, #9ca3af) !important; cursor: default; opacity: 1;
+}
+/* the gaps ("...") between page numbers */
+body :is(nav.audit-pagination, nav.el-pagination, nav.knr-pagination, nav.tl-pagination, nav.gmf-pagination, .tm-pager-nav) :is([class*="gap"], [class*="ellipsis"]) { color: var(--theme-text-muted, #9ca3af); padding: 0 4px; }
+
+/* DataTables with scrolling build the table twice: the header is a table of its own and the body table carries a hidden copy of the header. The hidden copy stays hidden, and
+   the two halves join into one card. */
+html body .dataTables_scrollBody table.dataTable:not(.tbl-a):not(.tbl-b) > thead > tr > :is(th, td) {
+  padding: 0 !important; height: 0 !important; line-height: 0 !important; font-size: 0 !important; border: 0 !important; background: transparent !important; color: transparent !important; box-shadow: none !important;
+}
+html body .dataTables_scrollBody table.dataTable { border-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+html body .dataTables_scrollHead table.dataTable { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; margin-bottom: 0 !important; }
 /* Admin add/edit event form (reservation): every field row is a grid, label column then a 20em field column */
 .event-form .form_line_l {
   margin: 0 0 10px;

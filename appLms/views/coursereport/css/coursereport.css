@@ -957,3 +957,126 @@ table.table-bordered.dataTable tbody td {
     transform: none;
     vertical-align: middle;
 }
+
+/* grade book overview: the headings of the narrow columns keep their room, so they no longer run into the next column */
+#table-overview {
+    min-width: 1420px;
+}
+
+#table-overview thead tr:nth-child(2) th {
+    min-width: 88px;
+    padding: 10px 12px;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal !important;
+}
+
+#table-overview thead tr:nth-child(2) th.gb-handle {
+    min-width: 40px;
+    width: 40px;
+    padding: 10px 6px;
+}
+
+#table-overview thead tr:nth-child(2) th.gb-name {
+    min-width: 240px;
+}
+
+#table-overview thead tr:nth-child(2) th.gb-actions-head {
+    min-width: 110px;
+}
+
+#table-overview td {
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+/* the window with the violations of an attempt: its table and its page buttons */
+#proctoringViolationSummaryModal .dataTables_wrapper {
+    padding: 4px 2px 0;
+}
+
+#proctoringViolationSummaryModal .dataTables_info {
+    float: left;
+    padding: 18px 0 0;
+    color: #4a5560;
+    font-size: 14px;
+}
+
+#proctoringViolationSummaryModal .dataTables_paginate {
+    float: right;
+    padding: 12px 0 0;
+}
+
+#proctoringViolationSummaryModal .dataTables_paginate ul.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+    align-items: center;
+    max-width: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1;
+}
+
+#proctoringViolationSummaryModal .dataTables_paginate ul.pagination > li {
+    float: none;
+    margin: 0;
+    padding: 0;
+    display: block;
+}
+
+#proctoringViolationSummaryModal .dataTables_paginate ul.pagination > li > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 38px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid #d5d9de;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+#proctoringViolationSummaryModal .dataTables_paginate ul.pagination > li > a:hover {
+    background: #f3f8f0;
+    border-color: var(--color-primary);
+}
+
+#proctoringViolationSummaryModal .dataTables_paginate ul.pagination > li.active > a {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+}
+
+#proctoringViolationSummaryModal .dataTables_paginate ul.pagination > li.disabled > a {
+    color: #9aa3ab;
+    background: #f6f7f8;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+#proctoringViolationSummaryModal .dataTables_wrapper::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+@media (max-width: 575px) {
+    #proctoringViolationSummaryModal .dataTables_info,
+    #proctoringViolationSummaryModal .dataTables_paginate {
+        float: none;
+        text-align: center;
+    }
+    #proctoringViolationSummaryModal .dataTables_paginate ul.pagination {
+        justify-content: center;
+    }
+}

@@ -196,3 +196,11 @@ td.ebk-rowactions .forma-button[data-ebk-edit] { margin-right: 6px; }
 .ebk-nowrap-scroll .ebk-table th, .ebk-nowrap-scroll .ebk-table td { padding-left: 10px; padding-right: 10px; }
 .ebk-nowrap-scroll .ebk-table th { white-space: normal; }
 @media (max-width: 760px) { .ebk-nowrap-scroll { overflow-x: auto; } }
+/* a smaller book column: smaller cover, tighter text */
+.ebk-nowrap-scroll .ebk-bookcell { gap: 8px; }
+.ebk-nowrap-scroll .ebk-thumb { width: 28px; height: 40px; }
+.ebk-nowrap-scroll .ebk-bookcell strong { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.ebk-nowrap-scroll .ebk-table td:nth-child(2) { width: 24%; }
+.ebk-rowactions.ebk-stack { min-width: 215px; max-width: 250px; }
+.ebk-nowrap-scroll .ebk-table th, .ebk-nowrap-scroll .ebk-table td { padding-left: 8px; padding-right: 8px; }
+.ebk-nowrap-scroll .ebk-bookcell { min-width: 0; }

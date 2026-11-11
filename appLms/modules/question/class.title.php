@@ -82,7 +82,7 @@ class Title_Question extends Question
             'idQuest' => 0,
             'is_edit' => false,
             'url_encode' => $url_encode,
-            'title_quest' => isset($_REQUEST['title_quest']) ? stripslashes($_REQUEST['title_quest']) : '',
+            'title_quest' => isset($_POST['title_quest']) ? stripslashes($_POST['title_quest']) : '',
             'sequence' => isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : (int)$this->_getNextSequence($idTest),
             'all_types' => $all_types,
             'categories' => [],

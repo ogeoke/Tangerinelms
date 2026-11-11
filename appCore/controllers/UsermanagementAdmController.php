@@ -2895,7 +2895,7 @@ class UsermanagementAdmController extends AdmController
                 require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
 
                 // ----------- file upload -----------------------------------------
-                if ($_FILES['file_import']['name'] == '') {
+                if ($_FILES['file_import']['name'] == '' || !is_uploaded_file($_FILES['file_import']['tmp_name'])) {
                     Util::jump_to($base_url . '&res=no_file');
                 } elseif (!Validator::validateCSV($_FILES['file_import']['tmp_name'])) {
                     Util::jump_to($base_url . '&res=invalid_file_type');

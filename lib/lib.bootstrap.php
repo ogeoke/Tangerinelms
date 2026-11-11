@@ -332,8 +332,8 @@ class Boot
 
 
         // UTF8 Support
-        \Patchwork\Utf8\Bootup::initAll();
-        \Patchwork\Utf8\Bootup::filterRequestInputs();
+        self::initUtf8();
+        self::normalizeRequestInputs();
 
         // filter input
         self::log("Load filter input library.");
@@ -648,6 +648,83 @@ class Boot
      * Refuse the whole request, before any screen handles it, when an uploaded file name has more than
      * one extension (photo.php.jpg). Every upload form and endpoint is covered, so nothing is saved.
      */
+    /** Run PHP's string, regex and EXIF functions in UTF-8 (what patchwork/utf8's Bootup::initAll() did). */
+    private static function initUtf8(): void
+    {
+        ini_set('default_charset', 'UTF-8');
+        mb_internal_encoding('UTF-8');
+        mb_regex_encoding('UTF-8');
+        mb_substitute_character('none');
+        mb_http_output('pass');
+        mb_language('uni');
+        foreach (['exif.encode_unicode', 'exif.encode_jis'] as $setting) {
+            if (ini_get($setting)) {
+                ini_set($setting, 'UTF-8');
+            }
+        }
+        // basename() mangles multibyte names under a non-UTF-8 locale
+        if (basename('§') === '') {
+            setlocale(LC_ALL, 'C.UTF-8', 'C');
+            setlocale(LC_CTYPE, 'en_US.UTF-8', 'fr_FR.UTF-8', 'es_ES.UTF-8', 'de_DE.UTF-8', 'ru_RU.UTF-8', 'pt_BR.UTF-8', 'it_IT.UTF-8', 'ja_JP.UTF-8', 'zh_CN.UTF-8', '0');
+        }
+    }
+
+    /**
+     * Make every request value well-formed UTF-8 (what patchwork/utf8's Bootup::filterRequestInputs() did).
+     * Values are walked, keys are not; uploads only have their name and type cleaned.
+     */
+    private static function normalizeRequestInputs(): void
+    {
+        $walk = function (&$values) use (&$walk) {
+            foreach ($values as &$value) {
+                if (is_array($value)) {
+                    $walk($value);
+                } elseif (is_string($value)) {
+                    $value = self::normalizeUtf8($value);
+                }
+            }
+        };
+        foreach ($_FILES as &$file) {
+            foreach (['name', 'type'] as $part) {
+                if (isset($file[$part])) {
+                    is_array($file[$part]) ? $walk($file[$part]) : $file[$part] = self::normalizeUtf8((string) $file[$part]);
+                }
+            }
+        }
+        unset($file);
+        foreach ([&$_ENV, &$_GET, &$_POST, &$_COOKIE, &$_SERVER, &$_REQUEST] as &$values) {
+            $walk($values);
+        }
+    }
+
+    /**
+     * Line endings become \n; non-ASCII text becomes NFD, and text that is not valid UTF-8 is read as Windows-1252.
+     * NFD, not NFC: patchwork asked for form 4, which it called NFC but PHP's Normalizer reads as FORM_D, so every
+     * value saved so far (passwords included) is decomposed and has to stay that way.
+     * A value starting with a combining mark gets a leading ◌ so it cannot merge into whatever it is appended to.
+     * Byte-for-byte what patchwork/utf8 produced, so stored passwords keep matching: see tests/utf8_input_check.php.
+     */
+    public static function normalizeUtf8(string $s): string
+    {
+        if (strpos($s, "\r") !== false) {
+            $s = strtr(str_replace("\r\n", "\n", $s), "\r", "\n");
+        }
+        if (!preg_match('/[\x80-\xFF]/', $s)) {
+            return $s;
+        }
+        $wasUtf8 = true;
+        if (!\Normalizer::isNormalized($s, \Normalizer::FORM_D)) {
+            $normalized = \Normalizer::normalize($s, \Normalizer::FORM_D);
+            $wasUtf8 = is_string($normalized) && $normalized !== '';
+            $s = $wasUtf8 ? $normalized : mb_convert_encoding($s, 'UTF-8', 'Windows-1252');
+        }
+        if ($wasUtf8 && $s[0] >= "\x80" && preg_match('/^\p{Mn}/u', $s)) {
+            $s = '◌' . $s;
+        }
+
+        return $s;
+    }
+
     private static function rejectDoubleExtensionUploads(): void
     {
         $bad = null;

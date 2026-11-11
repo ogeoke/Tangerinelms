@@ -165,7 +165,7 @@ class SettingAdmController extends AdmController
 
         $parentId = isset($this->queryString['parent_id']) ? $this->queryString['parent_id'] : '0';
 
-        if (empty($_FILES['csv_file']['tmp_name'])) {
+        if (empty($_FILES['csv_file']['tmp_name']) || !is_uploaded_file($_FILES['csv_file']['tmp_name'])) {
             $response['message'] = 'No file uploaded. Please select a CSV file.';
             echo json_encode($response);
             return;

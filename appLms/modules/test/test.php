@@ -149,7 +149,7 @@ function instest()
     INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
     ( author, title, description, obj_type)
         VALUES
-    ( '" . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . sanitizeData($_REQUEST['title']) . "', '" . sanitizeData($_REQUEST['textof']) . "', '" . $_REQUEST['obj_type'] . "' )";
+    ( '" . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . sanitizeData($_REQUEST['title']) . "', '" . sanitizeData($_REQUEST['textof']) . "', '" . sanitizeData((string) ($_REQUEST['obj_type'] ?? '')) . "' )";
 
     if (!sql_query($ins_query)) {
         \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
@@ -850,7 +850,7 @@ function updatemodality()
         if (isset($_REQUEST['question_random_category']) && is_array($_REQUEST['question_random_category'])) {
             foreach ($_REQUEST['question_random_category'] as $key => $value) {
                 if ((int)$value > 0) {
-                    $arr[] = ['id_category' => $key, 'selected' => (int)$value];
+                    $arr[] = ['id_category' => (int)$key, 'selected' => (int)$value];
                 }
             }
         }
@@ -863,7 +863,7 @@ function updatemodality()
         if (isset($_REQUEST['question_random_customfield']) && is_array($_REQUEST['question_random_customfield'])) {
             foreach ($_REQUEST['question_random_customfield'] as $key => $value) {
                 if ((int)$value > 0) {
-                    $arr[] = ['id_cf_son' => $key, 'selected' => (int)$value];
+                    $arr[] = ['id_cf_son' => (int)$key, 'selected' => (int)$value];
                 }
             }
         }
@@ -874,7 +874,7 @@ function updatemodality()
     $pg = new PluginManager('Proctoring');
     $proctoringQuery = "";
     if ($pg::is_plugin_active("Proctoring")) {
-        $proctoringQuery = isset($_REQUEST['enable_proctoring']) ? " ,enable_proctoring = '" . $_REQUEST['enable_proctoring'] . "' " : '';
+        $proctoringQuery = isset($_REQUEST['enable_proctoring']) ? " ,enable_proctoring = '" . (int)$_REQUEST['enable_proctoring'] . "' " : '';
     }
 
     $queryString = '
@@ -882,7 +882,7 @@ function updatemodality()
     SET display_type = '" . ($_REQUEST['display_type'] ? 1 : 0) . "',
         order_type = '" . sanitizeData($_REQUEST['order_type']) . "',
         shuffle_answer = '" . ($_REQUEST['shuffle_answer'] ? 1 : 0) . "',
-        question_random_number = '" . ($_REQUEST['order_type'] == 2 ? $_REQUEST['question_random_number'] : 0) . "',
+        question_random_number = '" . ($_REQUEST['order_type'] == 2 ? (int)$_REQUEST['question_random_number'] : 0) . "',
         save_keep = '" . ($_REQUEST['save_keep'] ? 1 : 0) . "',
         hide_info = '" . ($_REQUEST['mod_hide_info'] ? 1 : 0) . "',
         order_info = '" . $order_info . "',
@@ -1100,7 +1100,7 @@ function modassigntime()
             foreach ($_REQUEST['new_difficult_quest'] as $idQuest => $difficult) {
                 $re = sql_query("
                 UPDATE %lms_testquest
-                SET difficult = '" . $difficult . "',
+                SET difficult = '" . (int)$difficult . "',
                     time_assigned = '" . sanitizeData($_REQUEST["new_time_quest"][$idQuest]) . "'
                 WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int)$idQuest . "'");
             }
@@ -1157,8 +1157,8 @@ function modassigntime()
     while (list($idQuest, $type_quest, $title_quest, $difficult, $time_assigned) = sql_fetch_row($re_quest)) {
         if (isset($_REQUEST['new_difficult_quest'][$idQuest])) {
             //loading new time form previous page
-            $difficult = $_REQUEST['new_difficult_quest'][$idQuest];
-            $new_time = $_REQUEST['new_time_quest'][$idQuest];
+            $difficult = (int) $_REQUEST['new_difficult_quest'][$idQuest];
+            $new_time = (int) ($_REQUEST['new_time_quest'][$idQuest] ?? 0);
         } elseif (isset($_GET['point_assignement'])) {
             //calculate new time from deftime page
             switch ($_GET['point_assignement']) {
@@ -1212,9 +1212,9 @@ function modassigntime()
     $GLOBALS['page']->add($tab_quest->getTable(), 'content');
     //command for this page---------------------------------------------
     if (isset($_GET['new_time'])) {
-        $previous_time = $_GET['new_time'];
+        $previous_time = (int) $_GET['new_time'];
     } else {
-        $previous_time = $previous_time = $_REQUEST['previous_time'];
+        $previous_time = (int) ($_REQUEST['previous_time'] ?? 0);
     }
     $time_difference = $effective_time - $previous_time;
     $GLOBALS['page']->add('</fieldset>'
@@ -1297,7 +1297,7 @@ function updatepoint()
     if (!sql_query('
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET point_required = '" . sanitizeData($_REQUEST['point_required']) . "',
-        point_type = '" . ($_REQUEST['point_type'] ? $_REQUEST['point_type'] : 0) . "' ,
+        point_type = '" . (int)($_REQUEST['point_type'] ?? 0) . "' ,
         score_max = " . (int)$max_score . "
     WHERE idTest = '$idTest'")) {
         UIFeedback::error($lang->def('_OPERATION_FAILURE'));
@@ -1406,7 +1406,7 @@ function modassignpoint()
 
         if (isset($_REQUEST['new_score_quest'][$idQuest])) {
             //loading new time form previous page
-            $difficult = $_REQUEST['new_difficult_quest'][$idQuest];
+            $difficult = (int) ($_REQUEST['new_difficult_quest'][$idQuest] ?? 0);
             $quest_score = $quest_obj->getRealMaxScore($_REQUEST['new_score_quest'][$idQuest], true);
         } elseif (isset($_REQUEST['point_assignement'])) {
             //calculate new time from deftime page

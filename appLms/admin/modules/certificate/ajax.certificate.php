@@ -111,6 +111,10 @@ switch ($op) {
 
             if (empty($bgImageFile['name'])) {
                 $certImage = '';
+            } elseif (!in_array($file_extension, ['jpg', 'jpeg', 'png', 'gif'], true)) {
+                $output['message'] = 'Error: The file type is not allowed. Please upload a valid file.';
+                aout($json->encode($output));
+                break;
             } else {
                 if (($rejection = Validator::imageUploadRejection($bgImageFile['tmp_name'], $bgImageFile['name'])) !== null) {
                     $output['message'] = "Error: The file type is not allowed. Please upload a valid file. ($rejection)";

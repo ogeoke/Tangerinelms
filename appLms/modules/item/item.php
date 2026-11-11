@@ -87,6 +87,9 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         foreach ($filesInfo as $index => $fileItem) {
             $fileIndex = 'file' . $index;
             $error = false;
+            // plain text like the form's own title and description fields
+            $fileItem['title'] = Tangerine365\lib\Get::filter((string) ($fileItem['title'] ?? ''), DOTY_STRING);
+            $fileItem['description'] = Tangerine365\lib\Get::filter((string) ($fileItem['description'] ?? ''), DOTY_STRING);
             if (empty(trim($fileItem['title']))) {
                 $response['status'] = false;
                 $response['errors']['files'][$fileIndex] = Lang::t('_ITEM_DOES_NOT_HAVE_TITLE', 'item');
@@ -295,6 +298,9 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             foreach ($filesInfo as $index => $fileItem) {
                 $fileIndex = 'file' . $index;
                 $error = false;
+                // plain text like the form's own title and description fields
+                $fileItem['title'] = Tangerine365\lib\Get::filter((string) ($fileItem['title'] ?? ''), DOTY_STRING);
+                $fileItem['description'] = Tangerine365\lib\Get::filter((string) ($fileItem['description'] ?? ''), DOTY_STRING);
                 if (empty(trim($fileItem['title']))) {
                     $response['status'] = false;
                     $response['errors']['files'][$fileIndex] = Lang::t('_ITEM_DOES_NOT_HAVE_TITLE', 'item');

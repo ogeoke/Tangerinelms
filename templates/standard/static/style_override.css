@@ -8731,6 +8731,20 @@ html body .dataTables_scrollBody table.dataTable:not(.tbl-a):not(.tbl-b) > thead
   padding: 0 !important; height: 0 !important; line-height: 0 !important; font-size: 0 !important; border: 0 !important; background: transparent !important; color: transparent !important; box-shadow: none !important;
 }
 html body .dataTables_scrollBody table.dataTable { border-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+
+/* an icon in a table cell, alone or with its count: the icon and the count sit on one centre line */
+body .yui-dt table tbody td .yui-dt-liner a:has(> svg.lucide), body .yui-dt table tbody td .yui-dt-liner a:has(> i[data-lucide]) {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+body .yui-dt table tbody td svg.lucide, body .yui-dt table tbody td i[data-lucide] { vertical-align: middle; }
+
+/* an icon-only header cell: the icon sits on the centre line of its cell, as the icons in the body cells do */
+body .yui-dt table thead th.img-cell:has(svg.lucide, i[data-lucide]) > .yui-dt-liner {
+  text-align: center;
+}
+body .yui-dt table thead th.img-cell svg.lucide, body .yui-dt table thead th.img-cell i[data-lucide] {
+  vertical-align: middle;
+}
 html body .dataTables_scrollHead table.dataTable { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; margin-bottom: 0 !important; }
 /* Admin add/edit event form (reservation): every field row is a grid, label column then a 20em field column */
 .event-form .form_line_l {

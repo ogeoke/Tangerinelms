@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-11 — Ebooks 1.1.2: book list without sideways scroll, Categories page, delete confirmation fixed, LMS notifications
+
+**What.** (1) The book list's buttons (Edit, Required reading, Readers, Publish, Remove) are stacked in one column, so the table no longer scrolls sideways (on a phone it still can). (2) The batch select is called **More actions**. (3) **Categories** moved to their own page (button *Categories* next to Settings): a table with *Edit* (opens the name field in place, with Save and Cancel) and *Remove*; the add field is under it. (4) **Remove a book now asks "are you sure"**: the question was broken by the apostrophe in "readers' progress", so the form was sent without asking; all confirmations now use a `data-confirm` attribute. (5) Messages use the LMS's own notification (`UIFeedback`) instead of the plugin's green box. (6) Titles already stored with the broken apostrophe were repaired on the local database (one book).
+
+**Where.** `plugins/Ebooks`: `show.php`, new `categories.php`, `EbooksAdmController.php` (`categories`, `notify`), `assets/ebooks.js`, `assets/ebooks.css`, `translations`, `manifest.xml` (1.1.2). **Database.** None. **Audit log.** No change.
+
+**Go-live.** Press **Update** on Ebooks (1.1.2). Books uploaded with 1.1.0 and a typographic apostrophe in a PDF title keep the broken sign until edited.
+
+**Tested.** All plugin checks pass; in the browser: book list with no sideways scroll at 1134 px width, Categories page, the confirmation question for Remove (its text and that it blocks the form), the LMS notification appearing. **Not tested:** removing/renaming a category end to end, phone layout, the batch Remove question in a browser.
+
 ## 2026-11-11 — Ebooks 1.1.1: Bulk upload list no longer stretches, new section title, odd characters in PDF titles
 
 **What.** (1) The section under the drop zone is now called **Books to upload** (was "The books"). (2) The *Result* column holds one short word (*Waiting*, *Sending...*, *Added*, *Not added*); the list no longer grows tall. Once a book is added, its **title is shown in the Book column** (always with the title; the file name and size stay in small print under it), and a refusal reason is shown in small red text under the book, not in the Result cell. The columns have fixed widths and long words wrap. (3) A PDF title kept in PDF's own encoding (typographic apostrophe, dashes, accents) was shown with a broken box; it is now read correctly (e.g. "A Student's Writing Guide"), and stray control characters are removed from titles and authors.

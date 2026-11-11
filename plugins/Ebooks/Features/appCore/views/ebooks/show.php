@@ -22,6 +22,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
         </div>
         <div class="ebk-actions">
             <?php if ($canManage) { ?>
+                <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/categories"><?php echo $e($t('Categories')); ?></a>
                 <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/settings"><?php echo $e($t('Settings')); ?></a>
                 <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/bulk"><?php echo $e($t('Bulk upload')); ?></a>
                 <a class="forma-button" href="index.php?r=adm/ebooks/edit"><?php echo $e($t('Add a book')); ?></a>
@@ -43,7 +44,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
                 <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
                 <label for="ebk-batch-action" class="ebk-sr"><?php echo $e($t('Action for the ticked books')); ?></label>
                 <select name="action" id="ebk-batch-action" data-confirm-delete="<?php echo $e($t('Remove the ticked books, their files and their readers\' progress? This cannot be undone.')); ?>">
-                    <option value=""><?php echo $e($t('For the ticked books...')); ?></option>
+                    <option value=""><?php echo $e($t('More actions')); ?></option>
                     <option value="publish"><?php echo $e($t('Publish')); ?></option>
                     <option value="unpublish"><?php echo $e($t('Unpublish')); ?></option>
                     <option value="category"><?php echo $e($t('Put in a category')); ?></option>
@@ -57,7 +58,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
                 <span class="ebk-muted" id="ebk-batch-count" data-label="<?php echo $e($t('ticked')); ?>" aria-live="polite"></span>
             </form>
         <?php } ?>
-        <div class="ebk-table-wrap">
+        <div class="ebk-table-wrap ebk-nowrap-scroll">
             <table class="ebk-table ebk-paged" id="ebk-books" data-search="ebk-books-search" data-template="<?php echo $e($t('Showing {from} - {to} of {total} books.')); ?>" data-rows="<?php echo $e($t('Rows per page')); ?>">
                 <thead><tr>
                     <?php if ($canManage) { ?><th class="ebk-tick"><input type="checkbox" id="ebk-tick-all" aria-label="<?php echo $e($t('Tick all the books on this page')); ?>"></th><?php } ?>
@@ -84,7 +85,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
                         <td><span class="ebk-pill is-<?php echo $e($b['status']); ?>"><?php echo $e($statusLabel[$b['status']] ?? $b['status']); ?></span></td>
                         <td><?php echo (int)$b['readers']; ?></td>
                         <td><?php echo (int)$b['finished']; ?></td>
-                        <td class="ebk-rowactions">
+                        <td class="ebk-rowactions ebk-stack">
                             <?php if ($canManage) { ?><a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/edit&amp;id=<?php echo (int)$b['id']; ?>"><?php echo $e($t('Edit')); ?></a>
                             <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/assign&amp;id=<?php echo (int)$b['id']; ?>"><?php echo $e($t('Required reading')); ?></a><?php } ?>
                             <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/readers&amp;id=<?php echo (int)$b['id']; ?>"><?php echo $e($t('Readers')); ?></a>
@@ -94,7 +95,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
                                     <input type="hidden" name="id" value="<?php echo (int)$b['id']; ?>">
                                     <button type="submit" class="forma-button forma-button-v1"><?php echo $e($b['status'] === 'published' ? $t('Unpublish') : $t('Publish')); ?></button>
                                 </form>
-                                <form method="post" action="index.php?r=adm/ebooks/delete" class="ebk-inline" onsubmit="return confirm('<?php echo $e($t('Remove this book, its files and its readers\' progress? This cannot be undone.')); ?>');">
+                                <form method="post" action="index.php?r=adm/ebooks/delete" class="ebk-inline" data-confirm="<?php echo $e($t('Remove this book, its files and its readers\' progress? This cannot be undone.')); ?>">
                                     <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
                                     <input type="hidden" name="id" value="<?php echo (int)$b['id']; ?>">
                                     <button type="submit" class="forma-button forma-button-v1 ebk-danger"><?php echo $e($t('Remove')); ?></button>
@@ -107,43 +108,5 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
             </table>
         </div>
         <p class="ebk-muted ebk-space"><?php echo $e($t('Space used by the books: {used}{quota}', ['{used}' => Text::size((int)$used), '{quota}' => $quotaMb > 0 ? ' / ' . $quotaMb . ' MB' : ''])); ?></p>
-    <?php } ?>
-
-    <h3 class="ebk-title"><?php echo $e($t('Categories')); ?></h3>
-    <div class="ebk-table-wrap">
-        <table class="ebk-table">
-            <thead><tr><th><?php echo $e($t('Category')); ?></th><th><?php echo $e($t('Books')); ?></th><?php if ($canManage) { ?><th><?php echo $e($t('Actions')); ?></th><?php } ?></tr></thead>
-            <tbody>
-            <?php foreach ($categories as $c) { ?>
-                <tr>
-                    <td><strong><?php echo $e($c['name']); ?></strong></td>
-                    <td><?php echo (int)$c['books']; ?></td>
-                    <?php if ($canManage) { ?>
-                    <td class="ebk-rowactions">
-                        <form method="post" action="index.php?r=adm/ebooks/renamecategory" class="ebk-inline ebk-rename">
-                            <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
-                            <input type="hidden" name="id" value="<?php echo (int)$c['id']; ?>">
-                            <input type="text" name="name" value="<?php echo $e($c['name']); ?>" maxlength="150" aria-label="<?php echo $e($t('Category name')); ?>">
-                            <button type="submit" class="forma-button forma-button-v1"><?php echo $e($t('Rename')); ?></button>
-                        </form>
-                        <form method="post" action="index.php?r=adm/ebooks/deletecategory" class="ebk-inline" onsubmit="return confirm('<?php echo $e($t('Remove this category? Its books stay, without a category.')); ?>');">
-                            <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
-                            <input type="hidden" name="id" value="<?php echo (int)$c['id']; ?>">
-                            <button type="submit" class="forma-button forma-button-v1 ebk-danger"><?php echo $e($t('Remove')); ?></button>
-                        </form>
-                    </td>
-                    <?php } ?>
-                </tr>
-            <?php } ?>
-            <?php if (!$categories) { ?><tr><td colspan="3" class="ebk-muted"><?php echo $e($t('No categories yet.')); ?></td></tr><?php } ?>
-            </tbody>
-        </table>
-    </div>
-    <?php if ($canManage) { ?>
-        <form method="post" action="index.php?r=adm/ebooks/addcategory" class="ebk-addcategory">
-            <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
-            <div class="ebk-field grow"><label for="ebk-newcat"><?php echo $e($t('New category')); ?></label><input type="text" id="ebk-newcat" name="name" maxlength="150" required></div>
-            <button type="submit" class="forma-button"><?php echo $e($t('Add category')); ?></button>
-        </form>
     <?php } ?>
 </div>

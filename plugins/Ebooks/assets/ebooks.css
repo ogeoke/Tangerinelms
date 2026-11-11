@@ -184,3 +184,14 @@
 .ebk-reason { color: #b42318 !important; margin-top: 2px; }
 .ebk-result { font-weight: 600; }
 .ebk-result a { color: inherit; text-decoration: underline; }
+
+/* the book list never scrolls sideways: the buttons of a row are stacked */
+.ebk-nowrap-scroll { overflow-x: visible; }
+.ebk-stack { white-space: normal; width: 170px; }
+.ebk-stack .forma-button, .ebk-stack .ebk-inline { display: flex; width: 100%; justify-content: center; margin: 0 0 6px; box-sizing: border-box; }
+.ebk-stack .ebk-inline .forma-button { margin: 0; }
+td.ebk-rowactions .forma-button[data-ebk-edit] { margin-right: 6px; }
+.ebk-nowrap-scroll .ebk-table th, .ebk-nowrap-scroll .ebk-table td { padding-left: 10px; padding-right: 10px; }
+.ebk-nowrap-scroll .ebk-table th { white-space: normal; }
+.ebk-stack { width: 150px; }
+@media (max-width: 760px) { .ebk-nowrap-scroll { overflow-x: auto; } }

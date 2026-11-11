@@ -282,6 +282,17 @@ class EbooksAdmController extends AdmController
 
     // ---- the categories --------------------------------------------------------------------------
 
+    public function categories()
+    {
+        $this->render('categories', [
+            'categories' => (new CategoryRepository())->all(),
+            'canManage' => $this->can('manage'),
+            'token' => Csrf::token(),
+            'signature' => Csrf::signatureField(),
+            'message' => $this->message(),
+        ]);
+    }
+
     public function addcategory()
     {
         $this->need('manage', true);
@@ -289,7 +300,7 @@ class EbooksAdmController extends AdmController
         if ($id > 0) {
             Audit::record('Ebook Category Added', 'A category was added', 'ebooks.category_added', 'ebook_category', $id, ['Category id' => (string)$id]);
         }
-        $this->back($id > 0 ? 'categoryadded' : 'categorynotadded');
+        $this->backToCategories($id > 0 ? 'categoryadded' : 'categorynotadded');
     }
 
     public function renamecategory()
@@ -300,7 +311,7 @@ class EbooksAdmController extends AdmController
         if ($ok) {
             Audit::record('Ebook Category Renamed', 'A category was renamed', 'ebooks.category_renamed', 'ebook_category', $id, ['Category id' => (string)$id]);
         }
-        $this->back($ok ? 'categorysaved' : 'categorynotadded');
+        $this->backToCategories($ok ? 'categorysaved' : 'categorynotadded');
     }
 
     public function deletecategory()
@@ -312,7 +323,7 @@ class EbooksAdmController extends AdmController
             $repo->delete($id);
             Audit::record('Ebook Category Deleted', 'A category was removed; its books stay without a category', 'ebooks.category_deleted', 'ebook_category', $id, ['Category id' => (string)$id]);
         }
-        $this->back('categorydeleted');
+        $this->backToCategories('categorydeleted');
     }
 
     // ---- settings --------------------------------------------------------------------------------
@@ -462,6 +473,11 @@ class EbooksAdmController extends AdmController
         \Util::jump_to('index.php?r=adm/ebooks/show&msg=' . $msg);
     }
 
+    private function backToCategories(string $msg): void
+    {
+        \Util::jump_to('index.php?r=adm/ebooks/categories&msg=' . $msg);
+    }
+
     private function message(): array
     {
         $texts = [
@@ -483,12 +499,31 @@ class EbooksAdmController extends AdmController
         ];
         $msg = (string)($_GET['msg'] ?? '');
         if ($msg === 'batchdone') {
-            return ['text' => Text::t('Done on {n} book(s). {s} skipped (not found, or already so).', ['{n}' => (int)($_GET['n'] ?? 0), '{s}' => (int)($_GET['s'] ?? 0)]), 'error' => false];
+            $this->notify(Text::t('Done on {n} book(s). {s} skipped (not found, or already so).', ['{n}' => (int)($_GET['n'] ?? 0), '{s}' => (int)($_GET['s'] ?? 0)]), false);
+
+            return [];
         }
         if ($msg === 'saved' && ($_GET['r'] ?? '') === 'adm/ebooks/assign') {
-            return ['text' => Text::t('Required reading was saved.'), 'error' => false];
+            $this->notify(Text::t('Required reading was saved.'), false);
+
+            return [];
         }
 
-        return isset($texts[$msg]) ? ['text' => $texts[$msg], 'error' => in_array($msg, ['notfound', 'categorynotadded', 'badsetting', 'refused', 'batchnone'], true)] : [];
+        if (!isset($texts[$msg])) {
+            return [];
+        }
+        $this->notify($texts[$msg], in_array($msg, ['notfound', 'categorynotadded', 'badsetting', 'refused', 'batchnone'], true));
+
+        return [];
+    }
+
+    /** a message in the LMS's own notification (the box that slides in) */
+    private function notify(string $text, bool $error): void
+    {
+        if ($error) {
+            \UIFeedback::error($text);
+        } else {
+            \UIFeedback::info($text);
+        }
     }
 }

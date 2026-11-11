@@ -133,6 +133,25 @@
         update();
     }
 
+
+    // a form with data-confirm asks first (the text is in an attribute, so an apostrophe in it cannot break anything)
+    document.addEventListener('submit', function (e) {
+        var message = e.target && e.target.getAttribute ? e.target.getAttribute('data-confirm') : null;
+        if (message && !window.confirm(message)) {
+            e.preventDefault();
+        }
+    });
+    // the Edit button of a category shows its name field in place
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-ebk-edit],[data-ebk-cancel]') : null;
+        if (!b) { return; }
+        var row = b.closest('tr');
+        var editing = b.hasAttribute('data-ebk-edit');
+        row.querySelector('.ebk-catname').hidden = editing;
+        row.querySelector('.ebk-rename').hidden = !editing;
+        if (editing) { row.querySelector('.ebk-rename input[type=text]').focus(); }
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
         Array.prototype.forEach.call(document.querySelectorAll('table.ebk-paged'), pager);
         batch();

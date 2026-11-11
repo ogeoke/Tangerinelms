@@ -637,6 +637,47 @@ class Boot
             // If this is a post or a ajax request then we must have a signature attached
             Util::checkSignature();
         }
+
+        self::rejectDoubleExtensionUploads();
+    }
+
+    /**
+     * Refuse the whole request, before any screen handles it, when an uploaded file name has more than
+     * one extension (photo.php.jpg). Every upload form and endpoint is covered, so nothing is saved.
+     */
+    private static function rejectDoubleExtensionUploads(): void
+    {
+        $bad = null;
+        foreach ($_FILES as $field) {
+            // a multi-file field nests its names: $_FILES[field]['name'][i]
+            $names = (array) ($field['name'] ?? []);
+            array_walk_recursive($names, function ($name) use (&$bad) {
+                $name = basename(str_replace('\\', '/', (string) $name));
+                if ($bad === null && substr_count($name, '.') > 1) {
+                    $bad = $name;
+                }
+            });
+        }
+        if ($bad === null) {
+            return;
+        }
+
+        $message = '"' . htmlspecialchars($bad, ENT_QUOTES, 'UTF-8') . '" cannot be uploaded. The file name must have only one extension.';
+        $ajax = defined('IS_AJAX') || defined('IS_API')
+            || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest'
+            || stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'json') !== false;
+        if ($ajax) {
+            http_response_code(422);
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => $message, 'message' => $message]);
+            exit();
+        }
+
+        Notification::error($message, 'Upload rejected');
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+        $sameHost = parse_url($referer, PHP_URL_HOST) === parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+        header('Location: ' . ($referer !== '' && $sameHost ? $referer : Tangerine365\lib\Get::abs_path() . 'index.php'));
+        exit();
     }
 
     /**

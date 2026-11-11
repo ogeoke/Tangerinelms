@@ -1079,6 +1079,7 @@ class OneGovAuthService
                 $token = self::getToken();
                 if ($token !== null) {
                     \EcmsTask::openPending((int) $userInfo[ACL_INFO_IDST], $token);
+                    \EcmsTask::refreshLearnerDetails((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), $token, $userData);
                 }
             }
         } catch (\Throwable $e) {

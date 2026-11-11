@@ -57,8 +57,21 @@ class Integration_API extends API
             return $this->failure(400, 'Invalid JSON');
         }
 
+        $delivery = trim((string) $this->request->headers->get('X-ECMS-Delivery', ''));
+        $delivery = $delivery !== '' ? $delivery : (string) ($event['event_id'] ?? '');
+        if (strlen($delivery) > 128) {
+            return $this->failure(400, 'Malformed event');
+        }
+
         try {
-            return ['success' => true, 'message' => EcmsTask::handle($event)];
+            if (EcmsTask::deliveryHandled($delivery)) {
+                return ['success' => true, 'message' => 'duplicate'];
+            }
+            $result = EcmsTask::handle($event);
+            // remembered only once it worked, so a retry after a failure is processed
+            EcmsTask::rememberDelivery($delivery);
+
+            return ['success' => true, 'message' => $result];
         } catch (\InvalidArgumentException $e) {
             return $this->failure(400, $e->getMessage());
         } catch (\Throwable $e) {

@@ -28,6 +28,13 @@ class EcmsTask
     private const SYNC_BATCH = 200;
     private const RECONCILE_BATCH = 100;
     private const RECONCILE_AFTER_SECONDS = 3600;
+    private const DELIVERY_KEEP_SECONDS = 2592000;
+    private const LEARNER_REFRESH_SECONDS = 86400;
+    private const NOTES = [
+        'assessment' => 'Final test started in Gov Knowledge',
+        'completed' => 'Course completed in Gov Knowledge',
+        'withdrawn' => 'Unenrolled from the course in Gov Knowledge',
+    ];
 
     private static $serviceToken = null;
 
@@ -136,12 +143,93 @@ class EcmsTask
         return !((int) $task['is_closed'] === 1 && $task['status'] === 'completed');
     }
 
+    public static function deliveryHandled(string $deliveryId): bool
+    {
+        return $deliveryId !== '' && (bool) self::fetch("SELECT delivery_id FROM %lms_ecms_delivery WHERE delivery_id = '" . sql_escape_string($deliveryId) . "'");
+    }
+
+    public static function rememberDelivery(string $deliveryId): void
+    {
+        if ($deliveryId === '') {
+            return;
+        }
+        try {
+            sql_query("INSERT INTO %lms_ecms_delivery (delivery_id, received_at) VALUES ('" . sql_escape_string($deliveryId) . "', '" . date('Y-m-d H:i:s') . "')");
+        } catch (\Throwable $e) {
+            // two copies arriving together: the first one is remembered, and handling an event twice is safe
+        }
+    }
+
+    /** @return array the courses recommended through PMS that the learner has not started */
+    public static function recommendationsFor(int $idUser): array
+    {
+        if (!self::enabled()) {
+            return [];
+        }
+        $items = [];
+        $res = sql_query('SELECT t.id_course, t.recommended_by, t.recommendation_reason, c.name FROM %lms_ecms_task t JOIN %lms_course c ON c.idCourse = t.id_course'
+            . ' WHERE t.id_user = ' . $idUser . " AND t.is_closed = 0 AND t.status = 'not_started' AND t.recommended_by <> '' ORDER BY t.id DESC");
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $items[] = $row;
+        }
+
+        return $items;
+    }
+
+    /** at sign-in: keeps the learner's department, grade level and job title, from ECMS until the SSO carries them */
+    public static function refreshLearnerDetails(int $idUser, string $email, string $token, array $ssoUser): void
+    {
+        if (!self::enabled()) {
+            return;
+        }
+        $grade = $ssoUser['grade_level'] ?? ($ssoUser['gradeLevel'] ?? null);
+        if (!empty($ssoUser['department']) && !empty($grade)) {
+            $staff = ['department' => $ssoUser['department'], 'grade_level' => $grade, 'job_title' => $ssoUser['job_title'] ?? ($ssoUser['jobTitle'] ?? '')];
+        } else {
+            $known = self::fetch('SELECT updated_at FROM %lms_ecms_learner WHERE id_user = ' . $idUser);
+            if ($known && strtotime((string) $known['updated_at']) > time() - self::LEARNER_REFRESH_SECONDS) {
+                return;
+            }
+            [$code, $data] = static::ecms('GET', '/api/v1/staff', null, $token, 0, $email);
+            $staff = $code === 200 ? self::firstStaff($data) : null;
+            // the list starts with the caller; anything else is not this learner
+            if (!$staff || (isset($staff['email']) && strcasecmp((string) $staff['email'], trim($email)) !== 0)) {
+                return;
+            }
+        }
+
+        $values = [];
+        foreach (['department', 'grade_level', 'job_title'] as $field) {
+            $value = is_scalar($staff[$field] ?? null) ? substr(trim((string) $staff[$field]), 0, 255) : '';
+            $values[$field] = sql_escape_string($value);
+        }
+        $now = date('Y-m-d H:i:s');
+        sql_query(self::fetch('SELECT id_user FROM %lms_ecms_learner WHERE id_user = ' . $idUser)
+            ? "UPDATE %lms_ecms_learner SET department = '{$values['department']}', grade_level = '{$values['grade_level']}', job_title = '{$values['job_title']}', updated_at = '$now' WHERE id_user = $idUser"
+            : "INSERT INTO %lms_ecms_learner (id_user, department, grade_level, job_title, updated_at) VALUES ($idUser, '{$values['department']}', '{$values['grade_level']}', '{$values['job_title']}', '$now')");
+    }
+
+    private static function firstStaff(array $data): ?array
+    {
+        if (array_key_exists('department', $data)) {
+            return $data;
+        }
+        foreach ([$data, $data['staff'] ?? null, $data['items'] ?? null] as $list) {
+            if (is_array($list) && isset($list[0]) && is_array($list[0])) {
+                return $list[0];
+            }
+        }
+
+        return null;
+    }
+
     /** cron: sends the queue with the service credential, then re-reads open tasks in case a webhook was missed */
     public static function sync(): void
     {
         if (!self::enabled()) {
             return;
         }
+        sql_query("DELETE FROM %lms_ecms_delivery WHERE received_at < '" . date('Y-m-d H:i:s', time() - self::DELIVERY_KEEP_SECONDS) . "'");
         $enrolments = [];
         $res = sql_query('SELECT id_user, id_course, MIN(id) AS first_id FROM %lms_ecms_outbox WHERE failed_at IS NULL GROUP BY id_user, id_course ORDER BY first_id LIMIT ' . self::SYNC_BATCH);
         while ($res && ($row = sql_fetch_assoc($res))) {
@@ -155,7 +243,9 @@ class EcmsTask
 
         $before = date('Y-m-d H:i:s', time() - self::RECONCILE_AFTER_SECONDS);
         $tasks = [];
-        $res = sql_query("SELECT ticket_id, id_org, id_course, learner_email FROM %lms_ecms_task WHERE is_closed = 0 AND updated_at < '$before' ORDER BY updated_at LIMIT " . self::RECONCILE_BATCH);
+        // a new PMS recommendation is read straight away: the webhook does not carry its reason
+        $res = sql_query("SELECT ticket_id, id_org, id_course, learner_email, recommended_by, recommendation_reason FROM %lms_ecms_task WHERE is_closed = 0"
+            . " AND (updated_at < '$before' OR (recommended_by <> '' AND recommendation_reason IS NULL)) ORDER BY updated_at LIMIT " . self::RECONCILE_BATCH);
         while ($res && ($row = sql_fetch_assoc($res))) {
             $tasks[] = $row;
         }
@@ -185,10 +275,21 @@ class EcmsTask
 
             return true;
         }
-        $status = $code === 200 && in_array($data['status'] ?? '', self::STATUSES, true) ? ", status = '" . sql_escape_string($data['status']) . "'" : '';
-        sql_query("UPDATE %lms_ecms_task SET updated_at = '" . date('Y-m-d H:i:s') . "'$status WHERE ticket_id = '" . sql_escape_string($task['ticket_id']) . "'");
+        $set = $code === 200 && in_array($data['status'] ?? '', self::STATUSES, true) ? ", status = '" . sql_escape_string($data['status']) . "'" : '';
+        if ($code === 200 && (string) $task['recommended_by'] !== '' && $task['recommendation_reason'] === null) {
+            $set .= ", recommendation_reason = '" . sql_escape_string(self::recommendationReason((string) ($data['description'] ?? ''))) . "'";
+        }
+        sql_query("UPDATE %lms_ecms_task SET updated_at = '" . date('Y-m-d H:i:s') . "'$set WHERE ticket_id = '" . sql_escape_string($task['ticket_id']) . "'");
 
         return true;
+    }
+
+    /** ECMS puts its own lines (course, link, enrolment) first in a task's description; the text given by PMS follows a blank line */
+    private static function recommendationReason(string $description): string
+    {
+        $parts = preg_split('/\R\R/', trim($description), 2);
+
+        return count($parts) === 2 ? substr(trim($parts[1]), 0, 2000) : '';
     }
 
     private static function openIfNeeded(int $idUser, int $idCourse, string $token): void
@@ -268,6 +369,9 @@ class EcmsTask
 
         foreach ($rows as $row) {
             $body = ['status' => $row['status'], 'occurred_at' => $row['occurred_at']];
+            if (isset(self::NOTES[$row['status']])) {
+                $body['note'] = self::NOTES[$row['status']];
+            }
             if ($row['score'] !== null && in_array($row['status'], self::OUTCOMES, true)) {
                 $body['score'] = ['value' => (int) $row['score']];
             }
@@ -515,10 +619,10 @@ class EcmsTask
         }
     }
 
-    /** @param mixed $recommendedBy an email, an object with an email, or null */
+    /** @param mixed $recommendedBy an email, an object with a name and an email, or null */
     private static function recommender($recommendedBy): string
     {
-        $value = is_array($recommendedBy) ? ($recommendedBy['email'] ?? '') : $recommendedBy;
+        $value = is_array($recommendedBy) ? ($recommendedBy['name'] ?? ($recommendedBy['email'] ?? '')) : $recommendedBy;
 
         return substr(trim((string) $value), 0, 255);
     }

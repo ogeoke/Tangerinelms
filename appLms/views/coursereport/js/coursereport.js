@@ -480,6 +480,9 @@ window.CourseReport = (function ($) {
     }
 
     // initDataTables();
+    if (window.lucide && lucide.createIcons) {
+      lucide.createIcons();
+    }
   };
 
   var initDataTables = function () {

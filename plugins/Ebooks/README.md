@@ -40,3 +40,7 @@ A book is kept under a random name (`<32 hex>.pdf|epub`) in `files/appLms/ebooks
 `tests/ebooks_mysql.php` (needs a scratch MySQL database; see the top of the file): uploads accepted and refused, company separation, library, favourites, progress, required reading and its due date, the safe reading of an EPUB, removal with files, and that `AUDIT.md` lists exactly the events the code writes.
 
 Audit events: `AUDIT.md`.
+
+## Mobile API
+
+`api/lib/api.ebooks.php` and `src/Integration/MobileApi.php`: the library, a book, the cover, the PDF, EPUB chapters, progress and favourites for the mobile app. See `Docs/EBOOKS-API.md`; test: `tests/api_mysql.php`.

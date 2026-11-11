@@ -587,8 +587,36 @@ class Mssql extends DbConn
 
         return $query;
     }
+    /**
+     * Turn MySQL-style \' inside string literals into T-SQL's ''. Legacy code pastes addslashes()'d input (the boot
+     * input filter does that to every $_GET/$_POST value) into quoted SQL; SQL Server has no backslash escape, so \'
+     * ended the string there and let the rest of the value run as SQL. Every other backslash pair is left as it was,
+     * so stored data and comparisons do not change. Comments are skipped so a quote in them cannot shift the parse.
+     */
+    public static function fixMysqlQuoteEscapes(string $sqlQuery): string
+    {
+        if (strpos($sqlQuery, "\\'") === false) {
+            return $sqlQuery;
+        }
+        $fixed = preg_replace_callback(
+            "/--[^\n]*+|\/\*.*?\*\/|'(?:[^'\\\\]++|\\\\.|'')*+'/s",
+            function ($m) {
+                if ($m[0][0] !== "'") {
+                    return $m[0];
+                }
+
+                return preg_replace_callback('/\\\\./s', fn ($pair) => $pair[0] === "\\'" ? "''" : $pair[0], $m[0]);
+            },
+            $sqlQuery
+        );
+
+        // a regex failure (backtrack limit on a huge query) keeps the query as it was
+        return $fixed ?? $sqlQuery;
+    }
+
     private function correctQuery($sqlQuery)
     {
+        $sqlQuery = self::fixMysqlQuoteEscapes($sqlQuery);
         // Convert LIMIT to TOP
         // $sqlQuery = $this->convertLimitToTop($sqlQuery);
         $sqlQuery = $this->getLimit($sqlQuery);
@@ -669,7 +697,7 @@ class Mssql extends DbConn
         }
 
         $parsed_query =
-            $this->parse_query($query, $data) .
+            $this->parse_query(self::fixMysqlQuoteEscapes($query), $data) .
             " OFFSET " .
             (int) $from .
             " ROWS FETCH NEXT " .

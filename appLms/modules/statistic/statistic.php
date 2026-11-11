@@ -127,7 +127,7 @@ function outPageView($link)
         $query_stat .= ' AND idUser IN (' . implode(',', $course_user) . ') ';
     }
     if ($_REQUEST['op'] == 'userdetails' && isset($_REQUEST['id'])) {
-        $query_stat .= ' AND idUser = ' . $_REQUEST['id'];
+        $query_stat .= ' AND idUser = ' . (int)$_REQUEST['id'];
     }
     $query_stat .= " AND timeof >= '" . $dateinit . "' AND timeof <= '" . $dateend . "'
 	GROUP BY " . $group_by . "

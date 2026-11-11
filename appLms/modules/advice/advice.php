@@ -329,6 +329,7 @@ function addadvice()
 function insadvice()
 {
     checkPerm('mod');
+    useFilteredRequest(['title', 'description']);
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if ($_REQUEST['title'] == '') {
         $_REQUEST['title'] = Lang::t('_NOTITLE');
@@ -498,6 +499,7 @@ function modadvice()
 function upadvice()
 {
     checkPerm('mod');
+    useFilteredRequest(['title', 'description']);
 
     if ($_REQUEST['title'] == '') {
         $_REQUEST['title'] = Lang::t('_NOTITLE');

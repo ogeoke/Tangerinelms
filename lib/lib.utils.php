@@ -3377,6 +3377,45 @@ if (!function_exists('logOutOfCourse')) {
     }
 }
 
+if (!function_exists('isMainAreaPage')) {
+    /**
+     * True for a page of the LMS main area (side menu, tabs menu, profile, messages, certificates) that is not also a
+     * course menu module. Menu links leave the course with sop=unregistercourse, but the same pages reached any other
+     * way (top bar, logo, dashboard cards, bookmarks, back button) kept the last course and showed its header.
+     */
+    function isMainAreaPage(string $route, string $modname, string $op): bool
+    {
+        static $mainArea = null;
+        if ($mainArea === null) {
+            require_once _lib_ . '/lib.coremenu.php';
+            $pages = ['lms/profile/show', 'message/show', 'lms/mycertificate/show'];
+            $walk = function ($items) use (&$walk, &$pages) {
+                foreach ((array) $items as $item) {
+                    if (!empty($item->mvc_path)) {
+                        $pages[] = $item->mvc_path;
+                    } elseif (!empty($item->module_name)) {
+                        $pages[] = $item->module_name . ':' . $item->default_op;
+                    }
+                    $walk($item->submenu ?? []);
+                }
+            };
+            $walk(CoreMenu::getList('lms'));
+            $walk(CoreMenu::getTabsMenu());
+
+            // pages a course menu actually opens stay inside the course
+            $inCourse = [];
+            $res = sql_query('SELECT DISTINCT m.module_name, m.default_op, m.mvc_path FROM %lms_module AS m'
+                . ' JOIN %lms_menucourse_under AS u ON u.idModule = m.idModule');
+            while ($res && ($row = sql_fetch_assoc($res))) {
+                $inCourse[] = $row['mvc_path'] !== '' && $row['mvc_path'] !== null ? $row['mvc_path'] : $row['module_name'] . ':' . $row['default_op'];
+            }
+            $mainArea = array_fill_keys(array_diff($pages, $inCourse), true);
+        }
+
+        return $route !== '' ? isset($mainArea[$route]) : ($modname !== '' && isset($mainArea[$modname . ':' . $op]));
+    }
+}
+
 if (!function_exists('blocked_mails')) {
     function blocked_mails()
     {

@@ -144,20 +144,6 @@ class qformat_csv
         return $gift;
     }
 
-    public function downloadGIFT()
-    {
-        $giftContent = $this->convert();
-        $filename = "questions_export.gift";
-
-        header('Content-Type: text/plain');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-        header('Content-Length: ' . strlen($giftContent));
-
-        echo $giftContent;
-        exit;
-    }
-
-
     public function writeQuestions($questions)
     {
         require_once _lms_ . '/lib/lib.quest_bank.php';

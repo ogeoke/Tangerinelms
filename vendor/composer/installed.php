@@ -3,7 +3,7 @@
         'name' => 'formalms/formalms',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'da8c949fa11169fef1ac974314dbc7b3851a19d4',
+        'reference' => '6b596bb14c98a923718949d6004eea468dac722b',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -184,7 +184,7 @@
         'formalms/formalms' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'da8c949fa11169fef1ac974314dbc7b3851a19d4',
+            'reference' => '6b596bb14c98a923718949d6004eea468dac722b',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -258,15 +258,6 @@
             'replaced' => array(
                 0 => '^2.1',
             ),
-        ),
-        'patchwork/utf8' => array(
-            'pretty_version' => 'v1.3.3',
-            'version' => '1.3.3.0',
-            'reference' => 'e1fa4d4a57896d074c9a8d01742b688d5db4e9d5',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../patchwork/utf8',
-            'aliases' => array(),
-            'dev_requirement' => false,
         ),
         'pclzip/pclzip' => array(
             'pretty_version' => '2.8.2',

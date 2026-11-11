@@ -43,7 +43,6 @@ return array(
     'Psr\\Container\\' => array($vendorDir . '/psr/container/src'),
     'Psr\\Cache\\' => array($vendorDir . '/psr/cache/src'),
     'ProxyManager\\' => array($vendorDir . '/friendsofphp/proxy-manager-lts/src/ProxyManager'),
-    'Patchwork\\' => array($vendorDir . '/patchwork/utf8/src/Patchwork'),
     'PHPMailer\\PHPMailer\\' => array($vendorDir . '/phpmailer/phpmailer/src'),
     'Nyholm\\Dsn\\' => array($vendorDir . '/nyholm/dsn/src'),
     'Monolog\\' => array($vendorDir . '/monolog/monolog/src/Monolog'),

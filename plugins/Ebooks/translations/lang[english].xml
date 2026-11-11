@@ -46,6 +46,7 @@
                 <key id="ebooks&amp;_EBK_BOOK_2B1F94" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Book]]></key>
                 <key id="ebooks&amp;_EBK_BOOK_FILE_PDF_OR_EPUB_7E116A" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Book file (PDF or EPUB)]]></key>
                 <key id="ebooks&amp;_EBK_BOOKS_6225EB" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Books]]></key>
+                <key id="ebooks&amp;_EBK_BOOKS_TO_UPLOAD_1689FC" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Books to upload]]></key>
                 <key id="ebooks&amp;_EBK_BOOKS_YOUR_COMPANY_ADDS_WILL_APP_E37D16" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Books your company adds will appear here.]]></key>
                 <key id="ebooks&amp;_EBK_BULK_UPLOAD_109ABA" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Bulk upload]]></key>
                 <key id="ebooks&amp;_EBK_CANCEL_EA4788" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Cancel]]></key>
@@ -105,6 +106,7 @@
                 <key id="ebooks&amp;_EBK_NO_DUE_DATE_YOU_CAN_SET_ONE_WHEN_F5EBAF" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[No due date. You can set one when you edit the book.]]></key>
                 <key id="ebooks&amp;_EBK_NOBODY_HAS_OPENED_THIS_BOOK_YET_4F4DEF" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Nobody has opened this book yet.]]></key>
                 <key id="ebooks&amp;_EBK_NOBODY_IS_CHOSEN_EVERYBODY_IN_TH_B536FB" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Nobody is chosen. Everybody in the company can still read the book; choosing people or groups makes it required reading for them, with the due date of the book.]]></key>
+                <key id="ebooks&amp;_EBK_NOT_ADDED_F3C7D0" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Not added]]></key>
                 <key id="ebooks&amp;_EBK_NOT_FOUND_FC311C" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Not found.]]></key>
                 <key id="ebooks&amp;_EBK_NOW_NAME_FORMAT_SIZE_DAFAEE" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Now: {name} ({format}, {size}).]]></key>
                 <key id="ebooks&amp;_EBK_OFF_D15305" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Off]]></key>
@@ -178,7 +180,6 @@
                 <key id="ebooks&amp;_EBK_THE_BOOK_WAS_ADDED_IT_IS_A_DRAFT_462075" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[The book was added. It is a draft until you publish it.]]></key>
                 <key id="ebooks&amp;_EBK_THE_BOOK_WAS_REMOVED_WITH_ITS_FI_E8666A" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[The book was removed, with its files and its readers' progress.]]></key>
                 <key id="ebooks&amp;_EBK_THE_BOOK_WAS_SAVED_7C1806" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[The book was saved.]]></key>
-                <key id="ebooks&amp;_EBK_THE_BOOKS_8B0ECF" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[The books]]></key>
                 <key id="ebooks&amp;_EBK_THE_CATEGORY_WAS_ADDED_8474A9" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[The category was added.]]></key>
                 <key id="ebooks&amp;_EBK_THE_CATEGORY_WAS_NOT_SAVED_IT_NE_449B68" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[The category was not saved: it needs a name that is not used yet.]]></key>
                 <key id="ebooks&amp;_EBK_THE_CATEGORY_WAS_REMOVED_ITS_BOO_142136" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[The category was removed. Its books stay without a category.]]></key>

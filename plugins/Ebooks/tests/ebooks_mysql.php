@@ -360,6 +360,15 @@ $makePdfInfo($p3, '/Title (Microsoft Word - report final.docx) /Author (Someone)
 $r = $service->createFromFile($upload($p3, 'Annual_Report-2025.pdf'), $defaults, 1);
 check('bulk: a title that is a file name is ignored (the name of the uploaded file is used)', $r['ok'] && $books->find($r['id'])['title'] === 'Annual Report 2025' && $books->find($r['id'])['author'] === 'Someone', $r);
 
+$p5 = $tmp . '/in/quote.pdf';
+$makePdfInfo($p5, '/Title (A Student\220s Writing Guide) /Author (J\366rg M\374ller)');
+$r = $service->createFromFile($upload($p5, 'q.pdf'), $defaults, 1);
+check('bulk: a typographic apostrophe in PDFDocEncoding is read as an apostrophe, not as a broken sign', $r['ok'] && $books->find($r['id'])['title'] === "A Student\u{2019}s Writing Guide" && $books->find($r['id'])['author'] === "J\u{00F6}rg M\u{00FC}ller", $books->find($r['id'] ?? 0));
+$p6 = $tmp . '/in/ctrl.pdf';
+$makePdfInfo($p6, '/Title (Clean\002 title\000 here)');
+$r = $service->createFromFile($upload($p6, 'c.pdf'), $defaults, 1);
+check('bulk: control characters never stay in a title', $r['ok'] && $books->find($r['id'])['title'] === 'Clean title here', $books->find($r['id'] ?? 0));
+
 $p4 = $tmp . '/in/noinfo.pdf';
 $makePdf($p4, 2);
 $r = $service->createFromFile($upload($p4, 'quality_manual.pdf'), $defaults, 1);
@@ -377,7 +386,7 @@ check('bulk: the same file (same name and size) is not added twice', $r['ok'] ==
 $r = $service->createFromFile($upload($txt, 'notes.pdf'), $defaults, 1);
 check('bulk: a file that is not what it says is refused and nothing is left behind', $r['ok'] === false && $books->findDuplicate('notes.pdf', filesize($txt)) === null);
 check('bulk: a failed upload is refused', $service->createFromFile($upload('', 'z.pdf', UPLOAD_ERR_PARTIAL), $defaults, 1)['ok'] === false);
-check('bulk: four books were added in this batch (the refused ones added nothing)', count($books->listForAdmin()) === $beforeCount + 5, count($books->listForAdmin()) - $beforeCount);
+check('bulk: seven books were added in this batch (the refused ones added nothing)', count($books->listForAdmin()) === $beforeCount + 7, count($books->listForAdmin()) - $beforeCount);
 
 // another company's batch is its own
 TenantScope::$override = 7;

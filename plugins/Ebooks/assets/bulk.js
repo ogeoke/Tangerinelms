@@ -75,15 +75,21 @@
     }
 
     function render(item) {
+        // the result is one short word, so that a long title or a long reason never makes the row taller than it has to be
+        var labels = { waiting: strings.waiting, sending: strings.sending, added: strings.added, failed: strings.notAdded };
         item.state.className = 'ebk-result is-' + item.status;
-        item.state.textContent = item.message || strings.waiting;
+        item.state.innerHTML = '';
         if (item.link) {
-            item.state.innerHTML = '';
             var a = document.createElement('a');
             a.href = item.link;
-            a.textContent = item.message;
+            a.textContent = labels[item.status];
             item.state.appendChild(a);
+        } else {
+            item.state.textContent = labels[item.status] || '';
         }
+        item.name.textContent = item.title || item.file.name;
+        item.reason.textContent = item.status === 'failed' ? item.message : '';
+        item.reason.hidden = item.status !== 'failed';
         var locked = item.status !== 'waiting';
         item.category.disabled = locked;
         item.status_.disabled = locked;
@@ -100,13 +106,18 @@
                 return;
             }
             var row = list.insertRow();
-            var name = row.insertCell();
+            var nameCell = row.insertCell();
+            nameCell.className = 'ebk-bookname';
             var strong = document.createElement('strong');
             strong.textContent = file.name;
             var small = document.createElement('small');
-            small.textContent = size(file.size);
-            name.appendChild(strong);
-            name.appendChild(small);
+            small.textContent = file.name + ' \u00b7 ' + size(file.size);
+            var reason = document.createElement('small');
+            reason.className = 'ebk-reason';
+            reason.hidden = true;
+            nameCell.appendChild(strong);
+            nameCell.appendChild(small);
+            nameCell.appendChild(reason);
             var catCell = row.insertCell();
             var statusCell = row.insertCell();
             var category = categorySelect(false);
@@ -115,7 +126,7 @@
             statusCell.appendChild(status);
             var state = row.insertCell();
             var tools = row.insertCell();
-            var item = { file: file, row: row, state: state, category: category, status_: status, status: 'waiting', message: '' };
+            var item = { file: file, row: row, state: state, name: strong, reason: reason, category: category, status_: status, status: 'waiting', message: '', title: '' };
             if (!/\.(pdf|epub)$/i.test(file.name)) {
                 item.status = 'failed';
                 item.message = strings.notBook;
@@ -154,7 +165,6 @@
 
     function send(item) {
         item.status = 'sending';
-        item.message = strings.sending;
         render(item);
         var data = new FormData();
         data.append('book_file', item.file, item.file.name);
@@ -171,7 +181,7 @@
             .then(function (answer) {
                 if (answer && answer.ok) {
                     item.status = 'added';
-                    item.message = strings.added + ': ' + answer.title;
+                    item.title = answer.title;
                     item.link = 'index.php?r=adm/ebooks/edit&id=' + answer.id;
                 } else {
                     item.status = 'failed';

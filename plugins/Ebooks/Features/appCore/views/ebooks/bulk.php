@@ -9,7 +9,7 @@ $e = static function ($v): string {
 };
 echo getContentHeader($t('Bulk upload'), [['label' => $t('Contents')], ['label' => $t('Ebooks'), 'url' => 'index.php?r=adm/ebooks/show'], ['label' => $t('Bulk upload')]]);
 $strings = [
-    'waiting' => $t('Waiting'), 'sending' => $t('Sending...'), 'added' => $t('Added'),
+    'waiting' => $t('Waiting'), 'sending' => $t('Sending...'), 'added' => $t('Added'), 'notAdded' => $t('Not added'),
     'notBook' => $t('Only PDF and EPUB files can be added.'), 'tooBig' => $t('The file must be smaller than {mb} MB.', ['{mb}' => $maxMb]),
     'network' => $t('The upload was interrupted. Try this file again.'), 'summary' => $t('{ok} added, {bad} not added.'), 'cancelled' => $t('Stopped. The files not yet sent were not added.'),
     'remove' => $t('Remove from the list'), 'draft' => $t('Draft'), 'published' => $t('Published'), 'noCategory' => $t('No category'),
@@ -46,7 +46,7 @@ foreach ($categories as $c) {
         </section>
 
         <section class="ebk-card" id="ebk-b-section" hidden>
-            <h3 class="ebk-title ebk-title-flat"><?php echo $e($t('The books')); ?> <small class="ebk-muted" id="ebk-b-count"></small></h3>
+            <h3 class="ebk-title ebk-title-flat"><?php echo $e($t('Books to upload')); ?> <small class="ebk-muted" id="ebk-b-count"></small></h3>
             <p class="ebk-muted"><?php echo $e($t('Its title and author come from the file itself (or from its name). Choose the category and the status of each book; you can change anything afterwards with Edit.')); ?></p>
             <div class="ebk-allbar">
                 <label for="ebk-b-all-category"><?php echo $e($t('Same for all')); ?>:</label>

@@ -172,3 +172,15 @@
 .ebk-batch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
 .ebk-batch select { height: 40px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; background: #fff; }
 .ebk-batch .forma-button { height: 40px; }
+
+/* the bulk list: the result column is one short word and the reason sits under the book's name, so a long title never makes the rows taller than needed */
+.ebk-bulk-list .ebk-table { table-layout: fixed; min-width: 760px; }
+.ebk-bulk-list .ebk-table th:nth-child(2), .ebk-bulk-list .ebk-table td:nth-child(2), .ebk-bulk-list .ebk-table th:nth-child(3), .ebk-bulk-list .ebk-table td:nth-child(3) { width: 190px; }
+.ebk-bulk-list .ebk-table th:nth-child(4), .ebk-bulk-list .ebk-table td:nth-child(4) { width: 110px; white-space: nowrap; }
+.ebk-bulk-list .ebk-table th:nth-child(5), .ebk-bulk-list .ebk-table td:nth-child(5) { width: 52px; text-align: center; padding-left: 4px; padding-right: 4px; }
+.ebk-bulk-list select { width: 100%; min-width: 0; }
+.ebk-bookname strong { display: block; overflow-wrap: anywhere; }
+.ebk-bookname small { display: block; overflow-wrap: anywhere; }
+.ebk-reason { color: #b42318 !important; margin-top: 2px; }
+.ebk-result { font-weight: 600; }
+.ebk-result a { color: inherit; text-decoration: underline; }

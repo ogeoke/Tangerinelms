@@ -263,7 +263,7 @@ final class BookService
 
     private static function cleanMeta(string $value): string
     {
-        return trim(mb_substr(preg_replace('/[\x00-\x1f\x7f]+/u', ' ', $value), 0, 255));
+        return trim(preg_replace('/\s+/u', ' ', mb_substr(preg_replace('/[\x{0000}-\x{001F}\x{007F}-\x{009F}]+/u', ' ', $value), 0, 255)));
     }
 
     /** the title and author in the information of a PDF (read from the start and the end of the file, where it is kept) */
@@ -308,7 +308,34 @@ final class BookService
             return (string)mb_convert_encoding(substr($bytes, 2), 'UTF-8', 'UTF-16BE');
         }
 
-        return mb_check_encoding($bytes, 'UTF-8') ? $bytes : (string)mb_convert_encoding($bytes, 'UTF-8', 'Windows-1252');
+        return mb_check_encoding($bytes, 'UTF-8') ? $bytes : self::fromPdfDoc($bytes);
+    }
+
+    /** the text of a string in PDFDocEncoding (Latin-1 with its own signs in 0x18-0x1F and 0x80-0x9E: quotes, dashes, the euro...) */
+    private static function fromPdfDoc(string $bytes): string
+    {
+        static $map = [
+            0x18 => "\u{02D8}", 0x19 => "\u{02C7}", 0x1A => "\u{02C6}", 0x1B => "\u{02D9}", 0x1C => "\u{02DD}", 0x1D => "\u{02DB}", 0x1E => "\u{02DA}", 0x1F => "\u{02DC}",
+            0x80 => "\u{2022}", 0x81 => "\u{2020}", 0x82 => "\u{2021}", 0x83 => "\u{2026}", 0x84 => "\u{2014}", 0x85 => "\u{2013}", 0x86 => "\u{0192}", 0x87 => "\u{2044}",
+            0x88 => "\u{2039}", 0x89 => "\u{203A}", 0x8A => "\u{2212}", 0x8B => "\u{2030}", 0x8C => "\u{201E}", 0x8D => "\u{201C}", 0x8E => "\u{201D}", 0x8F => "\u{2018}",
+            0x90 => "\u{2019}", 0x91 => "\u{201A}", 0x92 => "\u{2122}", 0x93 => "\u{FB01}", 0x94 => "\u{FB02}", 0x95 => "\u{0141}", 0x96 => "\u{0152}", 0x97 => "\u{0160}",
+            0x98 => "\u{0178}", 0x99 => "\u{017D}", 0x9A => "\u{0131}", 0x9B => "\u{0142}", 0x9C => "\u{0153}", 0x9D => "\u{0161}", 0x9E => "\u{017E}", 0xA0 => "\u{20AC}",
+        ];
+        $out = '';
+        for ($i = 0, $n = strlen($bytes); $i < $n; $i++) {
+            $c = ord($bytes[$i]);
+            if (isset($map[$c])) {
+                $out .= $map[$c];
+            } elseif ($c >= 0x20 && $c <= 0x7E) {
+                $out .= $bytes[$i];
+            } elseif ($c >= 0xA1) {
+                $out .= mb_chr($c, 'UTF-8');   // Latin-1 from here on
+            } else {
+                $out .= ' ';
+            }
+        }
+
+        return $out;
     }
 
     /**

@@ -7,6 +7,18 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-11 — Ebooks 1.1.1: Bulk upload list no longer stretches, new section title, odd characters in PDF titles
+
+**What.** (1) The section under the drop zone is now called **Books to upload** (was "The books"). (2) The *Result* column holds one short word (*Waiting*, *Sending...*, *Added*, *Not added*); the list no longer grows tall. Once a book is added, its **title is shown in the Book column** (always with the title; the file name and size stay in small print under it), and a refusal reason is shown in small red text under the book, not in the Result cell. The columns have fixed widths and long words wrap. (3) A PDF title kept in PDF's own encoding (typographic apostrophe, dashes, accents) was shown with a broken box; it is now read correctly (e.g. "A Student's Writing Guide"), and stray control characters are removed from titles and authors.
+
+**Where.** `plugins/Ebooks`: `Features/appCore/views/ebooks/bulk.php`, `assets/bulk.js`, `assets/ebooks.css`, `src/Service/BookService.php`, `tests/ebooks_mysql.php`, `translations/lang[english].xml` (208 texts), `manifest.xml` (1.1.1).
+
+**Database.** None (the new texts go to the Language management on update). **Audit log.** No change.
+
+**Go-live.** Press **Update** on Ebooks (1.1.1) in the Plugin Manager.
+
+**Tested.** `tests/ebooks_mysql.php` all checks pass (2 new: apostrophe/author in PDF encoding, control characters); texts check passes; plugin updated to 1.1.1 on the local site. **Not tested:** the new list layout in a browser, on a phone, and with a very long title.
+
 ## 2026-11-11 — Ebooks 1.1.0: Bulk upload page rearranged and limited to 10 books, every text in the Language management
 
 **What.** (1) The screen *Add many books* is now **Bulk upload** (title, button and breadcrumb). Its layout: first the drop zone (the *Choose files* button is centred in it and says clearly that at most 10 books can be added at a time), then below it the list of the chosen books, each with its **own category and status** (draft by default; a "same for all" shortcut sets them all at once), the two options for all (download, the reader's name), and the *Add the books* button. (2) **At most 10 books at a time:** the screen lists no more than 10 (the others are left out, with a message that says how many), and the server counts the books of each bulk upload and refuses the 11th, so the limit also holds when the screen is bypassed (an administrator can start another bulk upload). A refused file does not use up a place. (3) **Language management:** every text of the plugin (207) goes through `Text::t()` and is looked up in the Language management (module `ebooks`) under a key made from the English text, the same way as the AI plugins; the screens' scripts get their texts from the page. `tests/texts.php --write` writes all the texts to `translations/lang[english].xml`, which the Plugin Manager imports on install or update.

@@ -1,4 +1,6 @@
-<?php Tangerine365\lib\Get::title(Lang::t('_LANGUAGE', 'admin_lang')); ?>
+<?php
+echo getContentHeader(Lang::t('_LANGUAGE', 'admin_lang'), [['label' => Lang::t('_LANGUAGE', 'admin_lang'), 'url' => 'index.php?r=adm/lang/show']]);
+?>
 
 <div class="lang-page lang-list">
 <div class="lang-card">

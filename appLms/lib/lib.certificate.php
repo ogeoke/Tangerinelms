@@ -398,8 +398,25 @@ class Certificate
         return $cert;
     }
 
+    /** a certificate not issued yet, on an enrolment Gov ECMS has not confirmed as completed; one already issued stays with the learner */
+    public function heldByEcms($id_cert, $id_course, $id_user): bool
+    {
+        require_once _lms_ . '/lib/lib.ecms_task.php';
+        if (!EcmsTask::holdsCertificate((int) $id_user, (int) $id_course)) {
+            return false;
+        }
+        list($issued) = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_certificate_assign WHERE id_certificate = ' . (int) $id_cert
+            . ' AND id_course = ' . (int) $id_course . ' AND id_user = ' . (int) $id_user));
+
+        return (int) $issued === 0;
+    }
+
     public function certificateAvailableForUser($id_cert, $id_course, $id_user)
     {
+        if ($this->heldByEcms($id_cert, $id_course, $id_user)) {
+            return false;
+        }
+
         $sql = 'SELECT minutes_required FROM learning_certificate_course WHERE id_course = ' . $id_course . ' AND id_certificate = ' . $id_cert;
         $re = sql_query($sql);
         list($minutes_required) = sql_fetch_row($re);

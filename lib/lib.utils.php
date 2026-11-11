@@ -2132,6 +2132,38 @@ class Validator
     }
 
     /**
+     * uploadRejection() for screens that accept images only. Pass the name the user sent:
+     * these uploads build their own stored name, so the inner extensions are gone by the time sl_upload runs.
+     *
+     * @return string|null reason the file must be rejected, or null when it is acceptable
+     */
+    public static function imageUploadRejection(string $srcFile, string $fileName): ?string
+    {
+        $rejection = self::strictUploadRejection($srcFile, $fileName);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+        $extension = strtolower(pathinfo(basename(str_replace('\\', '/', $fileName)), PATHINFO_EXTENSION));
+
+        return self::validateFileExtension($extension, ['jpg', 'jpeg', 'png', 'gif']) ? null : 'Only image files can be uploaded here';
+    }
+
+    /**
+     * uploadRejection() that also refuses any name with more than one extension (photo.v2.jpg).
+     *
+     * @return string|null reason the file must be rejected, or null when it is acceptable
+     */
+    public static function strictUploadRejection(string $srcFile, string $fileName): ?string
+    {
+        $rejection = self::uploadRejection($srcFile, $fileName);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+
+        return substr_count(basename(str_replace('\\', '/', $fileName)), '.') > 1 ? 'The file name must have only one extension' : null;
+    }
+
+    /**
      * Inspect a SCORM zip before anything is extracted.
      *
      * @return string|null reason the package must be rejected, or null when it is clean

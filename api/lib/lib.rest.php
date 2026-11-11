@@ -29,6 +29,46 @@ if (!defined('_REST_AUTH_TOKEN')) {
 
 class RestAPI
 {
+    private const SERVICE_TOKEN_MIN_LENGTH = 32;
+
+    /**
+     * Checks a token against the comma-separated service tokens of the environment. A list lets an old and a new token work together
+     * while a caller changes over. Values too short to be safe are never accepted.
+     */
+    public static function serviceTokenIsValid(string $token, string $configured): bool
+    {
+        foreach (explode(',', $configured) as $allowed) {
+            $allowed = trim($allowed);
+            if (strlen($allowed) >= self::SERVICE_TOKEN_MIN_LENGTH && hash_equals($allowed, $token)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Finds the route of api/routes.php for a request.
+     *
+     * @param string $method HTTP verb
+     * @param string $path   the q parameter, e.g. /api/courses/12
+     * @param array  $routes the list from api/routes.php
+     *
+     * @return array|null [module, method, named params], null when the path is not a route
+     */
+    public static function matchRoute($method, $path, array $routes)
+    {
+        $path = trim(preg_replace('#^/api/#', '', (string) $path), '/');
+        foreach ($routes as [$verb, $pattern, $module, $function]) {
+            $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#D';
+            if ($verb === $method && preg_match($regex, $path, $matches)) {
+                return [$module, $function, array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY)];
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Error handling.
      *

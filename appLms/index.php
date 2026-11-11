@@ -121,6 +121,14 @@ if ($user->isLoggedIn() && !$user->isAnonymous()) {
 YuiLib::activateConnectLoadingBox();
 
 $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+
+// a main-area page (dashboard, my courses, profile...) is outside any course, however it was reached; course menu
+// links carry id_module_sel and never leave. Done before the page writer and layout read idCourse.
+if ($session->has("idCourse") && ($_SERVER["REQUEST_METHOD"] ?? "GET") === "GET" && !isset($_GET["id_module_sel"])
+    && isMainAreaPage((string) $GLOBALS["req"], (string) $GLOBALS["modname"], (string) $GLOBALS["op"])) {
+    logOutOfCourse();
+}
+
 // instanciate the page-writer that we want (maybe we can rewrite it in a
 // different way with the introduction of the layout manager)
 if (isset($_GET["no_redirect"]) || isset($_POST["no_redirect"])) {

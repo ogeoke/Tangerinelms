@@ -845,3 +845,115 @@ table.table-bordered.dataTable tbody td {
         flex-basis: 100%;
     }
 }
+
+/* the pages behind the grade book (questions of a test, and so on) */
+.gb-sub {
+    padding: 4px 0 18px;
+}
+
+.gb-head {
+    margin: 0 0 14px;
+}
+
+.gb-crumb {
+    margin: 0 0 4px;
+    color: #6b7680;
+    font-size: 14px;
+}
+
+.gb-crumb a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.gb-title {
+    margin: 0 0 6px;
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.gb-sub .gb-lead {
+    margin: 0 0 6px;
+}
+
+.gb-question {
+    padding: 16px 18px;
+    margin: 0 0 16px;
+}
+
+.gb-question-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2933;
+}
+
+.gb-table-left th,
+.gb-table-left td {
+    text-align: left;
+}
+
+.gb-table-left .gb-bar-head,
+.gb-table-left .gb-bar-cell {
+    width: 40%;
+    min-width: 180px;
+}
+
+.gb-sub .gb-table {
+    min-width: 0;
+}
+
+.gb-sub .progress_bar {
+    position: relative;
+    height: 24px;
+    border: 1px solid #d5d9de;
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.gb-sub .test-question__percent {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    line-height: 24px;
+    font-size: 13px;
+    z-index: 2;
+}
+
+.gb-sub .test-question__bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--color-primary);
+    opacity: .85;
+    border-radius: 5px 0 0 5px;
+}
+
+.gb-sub .test-question__answer {
+    padding-left: 24px;
+    position: relative;
+}
+
+.gb-sub .test-question__answer-icon {
+    color: #1a7f37;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    top: .1em;
+}
+
+.gb-sub .test-question__show-more {
+    margin-left: 8px;
+}
+
+.gb-sub .test-question__show-more-icon {
+    position: static;
+    transform: none;
+    vertical-align: middle;
+}

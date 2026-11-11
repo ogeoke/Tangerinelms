@@ -8388,18 +8388,7 @@ html[data-theme="dark"] .main-header .dark-logo {
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 18px;
-}
-
-.ut-group.maintenance {
-    background: #f3f9f5;
-}
-
-.ut-group.logs {
-    background: #f1f5fa;
-}
-
-.ut-group.tenant {
-    background: #fdf8ee;
+    background: #f3f4f6;
 }
 
 .ut-group-title {
@@ -8876,15 +8865,6 @@ html body .dataTables_scrollHead table.dataTable { border-bottom-left-radius: 0 
 /* Settings tabs: the same look as the Utilities tab (tinted group panel, white card, icon). */
 .ut-main.settings-groups {
   background: transparent;
-}
-.ut-group.tone-0 {
-  background: #f3f9f5;
-}
-.ut-group.tone-1 {
-  background: #f1f5fa;
-}
-.ut-group.tone-2 {
-  background: #fdf8ee;
 }
 html[data-theme="dark"] .ut-group,
 body.dark-skin .ut-group {

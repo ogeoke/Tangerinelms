@@ -76,4 +76,5 @@ echo getContentHeader($isNew ? $t('Add a book') : $t('Edit the book'), [['label'
             <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/show"><?php echo $e($t('Cancel')); ?></a>
         </div>
     </form>
+<?php if (!$isNew) { ?></div><?php } ?>
 </div>

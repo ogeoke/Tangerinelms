@@ -222,9 +222,12 @@ td.ebk-rowactions .forma-button[data-ebk-edit] { margin-right: 6px; }
 .ebk-detail-actions .forma-button, .ebk-detail-actions .ebk-inline { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
 .ebk-detail-actions svg, .ebk-detail-actions i { width: 16px; height: 16px; flex: none; }
 
-/* the tabs of one book */
-.ebk-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px; border-bottom: 1px solid var(--ebk-line); }
-.ebk-tab { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; margin-bottom: -1px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; color: var(--ebk-muted); font-weight: 600; text-decoration: none; }
-.ebk-tab:hover { color: var(--color-primary, #3f6a2b); background: #f4f8f3; }
-.ebk-tab.is-active { color: var(--color-primary, #3f6a2b); background: #fff; border-color: var(--ebk-line); border-bottom: 1px solid #fff; }
+/* the tabs of one book, as on the Settings pages: one white box, the tabs as pills at its top, the content inside */
+.ebk-tabbox { background: #fff; border: 1px solid var(--ebk-line); border-radius: 10px; padding: 16px; margin: 0 0 16px; }
+.ebk-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
+.ebk-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; color: #1f2937; font-weight: 600; text-decoration: none; }
+.ebk-tab:hover { background: #f1f5f0; color: var(--color-primary, #3f6a2b); }
+.ebk-tab.is-active, .ebk-tab.is-active:hover { background: var(--color-primary, #3f6a2b); color: #fff; }
 .ebk-tab svg, .ebk-tab i { width: 16px; height: 16px; flex: none; }
+.ebk-tabbox .ebk-card, .ebk-tabbox .ebk-form.ebk-card { border: 0; padding: 0; box-shadow: none; background: transparent; }
+.ebk-tabbox .ebk-detail { padding: 8px 0 0; }

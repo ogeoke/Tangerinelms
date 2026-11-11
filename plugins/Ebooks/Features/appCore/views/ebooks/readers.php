@@ -15,3 +15,4 @@ echo getContentHeader($t('Readers'), [['label' => $t('Contents')], ['label' => $
     <h3 class="ebk-title"><?php echo $e($book['title']); ?> <small class="ebk-muted">(<?php echo count($readers); ?>)</small></h3>
     <?php include __DIR__ . '/_readers_table.php'; ?>
 </div>
+</div>

@@ -15,7 +15,7 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 **Go-live.** Press **Update** on Ebooks (1.1.4).
 
-**Tabs (1.1.5).** A book now has tabs - Overview, Edit, Required reading, Readers - on all four pages; Overview keeps Publish/Unpublish and Remove. **Tested.** Plugin checks pass; in the browser: the new list, the book page and its tabs on Overview and Edit. **Not tested:** the actions from the new page (publish, remove), phone layout.
+**Tabs (1.1.5-1.1.6).** In 1.1.6 the tabs are joined to the content in one white box, as on the Settings pages (active tab filled with the theme colour). A book has tabs - Overview, Edit, Required reading, Readers - on all four pages; Overview keeps Publish/Unpublish and Remove. **Tested.** Plugin checks pass; in the browser: the new list, the book page and its tabs on Overview and Edit. **Not tested:** the actions from the new page (publish, remove), phone layout.
 
 ## 2026-11-11 — Ebooks 1.1.2: book list without sideways scroll, Categories page, delete confirmation fixed, LMS notifications
 

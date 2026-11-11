@@ -44,3 +44,4 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
         </div>
     </div>
 </div>
+</div>

@@ -32,3 +32,4 @@ echo getContentHeader($t('Required reading'), [['label' => $t('Contents')], ['la
     <h3 class="ebk-title"><?php echo $e($t('Who is reading')); ?> <small class="ebk-muted">(<?php echo count($readers); ?>)</small></h3>
     <?php include __DIR__ . '/_readers_table.php'; ?>
 </div>
+</div>

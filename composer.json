@@ -39,15 +39,9 @@
         "doctrine/annotations": "^1.13",
         "php-ffmpeg/php-ffmpeg": "^0.19.0",
         "3mg/doctrine-pdo-dblib": "^1.2",
-        "firebase/php-jwt": "^6.10",
+        "firebase/php-jwt": "^7.0",
       "ext-ldap": "*",
         "robthree/twofactorauth": "^1.8"
-    },
-    "require-dev": {
-        "phing/phing": "^2.13",
-        "phpunit/phpunit": "^6.5",
-        "simpletest/simpletest": "^1.1",
-        "symfony/var-dumper": "^v5.3"
     },
     "config": {
         "autoloader-suffix": "_tangerine365",

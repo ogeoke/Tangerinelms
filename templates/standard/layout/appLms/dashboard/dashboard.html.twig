@@ -15,7 +15,7 @@
         {% include blocks.certificates.view with {'block': blocks.certificates } %}
     {% endif %}
 
-    {% if blocks.messages %}
+    {% if blocks.messages and not Util_is1Gov() %}
         {% include blocks.messages.view with {'block': blocks.messages } %}
     {% endif %} #}
 
@@ -36,7 +36,7 @@
     </div>
 
     {# <div class="col-12">
-        {% if blocks.calendar %}
+        {% if blocks.calendar and not Util_is1Gov() %}
             {% include blocks.calendar.view with {'block': blocks.calendar } %}
         {% endif %}
     </div> #}

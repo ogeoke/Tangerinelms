@@ -1344,6 +1344,9 @@ function getHiddenMenuItems()
     if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         $hidden[] = '_MOBILE_APP_SETTINGS';
     }
+    if (is1Gov()) {
+        $hidden[] = '_MANAGEMENT_COMMUNICATION'; // Contents > Communications
+    }
     return $hidden;
 }
 

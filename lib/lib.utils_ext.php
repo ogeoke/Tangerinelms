@@ -1266,6 +1266,17 @@ if(!function_exists('is1Gov')){
     }
 }
 
+if (!function_exists('is1GovDisabledModule')) {
+    /**
+     * Modules switched off on 1Gov: Inbox (message) and Calendar are covered by Gov email / Gov Calendar,
+     * Communications is not needed.
+     */
+    function is1GovDisabledModule($module): bool
+    {
+        return is1Gov() && in_array(strtolower((string) $module), ['message', 'calendar', 'communication'], true);
+    }
+}
+
 if (!function_exists('is1GovImportedUsers')) {
     /**
      * The idsts, among the given ones, of users imported from 1Gov (core_user.onegov_id set), keyed by idst.

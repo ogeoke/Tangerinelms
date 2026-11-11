@@ -95,11 +95,13 @@
                                 </a>
                             </li>
                         {% endfor %}
+                        {% if not Util_is1Gov() %}
                         <li class="{% if ((currentPage.isMVC == true and currentPage.MVC == 'message/show') or (currentPage.isMVC == false and currentPage.modname == 'message')) %} active {% endif %}" title="Messages">
                             <a href="index.php?r=message/show&sop=unregistercourse">
                                 <i data-lucide="message-circle"></i>
                                 <span>Messages</span></a>
                         </li>
+                        {% endif %}
 {#                        {% endif %}#}
 
                         <li class="header">Help & Support</li>

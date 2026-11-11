@@ -1,10 +1,11 @@
+{% set widthLabels = {'4-col': 'Full width', '3-col': 'Three quarters', '2-col': 'Half width', '1-col': 'A quarter'} %}
 <div class="dashboard__infoBlock">
-    <label class="dashboard__label">{{ Lang_translate('_TYPE', 'dashboardsetting') }}</label>
+    <label class="dashboard__label">Width on the dashboard</label>
     <div class="dashboard__select">
         <select class="form-control js-type-block"
                 data-block="{{ block.postData.block }}-{{ index }}">
             {% for type in block.availableTypes %}
-                <option value="{{ type }}"{% if block.type == type %} selected{% endif %}>{{ type }}</option>
+                <option value="{{ type }}"{% if block.type == type %} selected{% endif %}>{{ widthLabels[type] ?? type }}</option>
             {% endfor %}
         </select>
     </div>

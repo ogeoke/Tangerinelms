@@ -468,7 +468,8 @@ window.CourseReport = (function ($) {
       $table.append(buildStudentRow(elem));
     });
 
-    if (_editions) {
+    // an empty list of editions is still "true" in JavaScript: the edition filter showed up empty on every course
+    if (_editions && Object.keys(_editions).length > 0) {
       if (!$("select.js-editions-filter option").length) {
         $.each(_editions, function (i, elem) {
           $("select.js-editions-filter").append(
@@ -476,6 +477,7 @@ window.CourseReport = (function ($) {
           );
         });
       }
+      $(".js-editions-field").show();
       $("select.js-editions-filter").show();
     }
 

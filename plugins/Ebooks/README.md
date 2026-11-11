@@ -15,6 +15,10 @@ A library of books (PDF and EPUB) for every learner of the company, read in the 
 * **Progress:** the page (PDF) or chapter (EPUB) is saved a moment after each turn, the percent is worked out on the server, reaching the last page or chapter finishes the book (once; going back does not undo it).
 * **Name over the pages:** a book can have the reader's name written faintly over its pages (setting `ebooks_watermark` and a switch on the book). It is a deterrent, not a lock; the same is true of the download switch. The upload screen says so.
 
+## Adding many books
+
+*Add many books* (administrator screen): choose or drop many PDF and EPUB files, set a category and a status for all of them (draft by default), and send them. Each file becomes a book of its own; its title and author come from the file (EPUB details, PDF information) or from its name; a file already in the library is not added again; a bad file is refused with its reason and does not stop the rest. In the book list, tick books and publish, unpublish, put them in a category or remove them.
+
 ## Files
 
 A book is kept under a random name (`<32 hex>.pdf|epub`) in `files/appLms/ebooks/<tenant>/`, a folder with a server rule that refuses direct requests; the plugin gives a file out only after it has checked: signed in, plugin on, book published, same company. The kind of file is checked by what it is (the `%PDF-` mark; a zip with a readable EPUB structure), not by its name. A cover is a JPG, PNG or WebP up to 2 MB (an EPUB brings its own).

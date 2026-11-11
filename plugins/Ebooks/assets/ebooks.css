@@ -145,3 +145,18 @@
     .ebk-toc select { max-width: 130px; }
     .ebk-searchbox { flex: 1 1 100%; }
 }
+
+/* many books at once, and the ticks of the book list */
+.ebk-drop { margin: 6px 0 14px; padding: 26px 16px; text-align: center; border: 2px dashed #c4cad4; border-radius: 12px; background: #fafbfc; }
+.ebk-drop.is-over, .ebk-drop:focus { border-color: var(--color-primary, #3f6a2b); background: #f4f9f1; outline: 0; }
+.ebk-drop p { margin: 0 0 6px; }
+.ebk-bulk-list { margin: 0 0 12px; }
+.ebk-result { font-size: 14px; }
+.ebk-result.is-added { color: #067647; }
+.ebk-result.is-failed { color: #b42318; }
+.ebk-result.is-sending { color: #175cd3; }
+.ebk-linkbtn { border: 0; background: transparent; font-size: 20px; line-height: 1; color: #667085; padding: 2px 8px; cursor: pointer; }
+.ebk-tick { width: 42px; text-align: center; padding-left: 8px; padding-right: 8px; }
+.ebk-batch { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.ebk-batch select { height: 40px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; background: #fff; }
+.ebk-batch .forma-button { height: 40px; }

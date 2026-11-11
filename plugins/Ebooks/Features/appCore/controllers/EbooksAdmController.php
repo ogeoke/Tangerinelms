@@ -143,6 +143,74 @@ class EbooksAdmController extends AdmController
         \Util::jump_to('index.php?r=adm/ebooks/show&msg=' . ($id > 0 ? 'saved' : ($input['status'] === 'published' ? 'addedpublished' : 'added')));
     }
 
+    // ---- many books at once ----------------------------------------------------------------------
+
+    /** the screen to add many books: the files are sent one after the other by assets/bulk.js, each to bulkone() */
+    public function bulk()
+    {
+        $this->need('manage');
+        $this->render('bulk', [
+            'categories' => (new CategoryRepository())->all(),
+            'maxMb' => Settings::maxMb(),
+            'watermarkAllowed' => Settings::watermarkAllowed(),
+            'token' => Csrf::token(),
+            'signature' => class_exists('\Util') && method_exists('\Util', 'getSignature') ? (string)\Util::getSignature() : '',
+            'bulkJs' => \Tangerine365\lib\Get::rel_path('base') . '/plugins/Ebooks/assets/bulk.js?v=' . (int)filemtime(_plugins_ . '/Ebooks/assets/bulk.js'),
+        ]);
+    }
+
+    /** POST (one file, answered in JSON): adds one book of a batch */
+    public function bulkone()
+    {
+        if (!Csrf::valid()) {
+            $this->json(['ok' => false, 'error' => Text::t('Invalid request. Reload the page and try again.')], 400);
+        }
+        if (!$this->can('manage')) {
+            $this->json(['ok' => false, 'error' => Text::t('Access denied.')], 403);
+        }
+        $file = $_FILES['book_file'] ?? null;
+        if ($file === null) {
+            $this->json(['ok' => false, 'error' => Text::t('Choose the book file (PDF or EPUB).')], 422);
+        }
+        $status = (string)($_POST['status'] ?? 'draft') === 'published' ? 'published' : 'draft';
+        $result = (new BookService())->createFromFile($file, [
+            'category_id' => (int)($_POST['category_id'] ?? 0), 'status' => $status, 'allow_download' => !empty($_POST['allow_download']), 'watermark' => !empty($_POST['watermark']),
+        ], $this->userId());
+        if (!$result['ok']) {
+            $this->json(['ok' => false, 'error' => $result['error'], 'title' => $result['title']]);
+        }
+        $book = (new BookRepository())->find((int)$result['id']);
+        Audit::record('Ebook Added', 'A book was added (many at once)', 'ebooks.book_added', 'ebook', (int)$result['id'], ['Book id' => (string)$result['id'], 'Format' => (string)($book['format'] ?? ''), 'Size' => Text::size((int)($book['size_bytes'] ?? 0)), 'Bulk' => 'yes']);
+        if ($status === 'published') {
+            Audit::record('Ebook Published', 'A book was published', 'ebooks.book_published', 'ebook', (int)$result['id'], ['Book id' => (string)$result['id']]);
+        }
+        $this->json(['ok' => true, 'id' => (int)$result['id'], 'title' => $result['title'], 'format' => (string)($book['format'] ?? '')]);
+    }
+
+    /** POST: an action on the books ticked in the list: publish, unpublish, category (to the chosen one or none) or remove */
+    public function batch()
+    {
+        $this->need('manage', true);
+        $action = (string)($_POST['action'] ?? '');
+        $ids = isset($_POST['ids']) && is_array($_POST['ids']) ? array_map('intval', $_POST['ids']) : [];
+        if (!in_array($action, ['publish', 'unpublish', 'category', 'delete'], true) || !$ids) {
+            $this->back('batchnone');
+        }
+        $result = (new BookService())->batch($action, $ids, (int)($_POST['category_id'] ?? 0));
+        foreach ($result['done'] as $id) {
+            if ($action === 'publish') {
+                Audit::record('Ebook Published', 'A book was published', 'ebooks.book_published', 'ebook', $id, ['Book id' => (string)$id, 'Batch' => 'yes']);
+            } elseif ($action === 'unpublish') {
+                Audit::record('Ebook Unpublished', 'A book was taken back to draft', 'ebooks.book_unpublished', 'ebook', $id, ['Book id' => (string)$id, 'Batch' => 'yes']);
+            } elseif ($action === 'delete') {
+                Audit::record('Ebook Deleted', 'A book was removed', 'ebooks.book_deleted', 'ebook', $id, ['Book id' => (string)$id, 'Batch' => 'yes']);
+            } else {
+                Audit::record('Ebook Updated', 'The category of a book was changed', 'ebooks.book_updated', 'ebook', $id, ['Book id' => (string)$id, 'Category set' => 'yes', 'Batch' => 'yes']);
+            }
+        }
+        \Util::jump_to('index.php?r=adm/ebooks/show&msg=batchdone&n=' . count($result['done']) . '&s=' . (int)$result['skipped']);
+    }
+
     public function publish()
     {
         $this->need('manage', true);
@@ -366,6 +434,18 @@ class EbooksAdmController extends AdmController
         return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
+    private function json(array $data, int $status = 200): void
+    {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     private function back(string $msg): void
     {
         \Util::jump_to('index.php?r=adm/ebooks/show&msg=' . $msg);
@@ -376,6 +456,7 @@ class EbooksAdmController extends AdmController
         $texts = [
             'added' => Text::t('The book was added. It is a draft until you publish it.'),
             'addedpublished' => Text::t('The book was added and published. Everybody in the company can now see it.'),
+            'batchnone' => Text::t('Tick some books and choose an action first.'),
             'saved' => Text::t('The book was saved.'),
             'published' => Text::t('The book is published. Everybody in the company can now see it.'),
             'unpublished' => Text::t('The book is back to draft. Learners no longer see it.'),
@@ -390,10 +471,13 @@ class EbooksAdmController extends AdmController
             'refused' => Text::t('The choice could not be saved. You may not choose people outside the part of the company you manage.'),
         ];
         $msg = (string)($_GET['msg'] ?? '');
+        if ($msg === 'batchdone') {
+            return ['text' => Text::t('Done on {n} book(s). {s} skipped (not found, or already so).', ['{n}' => (int)($_GET['n'] ?? 0), '{s}' => (int)($_GET['s'] ?? 0)]), 'error' => false];
+        }
         if ($msg === 'saved' && ($_GET['r'] ?? '') === 'adm/ebooks/assign') {
             return ['text' => Text::t('Required reading was saved.'), 'error' => false];
         }
 
-        return isset($texts[$msg]) ? ['text' => $texts[$msg], 'error' => in_array($msg, ['notfound', 'categorynotadded', 'badsetting', 'refused'], true)] : [];
+        return isset($texts[$msg]) ? ['text' => $texts[$msg], 'error' => in_array($msg, ['notfound', 'categorynotadded', 'badsetting', 'refused', 'batchnone'], true)] : [];
     }
 }

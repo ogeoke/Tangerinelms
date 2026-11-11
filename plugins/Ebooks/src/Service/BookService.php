@@ -197,6 +197,167 @@ final class BookService
         return true;
     }
 
+    // ---- many books at once ---------------------------------------------------------------------------
+
+    /**
+     * Adds one book of a batch: the title and author come from the file itself (an EPUB's own details, the information inside a PDF), else the title is made from
+     * the file's name. The file goes through the same checks as a single upload. The same file (same name and size) is not added twice.
+     *
+     * @param array $file the entry of $_FILES
+     * @param array $defaults category_id, status, allow_download, watermark for the whole batch
+     * @return array ['ok' => bool, 'error' => string, 'id' => int, 'title' => string]
+     */
+    public function createFromFile(array $file, array $defaults, int $by): array
+    {
+        $name = mb_substr(preg_replace('/[\x00-\x1f\/\\\\]+/', ' ', (string)($file['name'] ?? 'book')), 0, 255);
+        $meta = ['title' => '', 'author' => ''];
+        $size = (int)($file['size'] ?? 0);
+        $readable = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && is_file((string)($file['tmp_name'] ?? ''));
+        if ($readable) {
+            $dup = $this->books->findDuplicate($name, $size);
+            if ($dup !== null) {
+                return ['ok' => false, 'error' => Text::t('This file is already in the library as "{title}".', ['{title}' => $dup['title']]), 'id' => 0, 'title' => $dup['title']];
+            }
+            $meta = $this->metadataOf((string)$file['tmp_name'], $name);
+        }
+        $title = $meta['title'] !== '' ? $meta['title'] : self::titleFromName($name);
+        $result = $this->create($defaults + ['title' => $title, 'author' => $meta['author'], 'description' => ''], $file, null, $by);
+        $result['title'] = $title;
+
+        return $result;
+    }
+
+    /** a readable title from a file name: "Safety_Handbook-2026.pdf" becomes "Safety Handbook 2026" */
+    public static function titleFromName(string $name): string
+    {
+        $title = preg_replace('/\.(pdf|epub)$/i', '', trim($name));
+        $title = trim(preg_replace('/\s+/', ' ', str_replace(['_', '+'], ' ', preg_replace('/(?<=\w)[-.](?=\w)/', ' ', $title))));
+
+        return $title !== '' ? mb_substr($title, 0, 255) : Text::t('Untitled book');
+    }
+
+    /** @return array ['title' => string, 'author' => string] what the file says about itself ('' when it says nothing useful) */
+    private function metadataOf(string $path, string $name): array
+    {
+        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if ($ext === 'epub') {
+            $epub = EpubReader::open($path);
+            if ($epub === null) {
+                return ['title' => '', 'author' => ''];
+            }
+            $meta = ['title' => self::cleanMeta($epub->title()), 'author' => self::cleanMeta($epub->author())];
+            $epub->close();
+
+            return $meta;
+        }
+        $info = $this->pdfInfo($path);
+        $title = $info['title'];
+        // a title that is a file name ("Microsoft Word - report.docx", "draft.indd") says nothing about the book
+        $title = preg_replace('/^Microsoft (Word|Excel|PowerPoint) - /i', '', $title);
+        if (preg_match('/\.(docx?|xlsx?|pptx?|indd|odt|rtf|tmp|txt)$/i', $title) || preg_match('/^(untitled|document\d*|slide\d*)$/i', $title)) {
+            $title = '';
+        }
+
+        return ['title' => self::cleanMeta($title), 'author' => $info['author']];
+    }
+
+    private static function cleanMeta(string $value): string
+    {
+        return trim(mb_substr(preg_replace('/[\x00-\x1f\x7f]+/u', ' ', $value), 0, 255));
+    }
+
+    /** the title and author in the information of a PDF (read from the start and the end of the file, where it is kept) */
+    private function pdfInfo(string $path): array
+    {
+        $out = ['title' => '', 'author' => ''];
+        $size = (int)@filesize($path);
+        if ($size < 1) {
+            return $out;
+        }
+        $data = (string)@file_get_contents($path, false, null, 0, 65536);
+        if ($size > 65536) {
+            $data .= "\n" . (string)@file_get_contents($path, false, null, max(0, $size - 65536), 65536);
+        }
+        foreach (['Title' => 'title', 'Author' => 'author'] as $key => $field) {
+            if (preg_match('/\/' . $key . '\s*(\((?:\\\\.|[^\\\\)])*\)|<[0-9A-Fa-f\s]+>)/s', $data, $m)) {
+                $out[$field] = self::cleanMeta(self::pdfString($m[1]));
+            }
+        }
+
+        return $out;
+    }
+
+    /** the text of a PDF string: (literal, with escapes) or <hex>, in UTF-16 (with the FEFF mark) or plain */
+    private static function pdfString(string $raw): string
+    {
+        if ($raw[0] === '<') {
+            $hex = preg_replace('/[^0-9A-Fa-f]/', '', $raw);
+            $bytes = strlen($hex) % 2 ? '' : (string)hex2bin($hex);
+        } else {
+            $inner = substr($raw, 1, -1);
+            $bytes = preg_replace_callback('/\\\\([nrtbf()\\\\]|[0-7]{1,3}|\r?\n)/', static function (array $m): string {
+                $map = ['n' => "\n", 'r' => "\r", 't' => "\t", 'b' => "\x08", 'f' => "\x0c", '(' => '(', ')' => ')', '\\' => '\\'];
+                if (isset($map[$m[1]])) {
+                    return $map[$m[1]];
+                }
+
+                return ctype_digit($m[1][0] ?? '') ? chr(octdec($m[1]) & 255) : '';
+            }, $inner);
+        }
+        if (substr($bytes, 0, 2) === "\xFE\xFF") {
+            return (string)mb_convert_encoding(substr($bytes, 2), 'UTF-8', 'UTF-16BE');
+        }
+
+        return mb_check_encoding($bytes, 'UTF-8') ? $bytes : (string)mb_convert_encoding($bytes, 'UTF-8', 'Windows-1252');
+    }
+
+    /**
+     * An action on several books of this company at once: publish, unpublish, delete, or category (to $categoryId, 0 = no category). A book that is not
+     * found, or already in the state asked for, is skipped.
+     *
+     * @param int[] $ids
+     * @return array ['done' => int[] the books changed, 'skipped' => int]
+     */
+    public function batch(string $action, array $ids, int $categoryId = 0): array
+    {
+        $done = [];
+        $skipped = 0;
+        if ($action === 'category' && $categoryId > 0 && !$this->categories->exists($categoryId)) {
+            return ['done' => [], 'skipped' => count($ids)];
+        }
+        foreach (array_values(array_unique(array_filter(array_map('intval', $ids), static function (int $v): bool {
+            return $v > 0;
+        }))) as $id) {
+            $book = $this->books->find($id);
+            if ($book === null) {
+                ++$skipped;
+                continue;
+            }
+            if ($action === 'publish' || $action === 'unpublish') {
+                $to = $action === 'publish' ? 'published' : 'draft';
+                if ($book['status'] === $to) {
+                    ++$skipped;
+                    continue;
+                }
+                $this->books->setStatus($id, $to);
+            } elseif ($action === 'delete') {
+                $this->delete($id);
+            } elseif ($action === 'category') {
+                if ((int)($book['category_id'] ?? 0) === $categoryId) {
+                    ++$skipped;
+                    continue;
+                }
+                $this->books->setCategory($id, $categoryId > 0 ? $categoryId : null);
+            } else {
+                ++$skipped;
+                continue;
+            }
+            $done[] = $id;
+        }
+
+        return ['done' => $done, 'skipped' => $skipped];
+    }
+
     // ---- uploads ---------------------------------------------------------------------------------------
 
     /**

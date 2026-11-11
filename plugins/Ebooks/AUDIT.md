@@ -4,8 +4,8 @@ Every event is written to the LMS audit log (Admin > Audit log) with the categor
 
 | Event type | When | Context |
 |---|---|---|
-| `ebooks.book_added` | an administrator adds a book | book id; format; size |
-| `ebooks.book_updated` | an administrator changes a book (its details, its cover or its file) | book id; whether the file was replaced |
+| `ebooks.book_added` | an administrator adds a book, one at a time or among many (then the context also says `Bulk: yes`) | book id; format; size |
+| `ebooks.book_updated` | an administrator changes a book (its details, its cover or its file), or puts the ticked books in a category (then `Category set: yes`, `Batch: yes`) | book id; whether the file was replaced |
 | `ebooks.book_published` | a book is published (when added as published, or from the list) | book id |
 | `ebooks.book_unpublished` | a book is taken back to draft | book id |
 | `ebooks.book_deleted` | an administrator removes a book, with its files and its readers' progress | book id |
@@ -15,5 +15,7 @@ Every event is written to the LMS audit log (Admin > Audit log) with the categor
 | `ebooks.assignment_changed` | the people, groups, departments, roles or levels a book is assigned to were changed with the people selector (a save that changes nothing writes nothing) | book id; how many were added and removed |
 | `ebooks.book_downloaded` | a learner downloads the file of a book that allows it | book id; format |
 | `ebooks.settings_updated` | the Ebooks settings are saved | the changed settings, old and new value |
+
+An action on several ticked books (publish, unpublish, remove, category) writes one event for each book, with the extra context `Batch: yes`.
 
 A test (`tests/ebooks_mysql.php`) fails when this list and the event types in the code differ.

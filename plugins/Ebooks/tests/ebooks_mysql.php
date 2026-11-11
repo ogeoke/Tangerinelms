@@ -334,6 +334,84 @@ check('delete: the book, its readers\' progress, favourites and choices are remo
 check('delete: a book that does not exist', $service->delete($epubId) === false);
 check('storage: the bytes the company uses', $books->usedBytes() > 0);
 
+// ---- many books at once ----------------------------------------------------------------------------------
+$makePdfInfo = static function (string $path, string $info): void {
+    file_put_contents($path, "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Count 1 /Kids [] >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R >>\nendobj\n4 0 obj\n<< " . $info . " >>\nendobj\ntrailer\n<< /Root 1 0 R /Info 4 0 R >>\n%%EOF\n");
+};
+$defaults = ['category_id' => 0, 'status' => 'draft', 'allow_download' => false, 'watermark' => true];
+$beforeCount = count($books->listForAdmin());
+
+check('bulk: a title is made from a file name', BookService::titleFromName('Safety_Handbook-2026.pdf') === 'Safety Handbook 2026' && BookService::titleFromName('  my.book.v2.EPUB ') === 'my book v2' && BookService::titleFromName('.pdf') === 'Untitled book');
+
+$p1 = $tmp . '/in/info.pdf';
+$makePdfInfo($p1, '/Title (The \(Real\) Title) /Author (Jane Doe)');
+$r = $service->createFromFile($upload($p1, 'scan0001.pdf'), $defaults, 1);
+$b = $books->find($r['id'] ?? 0);
+check('bulk: a PDF takes its title and author from its own information, not from its file name', $r['ok'] && $b['title'] === 'The (Real) Title' && $b['author'] === 'Jane Doe' && $r['title'] === 'The (Real) Title', $r);
+check('bulk: the book is a draft with the options of the batch', $b['status'] === 'draft' && $b['allow_download'] === 0 && $b['watermark'] === 1 && $b['original_name'] === 'scan0001.pdf');
+
+$p2 = $tmp . '/in/hex.pdf';
+$makePdfInfo($p2, '/Title <FEFF00480065006C006C006F> /Author <466F6F>');
+$r = $service->createFromFile($upload($p2, 'x.pdf'), $defaults, 1);
+check('bulk: a title kept as UTF-16 hex text is read', $r['ok'] && $books->find($r['id'])['title'] === 'Hello' && $books->find($r['id'])['author'] === 'Foo', $r);
+
+$p3 = $tmp . '/in/word.pdf';
+$makePdfInfo($p3, '/Title (Microsoft Word - report final.docx) /Author (Someone)');
+$r = $service->createFromFile($upload($p3, 'Annual_Report-2025.pdf'), $defaults, 1);
+check('bulk: a title that is a file name is ignored (the name of the uploaded file is used)', $r['ok'] && $books->find($r['id'])['title'] === 'Annual Report 2025' && $books->find($r['id'])['author'] === 'Someone', $r);
+
+$p4 = $tmp . '/in/noinfo.pdf';
+$makePdf($p4, 2);
+$r = $service->createFromFile($upload($p4, 'quality_manual.pdf'), $defaults, 1);
+check('bulk: a PDF with no information gets its title from the file name', $r['ok'] && $books->find($r['id'])['title'] === 'quality manual');
+
+$e1 = $tmp . '/in/bulk.epub';
+$makeEpub($e1);
+$r = $service->createFromFile($upload($e1, 'whatever-name.epub'), ['category_id' => $cats->add('Bulk cat'), 'status' => 'published', 'allow_download' => true, 'watermark' => false], 1);
+$b = $books->find($r['id'] ?? 0);
+check('bulk: an EPUB takes its title, author and cover from the book', $r['ok'] && $b['title'] === 'The Test Book' && $b['author'] === 'Test Author' && $b['cover_key'] !== null, $b);
+check('bulk: the options of the batch are used (category, published, download on, name off)', $b['status'] === 'published' && $b['allow_download'] === 1 && $b['watermark'] === 0 && $b['category_name'] === 'Bulk cat');
+
+$r = $service->createFromFile($upload($e1, 'whatever-name.epub'), $defaults, 1);
+check('bulk: the same file (same name and size) is not added twice', $r['ok'] === false && strpos($r['error'], 'already in the library') !== false, $r);
+$r = $service->createFromFile($upload($txt, 'notes.pdf'), $defaults, 1);
+check('bulk: a file that is not what it says is refused and nothing is left behind', $r['ok'] === false && $books->findDuplicate('notes.pdf', filesize($txt)) === null);
+check('bulk: a failed upload is refused', $service->createFromFile($upload('', 'z.pdf', UPLOAD_ERR_PARTIAL), $defaults, 1)['ok'] === false);
+check('bulk: four books were added in this batch (the refused ones added nothing)', count($books->listForAdmin()) === $beforeCount + 5, count($books->listForAdmin()) - $beforeCount);
+
+// another company's batch is its own
+TenantScope::$override = 7;
+$r = $service->createFromFile($upload($e1, 'whatever-name.epub'), $defaults, 50);
+check('bulk: the same file in another company is a new book there (duplicates are checked per company)', $r['ok'] === true && $books->find($r['id'])['title'] === 'The Test Book');
+$sevenBatchId = $r['id'];
+TenantScope::$override = 0;
+
+// batch actions
+$ids = array_column($books->listForAdmin(), 'id');
+$draftIds = [];
+foreach ($books->listForAdmin('', 'draft') as $d) { $draftIds[] = $d['id']; }
+$r = $service->batch('publish', $draftIds);
+check('batch: publish the ticked books (the ones already published are skipped)', count($r['done']) === count($draftIds) && $books->listForAdmin('', 'draft') === [], $r);
+$r = $service->batch('publish', $draftIds);
+check('batch: publishing again changes nothing', $r['done'] === [] && $r['skipped'] === count($draftIds));
+$r = $service->batch('unpublish', [$draftIds[0], 999999]);
+check('batch: unpublish one; a book that does not exist is skipped', $r['done'] === [$draftIds[0]] && $r['skipped'] === 1 && $books->find($draftIds[0])['status'] === 'draft');
+$newCat = $cats->add('Batch category');
+$r = $service->batch('category', [$draftIds[0], $draftIds[1]], $newCat);
+check('batch: put the ticked books in a category', count($r['done']) === 2 && $books->find($draftIds[0])['category_name'] === 'Batch category' && $books->find($draftIds[1])['category_id'] === $newCat);
+check('batch: a category that does not exist changes nothing', $service->batch('category', [$draftIds[0]], 987654)['done'] === []);
+$r = $service->batch('category', [$draftIds[0]], 0);
+check('batch: "no category" takes a book out of its category', $r['done'] === [$draftIds[0]] && $books->find($draftIds[0])['category_id'] === null);
+check('batch: an unknown action does nothing', $service->batch('explode', [$draftIds[0]])['done'] === []);
+TenantScope::$override = 7;
+$r = $service->batch('delete', [$draftIds[0], $draftIds[1]]);
+check('batch: another company cannot change or remove this company\'s books', $r['done'] === [] && $r['skipped'] === 2);
+TenantScope::$override = 0;
+$gone = $books->find($draftIds[1]);
+$r = $service->batch('delete', [$draftIds[1]]);
+check('batch: remove deletes the book and its files', $r['done'] === [$draftIds[1]] && $books->find($draftIds[1]) === null && !is_file(Files::path($gone['file_key'])));
+check('batch: the other company\'s bulk book is intact', (function () use ($books, $sevenBatchId) { TenantScope::$override = 7; $b = $books->find($sevenBatchId); TenantScope::$override = 0; return $b !== null; })());
+
 // ---- the audit document lists exactly what the code writes -----------------------------------------------
 $code = '';
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));

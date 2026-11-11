@@ -23,6 +23,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
         <div class="ebk-actions">
             <?php if ($canManage) { ?>
                 <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/settings"><?php echo $e($t('Settings')); ?></a>
+                <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/bulk"><?php echo $e($t('Add many books')); ?></a>
                 <a class="forma-button" href="index.php?r=adm/ebooks/edit"><?php echo $e($t('Add a book')); ?></a>
             <?php } ?>
         </div>
@@ -37,9 +38,29 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
                 <input type="search" id="ebk-books-search" placeholder="<?php echo $e($t('Search books...')); ?>" aria-label="<?php echo $e($t('Search books...')); ?>" autocomplete="off">
             </div>
         </div>
+        <?php if ($canManage) { ?>
+            <form method="post" action="index.php?r=adm/ebooks/batch" id="ebk-batch" class="ebk-batch" onsubmit="return window.ebkBatchCheck ? window.ebkBatchCheck(this) : true;">
+                <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>
+                <label for="ebk-batch-action" class="ebk-sr"><?php echo $e($t('Action for the ticked books')); ?></label>
+                <select name="action" id="ebk-batch-action" data-confirm-delete="<?php echo $e($t('Remove the ticked books, their files and their readers\' progress? This cannot be undone.')); ?>">
+                    <option value=""><?php echo $e($t('For the ticked books...')); ?></option>
+                    <option value="publish"><?php echo $e($t('Publish')); ?></option>
+                    <option value="unpublish"><?php echo $e($t('Unpublish')); ?></option>
+                    <option value="category"><?php echo $e($t('Put in a category')); ?></option>
+                    <option value="delete"><?php echo $e($t('Remove')); ?></option>
+                </select>
+                <select name="category_id" id="ebk-batch-category" aria-label="<?php echo $e($t('Category')); ?>" hidden>
+                    <option value="0"><?php echo $e($t('No category')); ?></option>
+                    <?php foreach ($categories as $c) { ?><option value="<?php echo (int)$c['id']; ?>"><?php echo $e($c['name']); ?></option><?php } ?>
+                </select>
+                <button type="submit" class="forma-button forma-button-v1"><?php echo $e($t('Apply')); ?></button>
+                <span class="ebk-muted" id="ebk-batch-count" data-label="<?php echo $e($t('ticked')); ?>" aria-live="polite"></span>
+            </form>
+        <?php } ?>
         <div class="ebk-table-wrap">
             <table class="ebk-table ebk-paged" id="ebk-books" data-search="ebk-books-search" data-template="<?php echo $e($t('Showing {from} - {to} of {total} books.')); ?>" data-rows="<?php echo $e($t('Rows per page')); ?>">
                 <thead><tr>
+                    <?php if ($canManage) { ?><th class="ebk-tick"><input type="checkbox" id="ebk-tick-all" aria-label="<?php echo $e($t('Tick all the books on this page')); ?>"></th><?php } ?>
                     <th><?php echo $e($t('Book')); ?></th>
                     <th><?php echo $e($t('Category')); ?></th>
                     <th><?php echo $e($t('Format')); ?></th>
@@ -51,6 +72,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
                 <tbody>
                 <?php foreach ($books as $b) { ?>
                     <tr>
+                        <?php if ($canManage) { ?><td class="ebk-tick"><input type="checkbox" name="ids[]" value="<?php echo (int)$b['id']; ?>" form="ebk-batch" class="ebk-tick-one" aria-label="<?php echo $e($t('Tick {title}', ['{title}' => $b['title']])); ?>"></td><?php } ?>
                         <td>
                             <div class="ebk-bookcell">
                                 <span class="ebk-thumb"><?php if ($b['cover_key'] !== null) { ?><img src="index.php?r=adm/ebooks/cover&amp;id=<?php echo (int)$b['id']; ?>" alt="" loading="lazy"><?php } else { ?><i data-lucide="book-open" aria-hidden="true"></i><?php } ?></span>

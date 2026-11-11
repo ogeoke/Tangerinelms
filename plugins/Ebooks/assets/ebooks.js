@@ -95,8 +95,47 @@
         draw();
     }
 
+    // ---- the ticked books: tick all (on the page shown), the category list only when it is needed, a count, and a question before removing ----
+    function batch() {
+        var form = document.getElementById('ebk-batch');
+        if (!form) {
+            return;
+        }
+        var all = document.getElementById('ebk-tick-all');
+        var action = document.getElementById('ebk-batch-action');
+        var category = document.getElementById('ebk-batch-category');
+        var count = document.getElementById('ebk-batch-count');
+        function ticks() { return Array.prototype.slice.call(document.querySelectorAll('.ebk-tick-one')); }
+        function update() {
+            var n = ticks().filter(function (c) { return c.checked; }).length;
+            count.textContent = n ? n + ' ' + (count.getAttribute('data-label') || '') : '';
+            category.hidden = action.value !== 'category';
+        }
+        if (all) {
+            all.addEventListener('change', function () {
+                ticks().forEach(function (c) {
+                    var row = c.closest('tr');
+                    if (!row || row.style.display !== 'none') { c.checked = all.checked; }
+                });
+                update();
+            });
+        }
+        document.addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('ebk-tick-one')) { update(); } });
+        action.addEventListener('change', update);
+        window.ebkBatchCheck = function (f) {
+            var n = ticks().filter(function (c) { return c.checked; }).length;
+            if (!action.value || n === 0) {
+                count.textContent = '!';
+                return false;
+            }
+            return action.value !== 'delete' || window.confirm(action.getAttribute('data-confirm-delete') || '');
+        };
+        update();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         Array.prototype.forEach.call(document.querySelectorAll('table.ebk-paged'), pager);
+        batch();
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
             window.lucide.createIcons();
         }

@@ -86,6 +86,19 @@ final class BookRepository extends SqlRepository
         return true;
     }
 
+    /** a book of this company that came from a file with this name and size (used to refuse the same file twice in a batch) */
+    public function findDuplicate(string $originalName, int $size): ?array
+    {
+        $row = $this->row('SELECT id, title FROM ebk_book WHERE original_name = ' . $this->q($originalName) . ' AND size_bytes = ' . $size . TenantScope::andWhere() . ' ' . sql_get_limit(1, 0));
+
+        return $row ? ['id' => (int)$row['id'], 'title' => (string)$row['title']] : null;
+    }
+
+    public function setCategory(int $id, ?int $categoryId): void
+    {
+        $this->exec('UPDATE ebk_book SET category_id = ' . ($categoryId ? (int)$categoryId : 'NULL') . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id . TenantScope::andWhere());
+    }
+
     /** a new file for the book (the progress of the readers stays, but their position is brought back inside the new length by the reader) */
     public function replaceFile(int $id, array $f): void
     {

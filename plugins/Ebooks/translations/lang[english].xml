@@ -20,7 +20,6 @@
             <!-- BEGIN GENERATED TEXTS: made by plugins/Ebooks/tests/texts.php, do not edit by hand -->
             <module id="ebooks">
                 <key id="ebooks&amp;_EBK_0_MEANS_NO_LIMIT_WHEN_IT_IS_FULL_D9A4FD" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[0 means no limit. When it is full, no new book can be added.]]></key>
-                <key id="ebooks&amp;_EBK_A_BOOK_CAN_STILL_BE_COPIED_BY_A_6B246F" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[A book can still be copied by a determined reader (a photo of the screen, for example). The download switch and the name are a deterrent, not a lock. Add only books your company owns or may share.]]></key>
                 <key id="ebooks&amp;_EBK_ACCESS_DENIED_652122" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Access denied.]]></key>
                 <key id="ebooks&amp;_EBK_ACTION_FOR_THE_TICKED_BOOKS_75DA95" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Action for the ticked books]]></key>
                 <key id="ebooks&amp;_EBK_ACTIONS_06DF33" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Actions]]></key>
@@ -43,6 +42,7 @@
                 <key id="ebooks&amp;_EBK_BACK_TO_THE_LIBRARY_C5A013" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Back to the library]]></key>
                 <key id="ebooks&amp;_EBK_BIGGER_TEXT_CAFDB8" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Bigger text]]></key>
                 <key id="ebooks&amp;_EBK_BIGGEST_FILE_MEGABYTES_D8D430" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Biggest file (megabytes)]]></key>
+                <key id="ebooks&amp;_EBK_BOOK_2B1F94" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Book]]></key>
                 <key id="ebooks&amp;_EBK_BOOK_FILE_PDF_OR_EPUB_7E116A" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Book file (PDF or EPUB)]]></key>
                 <key id="ebooks&amp;_EBK_BOOKS_6225EB" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Books]]></key>
                 <key id="ebooks&amp;_EBK_BOOKS_TO_UPLOAD_1689FC" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Books to upload]]></key>

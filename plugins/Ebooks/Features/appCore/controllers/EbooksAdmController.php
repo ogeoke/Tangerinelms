@@ -65,6 +65,31 @@ class EbooksAdmController extends AdmController
         ]);
     }
 
+    /** one book: its details and everything an administrator can do with it */
+    public function view()
+    {
+        $id = (int)($_GET['id'] ?? 0);
+        $book = null;
+        foreach ((new BookRepository())->listForAdmin() as $row) {
+            if ((int)$row['id'] === $id) {
+                $book = $row;
+                break;
+            }
+        }
+        if ($book === null) {
+            $this->back('notfound');
+        }
+        $full = (new BookRepository())->find($id);
+        $book['description'] = $full['description'] ?? '';
+        $this->render('view', [
+            'book' => $book,
+            'canManage' => $this->can('manage'),
+            'token' => Csrf::token(),
+            'signature' => Csrf::signatureField(),
+            'message' => $this->message(),
+        ]);
+    }
+
     /** the book form: a new one, or ?id=N */
     public function edit()
     {

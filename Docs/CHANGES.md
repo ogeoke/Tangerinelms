@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-11 — Ebooks 1.1.4: cleaner book list, a page for each book with its actions
+
+**What.** The admin list of books now has only *Title* (cover and author), *Category*, *Status*, *Readers* and *Finished*; no row buttons. Clicking the **title** opens a page of that book (cover, author, status, category, format and size, readers, description) with the actions as icon buttons: Edit, Required reading, Readers, Publish/Unpublish, Remove (with its confirmation). Earlier in 1.1.2-1.1.3: the column is called *Title*, the batch select *More actions*, Categories on their own page, the LMS notification, the working delete confirmation. The warning note under the book form was removed.
+
+**Where.** `plugins/Ebooks`: `show.php`, new `view.php`, `edit.php`, `EbooksAdmController.php` (`view`), `assets/ebooks.css`, `translations`, `manifest.xml` (1.1.4). **Database / audit log.** None.
+
+**Go-live.** Press **Update** on Ebooks (1.1.4).
+
+**Tested.** Plugin checks pass; in the browser: the new list and the book page. **Not tested:** the actions from the new page (publish, remove), phone layout.
+
 ## 2026-11-11 — Ebooks 1.1.2: book list without sideways scroll, Categories page, delete confirmation fixed, LMS notifications
 
 **What.** (1) The book list's buttons (Edit, Required reading, Readers, Publish, Remove) wrap onto several lines, each with a Lucide icon (as in the certificates table), so the table no longer scrolls sideways (on a phone it still can). (2) The batch select is called **More actions**. (3) **Categories** moved to their own page (button *Categories* next to Settings): a table with *Edit* (opens the name field in place, with Save and Cancel) and *Remove*; the add field is under it. (4) **Remove a book now asks "are you sure"**: the question was broken by the apostrophe in "readers' progress", so the form was sent without asking; all confirmations now use a `data-confirm` attribute. (5) Messages use the LMS's own notification (`UIFeedback`) instead of the plugin's green box. (6) Titles already stored with the broken apostrophe were repaired on the local database (one book).

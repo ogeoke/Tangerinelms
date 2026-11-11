@@ -69,7 +69,6 @@ echo getContentHeader($isNew ? $t('Add a book') : $t('Edit the book'), [['label'
             <label><input type="checkbox" name="allow_download" value="1"<?php echo $val('allow_download', 0) ? ' checked' : ''; ?>> <?php echo $e($t('Learners may download the file')); ?></label>
             <label><input type="checkbox" name="watermark" value="1"<?php echo $val('watermark', 1) ? ' checked' : ''; ?><?php echo $watermarkAllowed ? '' : ' disabled'; ?>> <?php echo $e($t('Write the reader\'s name faintly over the pages')); ?></label>
         </div>
-        <p class="ebk-muted"><?php echo $e($t('A book can still be copied by a determined reader (a photo of the screen, for example). The download switch and the name are a deterrent, not a lock. Add only books your company owns or may share.')); ?></p>
 
         <div class="ebk-formactions">
             <button type="submit" class="forma-button"><?php echo $e($isNew ? $t('Add the book') : $t('Save')); ?></button>

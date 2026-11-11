@@ -204,3 +204,20 @@ td.ebk-rowactions .forma-button[data-ebk-edit] { margin-right: 6px; }
 .ebk-rowactions.ebk-stack { min-width: 215px; max-width: 250px; }
 .ebk-nowrap-scroll .ebk-table th, .ebk-nowrap-scroll .ebk-table td { padding-left: 8px; padding-right: 8px; }
 .ebk-nowrap-scroll .ebk-bookcell { min-width: 0; }
+
+/* the list of books: the title opens the book, where its actions are */
+.ebk-titlelink { display: block; font-weight: 700; color: var(--ebk-ink); text-decoration: none; overflow-wrap: anywhere; }
+.ebk-titlelink:hover { color: var(--color-primary, #3f6a2b); text-decoration: underline; }
+.ebk-thumb { width: 40px; height: 56px; }
+.ebk-bookcell { min-width: 0; }
+.ebk-detail { display: flex; gap: 24px; padding: 24px; flex-wrap: wrap; }
+.ebk-detail-cover { flex: none; width: 160px; aspect-ratio: 3 / 4; border-radius: 8px; background: var(--ebk-soft); overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--ebk-muted); }
+.ebk-detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+.ebk-detail-body { flex: 1 1 320px; min-width: 0; }
+.ebk-detail-body h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.3; overflow-wrap: anywhere; }
+.ebk-facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 12px 0 16px; }
+.ebk-facts dt { font-size: 13px; color: var(--ebk-muted); font-weight: 500; }
+.ebk-facts dd { margin: 0; font-weight: 600; }
+.ebk-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ebk-detail-actions .forma-button, .ebk-detail-actions .ebk-inline { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.ebk-detail-actions svg, .ebk-detail-actions i { width: 16px; height: 16px; flex: none; }

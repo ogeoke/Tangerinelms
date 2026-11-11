@@ -40,6 +40,18 @@ class ProctoringController extends LmsController
         $this->logger = new ProctoringLogger();
     }
 
+    /** Proctoring data may only be written to the current user's own test attempt. */
+    private function ownsTrack($idTrack): bool
+    {
+        $idTrack = (int) $idTrack;
+        if ($idTrack <= 0) {
+            return false;
+        }
+        [$idUser] = sql_fetch_row(sql_query('SELECT idUser FROM %lms_testtrack WHERE idTrack = ' . $idTrack)) ?: [0];
+
+        return (int) $idUser === (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+    }
+
     public function saverecording(){
         $response = [
             'success' => false,
@@ -51,7 +63,7 @@ class ProctoringController extends LmsController
 
         $videoData = str_replace('data:video/mp4;base64,', '', $videoData);
 
-        if($videoData && $idTrack) {
+        if($videoData && $idTrack && $this->ownsTrack($idTrack)) {
             $proctoringVideoPath = $this->getProctoringVideoPath($idTrack);
             $videoBlob = base64_decode($videoData);
             $uploadDirectory = _files_lms_ . '/proctoring/';
@@ -127,12 +139,16 @@ class ProctoringController extends LmsController
         $data = json_decode($postData, true);
 
         if ($data) {
-            $violation = $data['violation'];
-            $idTrack = $data['idTrack'];
-            $timestamp = $data['timestamp'];
-            $clearPrevious = $data['clear_previous'];
+            // JSON bodies skip the input filter, so every value is checked before it reaches SQL
+            $violation = (string) ($data['violation'] ?? '');
+            $idTrack = (int) ($data['idTrack'] ?? 0);
+            $timestamp = (string) ($data['timestamp'] ?? '');
+            $clearPrevious = !empty($data['clear_previous']);
+            $knownViolations = ['NOISE_DETECTED', 'NO_FACE_DETECTED', 'MULTIPLE_FACES', 'EXITED_FULL_SCREEN', 'TAB_SWITCHED', 'MULTIPLE_MONITORS'];
+            $validTime = preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $timestamp) === 1; // what proctoring.js sends
 
-            $res = $this->model->reportViolation($violation, $idTrack, $timestamp, $clearPrevious);
+            $res = in_array($violation, $knownViolations, true) && $validTime && $this->ownsTrack($idTrack)
+                && $this->model->reportViolation($violation, $idTrack, $timestamp, $clearPrevious);
             if ($res) {
                 $response = [
                     'success' => true,
@@ -160,9 +176,9 @@ class ProctoringController extends LmsController
         $data = json_decode($postData, true);
 
         if ($data) {
-            $idTrack = $data['idTrack'];
+            $idTrack = (int) ($data['idTrack'] ?? 0);
 
-            $res = $this->model->getViolations($idTrack);
+            $res = $idTrack > 0 ? $this->model->getViolations($idTrack) : false;
             if($res){
                 $response = [
                     'success' => true,
@@ -199,8 +215,8 @@ class ProctoringController extends LmsController
         } catch (Exception $e) {
             $this->logger->logError('Chunk upload failed', [
                 'error' => $e->getMessage(),
-                'session' => $_REQUEST['sessionToken'] ?? 'unknown',
-                'chunk' => $_REQUEST['chunkIndex'] ?? 'unknown'
+                'session' => (string) ($_REQUEST['sessionToken'] ?? 'unknown'),
+                'chunk' => (string) ($_REQUEST['chunkIndex'] ?? 'unknown')
             ]);
             $this->handleError($e);
         }
@@ -217,6 +233,10 @@ class ProctoringController extends LmsController
         // Validate session token format
         if (!preg_match('/^[a-f0-9]{32,64}$/', $_REQUEST['sessionToken'])) {
             throw new InvalidArgumentException('Invalid session token format');
+        }
+
+        if (!$this->ownsTrack($_REQUEST['idTrack'])) {
+            throw new InvalidArgumentException('Not your test attempt');
         }
 
         // Validate chunk file
@@ -257,6 +277,10 @@ class ProctoringController extends LmsController
         }
         $idTrack = sanitizeInt($_POST['idTrack']);
         $sessionToken = $this->sanitizeInput($_POST['sessionToken']);
+        if (!$this->ownsTrack($idTrack)) {
+            echo json_encode(['success' => false, 'error' => 'Not your test attempt']);
+            return;
+        }
         $filePath =  _folder_files_.'/' ._folder_files_lms_ .'/proctoring/tmp/'.$idTrack. '/'  . $sessionToken;
         $query = "INSERT INTO core_chunk_path (idTrack, session_token, file_path) VALUES ('".$idTrack ."','".  $sessionToken . "', '" .  $filePath . "')";
         sql_query($query);
@@ -399,6 +423,9 @@ class ProctoringController extends LmsController
 
             $sessionToken = $this->sanitizeInput($input['sessionToken']);
             $idTrack = intval($input['idTrack']);
+            if (!$this->ownsTrack($idTrack)) {
+                throw new InvalidArgumentException('Not your test attempt');
+            }
             $sessionDir = $this->basePath . 'tmp/'.$idTrack. '/' . $sessionToken;
 
 

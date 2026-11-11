@@ -3396,7 +3396,8 @@ class Course_API extends API
     public function putIntroductionCourse($params)
     {
         $courseId = (int) ($params['course_id'] ?? 0);
-        $html = $_REQUEST['text_intro'] ?? '';
+        // form and query callers send text_intro as a field; JSON callers only reach $params
+        $html = $_REQUEST['text_intro'] ?? $params['text_intro'] ?? '';
 
         $response = [];
         $response['success'] = true;

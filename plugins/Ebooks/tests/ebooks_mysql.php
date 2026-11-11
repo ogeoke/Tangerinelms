@@ -412,6 +412,34 @@ $r = $service->batch('delete', [$draftIds[1]]);
 check('batch: remove deletes the book and its files', $r['done'] === [$draftIds[1]] && $books->find($draftIds[1]) === null && !is_file(Files::path($gone['file_key'])));
 check('batch: the other company\'s bulk book is intact', (function () use ($books, $sevenBatchId) { TenantScope::$override = 7; $b = $books->find($sevenBatchId); TenantScope::$override = 0; return $b !== null; })());
 
+// ---- the limit of a bulk upload ------------------------------------------------------------------------------
+use Plugin\Ebooks\Service\BulkLimit;
+use Plugin\Ebooks\Support\Text;
+
+$store = [];
+$ok = 0;
+for ($i = 0; $i < 12; $i++) {
+    if (BulkLimit::take($store, 'batchone')) { ++$ok; }
+}
+check('bulk limit: a batch takes 10 books and refuses the 11th and 12th', $ok === 10 && BulkLimit::MAX === 10 && BulkLimit::take($store, 'batchone') === false);
+check('bulk limit: another batch has its own 10', BulkLimit::take($store, 'batchtwo') === true);
+BulkLimit::release($store, 'batchone');
+check('bulk limit: a refused file gives its place back', BulkLimit::take($store, 'batchone') === true && BulkLimit::take($store, 'batchone') === false);
+check('bulk limit: a missing or odd batch code is refused', BulkLimit::take($store, '') === false && BulkLimit::take($store, str_repeat('a', 80)) === false && BulkLimit::take($store, '!!!') === false);
+for ($i = 0; $i < 40; $i++) { BulkLimit::take($store, 'old' . $i); }
+check('bulk limit: only the last 20 batches are remembered (the session stays small)', count($store) <= 20);
+
+// ---- the texts and the Language management ---------------------------------------------------------------------
+check('texts: the key of a text is made from it and is stable', Text::key('Bulk upload') === '_EBK_BULK_UPLOAD_109ABA' && Text::key('Bulk upload') === Text::key('Bulk upload') && Text::key('Bulk upload') !== Text::key('Bulk uploads'));
+check('texts: without a translation the English text is shown, with its changing parts filled in', Text::t('Showing {from} - {to}.', ['{from}' => 1, '{to}' => 10]) === 'Showing 1 - 10.');
+Text::$translator = static function (string $key, string $english): ?string { return $key === Text::key('Bulk upload') ? 'Envoi en masse' : null; };
+check('texts: a translation of the Language management is used, other texts stay English', Text::t('Bulk upload') === 'Envoi en masse' && Text::t('Add a book') === 'Add a book');
+Text::$translator = null;
+exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/tests/texts.php'), $textsOut, $textsCode);
+check('texts: every text of the plugin is in translations/lang[english].xml and no screen has a text outside a translation call', $textsCode === 0, implode(' | ', array_slice($textsOut, -4)));
+$xmlText = (string)file_get_contents($root . '/translations/lang[english].xml');
+check('texts: the file lists the menu entry, the permissions, the settings and every generated text', strpos($xmlText, 'ebooks&amp;_EBOOKS"') !== false && strpos($xmlText, 'ebooks&amp;_MANAGE"') !== false && strpos($xmlText, 'ebooks&amp;_EBOOKS_MAX_MB"') !== false && substr_count($xmlText, '_EBK_') >= 150);
+
 // ---- the audit document lists exactly what the code writes -----------------------------------------------
 $code = '';
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));

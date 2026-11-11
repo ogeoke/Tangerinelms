@@ -147,9 +147,21 @@
 }
 
 /* many books at once, and the ticks of the book list */
-.ebk-drop { margin: 6px 0 14px; padding: 26px 16px; text-align: center; border: 2px dashed #c4cad4; border-radius: 12px; background: #fafbfc; }
+/* the drop zone of the bulk upload: everything centred, the button in the middle */
+.ebk-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 36px 16px 28px; text-align: center; border: 2px dashed #c4cad4; border-radius: 12px; background: #fafbfc; color: #475467; }
 .ebk-drop.is-over, .ebk-drop:focus { border-color: var(--color-primary, #3f6a2b); background: #f4f9f1; outline: 0; }
-.ebk-drop p { margin: 0 0 6px; }
+.ebk-drop svg { color: var(--color-primary, #3f6a2b); margin-bottom: 4px; }
+.ebk-drop p { margin: 0; }
+.ebk-drop-title { font-size: 1.15rem; font-weight: 700; color: #111827; }
+.ebk-drop .ebk-choose { display: inline-flex; align-items: center; justify-content: center; margin: 8px 0 10px; min-width: 160px; height: 42px; padding: 0 22px; }
+.ebk-drop .ebk-choose:disabled { opacity: .5; cursor: not-allowed; }
+.ebk-limit { margin-top: 2px !important; font-size: 14px; color: #475467; }
+.ebk-bulk .ebk-card { margin-bottom: 16px; }
+.ebk-title-flat { margin-top: 0; }
+.ebk-allbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.ebk-allbar label { margin: 0; font-weight: 600; }
+.ebk-allbar select, .ebk-bulk-list select { height: 38px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; background: #fff; max-width: 100%; }
+.ebk-bulk-list select { min-width: 150px; }
 .ebk-bulk-list { margin: 0 0 12px; }
 .ebk-result { font-size: 14px; }
 .ebk-result.is-added { color: #067647; }

@@ -28,11 +28,11 @@ class EbooksLmsController extends LmsController
         $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!$user->isLoggedIn() || $user->isAnonymous()) {
             http_response_code(403);
-            exit('Access denied.');
+            exit(Text::t('Access denied.'));
         }
         if (!\Plugin\Ebooks\Plugin::isAvailable()) {
             http_response_code(404);
-            exit('The library is not available.');
+            exit(Text::t('The library is not available.'));
         }
         \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/Ebooks/assets/ebooks.css?v=' . (int)filemtime(_plugins_ . '/Ebooks/assets/ebooks.css'), true, true);
         \Util::get_js(\Tangerine365\lib\Get::rel_path('base') . '/plugins/Ebooks/assets/ebooks.js?v=' . (int)filemtime(_plugins_ . '/Ebooks/assets/ebooks.js'), true, true);
@@ -109,7 +109,7 @@ class EbooksLmsController extends LmsController
         $book = $this->openable((int)($_GET['id'] ?? 0));
         if ($book['format'] !== 'pdf') {
             http_response_code(404);
-            exit('Not found.');
+            exit(Text::t('Not found.'));
         }
         Files::send(Files::path($book['file_key']), 'application/pdf', 'book.pdf', false);
     }
@@ -120,7 +120,7 @@ class EbooksLmsController extends LmsController
         $book = $this->openable((int)($_GET['id'] ?? 0));
         if (!$book['allow_download']) {
             http_response_code(403);
-            exit('Downloading this book is not allowed.');
+            exit(Text::t('Downloading this book is not allowed.'));
         }
         Audit::record('Ebook Downloaded', 'A learner downloaded a book', 'ebooks.book_downloaded', 'ebook', $book['id'], ['Book id' => (string)$book['id'], 'Format' => $book['format']]);
         $name = preg_replace('/[^A-Za-z0-9 _.-]+/', '', $book['title']) ?: 'book';
@@ -132,7 +132,7 @@ class EbooksLmsController extends LmsController
         $book = $this->openable((int)($_GET['id'] ?? 0), false);
         if ($book['cover_key'] === null || !Files::validKey($book['cover_key'])) {
             http_response_code(404);
-            exit('Not found.');
+            exit(Text::t('Not found.'));
         }
         header('Cache-Control: private, max-age=3600');
         Files::send(Files::path($book['cover_key']), BookService::coverMime($book['cover_key']), 'cover', false);
@@ -170,7 +170,7 @@ class EbooksLmsController extends LmsController
         }
         if ($asset === null) {
             http_response_code(404);
-            exit('Not found.');
+            exit(Text::t('Not found.'));
         }
         while (ob_get_level() > 0) {
             ob_end_clean();
@@ -212,7 +212,7 @@ class EbooksLmsController extends LmsController
         $book = (new BookRepository())->findPublished($id);
         if ($book === null || ($needFile && (!Files::validKey($book['file_key']) || !is_file(Files::path($book['file_key']))))) {
             http_response_code(404);
-            exit('Not found.');
+            exit(Text::t('Not found.'));
         }
 
         return $book;

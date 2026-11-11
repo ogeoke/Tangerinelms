@@ -2,6 +2,8 @@
 
 namespace Plugin\Ebooks\Service;
 
+use Plugin\Ebooks\Support\Text;
+
 /**
  * Reads an EPUB (a zip of web pages) on the server, so the browser gets only safe, plain pages: the chapters in reading order, the table of contents, the
  * pictures and the cover. Nothing of the book is run: scripts, styles, frames, forms, SVG and every attribute except a picture's source and a link's address
@@ -150,7 +152,7 @@ final class EpubReader
         $out = [];
         foreach ($this->spine as $i => $id) {
             $title = $titles[$i] ?? '';
-            $out[] = ['index' => $i + 1, 'title' => $title !== '' ? mb_substr($title, 0, 150) : 'Part ' . ($i + 1)];
+            $out[] = ['index' => $i + 1, 'title' => $title !== '' ? mb_substr($title, 0, 150) : Text::t('Part {n}', ['{n}' => $i + 1])];
         }
 
         return $out;

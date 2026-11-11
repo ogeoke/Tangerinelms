@@ -7,6 +7,7 @@ use Plugin\Ebooks\Repository\CategoryRepository;
 use Plugin\Ebooks\Repository\ProgressRepository;
 use Plugin\Ebooks\Service\Assignments;
 use Plugin\Ebooks\Service\BookService;
+use Plugin\Ebooks\Service\BulkLimit;
 use Plugin\Ebooks\Support\Audit;
 use Plugin\Ebooks\Support\Csrf;
 use Plugin\Ebooks\Support\Files;
@@ -30,11 +31,11 @@ class EbooksAdmController extends AdmController
         \Plugin\Ebooks\Plugin::bootstrap();
         if (!\PluginManager::is_plugin_active('Ebooks')) {
             http_response_code(404);
-            exit('Ebooks is not available on this site.');
+            exit(Text::t('Ebooks is not available on this site.'));
         }
         if (!checkPerm('view', true, 'ebooks', 'framework')) {
             http_response_code(403);
-            exit('Access denied.');
+            exit(Text::t('Access denied.'));
         }
         \Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/Ebooks/assets/ebooks.css?v=' . (int)filemtime(_plugins_ . '/Ebooks/assets/ebooks.css'), true, true);
         \Util::get_js(\Tangerine365\lib\Get::rel_path('base') . '/plugins/Ebooks/assets/ebooks.js?v=' . (int)filemtime(_plugins_ . '/Ebooks/assets/ebooks.js'), true, true);
@@ -152,6 +153,7 @@ class EbooksAdmController extends AdmController
         $this->render('bulk', [
             'categories' => (new CategoryRepository())->all(),
             'maxMb' => Settings::maxMb(),
+            'maxBooks' => BulkLimit::MAX,
             'watermarkAllowed' => Settings::watermarkAllowed(),
             'token' => Csrf::token(),
             'signature' => class_exists('\Util') && method_exists('\Util', 'getSignature') ? (string)\Util::getSignature() : '',
@@ -172,11 +174,20 @@ class EbooksAdmController extends AdmController
         if ($file === null) {
             $this->json(['ok' => false, 'error' => Text::t('Choose the book file (PDF or EPUB).')], 422);
         }
+        // the most books of one bulk upload (the screen counts too; this holds when it is bypassed)
+        if (!isset($_SESSION['ebooks_bulk']) || !is_array($_SESSION['ebooks_bulk'])) {
+            $_SESSION['ebooks_bulk'] = [];
+        }
+        $batch = (string)($_POST['batch'] ?? '');
+        if (!BulkLimit::take($_SESSION['ebooks_bulk'], $batch)) {
+            $this->json(['ok' => false, 'error' => Text::t('You can add up to {max} books at a time. Start a new bulk upload for the others.', ['{max}' => BulkLimit::MAX])]);
+        }
         $status = (string)($_POST['status'] ?? 'draft') === 'published' ? 'published' : 'draft';
         $result = (new BookService())->createFromFile($file, [
             'category_id' => (int)($_POST['category_id'] ?? 0), 'status' => $status, 'allow_download' => !empty($_POST['allow_download']), 'watermark' => !empty($_POST['watermark']),
         ], $this->userId());
         if (!$result['ok']) {
+            BulkLimit::release($_SESSION['ebooks_bulk'], $batch);   // a refused file does not use up a place
             $this->json(['ok' => false, 'error' => $result['error'], 'title' => $result['title']]);
         }
         $book = (new BookRepository())->find((int)$result['id']);
@@ -350,7 +361,7 @@ class EbooksAdmController extends AdmController
         $book = (new BookRepository())->find((int)($_GET['id'] ?? 0));
         if ($book === null || $book['cover_key'] === null || !Files::validKey($book['cover_key'])) {
             http_response_code(404);
-            exit('Not found.');
+            exit(Text::t('Not found.'));
         }
         Files::send(Files::path($book['cover_key']), BookService::coverMime($book['cover_key']), 'cover', false);
     }
@@ -421,11 +432,11 @@ class EbooksAdmController extends AdmController
     {
         if (!$this->can($permission)) {
             http_response_code(403);
-            exit('Access denied.');
+            exit(Text::t('Access denied.'));
         }
         if ($change && !Csrf::valid()) {
             http_response_code(400);
-            exit('Invalid request. Go back and try again.');
+            exit(Text::t('Invalid request. Go back and try again.'));
         }
     }
 

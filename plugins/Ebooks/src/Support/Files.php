@@ -82,7 +82,7 @@ final class Files
     {
         if (!is_file($path)) {
             http_response_code(404);
-            exit('Not found.');
+            exit(Text::t('Not found.'));
         }
         $size = filesize($path);
         $start = 0;

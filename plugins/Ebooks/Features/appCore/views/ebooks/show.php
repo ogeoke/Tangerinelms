@@ -23,7 +23,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
         <div class="ebk-actions">
             <?php if ($canManage) { ?>
                 <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/settings"><?php echo $e($t('Settings')); ?></a>
-                <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/bulk"><?php echo $e($t('Add many books')); ?></a>
+                <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/bulk"><?php echo $e($t('Bulk upload')); ?></a>
                 <a class="forma-button" href="index.php?r=adm/ebooks/edit"><?php echo $e($t('Add a book')); ?></a>
             <?php } ?>
         </div>

@@ -292,6 +292,28 @@ class SettingAdm extends Model
     }
 
     /**
+     * Icon (lucide name) of a settings group, chosen from the words of its title.
+     */
+    private function settingsGroupIcon(string $title): string
+    {
+        $icons = [
+            'appear' => 'palette', 'homepage' => 'house', 'logo' => 'image', 'password' => 'key-round',
+            'register' => 'user-plus', 'commerce' => 'shopping-cart', 'debug' => 'bug', 'google' => 'globe',
+            'newsletter' => 'mail', 'upload' => 'folder', 'report' => 'bar-chart-3', 'security' => 'shield-check',
+            'twig' => 'database', 'api' => 'plug', 'ldap' => 'network', 'sso' => 'log-in',
+            'factor' => 'smartphone',
+        ];
+        $title = strtolower($title);
+        foreach ($icons as $word => $icon) {
+            if (strpos($title, $word) !== false) {
+                return $icon;
+            }
+        }
+
+        return 'settings';
+    }
+
+    /**
      * REturnes the displayable information for a selected group.
      *
      * @return string
@@ -316,17 +338,19 @@ class SettingAdm extends Model
 
         $groups = sql_query("SELECT DISTINCT(pack) FROM core_setting WHERE regroup = '$regroup' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) ORDER BY pack");
 
-        echo '<div class="row">';
+        echo '<div class="ut-main settings-groups">';
+        $groupIndex = 0;
         while (list($groupPack) = sql_fetch_row($groups)) {
             if ($this->shouldExcludePackForTenant($regroup, $groupPack)) {
                 continue;
             }
-            echo '<div class="col-sm-6">';
-            if ($groupPack) {
-                echo '<h3>' . strtoupper(Lang::t('_' . strtoupper($groupPack), 'configuration')) . '</h3>';
-            } else {
-                echo '<h3>' . strtoupper(Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration')) . '</h3>';
-            }
+            $groupTitle = $groupPack
+                ? Lang::t('_' . strtoupper($groupPack), 'configuration')
+                : Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration');
+            // the same look as the Utilities tab: a tinted panel with an icon and a title, the settings in a white card
+            echo '<section class="ut-group tone-' . ($groupIndex++ % 3) . '" data-pack="' . htmlspecialchars((string) $groupPack, ENT_QUOTES, 'UTF-8') . '">'
+                . '<h4 class="ut-group-title"><i data-lucide="' . $this->settingsGroupIcon($groupTitle) . '"></i> ' . $groupTitle . '</h4>'
+                . '<div class="ut-card stack ut-fields">';
 
             $tenantConditions = getTenantSettingsQuery('core_setting');
 
@@ -648,7 +672,7 @@ class SettingAdm extends Model
                         echo '<div class="form_line_l"><p><b>' .
                             Lang::t('_LANDING_PAGE') . '</b></p>';
                         echo Form::getInputDropdown('dropdown', $var_name, $var_name, $tab_list, $var_value, '')
-                            . '</div><p>&nbsp;</p>';
+                            . '</div>';
                         break;
                     // Common types
                     case 'password':
@@ -839,7 +863,7 @@ class SettingAdm extends Model
                                   <button type="button" class="btn-sm forma-button ms-2" data-bs-toggle="modal" data-bs-target="#welcome_layout_modal">
                 	               Preview
                 				  </button>
-                                </div><p>&nbsp;</p>';
+                                </div>';
                         break;
                     case 'login_form_position':
                         $layout_list = [];
@@ -850,7 +874,7 @@ class SettingAdm extends Model
                         echo '<div class="form_line_l">
                             <p><label class="floating" for="' . $var_name . '">' . Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins) . '</label></p>';
                         echo Form::getInputDropdown('dropdown', $var_name, 'option[' . $var_name . ']', $layout_list, $var_value, '')
-                            . '</div><p>&nbsp;</p>';
+                            . '</div>';
                         break;
                     default:
                         //string or int
@@ -888,19 +912,20 @@ class SettingAdm extends Model
                             placeholder="john.doe"
                         />
             
+                        <button
+                            type="button"
+                            id="ldap_test_btn"
+                            class="forma-button forma-button-secondary"
+                        >
+                            Test LDAP Connection
+                        </button>
+
                         <small class="text-muted">
                             Used only for testing LDAP user lookup. Not saved.
                         </small>
                     </div>
             
-                    <button
-                        type="button"
-                        id="ldap_test_btn"
-                        class="forma-button forma-button-secondary mt-2"
-                    >
-                        Test LDAP Connection
-                    </button>
-            
+                                
                     <div id="ldap_test_result" class="mt-3"></div>
                 
                     <script>
@@ -977,9 +1002,9 @@ class SettingAdm extends Model
                     </script>
                     ';
             }
-            echo '<br></div>';
+            echo '</div></section>';
         }
-        echo '</div>';
+        echo '</div><script>if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }</script>';
 
         return;
     }

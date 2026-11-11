@@ -18,13 +18,19 @@ else {
 
 try 
 {
-    return DriverManager::getConnection([
+    $connection = DriverManager::getConnection([
         'driver' => 'pdo_mysql',
         'user' => $cfg['db_user'],
         'password' => $cfg['db_pass'],
         'dbname' => $cfg['db_name'],
         'host' => $cfg['db_host']
     ]);
+    // the CLI does not go through Tangerine365Migrator::setup(), so rename pre-Tangerine365 version rows here too
+    $storage = (new \Doctrine\Migrations\Configuration\Migration\YamlFile(__DIR__ . '/migrations.yaml'))
+        ->getConfiguration()->getMetadataStorageConfiguration();
+    \Tangerine365\lib\Database\Tangerine365Migrator::renameLegacyVersions($connection, $storage);
+
+    return $connection;
 } catch(\PDOException $pdoException) {
 
 }

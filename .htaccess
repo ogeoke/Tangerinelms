@@ -17,8 +17,8 @@ DirectoryIndex index.php index.html index.htm
   # block .idea and .vscode directories
   RewriteRule "(^|/)(\.idea|\.vscode)(/|$)" - [F]
 
-  # Composer packages are server-side only; nothing under the root vendor folder is served
-  RewriteRule "^vendor(/|$)" - [F]
+  # Composer packages and the db folder (drivers, queries, database backups) are server-side only
+  RewriteRule "^(vendor|db)(/|$)" - [F]
 
   # ==========================================
   # 1Gov LMS Routing Rules

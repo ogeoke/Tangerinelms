@@ -368,6 +368,41 @@ tfoot.empty td {
     margin-top: 20px;
 }
 
+/* the Overview and Detail tabs use the same pills as the tabs of the settings page */
+ul.nav.navbar--coursereport {
+    gap: 12px;
+    padding: 0;
+    border-bottom: 0;
+}
+
+ul.nav.navbar--coursereport > li {
+    margin-bottom: 0;
+}
+
+ul.nav.navbar--coursereport > li > a {
+    height: auto;
+    border: 0;
+    padding: 8px 16px;
+    border-radius: 5.25px !important;
+    background-color: transparent !important;
+    color: #172b4c !important;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 21px;
+    text-transform: none;
+}
+
+ul.nav.navbar--coursereport > li.active > a,
+ul.nav.navbar--coursereport > li.active > a:hover,
+ul.nav.navbar--coursereport > li.active > a:focus {
+    background-color: var(--color-primary, #41652f) !important;
+    color: #fff !important;
+}
+
+ul.nav.navbar--coursereport + .tab-content {
+    border-top: 0;
+}
+
 
 #details .student__test-result,
 #details .activity-name {

@@ -14,7 +14,7 @@
     'min_score': 'The lowest score a learner got.',
     'detail': 'Tick to show this activity as a column in the Detail tab.',
     'actions': 'What you can do with this activity.',
-    'handle': 'Drag to change the order of the activities.'
+    'handle': 'Drag to change the order of the activities. The new order is saved.'
 } %}
 {% set actionHint = {
     'chart-bar': 'Statistics of the questions of this test: for each question, the share of the learners who gave each answer',
@@ -66,7 +66,7 @@
             </thead>
             <tbody class="course-sortable">
             {% for test in overview['tests'] %}
-                <tr>
+                <tr data-report="{{ test.idReport }}">
                     <td class="handle" title="{{ hint.handle }}"><i data-lucide="arrow-up-down"></i></td>
                     <td class="name">{{ test.name }}</td>
                     <td><span class="gb-type">{{ test.typeString }}</span></td>

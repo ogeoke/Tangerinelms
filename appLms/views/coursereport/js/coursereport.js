@@ -716,6 +716,29 @@ window.CourseReport = (function ($) {
       .sortable({
         handle: ".handle",
         helper: fixHelper,
+        // the new order is kept (it was only changed on the screen before)
+        update: function () {
+          var _order = $(".course-sortable tr[data-report]")
+            .map(function () {
+              return $(this).attr("data-report");
+            })
+            .get();
+          $.ajax({
+            type: "post",
+            url: "ajax.adm_server.php?r=lms/coursereport/saveOrder",
+            data: { order: _order },
+            success: function (answer) {
+              var _answer = {};
+              try {
+                _answer = typeof answer === "string" ? JSON.parse(answer) : answer;
+              } catch (e) {}
+              showGradebookMessage(_answer.status === 200 ? "The new order is saved." : "The order could not be saved.", _answer.status !== 200);
+            },
+            error: function () {
+              showGradebookMessage("The order could not be saved.", true);
+            },
+          });
+        },
       })
       .disableSelection();
 

@@ -993,36 +993,71 @@ table.table-bordered.dataTable tbody td {
     vertical-align: middle;
 }
 
-/* grade book overview: the headings of the narrow columns keep their room, so they no longer run into the next column */
+/* grade book overview: the table fits the card, and the headings wrap instead of forcing wide columns */
 #table-overview {
-    min-width: 1420px;
+    width: 100% !important;
+    min-width: 0;
+    border-collapse: collapse;
+}
+
+#table-overview th,
+#table-overview td {
+    border: 1px solid #cfd5db;
 }
 
 #table-overview thead tr:nth-child(2) th {
-    min-width: 88px;
-    padding: 10px 12px;
+    min-width: 0;
+    padding: 10px 4px;
     white-space: normal;
     overflow-wrap: normal;
     word-break: normal !important;
 }
 
+#table-overview thead tr:nth-child(2) th {
+    font-size: 12px;
+}
+
 #table-overview thead tr:nth-child(2) th.gb-handle {
-    min-width: 40px;
-    width: 40px;
-    padding: 10px 6px;
+    min-width: 18px;
+    width: 18px;
+    padding: 10px 2px;
+}
+
+#table-overview td.handle {
+    width: 18px;
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+#table-overview .gb-type {
+    padding: 2px 4px;
+}
+
+#table-overview .gb-icon {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+}
+
+#table-overview .gb-icon + .gb-icon {
+    margin-left: 2px;
 }
 
 #table-overview thead tr:nth-child(2) th.gb-name {
-    min-width: 240px;
+    min-width: 0;
+}
+
+#table-overview .name {
+    min-width: 0;
 }
 
 #table-overview thead tr:nth-child(2) th.gb-actions-head {
-    min-width: 110px;
+    min-width: 0;
 }
 
 #table-overview td {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 3px;
+    padding-right: 3px;
 }
 
 /* the window with the violations of an attempt: its table and its page buttons */

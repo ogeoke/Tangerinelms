@@ -18,8 +18,8 @@
 } %}
 {% set actionHint = {
     'chart-bar': 'Statistics of the questions of this test: for each question, the share of the learners who gave each answer',
-    'trash-2': 'Delete this activity and its scores from the grade book',
-    'edit_test': 'Edit this test in the grade book: its weight, whether the learners see it and whether it counts in the final score, and the score, date and comment of each learner',
+    'trash-2': 'Delete this activity and its scores from the grade book (you are asked to confirm)',
+    'edit_test': 'Edit this test in the grade book: its weight, whether the learners see it and whether it counts in the final score, and the score, date and comment of each learner. Reset deletes the attempt of one learner.',
     'edit_activity': 'Edit this activity: its title, scores and weight, and the score of each learner'
 } %}
 
@@ -38,35 +38,16 @@
 
     <div class="table-responsive gb-scroll">
         <table id="table-overview" class="gb-table">
-            <colgroup>
-                <col style="width: 30px">
-                <col style="width: 30px">
-                <col style="width: 330px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 55px">
-                <col style="width: 100px">
-                <col style="width: 55px">
-            </colgroup>
             <thead>
             <tr class="gb-group">
-                <th colspan="2" class=""></th>
-                <th colspan="7">{{ Lang_translate('_INFO','coursereport') }}</th>
-                <th colspan="8">{{ Lang_translate('_DETAILS','standard') }}</th>
+                <th colspan="2">{{ Lang_translate('_INFO','coursereport') }}</th>
+                <th colspan="5">Scoring</th>
+                <th colspan="6">Results of the learners</th>
+                <th colspan="3"></th>
             </tr>
             <tr>
                 <th class="gb-handle" title="{{ hint.handle }}"></th>
-                <th></th>
-                <th class="gb-name">Activity</th>
+                <th class="gb-name" title="The name of the test or activity">Test or activity</th>
                 <th title="{{ hint.type }}">{{ Lang_translate('_TYPE','standard') }}</th>
                 <th title="{{ hint.max }}">{{ Lang_translate('_TEST_QUEST_MAXTESTSCORE','test') }}</th>
                 <th title="{{ hint.required }}">{{ Lang_translate('_REQUIRED_SCORE','standard') }}</th>
@@ -87,7 +68,6 @@
             {% for test in overview['tests'] %}
                 <tr>
                     <td class="handle" title="{{ hint.handle }}"><i data-lucide="arrow-up-down"></i></td>
-                    <td></td>
                     <td class="name">{{ test.name }}</td>
                     <td><span class="gb-type">{{ test.typeString }}</span></td>
                     <td>{{ test.max }}</td>
@@ -144,11 +124,10 @@
                         {% endfor %}
                     </td>
                 </tr>
+            {% else %}
+                <tr><td colspan="16" class="gb-empty">No test or activity in the grade book yet. Use "New activity" to add one.</td></tr>
             {% endfor %}
             </tbody>
-            <tfoot class="empty">
-            <th colspan="17"></th>
-            </tfoot>
         </table>
     </div>
 </div>
@@ -159,95 +138,6 @@
     {% endfor %}
 </div>
 
-
 <script type="text/javascript">
-
     activities = {{ details|json_encode(constant('JSON_HEX_APOS')) | raw }};
-
-    $(document).ready(function() {
-        var table = $('#table-overview').DataTable({
-            paging: true,
-            pagingType: 'numbers',
-            "columns": [
-                { "orderable": false, "searchable": false },
-                {
-                    "className":      'details-control',
-                    "orderable":      false,
-                    "data":           null,
-                    "defaultContent": ''
-                },
-                null,
-                null,
-                null,
-                null,
-                null,
-                { "orderable": false, "searchable": false },
-                { "orderable": false, "searchable": false },
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                { "orderable": false, "searchable": false },
-            ],
-            "columnDefs": [
-                {
-                    "targets": [ 4 ],
-                    "visible": false,
-                },
-                {
-                    "targets": [ 5 ],
-                    "visible": false
-                },
-                {
-                    "targets": [ 6 ],
-                    "visible": false
-                }
-            ],
-            "language": {
-                "info": "",
-            }
-        });
-
-        function format ( d ) {
-            const label4 = '{{ Lang_translate('_TEST_QUEST_MAXTESTSCORE','test') }}';
-            const label5 = '{{ Lang_translate('_REQUIRED_SCORE','standard') }}';
-            const label6 = '{{ Lang_translate('_WEIGHT','coursereport') }}';
-
-            // `d` is the original data object for the row
-            return '<table cellpadding="5" cellspacing="0" border="0" class="extra-info">'+
-                    '<tr>'+
-                        '<td style="text-align: left; width: 200px">'+label4+'</td>'+
-                        '<td style="text-align: center; width: 30px">'+d[4]+'</td>'+
-                    '</tr>'+
-                    '<tr>'+
-                        '<td style="text-align: left; width: 200px">'+label5+'</td>'+
-                        '<td style="text-align: center; width: 30px">'+d[5]+'</td>'+
-                    '</tr>'+
-                    '<tr>'+
-                        '<td style="text-align: left; width: 200px">'+label6+'</td>'+
-                        '<td style="text-align: center; width: 30px">'+d[6]+'</td>'+
-                    '</tr>'+
-                '</table>';
-        }
-
-        // Add event listener for opening and closing details
-        $('#table-overview tbody').on('click', 'td.details-control', function () {
-            const tr = $(this).closest('tr');
-            const row = table.row( tr );
-
-            if ( row.child.isShown() ) {
-                // This row is already open - close it
-                row.child.hide();
-                tr.removeClass('shown');
-            }
-            else {
-                // Open this row
-                row.child( format(row.data()) ).show();
-                tr.addClass('shown');
-            }
-        } );
-    });
-
 </script>

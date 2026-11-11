@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20261111</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <module id="menu">
+                <key id="ebooks&amp;_EBOOKS" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Ebooks]]></key>
+                <key id="ebooks&amp;_VIEW" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Open the Ebooks screens]]></key>
+                <key id="ebooks&amp;_MANAGE" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Add, change, publish and remove books, categories, required reading and settings]]></key>
+                <key id="ebooks&amp;_EBOOKS_ENABLED" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Ebooks: the library is on for learners]]></key>
+                <key id="ebooks&amp;_EBOOKS_MAX_MB" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Ebooks: biggest file (megabytes)]]></key>
+                <key id="ebooks&amp;_EBOOKS_STORAGE_MB" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Ebooks: space for all the books (megabytes, 0 = no limit)]]></key>
+                <key id="ebooks&amp;_EBOOKS_WATERMARK" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Ebooks: the reader's name over the pages is allowed]]></key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

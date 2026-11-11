@@ -456,11 +456,11 @@ class HomeRepo_ListView extends ListView
         echo '<input type="hidden"'
             . ' id="' . $this->_getIdDeleteItemId() . '"'
             . ' name="' . $this->_getIdDeleteItemId() . '"'
-            . ' value="' . $this->getIdDeleteItem() . '" />' . "\n";
+            . ' value="' . htmlspecialchars((string) $this->getIdDeleteItem(), ENT_QUOTES, 'UTF-8') . '" />' . "\n";
         echo '<input type="hidden"'
             . ' id="' . $this->_getIdMoveItemId() . '"'
             . ' name="' . $this->_getIdMoveItemId() . '"'
-            . ' value="' . $this->getIdMoveItem() . '" />' . "\n";
+            . ' value="' . htmlspecialchars((string) $this->getIdMoveItem(), ENT_QUOTES, 'UTF-8') . '" />' . "\n";
     }
 
     // utility function

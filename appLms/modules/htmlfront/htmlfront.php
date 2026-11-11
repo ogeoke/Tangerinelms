@@ -64,6 +64,7 @@ function edithtml()
 
     $error = false;
     if (isset($_REQUEST['save'])) {
+        useFilteredRequest(['description']);
         if (sql_num_rows($re_htmlfront) > 0) {
             $upd_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlfront

@@ -130,7 +130,7 @@ class Course_API extends API
      */
     private function getAndValidateCourseIdCourseFromParams($params)
     {
-        $courseId = $params['course_id'] ?? '';
+        $courseId = (int) ($params['course_id'] ?? 0);
 
         $response = [
             'success' => true,
@@ -159,7 +159,7 @@ class Course_API extends API
      */
     private function validateIdDateExistsInCourseFromParams($params)
     {
-        $courseId = $params['course_id'] ?? '';
+        $courseId = (int) ($params['course_id'] ?? 0);
 
         $idDate = $params['id_date'] ?? '';
 
@@ -3285,7 +3285,7 @@ class Course_API extends API
         $response = [];
         $response['success'] = true;
         try {
-            $idCourse = $params['course_id'] ?? '';
+            $idCourse = (int) ($params['course_id'] ?? 0);
 
             $course_man = new Man_Course();
             $courseExists = $course_man->courseExists($idCourse);
@@ -3324,7 +3324,7 @@ class Course_API extends API
         $response = [];
         $response['success'] = true;
         try {
-            $idCourse = $params['course_id'] ?? '';
+            $idCourse = (int) ($params['course_id'] ?? 0);
             $certificatesRQ = $params['certificates'] ?? [];
 
             $course_man = new Man_Course();
@@ -3395,8 +3395,9 @@ class Course_API extends API
      */
     public function putIntroductionCourse($params)
     {
-        $courseId = $params['course_id'] ?? '';
-        $html = $_REQUEST['text_intro'] ?? '';
+        $courseId = (int) ($params['course_id'] ?? 0);
+        // form and query callers send text_intro as a field; JSON callers only reach $params
+        $html = $_REQUEST['text_intro'] ?? $params['text_intro'] ?? '';
 
         $response = [];
         $response['success'] = true;
@@ -3430,7 +3431,7 @@ class Course_API extends API
 
     public function deleteIntroductionCourse($params)
     {
-        $courseId = $params['course_id'] ?? '';
+        $courseId = (int) ($params['course_id'] ?? 0);
         $response = [];
         $response['success'] = true;
         $response['course_id'] = $courseId;
@@ -3471,8 +3472,8 @@ class Course_API extends API
         $response = [];
         $response['success'] = true;
 
-        $courseIdFrom = $params['course_id_from'] ?? '';
-        $courseIdTo = $params['course_id_to'] ?? '';
+        $courseIdFrom = (int) ($params['course_id_from'] ?? 0);
+        $courseIdTo = (int) ($params['course_id_to'] ?? 0);
 
         $course_man = new Man_Course();
         $courseFromExists = $course_man->courseExists($courseIdFrom);

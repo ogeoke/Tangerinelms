@@ -114,6 +114,8 @@ class DashboardsettingsAdmController extends AdmController
             'dashboardId' => $dashboardId,
         ];
 
+        // block textareas are rich text editors; DashboardBlockForm::validate keeps the text fields plain
+        Validator::allowMarkup('settings[][settings][*]');
         $this->render('edit', $data);
     }
 

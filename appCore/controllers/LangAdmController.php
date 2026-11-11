@@ -402,6 +402,7 @@ class LangAdmController extends AdmController
 
     public function listTask()
     {
+        Validator::allowMarkup('new_value'); // translations may hold markup (<b>, <br />, links)
         // YuiLib::load('table');
         require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
         $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_STRING, Lang::get());

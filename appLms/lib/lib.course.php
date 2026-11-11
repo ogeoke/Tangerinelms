@@ -349,7 +349,7 @@ class Man_Course
 
     public function courseExists($idCourse)
     {
-        $query = "SELECT idCourse FROM %lms_course WHERE idCourse = '" . $idCourse . "'";
+        $query = 'SELECT idCourse FROM %lms_course WHERE idCourse = ' . (int) $idCourse;
         $re = sql_query($query);
 
         return sql_num_rows($re) > 0;
@@ -2812,6 +2812,10 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
         require_once _lms_ . '/lib/lib.stats.php';
         saveTrackStatusChange(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse, _CUS_BEGIN);
     }
+
+    require_once _lms_ . '/lib/lib.ecms_task.php';
+    EcmsTask::courseEntered((int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), (int) $idCourse, (int) $course_info['user_status'], (int) $course_info['level']);
+
     // Setup some session data
     $session->set('timeEnter', date('Y-m-d H:i:s'));
     $session->set('idCourse', $idCourse);

@@ -47,11 +47,7 @@ class MultiUserSelector
     public function setDataSelectors(string $dataSelector, string $key): self
     {
         $className = self::NAMESPACE . $dataSelector;
-        try {
-            $this->dataSelectors[$key] = new $className();
-        } catch(\Exception $e) {
-            dd($e);
-        }
+        $this->dataSelectors[$key] = new $className();
 
         return $this;
     }
@@ -60,11 +56,7 @@ class MultiUserSelector
 
         $className = self::PROCESSOR_NAMESPACE . ucfirst($type) . self::PROCESSOR_SUFFIX;
 
-        try {
-            $this->accessProcessor = new $className($this->requestParams);
-        } catch(\Exception $e) {
-            dd($e);
-        }
+        $this->accessProcessor = new $className($this->requestParams);
 
         return $this;
 

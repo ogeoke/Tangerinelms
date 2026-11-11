@@ -129,7 +129,8 @@ class CoursestatsLms extends Model
 
             $where = '';
             if (isset($pagination['search']) && $pagination['search'] != '') {
-                $where = " AND (u.userid LIKE '%" . $pagination['search'] . "%' OR u.firstname LIKE '%" . $pagination['search'] . "%' OR u.lastname LIKE '%" . $pagination['search'] . "%') ";
+                $search = sql_escape_string((string) $pagination['search']);
+                $where = " AND (u.userid LIKE '%" . $search . "%' OR u.firstname LIKE '%" . $search . "%' OR u.lastname LIKE '%" . $search . "%') ";
             }
         }
 
@@ -182,7 +183,8 @@ class CoursestatsLms extends Model
         if ($filtered) {
             $where = 'WHERE 1=1';
             if (isset($filter['search']) && $filter['search'] != '') {
-                $where = " AND (u.userid LIKE '%" . $filter['search'] . "%' OR u.firstname LIKE '%" . $filter['search'] . "%' OR u.lastname LIKE '%" . $filter['search'] . "%') ";
+                $search = sql_escape_string((string) $filter['search']);
+                $where = " AND (u.userid LIKE '%" . $search . "%' OR u.firstname LIKE '%" . $search . "%' OR u.lastname LIKE '%" . $search . "%') ";
             }
             $query .= $where;
         }
@@ -206,7 +208,7 @@ class CoursestatsLms extends Model
             . ' WHERE o.idCourse=' . (int) $id_course . ' ';
 
         if ($search && $filtered) {
-            $query .= " AND title LIKE '%" . $search . "%'";
+            $query .= " AND title LIKE '%" . sql_escape_string((string) $search) . "%'";
         }
 
         $query = sql_query($query);
@@ -262,7 +264,7 @@ class CoursestatsLms extends Model
 
             $where = '';
             if (isset($pagination['search'])) {
-                $where .= " AND title LIKE '%" . $pagination['search'] . "%'";
+                $where .= " AND title LIKE '%" . sql_escape_string((string) $pagination['search']) . "%'";
             }
         }
 

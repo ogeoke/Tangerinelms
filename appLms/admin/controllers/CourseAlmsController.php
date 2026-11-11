@@ -1625,6 +1625,27 @@ class CourseAlmsController extends AlmsController
             }
         }
 
+        // the files are optional, but one that was picked must be acceptable
+        $files = ['course_logo' => Lang::t('_COURSE_LOGO', 'course'), 'course_demo' => Lang::t('_COURSE_DEMO', 'course')];
+        foreach ($files as $field => $label) {
+            $file = $_FILES[$field] ?? null;
+            if ($file === null || $file['error'] == UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $label = strip_tags($label);
+            if ($file['error'] != UPLOAD_ERR_OK) {
+                return "$label: the file could not be uploaded.";
+            }
+            $rejection = Validator::strictUploadRejection($file['tmp_name'], $file['name']);
+            $allowed = CourseAlms::UPLOAD_EXTENSIONS[$field];
+            if ($rejection === null && !Validator::validateFileExtension(strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)), $allowed)) {
+                $rejection = 'Accepted formats: ' . strtoupper(implode(', ', $allowed));
+            }
+            if ($rejection !== null) {
+                return "$label: $rejection.";
+            }
+        }
+
         return null;
     }
 

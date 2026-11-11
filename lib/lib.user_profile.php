@@ -604,6 +604,9 @@ class UserProfile
       case 'saveavatar':
           $avatar= $this->_up_viewer->getFilledAvatar();
           if(!in_array($avatar,['delete_current','nop'])){
+              if(($rejection = Validator::imageUploadRejection($avatar['tmp_name'], $avatar['name'])) !== null){
+                  return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file. ($rejection)");
+              }
               //check if file being uploaded is an executable or we application file
               if(Validator::isExecutableOrWebAppFile($avatar['tmp_name'])){
                   return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
@@ -624,6 +627,7 @@ class UserProfile
             . $this->getProfile();
         } else {
           // some error saving ---------------------------
+          \Tangerine365\lib\Tangerine365::removeErrors(); // already reported here, must not resurface on a later page
           return getErrorUi($this->_lang->def('_OPERATION_FAILURE'))
             . $this->_up_viewer->modAvatarGui();
         }
@@ -5160,10 +5164,6 @@ class UserProfileData
    */
   public function saveAvatarData($id_user, $file_descriptor, $max_width, $max_height)
   {
-    if (!$this->deleteAvatarData($id_user)) {
-      return false;
-    }
-
     if (!isset($file_descriptor['error'])) {
       return false;
     }
@@ -5181,6 +5181,9 @@ class UserProfileData
     if (file_exists(_files_ . $this->getPAPath() . $savefile)) {
       return false;
     }
+
+    // read before the update below; the file is removed only once the new one is in place
+    $old_avatar = $this->getUserDataNoRestriction($id_user)[ACL_INFO_AVATAR];
 
     sl_open_fileoperations();
     if (createImageFromTmp(
@@ -5209,6 +5212,10 @@ class UserProfileData
       sl_unlink(substr($this->getPAPath(), 1) . $savefile);
 
       return false;
+    }
+
+    if ($old_avatar != '') {
+      sl_unlink(substr($this->getPAPath(), 1) . $old_avatar);
     }
 
     return true;

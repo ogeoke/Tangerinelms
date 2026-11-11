@@ -1,0 +1,261 @@
+/*
+ * 1Gov layout: base typography and the application shell.
+ * All selectors are scoped to .theme-1gov (see ../README.md, "Isolation").
+ */
+
+/* ---------- Base ---------- */
+body.theme-1gov {
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+  line-height: var(--og-leading);
+  color: var(--og-foreground);
+  background-color: var(--og-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Geist everywhere except icon-font elements. static/main.min.css sets
+ * "Plus Jakarta Sans" on `*`, so inheriting from <body> is not enough. The
+ * :not() list skips the icon fonts the LMS uses (FontAwesome, themify, MDI,
+ * glyphicons, icon-*, ionicons, flag icons, and <i>), and pseudo-elements are
+ * never targeted, so icon glyphs keep their own font. */
+body.theme-1gov *:where(:not(i, .fa, [class*="fa-"], [class^="ti-"], [class*=" ti-"], [class^="mdi"], [class*=" mdi"],
+  .glyphicon, [class^="icon-"], [class*=" icon-"], [class*="ion-"], [class^="flag-icon"], .material-icons, code, kbd, pre, samp)) {
+  font-family: var(--og-font-sans);
+}
+
+.theme-1gov :is(code, kbd, pre, samp) {
+  font-family: var(--og-font-mono);
+}
+
+/* ECMS headings are compact: page titles are 15-19px, not display sizes.
+ * :where() keeps these at element specificity, so they replace the plain
+ * h1-h6 defaults but never a component's own heading styles. */
+:where(.theme-1gov) :is(h1, :where(.h1)) { font-size: var(--og-text-xl); font-weight: 700; }
+:where(.theme-1gov) :is(h2, :where(.h2)) { font-size: var(--og-text-lg); font-weight: 600; }
+:where(.theme-1gov) :is(h3, :where(.h3)) { font-size: var(--og-text-base); font-weight: 600; }
+:where(.theme-1gov) :is(h4, :where(.h4)) { font-size: var(--og-text-base); font-weight: 500; }
+:where(.theme-1gov) :is(h5, :where(.h5)) { font-size: var(--og-text-sm); font-weight: 500; }
+:where(.theme-1gov) :is(h6, :where(.h6)) { font-size: var(--og-text-sm); font-weight: 500; }
+
+:where(.theme-1gov) :is(h1, h2, h3, h4, h5, h6, :where(.h1, .h2, .h3, .h4, .h5, .h6)) {
+  color: var(--og-foreground);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+/* Element-level specificity on purpose: buttons and components rendered as
+ * links (a.forma-button, a.btn, ...) must keep their own colours. */
+:where(.theme-1gov) a {
+  color: var(--og-primary-text);
+}
+
+.theme-1gov ::selection {
+  background: var(--og-primary-soft);
+}
+
+.theme-1gov :focus-visible {
+  outline: none;
+  box-shadow: var(--og-focus-ring);
+}
+
+/* ---------- Shell: page surfaces ---------- */
+body.theme-1gov,
+body.theme-1gov .wrapper,
+body.theme-1gov .content-wrapper {
+  background-color: var(--og-background);
+}
+
+/* The rail, module sidebar and top bar are still styled by the legacy
+ * custom/1gov.css, re-pointed at the tokens in 1gov-tokens.css. They have to
+ * outrank !important shell rules in the shared static/style_override.css and
+ * static/theme.css, which also style the general sidebar of other clients.
+ * Moving them here is the next migration step; see ../README.md. */
+
+/* ---------- Overrides of shared !important rules ----------
+ * Each rule below beats an !important declaration in a stylesheet that every
+ * client loads, so it needs !important itself. The shared rule is cited so
+ * the exception can be dropped if that rule is ever scoped to its own client. */
+
+/* static/theme.css: body.light-skin .onegov-lms-menu-sidebar .sidebar-menu
+ * > li.active:not(.treeview) > a { background-color: rgba(0,0,0,.06) !important }
+ * ECMS marks the active item with a 10% primary tint instead. */
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html body.theme-1gov.sidebar-open .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a {
+  color: var(--og-primary-text) !important;
+  background-color: var(--og-primary-soft) !important;
+}
+
+/* static/theme.css (dark): `html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a`
+ * and `.treeview-menu > li.active > a`, plus drawer variants, fill the active
+ * item with solid primary (!important). Same ECMS tint in dark mode. */
+html[data-theme="dark"] body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"] body.theme-1gov.sidebar-open .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"] body.theme-1gov .onegov-lms-menu-sidebar .treeview-menu > li.active > a {
+  color: var(--og-primary-text) !important;
+  background-color: var(--og-primary-soft) !important;
+}
+
+html[data-theme="dark"] body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu li.active > a :is(svg, span, i) {
+  color: var(--og-primary-text) !important;
+}
+
+/* ---------- Sidebar navigation: sizes for both themes ----------
+ * The one place the user and admin menus get their sizes. Light and dark only
+ * change colours. It answers shared !important rules that size items per
+ * theme: static/style_override.css (38px items, 2px 12px margins) and
+ * static/theme.css (40px items with 8px 12px padding on
+ * .onegov-lms-menu-sidebar, and 40px light-mode active items).
+ * `.sidebar .multinav-scroll` lifts these selectors above the most specific
+ * of those, `.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu
+ * > li.active:not(.treeview) > a`.
+ * Sizes match the Gov ECMS / Gov InMail sidebar (see the --og-nav-* tokens). */
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu {
+  padding: 0 0 var(--og-nav-inset) !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li.header {
+  display: flex !important;
+  align-items: center !important;
+  height: var(--og-nav-item-h) !important;
+  min-height: 0 !important;
+  margin: var(--og-nav-group-gap) var(--og-nav-inset) 0 !important;
+  padding: 0 var(--og-nav-item-px) !important;
+  font-size: var(--og-text-xs) !important;
+  font-weight: var(--og-weight-medium) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li.header:first-child {
+  margin-top: var(--og-nav-inset) !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li:not(.header) {
+  margin: 0 var(--og-nav-inset) !important;
+  padding: 0 !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li:not(.header) > a,
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu > li > a {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--og-nav-gap) !important;
+  min-height: var(--og-nav-item-h) !important;
+  padding: 0 var(--og-nav-item-px) !important;
+  font-size: var(--og-text-sm) !important;
+  font-weight: var(--og-weight-medium) !important;
+  line-height: 1.25rem !important;
+  border-radius: var(--og-radius-md) !important;
+}
+
+/* Submenus: a guide line under the parent's icon, then 1.75rem items 0.25rem apart. */
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu {
+  margin: 0 0 0 var(--og-nav-sub-indent) !important;
+  padding: 0.125rem 0 0.125rem 0.625rem !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu > li + li {
+  margin-top: 0.25rem !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu > li > a {
+  min-height: var(--og-nav-sub-item-h) !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li:not(.header) > a > span:not(.pull-right-container),
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu .treeview-menu > li > a > span {
+  margin: 0 !important;
+}
+
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu a > :is(svg, i):not(.pull-right) {
+  width: var(--og-icon) !important;
+  height: var(--og-icon) !important;
+  min-width: var(--og-icon) !important;
+  min-height: var(--og-icon) !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+/* ---------- Shell: profile menu ----------
+ * ECMS: identity block (name 13px/600, role 11px muted), then 30px items with
+ * 15px icons, log out in the destructive colour. AdminLTE sizes these items at
+ * 1.1rem through `.navbar-nav > .user-menu > .dropdown-menu > .user-body a`,
+ * so the selectors below keep that anchor. */
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu {
+  min-width: 15rem;
+  padding: 0.25rem;
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body {
+  padding: 0;
+  border: 0;
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--og-control-h);
+  padding: 0.25rem 0.5rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body a > svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+  flex: 0 0 auto;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body a.text-danger,
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body a.text-danger > svg {
+  color: var(--og-destructive);
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body > a:first-child {
+  padding: 0.375rem 0.5rem;
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body > a:first-child:hover {
+  background: transparent;
+}
+
+body.theme-1gov .navbar-nav > .user-menu .user-body .avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+}
+
+body.theme-1gov .navbar-nav > .user-menu .user-body .fw-bold {
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .navbar-nav > .user-menu .user-body small {
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .navbar-nav > .user-menu .user-body form {
+  padding: 0.375rem 0.5rem;
+}
+
+/* ---------- Shell: tenant badge (ECMS "GOVTEST" chip) ---------- */
+body.theme-1gov .onegov-tenant-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 14rem;
+  height: var(--og-control-h);
+  padding: 0 0.625rem;
+  overflow: hidden;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--og-foreground);
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+}

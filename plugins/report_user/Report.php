@@ -582,7 +582,7 @@ class Report extends \ReportPlugin
 
                 $already .= '<input class="align_right" type="text" style="width: ' .
                     ($type == _FILTER_DATE ? '7' : '9') . 'em;" ' .
-                    'name="courses_filter[' . $key . '][value]" value="' . ($type == _FILTER_DATE ? \Format::date($value['value'], 'date') : $value['value']) . '"' .
+                    'name="courses_filter[' . htmlspecialchars((string) $key, ENT_QUOTES, 'UTF-8') . '][value]" value="' . htmlspecialchars((string) ($type == _FILTER_DATE ? \Format::date($value['value'], 'date') : $value['value']), ENT_QUOTES, 'UTF-8') . '"' .
                     ' id="courses_filter_' . $index . '_value" />';
 
                 if ($type == _FILTER_DATE) {
@@ -597,7 +597,7 @@ class Report extends \ReportPlugin
 
                 //generate hidden index
                 $already .= '<input type="hidden" name="courses_filter[' . $key . '][option]" ' .
-                    'value="' . $value['option'] . '" /></span>';
+                    'value="' . htmlspecialchars((string) $value['option'], ENT_QUOTES, 'UTF-8') . '" /></span>';
 
                 //generate remove link
                 $already .= '<a href="javascript:courses_removefilter(' . $index . ');">' .

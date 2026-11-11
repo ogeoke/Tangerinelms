@@ -337,7 +337,9 @@ window.CourseReport = (function ($) {
       });
     }
     _student += "</tr>";
-    if(student.proctoring_summary_modal){
+    // the window of the violations is made once (it was added again for each learner and each time the table was filled, so there were many of them,
+    // and the click on the camera was handled many times)
+    if(student.proctoring_summary_modal && !document.getElementById('proctoringSummaryDiv')){
       var proctoringSummaryDiv = document.createElement("div");
       proctoringSummaryDiv.id = 'proctoringSummaryDiv';
       proctoringSummaryDiv.innerHTML = student.proctoring_summary_modal;
@@ -357,7 +359,7 @@ window.CourseReport = (function ($) {
         table.columns.adjust();
       }, 2000);
 
-      $('body').on('click', '.btn-proctoring-summary', function(event) {
+      $('body').off('click.gbviolations').on('click.gbviolations', '.btn-proctoring-summary', function(event) {
         showLoadingModal('Loading proctoring violations.... please wait...');
         const modal = $("#proctoringViolationSummaryModal");
         var test_track = this.getAttribute('data-idtrack');
@@ -626,6 +628,8 @@ window.CourseReport = (function ($) {
    */
   var clearDetailTable = function () {
     $(".js-details-table").empty();
+    // the windows of the recordings are made again with the rows, so the old ones go
+    $(".modal.proctoring-video").remove();
 
     $(".js-user-level-filter").attr("disabled", true);
     $(".js-user-level-filter").addClass("is-disabled");

@@ -8638,7 +8638,7 @@ html[data-theme="dark"] .main-header .dark-logo {
 .cert-page .cert-card-title { margin: 0 0 18px; font-size: 26px; font-weight: 700; color: #0f172a; }
 .cert-page .cert-card-title span { color: #0f172a; }
 .cert-page .cert-card .dataTables_filter, .cert-page .cert-card .dt-search { position: absolute; top: 18px; right: 24px; margin: 0; }
-.cert-page .cert-card .dataTables_filter label, .cert-page .cert-card .dt-search label { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: 15px; font-weight: 500; color: #1f2937; text-align: left; }
+.cert-page .cert-card .dataTables_filter label, .cert-page .cert-card .dt-search label { display: flex; flex-direction: row; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 500; color: #1f2937; text-align: left; }
 .cert-page .cert-card .dataTables_filter input, .cert-page .cert-card .dt-search input { width: 310px; max-width: 100%; height: 40px; margin: 0; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 15px; box-shadow: none; }
 .cert-page .cert-card .dataTables_filter input:focus, .cert-page .cert-card .dt-search input:focus { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, #fff); }
 .cert-page .cert-card .dataTables_wrapper, .cert-page .cert-card .dt-container { padding-top: 14px; }

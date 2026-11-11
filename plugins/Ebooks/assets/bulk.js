@@ -1,5 +1,5 @@
 /*
- * Bulk upload: the chosen files (at most 10) are listed, each with its own category and status, and sent one after the other to the server (each one is a
+ * Bulk upload: the chosen files (at most 10) are listed, each with its own category and visibility, and sent one after the other to the server (each one is a
  * book of its own), with a result for each file. A file that fails does not stop the others. Nothing is sent until the administrator presses "Add the books".
  */
 (function () {
@@ -50,23 +50,18 @@
         return s;
     }
 
-    function statusSelect(withPrompt) {
-        var s = document.createElement('select');
-        if (withPrompt) { option(s, '', strings.status + '...'); }
-        option(s, 'draft', strings.draft);
-        option(s, 'published', strings.published);
-        return s;
+    function visibleBox() {
+        var b = document.createElement('input');
+        b.type = 'checkbox';
+        b.setAttribute('aria-label', strings.visible);
+        return b;
     }
 
     function fillAll() {
         allCategory.innerHTML = '';
-        allStatus.innerHTML = '';
         option(allCategory, '', strings.category + '...');
         option(allCategory, '0', strings.noCategory);
         categories.forEach(function (c) { option(allCategory, String(c.id), c.name); });
-        option(allStatus, '', strings.status + '...');
-        option(allStatus, 'draft', strings.draft);
-        option(allStatus, 'published', strings.published);
     }
 
     function showNotice(message) {
@@ -121,7 +116,7 @@
             var catCell = row.insertCell();
             var statusCell = row.insertCell();
             var category = categorySelect(false);
-            var status = statusSelect(false);
+            var status = visibleBox();
             catCell.appendChild(category);
             statusCell.appendChild(status);
             var state = row.insertCell();
@@ -169,7 +164,7 @@
         var data = new FormData();
         data.append('book_file', item.file, item.file.name);
         data.append('category_id', item.category.value);
-        data.append('status', item.status_.value);
+        data.append('status', item.status_.checked ? 'published' : 'draft');
         data.append('batch', batch);
         if (document.getElementById('ebk-b-download').checked) { data.append('allow_download', '1'); }
         data.append('token', root.getAttribute('data-token') || '');
@@ -227,9 +222,7 @@
         allCategory.value = '';
     });
     allStatus.addEventListener('change', function () {
-        if (allStatus.value === '') { return; }
-        items.forEach(function (i) { if (i.status === 'waiting') { i.status_.value = allStatus.value; } });
-        allStatus.value = '';
+        items.forEach(function (i) { if (i.status === 'waiting') { i.status_.checked = allStatus.checked; } });
     });
 
     fillAll();

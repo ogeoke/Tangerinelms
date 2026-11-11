@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-11 — Ebooks 1.1.11: Bulk upload uses the same "Visible to all users" tick
+
+**What.** In Bulk upload the Draft/Published choice of each book (and the "same for all" choice) is now a *Visible to all users* tick box, as on the book form. Unticked (the default) = hidden, ticked = every user can see it.
+
+**Where.** `plugins/Ebooks`: `bulk.php`, `assets/bulk.js`, `translations`, `manifest.xml` (1.1.11). The server side is unchanged (the tick is sent as published/draft). **Database.** No change. **Audit log.** No new event (*Ebook Published* is still written for a ticked book).
+
+**Go-live.** Press **Update** on Ebooks (1.1.11).
+
+**Tested.** PHP and JavaScript syntax, texts check. **Not tested:** an actual bulk upload in the browser.
+
 ## 2026-11-11 — Ebooks 1.1.9: the reader's name over the pages is removed
 
 (1.1.10: on the Categories page the *New category* field is now above the table.)

@@ -12,9 +12,9 @@ $strings = [
     'waiting' => $t('Waiting'), 'sending' => $t('Sending...'), 'added' => $t('Added'), 'notAdded' => $t('Not added'),
     'notBook' => $t('Only PDF and EPUB files can be added.'), 'tooBig' => $t('The file must be smaller than {mb} MB.', ['{mb}' => $maxMb]),
     'network' => $t('The upload was interrupted. Try this file again.'), 'summary' => $t('{ok} added, {bad} not added.'), 'cancelled' => $t('Stopped. The files not yet sent were not added.'),
-    'remove' => $t('Remove from the list'), 'draft' => $t('Draft'), 'published' => $t('Published'), 'noCategory' => $t('No category'),
+    'remove' => $t('Remove from the list'), 'noCategory' => $t('No category'),
     'limit' => $t('You can add up to {max} books at a time. {n} file(s) were not added to the list.', ['{max}' => $maxBooks]),
-    'category' => $t('Category'), 'status' => $t('Status'), 'duplicate' => $t('This file is already in the list.'),
+    'category' => $t('Category'), 'visible' => $t('Visible to all users'), 'duplicate' => $t('This file is already in the list.'),
 ];
 $cats = [];
 foreach ($categories as $c) {
@@ -47,14 +47,14 @@ foreach ($categories as $c) {
 
         <section class="ebk-card" id="ebk-b-section" hidden>
             <h3 class="ebk-title ebk-title-flat"><?php echo $e($t('Books to upload')); ?> <small class="ebk-muted" id="ebk-b-count"></small></h3>
-            <p class="ebk-muted"><?php echo $e($t('Its title and author come from the file itself (or from its name). Choose the category and the status of each book; you can change anything afterwards with Edit.')); ?></p>
+            <p class="ebk-muted"><?php echo $e($t('Its title and author come from the file itself (or from its name). Choose the category of each book and tick the books every user may see; you can change anything afterwards with Edit.')); ?></p>
             <div class="ebk-allbar">
                 <label for="ebk-b-all-category"><?php echo $e($t('Same for all')); ?>:</label>
                 <select id="ebk-b-all-category" aria-label="<?php echo $e($t('Category for all the books')); ?>"></select>
-                <select id="ebk-b-all-status" aria-label="<?php echo $e($t('Status for all the books')); ?>"></select>
+                <label class="ebk-check"><input type="checkbox" id="ebk-b-all-status"> <?php echo $e($t('Visible to all users')); ?></label>
             </div>
             <div class="ebk-table-wrap ebk-bulk-list">
-                <table class="ebk-table"><thead><tr><th><?php echo $e($t('Title')); ?></th><th><?php echo $e($t('Category')); ?></th><th><?php echo $e($t('Status')); ?></th><th><?php echo $e($t('Result')); ?></th><th></th></tr></thead><tbody id="ebk-b-list"></tbody></table>
+                <table class="ebk-table"><thead><tr><th><?php echo $e($t('Title')); ?></th><th><?php echo $e($t('Category')); ?></th><th><?php echo $e($t('Visible to all users')); ?></th><th><?php echo $e($t('Result')); ?></th><th></th></tr></thead><tbody id="ebk-b-list"></tbody></table>
             </div>
             <div class="ebk-checks">
                 <label><input type="checkbox" id="ebk-b-download"> <?php echo $e($t('Learners may download the files')); ?></label>

@@ -80,7 +80,7 @@
                 <key id="ebooks&amp;_EBK_GROUP_039371" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Group]]></key>
                 <key id="ebooks&amp;_EBK_INVALID_REQUEST_GO_BACK_AND_TRY_8C3339" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Invalid request. Go back and try again.]]></key>
                 <key id="ebooks&amp;_EBK_INVALID_REQUEST_RELOAD_THE_PAGE_086622" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Invalid request. Reload the page and try again.]]></key>
-                <key id="ebooks&amp;_EBK_ITS_TITLE_AND_AUTHOR_COME_FROM_T_8FD9DC" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Its title and author come from the file itself (or from its name). Choose the category and the status of each book; you can change anything afterwards with Edit.]]></key>
+                <key id="ebooks&amp;_EBK_ITS_TITLE_AND_AUTHOR_COME_FROM_T_B23755" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Its title and author come from the file itself (or from its name). Choose the category of each book and tick the books every user may see; you can change anything afterwards with Edit.]]></key>
                 <key id="ebooks&amp;_EBK_JPG_PNG_OR_WEBP_UP_TO_2_MB_AN_EP_1755A1" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[JPG, PNG or WebP, up to 2 MB. An EPUB brings its own cover when you add none.]]></key>
                 <key id="ebooks&amp;_EBK_LAST_READ_6D735C" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Last read]]></key>
                 <key id="ebooks&amp;_EBK_LEARNERS_MAY_DOWNLOAD_THE_FILE_ED12DA" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Learners may download the file]]></key>
@@ -151,7 +151,6 @@
                 <key id="ebooks&amp;_EBK_START_READING_C9964B" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Start reading]]></key>
                 <key id="ebooks&amp;_EBK_STARTED_842855" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Started]]></key>
                 <key id="ebooks&amp;_EBK_STATUS_EC53A8" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Status]]></key>
-                <key id="ebooks&amp;_EBK_STATUS_FOR_ALL_THE_BOOKS_F16786" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Status for all the books]]></key>
                 <key id="ebooks&amp;_EBK_STOP_11A755" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Stop]]></key>
                 <key id="ebooks&amp;_EBK_STOPPED_THE_FILES_NOT_YET_SENT_W_A76D79" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Stopped. The files not yet sent were not added.]]></key>
                 <key id="ebooks&amp;_EBK_THAT_EPUB_CANNOT_BE_READ_E19ADE" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[That EPUB cannot be read.]]></key>

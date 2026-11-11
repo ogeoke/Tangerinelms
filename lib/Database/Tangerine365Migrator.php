@@ -103,8 +103,32 @@ class Tangerine365Migrator
 
         }
 
+        self::renameLegacyVersions($this->connection, $this->getMigrationTableSettings());
         $this->syncMetadata();
 
+    }
+
+    /**
+     * Migrations moved from the Formalms\Migrations namespace to Tangerine365\Migrations. Doctrine identifies an executed
+     * migration by its class name, so rows still recorded under the old name are renamed before Doctrine compares
+     * them; otherwise every migration would look new and run again. Cheap once done: the LIKE finds nothing.
+     */
+    public static function renameLegacyVersions($connection, $storage): void
+    {
+        if (!$connection) {
+            return;
+        }
+        $table = $storage->getTableName();
+        $column = $storage->getVersionColumnName();
+        try {
+            // LIKE without a backslash in the pattern behaves the same on MySQL and SQL Server
+            $connection->executeStatement(
+                "UPDATE $table SET $column = REPLACE($column, ?, ?) WHERE $column LIKE 'Formalms%'",
+                ['Formalms\\Migrations\\', 'Tangerine365\\Migrations\\']
+            );
+        } catch (\Throwable $e) {
+            // no versions table yet (fresh install): nothing to rename
+        }
     }
 
     public function executeCommand(string $command, array $args = [])

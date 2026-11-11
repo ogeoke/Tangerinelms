@@ -137,6 +137,12 @@ class ElearningLmsController extends LmsController
         $_select_year = str_replace('class="form-control "', 'class="selectpicker"  data-selected-text-format="count > 1" data-width=""  data-actions-box="true"', $_select_year);
 
 
+        require_once _lms_ . '/lib/lib.ecms_task.php';
+        $recommendations = EcmsTask::recommendationsFor((int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        if (!empty($recommendations)) {
+            $this->render('_ecms_recommendations', ['recommendations' => $recommendations]);
+        }
+
         if ($tb_label) {
             require_once _lms_ . '/admin/models/LabelAlms.php';
             $label_model = new LabelAlms();

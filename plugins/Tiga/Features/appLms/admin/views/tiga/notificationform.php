@@ -94,7 +94,7 @@
         <div class="form-group row">
             <label for="body" class="col-sm-2 col-form-label">Body</label>
             <div class="col-sm-12 col-md-9 col-lg-12">
-            <textarea id="body" name="body" cols="52" rows="7" class="tinymce_complex"><?php echo (isset($notifydata['body']) ? $notifydata['body'] : ''); ?></textarea>
+            <?php Validator::allowMarkup('body'); ?><textarea id="body" name="body" cols="52" rows="7" class="tinymce_complex"><?php echo (isset($notifydata['body']) ? $notifydata['body'] : ''); ?></textarea>
             </div>
         </div>
         <div class="form-group row">

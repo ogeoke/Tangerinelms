@@ -1728,7 +1728,7 @@ class Validator
         'person_name' => "/^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u",
         // usernames: letters, digits, the separators of e-mail style ids and the tenant / prefix
         'username' => '/^[\p{L}\p{M}\p{N}._@\/-]+$/u',
-        'phone' => '/^\+?[0-9 ()-]{4,20}$/',
+        'phone' => '/^[0-9]{4,20}$/',
         // short codes: letters, digits, dot, underscore, hyphen, slash
         'code' => '/^[\p{L}\p{N}._\/-]+$/u',
         // titles and labels: letters, digits, space and everyday punctuation only
@@ -1746,12 +1746,54 @@ class Validator
         return $value === '' || preg_match(self::FIELD_PATTERNS[$kind], $value) === 1;
     }
 
+    /**
+     * Let these request fields hold markup when the controller that rendered them saves them: rich text
+     * editors and the few settings that store HTML. Every other posted field is refused if it contains
+     * < or > (Boot::rejectMarkupInPlainFields). Kept in the session, so a client cannot widen it.
+     * In a name, [] matches any numeric index and * matches any text (faq_items[][answer], kr_content_*).
+     */
+    public static function allowMarkup(string ...$names): void
+    {
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $allowed = $session->get('markup_fields', []);
+        $scope = self::requestScope();
+        $allowed[$scope] = array_values(array_unique(array_merge($allowed[$scope] ?? [], $names)));
+        $session->set('markup_fields', $allowed);
+        $session->save();
+    }
+
+    /** True when allowMarkup() registered this posted field for the current controller. */
+    public static function markupAllowed(string $field): bool
+    {
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $field = preg_replace('/\[\d+\]/', '[]', $field);
+        foreach ($session->get('markup_fields', [])[self::requestScope()] ?? [] as $name) {
+            $pattern = str_replace('\*', '.*', preg_quote(preg_replace('/\[\d+\]/', '[]', $name), '/'));
+            if (preg_match('/^' . $pattern . '$/', $field) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The controller (r=platform/mvc) or legacy module (modname) of this request: a form is rendered and saved within one. */
+    private static function requestScope(): string
+    {
+        $route = (string) ($_GET['r'] ?? $_POST['r'] ?? '');
+        if ($route !== '') {
+            return strtolower(implode('/', array_slice(explode('/', $route), 0, 2)));
+        }
+
+        return 'modname:' . strtolower((string) ($_GET['modname'] ?? $_POST['modname'] ?? basename($_SERVER['SCRIPT_NAME'] ?? '')));
+    }
+
     public static function fieldError(string $label, string $kind): string
     {
         $allowed = [
             'person_name' => 'letters, spaces, apostrophes, dots and hyphens',
             'username' => 'letters, numbers, dots, underscores, hyphens, @ and /',
-            'phone' => 'digits, spaces, brackets, hyphens and a leading +',
+            'phone' => 'digits (4 to 20)',
             'code' => 'letters, numbers, dots, underscores, hyphens and slashes',
             'label' => 'letters, numbers, spaces and the punctuation . , : ; \' ( ) & / + - _',
             'plain_text' => 'any text except < and >',
@@ -2129,6 +2171,38 @@ class Validator
         }
 
         return null;
+    }
+
+    /**
+     * uploadRejection() for screens that accept images only. Pass the name the user sent:
+     * these uploads build their own stored name, so the inner extensions are gone by the time sl_upload runs.
+     *
+     * @return string|null reason the file must be rejected, or null when it is acceptable
+     */
+    public static function imageUploadRejection(string $srcFile, string $fileName): ?string
+    {
+        $rejection = self::strictUploadRejection($srcFile, $fileName);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+        $extension = strtolower(pathinfo(basename(str_replace('\\', '/', $fileName)), PATHINFO_EXTENSION));
+
+        return self::validateFileExtension($extension, ['jpg', 'jpeg', 'png', 'gif']) ? null : 'Only image files can be uploaded here';
+    }
+
+    /**
+     * uploadRejection() that also refuses any name with more than one extension (photo.v2.jpg).
+     *
+     * @return string|null reason the file must be rejected, or null when it is acceptable
+     */
+    public static function strictUploadRejection(string $srcFile, string $fileName): ?string
+    {
+        $rejection = self::uploadRejection($srcFile, $fileName);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+
+        return substr_count(basename(str_replace('\\', '/', $fileName)), '.') > 1 ? 'The file name must have only one extension' : null;
     }
 
     /**

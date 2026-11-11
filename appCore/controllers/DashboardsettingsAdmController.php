@@ -86,7 +86,6 @@ class DashboardsettingsAdmController extends AdmController
             'templatePath' => getPathTemplate(),
         ];
 
-        //render view
         $this->render('show', $data);
     }
 
@@ -115,7 +114,8 @@ class DashboardsettingsAdmController extends AdmController
             'dashboardId' => $dashboardId,
         ];
 
-        //render view
+        // block textareas are rich text editors; DashboardBlockForm::validate keeps the text fields plain
+        Validator::allowMarkup('settings[][settings][*]');
         $this->render('edit', $data);
     }
 

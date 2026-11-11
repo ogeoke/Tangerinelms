@@ -598,6 +598,7 @@ window.CourseReport = (function ($) {
     clearPagination();
     clearDetailTable();
 
+    // the filter ("a" + id: round, "r" + id: recalculate) goes in the sixth place of loadUserData; it used to be sent as the edition filter, so nothing happened
     loadUserData(
       function (data) {
         userData = data;
@@ -605,6 +606,8 @@ window.CourseReport = (function ($) {
       },
       testData,
       false,
+      null,
+      null,
       filter,
     );
   };

@@ -369,6 +369,10 @@ class SettingAdm extends Model
                     continue;
                 }
 
+                // settings that store markup: html (saved through strip_tags) and the analytics snippet
+                if ($value_type === 'html' || $var_name === 'google_stat_code') {
+                    Validator::allowMarkup('option[' . $var_name . ']');
+                }
                 //while (list($pack, $var_name, $var_value, $value_type, $max_size) = sql_fetch_row($reSetting)) {
                 switch ($value_type) {
                     case 'register_type':
@@ -1248,8 +1252,8 @@ class SettingAdm extends Model
 
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
         if (!empty($logoFile)) {
-            // the stored name drops the original one, so check it (danger.exe.png) before it is lost
-            if (($rejection = Validator::uploadRejection($_FILES['option']['tmp_name'][$logotype], $_FILES['option']['name'][$logotype])) !== null) {
+            // the stored name drops the original one, so check it (danger.exe.png) before it is lost; logos are images only
+            if (($rejection = Validator::imageUploadRejection($_FILES['option']['tmp_name'][$logotype], $_FILES['option']['name'][$logotype])) !== null) {
                 \Tangerine365\lib\Tangerine365::addError("Error: The file type is not allowed. Please upload a valid file. ($rejection)");
                 return false;
             }

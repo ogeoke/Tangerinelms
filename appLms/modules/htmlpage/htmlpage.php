@@ -68,6 +68,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function inspage()
     {
         checkPerm('view', false, 'storage');
+        useFilteredRequest(['title', 'textof']);
 
         $back_url = urldecode($_POST['back_url']);
 
@@ -191,6 +192,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function uppage()
     {
         checkPerm('view', false, 'storage');
+        useFilteredRequest(['title', 'textof']);
 
         $back_url = urldecode($_POST['back_url']);
 

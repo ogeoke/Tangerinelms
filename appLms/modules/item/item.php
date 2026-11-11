@@ -87,6 +87,9 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         foreach ($filesInfo as $index => $fileItem) {
             $fileIndex = 'file' . $index;
             $error = false;
+            // plain text like the form's own title and description fields
+            $fileItem['title'] = Tangerine365\lib\Get::filter((string) ($fileItem['title'] ?? ''), DOTY_STRING);
+            $fileItem['description'] = Tangerine365\lib\Get::filter((string) ($fileItem['description'] ?? ''), DOTY_STRING);
             if (empty(trim($fileItem['title']))) {
                 $response['status'] = false;
                 $response['errors']['files'][$fileIndex] = Lang::t('_ITEM_DOES_NOT_HAVE_TITLE', 'item');
@@ -107,6 +110,13 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 $error = true;
             }
 
+            // the stored name is sanitized, which removes inner extensions, so check the name the user sent
+            if (!$error && ($rejection = Validator::strictUploadRejection($file['tmp_name'], $file['name'])) !== null) {
+                $response['status'] = false;
+                $response['errors']['files'][$fileIndex] = "Error: The file type is not allowed. Please upload a valid file. ($rejection)";
+                $error = true;
+            }
+
 //            if(!Validator::validateFile($file['tmp_name'])){
 //                $response['status'] = false;
 //                $response['errors']['files'][$fileIndex] = 'Invalid File Type Specified';
@@ -118,6 +128,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
                 $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
                 $strategy = UploadStrategyFactory::getStrategy();
+                $uploaded = false;
                 if ($strategy instanceof LocalUploadStrategy && file_exists(_files_ . $path . $savefile)) {
                     $response['status'] = false;
                     $response['errors']['files'][$fileIndex] = Lang::t('_FILE_ERROR_UPLOAD', 'item');
@@ -125,25 +136,30 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $uploadResult = $strategy->upload($file['tmp_name'], $path . $savefile);
                     if(!$uploadResult['success']){
                         $response['status'] = false;
-                        $response['errors']['files'][$fileIndex] = $uploadResult['message'] ??  Lang::t('_FILE_ERROR_UPLOAD', 'item');
+                        $response['errors']['files'][$fileIndex] = itemUploadError($uploadResult);
+                    } else {
+                        $uploaded = true;
                     }
                 }
 
-                $idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
-                $title = sanitizeData($fileItem['title']);
-                $desc = sanitizeData($fileItem['description']);
-                $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,path)VALUES('" . $idUser . "','" . $title . "','" . $desc . "','$savefile')";
+                $idLesson = 0;
+                if ($uploaded) {
+                    $idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+                    $title = sanitizeData($fileItem['title']);
+                    $desc = sanitizeData($fileItem['description']);
+                    $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,path)VALUES('" . $idUser . "','" . $title . "','" . $desc . "','$savefile')";
 
-                if (!sql_query($insert_query)) {
-                    sl_unlink($path . $savefile);
-                    $response['errors']['files'][$fileIndex] = Lang::t('_FILE_OPERATION_FAILURE', 'item');
+                    if (!sql_query($insert_query)) {
+                        sl_unlink($path . $savefile);
+                        $response['errors']['files'][$fileIndex] = Lang::t('_FILE_OPERATION_FAILURE', 'item');
+                    } else {
+                        if (isset($idCourse) && defined('LMS')) {
+                            $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . $path . $savefile);
+                        }
+                        list($idLesson) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+                        $idLessons[] = $idLesson;
+                    }
                 }
-
-                if (isset($idCourse) && defined('LMS')) {
-                    $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . $path . $savefile);
-                }
-                list($idLesson) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-                $idLessons[] = $idLesson;
 
                 \Tangerine365\lib\Audit\AuditLog::recordLearningObject('File Learning Object Creation', empty($response['errors']['files'][$fileIndex]) ? 'File uploaded' : 'File upload failed', 'learning_object.created', 'item', $idLesson, $fileItem['title'], [
                     'result' => empty($response['errors']['files'][$fileIndex]) ? 'success' : 'failed',
@@ -156,6 +172,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         echo json_encode($response);
         exit();
+    }
+
+    /** The message for a failed upload; the queued error is dropped so it cannot resurface on a later page. */
+    function itemUploadError(array $uploadResult): string
+    {
+        \Tangerine365\lib\Tangerine365::removeErrors();
+        $message = $uploadResult['message'] ?? '';
+
+        return $message === '' || $message === 'ERR_UPLOAD_FAILED' ? Lang::t('_ERROR_UPLOAD', 'standard') : $message;
     }
 
     //= XXX: edit=====================================================================
@@ -231,7 +256,17 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if (is_countable($filesInfo) && count($filesInfo)) {
             $path = '/appLms/' . Tangerine365\lib\Get::sett('pathlesson');
 
-            // retrive and delte ld file --------------------------------------------------
+            foreach ($filesInfo as $index => $fileItem) {
+                $file = $_FILES['file' . $index] ?? [];
+                if (!empty($file['name']) && ($rejection = Validator::strictUploadRejection($file['tmp_name'], $file['name'])) !== null) {
+                    $response['status'] = false;
+                    $response['errors']['files']['file' . $index] = "Error: The file type is not allowed. Please upload a valid file. ($rejection)";
+                    echo json_encode($response);
+                    exit();
+                }
+            }
+
+            // the old file is deleted below, only once the new one is stored ------------
 
             list($old_file) = sql_fetch_row(sql_query("
             SELECT path
@@ -239,19 +274,12 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             WHERE idLesson = '" . (int) $idLesson . "'"));
 
             $size = Tangerine365\lib\Get::file_size(_files_ . $path . $old_file);
-            if (!sl_unlink($path . $old_file)) {
-                sl_close_fileoperations();
-                \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'item', 'lms'));
-                Util::jump_to($back_url . '&id_los=' . (int) $idLesson . '&mod_result=0');
-            }
 
             if (isset($idCourse) && defined('LMS')) {
-                $GLOBALS['course_descriptor']->subFileToUsedSpace(false, $size);
-
                 // control course quota ---------------------------------------------------
 
                 $quota = $GLOBALS['course_descriptor']->getQuotaLimit();
-                $used = $GLOBALS['course_descriptor']->getUsedSpace();
+                $used = $GLOBALS['course_descriptor']->getUsedSpace() - $size;
 
                 $totalSize = 0;
                 foreach ($filesInfo as $index => $fileItem) {
@@ -270,6 +298,9 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             foreach ($filesInfo as $index => $fileItem) {
                 $fileIndex = 'file' . $index;
                 $error = false;
+                // plain text like the form's own title and description fields
+                $fileItem['title'] = Tangerine365\lib\Get::filter((string) ($fileItem['title'] ?? ''), DOTY_STRING);
+                $fileItem['description'] = Tangerine365\lib\Get::filter((string) ($fileItem['description'] ?? ''), DOTY_STRING);
                 if (empty(trim($fileItem['title']))) {
                     $response['status'] = false;
                     $response['errors']['files'][$fileIndex] = Lang::t('_ITEM_DOES_NOT_HAVE_TITLE', 'item');
@@ -289,6 +320,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
                     $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
                     $strategy = UploadStrategyFactory::getStrategy();
+                    $uploaded = false;
                     if ($strategy instanceof LocalUploadStrategy && file_exists(_files_ . $path . $savefile)) {
                         $response['status'] = false;
                         $response['errors']['files'][$fileIndex] = Lang::t('_FILE_ERROR_UPLOAD', 'item');
@@ -296,23 +328,35 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                         $uploadResult = $strategy->upload($file['tmp_name'], $path . $savefile);
                         if(!$uploadResult['success']){
                             $response['status'] = false;
-                            $response['errors']['files'][$fileIndex] = $uploadResult['message'] ??  Lang::t('_FILE_ERROR_UPLOAD', 'item');
+                            $response['errors']['files'][$fileIndex] = itemUploadError($uploadResult);
+                        } else {
+                            $uploaded = true;
                         }
                     }
 
-                    $idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
-                    $title = sanitizeData($fileItem['title']);
-                    $desc = sanitizeData($fileItem['description']);
+                    if ($uploaded) {
+                        $idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+                        $title = sanitizeData($fileItem['title']);
+                        $desc = sanitizeData($fileItem['description']);
 
-                    $update_query = "UPDATE %lms_materials_lesson  SET author = '" . $idUser . "', title = '" . $title . "', description = '" . $desc . "', path = '$savefile'
+                        $update_query = "UPDATE %lms_materials_lesson  SET author = '" . $idUser . "', title = '" . $title . "', description = '" . $desc . "', path = '$savefile'
                     WHERE idLesson = '" . $idLesson . "'";
 
-                    if (!sql_query($update_query)) {
-                        sl_unlink($path . $savefile);
-                        $response['errors']['files'][$fileIndex] = Lang::t('_FILE_OPERATION_FAILURE', 'item');
-                    }
-                    if (isset($idCourse) && defined('LMS')) {
-                        $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . $path . $savefile);
+                        if (!sql_query($update_query)) {
+                            sl_unlink($path . $savefile);
+                            $response['errors']['files'][$fileIndex] = Lang::t('_FILE_OPERATION_FAILURE', 'item');
+                        } else {
+                            if (isset($idCourse) && defined('LMS')) {
+                                $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . $path . $savefile);
+                            }
+                            if ($old_file != '') {
+                                sl_unlink($path . $old_file);
+                                if (isset($idCourse) && defined('LMS')) {
+                                    $GLOBALS['course_descriptor']->subFileToUsedSpace(false, $size);
+                                }
+                                $old_file = ''; // several files in one request share this one row
+                            }
+                        }
                     }
 
                     \Tangerine365\lib\Audit\AuditLog::recordLearningObject('File Learning Object Update', empty($response['errors']['files'][$fileIndex]) ? 'File replaced' : 'File replacement failed', 'learning_object.updated', 'item', $idLesson, $fileItem['title'], [

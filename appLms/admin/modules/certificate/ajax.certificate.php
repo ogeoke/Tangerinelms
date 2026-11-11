@@ -65,8 +65,8 @@ switch ($op) {
         requireTenantAccess('%lms_course', 'idCourse', $id_course);
         requireTenantAccess('%adm_user', 'idst', $id_user);
         ob_start();
-        if ($id_user > 0 && $id_course > 0 && $id_certificate > 0) {
-            $cert = new Certificate();
+        $cert = new Certificate();
+        if ($id_user > 0 && $id_course > 0 && $id_certificate > 0 && !$cert->heldByEcms($id_certificate, $id_course, $id_user)) {
             $subs = $cert->getSubstitutionArray($id_user, $id_course, 0, $id_certificate);
             $cert->generate_certificate($id_certificate, $id_user, $id_course, $subs, true );
 
@@ -109,25 +109,35 @@ switch ($op) {
             $bgImageFile = $_FILES['bgImageFile'];
             $file_extension = strtolower(pathinfo($bgImageFile['name'], PATHINFO_EXTENSION));
 
-            if (!in_array($file_extension, ['png', 'jpg', 'jpeg', 'gif'], true)) {
-                $bgImageFile['name'] = '';
-            }
+            if (empty($bgImageFile['name'])) {
+                $certImage = '';
+            } elseif (!in_array($file_extension, ['jpg', 'jpeg', 'png', 'gif'], true)) {
+                $output['message'] = 'Error: The file type is not allowed. Please upload a valid file.';
+                aout($json->encode($output));
+                break;
+            } else {
+                if (($rejection = Validator::imageUploadRejection($bgImageFile['tmp_name'], $bgImageFile['name'])) !== null) {
+                    $output['message'] = "Error: The file type is not allowed. Please upload a valid file. ($rejection)";
+                    aout($json->encode($output));
+                    break;
+                }
 
-            if (!empty($bgImageFile['name']) && Validator::validateImage($bgImageFile['tmp_name'])) {
                 sl_open_fileoperations();
 
                 $filename = 'previewcert.'.$file_extension;
-
-                if (!sl_upload($bgImageFile['tmp_name'], $uploadDir . $filename)) {
-                    $certImage = '';
-                } else {
-                    $unlinkFile = _files_. $uploadDir . $filename;
-                    $certImage = $filename;
-                }
+                $uploaded = sl_upload($bgImageFile['tmp_name'], $uploadDir . $filename);
 
                 sl_close_fileoperations();
-            } else {
-                $certImage = '';
+
+                if (!$uploaded) {
+                    \Tangerine365\lib\Tangerine365::removeErrors(); // reported here, must not resurface on a later page
+                    $output['message'] = Lang::t('_ERROR_UPLOAD', 'standard');
+                    aout($json->encode($output));
+                    break;
+                }
+
+                $unlinkFile = _files_. $uploadDir . $filename;
+                $certImage = $filename;
             }
         }
         $output['certImage'] = $certImage;

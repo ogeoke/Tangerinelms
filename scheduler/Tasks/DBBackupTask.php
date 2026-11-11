@@ -8,8 +8,9 @@ class DBBackupTask extends AbstractTask {
 
     public function run(): array {
         require_once dirname(__DIR__,2) . '/cron/cron.dbbackup.php';
-        $response = $backupWithCommand = backupWithCommand();
-        if ($response['success'] == false) {
+        // the dump tool first; the PHP dumper only when the tool is missing or fails. Each one cleans up old backups itself.
+        $response = backupWithCommand();
+        if (empty($response['success'])) {
             if ($GLOBALS['dbtype'] === 'mysql' || $GLOBALS['dbtype'] === 'mysqli') {
                 $response = processMysqlBackup();
             } elseif ($GLOBALS['dbtype'] === 'mssql') {
@@ -19,9 +20,6 @@ class DBBackupTask extends AbstractTask {
                 $response['success'] = false;
                 $response['message'] = "Unsupported database type: " . $GLOBALS['dbtype'];
             }
-        }
-        else{
-            cleanupOldBackups();
         }
 
         $this->lastRunTimestamp = time();

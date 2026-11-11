@@ -668,6 +668,30 @@ if (!function_exists('decryptBrowserAESGCM')) {
     }
 }
 
+if (!function_exists('useFilteredRequest')) {
+    /**
+     * Give the named $_REQUEST fields the values the input filter cleaned at boot (HTMLPurifier), instead of the raw
+     * input $_REQUEST keeps. Slashes the filter added are removed again, so code that escapes $_REQUEST for SQL is unchanged.
+     */
+    function useFilteredRequest(array $fields): void
+    {
+        foreach ($fields as $field) {
+            $value = $_POST[$field] ?? $_GET[$field] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            if (is_array($value)) {
+                array_walk_recursive($value, function (&$v) {
+                    $v = is_string($v) ? stripslashes($v) : $v;
+                });
+            } elseif (is_string($value)) {
+                $value = stripslashes($value);
+            }
+            $_REQUEST[$field] = $value;
+        }
+    }
+}
+
 if (!function_exists('decryptPostPasswords')) {
     /**
      * Replaces the given password fields of an encrypt-on-submit form (see form-utils.js) with their plaintext.

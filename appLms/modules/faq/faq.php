@@ -121,6 +121,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function insfaqcat()
     {
         checkPerm('view', false, 'storage');
+        useFilteredRequest(['title', 'description']);
 
         $back_url = urldecode($_REQUEST['back_url']);
 
@@ -200,6 +201,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function upfaqcat()
     {
         checkPerm('view', false, 'storage');
+        useFilteredRequest(['title', 'description']);
 
         $idCategory = sanitizeInt($_REQUEST['idCategory'] ?? 0);
         $back_url = urldecode(importVar('back_url'));
@@ -359,6 +361,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function insfaq()
     {
         checkPerm('view', false, 'storage');
+        useFilteredRequest(['question', 'title', 'keyword', 'answer']);
 
         $idCategory = importVar('idCategory', true, 0);
         $back_url = urldecode(importVar('back_url'));

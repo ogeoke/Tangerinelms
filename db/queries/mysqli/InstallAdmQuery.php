@@ -22,6 +22,8 @@ class InstallAdmQuery
     {
         extract($params, EXTR_SKIP);
 
+        // version is a class name: MySQL reads its backslashes as escapes unless they are doubled
+        $version = addslashes($version);
         $insertQuery ="INSERT IGNORE INTO `core_migration_versions`(`version`, `executed_at`, `execution_time`) VALUES ('$version', '$dateTime', $executionTime)";
 
         return $insertQuery;

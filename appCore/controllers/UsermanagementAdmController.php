@@ -347,8 +347,8 @@ class UsermanagementAdmController extends AdmController
                 $userId = $acl_man->relativeId($record['userid']);
                 $record_row = [
                     'id' => (int)$record['idst'],
-                    'userid' => Layout::highlight($acl_man->relativeId($record['userid']), $filter_text)
-                        . ((int)$record['valid'] > 0 ? '' : ' <span class="badge bg-secondary">Suspended</span>'),
+                    // suspended rows are marked by the table itself (UserManagement.decorateRows)
+                    'userid' => Layout::highlight($acl_man->relativeId($record['userid']), $filter_text),
                     'firstname' => Layout::highlight($record['firstname'], $filter_text),
                     'lastname' => Layout::highlight($record['lastname'], $filter_text),
                     'email' => Layout::highlight($record['email'], $filter_text),
@@ -2895,7 +2895,7 @@ class UsermanagementAdmController extends AdmController
                 require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
 
                 // ----------- file upload -----------------------------------------
-                if ($_FILES['file_import']['name'] == '') {
+                if ($_FILES['file_import']['name'] == '' || !is_uploaded_file($_FILES['file_import']['tmp_name'])) {
                     Util::jump_to($base_url . '&res=no_file');
                 } elseif (!Validator::validateCSV($_FILES['file_import']['tmp_name'])) {
                     Util::jump_to($base_url . '&res=invalid_file_type');

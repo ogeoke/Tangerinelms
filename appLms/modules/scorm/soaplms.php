@@ -625,8 +625,9 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
 
 
     list($path, $href, $scormtype, $scormVersion) = sql_fetch_array($result);
+    // only the two SCORM runtimes shipped with the platform may be loaded
     $filePath = _lms_ . '/modules/scorm/scorm-' . $scormVersion . '.php';
-    if (file_exists($filePath)) {
+    if (in_array((string) $scormVersion, ['1.2', '1.3'], true) && file_exists($filePath)) {
         require_once \Tangerine365\lib\Tangerine365::inc($filePath);
     }
 

@@ -153,9 +153,19 @@ while ($i < count($rest_params)) {//$numparams) {
     ++$i;
 }
 
+// routes of api/routes.php come first; any other path stays on the module/method handling above, so existing URLs keep working
+$route = RestAPI::matchRoute($rest_method, $_GET[_REST_PARAM_NAME], require __DIR__ . '/routes.php');
+if ($route !== null) {
+    [$rest_module, $rest_function, $rest_subparams] = $route;
+}
+
 try {
     $res = API::Execute($auth_code, $idst, $userid, $rest_module, $rest_function, $rest_subparams);
     if (!$res['success']) {
+        // a route answers with a real status; legacy URLs keep their 200
+        if ($route !== null && http_response_code() === 200) {
+            http_response_code(400);
+        }
         if (!isset($res['error'])) {
             $res['error'] = !empty($res['message'])
                 ? $res['message']
@@ -168,6 +178,9 @@ try {
     }
 
 } catch (\Throwable $e) {
+    if ($route !== null) {
+        http_response_code(500);
+    }
     rest_cout(RestAPI::HandleError('An unexpected error occurred. Please try again later.', $GLOBALS['REST_API_ACCEPT']));
 }
 

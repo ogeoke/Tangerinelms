@@ -72,7 +72,7 @@
 												<span class="input-group-text">
 														<i data-lucide="phone"></i>
 												</span>
-												<input class="form-control" type="tel" inputmode="tel" pattern="\+?[0-9 \(\)\-]{4,20}" maxlength="20" id="telefono" name="telefono" placeholder="" title="{{ Lang_translate('_PHONE', 'classroom') }}">
+												<input class="form-control" type="tel" inputmode="numeric" pattern="[0-9]{4,20}" maxlength="20" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="telefono" name="telefono" placeholder="" title="{{ Lang_translate('_PHONE', 'classroom') }}">
 											</div>
 										</div>
 									</div>

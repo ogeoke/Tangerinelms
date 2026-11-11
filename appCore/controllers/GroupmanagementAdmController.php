@@ -502,7 +502,10 @@ class GroupmanagementAdmController extends AdmController
         }
 
         $csv_data = [];
-        $file = fopen($_FILES['file_import']['tmp_name'], 'r');
+        $tmp = $_FILES['file_import']['tmp_name'] ?? '';
+        if ($tmp === '' || !is_uploaded_file($tmp) || !Validator::validateCSV($tmp) || ($file = fopen($tmp, 'r')) === false) {
+            Util::jump_to('index.php?r=adm/groupmanagement/show_users&id=' . $id_group);
+        }
 
         $first = true;
         while (($result = fgetcsv($file)) !== false) {

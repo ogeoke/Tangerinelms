@@ -20,14 +20,13 @@ echo getContentHeader($t('Required reading'), [['label' => $t('Contents')], ['la
 
     <h3 class="ebk-title"><?php echo $e($t('Assigned to')); ?> <small class="ebk-muted">(<?php echo count($labels); ?>)</small></h3>
     <?php if (!$labels) { ?>
-        <div class="ebk-card ebk-empty"><p><?php echo $e($t('Nobody is chosen. Everybody in the company can still read the book; choosing people or groups makes it required reading for them, with the due date of the book.')); ?></p></div>
+        <div class="ebk-card ebk-empty"><p><?php echo $e($t('Nobody is added. Everybody can read a visible book; adding people or groups marks it as required reading for them.')); ?></p></div>
     <?php } else { ?>
         <div class="ebk-table-wrap"><table class="ebk-table">
             <thead><tr><th><?php echo $e($t('Type')); ?></th><th><?php echo $e($t('Name')); ?></th></tr></thead>
             <tbody><?php foreach ($labels as $l) { ?><tr><td><?php echo $e($l['kind']); ?></td><td><strong><?php echo $e($l['label']); ?></strong></td></tr><?php } ?></tbody>
         </table></div>
     <?php } ?>
-    <p class="ebk-muted"><?php echo $e($book['due_date'] !== '' ? $t('Due date: {date}', ['{date}' => $book['due_date']]) : $t('No due date. You can set one when you edit the book.')); ?></p>
 
     <h3 class="ebk-title"><?php echo $e($t('Who is reading')); ?> <small class="ebk-muted">(<?php echo count($readers); ?>)</small></h3>
     <?php include __DIR__ . '/_readers_table.php'; ?>

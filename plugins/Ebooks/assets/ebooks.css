@@ -231,3 +231,9 @@ td.ebk-rowactions .forma-button[data-ebk-edit] { margin-right: 6px; }
 .ebk-tab svg, .ebk-tab i { width: 16px; height: 16px; flex: none; }
 .ebk-tabbox .ebk-card, .ebk-tabbox .ebk-form.ebk-card { border: 0; padding: 0; box-shadow: none; background: transparent; }
 .ebk-tabbox .ebk-detail { padding: 8px 0 0; }
+
+/* the learner's shelf of recently read books: one row that scrolls sideways, like a reading app */
+.ebk-shelf { display: flex; gap: 16px; overflow-x: auto; padding: 2px 2px 12px; margin: 0 0 8px; -webkit-overflow-scrolling: touch; }
+.ebk-shelf .ebk-card-book { flex: 0 0 220px; }
+.ebk-check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.ebk-checkfield small { display: block; margin-top: 4px; color: var(--ebk-muted); }

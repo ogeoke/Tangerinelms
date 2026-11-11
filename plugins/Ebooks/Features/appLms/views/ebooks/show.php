@@ -33,16 +33,9 @@ $filtering = $lib['search'] !== '' || $lib['category'] > 0;
         </nav>
     <?php } ?>
 
-    <?php if (!$filtering && $lib['assigned']) { ?>
-        <h3 class="ebk-title"><?php echo $e($t('Assigned to you')); ?></h3>
-        <div class="ebk-grid-books">
-            <?php foreach ($lib['assigned'] as $b) { include __DIR__ . '/_card.php'; } ?>
-        </div>
-    <?php } ?>
-
     <?php if (!$filtering && $lib['continue']) { ?>
-        <h3 class="ebk-title"><?php echo $e($t('Continue reading')); ?></h3>
-        <div class="ebk-grid-books">
+        <h3 class="ebk-title"><?php echo $e($t('Recently read')); ?></h3>
+        <div class="ebk-shelf">
             <?php foreach ($lib['continue'] as $b) { include __DIR__ . '/_card.php'; } ?>
         </div>
     <?php } ?>

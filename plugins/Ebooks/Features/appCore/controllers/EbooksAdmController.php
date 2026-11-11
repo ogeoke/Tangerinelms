@@ -121,7 +121,7 @@ class EbooksAdmController extends AdmController
         $id = (int)($_POST['id'] ?? 0);
         $input = [
             'title' => $_POST['title'] ?? '', 'author' => $_POST['author'] ?? '', 'description' => $_POST['description'] ?? '', 'category_id' => $_POST['category_id'] ?? 0,
-            'allow_download' => !empty($_POST['allow_download']), 'watermark' => !empty($_POST['watermark']), 'due_date' => $_POST['due_date'] ?? '', 'status' => $_POST['status'] ?? 'draft',
+            'allow_download' => !empty($_POST['allow_download']), 'watermark' => !empty($_POST['watermark']), 'due_date' => '', 'status' => !empty($_POST['visible']) ? 'published' : 'draft',
         ];
         $file = $_FILES['book_file'] ?? null;
         $cover = $_FILES['cover'] ?? null;

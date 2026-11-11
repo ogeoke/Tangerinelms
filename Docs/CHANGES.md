@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-11 — Ebooks 1.1.8: free reading (no due date), one tick for visibility, a recently-read shelf for learners
+
+**What.** (1) **No due date any more**: the field is gone from the book form, the Required reading tab, the cards and the learner's book page (the database column stays, unused). Required reading now only adds a *Required* label for the people or groups added. (2) **Visibility is one tick box**, *Visible to all users*, on the book form (replaces the Draft/Published choice): ticked = every user can see and read the book, unticked = no user sees it (the list still shows Published/Draft). (3) **Learner page:** the *Assigned to you* section is removed; *Recently read* (books the person has started and not finished, newest first) is one row that scrolls sideways, and *All books* is the grid below it. (4) The *Choose people* button is *Add* (1.1.7).
+
+**Where.** `plugins/Ebooks`: `edit.php`, `assign.php`, `EbooksAdmController.php` (`save`), `Features/appLms/views/ebooks/show.php`, `_card.php`, `book.php`, `assets/ebooks.css`, `translations`, `manifest.xml` (1.1.8). **Database / audit log.** No change.
+
+**Go-live.** Press **Update** on Ebooks (1.1.8). A book that is a draft stays hidden until its box is ticked.
+
+**Tested.** Plugin checks pass; the tick box shows on the Edit tab in the browser. **Not tested:** the learner page after the change (the browser pane was signed out), saving the tick box in the browser, bulk upload's Draft/Published selects (unchanged), phone layout.
+
 ## 2026-11-11 — Ebooks 1.1.4: cleaner book list, a page for each book with its actions
 
 **What.** The admin list of books now has only *Title* (cover and author), *Category*, *Status*, *Readers* and *Finished*; no row buttons. Clicking the **title** opens a page of that book (cover, author, status, category, format and size, readers, description) with the actions as icon buttons: Edit, Required reading, Readers, Publish/Unpublish, Remove (with its confirmation). Earlier in 1.1.2-1.1.3: the column is called *Title*, the batch select *More actions*, Categories on their own page, the LMS notification, the working delete confirmation. The warning note under the book form was removed.

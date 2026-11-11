@@ -25,8 +25,6 @@ $initials = mb_strtoupper(mb_substr($words[0] ?? '', 0, 1) . (isset($words[1]) ?
             <?php if ($book['author'] !== '') { ?><p class="ebk-author"><?php echo $e($book['author']); ?></p><?php } ?>
             <div class="ebk-tags">
                 <?php if ($book['assigned']) { ?><span class="ebk-pill is-required"><?php echo $e($t('Required reading')); ?></span><?php } ?>
-                <?php if ($book['overdue']) { ?><span class="ebk-pill is-overdue"><?php echo $e($t('Overdue')); ?></span>
-                <?php } elseif ($book['assigned'] && $book['due_date'] !== '' && !($p && $p['finished'])) { ?><span class="ebk-pill"><?php echo $e($t('Due {date}', ['{date}' => $book['due_date']])); ?></span><?php } ?>
                 <?php if ($p && $p['finished']) { ?><span class="ebk-pill is-done"><?php echo $e($t('Finished')); ?></span><?php } ?>
                 <?php if ($book['category_name'] !== '') { ?><span class="ebk-pill is-cat"><?php echo $e($book['category_name']); ?></span><?php } ?>
             </div>

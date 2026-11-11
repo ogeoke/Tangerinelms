@@ -43,12 +43,9 @@ echo getContentHeader($isNew ? $t('Add a book') : $t('Edit the book'), [['label'
                     <?php foreach ($categories as $c) { ?><option value="<?php echo (int)$c['id']; ?>"<?php echo (int)$val('category_id', 0) === (int)$c['id'] ? ' selected' : ''; ?>><?php echo $e($c['name']); ?></option><?php } ?>
                 </select>
             </div>
-            <div class="ebk-field">
-                <label for="ebk-status"><?php echo $e($t('Status')); ?></label>
-                <select id="ebk-status" name="status">
-                    <option value="draft"<?php echo $val('status', 'draft') !== 'published' ? ' selected' : ''; ?>><?php echo $e($t('Draft (learners do not see it)')); ?></option>
-                    <option value="published"<?php echo $val('status', 'draft') === 'published' ? ' selected' : ''; ?>><?php echo $e($t('Published (everybody in the company sees it)')); ?></option>
-                </select>
+            <div class="ebk-field ebk-checkfield">
+                <label class="ebk-check" for="ebk-visible"><input type="checkbox" id="ebk-visible" name="visible" value="1"<?php echo $val('status', 'draft') === 'published' ? ' checked' : ''; ?>> <?php echo $e($t('Visible to all users')); ?></label>
+                <small><?php echo $e($t('Ticked: every user can see and read this book. Unticked: no user can see it.')); ?></small>
             </div>
         </div>
 
@@ -63,7 +60,6 @@ echo getContentHeader($isNew ? $t('Add a book') : $t('Edit the book'), [['label'
                     <div class="ebk-cover-now"><img src="index.php?r=adm/ebooks/cover&amp;id=<?php echo (int)$book['id']; ?>" alt=""><label><input type="checkbox" name="remove_cover" value="1"> <?php echo $e($t('Remove the cover')); ?></label></div>
                 <?php } ?>
             </div>
-            <div class="ebk-field"><label for="ebk-due"><?php echo $e($t('Due date for required reading (optional)')); ?></label><input type="date" id="ebk-due" name="due_date" value="<?php echo $e($val('due_date')); ?>"><small><?php echo $e($t('Shown to the people the book is assigned to.')); ?></small></div>
         </div>
 
         <div class="ebk-checks">

@@ -39,9 +39,9 @@ class ComposerStaticInit_tangerine365
         ),
         'T' =>
         array (
-            'Tangerine365\\' => 13,
             'Twig\\Extra\\String\\' => 18,
             'Twig\\' => 5,
+            'Tangerine365\\' => 13,
         ),
         'S' =>
         array (
@@ -105,7 +105,6 @@ class ComposerStaticInit_tangerine365
         ),
         'F' =>
         array (
-            'Tangerine365\\' => 9,
             'Firebase\\JWT\\' => 13,
         ),
         'E' =>
@@ -149,6 +148,10 @@ class ComposerStaticInit_tangerine365
         'Twig\\' =>
         array (
             0 => __DIR__ . '/..' . '/twig/twig/src',
+        ),
+        'Tangerine365\\' =>
+        array (
+            0 => __DIR__ . '/../..' . '/',
         ),
         'Symfony\\Polyfill\\Uuid\\' =>
         array (
@@ -317,10 +320,6 @@ class ComposerStaticInit_tangerine365
         'Laminas\\Code\\' =>
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-code/src',
-        ),
-        'Tangerine365\\' =>
-        array (
-            0 => __DIR__ . '/../..' . '/',
         ),
         'Firebase\\JWT\\' =>
         array (

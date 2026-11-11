@@ -47,6 +47,11 @@ class SettingAdm extends Model
     // Main options sections that customise the look of a tenant: appearance, homepage, logo and favicon
     private const CUSTOMIZATION_PACKS = ['appearace_settings', 'appearance_settings', 'homepage_settings', 'background_sett', 'logo_and_favicon', 'logo_favicon'];
 
+    // logo settings shown as preview cards (Change / Remove); login_page_bg keeps its plain file field
+    private const BRAND_IMAGES = ['main_logo', 'secondary_logo', 'favicon'];
+
+    private static $brandingAssetsPrinted = false;
+
     // User options packs that make no sense on 1Gov: password rules and self-registration
     private const ONEGOV_HIDDEN_USER_PACKS = ['password', 'register'];
 
@@ -815,6 +820,10 @@ class SettingAdm extends Model
                         );
                         break;
                     case 'color':
+                        if ($pack === 'appearace_settings' || $pack === 'appearance_settings') {
+                            echo $this->colorField(Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins), $var_name, (string) $var_value);
+                            break;
+                        }
                         echo Form::getTextfield(
                             Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
                             $var_name,
@@ -829,6 +838,10 @@ class SettingAdm extends Model
                         break;
                     case 'logo':
                         $extra_info = !empty($extra_info) ? (int)$extra_info : 5;
+                        if (in_array($var_name, self::BRAND_IMAGES, true)) {
+                            echo $this->brandImageCard(Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins), $var_name, (string) $var_value, $extra_info);
+                            break;
+                        }
                         $other_param = ($var_name == 'login_page_bg' ? 'accept=".jpg,.jpeg,.png"' : 'accept=".png"');
                         $other_after = '<br><p style="color:red;">The allowed file extensions are: <strong>(' . ($var_name == 'login_page_bg' ? '*.jpg, *.jpeg, *.png' : '*.png') . ')</strong></p>';
                         echo Form::getFilefield2(
@@ -1187,6 +1200,19 @@ class SettingAdm extends Model
                     $new_value = $this->uploadLogo($var_name);
                     if ($new_value === false || empty($new_value)) {
                         $skip = true;
+                        // Remove on the settings page clears the setting only: the file may still be linked elsewhere (Tangerinelive)
+                        if ($new_value === '' && !empty($_POST['remove_logo'][$var_name]) && in_array($var_name, self::BRAND_IMAGES, true)) {
+                            $skip = false;
+                        }
+                    }
+                    break;
+                case 'color':
+                    $new_value = self::validColor((string) ($_POST['option'][$var_name] ?? ''));
+                    if ($new_value === null) {
+                        // never written to the page's CSS unchecked: keep the saved color
+                        $skip = true;
+                        $re = false;
+                        $auditFailed[] = $var_name;
                     }
                     break;
                 default:
@@ -1227,6 +1253,103 @@ class SettingAdm extends Model
 
 
         return $re;
+    }
+
+    /**
+     * A color setting is written straight into the page's CSS (Layout::getVariablesDef), so only
+     * empty, hex (#abc, #aabbcc, #aabbccdd, with or without #) and rgb()/rgba() values are accepted.
+     *
+     * @return string|null the trimmed value, or null when it is not a color
+     */
+    public static function validColor(string $value): ?string
+    {
+        $value = trim($value);
+        if ($value === '' || preg_match('/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value)) {
+            return $value;
+        }
+        if (!preg_match('/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d*\.?\d+)\s*)?\)$/i', $value, $m)) {
+            return null;
+        }
+
+        return max($m[1], $m[2], $m[3]) <= 255 && (!isset($m[4]) || (float) $m[4] <= 1) ? $value : null;
+    }
+
+    /** Script, stylesheet and color picker library of the Appearance and Logo & Favicon sections, printed once. */
+    private function brandingAssets(): string
+    {
+        if (self::$brandingAssetsPrinted) {
+            return '';
+        }
+        self::$brandingAssetsPrinted = true;
+        $version = static function (string $file): string {
+            $path = _templates_ . '/' . getDefaultTemplate() . '/' . $file;
+
+            return is_file($path) ? (string) filemtime($path) : '1';
+        };
+
+        return '<link rel="stylesheet" href="' . Layout::path() . 'style/settings-branding.css?v=' . $version('style/settings-branding.css') . '">'
+            // iro.js 5.5.2 (MPL 2.0), kept in addons/iro
+            . '<script src="' . \Tangerine365\lib\Get::rel_path('base') . '/addons/iro/iro.min.js?v=5.5.2"></script>'
+            . '<script src="' . Layout::path() . 'script/settings-branding.js?v=' . $version('script/settings-branding.js') . '"></script>';
+    }
+
+    /** One Appearance row: swatch, value (HEX or RGBA display), picker button and opacity; option[...] always posts rgba(). */
+    private function colorField(string $label, string $name, string $value): string
+    {
+        $e = static fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+        $id = 'color_' . $e($name);
+
+        return $this->brandingAssets()
+            . '<div class="color-row" data-color-row data-css-var="--' . $e(str_replace('_', '-', $name)) . '">'
+            . '<label class="color-row__label" for="' . $id . '_text">' . $label . '</label>'
+            . '<div class="color-row__controls">'
+            . '<button type="button" class="color-row__swatch" data-color-open aria-label="' . $e(strip_tags($label)) . ': open color picker"><span></span></button>'
+            . '<input type="text" class="form-control color-row__text" id="' . $id . '_text" autocomplete="off" spellcheck="false" placeholder="Not set" aria-describedby="' . $id . '_err">'
+            . '<input type="hidden" name="option[' . $e($name) . ']" value="' . $e($value) . '" data-color-value>'
+            . '<span class="color-row__alpha" data-color-alpha title="Opacity">100%</span>'
+            . '<button type="button" class="color-row__pick" data-color-open aria-label="' . $e(strip_tags($label)) . ': open color picker"><i data-lucide="pipette"></i></button>'
+            . '</div>'
+            . '<div class="color-row__error" id="' . $id . '_err" role="alert"></div>'
+            . '</div>';
+    }
+
+    /** One Logo & Favicon card: saved image or placeholder, Change (picked file previewed until saved) and Remove. */
+    private function brandImageCard(string $label, string $name, string $value, int $maxMb): string
+    {
+        $e = static fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+        // the same limit the plain file field shows (Form::getFilefield2)
+        $maxMb = min(array_filter([intval(ini_get('post_max_size')), intval(ini_get('upload_max_filesize')), $maxMb])) ?: $maxMb;
+
+        $src = '';
+        if ($value !== '' && basename($value) === $value) {
+            if (fsMethod()) {
+                $src = \Tangerine365\lib\Get::cfg('fsfilepath') . '/common/brands/' . $value;
+            } elseif (is_file(_files_ . '/common/brands/' . $value)) {
+                // same file name on every upload: the modification time keeps the browser from showing the old one
+                $src = \Tangerine365\lib\Get::rel_path('base') . '/' . _folder_files_ . '/common/brands/' . rawurlencode($value) . '?v=' . filemtime(_files_ . '/common/brands/' . $value);
+            }
+        }
+        $plainLabel = $e(strip_tags($label));
+
+        return $this->brandingAssets()
+            . '<div class="brand-card" data-brand-card data-label="' . $plainLabel . '" data-max-mb="' . $maxMb . '">'
+            . '<div class="brand-card__meta">'
+            . '<strong>' . $label . '</strong>'
+            . '<span>(Max. ' . $maxMb . ' Mb)</span>'
+            . '<span class="brand-card__allowed">Allowed: *.png</span>'
+            . '<span class="brand-card__status" data-brand-status role="status"></span>'
+            . '</div>'
+            . '<div class="brand-card__preview' . ($name === 'favicon' ? ' brand-card__preview--icon' : '') . '">'
+            . '<img src="' . $e($src) . '" alt="' . $plainLabel . ' preview" data-brand-img data-saved="' . $e($src) . '"' . ($src === '' ? ' hidden' : '') . '>'
+            . '<span class="brand-card__empty" data-brand-empty' . ($src === '' ? '' : ' hidden') . '><i data-lucide="image-off"></i>No image</span>'
+            . '</div>'
+            . '<div class="brand-card__actions">'
+            . '<button type="button" class="brand-btn brand-btn--change" data-brand-change><i data-lucide="pencil"></i> Change</button>'
+            . '<button type="button" class="brand-btn brand-btn--remove" data-brand-remove' . ($value === '' ? ' hidden' : '') . '><i data-lucide="trash-2"></i> Remove</button>'
+            . '</div>'
+            . '<input type="file" name="option[' . $e($name) . ']" accept=".png" data-brand-file hidden>'
+            . '<input type="hidden" name="remove_logo[' . $e($name) . ']" value="" data-brand-remove-flag>'
+            . '</div>';
     }
 
     public function uploadLogo($logotype)

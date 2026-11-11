@@ -11,7 +11,7 @@ use Doctrine\Migrations\AbstractMigration;
  * Texts that the Dashboard settings page asked for and the Language management did not have (the page then showed the key written in small letters:
  * "dashboard", "dashboard layout caption"). Nothing is changed when a key already exists.
  */
-final class Version20261110000001 extends AbstractMigration
+final class Version20261110000002 extends AbstractMigration
 {
     /** module, key, English text */
     public const TEXTS = [

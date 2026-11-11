@@ -13,7 +13,6 @@ A library of books (PDF and EPUB) for every learner of the company, read in the 
 * **PDF:** pdf.js (Mozilla, Apache-2.0, shipped in `assets/vendor/pdfjs`, no outside link), one page at a time, zoom, swipe on phones.
 * **EPUB:** read on the server (`src/Service/EpubReader.php`): the browser gets one safe chapter at a time, with a table of contents and a text size. Scripts, styles, frames, forms, SVG, every attribute except a picture's source and an outside link's address are dropped; a link inside the book is not followed; a path is checked against the zip, never the disk.
 * **Progress:** the page (PDF) or chapter (EPUB) is saved a moment after each turn, the percent is worked out on the server, reaching the last page or chapter finishes the book (once; going back does not undo it).
-* **Name over the pages:** a book can have the reader's name written faintly over its pages (setting `ebooks_watermark` and a switch on the book). It is a deterrent, not a lock; the same is true of the download switch. The upload screen says so.
 
 ## Bulk upload
 

@@ -58,7 +58,6 @@ foreach ($categories as $c) {
             </div>
             <div class="ebk-checks">
                 <label><input type="checkbox" id="ebk-b-download"> <?php echo $e($t('Learners may download the files')); ?></label>
-                <label><input type="checkbox" id="ebk-b-watermark" checked<?php echo $watermarkAllowed ? '' : ' disabled'; ?>> <?php echo $e($t('Write the reader\'s name faintly over the pages')); ?></label>
             </div>
             <p id="ebk-b-summary" class="ebk-muted" role="status" aria-live="polite"></p>
             <div class="ebk-formactions">

@@ -172,8 +172,6 @@
         data.append('status', item.status_.value);
         data.append('batch', batch);
         if (document.getElementById('ebk-b-download').checked) { data.append('allow_download', '1'); }
-        var mark = document.getElementById('ebk-b-watermark');
-        if (mark.checked && !mark.disabled) { data.append('watermark', '1'); }
         data.append('token', root.getAttribute('data-token') || '');
         data.append('authentic_request', root.getAttribute('data-signature') || '');
         return fetch(root.getAttribute('data-url'), { method: 'POST', body: data, credentials: 'same-origin' })

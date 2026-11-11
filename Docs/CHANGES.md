@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-11 — Ebooks 1.1.9: the reader's name over the pages is removed
+
+**What.** The option "Write the reader's name faintly over the pages" is gone from the book form, from Bulk upload and from the plugin Settings, and the reader never writes a name over the pages any more (books that had it on no longer show it). The database column and the old setting stay in place, unused.
+
+**Where.** `plugins/Ebooks`: `edit.php`, `bulk.php`, `settings.php`, `assets/bulk.js`, `EbooksAdmController.php`, `src/Support/Settings.php`, `README.md`, `translations`, `manifest.xml` (1.1.9). **Database / audit log.** No change.
+
+**Go-live.** Press **Update** on Ebooks (1.1.9).
+
+**Tested.** Plugin checks pass. **Not tested:** the reader in the browser after the change, the Settings and Bulk upload pages.
+
 ## 2026-11-11 — Ebooks 1.1.8: free reading (no due date), one tick for visibility, a recently-read shelf for learners
 
 **What.** (1) **No due date any more**: the field is gone from the book form, the Required reading tab, the cards and the learner's book page (the database column stays, unused). Required reading now only adds a *Required* label for the people or groups added. (2) **Visibility is one tick box**, *Visible to all users*, on the book form (replaces the Draft/Published choice): ticked = every user can see and read the book, unticked = no user sees it (the list still shows Published/Draft). (3) **Learner page:** the *Assigned to you* section is removed; *Recently read* (books the person has started and not finished, newest first) is one row that scrolls sideways, and *All books* is the grid below it. (4) The *Choose people* button is *Add* (1.1.7).

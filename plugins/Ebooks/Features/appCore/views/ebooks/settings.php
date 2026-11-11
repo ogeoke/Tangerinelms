@@ -21,10 +21,6 @@ echo getContentHeader($t('Ebooks settings'), [['label' => $t('Contents')], ['lab
                 <small><?php echo $e($t('Off hides the library and every book from learners. Nothing is deleted.')); ?></small>
             </div>
             <div class="ebk-field">
-                <label for="ebk-s-watermark"><?php echo $e($t('Reader\'s name over the pages')); ?></label>
-                <select id="ebk-s-watermark" name="ebooks_watermark"><option value="on"<?php echo $values['ebooks_watermark'] === 'on' ? ' selected' : ''; ?>><?php echo $e($t('Allowed (each book chooses)')); ?></option><option value="off"<?php echo $values['ebooks_watermark'] === 'off' ? ' selected' : ''; ?>><?php echo $e($t('Never')); ?></option></select>
-            </div>
-            <div class="ebk-field">
                 <label for="ebk-s-max"><?php echo $e($t('Biggest file (megabytes)')); ?></label>
                 <input type="number" id="ebk-s-max" name="ebooks_max_mb" min="1" max="500" value="<?php echo $e($values['ebooks_max_mb']); ?>">
                 <small><?php echo $e($t('The server may accept less: it has its own upload limit.')); ?></small>

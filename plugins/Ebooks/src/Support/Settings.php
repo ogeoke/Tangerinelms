@@ -42,6 +42,6 @@ final class Settings
     /** whether a learner's name is written faintly over the pages of a book that has the watermark on (a deterrent, not a protection) */
     public static function watermarkAllowed(): bool
     {
-        return self::get('ebooks_watermark', 'on') === 'on';
+        return false;   // the reader's name over the pages was removed: an administrator no longer has the option
     }
 }

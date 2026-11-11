@@ -34,7 +34,6 @@
                 <key id="ebooks&amp;_EBK_ADDED_F29DDB" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Added]]></key>
                 <key id="ebooks&amp;_EBK_ALL_B1C94C" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[All]]></key>
                 <key id="ebooks&amp;_EBK_ALL_BOOKS_7AA15E" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[All books]]></key>
-                <key id="ebooks&amp;_EBK_ALLOWED_EACH_BOOK_CHOOSES_53E545" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Allowed (each book chooses)]]></key>
                 <key id="ebooks&amp;_EBK_APPLY_9639E3" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Apply]]></key>
                 <key id="ebooks&amp;_EBK_ASSIGNED_TO_1668A7" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Assigned to]]></key>
                 <key id="ebooks&amp;_EBK_AUTHOR_A51774" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Author]]></key>
@@ -90,7 +89,6 @@
                 <key id="ebooks&amp;_EBK_LOADING_8524DE" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Loading...]]></key>
                 <key id="ebooks&amp;_EBK_MORE_ACTIONS_284716" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[More actions]]></key>
                 <key id="ebooks&amp;_EBK_NAME_49EE30" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Name]]></key>
-                <key id="ebooks&amp;_EBK_NEVER_6E7B34" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Never]]></key>
                 <key id="ebooks&amp;_EBK_NEW_CATEGORY_52015A" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[New category]]></key>
                 <key id="ebooks&amp;_EBK_NEXT_10AC3D" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Next]]></key>
                 <key id="ebooks&amp;_EBK_NO_BOOK_MATCHES_YOUR_SEARCH_B885F8" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[No book matches your search]]></key>
@@ -118,7 +116,6 @@
                 <key id="ebooks&amp;_EBK_PUT_IN_A_CATEGORY_48A1AC" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Put in a category]]></key>
                 <key id="ebooks&amp;_EBK_READ_7A1A5F" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Read]]></key>
                 <key id="ebooks&amp;_EBK_READ_AGAIN_71881C" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Read again]]></key>
-                <key id="ebooks&amp;_EBK_READER_S_NAME_OVER_THE_PAGES_432A87" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Reader's name over the pages]]></key>
                 <key id="ebooks&amp;_EBK_READERS_30B182" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Readers]]></key>
                 <key id="ebooks&amp;_EBK_RECENTLY_READ_0050AE" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Recently read]]></key>
                 <key id="ebooks&amp;_EBK_REMOVE_1063E3" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Remove]]></key>
@@ -207,7 +204,6 @@
                 <key id="ebooks&amp;_EBK_VISIBLE_TO_ALL_USERS_B46926" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Visible to all users]]></key>
                 <key id="ebooks&amp;_EBK_WAITING_5706DE" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Waiting]]></key>
                 <key id="ebooks&amp;_EBK_WHO_IS_READING_481875" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Who is reading]]></key>
-                <key id="ebooks&amp;_EBK_WRITE_THE_READER_S_NAME_FAINTLY_3C7A9D" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[Write the reader's name faintly over the pages]]></key>
                 <key id="ebooks&amp;_EBK_YOU_ARE_AT_PERCENT_C32392" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[You are at {percent}%.]]></key>
                 <key id="ebooks&amp;_EBK_YOU_CAN_ADD_UP_TO_MAX_BOOKS_AT_A_3153E6" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[You can add up to {max} books at a time. PDF or EPUB, up to {mb} MB each.]]></key>
                 <key id="ebooks&amp;_EBK_YOU_CAN_ADD_UP_TO_MAX_BOOKS_AT_A_6AB0DB" attributes="" save_date="2026-11-11 00:00:00"><![CDATA[You can add up to {max} books at a time. Start a new bulk upload for the others.]]></key>

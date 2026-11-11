@@ -64,7 +64,6 @@ echo getContentHeader($isNew ? $t('Add a book') : $t('Edit the book'), [['label'
 
         <div class="ebk-checks">
             <label><input type="checkbox" name="allow_download" value="1"<?php echo $val('allow_download', 0) ? ' checked' : ''; ?>> <?php echo $e($t('Learners may download the file')); ?></label>
-            <label><input type="checkbox" name="watermark" value="1"<?php echo $val('watermark', 1) ? ' checked' : ''; ?><?php echo $watermarkAllowed ? '' : ' disabled'; ?>> <?php echo $e($t('Write the reader\'s name faintly over the pages')); ?></label>
         </div>
 
         <div class="ebk-formactions">

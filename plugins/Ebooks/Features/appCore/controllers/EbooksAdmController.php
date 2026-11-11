@@ -24,7 +24,7 @@ class EbooksAdmController extends AdmController
 {
     public $name = 'ebooks';
 
-    private const SETTINGS = ['ebooks_enabled' => 'enum', 'ebooks_max_mb' => 'mb', 'ebooks_storage_mb' => 'space', 'ebooks_watermark' => 'enum'];
+    private const SETTINGS = ['ebooks_enabled' => 'enum', 'ebooks_max_mb' => 'mb', 'ebooks_storage_mb' => 'space'];
 
     public function init()
     {
@@ -456,7 +456,7 @@ class EbooksAdmController extends AdmController
 
     private function settingValues(): array
     {
-        return ['ebooks_enabled' => Settings::enabled() ? 'on' : 'off', 'ebooks_max_mb' => (string)Settings::maxMb(), 'ebooks_storage_mb' => (string)Settings::storageMb(), 'ebooks_watermark' => Settings::watermarkAllowed() ? 'on' : 'off'];
+        return ['ebooks_enabled' => Settings::enabled() ? 'on' : 'off', 'ebooks_max_mb' => (string)Settings::maxMb(), 'ebooks_storage_mb' => (string)Settings::storageMb()];
     }
 
     private function can(string $permission): bool

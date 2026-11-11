@@ -12,6 +12,7 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
 ?>
 <div class="ebk ebk-admin">
     <p><a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/show"><i data-lucide="arrow-left" aria-hidden="true"></i> <?php echo $e($t('Back to the books')); ?></a></p>
+    <?php $tabBookId = (int)$book['id']; $tabActive = 'view'; include __DIR__ . '/_tabs.php'; ?>
     <div class="ebk-card ebk-detail">
         <div class="ebk-detail-cover">
             <?php if ($book['cover_key'] !== null) { ?><img src="index.php?r=adm/ebooks/cover&amp;id=<?php echo (int)$book['id']; ?>" alt=""><?php } else { ?><i data-lucide="book-open" aria-hidden="true"></i><?php } ?>
@@ -27,11 +28,6 @@ $statusLabel = ['draft' => $t('Draft'), 'published' => $t('Published')];
             </dl>
             <?php if ($book['description'] !== '') { ?><p><?php echo nl2br($e($book['description'])); ?></p><?php } ?>
             <div class="ebk-detail-actions">
-                <?php if ($canManage) { ?>
-                    <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/edit&amp;id=<?php echo (int)$book['id']; ?>"><i data-lucide="pencil" aria-hidden="true"></i> <?php echo $e($t('Edit')); ?></a>
-                    <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/assign&amp;id=<?php echo (int)$book['id']; ?>"><i data-lucide="calendar-check" aria-hidden="true"></i> <?php echo $e($t('Required reading')); ?></a>
-                <?php } ?>
-                <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/readers&amp;id=<?php echo (int)$book['id']; ?>"><i data-lucide="users" aria-hidden="true"></i> <?php echo $e($t('Readers')); ?></a>
                 <?php if ($canManage) { ?>
                     <form method="post" action="index.php?r=adm/ebooks/<?php echo $book['status'] === 'published' ? 'unpublish' : 'publish'; ?>" class="ebk-inline">
                         <input type="hidden" name="token" value="<?php echo $e($token); ?>"><?php echo $signature; ?>

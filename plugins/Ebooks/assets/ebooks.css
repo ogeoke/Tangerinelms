@@ -221,3 +221,10 @@ td.ebk-rowactions .forma-button[data-ebk-edit] { margin-right: 6px; }
 .ebk-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .ebk-detail-actions .forma-button, .ebk-detail-actions .ebk-inline { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
 .ebk-detail-actions svg, .ebk-detail-actions i { width: 16px; height: 16px; flex: none; }
+
+/* the tabs of one book */
+.ebk-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px; border-bottom: 1px solid var(--ebk-line); }
+.ebk-tab { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; margin-bottom: -1px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; color: var(--ebk-muted); font-weight: 600; text-decoration: none; }
+.ebk-tab:hover { color: var(--color-primary, #3f6a2b); background: #f4f8f3; }
+.ebk-tab.is-active { color: var(--color-primary, #3f6a2b); background: #fff; border-color: var(--ebk-line); border-bottom: 1px solid #fff; }
+.ebk-tab svg, .ebk-tab i { width: 16px; height: 16px; flex: none; }

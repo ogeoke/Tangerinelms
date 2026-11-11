@@ -20,6 +20,7 @@ echo getContentHeader($isNew ? $t('Add a book') : $t('Edit the book'), [['label'
 ?>
 <div class="ebk ebk-admin">
     <p><a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/show"><i class="ti ti-arrow-left" aria-hidden="true"></i> <?php echo $e($t('Back to the books')); ?></a></p>
+    <?php if (!$isNew) { $tabBookId = (int)$book['id']; $tabActive = 'edit'; include __DIR__ . '/_tabs.php'; } ?>
     <?php foreach ($errors as $error) { ?><div class="ebk-flash is-error" role="alert"><?php echo $e($error); ?></div><?php } ?>
 
     <form method="post" action="index.php?r=adm/ebooks/save" enctype="multipart/form-data" class="ebk-card ebk-form">

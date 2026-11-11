@@ -14,6 +14,7 @@ echo getContentHeader($t('Required reading'), [['label' => $t('Contents')], ['la
         <a class="forma-button forma-button-v1" href="index.php?r=adm/ebooks/show"><i class="ti ti-arrow-left" aria-hidden="true"></i> <?php echo $e($t('Back to the books')); ?></a>
         <a class="forma-button" href="<?php echo $e($selectorUrl); ?>"><?php echo $e($t('Choose people')); ?></a>
     </div>
+    <?php $tabBookId = (int)$book['id']; $tabActive = 'assign'; include __DIR__ . '/_tabs.php'; ?>
     <?php if (!empty($message)) { ?><div class="ebk-flash<?php echo !empty($message['error']) ? ' is-error' : ''; ?>" role="status"><?php echo $e($message['text']); ?></div><?php } ?>
     <?php if ($book['status'] !== 'published') { ?><div class="ebk-flash is-info" role="note"><?php echo $e($t('This book is a draft: assigned people do not see it until you publish it.')); ?></div><?php } ?>
 

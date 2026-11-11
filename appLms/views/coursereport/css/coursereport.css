@@ -692,3 +692,156 @@ table.table-bordered.dataTable tbody td {
         align-self: flex-start;
     }
 }
+
+/* detail tab */
+.gb-filters {
+    align-items: flex-end;
+    gap: 12px 16px;
+}
+
+.gb-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    font-weight: 600;
+    font-size: 12px;
+    color: #4a5560;
+}
+
+.gb-field select,
+.gb-filters .filter {
+    min-width: 160px;
+    width: auto !important;
+    height: 38px !important;
+    padding: 6px 10px;
+    border: 1px solid #cfd5db;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1f2933;
+    position: static !important;
+}
+
+.gb-search {
+    display: flex;
+    flex: 1 1 340px;
+    gap: 8px;
+    align-items: center;
+    min-width: 260px;
+}
+
+.gb-search .form-control {
+    flex: 1 1 auto;
+    height: 38px;
+    border-radius: 8px;
+}
+
+.gb-search .forma-button {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.gb-export {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: #fff !important;
+    font-weight: 600;
+    text-decoration: none !important;
+    margin-left: auto;
+}
+
+.gb-export:hover {
+    filter: brightness(1.12);
+    color: #fff !important;
+}
+
+.gb-export .lucide {
+    width: 18px;
+    height: 18px;
+}
+
+.gb-table-details thead th {
+    cursor: default;
+}
+
+.gb-table-details .gb-name,
+.gb-table-details td.student__name {
+    text-align: left;
+    font-weight: 600;
+    min-width: 170px;
+}
+
+.gb-table-details td.student__info {
+    text-align: left;
+    color: #4a5560;
+    word-break: break-word !important;
+}
+
+.gb-table-details td.student__test-result,
+.gb-table-details td.student__total-result {
+    white-space: nowrap;
+}
+
+.gb-table-details td > span,
+.gb-table-details td > a {
+    font-weight: 600;
+}
+
+.gb-table-details td .lucide-check {
+    color: #1a7f37;
+    width: 18px;
+    height: 18px;
+}
+
+.gb-table-details thead select {
+    width: 100%;
+    min-width: 150px;
+    font-size: 13px;
+}
+
+.final-buttons-container {
+    display: inline-flex;
+    gap: 6px;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+.final-buttons-container a.gb-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #d5d9de;
+    border-radius: 8px;
+    background: #fff;
+    color: #36414c;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.final-buttons-container a.gb-icon:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: #f3f8f0;
+}
+
+.final-buttons-container .lucide {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 767px) {
+    .gb-export {
+        margin-left: 0;
+    }
+    .gb-search {
+        flex-basis: 100%;
+    }
+}

@@ -349,7 +349,7 @@ class Man_Course
 
     public function courseExists($idCourse)
     {
-        $query = "SELECT idCourse FROM %lms_course WHERE idCourse = '" . $idCourse . "'";
+        $query = 'SELECT idCourse FROM %lms_course WHERE idCourse = ' . (int) $idCourse;
         $re = sql_query($query);
 
         return sql_num_rows($re) > 0;

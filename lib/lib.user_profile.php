@@ -1503,6 +1503,22 @@ class UserProfileViewer
   
   private function getNewProfileView()
   {
+      if (function_exists('use1GovBranding') && use1GovBranding()) {
+          // 1Gov: complete profile page (lib/lib.onegov_profile.php), same data and edit actions
+          require_once _base_ . '/lib/lib.onegov_profile.php';
+          $og = new OneGovProfile($this);
+          $self = (int) $this->getViewer() === (int) $this->_id_user;
+          $crumbs = $self
+              ? [['label' => 'Settings'], ['label' => 'User Profile']]
+              : [['label' => 'Users'], ['label' => 'User Management', 'url' => 'index.php?r=adm/usermanagement/show'], ['label' => trim($this->user_info[ACL_INFO_FIRSTNAME] . ' ' . $this->user_info[ACL_INFO_LASTNAME]) ?: $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID])]];
+          $badges = '';
+          if (\PluginManager::is_plugin_active('Tiga')) {
+              $badges = '<section class="og-prof__card og-prof__card--wide">' . $this->renderBadgesTab() . '</section>';
+          }
+
+          return getContentHeader($self ? 'User Profile' : 'User profile', $crumbs) . $og->page($badges);
+      }
+
       $username = $this->resolveUsername();
       // $profile_label = $this->_lang->def('_PROFILE') ?? 'User Profile';
   
@@ -2913,6 +2929,13 @@ class UserProfileViewer
    */
   public function getUserInfoModUi()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->editProfile();
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.preference.php';
 
@@ -3050,6 +3073,13 @@ class UserProfileViewer
 
   public function getProfileDetailGui()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->details();
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.preference.php';
 
@@ -3289,6 +3319,13 @@ class UserProfileViewer
    */
   public function getUserPwdModUi()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->password();
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.password.php';
 
@@ -3417,6 +3454,13 @@ class UserProfileViewer
 
   public function modAvatarGui()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->avatar((int) $this->max_dim_avatar);
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.preference.php';
 
@@ -3503,6 +3547,13 @@ class UserProfileViewer
 
   public function modUserPolicyGui()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->policy();
+    }
+
     require_once _base_ . '/lib/lib.form.php';
 
     $this->loadUserData($this->_id_user);

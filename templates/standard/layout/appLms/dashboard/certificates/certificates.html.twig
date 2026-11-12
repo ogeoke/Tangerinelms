@@ -2,6 +2,45 @@
 
 {% block content %}
 	{% import "helper/helper.html.twig" as helper %}
+	{% if Util_use1GovBranding() %}
+	{# 1Gov: one panel like My Courses; the same certificates, permission, download and generate actions #}
+	{% set og_title = block.data.title is empty ? Lang_translate('_DASHBOARDBLOCKCERTIFICATELMS','dashboard') : block.data.title %}
+	<div class="{{ helper.column_class(block.type)|trim }}" id="certificates-block">
+		<section class="og-panel og-dash-list" aria-labelledby="og-dash-certs-title">
+			<header class="og-panel__head">
+				<div>
+					<h2 class="og-panel__title" id="og-dash-certs-title">{{ og_title }}{% if block.perm and block.certificates %} <span class="og-count">{{ block.certificates|length }}</span>{% endif %}</h2>
+				</div>
+				<div class="og-panel__actions"><a href="{{ block.link }}" class="btn btn-default btn-sm">View All</a></div>
+			</header>
+			{% if not block.perm %}
+				<div class="og-empty og-empty--compact"><span class="og-empty__icon"><i data-lucide="lock" aria-hidden="true"></i></span><p class="og-empty__text">{{ block.data.alternative_text }}</p></div>
+			{% elseif block.certificates and block.certificates|length > 0 %}
+				<ul class="og-dash-list__items">
+				{% for certificate in block.certificates %}
+					<li class="og-dash-list__item">
+						<span class="og-dash-list__icon" aria-hidden="true"><i data-lucide="award"></i></span>
+						<div class="og-dash-list__body">
+							<p class="og-dash-list__title">{{ certificate.course_name }}</p>
+							<p class="og-dash-list__meta">{% if certificate.on_date %}Issued {{ certificate.on_date|date("d-m-Y") }}{% else %}Not issued yet{% endif %}</p>
+						</div>
+						<div class="og-dash-list__actions">
+							{% if certificate.on_date %}
+								<button type="button" class="btn btn-default btn-sm" onclick="download_certificate({{ user.getIdSt() }}, {{ certificate.id_course }}, {{ certificate.id_certificate }}, 'pdf');" aria-label="Download {{ certificate.course_name }} certificate as PDF"><i data-lucide="file-text" aria-hidden="true"></i> PDF</button>
+								<button type="button" class="btn btn-default btn-sm" onclick="download_certificate({{ user.getIdSt() }}, {{ certificate.id_course }}, {{ certificate.id_certificate }}, 'png');" aria-label="Download {{ certificate.course_name }} certificate as PNG"><i data-lucide="file-image" aria-hidden="true"></i> PNG</button>
+							{% else %}
+								<a class="btn btn-primary btn-sm" href="?r=mycertificate/generateCert&amp;id_certificate={{ certificate.id_certificate }}&amp;id_course={{ certificate.id_course }}&amp;redirect_to_dashboard=1"><i data-lucide="file-text" aria-hidden="true"></i> {{ Lang_translate('_GENERATE', 'certificate') }}</a>
+							{% endif %}
+						</div>
+					</li>
+				{% endfor %}
+				</ul>
+			{% else %}
+				<div class="og-empty og-empty--compact"><span class="og-empty__icon"><i data-lucide="award" aria-hidden="true"></i></span><p class="og-empty__title">No certificates yet</p><p class="og-empty__text">{{ Lang_translate('_DASHBOARD_BLOCKCERTIFICATES_NO_RECORDS', 'dashboard') }}</p></div>
+			{% endif %}
+		</section>
+	</div>
+	{% else %}
 	<div class="{{ helper.column_class(block.type)|trim }}" id="certificates-block">
 		<div class="box bg-transparent no-shadow mb-20">
 			<div class="box-header no-border pb-0">
@@ -87,6 +126,7 @@
 			{% endif %}
 		{% endif %}
 	</div>
+	{% endif %}
 
 	<script>
 		function genCertificate(id_course, id_certificate) {

@@ -1266,6 +1266,16 @@ if(!function_exists('is1Gov')){
     }
 }
 
+if (!function_exists('use1GovBranding')) {
+    /** The 1Gov look (theme, shell, learner screens): a 1Gov instance reached through the portal, or a dev environment. */
+    function use1GovBranding(): bool
+    {
+        $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+
+        return is1Gov() && (is1GovSource() || in_array($appEnvironment, ['dev', 'development', 'local'], true));
+    }
+}
+
 if (!function_exists('is1GovDisabledModule')) {
     /**
      * Modules switched off on 1Gov: Inbox (message) and Calendar are covered by Gov email / Gov Calendar,

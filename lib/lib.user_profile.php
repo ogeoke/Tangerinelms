@@ -1509,10 +1509,10 @@ class UserProfileViewer
       $header = $this->renderProfileHeader($username);
       $stats = $this->renderStats();
       $tabs = $this->renderTabs();
+      // 1Gov: breadcrumb follows the sidebar group (Settings)
+      $og_up = function_exists('use1GovBranding') && use1GovBranding();
       $contentHeader = getContentHeader('User Profile',
-      [
-        ['label' => 'User Profile'],
-      ]);;
+        array_merge($og_up ? [['label' => 'Settings']] : [], [['label' => 'User Profile']]));
   
       return <<<HTML
         {$contentHeader}
@@ -2920,10 +2920,11 @@ class UserProfileViewer
 
     $preference = new UserPreferences($this->_user_profile->getIdUser());
 
-    $getContentHeader= getContentHeader('Edit Profile', [
+    $getContentHeader= getContentHeader('Edit Profile', array_merge(
+      function_exists('use1GovBranding') && use1GovBranding() ? [['label' => 'Settings']] : [], [
       ['label' => 'User Profile', 'url' => 'index.php?r=lms/profile/show'],
       ['label' => 'Edit Profile'],
-    ]);
+    ]));
 
     $html = $getContentHeader . '<div class="box">
     <div class="up_user_info box-body">'

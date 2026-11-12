@@ -5,7 +5,14 @@ include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 $certIcon = static function (string $name): string {
     return '<i data-lucide="' . $name . '" aria-hidden="true"></i>';
 };
-echo '<div class="cert-head"><h1 class="cert-heading">' . Lang::t('_MY_CERTIFICATE', 'certificate') . '</h1><p class="cert-subtitle">' . Lang::t('_CERT_PAGE_SUBTITLE', 'certificate') . '</p></div>';
+$onegov = use1GovBranding();
+if ($onegov) {
+    // 1Gov My Certificates (Gov Knowledge learner design, page 7)
+    echo getContentHeader('My Certificates', [['label' => 'Achievements'], ['label' => 'Certificates']], 'View your certificates and download a copy.',
+        [['label' => 'My Skills', 'url' => 'index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse', 'class' => 'btn og-btn-link', 'icon' => $certIcon('badge-check')]]);
+} else {
+    echo '<div class="cert-head"><h1 class="cert-heading">' . Lang::t('_MY_CERTIFICATE', 'certificate') . '</h1><p class="cert-subtitle">' . Lang::t('_CERT_PAGE_SUBTITLE', 'certificate') . '</p></div>';
+}
 
 $cert_columns = [
     ['key' => 'on_date', 'label' => Lang::t('_DATE'), 'className' => 'min-cell', 'sortable' => true],
@@ -18,7 +25,8 @@ $cert_columns = [
 
 // tabs
 $selected_tab = Tangerine365\lib\Get::req('current_tab', DOTY_STRING, 'cert');
-$tabs_header = '<ul class="nav nav-tabs cert-tabs" role="tablist">'
+// 1Gov: a segmented control; style_override.css styles .nav-tabs.cert-tabs with !important throughout
+$tabs_header = '<ul class="' . ($onegov ? 'nav og-cert-tabs' : 'nav nav-tabs cert-tabs') . '" role="tablist">'
     . '<li role="presentation" class="' . ($selected_tab == 'cert' ? 'active' : '') . '"><a href="#cert" aria-controls="cert" role="tab" data-toggle="tab">' . $certIcon('award') . ' <em>' . Lang::t('_CERT_TAB_CERTS', 'certificate') . '</em></a></li>'
     . '<li role="presentation" class="' . ($selected_tab == 'meta' ? 'active' : '') . '"><a href="#meta" aria-controls="meta" role="tab" data-toggle="tab">' . $certIcon('file-text') . ' <em>' . Lang::t('_CERT_TAB_META', 'certificate') . '</em></a></li>'
     . '</ul>';
@@ -69,7 +77,12 @@ $(function() {
                     'infoEmpty': '',
                     'sSearch': <?php echo json_encode(Lang::t('_CERT_SEARCH_CERTS', 'certificate')); ?>,
                     'searchPlaceholder': <?php echo json_encode(Lang::t('_CERT_SEARCH_CERTS_PLACEHOLDER', 'certificate')); ?>,
-                    'sEmptyTable' : '<?php echo Lang::t('_NO_CERT_AVAILABLE', 'certificate'); ?> '
+                    'sEmptyTable' : <?php echo json_encode($onegov
+                        ? '<div class="og-empty og-empty--plain"><span class="og-empty__icon">' . $certIcon('award') . '</span>'
+                          . '<p class="og-empty__title">No certificates yet</p>'
+                          . '<p class="og-empty__text">Finish a course to earn your first certificate. It will appear here, ready to download.</p>'
+                          . '<a class="btn btn-primary" href="index.php?r=lms/mycourses/show&amp;sop=unregistercourse">Go to My Courses ' . $certIcon('arrow-right') . '</a></div>'
+                        : Lang::t('_NO_CERT_AVAILABLE', 'certificate') . ' '); ?>
                  }
   var metaLanguageObj = Object.assign({}, languageObj, {
                     'sInfo' : <?php echo json_encode(Lang::t('_CERT_SHOWING_META', 'certificate')); ?>,
@@ -89,7 +102,7 @@ $(function() {
       type: "POST",
       complete: function(json) {},
     },
-    drawCallback: function () { try { $('#cert-count').text('(' + $('#mycertificates').DataTable().page.info().recordsTotal + ')'); } catch (e) {} if (window.lucide) { lucide.createIcons(); } },
+    drawCallback: function () { try { var n = $('#mycertificates').DataTable().page.info().recordsTotal; $('#cert-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} if (window.lucide) { lucide.createIcons(); } },
     language:languageObj
   });
 
@@ -133,7 +146,7 @@ $(function() {
                     }
        }}
        ],
-       drawCallback: function () { try { $('#meta-count').text('(' + $('#mymetacertificates').DataTable().page.info().recordsTotal + ')'); } catch (e) {} if (window.lucide) { lucide.createIcons(); } },
+       drawCallback: function () { try { var n = $('#mymetacertificates').DataTable().page.info().recordsTotal; $('#meta-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} if (window.lucide) { lucide.createIcons(); } },
        scrollX: false,
        autoWidth: false,
        language:metaLanguageObj

@@ -115,6 +115,7 @@ templates/standard/
     css/1gov-layout.css       base typography, shell (profile menu, tenant badge, active nav)
     css/1gov-components.css   component recipes and the shared-override section
     css/1gov-pages.css        dashboard, My Courses, catalogue, course area, admin lists
+    css/1gov-learner.css      Gov Knowledge learner redesign (section 10)
     css/1gov-responsive.css   drawer width, phone/tablet rules
     js/1gov-theme.js          window.OneGovTheme; chart defaults
     fonts/                    Geist and Geist Mono variable woff2 + OFL licence
@@ -230,3 +231,28 @@ individually" above.
   already sit close to ECMS; only shared components inside them are restyled.
 - Course cover images and the catalogue's card internals are styled by `style_override.css`
   (`!important`) and already follow the tokens, so they were left as they are.
+
+## 10. Learner redesign (Gov Knowledge learner screens, 11 pages)
+
+Markup changes are gated on `use1GovBranding()` (PHP, `lib/lib.utils_ext.php`) / `Util_use1GovBranding()` (Twig),
+the same gate as the theme; other clients keep their markup through an `else` branch. Styles live in
+`css/1gov-learner.css`; behaviour in `js/1gov-theme.js` (client paging `[data-og-paged]`, Grid/List
+`[data-og-view]`, Quick Actions help desk shortcut, course-documents row labels).
+
+| Screen | Where |
+|---|---|
+| Shell: sidebar groups, Quick Actions | `layout/appLms/menu.html.twig`, `partials/onegov_main-header.html.twig` |
+| Overview (dashboard) | dashboard `welcome` and `courses` blocks; figures from `appLms/lib/lib.onegov_learner.php` |
+| Leaderboard / achievements | Gamification plugin block `DashboardBlockGamificationLms` (core lists plugin blocks: `DashboardsettingsAdm::blockFile()`) |
+| My Courses | `appLms/views/elearning/_tabs_block.php`, `courselist.html.twig` (Recently Viewed: own 1Gov cards `og-recent`, shows all, max 4; All Courses List view: `og-mtable` table, data from `ElearningLmsController::withOneGovListData`) |
+| Course Catalogue | `catalog/partials/catalog_header.html.twig` (header shortcuts, filter card with catalogue tabs + count), `catalog.html.twig` (Categories card), `catalog/courselist.html.twig` (panel, Grid/List, pager; List view = `og-ctab` table reusing the enrol partials), `partials/course-card.html.twig` ("Enrolment closed" on 1Gov catalogue cards), `js/1gov-catalog.js`, catalogue section of `css/1gov-pages.css` |
+| Community forum | `public_forum.php` `forum()` table view; search posts to `forumsearch()` |
+| Help Desk | `layout/appLms/helpdesk_modal.html.twig` (same ids/fields; "Mark as priority" clears `priorita`) |
+| Knowledge AI Assistant | plugin views `show.php`, `_chat_sidebar.php` (search filters the listed chats) |
+| My Certificates | `appLms/views/mycertificate/show.php` |
+| Course header / tabs | `layout/coursemenu_lat.html.twig` (full header on Course documents, compact on the other tabs), `Layout::courseMenu()` `user_status` |
+| Course documents (Student Area) | `js/1gov-theme.js` decorateCourseDocuments (course menu title + count, LO icon tiles, status icons, stats + action buttons, locked rows with their reason and "Unlocks n items" from `window.OG_LO` = `LoLmsController::oneGovLoMap()`), "Course area: Student Area" block in `css/1gov-learner.css` |
+| Course documents | rows decorated by `js/1gov-theme.js` (main.js draws them) |
+| Introduction | `htmlfront.php` (same TinyMCE form, save / undo) |
+| Announcements | `advice.php` (`unreadAdviceIds()` shared by the list and the tab count) |
+| Report card | `gradebook.php` `showgrade` (same table and export links) |

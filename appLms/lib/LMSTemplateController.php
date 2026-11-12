@@ -77,7 +77,7 @@ final class LMSTemplateController extends TemplateController
     $fullMenu = array_merge($menu, $otherMenu);
 
     $this->render('menu', 'main-menu', [
-      'user' => $this->model->getUser(), 'menu' => $menu, 'otherMenu' => $otherMenu, 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN],
+      'user' => $this->model->getUser(), 'menu' => $menu, 'otherMenu' => $otherMenu, 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], 'profileModifyUrl' => getProfileModifyUrl(),
     ]);
   }
 

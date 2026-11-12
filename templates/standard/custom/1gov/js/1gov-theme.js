@@ -256,7 +256,344 @@
         autoGrowWidgetQuestion();
     }
 
+    /*
+     * Client-side paging for short server-rendered lists: <div data-og-paged data-og-per-page="4">
+     * with [data-og-page-item] children. Draws the catalogue's og-pager under the list.
+     */
+    function pageList(list) {
+        var items = Array.prototype.slice.call(list.querySelectorAll('[data-og-page-item]'));
+        // data-og-per-page="row": one grid row per page, sized from the live column count.
+        // A [data-og-page-last] item (dashboard "Find your next course") follows the last course: it shares
+        // the final page when there is room, else gets a page of its own; with no courses it is page 1.
+        var byRow = list.getAttribute('data-og-per-page') === 'row';
+        var last = byRow ? list.querySelector('[data-og-page-last]') : null;
+        var entries = last ? items.concat([last]) : items;
+        var perPage = parseInt(list.getAttribute('data-og-per-page'), 10) || 6;
+        var pages = 1;
+        var cols = 0;
+        var nav = document.createElement('nav');
+        nav.className = 'og-pager';
+        nav.setAttribute('aria-label', 'Pages');
+        nav.hidden = true;
+        list.insertAdjacentElement('afterend', nav);
+        var btn = function (target, label, text, current) {
+            return '<li><button type="button" class="og-pager__btn' + (current ? ' is-current' : '') + '" data-og-goto="' + target + '"'
+                + (target < 1 || target > pages ? ' disabled' : '') + (current ? ' aria-current="page"' : '')
+                + ' aria-label="' + label + '">' + text + '</button></li>';
+        };
+        var show = function (page) {
+            entries.forEach(function (item, i) {
+                item.hidden = Math.floor(i / perPage) !== page - 1;
+            });
+            nav.hidden = pages <= 1;
+            if (nav.hidden) {
+                return;
+            }
+            var html = btn(1, 'First page', '&laquo;') + btn(page - 1, 'Previous page', '&lsaquo;');
+            for (var n = 1; n <= pages; n++) {
+                html += btn(n, 'Page ' + n, String(n), n === page);
+            }
+            nav.innerHTML = '<ul class="og-pager__list">' + html + btn(page + 1, 'Next page', '&rsaquo;') + btn(pages, 'Last page', '&raquo;') + '</ul>';
+        };
+        var layout = function () {
+            var now = byRow ? getComputedStyle(list).gridTemplateColumns.split(' ').length : 0;
+            if (byRow && (!list.clientWidth || now === cols)) {
+                return; // hidden (List view showing) or same column count
+            }
+            // keep the first course on screen when the column count changes
+            var first = Math.max(0, entries.findIndex(function (item) { return !item.hidden; }));
+            if (byRow) {
+                cols = now;
+                perPage = cols;
+            }
+            pages = Math.max(1, Math.ceil(entries.length / perPage));
+            show(Math.min(pages, Math.floor(first / perPage) + 1));
+        };
+        nav.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-og-goto]');
+            if (b && !b.disabled) {
+                show(parseInt(b.getAttribute('data-og-goto'), 10));
+            }
+        });
+        layout();
+        if (byRow && window.ResizeObserver) {
+            new ResizeObserver(layout).observe(list);
+        }
+    }
+
+    /* Grid/List switch: [data-og-view-set] buttons set data-og-view on their closest [data-og-view] container. */
+    function viewToggle(e) {
+        var btn = e.target.closest('[data-og-view-set]');
+        var box = btn && btn.closest('[data-og-view]');
+        if (!box) {
+            return;
+        }
+        setView(box, btn.getAttribute('data-og-view-set'));
+        if (box.id) {
+            chosenView[box.id] = box.getAttribute('data-og-view');
+        }
+    }
+
+    /* Panels re-rendered by AJAX (My Courses filters) keep the layout the learner picked, for this page view. */
+    var chosenView = {};
+    function setView(box, view) {
+        box.setAttribute('data-og-view', view);
+        box.querySelectorAll('[data-og-view-set]').forEach(function (b) {
+            var on = b.getAttribute('data-og-view-set') === view;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
+    /* Pages every list under root once; called again for lists that arrive by AJAX (My Courses). */
+    function pageLists(root) {
+        (root || document).querySelectorAll('[data-og-view][id]').forEach(function (box) {
+            if (chosenView[box.id]) {
+                setView(box, chosenView[box.id]);
+            }
+        });
+        (root || document).querySelectorAll('[data-og-paged]').forEach(function (list) {
+            if (!list.__ogPaged) {
+                list.__ogPaged = true;
+                pageList(list);
+            }
+        });
+    }
+
+    /*
+     * Course documents (learner): the list is drawn by static/main.js. Each row gets the design's
+     * "Type · Item n" line, a status pill and a Start / Resume / Retake / Review label on its own play
+     * link, and the panel gets a title and status counts. Text and classes only: links, tracking and
+     * prerequisites (locked rows) are untouched.
+     */
+    var LO_TYPES = {
+        scormorg: 'SCORM', test: 'Exam', item: 'Document', htmlpage: 'Page', video: 'Video', link: 'Link',
+        faq: 'FAQ', glossary: 'Glossary', poll: 'Survey', aicc: 'AICC', tincan: 'xAPI', deliverable: 'Assignment'
+    };
+    var LO_STATUS = {
+        'not-attempted': ['Not started', 'muted', 'Start'], 'ab-initio': ['Not started', 'muted', 'Start'],
+        'attempted': ['In progress', 'warning', 'Resume'], 'incomplete': ['In progress', 'warning', 'Resume'],
+        'completed': ['Completed', 'success', 'Review'], 'passed': ['Passed', 'success', 'Review'],
+        'failed': ['Failed', 'danger', 'Retake']
+    };
+    // Gov Knowledge design (pages 8-11): an icon tile per type, an icon on each status pill and action
+    var LO_ICONS = {
+        scormorg: 'presentation', test: 'clipboard-check', item: 'file-text', htmlpage: 'file-code', video: 'circle-play',
+        link: 'link', faq: 'circle-help', glossary: 'book-a', poll: 'vote', aicc: 'presentation', tincan: 'presentation', deliverable: 'upload'
+    };
+    var STATUS_ICONS = { muted: 'circle', warning: 'clock', success: 'circle-check', danger: 'circle-x' };
+    var ACTION_ICONS = { Start: 'play', Resume: 'play', Retake: 'rotate-ccw', Review: 'eye' };
+    function lucide(name) {
+        return '<i data-lucide="' + name + '" aria-hidden="true"></i>';
+    }
+
+    function classValue(el, prefix) {
+        var hit = el && Array.prototype.find.call(el.classList, function (c) {
+            return c.indexOf(prefix) === 0;
+        });
+        return hit ? hit.slice(prefix.length) : '';
+    }
+
+    // Prerequisite map from lo/show.html.twig (1Gov): { idOrg: { t: title, req: [idOrg...], att: attendance-only } }
+    function loMap() {
+        var map = window.OG_LO || {};
+        if (!map.__requiredBy) {
+            var by = {};
+            Object.keys(map).forEach(function (id) {
+                (map[id].req || []).forEach(function (r) {
+                    by[r] = (by[r] || 0) + 1;
+                });
+            });
+            Object.defineProperty(map, '__requiredBy', { value: by });
+        }
+        return map;
+    }
+
+    function lockReason(item, map) {
+        if (item && item.att) {
+            return 'Opens once your attendance is recorded.';
+        }
+        var titles = item && item.req ? item.req.map(function (r) { return map[r] && map[r].t; }).filter(Boolean) : [];
+        if (titles.length) {
+            return 'Complete ' + titles.map(function (t) { return '“' + t + '”'; }).join(', ') + ' to unlock.';
+        }
+        return 'Not available yet: complete the earlier items to unlock it.';
+    }
+
+    function decorateCourseDocuments(root) {
+        var counts = {};
+        var map = loMap();
+        var rows = root.querySelectorAll('.folderView__li.js-folderView-file');
+        rows.forEach(function (li, i) {
+            var locked = li.classList.contains('fv-is-locked');
+            var status = classValue(li.querySelector('.folderView__status'), 'fv-is-');
+            var info = locked ? ['Locked', 'muted', 'Locked'] : (LO_STATUS[status] || null);
+            if (info) {
+                counts[info[0]] = (counts[info[0]] || 0) + 1;
+            }
+            if (li.__ogDecorated) {
+                return;
+            }
+            li.__ogDecorated = true;
+            var type = classValue(li.querySelector('.folderView__el'), 'fv-is-');
+            var item = map[li.getAttribute('data-id')];
+            var tile = document.createElement('span');
+            tile.className = 'og-lo__icon og-lo__icon--' + (locked ? 'locked' : (type || 'item'));
+            tile.innerHTML = lucide(locked ? 'lock' : (LO_ICONS[type] || 'file'));
+            li.insertBefore(tile, li.firstChild);
+            var label = li.querySelector('.folderView__label');
+            if (label) {
+                var meta = document.createElement('span');
+                meta.className = 'og-lo__meta';
+                meta.textContent = (LO_TYPES[type] || (type.charAt(0).toUpperCase() + type.slice(1))) + ' · Item ' + (i + 1);
+                var unlocks = map.__requiredBy[li.getAttribute('data-id')];
+                if (unlocks && !locked) {
+                    // this item is a prerequisite of others
+                    meta.insertAdjacentHTML('beforeend', ' · <span class="og-lo__unlocks">' + lucide('key-round') + ' Unlocks ' + unlocks + ' item' + (unlocks === 1 ? '' : 's') + '</span>');
+                }
+                label.parentNode.insertBefore(meta, label);
+                if (locked) {
+                    var why = document.createElement('span');
+                    why.className = 'og-lo__reason';
+                    why.textContent = lockReason(item, map);
+                    label.parentNode.insertBefore(why, label.nextSibling);
+                }
+            }
+            var actions = li.querySelector('.folderView__visibleActions');
+            if (info && actions) {
+                var pill = document.createElement('span');
+                pill.className = 'og-badge og-badge--' + info[1] + ' og-lo__status';
+                pill.innerHTML = lucide(locked ? 'lock' : STATUS_ICONS[info[1]]) + ' ' + info[0];
+                actions.insertBefore(pill, actions.firstChild);
+                var tracking = actions.querySelector('.fv-is-tracking');
+                if (tracking && !tracking.children.length) {
+                    tracking.classList.add('og-lo__stats');
+                    tracking.innerHTML = lucide('chart-column');
+                    tracking.setAttribute('aria-label', tracking.getAttribute('title') || 'Statistics');
+                }
+                var play = actions.querySelector('.fv-is-play');
+                if (locked) {
+                    // locked: the play link stays in the page (the server blocks it anyway) but is replaced by a disabled button
+                    if (play) {
+                        play.hidden = true;
+                    }
+                    actions.insertAdjacentHTML('beforeend', '<span class="og-lo__cta og-lo__cta--locked" aria-disabled="true">' + lucide('lock') + ' Locked</span>');
+                } else if (play) {
+                    play.classList.add('og-lo__cta', /^(Start|Resume)$/.test(info[2]) ? 'og-lo__cta--solid' : 'og-lo__cta--outline');
+                    play.innerHTML = lucide(ACTION_ICONS[info[2]]) + ' ' + info[2];
+                    actions.appendChild(play); // the main action sits last, as in the design
+                }
+            }
+        });
+        // Course menu (left): titled card, root item "Learning Objects" with an icon and the item count
+        var aside = root.querySelector('.folderTreeContent');
+        if (aside && !aside.querySelector('.og-lo-menu__title')) {
+            var menuTitle = document.createElement('h2');
+            menuTitle.className = 'og-lo-menu__title';
+            menuTitle.textContent = 'Course menu';
+            aside.insertBefore(menuTitle, aside.firstChild);
+        }
+        var rootLink = root.querySelector('.folderTree__link.ft-is-root');
+        if (rootLink && !rootLink.querySelector('.og-lo-menu__count')) {
+            var rootLabel = rootLink.querySelector('span');
+            if (rootLabel && /^Learning Object$/i.test(rootLabel.textContent.trim())) {
+                rootLabel.textContent = 'Learning Objects';
+            }
+            rootLink.insertAdjacentHTML('afterbegin', lucide('layers'));
+            rootLink.insertAdjacentHTML('beforeend', '<span class="og-lo-menu__count"></span>');
+        }
+        var count = rootLink && rootLink.querySelector('.og-lo-menu__count');
+        if (count && rootLink.classList.contains('ft-is-selected') && count.textContent !== String(rows.length)) {
+            count.textContent = rows.length; // only on change: the observer sees this write
+        }
+        if (window.renderLucideIcons) {
+            Array.prototype.forEach.call(root.querySelectorAll('i[data-lucide]'), function (el) {
+                window.renderLucideIcons(el.parentNode);
+            });
+        }
+        var main = root.querySelector('.folderViewContent');
+        if (!main || !rows.length) {
+            return;
+        }
+        var head = main.querySelector('.og-lo-head');
+        if (!head) {
+            head = document.createElement('header');
+            head.className = 'og-panel__head og-lo-head';
+            head.innerHTML = '<div><h2 class="og-panel__title">Learning Objects</h2><p class="og-panel__sub">Complete each item to finish the course.</p></div><div class="og-panel__actions" data-og-lo-counts></div>';
+            var host = main.querySelector('.folderView') || main; // main is a row-reverse flex box
+            host.insertBefore(head, host.firstChild);
+        }
+        var badges = '';
+        [['In progress', 'warning', 'in progress'], ['Failed', 'danger', 'failed'], ['Locked', 'muted', 'locked']].forEach(function (b) {
+            if (counts[b[0]]) {
+                badges += '<span class="og-badge og-badge--' + b[1] + '">' + counts[b[0]] + ' ' + b[2] + '</span>';
+            }
+        });
+        var holder = head.querySelector('[data-og-lo-counts]');
+        if (holder.innerHTML !== badges) {
+            holder.innerHTML = badges; // only on change: the observer below sees this write
+        }
+    }
+
+    function initCourseDocuments() {
+        document.querySelectorAll('.js-folder-tree-view').forEach(function (view) {
+            if (view.querySelector('.folderTree__actions')) {
+                return; // teacher view (editing): left as it is
+            }
+            if (!window.MutationObserver) {
+                return;
+            }
+            // main.js redraws the list (and replaces its container) on every folder change
+            var queued = false;
+            var run = function () {
+                queued = false;
+                decorateCourseDocuments(view);
+            };
+            new MutationObserver(function () {
+                if (!queued) {
+                    queued = true;
+                    window.requestAnimationFrame(run);
+                }
+            }).observe(view, { childList: true, subtree: true });
+            run();
+        });
+    }
+
+    function initLists() {
+        if (!document.body.classList.contains('theme-1gov')) {
+            return;
+        }
+        initCourseDocuments();
+        pageLists(document);
+        document.addEventListener('click', viewToggle);
+
+        // "Request Help" outside the sidebar: the sidebar's Help Desk link (#_HELPDESK) opens the modal,
+        // so reuse it; without it the user has no Help Desk access and the shortcut goes.
+        var helpdesk = function () {
+            return document.getElementById('_HELPDESK');
+        };
+        document.querySelectorAll('[data-og-open-helpdesk]').forEach(function (b) {
+            if (!helpdesk()) {
+                (b.closest('li') || b).remove();
+            }
+        });
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-og-open-helpdesk]');
+            if (b && helpdesk()) {
+                e.preventDefault();
+                helpdesk().click();
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLists);
+    } else {
+        initLists();
+    }
+
     window.OneGovTheme = {
+        initLists: pageLists,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

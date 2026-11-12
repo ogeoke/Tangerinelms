@@ -1,3 +1,7 @@
+<?php if (use1GovBranding()) {
+    // 1Gov: page header with breadcrumb (sidebar group Courses)
+    echo getContentHeader('Curricula', [['label' => 'Courses'], ['label' => 'Curricula']], 'The learning paths you are enrolled on.');
+} ?>
     <div class="row">
         <div class="col-md-12">
                  <?php

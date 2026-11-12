@@ -69,7 +69,7 @@ $(this).fadeOut(500);
 
         <div class="content-wrapper" id="content-container">
             {% if Util_use1GovBranding() %}
-                {% include 'partials/onegov_main-header.html.twig' %}
+                {% include 'partials/onegov_main-header.html.twig' with {'quickActions': true} %}
             {% endif %}
             <div class="container-full">
                 {# Temporary solution before helpdesk refactoring. #}

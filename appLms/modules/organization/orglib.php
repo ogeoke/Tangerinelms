@@ -1249,7 +1249,9 @@ class Org_TreeView extends RepoTreeView
 {
     /** bool $playOnly if true show only play action */
     public $playOnly = false;
-    private bool $user_presence;
+    // Only classroom courses load attendance (getLoData); without a default, an attendance-only item in any other
+    // course read an uninitialised property and crashed the course page. Same default as the class above.
+    private bool $user_presence = true;
 
     public function _getPropertiesId()
     {

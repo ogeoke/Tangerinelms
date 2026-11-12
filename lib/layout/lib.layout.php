@@ -710,8 +710,23 @@ class Layout
                     'perc_failed' => $courseStats['failed_percentage'],
                 ],
                 'modal_stats' => $stats,
+                // 1Gov course header: the learner's status on the course (courseuser.status)
+                'user_status' => use1GovBranding() ? self::courseUserStatus((int) $sessionIdCourse) : null,
             ];
         }
+    }
+
+    /** ['code' => courseuser.status, 'label' => its translated name], or null when not enrolled. */
+    private static function courseUserStatus(int $idCourse): ?array
+    {
+        $row = sql_fetch_row(sql_query('SELECT status FROM %lms_courseuser WHERE idCourse = ' . $idCourse
+            . ' AND idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()));
+        if (!$row) {
+            return null;
+        }
+        require_once _lms_ . '/lib/lib.subscribe.php';
+
+        return ['code' => (int) $row[0], 'label' => (new CourseSubscribe_Manager())->getUserStatusTr((int) $row[0])];
     }
 
     public static function copyright()

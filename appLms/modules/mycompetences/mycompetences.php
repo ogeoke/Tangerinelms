@@ -19,7 +19,9 @@ function mycompetences(&$url)
     checkPerm('view');
 
     $html = '';
-    $html .= getTitleArea(is1Gov() ? Lang::t('_MYCOMPETENCES', 'menu_over') : Lang::t('_COMPETENCES'), 'competences');
+    $html .= use1GovBranding()
+        ? getContentHeader(Lang::t('_MYCOMPETENCES', 'menu_over'), [['label' => 'Achievements'], ['label' => Lang::t('_MYCOMPETENCES', 'menu_over')]])
+        : getTitleArea(is1Gov() ? Lang::t('_MYCOMPETENCES', 'menu_over') : Lang::t('_COMPETENCES'), 'competences');
     $html .= '<div class="std_block">';
 
     $cmodel = new CompetencesAdm();

@@ -115,6 +115,11 @@ class CatalogLmsController extends LmsController
             'catalogue' => $catalogue,
         ]);
 
+        // 1Gov catalogue tabs: course count on the active tab (same query as the paged list, unfiltered)
+        if (count($user_catalogue) > 1 && function_exists('is1Gov') && is1Gov()) {
+            $data['og_catalogue_total'] = $this->model->getCatalogCoursePage('', $starting_catalogue, 0, '', 1, 1)['total'];
+        }
+
         $this->render('catalog', [
             'data' => $data,
         ]);

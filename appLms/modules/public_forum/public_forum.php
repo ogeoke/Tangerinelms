@@ -172,7 +172,22 @@ function forum()
         if ($posted !== null) {
             $last_post[$idF_p]['info'] = Format::date($posted) . '<br />' . substr(strip_tags($title_p), 0, 15) . ' ...';
             $last_post[$idF_p]['author'] = $id_a;
+            $last_post[$idF_p]['posted'] = $posted;
+            $last_post[$idF_p]['title'] = strip_tags($title_p);
             $last_authors[] = $id_a;
+        }
+    }
+
+    // 1Gov: live thread / post counts (the stored forum.num_thread / num_post counters can be NULL or stale)
+    $og_counts = [];
+    if (use1GovBranding()) {
+        $re_count = sql_query('SELECT t.idForum, COUNT(DISTINCT t.idThread), COUNT(m.idMessage)
+            FROM %lms_forumthread AS t JOIN %lms_forum AS f ON f.idForum = t.idForum
+            LEFT JOIN %lms_forummessage AS m ON m.idThread = t.idThread
+            WHERE f.idCourse = ' . (int) PUBLIC_FORUM_COURSE_ID . ' ' . $tenant_query . '
+            GROUP BY t.idForum');
+        while ($re_count && (list($idF_c, $threads_c, $posts_c) = sql_fetch_row($re_count))) {
+            $og_counts[(int) $idF_c] = [(int) $threads_c, (int) $posts_c];
         }
     }
 
@@ -209,6 +224,12 @@ function forum()
 
         while (list($idF, $title, $descr, $num_thread, $num_post, $locked, $emoticons) = sql_fetch_row($re_forum)) {
             if (checkPublicForumPerm('view', $idF) || checkPerm('mod', true)) {
+                if (use1GovBranding()) {
+                    [$num_thread, $num_post] = $og_counts[(int) $idF] ?? [0, 0];
+                }
+                $shown_forums = ($shown_forums ?? 0) + 1;
+                $shown_threads = ($shown_threads ?? 0) + (int) $num_thread;
+                $shown_posts = ($shown_posts ?? 0) + (int) $num_post;
                 $c_css = '';
                 $mess_notread = 0;
                 $thread_notread = 0;
@@ -243,7 +264,29 @@ function forum()
                     ',
                     $num_thread . ($thread_notread ? '<div class="forum_notread">' . $thread_notread . ' ' . $lang->def('_ADD') . '</div>' : ''),
                     $num_post . ($mess_notread ? '<div class="forum_notread">' . $mess_notread . ' ' . $lang->def('_ADD') . '</div>' : ''), ];
+                $author_name = '';
                 if (isset($last_post[$idF])) {
+                    $author = $last_post[$idF]['author'];
+                    $author_name = isset($authors_names[$author])
+                        ? ($authors_names[$author][ACL_INFO_LASTNAME] . $authors_names[$author][ACL_INFO_FIRSTNAME] == ''
+                            ? $acl_man->relativeId($authors_names[$author][ACL_INFO_USERID])
+                            : $authors_names[$author][ACL_INFO_LASTNAME] . ' ' . $authors_names[$author][ACL_INFO_FIRSTNAME])
+                        : $lang->def('_UNKNOWN_AUTHOR');
+                }
+                if (use1GovBranding()) {
+                    // Gov Knowledge design, page 4: count pills, last message title over "date · by author"
+                    $content[1] = '<span class="og-count og-count--threads">' . (int) $num_thread . '</span>'
+                        . ($thread_notread ? '<span class="og-count__new">' . $thread_notread . ' new</span>' : '');
+                    $content[2] = '<span class="og-count og-count--posts">' . (int) $num_post . '</span>'
+                        . ($mess_notread ? '<span class="og-count__new">' . $mess_notread . ' new</span>' : '');
+                    $last_title = isset($last_post[$idF]) ? $last_post[$idF]['title'] : '';
+                    $content[] = isset($last_post[$idF])
+                        ? '<a class="og-forum__last" href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '">'
+                            . '<span class="og-forum__last-title" title="' . htmlspecialchars($last_title, ENT_QUOTES) . '">'
+                            . htmlspecialchars(mb_strimwidth($last_title, 0, 40, '…'), ENT_QUOTES) . '</span>'
+                            . '<span class="og-forum__last-meta">' . Format::date($last_post[$idF]['posted']) . ' · by ' . htmlspecialchars($author_name, ENT_QUOTES) . '</span></a>'
+                        : '<span class="og-forum__last-meta">No messages yet</span>';
+                } elseif (isset($last_post[$idF])) {
                     $author = $last_post[$idF]['author'];
                     $content[] = $last_post[$idF]['info'] . ' ( ' . $lang->def('_BY') . ': <span class="mess_author">'
                         . (isset($authors_names[$author])
@@ -256,7 +299,26 @@ function forum()
                     $content[] = $lang->def('_NONE');
                 }
                 // NOTES: mod and perm
-                if ($mod_perm) {
+                if ($mod_perm && use1GovBranding()) {
+                    // same links as below, as labelled square buttons (design page 4)
+                    $og_act = function ($href, $icon, $label, $extra = '') {
+                        $label = htmlspecialchars($label, ENT_QUOTES, 'UTF-8', false);
+
+                        return '<a class="og-forum__act' . $extra . '" href="' . $href . '" title="' . $label . '" aria-label="' . $label . '"><i data-lucide="' . $icon . '" aria-hidden="true"></i></a>';
+                    };
+                    $actions = '<div class="og-forum__actions">';
+                    if ($i != 1) {
+                        $actions .= $og_act('index.php?modname=public_forum&amp;op=moveupforum&amp;idForum=' . $idF, 'arrow-up', $lang->def('_MOVE_UP'));
+                    }
+                    if ($i != $tot_forum) {
+                        $actions .= $og_act('index.php?modname=public_forum&amp;op=downforum&amp;idForum=' . $idF, 'arrow-down', $lang->def('_MOVE_DOWN'));
+                    }
+                    $actions .= $og_act('index.php?modname=public_forum&amp;op=modforumaccess&amp;idForum=' . $idF . '&amp;load=1', 'user-round-pen', $lang->def('_VIEW_PERMISSION'))
+                        . $og_act('index.php?modname=public_forum&amp;op=export&amp;idForum=' . $idF, 'file-down', 'Export forum : ' . strip_tags($title)) // _EXPORTFORUM has no translation
+                        . $og_act('index.php?modname=public_forum&amp;op=modforum&amp;idForum=' . $idF, 'pencil', $lang->def('_MOD'))
+                        . $og_act('index.php?modname=public_forum&amp;op=delforum&amp;idForum=' . $idF, 'trash-2', $lang->def('_DEL') . ' : ' . strip_tags($title), ' og-forum__act--danger');
+                    $content[] = $actions . '</div>';
+                } elseif ($mod_perm) {
                     $actions = '<div class="forum-actions">';
 
                     if ($i != $tot_forum) {
@@ -285,7 +347,7 @@ function forum()
                 ++$i;
             }
         }
-        if ($mod_perm) {
+        if ($mod_perm && !use1GovBranding()) { // on 1Gov "Add new forum" is in the page head
             $tb->addActionAdd(
                 '<div>
                     <a href="index.php?modname=public_forum&amp;op=addforum" class="forma-button forma-button-v1">
@@ -299,6 +361,35 @@ function forum()
         //         . $lang->def('_ADDFORUM')
         //         . '</span></a>');
         // }
+        if (use1GovBranding()) {
+            // 1Gov Community Forum (Gov Knowledge learner design, page 4): same table and actions; the search
+            // box posts to forumsearch() like the non-table view does
+            $summary = sprintf('%d %s · %d %s · %d %s',
+                $shown_forums ?? 0, ($shown_forums ?? 0) === 1 ? 'forum' : 'forums',
+                $shown_threads ?? 0, ($shown_threads ?? 0) === 1 ? 'thread' : 'threads',
+                $shown_posts ?? 0, ($shown_posts ?? 0) === 1 ? 'post' : 'posts');
+            $GLOBALS['page']->add(
+                getContentHeader('Community Forum', [['label' => 'Community']], 'Ask questions, share knowledge and learn with colleagues.',
+                    $mod_perm ? [['label' => $lang->def('_ADDFORUM'), 'url' => 'index.php?modname=public_forum&amp;op=addforum', 'icon' => '<i data-lucide="plus" aria-hidden="true"></i>']] : [])
+                . '<div class="std_block og-forum">'
+                . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search', 'og-panel og-forum__search')
+                . '<label for="og_forum_search" class="og-panel__title">Find Topic</label>
+                   <div class="og-forum__search-row">
+                       <div class="og-input-icon flex-grow-1"><i data-lucide="search" aria-hidden="true"></i>
+                           <input class="form-control" type="search" id="og_forum_search" name="search_arg" placeholder="Search forums and topics" required />
+                       </div>
+                       <button type="submit" class="btn btn-primary">' . $lang->def('_SEARCH') . '</button>
+                   </div>'
+                . Form::closeForm()
+                . '<section class="og-panel og-forum__list">
+                       <header class="og-panel__head"><div><h2 class="og-panel__title">Forums</h2><p class="og-panel__sub">' . $summary . '</p></div></header>'
+                . (($shown_forums ?? 0) > 0
+                    ? $tb->getTable() . $tb->getNavBar($ini, $tot_forum)
+                    : '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="messages-square" aria-hidden="true"></i></span>
+                           <p class="og-empty__title">No forums yet</p>
+                           <p class="og-empty__text">' . ($mod_perm ? 'Add a forum to start a discussion space for your colleagues.' : 'Forums you can take part in will appear here.') . '</p></div>')
+                . '</section></div>', 'content');
+        } else {
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_FORUM'), 'forum')
             . '<div class="std_block">'
@@ -326,6 +417,7 @@ function forum()
             . $tb->getTable()
             . $tb->getNavBar($ini, $tot_forum)
             . '</div>', 'content');
+        }
     } else {
         // second view styles
         $i = 1;
@@ -1352,10 +1444,17 @@ function thread()
         $session->save();
     }
 
-    list($title, $tot_thread, $locked_f) = sql_fetch_row(sql_query('
-	SELECT title, num_thread, locked
+    list($title, $tot_thread, $locked_f, $forum_descr) = sql_fetch_row(sql_query('
+	SELECT title, num_thread, locked, description
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND idForum = '$id_forum'"));
+    $og = use1GovBranding();
+    $forum_title = $title;
+    if ($og) {
+        // forum.num_thread can be NULL or stale: count the threads (drives the summary and the pager)
+        list($tot_thread) = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_forumthread WHERE idForum = ' . (int) $id_forum
+            . (PUBLIC_FORUM_EDITION_ID ? " AND id_edition = '" . PUBLIC_FORUM_EDITION_ID . "'" : '')));
+    }
 
     $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), $tot_thread, 'link');
     $ini = $nav_bar->getSelectedElement();
@@ -1408,6 +1507,8 @@ function thread()
         if ($posted !== null) {
             $last_post[$idT_p]['info'] = Format::date($posted) . '<br />' . substr(strip_tags($title_p), 0, 15) . ' ...';
             $last_post[$idT_p]['author'] = $id_a;
+            $last_post[$idT_p]['posted'] = $posted;
+            $last_post[$idT_p]['title'] = strip_tags($title_p);
             $last_authors[$id_a] = $id_a;
         }
     }
@@ -1418,6 +1519,7 @@ function thread()
         'index.php?modname=public_forum&amp;op=forum' => $lang->def('_FORUM'),
         $title,
     ];
+    if (!$og) {
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum')
         . '<div class="std_block">'
@@ -1433,9 +1535,10 @@ function thread()
                 </div>
             </div>'
         . Form::closeForm(), 'content');
+    }
 
     $tb = new Table(Tangerine365\lib\Get::sett('visuItem'),
-    '<span class="p-10">List of Threads</span>',
+    $og ? '' : '<span class="p-10">List of Threads</span>',
     '', 'table-hover align-middle');
     $img_up = '<i data-lucide="arrow-up" class="me-5" aria-hidden="true"></i>';
     $img_down = '<i data-lucide="arrow-down" class="me-5" aria-hidden="true"></i>';
@@ -1464,8 +1567,16 @@ function thread()
        $cont_h[] = '<span class="primary-color">Actions</span>';
         $type_h[] = 'text-center';
     }
+    if ($og) {
+        $cont_h[0] = '<span class="visually-hidden">Status</span>';
+        $cont_h[1] = '<a class="primary-color" href="' . $jump_url . '&amp;ord=' . ($ord == 'obj' ? 'obji' : 'obj') . '" title="' . $lang->def('_ORDER_BY') . '">'
+            . ($ord == 'obj' ? $img_up : ($ord == 'obji' ? $img_down : '')) . 'Discussion</a>';
+        $cont_h[2] = '<span class="primary-color">Replies</span>';
+        $cont_h[3] = '<span class="primary-color">Views</span>';
+    }
     $tb->setColsStyle($type_h);
     $tb->addHead($cont_h);
+    $og_shown = 0;
 
     $currentUserId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
 
@@ -1602,7 +1713,48 @@ $content[] = $num_post
             $content[] = $num_view;
             //$content[] = Format::date($posted);
             $content[] = $last_mess_write;
-            if ($mod_perm || $moderate) {
+            if ($og) {
+                // Gov Knowledge design (as the forum list, page 4): status chip, title over author and date,
+                // count pills, last message title over "date · by author"
+                ++$og_shown;
+                $unread = $unreadedForum[PUBLIC_FORUM_COURSE_ID][$id_forum][$idT] ?? null;
+                $content[0] = '<span class="og-forum__status' . ($unread !== null ? ' is-unread' : '') . '">' . $status . '</span>';
+                $content[1] = ($erased && !$mod_perm
+                        ? '<div class="forumErased">' . $lang->def('_OPERATION_SUCCESSFUL') . '</div>'
+                        : '<a class="og-forum__topic"' . $c_css . ' href="index.php?modname=public_forum&amp;op=message&amp;idThread=' . $idT . '">'
+                            . ($important ? '<i data-lucide="pin" aria-label="Important"></i> ' : '') . $title . '</a>')
+                    . '<span class="og-forum__last-meta">' . $t_author . ' · ' . Format::date($posted) . '</span>'
+                    . ($unread === 'new_thread' ? '<span class="og-count__new">New discussion</span>' : '');
+                $content[2] = '<span class="og-count og-count--threads">' . (int) $num_post . '</span>'
+                    . ($unread !== null && $unread !== 'new_thread' ? '<span class="og-count__new">' . (int) $unread . ' new</span>' : '');
+                $content[3] = '<span class="og-count og-count--posts">' . (int) $num_view . '</span>';
+                if (isset($last_post[$idT])) {
+                    $l_author = $last_post[$idT]['author'];
+                    $l_name = isset($authors_names[$l_author])
+                        ? ($authors_names[$l_author][ACL_INFO_LASTNAME] . $authors_names[$l_author][ACL_INFO_FIRSTNAME] == ''
+                            ? $acl_man->relativeId($authors_names[$l_author][ACL_INFO_USERID])
+                            : $authors_names[$l_author][ACL_INFO_LASTNAME] . ' ' . $authors_names[$l_author][ACL_INFO_FIRSTNAME])
+                        : $lang->def('_UNKNOWN_AUTHOR');
+                    $last_title = $last_post[$idT]['title'];
+                    $content[4] = '<a class="og-forum__last" href="index.php?modname=public_forum&amp;op=message&amp;idThread=' . $idT . '">'
+                        . '<span class="og-forum__last-title" title="' . htmlspecialchars($last_title, ENT_QUOTES) . '">' . htmlspecialchars(mb_strimwidth($last_title, 0, 40, '…'), ENT_QUOTES) . '</span>'
+                        . '<span class="og-forum__last-meta">' . Format::date($last_post[$idT]['posted']) . ' · by ' . htmlspecialchars($l_name, ENT_QUOTES) . '</span></a>';
+                } else {
+                    $content[4] = '<span class="og-forum__last-meta">No replies yet</span>';
+                }
+            }
+            if ($og && ($mod_perm || $moderate)) {
+                $og_act = function ($href, $icon, $label, $extra = '') {
+                    $label = htmlspecialchars($label, ENT_QUOTES, 'UTF-8', false);
+
+                    return '<a class="og-forum__act' . $extra . '" href="' . $href . '" title="' . $label . '" aria-label="' . $label . '"><i data-lucide="' . $icon . '" aria-hidden="true"></i></a>';
+                };
+                $content[] = '<div class="og-forum__actions">'
+                    . $og_act('index.php?modname=public_forum&amp;op=modthread&amp;idThread=' . $idT, 'pencil', $lang->def('_MOD') . ' : ' . strip_tags($title))
+                    . $og_act('index.php?modname=public_forum&amp;op=movethread&amp;id_forum=' . $id_forum . '&amp;id_thread=' . $idT, 'folder-input', $lang->def('_MOVE') . ' : ' . strip_tags($title))
+                    . $og_act('index.php?modname=public_forum&amp;op=delthread&amp;idThread=' . $idT, 'trash-2', $lang->def('_DEL') . ' : ' . strip_tags($title), ' og-forum__act--danger')
+                    . '</div>';
+            } elseif ($mod_perm || $moderate) {
                 // $content[] = '<a href="index.php?modname=public_forum&amp;op=modthread&amp;idThread=' . $idT . '" '
                 //     . 'title="' . $lang->def('_MOD') . ' : ' . strip_tags($title) . '">'
                 //     . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . ' : ' . strip_tags($title) . '" /></a>';
@@ -1634,10 +1786,9 @@ $content[] = $num_post
             $re = setNotify('forum', $id_forum, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $is_notify = $re;
         }
-        if ($re) {
-            $GLOBALS['page']->add(getResultUi($lang->def('_NOTIFY_CHANGE_STATUS_CORRECT')), 'content');
-        } else {
-            $GLOBALS['page']->add(getErrorUi($lang->def('_NOTIFY_CHANGE_STATUS_FAILED')), 'content');
+        $og_notice = $re ? getResultUi($lang->def('_NOTIFY_CHANGE_STATUS_CORRECT')) : getErrorUi($lang->def('_NOTIFY_CHANGE_STATUS_FAILED'));
+        if (!$og) {
+            $GLOBALS['page']->add($og_notice, 'content');
         }
     } elseif ($can_notify) {
         $is_notify = issetNotify('forum', $id_forum, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
@@ -1694,6 +1845,65 @@ if (!$locked_f && checkPublicForumPerm('view', $id_forum)) {
     }
 
     $text_inner .= '</div>';
+}
+
+if ($og) {
+    // 1Gov: the same actions in the page header (Gov Knowledge design), then search, then the discussions panel
+    $og_actions = [];
+    $og_note = '';
+    if ($can_notify) {
+        $og_actions[] = ['label' => $lang->def($is_notify ? '_UNNOTIFY_ME_FORUM' : '_NOTIFY_ME_FORUM'), 'class' => 'btn btn-default',
+            'url' => 'index.php?modname=public_forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page,
+            'icon' => '<i data-lucide="' . ($is_notify ? 'bell-off' : 'bell') . '" aria-hidden="true"></i>'];
+    }
+    if ($mod_perm) {
+        $og_actions[] = ['label' => $lang->def($locked_f ? '_UNLOCKFORUM' : '_LOCKFORUM'), 'class' => 'btn btn-default og-btn-danger-outline',
+            'url' => 'index.php?modname=public_forum&amp;op=modstatus&amp;idForum=' . $id_forum,
+            'icon' => '<i data-lucide="' . ($locked_f ? 'lock-open' : 'lock') . '" aria-hidden="true"></i>'];
+    }
+    if (!$locked_f && checkPublicForumPerm('view', $id_forum)) {
+        if ($canInsert) {
+            $og_actions[] = ['label' => $lang->def('_ADDTHREAD'), 'url' => 'index.php?modname=public_forum&amp;op=addthread&amp;idForum=' . $id_forum,
+                'icon' => '<i data-lucide="plus" aria-hidden="true"></i>'];
+        }
+    }
+    if (!empty($remainingThreadsString)) {
+        $og_note = ' · ' . htmlspecialchars($remainingThreadsString, ENT_QUOTES);
+    }
+    $og_descr = trim(html_entity_decode(strip_tags((string) $forum_descr), ENT_QUOTES));
+    $og_unread = isset($unreadedForum[PUBLIC_FORUM_COURSE_ID]) && count($unreadedForum[PUBLIC_FORUM_COURSE_ID]);
+    $GLOBALS['page']->add(
+        getContentHeader($forum_title, [['label' => 'Community', 'url' => 'index.php?modname=public_forum&amp;op=forum'], ['label' => $forum_title]],
+            $og_descr !== '' ? mb_strimwidth($og_descr, 0, 180, '…') : null, $og_actions)
+        . '<div class="std_block og-forum">'
+        . ($og_notice ?? '')
+        . ($locked_f ? '<div class="og-forum__locked"><i data-lucide="lock" aria-hidden="true"></i> This forum is locked: new discussions are closed.</div>' : '')
+        . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search&amp;idForum=' . $id_forum, 'og-panel og-forum__search')
+        . '<label for="og_forum_search" class="og-panel__title">Find Topic</label>
+           <div class="og-forum__search-row">
+               <div class="og-input-icon flex-grow-1"><i data-lucide="search" aria-hidden="true"></i>
+                   <input class="form-control" type="search" id="og_forum_search" name="search_arg" placeholder="Search topics in this forum" required />
+               </div>
+               <button type="submit" class="btn btn-primary">' . $lang->def('_SEARCH') . '</button>
+           </div>'
+        . Form::closeForm()
+        . '<section class="og-panel og-forum__list">
+               <header class="og-panel__head"><div><h2 class="og-panel__title">Discussions</h2><p class="og-panel__sub">'
+               . (int) $tot_thread . ' ' . ((int) $tot_thread === 1 ? 'discussion' : 'discussions') . $og_note . '</p></div>'
+               . ($og_unread ? '<a class="og-link" href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $id_forum . '&amp;allread=1">' . $lang->def('_ALL_THREAD_READ') . '</a>' : '')
+               . '</header>'
+        . ($og_shown > 0
+            ? $tb->getTable() . $nav_bar->getNavBar($ini)
+            : '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="messages-square" aria-hidden="true"></i></span>
+                   <p class="og-empty__title">No discussions yet</p>
+                   <p class="og-empty__text">' . (!$locked_f && $canInsert ? 'Start the first discussion in this forum.' : 'Discussions will appear here.') . '</p></div>')
+        . '</section></div>', 'content');
+    if ($mod_perm || $moderate) {
+        require_once _base_ . '/lib/lib.dialog.php';
+        setupHrefDialogBox('a[href*=delthread]');
+    }
+
+    return;
 }
 
 if ($text_inner != '') {
@@ -2395,6 +2605,14 @@ function message()
 	WHERE idForum = '" . $id_forum . "'";
     list($forum_title, $locked_f) = sql_fetch_row(sql_query($forum_query));
     ++$tot_message;
+    $og = use1GovBranding();
+    if ($og) {
+        // forumthread.num_post can be stale: count the messages (drives the summary and the pager)
+        list($tot_message) = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_forummessage WHERE idThread = ' . (int) $id_thread));
+        $og_crumbs = [['label' => 'Community', 'url' => 'index.php?modname=public_forum&amp;op=forum'],
+            ['label' => $forum_title, 'url' => 'index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $id_forum],
+            ['label' => $thread_title]];
+    }
 
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $unreadedForum = $session->get('unreaded_forum');
@@ -2418,7 +2636,7 @@ function message()
     ];
     if ($erased_t && !$mod_perm && !$moderate) {
         $GLOBALS['page']->add(
-            getTitleArea($page_title, 'forum')
+            ($og ? getContentHeader($thread_title, $og_crumbs) : getTitleArea($page_title, 'forum'))
             . '<div class="std_block">'
             . $lang->def('_CANNOTENTER')
             . '</div>', 'content');
@@ -2468,6 +2686,15 @@ function message()
         }
         $profile_man->setCahceForUsers($authors);
     }
+    // 1Gov: posts per author in the public forum (the course-level count above needs a course enrolment)
+    $og_posts = [];
+    if ($og && !empty($authors)) {
+        $re_og_posts = sql_query('SELECT author, COUNT(*) FROM %lms_forummessage WHERE idCourse = ' . (int) PUBLIC_FORUM_COURSE_ID
+            . ' AND author IN (' . implode(',', array_map('intval', $authors)) . ') GROUP BY author');
+        while ($re_og_posts && (list($og_a, $og_n) = sql_fetch_row($re_og_posts))) {
+            $og_posts[(int) $og_a] = (int) $og_n;
+        }
+    }
     $type_h = ['forum_sender', 'forum_text'];
     $cont_h = [$lang->def('_AUTHOR'), $lang->def('_TEXTOF')];
     $tb->setColsStyle($type_h);
@@ -2477,6 +2704,7 @@ function message()
     $path = $GLOBALS['where_files_relative'] . '/appCore/' . Tangerine365\lib\Get::sett('pathphoto');
     $counter = 0;
     $output ='';
+    $og_output = '';
     foreach ($messages as $id_message => $message_info) {
         ++$counter;
         // sender info
@@ -2628,6 +2856,69 @@ function message()
         }
         $tb->addBodyExpanded('<ul class="link_list_inline align-right">' . $action . '</ul>', 'forum_action');
 
+        if ($og) {
+            // Gov Knowledge design: author column + message, actions as small buttons (same links as $action)
+            $og_btn = function ($href, $icon, $label, $title, $extra = '') {
+                return '<a class="btn btn-default btn-sm og-forum__msg-btn' . $extra . '" href="' . $href . '" title="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8', false) . '">'
+                    . '<i data-lucide="' . $icon . '" aria-hidden="true"></i> ' . $label . '</a>';
+            };
+            $m_title = strip_tags($message_info['title']);
+            $og_actions = '';
+            if ($moderate || $mod_perm) {
+                $og_actions .= $og_btn('index.php?modname=public_forum&amp;op=moderatemessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page,
+                    $message_info['locked'] ? 'lock-open' : 'eye-off', $lang->def($message_info['locked'] ? '_DEMODERATE' : '_MODERATE'),
+                    $lang->def($message_info['locked'] ? '_DEMODERATE' : '_MODERATE') . ' : ' . $m_title);
+            }
+            if (!$locked_t && !$locked_f && !$message_info['locked'] && $write_perm) {
+                $og_actions .= $og_btn('index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page,
+                    'quote', $lang->def('_QUOTE'), $lang->def('_REPLY') . ' : ' . $m_title);
+            }
+            if ($moderate || $mod_perm || ($m_author == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
+                $og_actions .= $og_btn('index.php?modname=public_forum&amp;op=modmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page,
+                        'pencil', $lang->def('_MOD'), $lang->def('_MOD_MESSAGE') . ' : ' . $m_title)
+                    . $og_btn('index.php?modname=public_forum&amp;op=delmessage&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page,
+                        'trash-2', $lang->def('_DEL'), $lang->def('_DEL') . ' : ' . $m_title, ' og-forum__msg-btn--danger');
+            }
+            $og_modified = '';
+            if ($message_info['modified_by'] != 0 && isset($authors_names[$message_info['modified_by']])) {
+                $mb = $authors_names[$message_info['modified_by']];
+                $og_modified = '<p class="og-forum__msg-note">' . $lang->def('_MODIFY_BY') . ' '
+                    . ($mb[ACL_INFO_LASTNAME] . $mb[ACL_INFO_FIRSTNAME] == '' ? $acl_man->relativeId($mb[ACL_INFO_USERID]) : $mb[ACL_INFO_LASTNAME] . ' ' . $mb[ACL_INFO_FIRSTNAME])
+                    . ' · ' . Format::date($message_info['modified_by_on']) . '</p>';
+            }
+            $og_is_first = ($ini == 0 && $counter == 1);
+            $og_name = trim(strip_tags((string) $author['display_name']));
+            if ($og_name === '') {
+                $an = $authors_names[$m_author] ?? null;
+                $og_name = $an ? ($an[ACL_INFO_LASTNAME] . $an[ACL_INFO_FIRSTNAME] == '' ? $acl_man->relativeId($an[ACL_INFO_USERID]) : $an[ACL_INFO_FIRSTNAME] . ' ' . $an[ACL_INFO_LASTNAME])
+                    : $lang->def('_UNKNOWN_AUTHOR');
+            }
+            $og_n = $og_posts[(int) $m_author] ?? 0;
+            $og_output .= ($counter == $first_unread_message ? '<a name="firstunread"></a>' : '')
+                . '<article class="og-forum__msg' . ($og_is_first ? ' is-first' : '') . '" id="msg' . $id_message . '">'
+                . '<aside class="og-forum__msg-author">'
+                .   '<div class="og-forum__msg-avatar">' . $author['avatar'] . '</div>'
+                .   '<div class="og-forum__msg-who"><span class="og-forum__msg-name"><strong>' . htmlspecialchars($og_name, ENT_QUOTES, 'UTF-8', false) . '</strong>' . $author['actions'] . '</span>'
+                .   (isset($authors_info[$m_author]['level']) ? '<span>' . $authors_info[$m_author]['level'] . '</span>' : '')
+                .   '<span>' . $og_n . ' ' . ($og_n === 1 ? 'post' : 'posts') . '</span>'
+                .   '<a class="og-link" href="index.php?modname=public_forum&amp;op=viewprofile&amp;idMessage=' . $id_message . '&amp;ini=' . $ini_page . '&amp;idThread=' . $id_thread . '"><i data-lucide="user" aria-hidden="true"></i> ' . $lang->def('_VIEW_PROFILE') . '</a></div>'
+                . '</aside>'
+                . '<div class="og-forum__msg-main">'
+                .   '<header class="og-forum__msg-head"><h3>' . $message_info['title'] . '</h3>'
+                .     ($og_is_first ? '<span class="og-badge og-badge--success">Original post</span>' : '')
+                .     '<time class="og-forum__msg-date" datetime="' . htmlspecialchars((string) $message_info['posted'], ENT_QUOTES) . '">' . Format::date($message_info['posted']) . '</time></header>'
+                .   ($message_info['locked']
+                        ? '<div class="og-forum__locked"><i data-lucide="eye-off" aria-hidden="true"></i> ' . $lang->def('_LOCKEDMESS') . '</div>'
+                        : '<div class="og-forum__msg-body">' . formatForumMessage($message_info['textof']) . '</div>'
+                            . ($message_info['attach'] != ''
+                                ? '<a class="og-forum__msg-attach" href="index.php?modname=public_forum&amp;op=download&amp;id=' . $id_message . '"><i data-lucide="paperclip" aria-hidden="true"></i> ' . $lang->def('_ATTACHMENT') . '</a>' : '')
+                            . $og_modified
+                            . (isset($authors_names[$m_author]) && $authors_names[$m_author][ACL_INFO_SIGNATURE] != ''
+                                ? '<div class="og-forum__msg-sign">' . $authors_names[$m_author][ACL_INFO_SIGNATURE] . '</div>' : ''))
+                .   ($og_actions !== '' ? '<footer class="og-forum__msg-actions">' . $og_actions . '</footer>' : '')
+                . '</div></article>';
+        }
+
         $output .='
         <div class="card mb-4 p-3" style="background-color: #fff;">
             <div class="d-flex align-items-center justify-content-center gap-4 flex-column flex-sm-row">
@@ -2670,6 +2961,7 @@ function message()
         require_once _base_ . '/lib/lib.dialog.php';
         setupHrefDialogBox('a[href*=delmessage]');
     }
+    if (!$og) {
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum')
         . '<div class="std_block">'
@@ -2685,6 +2977,7 @@ function message()
                 </div>
             </div>'
         . Form::closeForm(), 'content');
+    }
 
     // NOTE: If notify request register it
     require_once _adm_ . '/lib/lib.usernotifier.php';
@@ -2699,13 +2992,60 @@ function message()
             $re = setNotify('thread', $id_thread, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $is_notify = $re;
         }
-        if ($re) {
-            $GLOBALS['page']->add(getResultUi($lang->def('_NOTIFY_CHANGE_STATUS_CORRECT')), 'content');
-        } else {
-            $GLOBALS['page']->add(getErrorUi($lang->def('_NOTIFY_CHANGE_STATUS_FAILED')), 'content');
+        $og_notice = $re ? getResultUi($lang->def('_NOTIFY_CHANGE_STATUS_CORRECT')) : getErrorUi($lang->def('_NOTIFY_CHANGE_STATUS_FAILED'));
+        if (!$og) {
+            $GLOBALS['page']->add($og_notice, 'content');
         }
     } elseif ($can_notify) {
         $is_notify = issetNotify('thread', $id_thread, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+    }
+
+    if ($og) {
+        // 1Gov: the same thread actions in the page header, then the messages and the pager
+        $og_head = [];
+        $thread_url = 'index.php?modname=public_forum&amp;op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page;
+        if ($can_notify) {
+            // _UNNOTIFY_ME_THREAD is translated as "Activate notifications" (the opposite); say what the button does
+            $og_head[] = ['label' => $is_notify ? 'Stop notifications for this thread' : $lang->def('_NOTIFY_ME_THREAD'), 'class' => 'btn btn-default',
+                'url' => 'index.php?modname=public_forum&amp;op=message&amp;notify=1&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page,
+                'icon' => '<i data-lucide="' . ($is_notify ? 'bell-off' : 'bell') . '" aria-hidden="true"></i>'];
+        }
+        if ($moderate || $mod_perm) {
+            $og_head[] = ['label' => $lang->def($is_important ? '_SET_NOT_IMPORTANT_THREAD' : '_MARK_AS_IMPORTANT'), 'class' => 'btn btn-default',
+                'url' => $thread_url . '&amp;important=' . ($is_important ? 2 : 1), 'icon' => '<i data-lucide="' . ($is_important ? 'pin-off' : 'pin') . '" aria-hidden="true"></i>'];
+        }
+        if ($mod_perm) {
+            $og_head[] = ['label' => $lang->def($erased_t ? '_UNERASE' : '_MODERATE'), 'class' => 'btn btn-default',
+                'url' => 'index.php?modname=public_forum&amp;op=changeerased&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page,
+                'icon' => '<i data-lucide="' . ($erased_t ? 'eye' : 'eye-off') . '" aria-hidden="true"></i>'];
+            $og_head[] = ['label' => $lang->def($locked_t ? '_FREETHREAD' : '_LOCKTHREAD'), 'class' => 'btn btn-default og-btn-danger-outline',
+                'url' => 'index.php?modname=public_forum&amp;op=modstatusthread&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page,
+                'icon' => '<i data-lucide="' . ($locked_t ? 'lock-open' : 'lock') . '" aria-hidden="true"></i>'];
+        }
+        if (!$locked_t && !$locked_f && $write_perm) {
+            $og_head[] = ['label' => $lang->def('_REPLY'), 'url' => 'index.php?modname=public_forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page,
+                'icon' => '<i data-lucide="reply" aria-hidden="true"></i>'];
+        }
+        $GLOBALS['page']->add(
+            getContentHeader($thread_title, $og_crumbs, (int) $tot_message . ' ' . ((int) $tot_message === 1 ? 'message' : 'messages') . ' in ' . html_entity_decode(strip_tags($forum_title), ENT_QUOTES), $og_head)
+            . '<div class="std_block og-forum og-forum--thread">'
+            . ($og_notice ?? '')
+            . ($locked_t || $locked_f ? '<div class="og-forum__locked"><i data-lucide="lock" aria-hidden="true"></i> ' . ($locked_f ? 'This forum is locked.' : 'Replies to this discussion are locked.') . '</div>' : '')
+            . ($erased_t ? '<div class="og-forum__locked"><i data-lucide="eye-off" aria-hidden="true"></i> This discussion is hidden from learners (moderated).</div>' : '')
+            . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search&amp;idThread=' . $id_thread, 'og-panel og-forum__search')
+            . '<label for="og_forum_search" class="og-panel__title">Find Topic</label>
+               <div class="og-forum__search-row">
+                   <div class="og-input-icon flex-grow-1"><i data-lucide="search" aria-hidden="true"></i>
+                       <input class="form-control" type="search" id="og_forum_search" name="search_arg" placeholder="Search forums and topics" required />
+                   </div>
+                   <button type="submit" class="btn btn-primary">' . $lang->def('_SEARCH') . '</button>
+               </div>'
+            . Form::closeForm()
+            . '<section class="og-forum__msgs" aria-label="Messages">' . $og_output . '</section>'
+            . $tb->getNavBar($ini, $tot_message)
+            . '</div>', 'content');
+
+        return;
     }
 
     $text_inner = '<div class="mb-15">';

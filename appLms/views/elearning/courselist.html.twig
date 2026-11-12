@@ -89,6 +89,168 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 
 <link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}">
 
+{% if Util_use1GovBranding() %}
+{# 1Gov My Courses (Gov Knowledge learner design, page 2): the same data and course cards, in panels #}
+<div id='container' class="og-mycourses">
+	{% if recentlyViewedCourses is not empty %}
+		{# Recently Viewed: up to 4 (ElearningLmsController::getRecentlyViewedCourses, most recent first); same fields and course link as partials/course-card.html.twig #}
+		<section class="og-panel og-recent">
+			<header class="og-panel__head">
+				<div>
+					<h2 class="og-panel__title">Recently Viewed</h2>
+					<p class="og-panel__sub">Continue from where you stopped.</p>
+				</div>
+				<a class="og-recent__all" href="#og-all-courses">View All <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+			</header>
+			<div class="og-recent__grid">
+				{% for course in recentlyViewedCourses %}
+					{% set courseUrl = 'index.php?modname=course&op=aula&idCourse=' ~ course.idCourse %}
+					{% set progress = course.stats.perc_completed|default(0) %}
+					{% set summary = (course.box_description|striptags|trim) ?: (course.description|striptags|trim) ?: 'Learn key processes, requirements, and best practices for this course.' %}{# same fallback as partials/course-card.html.twig #}
+					{# Format::dateDistance returns a plain date for older visits; the controller still appends " ago" #}
+					{% set lastViewed = course.last_viewed matches '/\\d{2}[-\\/.]\\d{2}[-\\/.]\\d{4}/' ? course.last_viewed|replace({' ago': ''}) : course.last_viewed %}
+					<article class="og-recent__card" data-course-id="{{ course.idCourse }}">
+						<div class="og-recent__inner">{# laid out by the card's own width (1gov-learner.css) #}
+						<div class="og-recent__thumb og-recent__thumb--{{ loop.index0 % 4 }}">
+							{# course logo, or the platform's default course image (CourseLms::getCourseParsedData), as on the course cards #}
+							{% if course.img_course %}<img src="{{ course.img_course }}" alt="" loading="lazy">{% else %}<i data-lucide="book-open" aria-hidden="true"></i>{% endif %}
+							{% if lastViewed %}<p class="og-recent__when" title="Last viewed {{ lastViewed }}"><i data-lucide="clock" aria-hidden="true"></i><span>Last viewed {{ lastViewed }}</span></p>{% endif %}
+						</div>
+						<div class="og-recent__info">
+							<h3 class="og-recent__title" title="{{ course.name }}">
+								{% if course.canEnter %}<a href="{{ courseUrl }}">{{ course.name }}</a>{% else %}{{ course.name }}{% endif %}
+							</h3>
+							<p class="og-recent__desc">{{ summary }}</p>
+						</div>
+						<div class="og-recent__side">
+							<div class="og-recent__chips">
+								{% if course.og_category %}<span class="og-recent__chip">{{ course.og_category }}</span>{% endif %}
+								{# Recently Viewed lists in-progress enrolments only; 0% means nothing has been completed yet #}
+								{% if progress > 0 %}<span class="og-recent__chip og-recent__chip--progress">In progress</span>{% else %}<span class="og-recent__chip og-recent__chip--new">Not started</span>{% endif %}
+							</div>
+							<div class="og-recent__progress">
+								<span>Progress</span><strong>{{ progress }}%</strong>
+								<span class="og-recent__bar" role="progressbar" aria-label="{{ course.name }} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}"><span style="width: {{ progress }}%"></span></span>
+							</div>
+							{% if course.canEnter %}
+								<a class="btn btn-primary og-recent__btn" href="{{ courseUrl }}" rel="{{ course.rel }}"><i data-lucide="circle-play" aria-hidden="true"></i> Continue Learning <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+							{% else %}
+								<span class="btn btn-primary og-recent__btn disabled" aria-disabled="true"><i data-lucide="lock" aria-hidden="true"></i> Continue Learning</span>
+							{% endif %}
+						</div>
+						</div>
+					</article>
+				{% endfor %}
+			</div>
+		</section>
+	{% endif %}
+	<section class="og-panel og-mycourses__all" id="og-all-courses" data-og-view="grid">
+		<header class="og-panel__head">
+			<h2 class="og-panel__title">{{ filter_type ?: 'All Courses' }}</h2>
+			{% if courselist is not empty %}
+				<div class="og-segmented" role="group" aria-label="Layout">
+					<button type="button" class="is-active" data-og-view-set="grid" aria-pressed="true"><i data-lucide="layout-grid" aria-hidden="true"></i> Grid</button>
+					<button type="button" data-og-view-set="list" aria-pressed="false"><i data-lucide="list" aria-hidden="true"></i> List</button>
+				</div>
+			{% endif %}
+		</header>
+		<div id='mia_area_{{stato_corso}}'>
+			{% if courselist is empty %}
+				<div class="og-empty">
+					<span class="og-empty__icon"><i data-lucide="book-open" aria-hidden="true"></i></span>
+					<p class="og-empty__title">No courses here yet</p>
+					<p class="og-empty__text">Courses you are enrolled on appear here. Try another filter, or find a course in the catalogue.</p>
+					<a href="{{ Get_relPath('base') }}/appLms/index.php?r=lms/catalog/show" class="btn btn-primary">Browse the Course Catalogue <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+				</div>
+			{% else %}
+				<div class="og-mycourses__view og-mycourses__view--grid">
+					<div class="mycourses-list e-learning_courselist" data-og-paged data-og-per-page="12">
+						{% for course in courselist %}
+							<div class="og-mycourses__item" data-og-page-item>
+								{% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'all_courses' } %}
+							</div>
+						{% endfor %}
+					</div>
+				</div>
+				{# List view: compact table over the same courses; progress, status label and last activity come from ElearningLmsController::withOneGovListData #}
+				<div class="og-mycourses__view og-mycourses__view--list">
+					<div class="og-mtable" role="table" aria-label="My courses">
+						<div class="og-mtable__row og-mtable__row--head" role="row">
+							<span role="columnheader">#</span>
+							<span role="columnheader">Course</span>
+							<span role="columnheader">Status</span>
+							<span role="columnheader">Progress</span>
+							<span role="columnheader">Last Activity</span>
+							<span role="columnheader">Action</span>
+						</div>
+						<div data-og-paged data-og-per-page="12">
+							{% for course in courselist %}
+								{% set courseUrl = 'index.php?modname=course&op=aula&idCourse=' ~ course.idCourse %}
+								{% set summary = (course.box_description|striptags|trim) ?: (course.description|striptags|trim) ?: 'Learn key processes, requirements, and best practices for this course.' %}
+								{% set tone = course.user_status == 1 ? 'warning' : (course.user_status in [0, 2] ? 'success' : 'muted') %}
+								<div class="og-mtable__row" role="row" data-og-page-item>
+									<span class="og-mtable__num" role="cell">{{ loop.index }}</span>
+									<span class="og-mtable__course" role="cell">
+										<span class="og-mtable__thumb og-mtable__thumb--{{ loop.index0 % 4 }}">
+											{% if course.img_course %}<img src="{{ course.img_course }}" alt="" loading="lazy">{% else %}<i data-lucide="{{ course.course_type == 'classroom' ? 'presentation' : 'book-open' }}" aria-hidden="true"></i>{% endif %}
+										</span>
+										<span class="og-mtable__name">
+											{% if course.canEnter %}<a href="{{ courseUrl }}" title="{{ course.name }}">{{ course.name }}</a>{% else %}<span title="{{ course.name }}">{{ course.name }}</span>{% endif %}
+											<small>{{ summary }}</small>
+										</span>
+									</span>
+									<span role="cell" data-label="Status">
+										{% if course.og_status %}
+											<span class="og-badge og-badge--{{ tone }}"><i data-lucide="{{ course.user_status == 1 ? 'loader' : (course.user_status == 2 ? 'circle-check-big' : 'circle-check') }}" aria-hidden="true"></i>{{ course.og_status }}</span>
+										{% endif %}
+									</span>
+									<span class="og-mtable__progress" role="cell" data-label="Progress">
+										{% if course.og_progress is not null %}
+											<span class="og-mtable__bar" role="progressbar" aria-label="{{ course.name }} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ course.og_progress }}"><span style="width: {{ course.og_progress }}%"></span></span>
+											<strong>{{ course.og_progress }}%</strong>
+										{% else %}
+											<span class="text-muted">—</span>
+										{% endif %}
+									</span>
+									<span class="og-mtable__when" role="cell" data-label="Last Activity">
+										<span><i data-lucide="clock" aria-hidden="true"></i>{{ course.og_last_activity ? course.og_last_activity|date('d M Y') : '—' }}</span>
+										{% if course.has_dates and course.date_begin_formatted and course.date_end_formatted %}
+											<small title="Course dates"><i data-lucide="calendar" aria-hidden="true"></i>{{ course.date_begin_formatted }} &rarr; {{ course.date_end_formatted }}</small>
+										{% endif %}
+									</span>
+									<span class="og-mtable__action" role="cell">
+										{% if course.canEnter %}
+											<a class="btn btn-primary btn-sm" href="{{ courseUrl }}" rel="{{ course.rel }}">View Course <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+										{% else %}
+											<span class="btn btn-primary btn-sm disabled" aria-disabled="true"><i data-lucide="lock" aria-hidden="true"></i> View Course</span>
+										{% endif %}
+										{# same actions, and same conditions, as the course card's options menu #}
+										{% if (course.userCanUnsubscribe and course.is_enrolled) or course.course_demo %}
+											<span class="dropdown">
+												<button type="button" class="og-mtable__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="More actions for {{ course.name }}"><i data-lucide="more-vertical" aria-hidden="true"></i></button>
+												<span class="dropdown-menu dropdown-menu-end">
+													{% if course.userCanUnsubscribe and course.is_enrolled %}
+														<a class="dropdown-item" href="javascript:confirmDialog('{{ course.name }}', {{ course.idCourse }})">{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}</a>
+													{% endif %}
+													{% if course.course_demo %}
+														<a class="dropdown-item" href="index.php?r=catalog/downloadDemoMaterial&amp;course_id={{ course.idCourse }}">{{ Lang_translate('_COURSE_DEMO', 'course') }}</a>
+													{% endif %}
+												</span>
+											</span>
+										{% endif %}
+									</span>
+								</div>
+							{% endfor %}
+						</div>
+					</div>
+				</div>
+			{% endif %}
+		</div>
+	</section>
+	{# the list arrives by AJAX after page load: page it now #}
+	<script>window.OneGovTheme && window.OneGovTheme.initLists && window.OneGovTheme.initLists(document.getElementById('div_course'));</script>
+</div>
+{% else %}
 <div id='container'>
 	{% if recentlyViewedCourses is not empty %}
 		<h4 class="page-header course__last-visited">
@@ -132,3 +294,4 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 	    </div>
 	</div>
 </div>
+{% endif %}

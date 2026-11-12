@@ -142,6 +142,58 @@
 		{#{{ dump(modal_stats.course_stats) }}#}
 	{#</pre>#}
 
+	{% if Util_use1GovBranding() %}
+	{#
+	  1Gov course statistics: same values as the legacy dialog below (lib.layout.php modal_stats / stats).
+	  The legacy "failed" tile showed materials_incomplete (total minus completed), so it is labelled as such here.
+	#}
+	{% set og_us = modal_stats.user_stats ?? {} %}
+	{% set og_cs = modal_stats.course_stats ?? null %}
+	<div id="formaModal" class="modal fade og-stats-modal" tabindex="-1" role="dialog" aria-labelledby="og-stats-title" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div>
+						<h2 class="modal-title" id="og-stats-title">Course statistics</h2>
+						<p class="og-stats-modal__sub">{{ stripslashes(course_name) }}</p>
+					</div>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ Lang_translate('_CLOSE', 'standard') }}"></button>
+				</div>
+				<div class="modal-body">
+					{% if og_cs %}
+					<section class="og-stats-modal__group" aria-labelledby="og-stats-materials">
+						<h3 class="og-stats-modal__label" id="og-stats-materials">Learning materials</h3>
+						<div class="og-stats-modal__progress">
+							<div class="d-flex justify-content-between"><span>Course progress</span><strong>{{ stats.perc_completed }}%</strong></div>
+							<div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ stats.perc_completed }}">
+								<div class="progress-bar" style="width: {{ stats.perc_completed }}%"></div>
+							</div>
+						</div>
+						<ul class="og-stats-modal__grid">
+							<li class="og-stats-modal__card"><span class="og-stats-modal__icon"><i data-lucide="layers" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_cs.materials }}</span><span class="og-stats-modal__name">Total materials</span></li>
+							<li class="og-stats-modal__card og-stats-modal__card--success"><span class="og-stats-modal__icon"><i data-lucide="circle-check" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_cs.materials_complete }}</span><span class="og-stats-modal__name">Completed</span></li>
+							<li class="og-stats-modal__card og-stats-modal__card--warning"><span class="og-stats-modal__icon"><i data-lucide="circle-dashed" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_cs.materials_incomplete }}</span><span class="og-stats-modal__name">Still to complete</span></li>
+						</ul>
+					</section>
+					{% endif %}
+					<section class="og-stats-modal__group" aria-labelledby="og-stats-activity">
+						<h3 class="og-stats-modal__label" id="og-stats-activity">Your activity</h3>
+						<ul class="og-stats-modal__grid">
+							{% if og_us.show_time is defined and og_us.show_time != null %}
+							<li class="og-stats-modal__card"><span class="og-stats-modal__icon"><i data-lucide="timer" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_us.show_time.partial_time }}</span><span class="og-stats-modal__name">This session</span></li>
+							<li class="og-stats-modal__card"><span class="og-stats-modal__icon"><i data-lucide="clock" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_us.show_time.total_time }}</span><span class="og-stats-modal__name">Total time in course</span></li>
+							{% endif %}
+							<li class="og-stats-modal__card"><span class="og-stats-modal__icon"><i data-lucide="users" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_us.who_is_online.user_online ?? 0 }}</span><span class="og-stats-modal__name">{{ Lang_translate('_WHOIS_ONLINE', 'course') }}</span></li>
+						</ul>
+					</section>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" data-bs-dismiss="modal">{{ Lang_translate('_CLOSE', 'standard') }}</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% else %}
 	<div id="formaModal" class="modal fade section-coourse-modal" role="dialog">
 		<div class="modal-dialog">
 			<!-- Modal content-->
@@ -247,6 +299,7 @@
 
 		</div>
 	</div>
+	{% endif %}
 
 	<script>
 		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";

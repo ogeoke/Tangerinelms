@@ -43,7 +43,7 @@ class OneGovProfile
     {
         $v = $this->v;
         $v->loadUserData($v->getViewer());
-        $u = $v->user_info;
+        $u = $v->user_info ?: []; // empty when the account no longer exists (callers show a notice instead)
         $pd = $v->user_profiledetail ?: [];
         $id = (int) $v->_id_user;
         $self = (int) $v->getViewer() === $id;
@@ -70,12 +70,12 @@ class OneGovProfile
             'self' => $self,
             'god' => $god,
             'edit' => $v->_user_profile->editMode(),
-            'username' => (string) $v->acl_man->relativeId((string) $u[ACL_INFO_USERID]),
-            'firstname' => $u[ACL_INFO_FIRSTNAME],
-            'lastname' => $u[ACL_INFO_LASTNAME],
-            'email' => $u[ACL_INFO_EMAIL],
-            'valid' => (int) $u[ACL_INFO_VALID] === 1,
-            'last_login' => $this->when($u[ACL_INFO_LASTENTER], true),
+            'username' => (string) $v->acl_man->relativeId((string) ($u[ACL_INFO_USERID] ?? '')),
+            'firstname' => ($u[ACL_INFO_FIRSTNAME] ?? null),
+            'lastname' => ($u[ACL_INFO_LASTNAME] ?? null),
+            'email' => ($u[ACL_INFO_EMAIL] ?? null),
+            'valid' => (int) ($u[ACL_INFO_VALID] ?? null) === 1,
+            'last_login' => $this->when(($u[ACL_INFO_LASTENTER] ?? null), true),
             'registered' => $this->when($u[ACL_INFO_REGISTER_DATE] ?? '', false),
             'online' => ($o = $v->_up_data_man->isOnline($id)) && $o !== 'unk',
             'department' => $desc($pd['department'] ?? '', 'dept'),
@@ -119,7 +119,8 @@ class OneGovProfile
     {
         $name = trim($this->d['firstname'] . ' ' . $this->d['lastname']);
 
-        return $name !== '' ? $name : (string) $this->d['username'];
+        // never null: a missing account has neither names nor username
+        return $name !== '' ? $name : ((string) $this->d['username'] !== '' ? (string) $this->d['username'] : 'Unknown user');
     }
 
     // ------------------------------------------------------------------ pieces
@@ -567,10 +568,11 @@ class OneGovProfileForms
 
     private function name(): string
     {
-        $u = $this->v->user_info;
-        $name = trim($u[ACL_INFO_FIRSTNAME] . ' ' . $u[ACL_INFO_LASTNAME]);
+        $u = $this->v->user_info ?: [];
+        $name = trim(($u[ACL_INFO_FIRSTNAME] ?? '') . ' ' . ($u[ACL_INFO_LASTNAME] ?? ''));
+        $username = (string) $this->v->acl_man->relativeId((string) ($u[ACL_INFO_USERID] ?? ''));
 
-        return $name !== '' ? $name : (string) $this->v->acl_man->relativeId((string) $u[ACL_INFO_USERID]);
+        return $name !== '' ? $name : ($username !== '' ? $username : 'Unknown user');
     }
 
     /** Page header + breadcrumb (own profile under Settings, someone else's under User Management) and the identity strip. */
@@ -585,7 +587,7 @@ class OneGovProfileForms
             . '<div class="og-pform">'
             . '<div class="og-pform__who">'
             . '<img src="' . self::e(getUserProfilePicture((int) $this->v->_user_profile->getIdUser())) . '" alt="">'
-            . '<span><strong>' . self::e($this->name()) . '</strong><small>@' . self::e($this->v->acl_man->relativeId($u[ACL_INFO_USERID])) . '</small></span>'
+            . '<span><strong>' . self::e($this->name()) . '</strong><small>@' . self::e((string) $this->v->acl_man->relativeId((string) ($u[ACL_INFO_USERID] ?? ''))) . '</small></span>'
             . '</div>';
     }
 
@@ -630,13 +632,13 @@ class OneGovProfileForms
         $god = $p->godMode();
         $req = static fn ($name, $default) => Tangerine365\lib\Get::req($name, DOTY_MIXED, $default, true);
 
-        $identity = self::field('First name', 'up_firstname', Form::getInputTextfield('', 'up_firstname', 'up_firstname', $req('up_firstname', $u[ACL_INFO_FIRSTNAME]), 'First name', '255', 'autocomplete="given-name"'))
-            . self::field('Last name', 'up_lastname', Form::getInputTextfield('', 'up_lastname', 'up_lastname', $req('up_lastname', $u[ACL_INFO_LASTNAME]), 'Last name', '255', 'autocomplete="family-name"'))
+        $identity = self::field('First name', 'up_firstname', Form::getInputTextfield('', 'up_firstname', 'up_firstname', $req('up_firstname', ($u[ACL_INFO_FIRSTNAME] ?? null)), 'First name', '255', 'autocomplete="given-name"'))
+            . self::field('Last name', 'up_lastname', Form::getInputTextfield('', 'up_lastname', 'up_lastname', $req('up_lastname', ($u[ACL_INFO_LASTNAME] ?? null)), 'Last name', '255', 'autocomplete="family-name"'))
             . ($god
-                ? self::field('Username', 'up_userid', Form::getInputTextfield('', 'up_userid', 'up_userid', $req('up_userid', $v->acl_man->relativeId($u[ACL_INFO_USERID])), 'Username', '255'))
-                : self::field('Username', 'up_username_ro', '<input type="text" class="form-control" id="up_username_ro" value="' . self::e($v->acl_man->relativeId($u[ACL_INFO_USERID])) . '" readonly>', 'Your sign-in name cannot be changed here.'))
+                ? self::field('Username', 'up_userid', Form::getInputTextfield('', 'up_userid', 'up_userid', $req('up_userid', $v->acl_man->relativeId(($u[ACL_INFO_USERID] ?? null))), 'Username', '255'))
+                : self::field('Username', 'up_username_ro', '<input type="text" class="form-control" id="up_username_ro" value="' . self::e($v->acl_man->relativeId(($u[ACL_INFO_USERID] ?? null))) . '" readonly>', 'Your sign-in name cannot be changed here.'))
             // the e-mail is not editable here (as before) but is posted back unchanged
-            . Form::getHidden('up_email', 'up_email', $req('up_email', $u[ACL_INFO_EMAIL]));
+            . Form::getHidden('up_email', 'up_email', $req('up_email', ($u[ACL_INFO_EMAIL] ?? null)));
 
         $preference = new UserPreferences($p->getIdUser());
 

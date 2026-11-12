@@ -4721,7 +4721,11 @@ class UserProfileData
    */
   public function getFieldAccessList($id_user)
   {
-    if (isset($this->_field_access_list[$id_user])) {
+    if (isset($this->_field_access_list[$id_user]) && is_string($this->_field_access_list[$id_user])) {
+      // Preloaded by getSettingValueOfUsers() as the raw serialized setting; returning the string made
+      // callers such as isOnline() index a string (TypeError on PHP 8). Decode it and normalise below.
+      $this->_field_access_list[$id_user] = @unserialize(stripslashes($this->_field_access_list[$id_user]), ['allowed_classes' => false]);
+    } elseif (isset($this->_field_access_list[$id_user])) {
       return $this->_field_access_list[$id_user];
     } else {
       // load from database the saved access list for the user

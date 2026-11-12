@@ -4585,3 +4585,158 @@ body.theme-1gov .og-pform__policy select { flex: 0 1 14rem; width: auto; min-wid
 
 body.theme-1gov .og-pform__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0; padding: 0; list-style: none; font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
 body.theme-1gov .og-pform__legend strong { margin-right: 0.25rem; color: var(--og-foreground); }
+
+/* ==========================================================================
+   Community forum forms (ogForumFormPage / ogForumRecentMessages in public_forum.php):
+   new discussion, reply/quote, edit discussion, edit message, add forum. Built on the og-pform styles above.
+   ========================================================================== */
+body.theme-1gov .og-forum-form { max-width: 60rem; }
+body.theme-1gov .og-forum-form__editor .tox-tinymce { border-color: var(--og-border); border-radius: var(--og-radius); }
+body.theme-1gov .og-forum-form__error { color: var(--og-destructive); font-weight: var(--og-weight-medium); }
+body.theme-1gov .og-forum-form__label { font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); color: var(--og-foreground); }
+
+body.theme-1gov .og-forum-form__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  cursor: pointer;
+}
+
+body.theme-1gov .og-forum-form__option:hover { border-color: var(--og-primary); }
+body.theme-1gov .og-forum-form__option input { flex: none; width: 1rem; height: 1rem; margin-top: 0.15rem; accent-color: var(--og-primary); }
+body.theme-1gov .og-forum-form__option span { display: flex; flex-direction: column; }
+body.theme-1gov .og-forum-form__option strong { font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
+body.theme-1gov .og-forum-form__option small { font-size: var(--og-text-xs); color: var(--og-muted-foreground); }
+
+body.theme-1gov .og-forum-form__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--og-radius);
+  background: var(--og-info-soft);
+  font-size: var(--og-text-sm);
+  color: var(--og-info);
+}
+
+body.theme-1gov .og-forum-form__notice.is-blocked { background: var(--og-warning-soft); color: #92400e; }
+body.theme-1gov .og-forum-form__notice svg { flex: none; width: 1rem; height: 1rem; margin-top: 0.1rem; }
+body.theme-1gov .og-forum-form__recent { margin-top: 1.5rem; }
+
+body.theme-1gov .og-forum-form__recent-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .og-forum-form__recent-title svg { width: 1rem; height: 1rem; color: var(--og-primary-text); }
+
+/* Forum search results: highlighted search term in discussion titles */
+body.theme-1gov .og-forum--search mark {
+    background: var(--og-warning-soft, #fef3c7);
+    color: inherit;
+    padding: 0 .125rem;
+    border-radius: .25rem;
+}
+
+/* Course statistics dialog (coursemenu_lat.html.twig #formaModal) */
+body.theme-1gov .og-stats-modal .modal-dialog { max-width: 40rem; }
+body.theme-1gov .og-stats-modal .modal-content {
+    border: 1px solid var(--og-border);
+    border-radius: var(--og-radius-xl);
+    background: var(--og-card);
+    color: var(--og-foreground);
+}
+body.theme-1gov .og-stats-modal .modal-header { align-items: flex-start; gap: 1rem; padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--og-border); }
+body.theme-1gov .og-stats-modal .modal-title { margin: 0; font-size: var(--og-text-lg); font-weight: var(--og-weight-semibold); }
+body.theme-1gov .og-stats-modal__sub { margin: .25rem 0 0; font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
+body.theme-1gov .og-stats-modal .modal-body { display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem 1.5rem; }
+body.theme-1gov .og-stats-modal .modal-footer { padding: .75rem 1.5rem 1.25rem; border-top: 0; background: transparent; border-radius: 0 0 var(--og-radius-xl) var(--og-radius-xl); }
+body.theme-1gov .og-stats-modal__label {
+    margin: 0 0 .75rem;
+    font-size: var(--og-text-xs);
+    font-weight: var(--og-weight-semibold);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--og-muted-foreground);
+}
+body.theme-1gov .og-stats-modal__progress { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; font-size: var(--og-text-sm); }
+body.theme-1gov .og-stats-modal__progress .progress { height: .5rem; border-radius: 999px; background: var(--og-muted); }
+body.theme-1gov .og-stats-modal__progress .progress-bar { background: var(--og-primary); border-radius: 999px; }
+body.theme-1gov .og-stats-modal__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+body.theme-1gov .og-stats-modal__card {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    padding: 1rem;
+    border: 1px solid var(--og-border);
+    border-radius: var(--og-radius);
+    background: var(--og-background);
+}
+body.theme-1gov .og-stats-modal__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: .25rem;
+    border-radius: var(--og-radius);
+    background: var(--og-primary-soft);
+    color: var(--og-primary-text);
+}
+body.theme-1gov .og-stats-modal__icon svg { width: 1rem; height: 1rem; }
+body.theme-1gov .og-stats-modal__card--success .og-stats-modal__icon { background: var(--og-success-soft); color: var(--og-success, #15803d); }
+body.theme-1gov .og-stats-modal__card--warning .og-stats-modal__icon { background: var(--og-warning-soft); color: var(--og-warning, #b45309); }
+body.theme-1gov .og-stats-modal__value { font-size: var(--og-text-xl); font-weight: var(--og-weight-bold); line-height: 1.2; }
+body.theme-1gov .og-stats-modal__name { font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
+@media (max-width: 575.98px) {
+    body.theme-1gov .og-stats-modal__grid { grid-template-columns: 1fr; gap: .5rem; }
+    body.theme-1gov .og-stats-modal__card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; padding: .75rem 1rem; }
+    body.theme-1gov .og-stats-modal__icon { margin: 0; }
+    body.theme-1gov .og-stats-modal__value { order: 3; font-size: var(--og-text-lg); }
+}
+
+/* Learning-object tracking details (orgresults.php ogTrackingTable) */
+body.theme-1gov .og-track__panel { padding: 0; overflow: hidden; }
+body.theme-1gov .og-track__table { margin: 0; font-size: var(--og-text-sm); }
+body.theme-1gov .og-track__table thead th {
+    background: var(--og-muted);
+    color: var(--og-muted-foreground);
+    font-size: var(--og-text-xs);
+    font-weight: var(--og-weight-semibold);
+    white-space: nowrap;
+}
+body.theme-1gov .og-track__table th, body.theme-1gov .og-track__table td { padding: .75rem 1rem; }
+body.theme-1gov .og-track__name { font-weight: var(--og-weight-medium); color: var(--og-foreground); }
+body.theme-1gov .og-track__muted { color: var(--og-muted-foreground); }
+body.theme-1gov .og-track__links { text-align: right; white-space: nowrap; }
+body.theme-1gov .og-track__links .btn svg { width: .875rem; height: .875rem; }
+body.theme-1gov .og-track { padding-top: 0; }
+@media (max-width: 767.98px) {
+    /* stack each row as a card: label from data-label */
+    body.theme-1gov .og-track__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    body.theme-1gov .og-track__table tr { display: block; padding: .75rem 1rem; border-bottom: 1px solid var(--og-border); }
+    body.theme-1gov .og-track__table th, body.theme-1gov .og-track__table td { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; border: 0; }
+    body.theme-1gov .og-track__table td[data-label]::before { content: attr(data-label); color: var(--og-muted-foreground); }
+    body.theme-1gov .og-track__links { justify-content: flex-start !important; flex-wrap: wrap; padding-top: .5rem !important; }
+}
+body.theme-1gov .og-track__panel .table-responsive { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+@media (max-width: 767.98px) {
+    body.theme-1gov .og-track__links:empty { display: none !important; }
+    body.theme-1gov .og-track__table tr:last-child { border-bottom: 0; }
+}

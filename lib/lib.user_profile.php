@@ -1506,6 +1506,13 @@ class UserProfileViewer
       if (function_exists('use1GovBranding') && use1GovBranding()) {
           // 1Gov: complete profile page (lib/lib.onegov_profile.php), same data and edit actions
           require_once _base_ . '/lib/lib.onegov_profile.php';
+          // the account may no longer exist (e.g. the author of an old forum post): say so instead of rendering a profile
+          if (empty($this->user_info) || empty($this->user_info[ACL_INFO_USERID])) {
+              return getContentHeader('User profile', [['label' => 'User profile']])
+                  . '<div class="og-empty" role="status"><span class="og-empty__icon"><i data-lucide="user-x" aria-hidden="true"></i></span>'
+                  . '<p class="og-empty__title">This user no longer exists</p>'
+                  . '<p class="og-empty__text">The account has been removed, so there is no profile to show.</p></div>';
+          }
           $og = new OneGovProfile($this);
           $self = (int) $this->getViewer() === (int) $this->_id_user;
           $crumbs = $self

@@ -70,7 +70,7 @@ class OneGovProfile
             'self' => $self,
             'god' => $god,
             'edit' => $v->_user_profile->editMode(),
-            'username' => $v->acl_man->relativeId($u[ACL_INFO_USERID]),
+            'username' => (string) $v->acl_man->relativeId((string) $u[ACL_INFO_USERID]),
             'firstname' => $u[ACL_INFO_FIRSTNAME],
             'lastname' => $u[ACL_INFO_LASTNAME],
             'email' => $u[ACL_INFO_EMAIL],
@@ -119,7 +119,7 @@ class OneGovProfile
     {
         $name = trim($this->d['firstname'] . ' ' . $this->d['lastname']);
 
-        return $name !== '' ? $name : $this->d['username'];
+        return $name !== '' ? $name : (string) $this->d['username'];
     }
 
     // ------------------------------------------------------------------ pieces
@@ -570,7 +570,7 @@ class OneGovProfileForms
         $u = $this->v->user_info;
         $name = trim($u[ACL_INFO_FIRSTNAME] . ' ' . $u[ACL_INFO_LASTNAME]);
 
-        return $name !== '' ? $name : $this->v->acl_man->relativeId($u[ACL_INFO_USERID]);
+        return $name !== '' ? $name : (string) $this->v->acl_man->relativeId((string) $u[ACL_INFO_USERID]);
     }
 
     /** Page header + breadcrumb (own profile under Settings, someone else's under User Management) and the identity strip. */

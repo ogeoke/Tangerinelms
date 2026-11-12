@@ -562,6 +562,31 @@ function get_report_table($url = '')
 
 //step functions
 
+/**
+ * The header of a report page. The pages before it are links; the page itself is the last crumb, so the crumb before it (the report list) is a link too.
+ * the getTitleArea call would leave the report list as the current crumb, with no link back to it.
+ */
+function reportTitleArea($text, $image = '')
+{
+  if (!is_array($text)) {
+    $text = [$text];
+  }
+
+  $last_key = array_key_last($text);
+  $title = $text[$last_key] ?? '';
+
+  $breadcrumbs = [];
+  foreach ($text as $link => $label) {
+    if ($link === $last_key) {
+      continue;
+    }
+    $breadcrumbs[] = ['label' => $label, 'url' => is_int($link) ? null : $link];
+  }
+  $breadcrumbs[] = ['label' => $title];
+
+  return getContentHeader($title, $breadcrumbs);
+}
+
 function reportlist()
 {
   checkPerm('view', true);
@@ -653,7 +678,7 @@ function report_category()
         );
         if($id_report == 5){
           if ($obj_report->usestandardtitle_rows) {
-            cout($page_title . '<div class="std_block">');
+            cout($page_title . '<div class="std_block rpt-page">');
           } else {
             //this is used just to pass std title string to object functions, who may use it
             $obj_report->page_title = $page_title;
@@ -671,10 +696,10 @@ function report_category()
     }
 
     // ====== Main form ======
-    cout(getTitleArea([
+    cout(reportTitleArea([
         'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
         $lang->def('_NEW'),
-    ], 'report') . '<div class="std_block">');
+    ], 'report') . '<div class="std_block rpt-page">');
 
     $error = Tangerine365\lib\Get::req('err', DOTY_STRING, false);
     if ($error === 'noname') {
@@ -804,15 +829,15 @@ function report_rows_filter()
     return Util::jump_to('index.php?r=adm/userselector/show&instance=reportuser&id=' . $obj_report->id_report . $tabFilters);
   }
 
-  $page_title = getTitleArea([
+  $page_title = reportTitleArea([
     'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
     'index.php?modname=report&amp;op=report_category&of_platform=lms' => $lang->def('_NEW'),
     $lang->def('_REPORT_SEL_ROWS'),
   ], 'report')
-    . '<div class="std_block">';
+    . '<div class="std_block rpt-page">';
 
   if ($obj_report->usestandardtitle_rows) {
-    cout($page_title . '<div class="std_block">');
+    cout($page_title . '<div class="std_block rpt-page">');
   } else {
     //this is used just to pass std title string to object functions, who may use it
     $obj_report->page_title = $page_title;
@@ -835,13 +860,13 @@ function report_sel_columns()
   $obj_report = openreport();
   $temp = $obj_report->get_columns_categories();
 
-  cout(getTitleArea([
+  cout(reportTitleArea([
     'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
     'index.php?modname=report&amp;op=report_category&of_platform=lms' => $lang->def('_NEW'), //$obj_report->report_name,
     'index.php?modname=report&amp;op=report_rows_filter' => $lang->def('_REPORT_SEL_ROWS'),
     $lang->def('_REPORT_SEL_COLUMNS'),
   ])
-    . '<div class="std_block">'
+    . '<div class="std_block rpt-page">'
     . Form::openForm('choose_category_form', 'index.php?modname=report&op=report_columns_filter&of_platform=lms'), 'content');
   $i = 1;
   foreach ($temp as $key => $value) {
@@ -876,15 +901,14 @@ function report_columns_filter()
 
 
 
-  //page title
-  $page_title = getTitleArea([
-    'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-    'index.php?modname=report&amp;op=report_category' => $lang->def('_NEW'),
-    'index.php?modname=report&amp;op=report_rows_filter' => $lang->def('_REPORT_SEL_ROWS'),
-    // 'index.php?modname=report&amp;op=report_sel_columns' => $lang->def('_REPORT_SEL_COLUMNS'),
-    $lang->def('_REPORT_COLUMNS'),
-  ])
-    . '<div class="std_block">';
+  //page title: the breadcrumbs of the steps before, the title and a back button to the row filters
+  require_once __DIR__ . '/report_columns_design.php';
+  $page_title = report_columns_header($lang, [
+    ['label' => $lang->def('_REPORT'), 'url' => 'index.php?modname=report&amp;op=reportlist'],
+    ['label' => $lang->def('_NEW'), 'url' => 'index.php?modname=report&amp;op=report_category'],
+    ['label' => $lang->def('_REPORT_SEL_ROWS'), 'url' => 'index.php?modname=report&amp;op=report_rows_filter'],
+  ], 'index.php?modname=report&amp;op=report_rows_filter')
+    . '<div class="std_block rpt-page">';
   //.  	getBackUi($obj_report->back_url, $lang->def('_BACK'), 'content');
 
   if ($obj_report->useStandardTitle_Columns()) {
@@ -915,6 +939,10 @@ function report_columns_filter()
     );
     cout('</div>'); //close std_block div
   }
+
+  // the new look of the columns step (it reshapes the form of the report class; nothing happens on a step that has no columns to tick)
+  require_once __DIR__ . '/report_columns_design.php';
+  cout(report_columns_design($lang));
 }
 
 function report_save_filter()
@@ -1060,7 +1088,7 @@ function report_show_results($idrep = false)
     }
   }
 
-  cout(getTitleArea([$start_url => $lang->def('_REPORT'), $filter_name], 'report')
+  cout(reportTitleArea([$start_url => $lang->def('_REPORT'), $filter_name], 'report')
     . '<div class="std_block">'
     . getBackUi($start_url, $lang->def('_BACK_TO_LIST'), 'content'));
 
@@ -1172,13 +1200,15 @@ function schedulelist()
   $lang = Tangerine365Language::createInstance('report');
 
   $idrep = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
-  cout(getTitleArea([
-    'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-    $lang->def('_SCHEDULE') . '"<b>' . getReportNameById($idrep) . '</b>"',
+  cout(getContentHeader($lang->def('_SCHEDULE') . '"<b>' . getReportNameById($idrep) . '</b>"', [
+    ['label' => $lang->def('_REPORT'), 'url' => 'index.php?modname=report&amp;op=reportlist'],
+    ['label' => $lang->def('_SCHEDULE')],
+  ], null, [
+    ['label' => html_entity_decode($lang->def('_BACK'), ENT_QUOTES, 'UTF-8'), 'url' => 'index.php?modname=report&amp;op=reportlist', 'class' => 'forma-button forma-button-v1'],
   ]));
 
-  cout('<div class="std_block">');
-  cout('<p><i data-lucide="triangle-alert"></i> ' . $lang->def('_WARNING_REPORT') . '<p><hr>');
+  cout('<div class="std_block rpt-page sch-page">');
+  cout('<p class="sch-warning"><i data-lucide="triangle-alert"></i> ' . $lang->def('_WARNING_REPORT') . '</p>');
   cout(get_schedulations_table($idrep));
 
   cout('</div>', 'content'); //std_block div
@@ -1219,11 +1249,11 @@ function report_modify_name()
   $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
   //if (!idrep) Util::jump_to(initial page ... )
 
-  $page_title = getTitleArea([
+  $page_title = reportTitleArea([
     'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
     $lang->def('_MOD'),
   ], 'report'/*, $lang->def('_ALT_REPORT')*/);
-  cout($page_title . '<div class="std_block">');
+  cout($page_title . '<div class="std_block rpt-page">');
 
   $info = get_update_info();
   //if($info) cout( getInfoUi($info) );
@@ -1291,18 +1321,18 @@ function report_modify_rows()
     return Util::jump_to('index.php?r=adm/userselector/show&showSelectAll=true&instance=reportuser&id=' . $obj_report->id_report . '_' . $idrep);
   }
 
-  $page_title = getTitleArea([
+  $page_title = reportTitleArea([
     'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
     'index.php?modname=report&op=modify_name&modid=' . $idrep => $lang->def('_MOD'),
     $lang->def('_REPORT_MOD_ROWS'),
   ], 'report')
-    . '<div class="std_block">';
+    . '<div class="std_block rpt-page">';
 
   /*$info = get_update_info();
     if($info) getInfoUi($info) );*/
 
   if ($obj_report->usestandardtitle_rows) {
-    cout($page_title . '<div class="std_block">'); //.getBackUi($obj_report->back_url, $lang->def('_BACK'), 'content'));
+    cout($page_title . '<div class="std_block rpt-page">'); //.getBackUi($obj_report->back_url, $lang->def('_BACK'), 'content'));
     $info = get_update_info();
     if ($info) {
       cout(getInfoUi($info));
@@ -1358,13 +1388,13 @@ function report_modify_columns()
   }
 
   //page title
-  $page_title = getTitleArea([
+  $page_title = reportTitleArea([
     'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
     'index.php?modname=report&op=modify_name&modid=' . $idrep => $lang->def('_MOD'),
     'index.php?modname=report&op=modify_rows&modid=' . $idrep => $lang->def('_REPORT_MOD_ROWS'),
     $lang->def('_REPORT_MOD_COLUMNS'),
   ])
-    . '<div class="std_block">';
+    . '<div class="std_block rpt-page">';
 
   /*$info = get_update_info();
     if($info) cout( getInfoUi($info) );*/

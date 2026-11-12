@@ -4044,6 +4044,16 @@ function viewprofile()
 
     $profile = new LmsUserProfile($idst_user);
     $profile->init('profile', 'framework', 'modname=public_forum&op=viewprofile&idMessage=' . $id_message . '&ini=' . $ini, 'ap');
+    if (use1GovBranding()) {
+        // 1Gov: the breadcrumb leads back to the discussion (the profile page used Settings / User Management crumbs,
+        // the latter an admin link) and replaces the "<< Back" link
+        $og_thread = (int) $id_thread;
+        $profile->og_crumbs = [
+            ['label' => 'Community', 'url' => 'index.php?modname=public_forum&amp;op=forum'],
+            ['label' => 'Discussion', 'url' => 'index.php?modname=public_forum&amp;op=message&amp;idThread=' . $og_thread . '&amp;ini=' . (int) $ini . '&amp;idMessage=' . (int) $id_message],
+            ['label' => 'Author profile'],
+        ];
+    }
 
     $GLOBALS['page']->add(
         $profile->getTitleArea()
@@ -4052,7 +4062,7 @@ function viewprofile()
 
         . $profile->performAction()
 
-        . forumBackUrl()
+        . (use1GovBranding() ? '' : forumBackUrl())
         . $profile->getFooter(), 'content');
 }
 

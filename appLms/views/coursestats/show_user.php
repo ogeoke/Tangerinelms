@@ -17,6 +17,28 @@ table.dataTable {
     display: none;
 }
 </style>
+<?php if (use1GovBranding()) {
+    // 1Gov: header with the exports and the way back, the learner's course facts as tiles, the same grid below
+    $og_name = trim($info->firstname . ' ' . $info->lastname) ?: $info->userid;
+    echo getContentHeader('Learner progress', [], strip_tags((string) $og_name) . ' (' . strip_tags((string) $info->userid) . ') on each learning object of this course.', [
+        ['label' => 'Users/objects grid', 'class' => 'btn btn-default', 'url' => $base_url, 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>'],
+        ['label' => Lang::t('_EXPORT_CSV', 'report'), 'class' => 'btn btn-default', 'url' => 'index.php?r=coursestats/export_csv2&id_user=' . (int) $id_user, 'icon' => '<i data-lucide="file-down" aria-hidden="true"></i>'],
+        ['label' => Lang::t('_EXPORT_XLS', 'report'), 'class' => 'btn btn-default', 'url' => 'index.php?r=coursestats/export_xls2&id_user=' . (int) $id_user, 'icon' => '<i data-lucide="file-spreadsheet" aria-hidden="true"></i>'],
+    ]);
+    $og_e = static fn ($v) => htmlspecialchars(strip_tags((string) $v), ENT_QUOTES, 'UTF-8', false); ?>
+<div class="std_block og-cstats og-cstats--grid">
+    <ul class="og-cstats__tiles">
+        <li class="og-cstats__tile"><span class="og-cstats__tile-value og-cstats__tile-value--sm"><?php echo $og_e($info->course_status ?: '—'); ?></span><span class="og-cstats__tile-label"><?php echo Lang::t('_STATUS', 'course'); ?></span></li>
+        <li class="og-cstats__tile"><span class="og-cstats__tile-value og-cstats__tile-value--sm"><?php echo $og_e($info->first_access); ?></span><span class="og-cstats__tile-label"><?php echo Lang::t('_DATE_FIRST_ACCESS', 'course'); ?></span></li>
+        <li class="og-cstats__tile"><span class="og-cstats__tile-value og-cstats__tile-value--sm"><?php echo $og_e($info->date_complete); ?></span><span class="og-cstats__tile-label"><?php echo Lang::t('_COMPLETED', 'course'); ?></span></li>
+    </ul>
+    <section class="og-panel og-cstats__panel">
+        <header class="og-panel__head"><div><h2 class="og-panel__title">Learning objects</h2>
+            <p class="og-panel__sub">Open an object for its attempts; edit a status or date inline where allowed.</p></div></header>
+        <div class="dtable-responsive"><table class="table table-striped table-bordered display" style="width:100%" id="coursestats"></table></div>
+    </section>
+</div>
+<?php } else { ?>
 <div class="std_block">
     <table style="width:100%">
         <tr>
@@ -45,6 +67,7 @@ table.dataTable {
   echo getBackUi($base_url, Lang::t('_BACK', 'standard'));
 ?>
 </div>
+<?php } ?>
 
 <script>
 $(function() {

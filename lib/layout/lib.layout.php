@@ -1172,6 +1172,13 @@ class Layout
 
         $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute" style="right:10px;"></span>' : '';
 
+        // 1Gov: with nothing to show the menu used to open as a tall empty panel; say so instead
+        $emptyNotification = '';
+        if ($totalNotifications === 0 && function_exists('use1GovBranding') && use1GovBranding()) {
+            $emptyNotification = '<li class="og-notify-empty"><span class="og-notify-empty__icon"><i data-lucide="bell-off" aria-hidden="true"></i></span>'
+                . '<strong>You are all caught up</strong><span>Certificates ready to download and course approvals will appear here.</span></li>';
+        }
+
         return <<<HTML
       <li class="dropdown notifications-menu">
         <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications" aria-label="Notifications">
@@ -1196,6 +1203,7 @@ class Layout
             <ul class="menu sm-scrol">
               {$certNotification}
               {$courseApprovalNotification}
+              {$emptyNotification}
             </ul>
           </li>
           <!-- <li class="footer">

@@ -29,9 +29,16 @@ class CoursestatsLmsController extends LmsController
     {
         $this->model = new CoursestatsLms();
         $this->json = new Services_JSON();
+        // course stats are a staff area (tutor, mentor, teacher, admin hold coursestats/view): block learners who reach
+        // a task by URL. Editing keeps following view, as before; the module has no separate mod permission.
+        $can_view = checkPerm('view', true, 'coursestats');
+        if (!$can_view) {
+            http_response_code(403);
+            exit("You can't access");
+        }
         $this->permissions = [
-            'view' => true,
-            'mod' => true,
+            'view' => $can_view,
+            'mod' => $can_view,
         ];
         $this->idCourse = false;
         if (SessionManager::getInstance()->getSession()->has('idCourse') && SessionManager::getInstance()->getSession()->get('idCourse') > 0) {

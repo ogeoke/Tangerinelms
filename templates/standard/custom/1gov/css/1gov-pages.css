@@ -4919,3 +4919,187 @@ body.theme-1gov .og-cstats__tree input.OrgPlay {
 
 /* getContentHeader(): let several header actions wrap on narrow screens instead of running off the edge */
 body.theme-1gov .content-header > .d-flex > .d-flex { flex-wrap: wrap; }
+
+/* My Certificates (views/mycertificate/show.php, 1Gov): the DataTables rows as cards. Data, paging, search and
+   sorting are unchanged; labels come from the column headers (ogCertCards()). */
+body.theme-1gov table.og-cert-cards { display: block; width: 100% !important; margin: .5rem 0 0 !important; border: 0 !important; }
+body.theme-1gov table.og-cert-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.theme-1gov table.og-cert-cards tbody { display: flex; flex-direction: column; gap: .75rem; }
+body.theme-1gov table.og-cert-cards tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem 1.25rem;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--og-border);
+    border-radius: var(--og-radius-xl);
+    background: var(--og-card) !important;
+    box-shadow: none !important;
+}
+body.theme-1gov table.og-cert-cards tbody td {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    min-width: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-size: var(--og-text-sm);
+    color: var(--og-foreground);
+    overflow-wrap: anywhere;
+}
+body.theme-1gov table.og-cert-cards tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: var(--og-text-xs);
+    font-weight: var(--og-weight-medium);
+    color: var(--og-muted-foreground);
+}
+body.theme-1gov table.og-cert-cards tbody td.is-muted { color: var(--og-muted-foreground); font-style: italic; }
+/* title: the course (certificates) or the certificate name (meta-certificates) */
+body.theme-1gov table.og-cert-cards tbody td:nth-child(3) { grid-column: 1 / -1; order: -2; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); }
+body.theme-1gov table.og-cert-cards tbody td:nth-child(3)::before { display: none; }
+body.theme-1gov #mycertificates tbody td:nth-child(4) { grid-column: 1 / -1; order: -1; margin-top: -.625rem; color: var(--og-muted-foreground); }
+body.theme-1gov #mycertificates tbody td:nth-child(4)::before { display: none; }
+body.theme-1gov table.og-cert-cards tbody td.og-cert-cards__actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    padding-top: .75rem !important;
+    border-top: 1px solid var(--og-border) !important;
+}
+body.theme-1gov table.og-cert-cards tbody td.og-cert-cards__actions::before { display: none; }
+body.theme-1gov table.og-cert-cards .cert-actions { display: inline-flex; flex-wrap: wrap; gap: .5rem; }
+body.theme-1gov table.og-cert-cards .cert-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    height: 2rem;
+    padding: 0 .75rem;
+    border: 1px solid var(--og-border);
+    border-radius: var(--og-radius);
+    background: var(--og-card);
+    color: var(--og-foreground);
+    font-size: var(--og-text-sm);
+    font-weight: var(--og-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+}
+body.theme-1gov table.og-cert-cards .cert-btn svg { width: .875rem; height: .875rem; }
+body.theme-1gov table.og-cert-cards .cert-actions .cert-btn:first-child { border-color: var(--og-primary); background: var(--og-primary); color: #fff; }
+body.theme-1gov table.og-cert-cards .cert-btn:hover,
+body.theme-1gov table.og-cert-cards .cert-btn:focus-visible { border-color: var(--og-primary); color: var(--og-primary-text); }
+body.theme-1gov table.og-cert-cards .cert-actions .cert-btn:first-child:hover,
+body.theme-1gov table.og-cert-cards .cert-actions .cert-btn:first-child:focus-visible { color: #fff; filter: brightness(.95); }
+body.theme-1gov table.og-cert-cards .cert-btn--share { color: var(--og-muted-foreground); }
+body.theme-1gov table.og-cert-cards td.dataTables_empty { display: block; grid-column: 1 / -1; }
+@media (max-width: 575.98px) {
+    body.theme-1gov table.og-cert-cards tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* DataTables 2 paints striping and the sorted column with an inset box-shadow on each cell */
+body.theme-1gov table.og-cert-cards tbody tr > *, body.theme-1gov table.og-cert-cards tbody tr { box-shadow: none !important; }
+/* sharing actions are secondary to the download: neutral, whatever their network colour */
+body.theme-1gov table.og-cert-cards .cert-btn--share { border-color: var(--og-border) !important; background: var(--og-card) !important; color: var(--og-muted-foreground) !important; }
+body.theme-1gov table.og-cert-cards .cert-btn--share:hover,
+body.theme-1gov table.og-cert-cards .cert-btn--share:focus-visible { border-color: var(--og-primary) !important; color: var(--og-primary-text) !important; }
+
+/* Recommendations (views/home/home-content.html.twig, 1Gov): one titled section per source, cards in a grid */
+body.theme-1gov .og-reco__section .og-panel__title { display: inline-flex; align-items: center; gap: .5rem; }
+body.theme-1gov .og-reco__section .og-panel__title svg { width: 1.125rem; height: 1.125rem; color: var(--og-primary-text); }
+body.theme-1gov .og-reco__grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+}
+body.theme-1gov .og-reco__grid > * { width: auto !important; max-width: none !important; margin: 0 !important; }
+body.theme-1gov .og-reco__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+body.theme-1gov .og-reco__empty-actions .btn svg { width: 1rem; height: 1rem; }
+
+/* News (views/news/all.php, show.php; 1Gov) */
+body.theme-1gov .og-news__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+body.theme-1gov .og-news__search { flex: 1 1 16rem; }
+body.theme-1gov #og_news_search { padding-left: 2rem; } /* by id: outranks the theme's base input padding */
+body.theme-1gov .og-news__toggle { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font-size: var(--og-text-sm); cursor: pointer; }
+body.theme-1gov .og-news__toggle input { width: 1rem; height: 1rem; accent-color: var(--og-primary); }
+body.theme-1gov .og-news__count { margin-left: auto; color: var(--og-muted-foreground); font-size: var(--og-text-sm); }
+body.theme-1gov .og-news__list { display: flex; flex-direction: column; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+body.theme-1gov .og-news__item article {
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--og-border);
+    border-left: 3px solid var(--og-border);
+    border-radius: var(--og-radius-xl);
+    background: var(--og-card);
+}
+body.theme-1gov .og-news__item.is-important article { border-left-color: var(--og-warning, #b45309); }
+body.theme-1gov .og-news__head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+body.theme-1gov .og-news__title { margin: 0; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); line-height: 1.35; }
+body.theme-1gov .og-news__title a { color: var(--og-foreground); }
+body.theme-1gov .og-news__title a:hover, body.theme-1gov .og-news__title a:focus-visible { color: var(--og-primary-text); }
+body.theme-1gov .og-news .og-badge svg { width: .875rem; height: .875rem; }
+body.theme-1gov .og-news__date { display: flex; align-items: center; gap: .375rem; margin: .375rem 0 0; color: var(--og-muted-foreground); font-size: var(--og-text-xs); }
+body.theme-1gov .og-news__date svg { width: .875rem; height: .875rem; }
+body.theme-1gov .og-news__summary { margin: .5rem 0 0; color: var(--og-foreground); font-size: var(--og-text-sm); line-height: 1.55; }
+body.theme-1gov .og-news__more { display: inline-flex; align-items: center; gap: .25rem; margin-top: .625rem; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
+body.theme-1gov .og-news__more svg { width: .875rem; height: .875rem; }
+body.theme-1gov .og-news--article { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; align-items: start; }
+body.theme-1gov .og-news__article { margin: 0; }
+body.theme-1gov .og-news__flag { margin: 0 0 .75rem; }
+body.theme-1gov .og-news__body { font-size: var(--og-text-base); line-height: 1.65; color: var(--og-foreground); overflow-wrap: anywhere; }
+body.theme-1gov .og-news__body img { max-width: 100%; height: auto; }
+body.theme-1gov .og-news__side { margin: 0; }
+body.theme-1gov .og-news__side-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+body.theme-1gov .og-news__side-item { display: flex; flex-direction: column; gap: .125rem; padding: .625rem 0; border-top: 1px solid var(--og-border); font-size: var(--og-text-sm); }
+body.theme-1gov .og-news__side-item:first-child { border-top: 0; }
+body.theme-1gov .og-news__side-item a { color: var(--og-foreground); font-weight: var(--og-weight-medium); }
+body.theme-1gov .og-news__side-item.is-current a { color: var(--og-primary-text); }
+body.theme-1gov .og-news__side-item span { color: var(--og-muted-foreground); font-size: var(--og-text-xs); }
+@media (max-width: 991.98px) {
+    body.theme-1gov .og-news--article { grid-template-columns: 1fr; }
+}
+body.theme-1gov .og-news__date time { color: inherit; }
+
+/* Header notifications (Layout::getUserNotifications, 1Gov): empty state instead of a tall blank panel */
+body.theme-1gov .notifications-menu .menu:has(.og-notify-empty) { height: auto !important; max-height: none !important; }
+body.theme-1gov .og-notify-empty { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 1.25rem 1.25rem 1.5rem; text-align: center; font-size: var(--og-text-sm); }
+body.theme-1gov .og-notify-empty span:not(.og-notify-empty__icon) { color: var(--og-muted-foreground); font-size: var(--og-text-xs); }
+body.theme-1gov .og-notify-empty__icon { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; margin-bottom: .25rem; border-radius: 50%; background: var(--og-muted); color: var(--og-muted-foreground); }
+body.theme-1gov .og-notify-empty__icon svg { width: 1.125rem; height: 1.125rem; }
+body.theme-1gov .notifications-menu .slimScrollDiv:has(.og-notify-empty) { height: auto !important; } /* slimScroll sets an inline 250px */
+
+/* Stat Area drill-downs (Phase 3): smaller tile values for dates and labels; tree status badges */
+body.theme-1gov .og-cstats__tile-value--sm { font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); }
+body.theme-1gov .og-cstats__tree .report_on_tree {
+    flex: none;
+    margin: 0 0 0 auto;
+    padding: .125rem .5rem;
+    border-radius: 999px;
+    background: var(--og-muted);
+    color: var(--og-muted-foreground);
+    font-size: var(--og-text-xs);
+    font-weight: var(--og-weight-medium);
+    white-space: nowrap;
+}
+body.theme-1gov .og-cstats__tree .report_on_tree.reportcomplete { background: var(--og-success-soft); color: var(--og-success, #15803d); }
+body.theme-1gov .og-cstats__tree .report_on_tree.reportfailed { background: #fef2f2; color: var(--og-destructive); }
+body.theme-1gov .og-cstats__report { overflow-x: auto; }
+body.theme-1gov .og-cstats__tree .report_on_tree { width: auto !important; min-width: 0 !important; border: 0 !important; height: auto !important; line-height: 1.5 !important; text-align: center; }
+/* DataTables pager inside the Stat Area panels: compact, like the rest of 1Gov */
+body.theme-1gov .og-cstats .dataTables_paginate { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem; margin-top: .75rem; }
+body.theme-1gov .og-cstats .dataTables_paginate .paginate_button,
+body.theme-1gov .og-cstats .dt-paging .dt-paging-button {
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 .625rem !important;
+    margin: 0 !important;
+    border: 1px solid var(--og-border) !important;
+    border-radius: var(--og-radius) !important;
+    background: var(--og-card) !important;
+    color: var(--og-foreground) !important;
+    font-size: var(--og-text-sm);
+    line-height: 1.875rem;
+}
+body.theme-1gov .og-cstats .dataTables_paginate .paginate_button.current,
+body.theme-1gov .og-cstats .dt-paging .dt-paging-button.current { border-color: var(--og-primary) !important; background: var(--og-primary) !important; color: #fff !important; }
+body.theme-1gov .og-cstats .dataTables_paginate .paginate_button.disabled,
+body.theme-1gov .og-cstats .dt-paging .dt-paging-button.disabled { opacity: .45; }

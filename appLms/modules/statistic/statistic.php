@@ -399,11 +399,20 @@ function userdetails()
     }
     //$query_track .= " LIMIT " . $ini . ", " . Tangerine365\lib\Get::sett('visuItem');
     $re_tracks = sql_query($query_track);
-
-    $GLOBALS['page']->add(
-        getTitleArea($page_title, 'statistic')
-        //. '<div class="std_block">'
-        . getBackUi('index.php?modname=statistic&amp;op=statistic', $lang->def('_BACK')), 'content');
+    $og = use1GovBranding();
+    if ($og) {
+        $og_name = strip_tags((string) end($page_title));
+        $GLOBALS['page']->add(getContentHeader('Usage details', [], 'Sessions of ' . $og_name . ' in this course.',
+                [['label' => 'Usage stats', 'class' => 'btn btn-default', 'url' => 'index.php?modname=statistic&amp;op=statistic', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+            . '<div class="std_block og-cstats">', 'content');
+        $og_sessions = 0;
+        $og_ops = 0;
+        $og_last = null;
+    } else {
+        $GLOBALS['page']->add(
+            getTitleArea($page_title, 'statistic')
+            . getBackUi('index.php?modname=statistic&amp;op=statistic', $lang->def('_BACK')), 'content');
+    }
 
     $tb = new Table(0, $lang->def('_USERS_LIST_DETAILS_CAPTION'), $lang->def('_USERS_LIST_DETAILS_SUMMARY'));
 
@@ -422,8 +431,9 @@ function userdetails()
         $cont_h[] = '<img src="' . getPathImage() . 'standard/view.png" title="' . $lang->def('_VIEW_SESSION_DETAILS') . '" '
             . 'alt="' . $lang->def('_VIEW_SESSION_DETAILS_ALT') . '" />';
         $type_h[] = 'image';
-
-        outPageView($link);
+        if (!$og) { // 1Gov: the chart comes after the summary tiles (below)
+            outPageView($link);
+        }
     }
     $tb->setColsStyle($type_h);
     $tb->addHead($cont_h);
@@ -444,6 +454,11 @@ function userdetails()
 
         $readable = $hours . 'h ' . $minutes . 'm ' . $seconds . 's ';
         $start = Format::date($session_start_at,false, true);
+        if ($og) {
+            ++$og_sessions;
+            $og_ops += (int) $num_op;
+            $og_last = ($og_last === null || $last_action_at > $og_last) ? $last_action_at : $og_last;
+        }
         $cont = [
             $start,
             Format::date($last_action_at, false, true),
@@ -470,6 +485,25 @@ function userdetails()
         $seconds = '0' . $seconds;
     }
 
+    if ($og) {
+        cout('<ul class="og-cstats__tiles">'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $hours . 'h ' . $minutes . 'm</span><span class="og-cstats__tile-label">' . $lang->def('_USER_TOTAL_TIME') . '</span></li>'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $og_sessions . '</span><span class="og-cstats__tile-label">Sessions</span></li>'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $og_ops . '</span><span class="og-cstats__tile-label">' . $lang->def('_NUMBER_OF_OP') . '</span></li>'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value og-cstats__tile-value--sm">' . ($og_last ? Format::date($og_last, false, true) : '&mdash;') . '</span><span class="og-cstats__tile-label">' . $lang->def('_LAST_ACTION_AT') . '</span></li>'
+            . '</ul>', 'content');
+        if (Tangerine365\lib\Get::sett('tracking') == 'on') {
+            outPageView($link); // the same chart, filtered to this learner (op=userdetails&id=)
+        }
+        cout('<section class="og-panel og-cstats__panel"><header class="og-panel__head"><div><h2 class="og-panel__title">Sessions</h2>'
+            . '<p class="og-panel__sub">Each time this learner entered the course; open one for its page-by-page detail.</p></div></header>'
+            . ($og_sessions > 0
+                ? getTable($tb, null, 'stats_user_details')
+                : '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="calendar-x" aria-hidden="true"></i></span><p class="og-empty__title">No sessions recorded</p><p class="og-empty__text">This learner has not entered the course yet.</p></div>')
+            . '</section></div>', 'content');
+
+        return;
+    }
     cout(
         '<div>'
         . '<span class="text_bold">' . $lang->def('_USER_TOTAL_TIME') . ' : </span>' . $hours . 'h ' . $minutes . 'm ' . $seconds . 's '
@@ -498,19 +532,27 @@ function sessiondetails()
     $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $user_info = &$acl_man->getUser($idst_user, false);
 
+    // the pages of one session: tracked with its idEnter, or (older rows) with idEnter 0 and the same PHP session id.
+    // - the count uses the same condition, so the pager matches the list (it used to leave out the session-id rows)
+    // - the session id from the URL is escaped (it went into the query as typed)
+    // - an empty session id matches nothing: it used to attach every untracked row of the learner to the session
+    $sid = (string) importVar('sid');
+    $where_track = "g.idCourse = '" . (int) $idCourse . "' AND g.idUser = '" . (int) $idst_user . "' AND "
+        . ($sid !== ''
+            ? " ( g.idEnter = '" . (int) $id_enter . "' OR (  g.idEnter = 0 AND g.session_id = '" . sql_escape_string($sid) . "' ) ) "
+            : " g.idEnter = '" . (int) $id_enter . "' ");
     $query_track = "
 	SELECT g.".sql_format_column('function').", g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
-	WHERE g.idCourse = '" . $idCourse . "' AND g.idUser = '" . $idst_user . "' AND " .
-        " ( g.idEnter = '" . $id_enter . "' OR (  g.idEnter = 0 AND g.session_id = '" . importVar("sid") . "' ) ) "
+	WHERE " . $where_track
         . " ORDER BY g.timeof
 	LIMIT " . $ini . ", " . Tangerine365\lib\Get::sett("visuItem");
     $re_tracks = sql_query($query_track);
 
     $query_tot_track = "
 	SELECT COUNT(*)
-	FROM %lms_trackingeneral
-	WHERE idCourse = '" . (int) $idCourse . "' AND idUser = '" . $idst_user . "' AND idEnter = '" . $id_enter . "'";
+	FROM %lms_trackingeneral AS g
+	WHERE " . $where_track;
     list($tot_elem) = sql_fetch_row(sql_query($query_tot_track));
     $nav_bar->setElementTotal($tot_elem);
 
@@ -527,10 +569,17 @@ function sessiondetails()
             : $acl_man->relativeId($user_info[ACL_INFO_USERID])),
         $lang->def('_VIEW_SESSION_DETAILS'),
     ];
-    $GLOBALS['page']->add(
-        getTitleArea($page_title, 'statistic')
-        . '<div class="std_block">'
-        . getBackUi('index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini, $lang->def('_BACK')), 'content');
+    $og = use1GovBranding();
+    if ($og) {
+        $GLOBALS['page']->add(getContentHeader('Session details', [], 'Pages opened by ' . strip_tags((string) $page_title['index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini]) . ' during one session.',
+                [['label' => 'Usage details', 'class' => 'btn btn-default', 'url' => 'index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini, 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+            . '<div class="std_block og-cstats">', 'content');
+    } else {
+        $GLOBALS['page']->add(
+            getTitleArea($page_title, 'statistic')
+            . '<div class="std_block">'
+            . getBackUi('index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini, $lang->def('_BACK')), 'content');
+    }
 
     $tb = new Table(0, $lang->def('_VIEW_SESSION_DETAILS'), $lang->def('_VIEW_SESSION_DETAILS'));
 
@@ -570,6 +619,13 @@ function sessiondetails()
         }
         $read_previous = $read;
     }
+    if ($og && $read_previous === false) {
+        // nothing recorded for this session (the legacy page printed an empty row from a missing record)
+        $GLOBALS['page']->add('<div class="og-empty"><span class="og-empty__icon"><i data-lucide="mouse-pointer-click" aria-hidden="true"></i></span>'
+            . '<p class="og-empty__title">No pages recorded for this session</p><p class="og-empty__text">Page tracking may have been off at the time.</p></div></div>', 'content');
+
+        return;
+    }
     $query_last_track = "
 	SELECT g.".sql_format_column('function').", g.type, g.timeof, UNIX_TIMESTAMP(g.timeof) AS unix_time
 	FROM %lms_trackingeneral AS g
@@ -601,6 +657,16 @@ function sessiondetails()
         $readable,
     ];
     $tb->addBody($cont);
+    if ($og) {
+        // the operations of one page of the session; the pager was never shown, so long sessions were cut off
+        $GLOBALS['page']->add('<ul class="og-cstats__tiles">'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . (int) $tot_elem . '</span><span class="og-cstats__tile-label">Pages opened</span></li>'
+            . '</ul><section class="og-panel og-cstats__panel"><header class="og-panel__head"><div><h2 class="og-panel__title">Pages in order</h2>'
+            . '<p class="og-panel__sub">Time spent is the gap until the next page.</p></div></header>'
+            . getTable($tb, null, 'stats_session_detail') . $nav_bar->getNavBar($ini) . '</section></div>', 'content');
+
+        return;
+    }
     $GLOBALS['page']->add(
         getTable($tb, '_VIEW_SESSION_DETAILS', 'stats_session_detail')
         . getBackUi('index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini, $lang->def('_BACK'))

@@ -39,7 +39,7 @@ $tabs_header = '<ul class="' . ($onegov ? 'nav og-cert-tabs' : 'nav nav-tabs cer
             <div role="tabpanel" class="tab-pane fade in <?php echo ($selected_tab == 'cert' ? ' active show ' : '');?>" id="cert">
                 <div class="cert-card">
                 <h2 class="cert-card-title"><?php echo Lang::t('_CERT_TITLE_CERTS', 'certificate'); ?> <span id="cert-count"></span></h2>
-                <table class="table display cert-table" style="width:100%" id="mycertificates">
+                <table class="table display cert-table<?php echo $onegov ? ' og-cert-cards' : ''; ?>" style="width:100%" id="mycertificates">
                   <thead>
                     <tr><?php
                       foreach ($cert_columns as $column) {?>
@@ -54,7 +54,7 @@ $tabs_header = '<ul class="' . ($onegov ? 'nav og-cert-tabs' : 'nav nav-tabs cer
             <div role="tabpanel" class="tab-pane fade in <?php echo ($selected_tab == 'meta' ? ' active show ' : '');?>" id="meta">
                     <div class="cert-card">
                     <h2 class="cert-card-title"><?php echo Lang::t('_CERT_TITLE_META', 'certificate'); ?> <span id="meta-count"></span></h2>
-                    <table class="table display cert-table" style="width:100%" id="mymetacertificates">
+                    <table class="table display cert-table<?php echo $onegov ? ' og-cert-cards' : ''; ?>" style="width:100%" id="mymetacertificates">
                     </table>
                     </div>
                     <p class="cert-note"><?php echo Lang::t('_CERT_META_NOTE', 'certificate'); ?></p>
@@ -64,6 +64,26 @@ $tabs_header = '<ul class="' . ($onegov ? 'nav og-cert-tabs' : 'nav nav-tabs cer
 
 <script>
 
+// 1Gov: each certificate row is shown as a card (1gov-pages.css .og-cert-cards). Cells get their column name as a
+// label; an empty issue date reads "Not issued yet" and a missing certificate name "Certificate". Data, paging,
+// search and sorting stay with the DataTables feed.
+function ogCertCards(tableSel, nameCol) {
+    if (!<?php echo $onegov ? 'true' : 'false'; ?>) { return; }
+    var table = document.querySelector(tableSel);
+    if (!table) { return; }
+    var labels = [].map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+        var cells = tr.querySelectorAll('td');
+        if (cells.length < 2) { return; } // the empty-state row
+        cells.forEach(function (td, i) {
+            td.setAttribute('data-label', i === 0 ? 'Issued on' : (labels[i] || ''));
+            if (i === 0 && td.textContent.trim() === '') { td.textContent = 'Not issued yet'; td.classList.add('is-muted'); }
+            if (i === nameCol && td.textContent.trim() === '') { td.textContent = 'Certificate'; }
+            else if (i > 0 && i < cells.length - 1 && td.textContent.trim() === '') { td.textContent = '\u2014'; td.classList.add('is-muted'); }
+            if (i === cells.length - 1) { td.classList.add('og-cert-cards__actions'); }
+        });
+    });
+}
 $("body").on("click", "#pdf_download", function () {
     $(this).text("<?php echo Lang::t('_DOWNLOAD'); ?>")
 });
@@ -102,7 +122,7 @@ $(function() {
       type: "POST",
       complete: function(json) {},
     },
-    drawCallback: function () { try { var n = $('#mycertificates').DataTable().page.info().recordsTotal; $('#cert-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} if (window.lucide) { lucide.createIcons(); } },
+    drawCallback: function () { try { var n = $('#mycertificates').DataTable().page.info().recordsTotal; $('#cert-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} ogCertCards('#mycertificates', 3); if (window.lucide) { lucide.createIcons(); } },
     language:languageObj
   });
 
@@ -146,7 +166,7 @@ $(function() {
                     }
        }}
        ],
-       drawCallback: function () { try { var n = $('#mymetacertificates').DataTable().page.info().recordsTotal; $('#meta-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} if (window.lucide) { lucide.createIcons(); } },
+       drawCallback: function () { try { var n = $('#mymetacertificates').DataTable().page.info().recordsTotal; $('#meta-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} ogCertCards('#mymetacertificates', 2); if (window.lucide) { lucide.createIcons(); } },
        scrollX: false,
        autoWidth: false,
        language:metaLanguageObj
@@ -218,7 +238,7 @@ function download_certificate(id_user, id_course, id_certificate, type, id_assoc
         .then(response => response.json())
         .then(data => {
             if (!data.success) {
-                throw new Error(data.message || 'Unable to load certificate data.');
+                throw new Error(data.message || data.error || 'Unable to load certificate data.'); // the handler reports its reason in "error"
             }
 
             const templateJson = typeof data.template === 'string' ? JSON.parse(data.template) : data.template;

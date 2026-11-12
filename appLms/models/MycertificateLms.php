@@ -90,7 +90,8 @@ class MycertificateLms extends Model
                 // an empty completion date is shown as nothing, never as 1970; the time is in 24 hours
                 $date_complete = CertificateDate::format($cert['date_complete']);
                 $data[] = [
-                    'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : date('Y-m-d'),
+                    // not issued yet: 1Gov shows no date ("Not issued yet") instead of today's date; other instances unchanged
+                    'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : (use1GovBranding() ? '' : date('Y-m-d')),
                     'code' => $cert['code'],
                     'course_name' => $cert['course_name'],
                     'cert_name' => $cert['cert_name'],
@@ -121,6 +122,12 @@ class MycertificateLms extends Model
         usort($data, function ($a, $b) use ($sort, $dir) {
             return $dir == 'desc' ? strcmp($b[$sort], $a[$sort]) : strcmp($a[$sort], $b[$sort]);
         });
+
+        if ($pagination) {
+            // getAssignment() already returned the requested page (DataTables start/length): slicing it again here with
+            // "startIndex"/visuItem cut pages longer than visuItem (e.g. "Show 50" listed only 25)
+            return array_map('array_values', $data);
+        }
 
         $data_to_display = [];
         for ($i = $startIndex; $i < ($startIndex + $results) && $i < count($data); ++$i) {

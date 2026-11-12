@@ -53,6 +53,12 @@ class UserProfile
 
   public $_god_mode = false;
 
+  /**
+   * @var array|null 1Gov: breadcrumb set by the page that shows the profile (e.g. a forum author's profile), instead of
+   *                 Settings / User Management
+   */
+  public $og_crumbs = null;
+
   public $_policy_mode = true;
 
   /**
@@ -1515,9 +1521,9 @@ class UserProfileViewer
           }
           $og = new OneGovProfile($this);
           $self = (int) $this->getViewer() === (int) $this->_id_user;
-          $crumbs = $self
+          $crumbs = $this->_user_profile->og_crumbs ?? ($self
               ? [['label' => 'Settings'], ['label' => 'User Profile']]
-              : [['label' => 'Users'], ['label' => 'User Management', 'url' => 'index.php?r=adm/usermanagement/show'], ['label' => trim($this->user_info[ACL_INFO_FIRSTNAME] . ' ' . $this->user_info[ACL_INFO_LASTNAME]) ?: $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID])]];
+              : [['label' => 'Users'], ['label' => 'User Management', 'url' => 'index.php?r=adm/usermanagement/show'], ['label' => trim($this->user_info[ACL_INFO_FIRSTNAME] . ' ' . $this->user_info[ACL_INFO_LASTNAME]) ?: $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID])]]);
           $badges = '';
           if (\PluginManager::is_plugin_active('Tiga')) {
               $badges = '<section class="og-prof__card og-prof__card--wide">' . $this->renderBadgesTab() . '</section>';

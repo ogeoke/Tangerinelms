@@ -149,6 +149,12 @@ class LightRepoManager
     {
         require_once _base_ . '/lib/lib.upload.php';
 
+        // only a repository of this manager's course (the id comes from the URL): a teacher of one course could
+        // otherwise delete another course's repository and every file in it
+        if (!$this->getRepoDetails($id_repo)) {
+            return false;
+        }
+
         $query = ' SELECT ' . implode(',', $this->_field_file) . ' '
             . ' FROM ' . $this->_tableFile()
             . ' WHERE id_repository = ' . (int) $id_repo . ' ';
@@ -351,14 +357,25 @@ class LightRepoManager
         if ($file_info[LR_FILE_NAME] == false && $old_file == false) {
             return false;
         } elseif ($file_info[LR_FILE_NAME] != false) {
-            // if the file is uploaded
-            $saved_file = $this->uploadFile($file_info[LR_FILE_NAME]);
+            $upload = $file_info[LR_FILE_NAME];
+            // no file chosen (a browser sends the empty input as error UPLOAD_ERR_NO_FILE): keep the stored file on an
+            // edit, refuse a new entry. uploadFile() reports a failure as '' (never false), so a missing or failed
+            // upload used to be saved as a new file record with an empty file name.
+            $nothing_chosen = is_array($upload) && ((int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE || (string) ($upload['name'] ?? '') === '');
+            if ($nothing_chosen) {
+                if ($old_file == false) {
+                    return false;
+                }
+            } else {
+                // a file was sent: it must be stored, otherwise the save fails (also on an edit, so a failed replacement
+                // is not reported as saved)
+                $saved_file = $this->uploadFile($upload);
+                if ($saved_file === false || $saved_file === '') {
+                    return false;
+                }
 
-            if ($saved_file === false) {
-                return false;
+                $saved_file = sanitizeData($saved_file);
             }
-
-            $saved_file = sanitizeData($saved_file);
         }
 
         if ($old_file == false) {

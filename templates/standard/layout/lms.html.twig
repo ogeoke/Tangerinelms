@@ -136,7 +136,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 	{% if Util_use1GovBranding() %}
 		{% include 'partials/onegov_main-header.html.twig' with {'quickActions': true} %}
 	{% endif %}
-	<div class="container-full">
+	<div class="container-full"{% if Util_use1GovBranding() %} role="main"{% endif %}>{# 1Gov: the page landmark (the header is outside it) #}
 		{# Temporary solution before helpdesk refactoring. #}
 		{{ Layout_getZone('helpdesk') }}
 

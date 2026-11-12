@@ -38,7 +38,9 @@ class NewsLms extends Model
             return $result;
         }
 
-        $query_news = "SELECT title, short_desc, long_desc, important, viewer, publish_date FROM " . $GLOBALS['prefix_lms'] . "_news_internal WHERE idNews = '" . (int) $newsId . "'";
+        // tenant-scoped like the Overview news block (DashboardBlockNewsLms): another tenant's news must not open by id
+        $query_news = "SELECT title, short_desc, long_desc, important, viewer, publish_date FROM " . $GLOBALS['prefix_lms'] . "_news_internal WHERE idNews = '" . (int) $newsId . "'"
+            . getTenantQuery('%lms_news_internal');
 
         $res = sql_query($query_news);
 
@@ -91,9 +93,9 @@ class NewsLms extends Model
             $query_news = "
             SELECT idNews, publish_date, title, short_desc,long_desc, important, viewer
             FROM %lms_news_internal
-            WHERE language = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getLanguage() . "'
-            OR language = 'all'
-            ORDER BY important DESC, publish_date DESC";
+            WHERE (language = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getLanguage() . "'
+            OR language = 'all') " . getTenantQuery('%lms_news_internal') . "
+            ORDER BY important DESC, publish_date DESC"; // tenant-scoped like the Overview news block
             $re_news = sql_query($query_news);
 
             while (list($idNews, $publishDate, $title, $shortDesc, $longDesc, $important, $viewer) = sql_fetch_row($re_news)) {

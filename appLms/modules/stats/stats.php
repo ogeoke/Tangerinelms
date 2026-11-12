@@ -1408,6 +1408,11 @@ function exportTxt()
 
 // the course stats are staff pages: learning-object stats need view_course, everything else (user stats, a learner's
 // report, status changes, exports) needs view_user. The menu hides them from learners, this blocks reaching them by URL.
+// a course page opened with no course selected (only a superadmin gets this far; checkPerm stops everyone else) used
+// to end in fatal errors on the course-scoped code below: go to My Courses instead
+if ((int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') <= 0) {
+    Util::jump_to('index.php?r=lms/mycourses/show');
+}
 checkPerm(in_array($GLOBALS['op'], ['statcourse', 'statitem'], true) ? 'view_course' : 'view_user');
 
 switch ($GLOBALS['op']) {  // ---------------------------------------------------------------------

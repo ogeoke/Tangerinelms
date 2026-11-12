@@ -1104,12 +1104,16 @@ function delforum()
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_FORUM'), 'forum', $lang->def('_FORUM'))
             . '<div class="std_block">'
-            . getDeleteUi($lang->def('_AREYOUSURE') ,
+            . (use1GovBranding()
+                ? ogForumConfirmUi('Delete this forum?', '<p class="og-confirm__subject">' . $title . '</p>' . ($text !== '' ? '<div class="og-confirm__excerpt">' . $text . '</div>' : ''), true,
+                    'index.php?modname=public_forum&amp;op=delforum&amp;idForum=' . (int) $_GET['idForum'] . '&amp;confirm=1', 'index.php?modname=public_forum&amp;op=forum',
+                    'Delete forum', 'All its discussions and messages are deleted too. This cannot be undone.')
+                : getDeleteUi($lang->def('_AREYOUSURE') ,
                 '<span class="text_bold">' . $lang->def('_TITLE') . ' :</span> ' . $title . '<br />'
                 . '<span class="text_bold">' . $lang->def('_DESCRIPTION') . ' :</span> ' . $text ,
                 true ,
                 'index.php?modname=public_forum&amp;op=delforum&amp;idForum=' . $_GET['idForum'] . '&amp;confirm=1',
-                'index.php?modname=public_forum&amp;op=forum')
+                'index.php?modname=public_forum&amp;op=forum'))
             . '</div>', 'content');
     }
 }
@@ -2573,13 +2577,16 @@ function delthread()
             . Form::getHidden('idThread', 'idThread', $id_thread)
             . Form::getHidden('search', 'search', (isset($_GET['search']) ? '1' : '0'))
             . Form::getHidden('ini', 'ini', importVar('ini'))
-            . getDeleteUi(
+            . (use1GovBranding()
+                ? ogForumConfirmUi('Delete this discussion?', '<p class="og-confirm__subject">' . $thread_title . '</p>', false, 'confirm', 'undo',
+                    'Delete discussion', 'All its messages and attachments are deleted too. This cannot be undone.')
+                : getDeleteUi(
                 $lang->def('_AREYOUSURE'),
                 '<span>' . $lang->def('_TITLE') . ' :</span> ' . $thread_title,
                 false,
                 'confirm',
                 'undo'
-            )
+            ))
             . Form::closeForm()
             . '</div>', 'content');
     }
@@ -3998,13 +4005,16 @@ function delmessage()
             . Form::openForm('del_thread', 'index.php?modname=public_forum&amp;op=delmessage')
             . Form::getHidden('idMessage', 'idMessage', $id_message)
             . Form::getHidden('ini', 'ini', $ini)
-            . getDeleteUi(
+            . (use1GovBranding()
+                ? ogForumConfirmUi('Delete this message?', '<p class="og-confirm__subject">' . $title . '</p>' . (trim(strip_tags((string) $textof)) !== '' ? '<div class="og-confirm__excerpt">' . $textof . '</div>' : ''), false, 'confirm', 'undo',
+                    'Delete message', 'Its attachment is deleted too; replies to it are kept. If it is the only message, the discussion is deleted. This cannot be undone.')
+                : getDeleteUi(
                 $lang->def('_AREYOUSURE'),
                 '<span>' . $lang->def('_SUBJECT') . ' :</span> ' . $title . '<br />'
                 . $textof,
                 false,
                 'confirm',
-                'undo')
+                'undo'))
             . Form::closeForm()
             . '</div>', 'content');
     }
@@ -4975,6 +4985,9 @@ function moveThread($id_thread, $id_forum)
                 " WHERE idForum = '" . $id_new_forum . "'";
 
             $result_update_2 = sql_query($query_update_2);
+            // recount both forums from their rows (lib.forum_ui.php): the +/- above moved the reply count, not the messages
+            forumRefreshLastPost((int) $id_forum);
+            forumRefreshLastPost((int) $id_new_forum);
             publicForumAuditEvent('Forum Thread Move', 'Public forum thread moved to another forum', 'forum.thread_moved', 'forum_thread', $id_thread, null, ['From forum ID' => $id_forum, 'To forum ID' => $id_new_forum]);
         }
         Util::jump_to('index.php?modname=public_forum&amp;op=thread&idForum=' . $id_forum);
@@ -4990,8 +5003,8 @@ function moveThread($id_thread, $id_forum)
             " WHERE idThread = '" . $id_thread . "'"));
 
         list($from_forum) = sql_fetch_row(sql_query("SELECT title" .
-            " FROM %lms_forumthread" .
-            " WHERE idForum = '" . $id_forum . "'"));
+            " FROM %lms_forum" . // was %lms_forumthread: the page showed a thread title as the "from" forum
+            " WHERE idForum = '" . (int) $id_forum . "'"));
 
         list($to_forum) = sql_fetch_row(sql_query("SELECT title" .
             " FROM %lms_forum" .
@@ -5000,12 +5013,17 @@ function moveThread($id_thread, $id_forum)
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_MOVE_TITLE'), 'forum')
             . '<div class="std_block">'
-            . getModifyUi($lang->def('_AREYOUSURE_MOVE'),
+            . (use1GovBranding()
+                ? ogForumConfirmUi('Move this discussion?', '<p class="og-confirm__subject">' . $title . '</p><p class="og-confirm__move"><span>' . $from_forum . '</span> <i data-lucide="arrow-right" aria-hidden="true"></i> <span>' . $to_forum . '</span></p>', true,
+                    'index.php?modname=public_forum&amp;op=movethread&amp;new_forum=' . $id_new_forum . '&amp;id_thread=' . $id_thread . '&amp;id_forum=' . $id_forum . '&amp;confirm=1',
+                    'index.php?modname=public_forum&amp;op=movethread&amp;id_forum=' . $id_forum . '&amp;confirm=0',
+                    'Move discussion', 'Its messages move with it.', false)
+                : getModifyUi($lang->def('_AREYOUSURE_MOVE'),
                 '<span>' . $lang->def('_TITLE') . ' : </span> "' . $title . '"' . ' ' . $lang->def('_FROM_FORUM') . ' "' . $from_forum . '" ' . $lang->def('_TO_FORUM') . ' "' . $to_forum . '"',
                 true,
                 'index.php?modname=public_forum&amp;op=movethread&amp;new_forum=' . $id_new_forum . '&amp;id_thread=' . $id_thread . '&amp;id_forum=' . $id_forum . '&amp;confirm=1',
                 'index.php?modname=public_forum&amp;op=movethread&amp;id_forum=' . $id_forum . '&amp;confirm=0'
-            )
+            ))
             . '</div>', 'content'
         );
     } else {

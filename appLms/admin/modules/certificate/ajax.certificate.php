@@ -210,8 +210,12 @@ switch ($op) {
             $info_report = current($report_info);
 
             $cert_download_name = substr($info_report[ASSIGN_CERT_SENDNAME],0,-3);
+            // certificates issued before the current designer have no stored design (only the old PDF file name)
+            if (!is_array($info_report) || trim((string) ($info_report[ASSIGN_CERT_TEMPLATE] ?? '')) === '') {
+                throw new Exception('This certificate was issued with an older certificate format and has no stored design, so it cannot be generated again. Please ask your administrator to reissue it.');
+            }
             $template = json_decode($info_report[ASSIGN_CERT_TEMPLATE], true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($template)) {
                 throw new Exception('Invalid certificate template data.');
             }
 

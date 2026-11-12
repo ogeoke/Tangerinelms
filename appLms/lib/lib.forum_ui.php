@@ -284,7 +284,8 @@ function ogForumMessageCard(array $m): string
 }
 
 /**
- * Recompute the "last message" pointers after a delete (both forum modules, every instance).
+ * Recompute the "last message" pointers and the forum's thread/message counters after a delete or move (both forum
+ * modules, every instance).
  * delthread() stored a thread id in forum.last_post (and often the deleted thread itself), and delmessage()
  * looked up the "newest remaining" message before deleting it and never touched forum.last_post, so the
  * forum lists could show a deleted or unrelated message as the last one. 0 = no message left.
@@ -298,5 +299,40 @@ function forumRefreshLastPost(int $id_forum, int $id_thread = 0): void
     }
     [$last] = sql_fetch_row(sql_query('SELECT m.idMessage FROM %lms_forummessage AS m JOIN %lms_forumthread AS t ON t.idThread = m.idThread'
         . ' WHERE t.idForum = ' . $id_forum . ' ORDER BY m.posted DESC, m.idMessage DESC LIMIT 0, 1')) ?: [0];
-    sql_query('UPDATE %lms_forum SET last_post = ' . (int) $last . ' WHERE idForum = ' . $id_forum);
+    // the counters are recounted from the rows instead of adjusted by +/-: moveThread() moved the thread's reply count
+    // (thread.num_post) while forum.num_post counts every message, and the drift had left forums with negative counts
+    [$threads] = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_forumthread WHERE idForum = ' . $id_forum)) ?: [0];
+    [$posts] = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_forummessage AS m JOIN %lms_forumthread AS t ON t.idThread = m.idThread'
+        . ' WHERE t.idForum = ' . $id_forum)) ?: [0];
+    sql_query('UPDATE %lms_forum SET last_post = ' . (int) $last . ', num_thread = ' . (int) $threads . ', num_post = ' . (int) $posts
+        . ' WHERE idForum = ' . $id_forum);
+}
+
+/**
+ * 1Gov confirmation page used when a forum delete or move is opened without JavaScript (or from a direct link).
+ * Same contract as getDeleteUi()/getModifyUi(): with $isLink the two actions are links ($confirmRef / $undoRef),
+ * otherwise they are submit buttons named $confirmRef / $undoRef inside the caller's form, so the server-side checks
+ * that act on them are unchanged. $detail is trusted markup built by the caller (as for getDeleteUi()).
+ */
+function ogForumConfirmUi(string $question, string $detail, bool $isLink, string $confirmRef, string $undoRef, string $confirmLabel, string $consequence = '', bool $danger = true): string
+{
+    $btn = $danger ? 'btn btn-danger' : 'btn btn-primary';
+    $icon = '<i data-lucide="' . ($danger ? 'trash-2' : 'folder-input') . '" aria-hidden="true"></i> ';
+    $cancel = Lang::t('_UNDO', 'standard');
+    if ($isLink) {
+        $actions = '<a class="' . $btn . '" href="' . $confirmRef . '">' . $icon . ogForumE($confirmLabel) . '</a>'
+            . '<a class="btn btn-default" href="' . $undoRef . '">' . ogForumE($cancel) . '</a>';
+    } else {
+        $actions = '<button type="submit" class="' . $btn . '" name="' . ogForumE($confirmRef) . '" id="' . ogForumE($confirmRef) . '" value="1">' . $icon . ogForumE($confirmLabel) . '</button>'
+            . '<button type="submit" class="btn btn-default" name="' . ogForumE($undoRef) . '" id="' . ogForumE($undoRef) . '" value="1">' . ogForumE($cancel) . '</button>';
+    }
+
+    return '<section class="og-confirm' . ($danger ? ' og-confirm--danger' : '') . '" aria-labelledby="og-confirm-title">'
+        . '<span class="og-confirm__icon" aria-hidden="true"><i data-lucide="' . ($danger ? 'triangle-alert' : 'circle-help') . '"></i></span>'
+        . '<div class="og-confirm__body">'
+        . '<h2 class="og-confirm__title" id="og-confirm-title">' . ogForumE($question) . '</h2>'
+        . '<div class="og-confirm__detail">' . $detail . '</div>'
+        . ($consequence !== '' ? '<p class="og-confirm__note">' . ogForumE($consequence) . '</p>' : '')
+        . '<div class="og-confirm__actions">' . $actions . '</div>'
+        . '</div></section>';
 }

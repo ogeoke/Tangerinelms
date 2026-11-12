@@ -753,6 +753,11 @@ function ogUsageStatsPage(array $users_list, $lang, $acl_man): void
 
 function statisticDispatch($op)
 {
+    // a course page opened with no course selected (only a superadmin gets this far; checkPerm stops everyone else) used
+    // to end in fatal errors on the course-scoped code below: go to My Courses instead
+    if ((int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') <= 0) {
+        Util::jump_to('index.php?r=lms/mycourses/show');
+    }
     switch ($op) {
         case 'statistic':
             statistic();

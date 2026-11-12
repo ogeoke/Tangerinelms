@@ -206,6 +206,22 @@ function delRepo(&$url)
     require_once _lms_ . '/lib/lib.light_repo.php';
     $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $re = false;
+    if (!isset($_GET['confirm']) && use1GovBranding()) {
+        // reached without the JavaScript dialog (which adds confirm=1): ask here instead of silently reporting an error
+        $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0);
+        $repo = (new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse))->getRepoDetails($id_repo);
+        if (empty($repo)) {
+            Util::jump_to($url->getUrl('op=repolist&result=err'));
+        }
+        $GLOBALS['page']->add(getContentHeader('Delete repository', [['label' => 'Repository', 'url' => $url->getUrl('op=repolist')], ['label' => strip_tags((string) $repo[LR_TITLE])]])
+            . '<div class="std_block">'
+            . ogForumConfirmUi('Delete this repository?', '<p class="og-confirm__subject">' . ogForumE(strip_tags((string) $repo[LR_TITLE])) . '</p>', true,
+                $url->getUrl('op=del_repo&id_repo=' . $id_repo . '&confirm=1'), $url->getUrl('op=repolist'),
+                'Delete repository', 'All files in it, uploaded by any learner, are deleted too. This cannot be undone.')
+            . '</div>', 'content');
+
+        return;
+    }
     if (isset($_GET['confirm'])) {
         $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0);
         $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
@@ -323,13 +339,18 @@ function repoMyDetails(&$url, $passed_repo = 0)
  */
 function lightRepoOwnsFile($file_man, int $id_file): bool
 {
-    if ($id_file === 0 || checkPerm('mod', true)) {
+    if ($id_file === 0) {
         return true;
     }
     $re = $file_man->getFileInfo($id_file);
     $file = $re ? sql_fetch_row($re) : false;
+    // the file must belong to a repository of the current course (getRepoDetails is course-scoped): staff with "mod"
+    // used to pass for any id_file, so a teacher could edit or delete another course's files by changing the URL
+    if (!$file || !$file_man->getRepoDetails((int) $file[LR_FILE_ID_REPO])) {
+        return false;
+    }
 
-    return $file && (int) $file[LR_FILE_AUTHOR] === (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+    return checkPerm('mod', true) || (int) $file[LR_FILE_AUTHOR] === (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 }
 
 function modFile(&$url)
@@ -459,9 +480,28 @@ function delFile(&$url)
     require_once _lms_ . '/lib/lib.light_repo.php';
     $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $re = false;
+    $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0); // read before the branch: the final redirect needs it either way
+    if (!isset($_GET['confirm']) && use1GovBranding()) {
+        // reached without the JavaScript dialog (which adds confirm=1): ask here instead of reporting "file error"
+        $id_file = Tangerine365\lib\Get::req('id_file', DOTY_INT, 0);
+        $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
+        $back = $url->getUrl('op=' . ($mod_perm ? 'repo_manager_details' : 'repo_my_details') . '&id_repo=' . $id_repo);
+        if (!lightRepoOwnsFile($file_man, (int) $id_file)) {
+            Util::jump_to($url->getUrl('op=repo_my_details&id_repo=' . $id_repo . '&result=file_err'));
+        }
+        $info = sql_fetch_row($file_man->getFileInfo($id_file));
+        $name = $info ? implode('_', array_slice(explode('_', (string) $info[LR_FILE_NAME]), 3)) : '';
+        $GLOBALS['page']->add(getContentHeader('Delete file', [['label' => 'Repository', 'url' => $url->getUrl('op=repolist')], ['label' => 'Files', 'url' => $back]])
+            . '<div class="std_block">'
+            . ogForumConfirmUi('Delete this file?', '<p class="og-confirm__subject">' . ogForumE($name) . '</p>', true,
+                $url->getUrl('op=del_file&id_repo=' . $id_repo . '&id_file=' . $id_file . '&confirm=1'), $back,
+                'Delete file', 'This cannot be undone.')
+            . '</div>', 'content');
+
+        return;
+    }
     if (isset($_GET['confirm'])) {
         $id_file = Tangerine365\lib\Get::req('id_file', DOTY_INT, 0);
-        $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0);
 
         $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
         if (!lightRepoOwnsFile($file_man, (int) $id_file)) {

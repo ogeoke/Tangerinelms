@@ -145,21 +145,22 @@ $(function() {
             {
                 data: 'totaltime',
                 title: '<?php echo Lang::t('_ACCESS_TOTAL_TIME', 'standard'); ?>',
-                sortable: true
+                sortable: false // not sortable server-side
             },
             {
                 data: 'score',
                 title: '<?php echo Lang::t('_SCORE', 'standard'); ?>',
-                sortable: true
+                sortable: false // not sortable server-side
             }
         ],
         ajax: {
             url: "<?php echo getCurrentSiteUrl(); ?>appLms/ajax.server.php?r=coursestats/getusertabledata",
             type: "GET",
             data: function(d) {
-                return {
-                    id_user: <?php echo $id_user; ?>
-                };
+                // keep DataTables' start/length/search/order (getusertabledata pages, sorts and filters with them);
+                // returning only id_user always showed the first page in the default order
+                d.id_user = <?php echo (int) $id_user; ?>;
+                return d;
             }
         },
         order: [

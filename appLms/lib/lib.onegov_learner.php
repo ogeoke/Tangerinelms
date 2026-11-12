@@ -195,4 +195,160 @@ class OneGovLearner
 
         return ['steps' => $steps, 'current' => $current];
     }
+
+    /**
+     * 1Gov My Skills: the learner's acquired competences (CompetencesAdm::getUserCompetences, score_got > 0) with
+     * their category, description and award history, plus the competences their current courses will award.
+     * Read-only. Award history comes from competence_track (course_finish rows carry the course).
+     *
+     * @param array $ucomps      CompetencesAdm::getUserCompetences()
+     * @param array $ucompsInfo  CompetencesAdm::getCompetencesInfo(array_keys($ucomps))
+     * @param array $required    FunctionalrolesAdm::getUserRequiredCompetences() ([id_competence => [id_fncrole => obj]])
+     */
+    public static function skills(int $idUser, array $ucomps, array $ucompsInfo, array $required): array
+    {
+        require_once _lms_ . '/lib/lib.subscribe.php';
+        $lang = Lang::get();
+        $pick = static function (array $langs, string $field) use ($lang): string {
+            $value = trim((string) ($langs[$lang][$field] ?? ''));
+            if ($value === '') {
+                foreach ($langs as $l) {
+                    if (trim((string) ($l[$field] ?? '')) !== '') {
+                        return trim((string) $l[$field]);
+                    }
+                }
+            }
+
+            return $value;
+        };
+        $plain = static fn ($html) => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $html), ENT_QUOTES, 'UTF-8')));
+
+        // category names
+        $catIds = array_filter(array_unique(array_map(static fn ($c) => (int) $c->id_category, $ucompsInfo)));
+        $categories = [];
+        $categoryNames = static function (array $ids) use (&$categories, $lang) {
+            $ids = array_diff(array_filter(array_map('intval', $ids)), array_keys($categories));
+            if (!$ids) {
+                return;
+            }
+            $re = sql_query('SELECT id_category, lang_code, name FROM %lms_competence_category_lang WHERE id_category IN (' . implode(',', $ids) . ')');
+            while ($re && ([$id, $code, $name] = sql_fetch_row($re))) {
+                if (trim((string) $name) !== '' && (!isset($categories[(int) $id]) || $code === $lang)) {
+                    $categories[(int) $id] = trim($name);
+                }
+            }
+        };
+        $categoryNames($catIds);
+
+        // award history: every operation on these competences for this user, newest first
+        $history = [];
+        $courseIds = [];
+        if ($ucompsInfo) {
+            $re = sql_query('SELECT id_competence, operation, id_course, date_assignment, score_assigned FROM %lms_competence_track'
+                . ' WHERE id_user = ' . $idUser . ' AND id_competence IN (' . implode(',', array_keys($ucompsInfo)) . ')'
+                . ' ORDER BY date_assignment DESC, id_track DESC');
+            while ($re && ($row = sql_fetch_assoc($re))) {
+                $history[(int) $row['id_competence']][] = $row;
+                if ((int) $row['id_course'] > 0) {
+                    $courseIds[(int) $row['id_course']] = true;
+                }
+            }
+        }
+
+        // skills the learner's unfinished courses will award (enrolled, not completed), not yet acquired
+        $upcoming = [];
+        $re = sql_query('SELECT cc.id_competence, cc.id_course, cc.score FROM %lms_competence_course cc'
+            . ' JOIN %lms_courseuser cu ON cu.idCourse = cc.id_course AND cu.idUser = ' . $idUser
+            . ' WHERE cu.status IN (' . _CUS_SUBSCRIBED . ',' . _CUS_BEGIN . ') AND cu.waiting = 0');
+        while ($re && ([$idComp, $idCourse, $score] = sql_fetch_row($re))) {
+            if (!isset($ucomps[(int) $idComp])) {
+                $upcoming[(int) $idComp][] = (int) $idCourse;
+                $courseIds[(int) $idCourse] = true;
+            }
+        }
+
+        $courseNames = [];
+        if ($courseIds) {
+            $re = sql_query('SELECT idCourse, name FROM %lms_course WHERE idCourse IN (' . implode(',', array_keys($courseIds)) . ')');
+            while ($re && ([$id, $name] = sql_fetch_row($re))) {
+                $courseNames[(int) $id] = trim($name);
+            }
+        }
+
+        $typologies = (new CompetencesAdm())->getCompetenceTypologies();
+        $recentSince = strtotime('-90 days');
+        $skills = [];
+        foreach ($ucompsInfo as $id => $info) {
+            $id = (int) $id;
+            $events = [];
+            foreach ($history[$id] ?? [] as $row) {
+                $events[] = [
+                    'operation' => $row['operation'],
+                    'course' => (int) $row['id_course'] > 0 ? ($courseNames[(int) $row['id_course']] ?? '') : '',
+                    'id_course' => (int) $row['id_course'],
+                    'date' => $row['date_assignment'],
+                    'score' => (float) $row['score_assigned'],
+                ];
+            }
+            $sources = [];
+            foreach ($events as $e) {
+                if ($e['operation'] === 'course_finish' && $e['course'] !== '') {
+                    $sources[$e['id_course']] = $e['course'];
+                }
+            }
+            $date = (string) $ucomps[$id]->last_assign_date;
+            $req = $required[$id] ?? null;
+            $skills[] = [
+                'id' => $id,
+                'name' => $pick($info->langs ?? [], 'name') ?: ('#' . $id),
+                'description' => $plain($pick($info->langs ?? [], 'description')),
+                'category' => $categories[(int) $info->id_category] ?? '',
+                'typology' => (string) $info->typology,
+                'typology_label' => $typologies[$info->typology] ?? ucfirst((string) $info->typology),
+                'is_score' => $info->type === 'score',
+                'score' => (float) $ucomps[$id]->score_got,
+                'date' => strtotime($date) > 0 ? $date : '',
+                'recent' => strtotime($date) >= $recentSince,
+                'sources' => $sources,
+                'events' => $events,
+                'required' => $req !== null,
+                'required_score' => $req ? max(array_map(static fn ($r) => (float) $r->score, (array) $req)) : 0,
+            ];
+        }
+
+        $upcomingSkills = [];
+        if ($upcoming) {
+            $info = (new CompetencesAdm())->getCompetencesInfo(array_keys($upcoming)) ?: [];
+            $categoryNames(array_map(static fn ($c) => (int) $c->id_category, $info));
+            foreach ($info as $id => $c) {
+                $upcomingSkills[] = [
+                    'id' => (int) $id,
+                    'name' => $pick($c->langs ?? [], 'name') ?: ('#' . $id),
+                    'category' => $categories[(int) $c->id_category] ?? '',
+                    'courses' => array_values(array_filter(array_map(static fn ($cid) => $courseNames[$cid] ?? '', array_unique($upcoming[$id])))),
+                    'course_ids' => array_values(array_unique($upcoming[$id])),
+                ];
+            }
+            usort($upcomingSkills, static fn ($a, $b) => strcasecmp($a['name'], $b['name']));
+        }
+
+        // newest first by default
+        usort($skills, static fn ($a, $b) => strcmp($b['date'], $a['date']) ?: strcasecmp($a['name'], $b['name']));
+
+        $awardingCourses = [];
+        foreach ($skills as $sk) {
+            $awardingCourses += $sk['sources'];
+        }
+
+        return [
+            'skills' => $skills,
+            'upcoming' => $upcomingSkills,
+            'stats' => [
+                'total' => count($skills),
+                'categories' => count(array_unique(array_filter(array_column($skills, 'category')))),
+                'recent' => count(array_filter($skills, static fn ($sk) => $sk['recent'])),
+                'courses' => count($awardingCourses),
+            ],
+        ];
+    }
 }

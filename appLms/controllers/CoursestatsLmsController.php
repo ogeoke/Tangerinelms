@@ -198,7 +198,7 @@ class CoursestatsLmsController extends LmsController
         $_arr_js = [];
         foreach ($lo_totals as $id_lo => $total_lo) {
             $_arr_js[] = '{id:"lo_totals_' . $id_lo . '", total:"' . $total_lo . ' / ' . $total_users . '", '
-                . 'percent:"' . number_format(($total_lo / $total_users), 2) . ' %"}';
+                . 'percent:"' . number_format(($total_users > 0 ? $total_lo / $total_users : 0), 2) . ' %"}'; // no learners: DivisionByZeroError on PHP 8
         }
         $lo_totals_js = implode(',', $_arr_js);
         //WARNING: lo_list and lo_totals must have the same keys order
@@ -231,6 +231,7 @@ class CoursestatsLmsController extends LmsController
             'groups_list' => $gmodel->getGroupsDropdownList(),
             'total_users' => (int) $total_users,
             'lo_totals_js' => $lo_totals_js,
+            'lo_totals' => $lo_totals, // raw completions per learning object (1Gov summary panel)
             'status_list' => $this->_getJsArrayStatus(),
             'permissions' => $this->permissions,
             'result_message' => $result_message,

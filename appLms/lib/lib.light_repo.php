@@ -156,6 +156,9 @@ class LightRepoManager
         while ($old_file = sql_fetch_row($re)) {
             sl_unlink($this->getFilePath() . $old_file[LR_FILE_NAME]);
         }
+        // the file rows and the "last visit" rows used to stay behind (orphans pointing at deleted files)
+        sql_query(' DELETE FROM ' . $this->_tableFile() . ' WHERE id_repository = ' . (int) $id_repo . ' ');
+        sql_query(' DELETE FROM ' . $this->_tableUser() . ' WHERE id_repo = ' . (int) $id_repo . ' ');
 
         $query = ' DELETE FROM ' . $this->_tableRepo()
             . ' WHERE ' . $this->_field_repo[LR_ID] . ' = ' . (int) $id_repo . ' ';
@@ -372,7 +375,9 @@ class LightRepoManager
             . ' ) ';
             $re = sql_query($query);
         } else {
-            if ($file_info[LR_FILE_NAME] !== $old_file[LR_FILE_NAME]) {
+            // only drop the old file when a new one was stored: $file_info[LR_FILE_NAME] is the $_FILES entry (an array),
+            // so the old comparison was always true and editing just the description deleted the file from disk
+            if ($saved_file != '') {
                 sl_unlink($this->getFilePath() . $old_file[LR_FILE_NAME]);
             }
 

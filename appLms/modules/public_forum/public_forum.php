@@ -21,6 +21,7 @@ if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 require_once _lms_ . '/lib/lib.levels.php';
 
 define('PUBLIC_FORUM_COURSE_ID', 0);
+require_once _lms_ . '/lib/lib.forum_ui.php'; // shared 1Gov forum renderers (also used by the course forum)
 define('PUBLIC_FORUM_EDITION_ID', 0);
 define('PUBLIC_FORUM_COURSE_NAME', 'Public Forum');
 
@@ -2465,6 +2466,10 @@ function delthread()
 	FROM ' . $GLOBALS['prefix_lms'] . "_forumthread
 	WHERE idThread = '" . $id_thread . "'";
     list($id_forum, $thread_title, $last_post) = sql_fetch_row(sql_query($thread_query));
+    // only moderators may delete a discussion (the delete link is only shown to them); the URL had no check at all
+    if (!checkPerm('mod', true) && !checkPublicForumPerm('moderate', (int) $id_forum)) {
+        exit("You can't access");
+    }
 
     if (isset($_POST['undo'])) {
         if (Tangerine365\lib\Get::req('search', DOTY_INT) == 1) {
@@ -2541,6 +2546,7 @@ function delthread()
             }
         }
 
+        forumRefreshLastPost((int) $id_forum); // lib.forum_ui.php: the pointer update above stored a thread id
         unsetNotify('thread', $id_thread);
         publicForumAuditEvent('Forum Thread Deletion', 'Public forum thread deleted', 'forum.thread_deleted', 'forum_thread', $id_thread, $thread_title, ['Forum ID' => $id_forum, 'Messages deleted' => $post_deleted]);
         if ($_POST['search'] == 1) {
@@ -2655,7 +2661,8 @@ function message()
     $first_unread_message = importVar('firstunread', true, 0);
     $ini_first_unread_message = importVar('ini', true, 0);
 
-    $set_important = importVar('important', true, 0);
+    // the "Mark as important" action is for moderators; any viewer could set it through the URL
+    $set_important = ($moderate || $mod_perm) ? importVar('important', true, 0) : 0;
     if ($set_important == 1) {
         $query_set_important = 'UPDATE %lms_forumthread' .
             ' SET rilevantForum = 1' .
@@ -3971,6 +3978,7 @@ function delmessage()
             Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;result=err_del');
         }
 
+        forumRefreshLastPost((int) $id_forum, (int) $id_thread); // lib.forum_ui.php: last_post pointers from the remaining messages
         publicForumAuditEvent('Forum Message Deletion', 'Public forum message deleted', 'forum.message_deleted', 'forum_message', $id_message, $title, ['Thread ID' => $id_thread, 'Forum ID' => $id_forum, 'Thread deleted' => $num_post == 0 ? 'Yes' : 'No']);
         if ($num_post == 0) {
             Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum . '&amp;result=ok');
@@ -4049,116 +4057,6 @@ function viewprofile()
 }
 
 //---------------------------------------------------------------------------//
-
-/**
- * 1Gov forum form page (new discussion, reply/quote, edit discussion, edit message, add forum).
- * Keeps the legacy form id, action, field names (title, textof/description, attach, important, private,
- * all_threads_private) and button names (post_thread / insforum, undo) so insthread, insmessage, upthread,
- * upmessage and insforum handle the post exactly as before. Layout: the og-pform styles of the profile
- * edit pages (1gov-pages.css). Called only when use1GovBranding().
- *
- * $o: title, subtitle, crumbs, formId, action, hidden (html), notice (html), subject [label, value, hint],
- *     text [label, id, value, hint], upload (bool), options [[name, label, hint, checked]], submit [name, label],
- *     after (html below the form)
- */
-function ogForumFormPage(array $o): string
-{
-    $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8', false);
-    [$subjectLabel, $subjectValue, $subjectHint] = $o['subject'];
-    [$textLabel, $textId, $textValue, $textHint] = $o['text'];
-
-    $fields = '<div class="og-pform__field"><label for="title">' . $e($subjectLabel) . '</label>'
-        . '<input type="text" class="form-control" id="title" name="title" maxlength="255" value="' . $e($subjectValue) . '">'
-        . ($subjectHint !== '' ? '<small class="og-pform__hint">' . $e($subjectHint) . '</small>' : '') . '</div>'
-        . '<div class="og-pform__field og-forum-form__editor"><label for="' . $textId . '">' . $e($textLabel) . '</label>'
-        . loadHtmlEditor('', $textId, $textId, $textValue, 'textarea')
-        . '<small class="og-pform__hint og-forum-form__error" id="og-forum-text-error" role="alert" hidden>Write a message before posting.</small>'
-        . ($textHint !== '' ? '<small class="og-pform__hint">' . $textHint . '</small>' : '') . '</div>';
-
-    $extras = '';
-    if (!empty($o['upload'])) {
-        $max = min(iniSizeToMb(ini_get('post_max_size')), iniSizeToMb(ini_get('upload_max_filesize')));
-        $extras .= '<div class="og-pform__field"><span class="og-forum-form__label">Attachment</span>'
-            . '<label class="og-pform__drop" for="attach"><i data-lucide="paperclip" aria-hidden="true"></i><strong>Attach a file</strong>'
-            . '<span id="og-forum-attach-name">Optional · up to ' . (int) $max . ' MB</span></label>'
-            . '<input type="file" id="attach" name="attach" class="og-pform__file"></div>';
-    }
-    foreach ($o['options'] ?? [] as [$name, $label, $hint, $checked]) {
-        $extras .= '<label class="og-forum-form__option" for="' . $name . '">'
-            . '<input type="checkbox" id="' . $name . '" name="' . $name . '" value="1"' . ($checked ? ' checked' : '') . '>'
-            . '<span><strong>' . $e($label) . '</strong>' . ($hint !== '' ? '<small>' . $e($hint) . '</small>' : '') . '</span></label>';
-    }
-
-    [$submitName, $submitLabel] = $o['submit'];
-    $html = getContentHeader($o['title'], $o['crumbs'], $o['subtitle'] ?? null)
-        . '<div class="og-pform og-forum-form">'
-        . ($o['notice'] ?? '')
-        . Form::openForm($o['formId'], $o['action'], 'og-pform__form', false, 'multipart/form-data')
-        . ($o['hidden'] ?? '')
-        . '<section class="og-pform__section"><div class="og-pform__fields og-pform__fields--wide">' . $fields . '</div></section>'
-        . ($extras !== '' ? '<section class="og-pform__section"><header class="og-pform__section-head"><h2><i data-lucide="sliders-horizontal" aria-hidden="true"></i>Attachment &amp; options</h2></header><div class="og-pform__fields og-pform__fields--wide">' . $extras . '</div></section>' : '')
-        . '<div class="og-pform__actions">'
-        . '<button type="submit" class="btn btn-primary" id="' . $submitName . '" name="' . $submitName . '" value="1"><i data-lucide="send" aria-hidden="true"></i> ' . $e($submitLabel) . '</button>'
-        . '<button type="submit" class="btn btn-default" id="undo" name="undo" value="1" formnovalidate>Cancel</button>'
-        . '</div>'
-        . Form::closeForm()
-        . ($o['after'] ?? '')
-        . '</div>'
-        // the message is required (an empty post has nothing to show); Cancel always goes through
-        . '<script>(function () {
-            var form = document.getElementById(' . json_encode($o['formId']) . ');
-            if (!form) { return; }
-            var err = document.getElementById("og-forum-text-error"), id = ' . json_encode($textId) . ';
-            var file = document.getElementById("attach");
-            if (file) { file.addEventListener("change", function () { document.getElementById("og-forum-attach-name").textContent = file.files[0] ? file.files[0].name : "Optional"; }); }
-            form.addEventListener("submit", function (ev) {
-                if (ev.submitter && ev.submitter.name === "undo") { return; }
-                var ed = window.tinymce && window.tinymce.get(id);
-                var text = ed ? ed.getContent({ format: "text" }) : (document.getElementById(id) || {}).value || "";
-                var empty = text.replace(/ /g, " ").trim() === "";
-                err.hidden = !empty;
-                if (empty) { ev.preventDefault(); if (ed) { ed.focus(); } }
-            });
-        })();</script>';
-
-    return $html;
-}
-
-/** 1Gov "Recent messages" under the reply/edit forms: the last messages of the thread as message cards. */
-function ogForumRecentMessages($id_thread, $how_many): string
-{
-    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
-    $rows = [];
-    $authors = [];
-    $re = sql_query('SELECT idMessage, posted, title, textof, locked, author FROM %lms_forummessage'
-        . ' WHERE idThread = ' . (int) $id_thread . ' ORDER BY posted DESC LIMIT 0, ' . (int) $how_many);
-    while ($re && ($r = sql_fetch_assoc($re))) {
-        $rows[] = $r;
-        $authors[(int) $r['author']] = (int) $r['author'];
-    }
-    if (!$rows) {
-        return '';
-    }
-    $names = $authors ? $acl_man->getUsers(array_values($authors)) : [];
-    $cards = '';
-    foreach ($rows as $r) {
-        $u = $names[(int) $r['author']] ?? null;
-        $name = $u ? trim($u[ACL_INFO_FIRSTNAME] . ' ' . $u[ACL_INFO_LASTNAME]) : '';
-        $name = $name !== '' ? $name : ($u ? (string) $acl_man->relativeId($u[ACL_INFO_USERID]) : Lang::t('_UNKNOWN_AUTHOR', 'forum'));
-        $cards .= '<article class="og-forum__msg og-forum-form__msg">'
-            . '<aside class="og-forum__msg-author"><div class="og-forum__msg-avatar"><img src="' . htmlspecialchars(getUserProfilePicture((int) $r['author']), ENT_QUOTES) . '" alt=""></div>'
-            . '<div class="og-forum__msg-who"><span class="og-forum__msg-name"><strong>' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8', false) . '</strong></span></div></aside>'
-            . '<div class="og-forum__msg-main"><header class="og-forum__msg-head"><h3>' . $r['title'] . '</h3>'
-            . '<time class="og-forum__msg-date">' . Format::date($r['posted']) . '</time></header>'
-            . ($r['locked'] ? '<p class="og-forum__msg-note">' . Lang::t('_LOCKEDMESS', 'forum') . '</p>'
-                : '<div class="og-forum__msg-body">' . formatForumMessage(sanitizeData($r['textof'])) . '</div>')
-            . '</div></article>';
-    }
-
-    return '<section class="og-forum-form__recent" aria-labelledby="og-forum-recent">'
-        . '<h2 class="og-forum-form__recent-title" id="og-forum-recent"><i data-lucide="messages-square" aria-hidden="true"></i>Latest messages in this discussion</h2>'
-        . '<div class="og-forum__msgs">' . $cards . '</div></section>';
-}
 
 function forumBackUrl()
 {
@@ -4324,20 +4222,7 @@ function forumsearch()
         // pattern, which fails (no delimiters) and blanks every title; this escapes it and ignores case.
         $og_arg = stripslashes((string) $search_arg); // request input arrives slash-escaped (kept for the SQL above)
         $authors_names = $authors_names ?? [];
-        // Highlight on the decoded plain text and escape each piece, so a match can never split an entity or a tag.
-        $og_mark = static function ($text) use ($og_arg) {
-            $plain = html_entity_decode(strip_tags((string) $text), ENT_QUOTES, 'UTF-8');
-            $parts = $og_arg === '' ? false : preg_split('/(' . preg_quote($og_arg, '/') . ')/iu', $plain, -1, PREG_SPLIT_DELIM_CAPTURE);
-            if ($parts === false) {
-                return htmlspecialchars($plain, ENT_QUOTES, 'UTF-8');
-            }
-            $out = '';
-            foreach ($parts as $i => $part) {
-                $out .= $i % 2 ? '<mark>' . htmlspecialchars($part, ENT_QUOTES, 'UTF-8') . '</mark>' : htmlspecialchars($part, ENT_QUOTES, 'UTF-8');
-            }
-
-            return $out;
-        };
+        $og_mark = static fn ($text) => ogForumHighlight($text, $og_arg); // lib.forum_ui.php
         $og_forum_names = [];
         $re_fn = sql_query('SELECT idForum, title FROM %lms_forum WHERE idForum IN (' . implode(',', array_map('intval', $forums)) . ')');
         while ($re_fn && (list($fid, $ftitle) = sql_fetch_row($re_fn))) {
@@ -4981,6 +4866,17 @@ function moveThread($id_thread, $id_forum)
 
     $mod_perm = checkPerm('mod', true);
     $moderate = checkPublicForumPerm('moderate', $id_forum);
+    // staff only, and only into a forum of the Community: the confirm branch below moved any thread into any forum
+    // (including another course's) for anyone who opened the URL
+    if (!$mod_perm && !$moderate) {
+        exit("You can't access");
+    }
+    if (isset($_GET['confirm']) && importVar('confirm', true, 0)) {
+        [$dest_course] = sql_fetch_row(sql_query('SELECT idCourse FROM %lms_forum WHERE idForum = ' . (int) importVar('new_forum', true, 0))) ?: [null];
+        if ($dest_course === null || (int) $dest_course !== (int) PUBLIC_FORUM_COURSE_ID) {
+            exit("You can't access");
+        }
+    }
 
     $action = importVar('action', true, 0);
 
@@ -5141,6 +5037,12 @@ function export()
     $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $tags = new Tags('lms_forum');
     $id_forum = Tangerine365\lib\Get::req('idForum', DOTY_INT, 0);
+    // staff only (the export link is only shown to "mod"), and only a Community forum: the id was not checked, so any
+    // signed-in user could download every message of any forum, including course forums and restricted ones
+    [$forum_course] = sql_fetch_row(sql_query('SELECT idCourse FROM %lms_forum WHERE idForum = ' . (int) $id_forum)) ?: [null];
+    if (!checkPerm('mod', true) || $forum_course === null || (int) $forum_course !== (int) PUBLIC_FORUM_COURSE_ID) {
+        exit("You can't access");
+    }
     $csv_string = '';
     $file_nme = '';
     $tag_list = [];
@@ -5554,32 +5456,3 @@ function forumDispatch($op)
     }
 }
 
-function formatForumMessage($text)
-{
-    // Convert literal \n into actual newlines
-    $text = str_replace(['\\n', '\n'], "\n", $text);
-
-    // Fix escaped apostrophes: let\'s, let\\'s, etc.
-    $text = preg_replace("/\\\\+'/", "'", $text);
-
-    // Remove TinyMCE clipboard markers
-    $text = str_replace(
-        [
-            '<!--StartFragment -->',
-            '<!--StartFragment-->',
-            '<!--EndFragment -->',
-            '<!--EndFragment-->'
-        ],
-        '',
-        $text
-    );
-
-    // Convert forum quote tags
-    $text = str_replace(
-        ['[quote]', '[/quote]'],
-        ['<blockquote class="forum_quote">', '</blockquote>'],
-        $text
-    );
-
-    return $text;
-}

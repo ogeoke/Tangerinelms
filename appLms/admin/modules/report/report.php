@@ -619,8 +619,8 @@ function reportlist()
       break;
   }
 
-  cout(getTitleArea($lang->def('_REPORT'), 'report'));
-  cout('<div class="std_block">');
+  cout(getContentHeader($lang->def('_REPORT'), [['label' => $lang->def('_REPORT')]]));
+  cout('<div id="report_list" class="std_block rpt-list">');
   //cout(get_report_steplist($step_index));
 
   switch (Tangerine365\lib\Get::req('saverep', DOTY_STRING, false)) {

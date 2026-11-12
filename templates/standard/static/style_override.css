@@ -9654,3 +9654,16 @@ body.dark-skin .ut-card {
 }
 @media (max-width: 760px) { .rpt-page #other_options .form_line_l:not(:has(input[type="checkbox"])) { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .sch-page .form_line_l > p, .sch-page .form_line_l > label.floating { min-width: 100%; } .sch-page table { display: block; overflow-x: auto; } }
+/* The report list (.rpt-list): the search box and the table take the look of the ui-ux branch. Only this page changes; the other tables keep the One look above. */
+body .rpt-list .quick_search_form { background-color: #f9fafb !important; border: 1px solid var(--theme-border, #e5e7eb); border-radius: 10px; padding: 14px 18px !important; margin: 14px 0 !important; min-height: 0 !important; }
+body .rpt-list .quick_search_form .input-group { margin: 0 !important; gap: 8px; flex-wrap: nowrap; }
+body .rpt-list .quick_search_form input.search_t { height: 42px; padding: 6px 14px; font-size: 14px; background: #fff; border: 1px solid #d1d5db !important; border-radius: 8px !important; }
+body .rpt-list .quick_search_form input.search_t:focus { border-color: var(--color-primary) !important; outline: 0; box-shadow: 0 0 0 3px var(--color-primary-selected, #d6ecdc); }
+body #report_list table.table.table-view.table-bordered > thead > tr > th { font-size: 15px !important; padding: 14px 16px !important; }
+body #report_list table.table.table-view.table-bordered > tbody > tr > td { font-size: 15px; padding: 12px 16px !important; }
+html[data-theme="dark"] body .rpt-list .quick_search_form, body.dark-skin .rpt-list .quick_search_form { background-color: var(--theme-surface-muted) !important; }
+html[data-theme="dark"] body .rpt-list .quick_search_form input.search_t, body.dark-skin .rpt-list .quick_search_form input.search_t { background: var(--theme-surface); border-color: var(--theme-border) !important; }
+/* The Actions button keeps its border on hover. base.css removes it on .dropdown-toggle:hover, so the button lost 2px each way and the row moved. */
+body #report_list .forma-button.dropdown-toggle:hover { border: 1px solid var(--color-primary) !important; }
+/* The report list: everything in a cell is centred (text, icons, checkboxes and the Actions button), in the header and the body. */
+body #report_list table.table-view > thead > tr > th, body #report_list table.table-view > tbody > tr > td { text-align: center !important; vertical-align: middle; }

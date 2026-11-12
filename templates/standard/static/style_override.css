@@ -8734,6 +8734,13 @@ body .yui-dt table thead th.img-cell:has(svg.lucide, i[data-lucide]) > .yui-dt-l
 body .yui-dt table thead th.img-cell svg.lucide, body .yui-dt table thead th.img-cell i[data-lucide] {
   vertical-align: middle;
 }
+/* an icon that is the whole content of a header cell (any table): the theme pads every child of a th (th > * { padding: 10px }),
+   which leaves a 24-unit icon no room, so it is drawn as a dot or not at all. The icon takes no padding of its own. */
+body table > thead > tr > th > svg.lucide, body table > thead > tr > th > i[data-lucide] { padding: 0; }
+/* an icon that is the only content of a table cell is centred on both lines, in every data table. The icon is a block with auto side margins
+   (directly in the cell, or in a link, span or YUI inner box), so the text line does not move it up or down. */
+body :is(.yui-dt table, table.table, table.table-view) :is(th, td) > :is(svg, img, i):only-of-type { display: block; margin: 0 auto; }
+body :is(.yui-dt table, table.table, table.table-view) :is(th, td) :is(a, span, div, .yui-dt-liner):only-child:has(> :is(svg, img, i):only-child) { display: flex; width: max-content; margin: 0 auto; align-items: center; justify-content: center; }
 html body .dataTables_scrollHead table.dataTable { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; margin-bottom: 0 !important; }
 /* Admin add/edit event form (reservation): every field row is a grid, label column then a 20em field column */
 .event-form .form_line_l {
@@ -9575,3 +9582,4 @@ body.dark-skin .ut-card {
 .lang-page.lang-list table th, .lang-page.lang-list table td {
   box-sizing: border-box !important;
 }
+

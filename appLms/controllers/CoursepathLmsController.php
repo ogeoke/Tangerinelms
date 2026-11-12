@@ -85,6 +85,11 @@ class CoursepathLmsController extends LmsController
             $this->render('coursepath', ['type' => 'all',
                                                 'user_coursepath' => $user_coursepath,
                                                 'coursepath_courses' => $coursepath_courses, ]);
+        } elseif (use1GovBranding()) {
+            $filtered = $filter_text !== '' || in_array($filter_status, ['0', '1', '2'], true);
+            echo '<div class="og-empty" role="status"><span class="og-empty__icon"><i data-lucide="' . ($filtered ? 'search-x' : 'route') . '" aria-hidden="true"></i></span>'
+                . '<p class="og-empty__title">' . ($filtered ? 'No curricula match your search' : Lang::t('_NO_COURSEPATH_IN_SECTION', 'coursepath')) . '</p>'
+                . '<p class="og-empty__text">' . ($filtered ? 'Try another name or status, or reset the filters.' : 'Learning paths assigned to you will appear here.') . '</p></div>';
         } else {
             echo Lang::t('_NO_COURSEPATH_IN_SECTION', 'coursepath');
         }

@@ -313,6 +313,10 @@
             var b = e.target.closest('[data-og-goto]');
             if (b && !b.disabled) {
                 show(parseInt(b.getAttribute('data-og-goto'), 10));
+                // tall items (Curricula cards): bring the new page's top into view
+                if (list.getBoundingClientRect().top < 0) {
+                    list.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                }
             }
         });
         layout();

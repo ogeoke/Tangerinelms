@@ -78,4 +78,121 @@ class OneGovLearner
 
         return $names;
     }
+
+    /**
+     * 1Gov Curricula: the learner's courses of one learning path in path order, with the same rules as
+     * appLms/views/coursepath/coursepath.php: a course is locked until every course in its path
+     * prerequisites is completed (courseuser.status = _CUS_END), entry goes through Man_Course::canEnterCourse,
+     * and the current activity is the first enrolled course that is neither completed nor locked.
+     * Path courses the learner is not enrolled on are listed as "not enrolled" (they count in the path total).
+     *
+     * @param array $enrolled CoursepathLms::getCoursepathCourseDetails() rows of this path, in path order
+     */
+    public static function coursepathSteps(int $idUser, int $idPath, array $enrolled): array
+    {
+        require_once _lms_ . '/lib/lib.course.php';
+        require_once _lms_ . '/lib/lib.subscribe.php';
+
+        $rows = array_values($enrolled);
+        $enrolledIds = array_map('intval', array_column($rows, 'idCourse'));
+
+        // path courses without an enrolment (getCoursepathCourseDetails joins courseuser, so it skips them)
+        $re = sql_query('SELECT c.idCourse, c.name, c.course_type, cpc.prerequisites, cpc.sequence'
+            . ' FROM %lms_coursepath_courses AS cpc JOIN %lms_course AS c ON c.idCourse = cpc.id_item'
+            . ' WHERE cpc.id_path = ' . $idPath
+            . ($enrolledIds ? ' AND cpc.id_item NOT IN (' . implode(',', $enrolledIds) . ')' : ''));
+        while ($re && ($row = sql_fetch_assoc($re))) {
+            $row['status'] = null;
+            $rows[] = $row;
+        }
+        // path order; PHP's sort is stable, so equal sequences keep the order the model returned
+        usort($rows, static fn ($a, $b) => (int) $a['sequence'] <=> (int) $b['sequence']);
+
+        // per-user access data, the same columns the legacy view passes to canEnterCourse
+        $access = [];
+        if ($enrolledIds) {
+            $re = sql_query('SELECT c.idCourse, c.course_type, c.idCategory, c.code, c.name, c.description, c.difficult, c.status AS course_status, c.course_edition,'
+                . ' c.max_num_subscribe, c.create_date, c.direct_play, c.img_othermaterial, c.course_demo, c.use_logo_in_courselist, c.img_course, c.lang_code,'
+                . ' c.course_vote, c.date_begin, c.date_end, c.valid_time, c.show_result, c.userStatusOp,'
+                . ' cu.status AS user_status, cu.level, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.waiting'
+                . ' FROM %lms_course AS c JOIN %lms_courseuser AS cu ON c.idCourse = cu.idCourse'
+                . ' WHERE cu.idUser = ' . $idUser . ' AND c.idCourse IN (' . implode(',', $enrolledIds) . ')');
+            while ($re && ($row = sql_fetch_assoc($re))) {
+                $access[(int) $row['idCourse']] = $row;
+            }
+        }
+
+        // completion of every prerequisite course, in one query
+        $prereqIds = [];
+        foreach ($rows as $row) {
+            foreach (explode(',', (string) $row['prerequisites']) as $id) {
+                if ((int) $id > 0) {
+                    $prereqIds[(int) $id] = true;
+                }
+            }
+        }
+        $completed = [];
+        $names = array_column($rows, 'name', 'idCourse');
+        if ($prereqIds) {
+            $ids = implode(',', array_keys($prereqIds));
+            $re = sql_query('SELECT idCourse FROM %lms_courseuser WHERE idUser = ' . $idUser . ' AND status = ' . _CUS_END . ' AND idCourse IN (' . $ids . ')');
+            while ($re && ([$id] = sql_fetch_row($re))) {
+                $completed[(int) $id] = true;
+            }
+            $missing = array_diff(array_keys($prereqIds), array_map('intval', array_keys($names)));
+            if ($missing) {
+                $re = sql_query('SELECT idCourse, name FROM %lms_course WHERE idCourse IN (' . implode(',', $missing) . ')');
+                while ($re && ([$id, $name] = sql_fetch_row($re))) {
+                    $names[$id] = $name;
+                }
+            }
+        }
+
+        $steps = [];
+        $current = null;
+        foreach ($rows as $row) {
+            $id = (int) $row['idCourse'];
+            $required = array_values(array_filter(array_map('intval', explode(',', (string) $row['prerequisites']))));
+            $pending = array_values(array_filter($required, static fn ($r) => empty($completed[$r])));
+            $isEnrolled = $row['status'] !== null;
+            $status = $isEnrolled ? (int) $row['status'] : null;
+
+            if (!$isEnrolled) {
+                $state = 'not_enrolled';
+            } elseif ($status === _CUS_END) {
+                $state = 'completed';
+            } elseif ($pending) {
+                $state = 'locked';
+            } elseif ($status === _CUS_BEGIN) {
+                $state = 'in_progress';
+            } else {
+                $state = 'not_started';
+            }
+
+            $info = $access[$id] ?? null;
+            $entry = ($isEnrolled && $info) ? Man_Course::canEnterCourse($info, $idPath) : ['can' => false, 'reason' => ''];
+            $begin = $info && strtotime((string) $info['date_begin']) > 0 ? date('d M Y', strtotime($info['date_begin'])) : '';
+            $end = $info && strtotime((string) $info['date_end']) > 0 ? date('d M Y', strtotime($info['date_end'])) : '';
+
+            $step = [
+                'id' => $id,
+                'name' => $row['name'],
+                'type' => $row['course_type'],
+                'state' => $state,
+                'can' => (bool) $entry['can'] && $state !== 'locked',
+                'reason' => (string) $entry['reason'],
+                'url' => 'index.php?modname=course&op=aula&idCourse=' . $id,
+                'requires' => array_map(static fn ($r) => trim((string) ($names[$r] ?? ('#' . $r))), $required),
+                'pending' => count($pending),
+                'begin' => $begin,
+                'end' => $end,
+            ];
+            if ($current === null && in_array($state, ['in_progress', 'not_started'], true)) {
+                $current = count($steps);
+            }
+            $steps[] = $step;
+        }
+
+        return ['steps' => $steps, 'current' => $current];
+    }
 }

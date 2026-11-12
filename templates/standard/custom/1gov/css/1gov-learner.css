@@ -2572,3 +2572,361 @@ body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-fi
   body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file .actions-wrapper:has(.folderView__visibleActions) { flex: 1 1 100% !important; }
   body.theme-1gov .fv-is-student-area .folderView__visibleActions { justify-content: flex-end; flex-wrap: wrap; }
 }
+
+/* ==========================================================================
+   Curricula (coursepath/_tabs_block.php toolbar + coursepath/_onegov_coursepath.php list)
+   ========================================================================== */
+body.theme-1gov .og-cpath-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+}
+
+body.theme-1gov .og-cpath-filters__search {
+  position: relative;
+  flex: 1 1 16rem;
+  min-width: 0;
+  margin: 0;
+}
+
+body.theme-1gov .og-cpath-filters__search svg {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--og-muted-foreground);
+  pointer-events: none;
+}
+
+/* outranks 1gov-components.css `body.theme-1gov :is(.form-control, …, input[type="search"], …):not(.select2-search__field) { padding: 0.25rem 0.625rem }` */
+body.theme-1gov .og-cpath-filters__search input.form-control[type="search"] { padding-left: 2.25rem; }
+body.theme-1gov .og-cpath-filters .btn { height: var(--og-control-h); }
+body.theme-1gov .og-cpath-filters__status { flex-wrap: wrap; }
+/* the page script marks the chosen status with .selected (coursepath/_tabs_block.php) */
+body.theme-1gov .og-segmented > .selected {
+  background: var(--og-background);
+  color: var(--og-primary-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* #div_course is a .col-md-12 with only its right gutter left; line the cards up with the filter bar */
+body.theme-1gov #div_course:has(> .og-cpaths, > .og-empty) { padding-right: 0; }
+
+/* the shared loader while coursepath/all loads */
+body.theme-1gov #div_course > br:first-child { display: none; }
+
+body.theme-1gov .og-cpaths__count {
+  margin: 0 0 0.5rem;
+  font-size: var(--og-text-xs);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-cpaths { display: flex; flex-direction: column; gap: 1rem; }
+
+body.theme-1gov .og-cpath {
+  container: og-cpath / inline-size;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+  background: var(--og-card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.05);
+}
+
+body.theme-1gov .og-cpath__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem 0;
+}
+
+body.theme-1gov .og-cpath__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--og-radius);
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .og-cpath__icon svg { width: 1.25rem; height: 1.25rem; }
+body.theme-1gov .og-cpath__titles { flex: 1 1 auto; min-width: 0; }
+
+body.theme-1gov .og-cpath__name {
+  margin: 0;
+  font-size: var(--og-text-lg);
+  font-weight: var(--og-weight-semibold);
+  line-height: 1.3;
+  color: var(--og-foreground);
+  overflow-wrap: anywhere;
+}
+
+body.theme-1gov .og-cpath__desc {
+  display: -webkit-box;
+  margin: 0.125rem 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+/* progress (left) | current activity (right) */
+body.theme-1gov .og-cpath__summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+}
+
+body.theme-1gov .og-cpath__progress-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.625rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-cpath__progress-top strong {
+  font-size: var(--og-text-xl);
+  font-weight: var(--og-weight-bold);
+  line-height: 1;
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .og-cpath__bar {
+  display: block;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--og-muted);
+}
+
+body.theme-1gov .og-cpath__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--og-primary);
+}
+
+body.theme-1gov .og-cpath__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.75rem 0 0;
+}
+
+body.theme-1gov .og-cpath__stats div { display: flex; align-items: baseline; gap: 0.375rem; }
+body.theme-1gov .og-cpath__stats dt { font-size: var(--og-text-xs); font-weight: var(--og-weight-medium); color: var(--og-muted-foreground); }
+body.theme-1gov .og-cpath__stats dd { margin: 0; font-size: var(--og-text-sm); font-weight: var(--og-weight-semibold); color: var(--og-foreground); }
+
+body.theme-1gov .og-cpath__now {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  background: var(--og-background);
+}
+
+body.theme-1gov .og-cpath__now-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .og-cpath__now-label svg { width: 0.875rem; height: 0.875rem; }
+
+body.theme-1gov .og-cpath__now-name {
+  display: -webkit-box;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .og-cpath__now-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: auto;
+}
+
+body.theme-1gov .og-cpath__now-btn svg { width: 1rem; height: 1rem; }
+body.theme-1gov .og-cpath__now-note { font-size: var(--og-text-xs); color: var(--og-muted-foreground); }
+
+/* Learning path: native <details>, open on the first curriculum */
+body.theme-1gov .og-cpath__courses { border-top: 1px solid var(--og-border); }
+
+body.theme-1gov .og-cpath__courses > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.125rem;
+  cursor: pointer;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+  color: var(--og-foreground);
+  list-style: none;
+}
+
+body.theme-1gov .og-cpath__courses > summary::-webkit-details-marker { display: none; }
+body.theme-1gov .og-cpath__courses > summary:hover { color: var(--og-primary-text); }
+body.theme-1gov .og-cpath__courses > summary:focus-visible { outline: 2px solid var(--og-ring); outline-offset: -2px; }
+body.theme-1gov .og-cpath__courses > summary svg { width: 1rem; height: 1rem; transition: transform 0.15s ease; }
+body.theme-1gov .og-cpath__courses[open] > summary svg { transform: rotate(180deg); }
+
+body.theme-1gov .og-cpath__count {
+  margin-left: 0.375rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--og-muted);
+  font-size: var(--og-text-xs);
+  color: var(--og-muted-foreground);
+}
+
+/* vertical path: a numbered marker per course joined by a line */
+body.theme-1gov .og-cpath__steps {
+  margin: 0;
+  padding: 0 1.125rem 1rem;
+  list-style: none;
+}
+
+body.theme-1gov .og-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.875rem;
+  padding: 0.625rem 0;
+}
+
+body.theme-1gov .og-step:not(:last-child)::before {
+  position: absolute;
+  top: 2.75rem;
+  bottom: -0.625rem;
+  left: calc(1rem - 1px);
+  width: 2px;
+  background: var(--og-border);
+  content: "";
+}
+
+body.theme-1gov .og-step--completed:not(:last-child)::before { background: var(--og-primary); }
+
+body.theme-1gov .og-step__marker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--og-border);
+  border-radius: 50%;
+  background: var(--og-card);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-step__marker svg { width: 1rem; height: 1rem; }
+body.theme-1gov .og-step--completed .og-step__marker { border-color: var(--og-primary); background: var(--og-primary); color: var(--og-primary-foreground); }
+body.theme-1gov .og-step--in_progress .og-step__marker,
+body.theme-1gov .og-step.is-current .og-step__marker { border-color: var(--og-primary); color: var(--og-primary-text); }
+body.theme-1gov .og-step.is-current .og-step__marker { box-shadow: 0 0 0 4px var(--og-primary-soft); }
+body.theme-1gov .og-step--locked .og-step__marker,
+body.theme-1gov .og-step--not_enrolled .og-step__marker { border-style: dashed; }
+
+body.theme-1gov .og-step.is-current .og-step__body {
+  margin: -0.375rem 0;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--og-radius);
+  background: var(--og-success-soft);
+}
+
+body.theme-1gov .og-step__title {
+  margin: 0.25rem 0 0.375rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+  line-height: 1.35;
+  color: var(--og-foreground);
+  overflow-wrap: anywhere;
+}
+
+body.theme-1gov .og-step__title a { color: var(--og-primary-text); }
+body.theme-1gov .og-step__title a:hover { text-decoration: underline; }
+body.theme-1gov :is(.og-step--locked, .og-step--not_enrolled) .og-step__title { color: var(--og-muted-foreground); }
+
+body.theme-1gov .og-step__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+  font-size: var(--og-text-xs);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov :is(.og-step__type, .og-step__dates, .og-step__requires) { display: inline-flex; align-items: center; gap: 0.3rem; }
+body.theme-1gov :is(.og-step__type, .og-step__dates, .og-step__requires) svg { flex: none; width: 0.875rem; height: 0.875rem; }
+
+body.theme-1gov .og-step__requires {
+  margin: 0.375rem 0 0;
+  font-size: var(--og-text-xs);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .og-step__requires.is-pending { color: #b45309; }
+
+body.theme-1gov .og-step__action { padding-top: 0.125rem; }
+body.theme-1gov .og-step__action .btn { min-width: 6.5rem; }
+body.theme-1gov .og-step__action .og-btn-outline {
+  border: 1px solid var(--og-primary);
+  background: var(--og-card);
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .og-step__action .og-btn-outline:hover { background: var(--og-success-soft); }
+
+body.theme-1gov .og-step__note {
+  display: block;
+  max-width: 11rem;
+  font-size: var(--og-text-xs);
+  text-align: right;
+  color: var(--og-muted-foreground);
+}
+
+/* narrower card: current activity under the progress; actions under the course text */
+@container og-cpath (max-width: 40rem) {
+  body.theme-1gov .og-cpath__summary { grid-template-columns: 1fr; }
+  body.theme-1gov .og-step { grid-template-columns: 2rem minmax(0, 1fr); }
+  body.theme-1gov .og-step__action { grid-column: 2; padding-top: 0; }
+  body.theme-1gov .og-step__note { max-width: none; text-align: left; }
+}
+
+/* phone: the status badge moves under the title */
+@container og-cpath (max-width: 26rem) {
+  body.theme-1gov .og-cpath__head { flex-wrap: wrap; padding-inline: 0.875rem; }
+  body.theme-1gov .og-cpath__head > .og-badge { margin-left: 3.25rem; }
+  body.theme-1gov :is(.og-cpath__summary, .og-cpath__steps) { padding-inline: 0.875rem; }
+  body.theme-1gov .og-cpath__courses > summary { padding-inline: 0.875rem; }
+}

@@ -30,7 +30,7 @@
                 </div>
             {% endif %}
             <div class="folderView"></div>
-            {% include 'lo/empty_state.html.twig' with { variant: 'teacher' } %}
+            {% include 'lo/empty_state.html.twig' with { variant: 'teacher', og_tab: tab.type, og_can_create: tab.edit } %}
         </{{ og_main_tag }}>
     </section>
     {{ Form_closeForm() }}

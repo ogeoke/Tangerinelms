@@ -380,11 +380,31 @@
         'completed': ['Completed', 'success', 'Review'], 'passed': ['Passed', 'success', 'Review'],
         'failed': ['Failed', 'danger', 'Retake']
     };
-    // Gov Knowledge design (pages 8-11): an icon tile per type, an icon on each status pill and action
-    var LO_ICONS = {
-        scormorg: 'presentation', test: 'clipboard-check', item: 'file-text', htmlpage: 'file-code', video: 'circle-play',
-        link: 'link', faq: 'circle-help', glossary: 'book-a', poll: 'vote', aicc: 'presentation', tincan: 'presentation', deliverable: 'upload'
+    // One icon (Lucide) and label per learning object type, shared by the learner list and the Teacher Area manager
+    // (OneGovTheme.loType). An uploaded file ("item") is shown by its kind, read from the file extension.
+    var LO_UI = {
+        scormorg: ['presentation', 'SCORM'], aicc: ['presentation', 'AICC'], tincan: ['presentation', 'xAPI'],
+        htmlpage: ['code', 'HTML'], folder: ['folder', 'Folder'], test: ['clipboard-check', 'Test'], video: ['video', 'Video'],
+        poll: ['list-checks', 'Survey'], faq: ['circle-help', 'FAQ'], glossary: ['book-text', 'Glossary'], wiki: ['network', 'Wiki'],
+        link: ['link', 'Link'], deliverable: ['upload', 'Assignment'], item: ['file-text', 'File']
     };
+    var FILE_KINDS = [
+        [/^(jpe?g|png|gif|webp|svg|bmp|tiff?)$/, 'image', 'Image'], [/^(mp4|m4v|mov|avi|webm|mkv|wmv)$/, 'video', 'Video'],
+        [/^(mp3|wav|ogg|oga|m4a|aac|flac)$/, 'audio-lines', 'Audio'], [/^pdf$/, 'file-text', 'PDF'],
+        [/^(docx?|odt|rtf|txt|pptx?|odp|xlsx?|ods|csv)$/, 'file-text', 'Document']
+    ];
+    /** { icon, label, kind } for a type (and, for an uploaded file, its extension) */
+    function loType(type, ext) {
+        if (type === 'item' && ext) {
+            for (var i = 0; i < FILE_KINDS.length; i++) {
+                if (FILE_KINDS[i][0].test(ext)) {
+                    return { icon: FILE_KINDS[i][1], label: FILE_KINDS[i][2], kind: FILE_KINDS[i][2].toLowerCase() };
+                }
+            }
+        }
+        var ui = LO_UI[type] || ['file', type ? type.charAt(0).toUpperCase() + type.slice(1) : 'Object'];
+        return { icon: ui[0], label: ui[1], kind: LO_UI[type] ? type : 'other' };
+    }
     var STATUS_ICONS = { muted: 'circle', warning: 'clock', success: 'circle-check', danger: 'circle-x' };
     var ACTION_ICONS = { Start: 'play', Resume: 'play', Retake: 'rotate-ccw', Review: 'eye' };
     function lucide(name) {
@@ -443,7 +463,7 @@
             var item = map[li.getAttribute('data-id')];
             var tile = document.createElement('span');
             tile.className = 'og-lo__icon og-lo__icon--' + (locked ? 'locked' : (type || 'item'));
-            tile.innerHTML = lucide(locked ? 'lock' : (LO_ICONS[type] || 'file'));
+            tile.innerHTML = lucide(locked ? 'lock' : loType(type).icon);
             li.insertBefore(tile, li.firstChild);
             var label = li.querySelector('.folderView__label');
             if (label) {
@@ -489,6 +509,54 @@
                 }
             }
         });
+        // folder rows: the same row as an object (icon tile, "Folder" line, status pill) with an Open button
+        root.querySelectorAll('.folderView__li.js-folderView-folder').forEach(function (li) {
+            if (li.__ogDecorated || li.closest('.folderTree')) {
+                return;
+            }
+            li.__ogDecorated = true;
+            var tile = document.createElement('span');
+            tile.className = 'og-lo__icon og-lo__icon--folder';
+            tile.innerHTML = lucide('folder');
+            li.insertBefore(tile, li.firstChild);
+            var label = li.querySelector('.folderView__label');
+            if (label) {
+                var meta = document.createElement('span');
+                meta.className = 'og-lo__meta';
+                meta.textContent = 'Folder';
+                label.parentNode.insertBefore(meta, label);
+            }
+            var actions = li.querySelector('.folderView__visibleActions');
+            if (actions) {
+                var info = LO_STATUS[classValue(actions.querySelector('.folderView__status'), 'fv-is-')];
+                if (info) {
+                    actions.insertAdjacentHTML('afterbegin', '<span class="og-badge og-badge--' + info[1] + ' og-lo__status">' + lucide(STATUS_ICONS[info[1]]) + ' ' + info[0] + '</span>');
+                }
+                // the whole row opens the folder (see initCourseDocuments); the button makes that visible and focusable
+                actions.insertAdjacentHTML('beforeend', '<button type="button" class="folderView__action og-lo__cta og-lo__cta--outline og-lo__open"'
+                    + ' aria-label="Open folder ' + (label ? label.textContent.trim().replace(/"/g, '&quot;') : '') + '">' + lucide('folder-open') + ' Open</button>');
+            }
+        });
+        // an empty folder: main.js says "No learning objects in this course yet", which reads as the whole course
+        var notFound = root.querySelector('#lo-not-found');
+        var current = root.querySelector('.folderTree__link.ft-is-selected');
+        if (notFound && current && !current.classList.contains('ft-is-root') && !notFound.querySelector('.og-lo-folder-empty')) {
+            var parentLi = current.closest('.folderTree__li');
+            var parentLink = parentLi && parentLi.parentNode.closest('.folderTree__li');
+            parentLink = parentLink && parentLink.querySelector(':scope > .folderTree__link');
+            var parentName = parentLink ? parentLink.textContent.trim().replace(/\s*\d+$/, '') : '';
+            notFound.innerHTML = '<div class="og-empty og-empty--compact og-lo-folder-empty"><span class="og-empty__icon">' + lucide('folder-open') + '</span>'
+                + '<p class="og-empty__title"></p><p class="og-empty__text">Nothing has been added to this folder yet.</p>'
+                + (parentLink ? '<button type="button" class="og-lo__cta og-lo__cta--outline og-lo__up" data-og-lo-up>' + lucide('arrow-left') + ' <span></span></button>' : '') + '</div>';
+            notFound.querySelector('.og-empty__title').textContent = '“' + current.textContent.trim() + '” is empty';
+            var up = notFound.querySelector('[data-og-lo-up]');
+            if (up) {
+                up.querySelector('span').textContent = 'Back to ' + parentName;
+                up.addEventListener('click', function () {
+                    parentLink.click();
+                });
+            }
+        }
         // Course menu (left): titled card, root item "Learning Objects" with an icon and the item count
         var aside = root.querySelector('.folderTreeContent');
         if (aside && !aside.querySelector('.og-lo-menu__title')) {
@@ -506,8 +574,17 @@
             rootLink.insertAdjacentHTML('afterbegin', lucide('layers'));
             rootLink.insertAdjacentHTML('beforeend', '<span class="og-lo-menu__count"></span>');
         }
+        // folder names: full name as tooltip; the drawer button says where the learner is
+        root.querySelectorAll('.folderTreeContent .folderTree__link').forEach(function (link) {
+            var span = link.querySelector('span:not(.og-lo-menu__count)');
+            if (span && !link.title) {
+                link.title = span.textContent.trim();
+            }
+        });
+        updateMenuButton(root);
         var count = rootLink && rootLink.querySelector('.og-lo-menu__count');
-        if (count && rootLink.classList.contains('ft-is-selected') && count.textContent !== String(rows.length)) {
+        // only once the root list has loaded (rows or main.js's empty message), never while the next one is loading
+        if (count && rootLink.classList.contains('ft-is-selected') && !root.querySelector('.og-listload') && root.querySelector('.folderView__ul > li, #lo-not-found') && count.textContent !== String(rows.length)) {
             count.textContent = rows.length; // only on change: the observer sees this write
         }
         if (window.renderLucideIcons) {
@@ -526,6 +603,54 @@
             head.innerHTML = '<div><h2 class="og-panel__title">Learning Objects</h2><p class="og-panel__sub">Complete each item to finish the course.</p></div><div class="og-panel__actions" data-og-lo-counts></div>';
             var host = main.querySelector('.folderView') || main; // main is a row-reverse flex box
             host.insertBefore(head, host.firstChild);
+            head.addEventListener('click', function (e) {
+                var go = e.target.closest('[data-og-lo-go]');
+                var node = go && root.querySelector('.folderTree__link[data-id="' + go.getAttribute('data-og-lo-go') + '"]');
+                if (node) {
+                    node.click();
+                }
+            });
+        }
+        // inside a folder the header names the folder and shows the way back up (each level opens its menu entry)
+        var trail = [];
+        for (var node = root.querySelector('.folderTree__link.ft-is-selected'); node && !node.classList.contains('ft-is-root');) {
+            trail.unshift(node);
+            var up = node.closest('.folderTree__li').parentNode.closest('.folderTree__li');
+            node = up && up.querySelector(':scope > .folderTree__link');
+        }
+        var nameOf = function (link) {
+            return (link.querySelector('span') || link).textContent.trim();
+        };
+        var pathKey = trail.map(function (l) { return l.getAttribute('data-id'); }).join('/');
+        if (head.getAttribute('data-og-path') !== pathKey) {
+            head.setAttribute('data-og-path', pathKey); // only on change: the observer sees these writes
+            var title = head.querySelector('.og-panel__title');
+            var sub = head.querySelector('.og-panel__sub');
+            if (!trail.length) {
+                title.textContent = 'Learning Objects';
+                sub.textContent = 'Complete each item to finish the course.';
+            } else {
+                title.textContent = nameOf(trail[trail.length - 1]);
+                sub.innerHTML = '';
+                var nav = document.createElement('nav');
+                nav.className = 'og-lo-trail';
+                nav.setAttribute('aria-label', 'Folder path');
+                var crumb = function (id, label) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.setAttribute('data-og-lo-go', id);
+                    b.textContent = label;
+                    nav.appendChild(b);
+                    nav.insertAdjacentHTML('beforeend', '<span aria-hidden="true">›</span>');
+                };
+                crumb('0', 'Learning Objects');
+                trail.slice(0, -1).forEach(function (l) { crumb(l.getAttribute('data-id'), nameOf(l)); });
+                var here = document.createElement('span');
+                here.setAttribute('aria-current', 'page');
+                here.textContent = nameOf(trail[trail.length - 1]);
+                nav.appendChild(here);
+                sub.appendChild(nav);
+            }
         }
         var badges = '';
         [['In progress', 'warning', 'in progress'], ['Failed', 'danger', 'failed'], ['Locked', 'muted', 'locked']].forEach(function (b) {
@@ -539,6 +664,232 @@
         }
     }
 
+    /*
+     * Loading state of a folder list (learner course documents, Teacher Area manager). main.js keeps the old list on
+     * screen while it loads the next folder: the list dims at once, placeholder rows replace it after 300 ms (so a fast
+     * load does not flicker), the panel is aria-busy with a spoken "Loading …", and a failed load shows Retry.
+     * Replaces base.js's full-page "Processing please wait…", which is not used for these lists on 1Gov.
+     *   phase: 'start' (opts.label, opts.after = element the placeholders go after), 'end', 'error' (opts.retry)
+     */
+    function listLoading(panel, phase, opts) {
+        opts = opts || {};
+        var parts = panel.__ogLoad;
+        if (!parts) {
+            parts = panel.__ogLoad = {
+                live: document.createElement('span'),
+                skel: document.createElement('div'),
+                err: document.createElement('div')
+            };
+            parts.live.className = 'og-listload__live';
+            parts.live.setAttribute('aria-live', 'polite');
+            parts.skel.className = 'og-listload__skel';
+            parts.skel.setAttribute('aria-hidden', 'true');
+            parts.skel.innerHTML = '<div class="og-listload__head"><span class="og-listload__box og-listload__h1"></span><span class="og-listload__box og-listload__h2"></span></div>'
+                + new Array(5).join('<div class="og-listload__row"><span class="og-listload__box og-listload__icon"></span>'
+                + '<span class="og-listload__lines"><span class="og-listload__box og-listload__l1"></span><span class="og-listload__box og-listload__l2"></span></span>'
+                + '<span class="og-listload__box og-listload__btn"></span></div>');
+            parts.err.className = 'og-listload__err';
+            parts.err.setAttribute('role', 'alert');
+            parts.err.innerHTML = '<span class="og-listload__err-icon">' + lucide('circle-alert') + '</span><span class="og-listload__err-text"></span>'
+                + '<button type="button" class="og-listload__retry">' + lucide('rotate-ccw') + ' Retry</button>';
+            parts.err.querySelector('button').addEventListener('click', function () {
+                if (parts.retry) {
+                    parts.retry();
+                }
+            });
+            panel.appendChild(parts.live);
+        }
+        var anchor = opts.after || null;
+        [parts.skel, parts.err].forEach(function (el) {
+            if (anchor && el.previousElementSibling !== anchor) {
+                anchor.insertAdjacentElement('afterend', el);
+            } else if (!el.parentNode) {
+                panel.appendChild(el);
+            }
+        });
+        window.clearTimeout(parts.timer);
+        panel.classList.remove('og-listload--error');
+        if (phase === 'start') {
+            panel.classList.add('og-listload');
+            panel.setAttribute('aria-busy', 'true');
+            parts.live.textContent = 'Loading ' + (opts.label || 'learning objects') + '…';
+            parts.timer = window.setTimeout(function () {
+                panel.classList.add('og-listload--show');
+            }, 300);
+            return;
+        }
+        panel.classList.remove('og-listload', 'og-listload--show');
+        panel.removeAttribute('aria-busy');
+        if (phase === 'error') {
+            parts.retry = opts.retry;
+            parts.err.querySelector('.og-listload__err-text').textContent = 'Couldn’t load ' + (opts.label || 'this folder') + '. Check your connection and try again.';
+            panel.classList.add('og-listload--error');
+            parts.live.textContent = '';
+        } else {
+            parts.live.textContent = '';
+        }
+        if (window.renderLucideIcons) {
+            window.renderLucideIcons(parts.err);
+        }
+    }
+
+    // learner course documents: main.js loads each folder from r=lms/lo/get with an XMLHttpRequest
+    function watchLearnerLoads(view) {
+        var panel = view.querySelector('.folderViewContent');
+        if (!panel || !window.XMLHttpRequest || XMLHttpRequest.prototype.__ogLearner) {
+            return;
+        }
+        XMLHttpRequest.prototype.__ogLearner = true;
+        var open = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function (method, url) {
+            var m = /[?&]r=lms\/lo\/get&(?:.*&)?id=(\d*)/.exec(String(url || ''));
+            if (m) {
+                var link = view.querySelector('.folderTree__link[data-id="' + (m[1] || '0') + '"]');
+                var label = !link || link.classList.contains('ft-is-root') ? 'learning objects' : '“' + (link.querySelector('span') || link).textContent.trim() + '”';
+                var xhr = this;
+                var failed = function () {
+                    listLoading(panel, 'error', {
+                        label: label === 'learning objects' ? 'the learning objects' : label,
+                        retry: function () {
+                            var node = view.querySelector('.folderTree__link.ft-is-selected') || view.querySelector('.folderTree__link.ft-is-root');
+                            if (node) {
+                                node.click();
+                            }
+                        }
+                    });
+                };
+                xhr.addEventListener('loadstart', function () {
+                    listLoading(panel, 'start', { label: label, after: panel.querySelector('.folderView') });
+                });
+                xhr.addEventListener('loadend', function () {
+                    var ok = xhr.status >= 200 && xhr.status < 300;
+                    if (ok) {
+                        try {
+                            JSON.parse(xhr.responseText);
+                        } catch (e) {
+                            ok = false;
+                        }
+                    }
+                    if (ok) {
+                        listLoading(panel, 'end');
+                    } else {
+                        failed();
+                    }
+                });
+            }
+            return open.apply(this, arguments);
+        };
+    }
+
+    /*
+     * Course menu drawer (narrow course area, 1gov-learner.css): the menu keeps its tree (nesting, expand / collapse,
+     * counts) in a drawer opened from a "Course menu" button above the content. Choosing a folder, the backdrop, the
+     * close button and Escape close it; focus goes into the drawer and back to the button.
+     */
+    function menuPath(view) {
+        var names = [];
+        for (var node = view.querySelector('.folderTreeContent .folderTree__link.ft-is-selected'); node && !node.classList.contains('ft-is-root');) {
+            names.unshift((node.querySelector('span:not(.og-lo-menu__count)') || node).textContent.trim());
+            var up = node.closest('.folderTree__li').parentNode.closest('.folderTree__li');
+            node = up && up.querySelector(':scope > .folderTree__link');
+        }
+        return names.join(' › ');
+    }
+
+    function updateMenuButton(view) {
+        var where = view.querySelector('.og-lo-menubtn__where');
+        if (where) {
+            // the current folder only (the panel heading's trail has the whole path); the full path in the label
+            var path = menuPath(view);
+            var text = path ? '· ' + path.split(' › ').pop() : '';
+            if (where.textContent !== text) {
+                where.textContent = text; // only on change: the observer sees this write
+                var button = where.closest('.og-lo-menubtn');
+                button.setAttribute('aria-label', 'Course menu' + (path ? ', current folder: ' + path : ''));
+                button.title = path ? 'Course menu: ' + path : 'Course menu';
+            }
+        }
+    }
+
+    function setupMenuDrawer(view) {
+        var aside = view.querySelector('.folderTreeContent');
+        if (!aside || view.querySelector('.og-lo-menubar')) {
+            return;
+        }
+        if (!aside.id) {
+            aside.id = 'og-course-menu';
+        }
+        var bar = document.createElement('div');
+        bar.className = 'og-lo-menubar';
+        bar.innerHTML = '<button type="button" class="og-lo-menubtn" aria-expanded="false" aria-controls="' + aside.id + '">'
+            + lucide('folder-tree') + '<span>Course menu</span><span class="og-lo-menubtn__where"></span></button>';
+        aside.insertAdjacentElement('afterend', bar);
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'og-lo-menu__close';
+        close.setAttribute('aria-label', 'Close course menu');
+        close.innerHTML = lucide('x');
+        aside.appendChild(close);
+        var backdrop = document.createElement('div');
+        backdrop.className = 'og-lo-drawer-bg';
+        view.appendChild(backdrop);
+        var button = bar.querySelector('button');
+        var isDrawer = function () {
+            return window.getComputedStyle(aside).position === 'fixed';
+        };
+        var setOpen = function (open, refocus) {
+            view.classList.toggle('og-lo--drawer', open);
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                aside.setAttribute('role', 'dialog');
+                aside.setAttribute('aria-label', 'Course menu');
+                var first = aside.querySelector('.folderTree__link.ft-is-selected') || aside.querySelector('.folderTree__link');
+                window.setTimeout(function () {
+                    if (first) {
+                        first.focus();
+                    }
+                }, 50);
+            } else {
+                aside.removeAttribute('role');
+                aside.removeAttribute('aria-label');
+                if (refocus) {
+                    button.focus();
+                }
+            }
+        };
+        button.addEventListener('click', function () {
+            setOpen(true);
+        });
+        close.addEventListener('click', function () {
+            setOpen(false, true);
+        });
+        backdrop.addEventListener('click', function () {
+            setOpen(false, true);
+        });
+        // a folder chosen in the drawer: main.js loads it, the drawer goes (the arrows only expand / collapse)
+        aside.addEventListener('click', function (e) {
+            if (view.classList.contains('og-lo--drawer') && e.target.closest('.folderTree__link')) {
+                setOpen(false, true);
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && view.classList.contains('og-lo--drawer')) {
+                setOpen(false, true);
+            }
+        });
+        // back to two columns (window made wider): no drawer state left behind
+        window.addEventListener('resize', function () {
+            if (view.classList.contains('og-lo--drawer') && !isDrawer()) {
+                setOpen(false);
+            }
+        });
+        if (window.renderLucideIcons) {
+            window.renderLucideIcons(bar);
+            window.renderLucideIcons(close);
+        }
+        updateMenuButton(view);
+    }
+
     function initCourseDocuments() {
         document.querySelectorAll('.js-folder-tree-view').forEach(function (view) {
             if (view.querySelector('.folderTree__actions')) {
@@ -547,12 +898,32 @@
             if (!window.MutationObserver) {
                 return;
             }
+            watchLearnerLoads(view);
+            setupMenuDrawer(view);
             // main.js redraws the list (and replaces its container) on every folder change
             var queued = false;
             var run = function () {
                 queued = false;
                 decorateCourseDocuments(view);
             };
+            // a folder opened from the list goes through its course-menu entry, so the menu shows where the
+            // learner is (main.js opens it without selecting it, which left "Learning Objects" selected and
+            // showed the course-wide "No course documents" message inside an empty folder)
+            var openFolder = function (e) {
+                var li = e.target.closest && e.target.closest('.folderView__li.js-folderView-folder');
+                if (!li || li.closest('.folderTree') || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) {
+                    return;
+                }
+                var node = view.querySelector('.folderTree__link[data-id="' + li.getAttribute('data-id') + '"]');
+                if (!node) {
+                    return; // not in the menu: main.js opens it as before
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                node.click();
+            };
+            view.addEventListener('click', openFolder, true);
+            view.addEventListener('keydown', openFolder, true);
             new MutationObserver(function () {
                 if (!queued) {
                     queued = true;
@@ -563,10 +934,76 @@
         });
     }
 
+    // learning object editing pages (section.og-loedit): the object's type icon in the context bar, and the legacy
+    // "<< Back" links as an arrow and "Back" (the link itself is unchanged)
+    function initLoEditPages() {
+        var page = document.querySelector('.og-loedit');
+        if (!page) {
+            return;
+        }
+        page.querySelectorAll('.og-loedit__ctx-icon[data-og-lotype]').forEach(function (el) {
+            el.innerHTML = lucide(loType(el.getAttribute('data-og-lotype')).icon);
+        });
+        // prerequisite tree: each checkbox is named after its object (they had no accessible name)
+        page.querySelectorAll('.Treeview_checkbox').forEach(function (box) {
+            var item = box.parentNode.querySelector('.TreeItem');
+            if (item && !box.hasAttribute('aria-label')) {
+                box.setAttribute('aria-label', 'Prerequisite: ' + (item.value || item.textContent).trim());
+            }
+        });
+        // prerequisite tree: the server sends it fully open (orgprop.php), so a folder's arrow shows or hides its rows
+        // here instead of submitting the form (ticks stay as they are). Not fully open = older server: leave it.
+        var tree = page.querySelector('.panel-treeview');
+        if (tree && !tree.querySelector('input[data-label-open][name*="doexpand"]')) {
+            tree.addEventListener('click', function (e) {
+                var arrow = e.target.closest('input[data-label-open]');
+                if (!arrow) {
+                    return;
+                }
+                e.preventDefault();
+                var opening = arrow.name.indexOf('doexpand') !== -1;
+                arrow.name = opening ? arrow.name.replace('doexpand', 'docompress') : arrow.name.replace('docompress', 'doexpand');
+                var label = arrow.getAttribute(opening ? 'data-label-close' : 'data-label-open');
+                arrow.title = label;
+                arrow.setAttribute('aria-label', label);
+                arrow.setAttribute('aria-expanded', String(opening));
+                // a row is hidden when any folder above it is closed (rows are id="row_0.<folder>.<child>…")
+                var closed = Array.prototype.map.call(tree.querySelectorAll('input[data-label-open][name*="doexpand"]'), function (b) {
+                    return 'row_' + b.id.slice(4, -3) + '.';
+                });
+                tree.querySelectorAll('tr[id^="row_"]').forEach(function (row) {
+                    row.hidden = closed.some(function (prefix) {
+                        return row.id.indexOf(prefix) === 0;
+                    });
+                });
+            });
+            tree.querySelectorAll('input[data-label-open]').forEach(function (arrow) {
+                arrow.setAttribute('aria-expanded', 'true');
+            });
+        }
+        // HTML page: the "(+)" link that adds another file field
+        page.querySelectorAll('a[href^="javascript:addAttachment"]').forEach(function (a) {
+            if (a.textContent.trim() === '(+)') {
+                a.innerHTML = lucide('plus') + ' Add another file';
+            }
+        });
+        page.querySelectorAll('.container-back a').forEach(function (a) {
+            var text = a.textContent.replace(/^\s*(<<|«|&lt;&lt;)\s*/, '').trim();
+            if (text !== a.textContent.trim() || !a.querySelector('svg, i')) {
+                a.textContent = text;
+                a.insertAdjacentHTML('afterbegin', lucide('arrow-left') + ' ');
+            }
+        });
+        if (window.renderLucideIcons) {
+            window.renderLucideIcons(page);
+        }
+    }
+
     function initLists() {
         if (!document.body.classList.contains('theme-1gov')) {
             return;
         }
+        initLoEditPages();
         initCourseDocuments();
         pageLists(document);
         document.addEventListener('click', viewToggle);
@@ -598,6 +1035,8 @@
 
     window.OneGovTheme = {
         initLists: pageLists,
+        loType: loType,
+        listLoading: listLoading,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

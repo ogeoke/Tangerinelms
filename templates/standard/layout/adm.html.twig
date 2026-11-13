@@ -158,7 +158,8 @@ $(function () {
                 <!-- feedback popup -->
                 {{ Layout_getZone('feedback') }}
                 <!-- Main content -->
-                <section class="content">
+                {% set og_lo_edit = Util_ogLoEditPage() %}{# 1Gov: a learning object's Manage access page #}
+                <section class="content{% if og_lo_edit %} og-loedit og-loedit--{{ og_lo_edit }}{% endif %}">
                     {{ Layout_getZone('content') }}
                 </section>
                 <!-- /.content -->

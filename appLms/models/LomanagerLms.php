@@ -108,16 +108,18 @@ class LomanagerLms extends Model
         return $this->treeView;
     }
 
-    public function getLearningObjects($rootId)
+    public function getLearningObjects($rootId, $reorder = true)
     {
-        $this->treeView->reoderTree();
+        if ($reorder) {
+            $this->treeView->reoderTree(); // walks the whole tree: once per request is enough
+        }
 
         return $this->treeView->getChildrensDataById($rootId);
     }
 
-    public function getFolders($collection_id, $id = 0)
+    public function getFolders($collection_id, $id = 0, $reorder = true)
     {
-        $learning_objects = $this->getLearningObjects($id);
+        $learning_objects = $this->getLearningObjects($id, $reorder);
         if (!isUserCourseSubcribed(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $collection_id)) {
             foreach ($learning_objects as $index => $lo) {
                 if (!$lo['isPublic']) {

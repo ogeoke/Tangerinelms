@@ -574,6 +574,19 @@
             rootLink.insertAdjacentHTML('afterbegin', lucide('layers'));
             rootLink.insertAdjacentHTML('beforeend', '<span class="og-lo-menu__count"></span>');
         }
+        // folder names: full name as tooltip (cut in the narrow-screen bar); in the bar, the chosen folder is scrolled into view
+        root.querySelectorAll('.folderTreeContent .folderTree__link').forEach(function (link) {
+            var span = link.querySelector('span:not(.og-lo-menu__count)');
+            if (span && !link.title) {
+                link.title = span.textContent.trim();
+            }
+        });
+        var chosen = root.querySelector('.folderTreeContent .folderTree__link.ft-is-selected');
+        var bar = chosen && chosen.closest('.folderTree');
+        if (bar && chosen !== root.__ogChosen && bar.scrollWidth > bar.clientWidth) {
+            root.__ogChosen = chosen;
+            bar.scrollLeft += chosen.getBoundingClientRect().left - bar.getBoundingClientRect().left - 16;
+        }
         var count = rootLink && rootLink.querySelector('.og-lo-menu__count');
         // only once the root list has loaded (rows or main.js's empty message), never while the next one is loading
         if (count && rootLink.classList.contains('ft-is-selected') && !root.querySelector('.og-listload') && root.querySelector('.folderView__ul > li, #lo-not-found') && count.textContent !== String(rows.length)) {

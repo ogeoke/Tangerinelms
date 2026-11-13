@@ -2156,11 +2156,12 @@ body.theme-1gov #yui-main-boot > .page-header:has(+ .fv-is-student-area) { displ
    { flex: 0 0 240px !important; width: 240px !important; background: transparent !important; padding: 0 !important }` */
 body.theme-1gov .fv-is-student-area .folderTreeView { gap: 1rem !important; }
 
+/* 26% of the course area: 16rem (240px) on a laptop up to 20rem (300px) on a wide screen, so folder names fit */
 body.theme-1gov .fv-is-student-area .folderTreeContent--one-third {
-  flex: 0 0 13.5rem !important;
+  flex: 0 0 clamp(16rem, 26%, 20rem) !important;
   align-self: flex-start;
-  width: 13.5rem !important;
-  max-width: 13.5rem !important;
+  width: clamp(16rem, 26%, 20rem) !important;
+  max-width: clamp(16rem, 26%, 20rem) !important;
   padding: 0.875rem 0.625rem 0.625rem !important;
   border: 1px solid var(--og-border) !important;
   border-radius: var(--og-radius-xl);
@@ -2576,6 +2577,12 @@ body.theme-1gov .fv-is-student-area .folderViewContent--two-third {
   }
 
   body.theme-1gov .fv-is-student-area .folderTreeContent--one-third .folderTree__li { display: contents; }
+
+  /* a flat bar: no expand arrows (they had nothing to sit beside and landed on the title); long names are cut, the
+     full name is in the tooltip and in the panel heading once chosen */
+  body.theme-1gov .fv-is-student-area .folderTreeContent--one-third .arrow { display: none !important; }
+  body.theme-1gov .fv-is-student-area .folderTreeContent--one-third .folderTree__link { max-width: 16rem; }
+  body.theme-1gov .fv-is-student-area .folderTreeContent--one-third .folderTree__link span:not(.og-lo-menu__count) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
   body.theme-1gov .fv-is-student-area .folderTree__link {
     width: auto !important;

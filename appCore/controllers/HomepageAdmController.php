@@ -160,11 +160,13 @@ class HomepageAdmController extends AdmController
 
         $result = null;
         if ($submitted) {
+            $failed = false;
             try {
                 $verified = (new Certificate())->verifyCertificateNumber($certNumber);
             } catch (\Throwable $ex) {
-                // never show internal errors on this public page: treat it as not found
+                // never show internal errors on this public page: treat it as not found (1Gov says the service failed)
                 $verified = null;
+                $failed = true;
             }
             if ($verified) {
                 $result = [
@@ -179,7 +181,7 @@ class HomepageAdmController extends AdmController
                     'status' => $verified['status'],
                 ];
             } else {
-                $result = ['valid' => false];
+                $result = ['valid' => false, 'error' => $failed];
             }
         }
 
@@ -219,6 +221,8 @@ class HomepageAdmController extends AdmController
             'loading' => $t('_CERT_VERIFY_LOADING', 'Verifying...'),
             'copy' => $t('_CERT_VERIFY_COPY', 'Copy certificate number'),
             'copied' => $t('_CERT_VERIFY_COPIED', 'Copied'),
+            'failed' => $t('_CERT_VERIFY_FAILED', 'Verification Unavailable'),
+            'failedHint' => $t('_CERT_VERIFY_FAILED_HINT', 'We could not check certificates just now. Please try again in a few minutes.'),
         ];
 
         // the preview LinkedIn and others show for a shared link: the certificate, never the learner

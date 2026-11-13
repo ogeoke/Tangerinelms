@@ -81,7 +81,9 @@ class RestAPI
     /** @return array[] [verb, module, method, named params] of every route matching the path */
     private static function routesForPath($path, array $routes)
     {
-        $path = trim(preg_replace('#^/api/#', '', (string) $path), '/');
+        // /api/api/... is the same route: a proxy in front (the 1Gov gateway maps /lms/ to /api/) turns /lms/api/courses into
+        // /api/api/courses, and no API module is called "api"
+        $path = trim(preg_replace('#^/api/(api/)?#', '', (string) $path), '/');
         $found = [];
         foreach ($routes as [$verb, $pattern, $module, $function]) {
             $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#D';

@@ -61,7 +61,7 @@ final class EventRegistry
     ];
 
     /** Tangerine365 learning object types (learning_organization.objectType). */
-    private const LO_TYPES = ['scormorg' => 'SCORM package', 'tincan' => 'xAPI / TinCan', 'test' => 'Test', 'poll' => 'Survey', 'item' => 'File', 'htmlpage' => 'HTML page', 'link' => 'Link', 'video' => 'Video', 'faq' => 'FAQ', 'glossary' => 'Glossary'];
+    private const LO_TYPES = ['scormorg' => 'SCORM package', 'tincan' => 'xAPI / TinCan', 'test' => 'Test', 'poll' => 'Survey', 'item' => 'File', 'htmlpage' => 'HTML page', 'link' => 'Link', 'video' => 'Video', 'pdf' => 'PDF', 'faq' => 'FAQ', 'glossary' => 'Glossary'];
 
     private const POLL_TYPES = ['single_choice' => 'Single choice', 'multiple_choice' => 'Multiple answers', 'rating_scale' => 'Rating scale'];
 

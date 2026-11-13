@@ -149,10 +149,25 @@ if (!$og) {
         });
     });
 
+    // SweetAlert2 (loaded by the base layout), not the browser's blocking confirm()
     $(document).on('click', '.reset-course', function(e) {
         e.preventDefault();
-        if (confirm("Are you sure you want to reset this course progress for this user? All Learning Objects will be reset. This action is irreversible")) {
-            window.location.href = $(this).attr('href');
-        }
+        var href = $(this).attr('href');
+        Swal.fire({
+            icon: 'warning',
+            title: 'Reset course progress?',
+            text: 'All Learning Objects will be reset for this user. This action is irreversible.',
+            showCancelButton: true,
+            confirmButtonText: 'Reset progress',
+            cancelButtonText: 'Cancel',
+            focusCancel: true,
+            reverseButtons: true,
+            // the theme styles SweetAlert's buttons; only the destructive action takes the theme's red
+            confirmButtonColor: getComputedStyle(document.body).getPropertyValue('--og-destructive').trim() || '#dc2626'
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                window.location.href = href;
+            }
+        });
     });
     </script>

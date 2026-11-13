@@ -1305,7 +1305,7 @@ if (!function_exists('ogLoEditPage')) {
         if ($module === 'storage') {
             return $op === 'org_select_sco' ? 'categorize' : 'editor';
         }
-        if (in_array($module, ['htmlpage', 'faq', 'glossary', 'link', 'poll', 'item', 'scorm', 'scormorg'], true) && strpos($op, 'play') !== 0) {
+        if (in_array($module, ['htmlpage', 'faq', 'glossary', 'link', 'poll', 'item', 'video', 'scorm', 'scormorg'], true) && strpos($op, 'play') !== 0) {
             return 'editor';
         }
 

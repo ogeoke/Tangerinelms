@@ -1224,6 +1224,10 @@ class Layout
         if (in_array($task, ['landing', 'privacy_policy', 'terms'])) {
             return 'home_landing';
         }
+        // 1Gov: the certificate verification page is a single centred page (home_onegov), not the split login screen
+        if ($task === 'verifycert' && self::use1GovBranding()) {
+            return 'home_onegov';
+        }
 
         $layoutType = \Tangerine365\lib\Get::sett('welcome_layout', 'split');
         $allowedLayouts = ['split', 'card'];

@@ -10,4 +10,5 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 return [
     ['POST', 'ecms/webhook', 'integration', 'ecmsWebhook'],
     ['GET', 'courses', 'integration', 'courses'],
+    ['GET', 'courses/categories', 'integration', 'courseCategories'],
 ];

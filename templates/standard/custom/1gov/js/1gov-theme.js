@@ -575,8 +575,8 @@
             rootLink.insertAdjacentHTML('beforeend', '<span class="og-lo-menu__count"></span>');
         }
         var count = rootLink && rootLink.querySelector('.og-lo-menu__count');
-        // only once the root list has loaded (rows or main.js's empty message), never from a list still loading
-        if (count && rootLink.classList.contains('ft-is-selected') && root.querySelector('.folderView__ul > li, #lo-not-found') && count.textContent !== String(rows.length)) {
+        // only once the root list has loaded (rows or main.js's empty message), never while the next one is loading
+        if (count && rootLink.classList.contains('ft-is-selected') && !root.querySelector('.og-listload') && root.querySelector('.folderView__ul > li, #lo-not-found') && count.textContent !== String(rows.length)) {
             count.textContent = rows.length; // only on change: the observer sees this write
         }
         if (window.renderLucideIcons) {
@@ -656,6 +656,123 @@
         }
     }
 
+    /*
+     * Loading state of a folder list (learner course documents, Teacher Area manager). main.js keeps the old list on
+     * screen while it loads the next folder: the list dims at once, placeholder rows replace it after 300 ms (so a fast
+     * load does not flicker), the panel is aria-busy with a spoken "Loading …", and a failed load shows Retry.
+     * Replaces base.js's full-page "Processing please wait…", which is not used for these lists on 1Gov.
+     *   phase: 'start' (opts.label, opts.after = element the placeholders go after), 'end', 'error' (opts.retry)
+     */
+    function listLoading(panel, phase, opts) {
+        opts = opts || {};
+        var parts = panel.__ogLoad;
+        if (!parts) {
+            parts = panel.__ogLoad = {
+                live: document.createElement('span'),
+                skel: document.createElement('div'),
+                err: document.createElement('div')
+            };
+            parts.live.className = 'og-listload__live';
+            parts.live.setAttribute('aria-live', 'polite');
+            parts.skel.className = 'og-listload__skel';
+            parts.skel.setAttribute('aria-hidden', 'true');
+            parts.skel.innerHTML = '<div class="og-listload__head"><span class="og-listload__box og-listload__h1"></span><span class="og-listload__box og-listload__h2"></span></div>'
+                + new Array(5).join('<div class="og-listload__row"><span class="og-listload__box og-listload__icon"></span>'
+                + '<span class="og-listload__lines"><span class="og-listload__box og-listload__l1"></span><span class="og-listload__box og-listload__l2"></span></span>'
+                + '<span class="og-listload__box og-listload__btn"></span></div>');
+            parts.err.className = 'og-listload__err';
+            parts.err.setAttribute('role', 'alert');
+            parts.err.innerHTML = '<span class="og-listload__err-icon">' + lucide('circle-alert') + '</span><span class="og-listload__err-text"></span>'
+                + '<button type="button" class="og-listload__retry">' + lucide('rotate-ccw') + ' Retry</button>';
+            parts.err.querySelector('button').addEventListener('click', function () {
+                if (parts.retry) {
+                    parts.retry();
+                }
+            });
+            panel.appendChild(parts.live);
+        }
+        var anchor = opts.after || null;
+        [parts.skel, parts.err].forEach(function (el) {
+            if (anchor && el.previousElementSibling !== anchor) {
+                anchor.insertAdjacentElement('afterend', el);
+            } else if (!el.parentNode) {
+                panel.appendChild(el);
+            }
+        });
+        window.clearTimeout(parts.timer);
+        panel.classList.remove('og-listload--error');
+        if (phase === 'start') {
+            panel.classList.add('og-listload');
+            panel.setAttribute('aria-busy', 'true');
+            parts.live.textContent = 'Loading ' + (opts.label || 'learning objects') + '…';
+            parts.timer = window.setTimeout(function () {
+                panel.classList.add('og-listload--show');
+            }, 300);
+            return;
+        }
+        panel.classList.remove('og-listload', 'og-listload--show');
+        panel.removeAttribute('aria-busy');
+        if (phase === 'error') {
+            parts.retry = opts.retry;
+            parts.err.querySelector('.og-listload__err-text').textContent = 'Couldn’t load ' + (opts.label || 'this folder') + '. Check your connection and try again.';
+            panel.classList.add('og-listload--error');
+            parts.live.textContent = '';
+        } else {
+            parts.live.textContent = '';
+        }
+        if (window.renderLucideIcons) {
+            window.renderLucideIcons(parts.err);
+        }
+    }
+
+    // learner course documents: main.js loads each folder from r=lms/lo/get with an XMLHttpRequest
+    function watchLearnerLoads(view) {
+        var panel = view.querySelector('.folderViewContent');
+        if (!panel || !window.XMLHttpRequest || XMLHttpRequest.prototype.__ogLearner) {
+            return;
+        }
+        XMLHttpRequest.prototype.__ogLearner = true;
+        var open = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function (method, url) {
+            var m = /[?&]r=lms\/lo\/get&(?:.*&)?id=(\d*)/.exec(String(url || ''));
+            if (m) {
+                var link = view.querySelector('.folderTree__link[data-id="' + (m[1] || '0') + '"]');
+                var label = !link || link.classList.contains('ft-is-root') ? 'learning objects' : '“' + (link.querySelector('span') || link).textContent.trim() + '”';
+                var xhr = this;
+                var failed = function () {
+                    listLoading(panel, 'error', {
+                        label: label === 'learning objects' ? 'the learning objects' : label,
+                        retry: function () {
+                            var node = view.querySelector('.folderTree__link.ft-is-selected') || view.querySelector('.folderTree__link.ft-is-root');
+                            if (node) {
+                                node.click();
+                            }
+                        }
+                    });
+                };
+                xhr.addEventListener('loadstart', function () {
+                    listLoading(panel, 'start', { label: label, after: panel.querySelector('.folderView') });
+                });
+                xhr.addEventListener('loadend', function () {
+                    var ok = xhr.status >= 200 && xhr.status < 300;
+                    if (ok) {
+                        try {
+                            JSON.parse(xhr.responseText);
+                        } catch (e) {
+                            ok = false;
+                        }
+                    }
+                    if (ok) {
+                        listLoading(panel, 'end');
+                    } else {
+                        failed();
+                    }
+                });
+            }
+            return open.apply(this, arguments);
+        };
+    }
+
     function initCourseDocuments() {
         document.querySelectorAll('.js-folder-tree-view').forEach(function (view) {
             if (view.querySelector('.folderTree__actions')) {
@@ -664,6 +781,7 @@
             if (!window.MutationObserver) {
                 return;
             }
+            watchLearnerLoads(view);
             // main.js redraws the list (and replaces its container) on every folder change
             var queued = false;
             var run = function () {
@@ -734,6 +852,7 @@
     window.OneGovTheme = {
         initLists: pageLists,
         loType: loType,
+        listLoading: listLoading,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

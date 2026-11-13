@@ -80,8 +80,22 @@
                 + '&og_status=' + encodeURIComponent(s.status) + '&og_owner=' + encodeURIComponent(s.owner)
                 + '&og_sort=' + encodeURIComponent(s.sort) + '&og_page=' + s.page;
             s.pending = (s.pending || 0) + 1;
-            this.addEventListener('loadend', function () {
+            var xhr = this;
+            var folderId = (/[?&]id=(\d*)/.exec(String(url)) || [])[1] || '0';
+            xhr.addEventListener('loadstart', function () {
+                loading(type, 'start', folderId);
+            });
+            xhr.addEventListener('loadend', function () {
                 s.pending--;
+                var ok = xhr.status >= 200 && xhr.status < 300;
+                if (ok) {
+                    try {
+                        JSON.parse(xhr.responseText);
+                    } catch (e) {
+                        ok = false;
+                    }
+                }
+                loading(type, ok ? 'end' : 'error', folderId);
             });
             this.addEventListener('load', function () {
                 var data;
@@ -105,6 +119,35 @@
         }
         return xhrOpen.apply(this, arguments);
     };
+
+    /**
+     * The list's loading state (OneGovTheme.listLoading): the heading names the folder being opened at once, the list
+     * dims and then shows placeholder rows, and a failed load offers Retry.
+     */
+    function loading(type, phase, folderId) {
+        var pane = paneOf(type);
+        var panel = pane && pane.querySelector('.folderViewContent');
+        if (!panel || !window.OneGovTheme || !window.OneGovTheme.listLoading) {
+            return;
+        }
+        setup(type);
+        var link = pane.querySelector('.folderTreeContent .folderTree__link[data-id="' + folderId + '"]');
+        var isRoot = !link || link.classList.contains('ft-is-root');
+        var name = isRoot ? 'All objects' : nameOf(link);
+        if (phase === 'start') {
+            pane.querySelector('.og-lom__ptitle').textContent = name;
+            pane.querySelector('.og-lom__psub').textContent = 'Loading…';
+        } else if (phase === 'error') {
+            pane.querySelector('.og-lom__psub').textContent = '';
+        }
+        window.OneGovTheme.listLoading(panel, phase, {
+            label: isRoot ? 'the learning objects' : '“' + name + '”',
+            after: panel.querySelector('.folderView'),
+            retry: function () {
+                reload(type);
+            }
+        });
+    }
 
     /** reload the selected folder through main.js (its tree entry), so the list request above runs again */
     function reload(type) {

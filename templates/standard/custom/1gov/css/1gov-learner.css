@@ -3252,3 +3252,62 @@ body.theme-1gov .og-skills__next-name { font-size: var(--og-text-sm); font-weigh
 body.theme-1gov .og-skills__next-cat { margin-left: 0.25rem; font-size: var(--og-text-xs); font-weight: var(--og-weight-normal); color: var(--og-muted-foreground); }
 body.theme-1gov .og-skills__next-courses { font-size: var(--og-text-xs); color: var(--og-muted-foreground); }
 body.theme-1gov .og-skills__next-courses a { color: var(--og-primary-text); }
+
+/* ==========================================================================
+   Folder list loading (learner course documents and the Teacher Area manager): OneGovTheme.listLoading
+   in js/1gov-theme.js. The old list dims at once; after 300 ms placeholder rows take its place; a failed load
+   shows Retry. base.js's full-page "Processing please wait…" is not used for these lists on 1Gov.
+   ========================================================================== */
+body.theme-1gov .og-listload__live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+body.theme-1gov .og-listload__skel,
+body.theme-1gov .og-listload__err { display: none; }
+body.theme-1gov .og-listload:not(.og-listload--show) .folderView { opacity: .5; pointer-events: none; transition: opacity .15s ease; }
+body.theme-1gov .og-listload--show .folderView,
+body.theme-1gov .og-listload--show .lo-empty,
+body.theme-1gov .og-listload--show .og-lom__foot,
+body.theme-1gov .og-listload--error .folderView,
+body.theme-1gov .og-listload--error .lo-empty,
+body.theme-1gov .og-listload--error .og-lom__foot { display: none !important; }
+body.theme-1gov .og-listload--show > .og-listload__skel {
+  display: flex; flex-direction: column; flex: 1 1 100%; order: 5; min-width: 0;
+  border: 1px solid var(--og-border-subtle); border-radius: var(--og-radius); background: var(--og-card); overflow: hidden;
+}
+body.theme-1gov .og-listload__row { display: flex; align-items: center; gap: .875rem; min-height: 3.75rem; padding: .625rem .875rem; border-top: 1px solid var(--og-border-subtle); }
+body.theme-1gov .og-listload__head + .og-listload__row { border-top: 0; }
+/* the Teacher Area keeps its real heading; the learner card loses its heading with the list, so it gets one */
+body.theme-1gov .og-listload__head { display: none; }
+body.theme-1gov .fv-is-student-area .og-listload__head { display: flex; flex-direction: column; gap: .5rem; padding: .25rem 0 .875rem; }
+body.theme-1gov .fv-is-student-area .og-listload--show > .og-listload__skel { padding: 1rem; border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); }
+body.theme-1gov .og-listload__h1 { width: 9rem; height: 1rem; }
+body.theme-1gov .og-listload__h2 { width: 14rem; height: .625rem; }
+body.theme-1gov .og-listload__box {
+  display: block; flex: none; border-radius: var(--og-radius-sm, .375rem);
+  background: linear-gradient(90deg, var(--og-muted) 0%, color-mix(in srgb, var(--og-muted) 45%, var(--og-card)) 50%, var(--og-muted) 100%);
+  background-size: 200% 100%; animation: og-listload-shimmer 1.2s ease-in-out infinite;
+}
+body.theme-1gov .og-listload__icon { width: 2.5rem; height: 2.5rem; border-radius: var(--og-radius); }
+body.theme-1gov .og-listload__lines { display: flex; flex: 1 1 auto; flex-direction: column; gap: .5rem; min-width: 0; }
+body.theme-1gov .og-listload__l1 { width: min(55%, 22rem); height: .75rem; }
+body.theme-1gov .og-listload__l2 { width: min(30%, 12rem); height: .625rem; }
+body.theme-1gov .og-listload__btn { width: 7.5rem; height: 2.25rem; border-radius: var(--og-radius); }
+body.theme-1gov .og-listload__row:nth-child(2) .og-listload__l1 { width: min(42%, 17rem); }
+body.theme-1gov .og-listload__row:nth-child(3) .og-listload__l1 { width: min(65%, 26rem); }
+body.theme-1gov .og-listload__row:nth-child(4) .og-listload__l1 { width: min(35%, 14rem); }
+@keyframes og-listload-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { body.theme-1gov .og-listload__box { animation: none; } }
+body.theme-1gov .og-listload--error > .og-listload__err {
+  display: flex; flex: 1 1 100%; order: 5; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--og-destructive) 30%, var(--og-border)); border-radius: var(--og-radius);
+  background: var(--og-destructive-soft); color: var(--og-foreground); font-size: var(--og-text-sm);
+}
+body.theme-1gov .og-listload__err-icon { display: inline-flex; color: var(--og-destructive); }
+body.theme-1gov .og-listload__err-icon svg { width: 1.125rem; height: 1.125rem; }
+body.theme-1gov .og-listload__err-text { flex: 1 1 14rem; }
+body.theme-1gov .og-listload__retry {
+  display: inline-flex; align-items: center; gap: .375rem; height: 2.25rem; padding: 0 .875rem; margin-left: auto;
+  border: 1px solid var(--og-border); border-radius: var(--og-radius); background: var(--og-card); color: var(--og-foreground);
+  font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); cursor: pointer;
+}
+body.theme-1gov .og-listload__retry:hover { background: var(--og-muted); }
+body.theme-1gov .og-listload__retry:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
+body.theme-1gov .og-listload__retry svg { width: 1rem; height: 1rem; }

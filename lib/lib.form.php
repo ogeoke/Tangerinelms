@@ -53,6 +53,7 @@ class Form
   {
     $editor_extra = getEditorExtra();
     $other .= (!empty($editor_extra) ? ' ' . $editor_extra : '');
+    \Validator::setFormAction((string) $action); // rich text fields in this form are allowed where it posts
 
     if ($css_form === false) {
       $css_form = 'std_form';
@@ -1603,6 +1604,8 @@ class Form
    */
   public static function closeForm()
   {
+    \Validator::setFormAction(null);
+
     return '</div>'
       . '</form>';
   }

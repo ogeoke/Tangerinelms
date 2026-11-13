@@ -2204,6 +2204,20 @@ body.theme-1gov .fv-is-student-area .folderTree__link.ft-is-selected {
 body.theme-1gov .fv-is-student-area .folderTree__link span { color: inherit !important; font-family: inherit !important; }
 body.theme-1gov .fv-is-student-area .folderTree__link > svg { flex: none; width: 1rem; height: 1rem; }
 
+/* nested folders: main.min.css indents each level 32px and places the expand arrow (span.arrow, first child of the li)
+   25px down for its 48px rows, so on these compact rows it sat on the name and deep names wrapped letter by letter */
+body.theme-1gov .fv-is-student-area .folderTree__li { position: relative; }
+body.theme-1gov .fv-is-student-area .folderTree__li > .folderTree__ul { margin-left: 0.75rem; padding-left: 0.25rem; border-left: 1px solid var(--og-border); }
+body.theme-1gov .fv-is-student-area .folderTree__li > .folderTree__ul .folderTree__link { padding-left: 1.375rem !important; }
+body.theme-1gov .fv-is-student-area .folderTree__li > .arrow {
+  top: 1.125rem; left: 0.5rem; margin: 0; z-index: 2;
+  border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid var(--og-muted-foreground); border-right: 0;
+}
+body.theme-1gov .fv-is-student-area .folderTree__li > .arrow.opened {
+  border-top: 5px solid var(--og-muted-foreground); border-bottom: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
+}
+body.theme-1gov .fv-is-student-area .folderTree__link span { overflow-wrap: anywhere; }
+
 body.theme-1gov .og-lo-menu__count {
   margin-left: auto;
   font-size: var(--og-text-xs);
@@ -2226,7 +2240,7 @@ body.theme-1gov .fv-is-student-area .og-lo-head .og-panel__actions { display: fl
 
 /* rows. style_override.css: `.fv-is-student-area .folderView .folderView__li { border-left: 5px solid var(--color-primary) !important;
    box-shadow: 0 4px 6px … !important; margin: 0 0 16px 0 !important; padding: 0 16px 0 0 !important }` and a hover lift */
-body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file {
+body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) {
   gap: 0.875rem;
   margin: 0 !important;
   padding: 0.75rem 0.875rem !important;
@@ -2237,11 +2251,11 @@ body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-fi
   transform: none !important;
 }
 
-body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file:hover { border-color: color-mix(in srgb, var(--og-primary) 35%, var(--og-border)) !important; }
+body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder):hover { border-color: color-mix(in srgb, var(--og-primary) 35%, var(--og-border)) !important; }
 
 /* style_override.css: `.fv-is-student-area .folderView .folderView__el { padding: 16px 20px 16px 56px !important; background-position: 20px center !important; min-height: 64px !important }`
    (the type icon is a background image; the decorator adds the design's icon tile instead) */
-body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file .folderView__el {
+body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) .folderView__el {
   align-items: flex-start !important; /* style_override.css centres it (align-items: center !important), which centres the column */
   max-width: none !important; /* style_override.css caps the title column at 370px */
   flex: 1 1 auto !important;
@@ -2329,8 +2343,8 @@ body.theme-1gov .og-lo__cta--outline:hover { background-color: var(--og-primary-
     max-width: none !important;
   }
 
-  body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file { flex-wrap: wrap !important; }
-  body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file .actions-wrapper { flex: 1 1 100%; }
+  body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) { flex-wrap: wrap !important; }
+  body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) .actions-wrapper { flex: 1 1 100%; }
   body.theme-1gov .fv-is-student-area .folderView__visibleActions { justify-content: flex-end; }
 }
 
@@ -2463,6 +2477,25 @@ body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-fi
 body.theme-1gov .fv-is-student-area .fv-is-locked .folderView__label { color: var(--og-muted-foreground) !important; }
 body.theme-1gov .og-lo__icon--locked { background: var(--og-muted); color: var(--og-muted-foreground); }
 
+/* folder rows (decorated in 1gov-theme.js): amber tile, no legacy status icon, the whole row opens the folder */
+body.theme-1gov .og-lo__icon--folder { background: var(--og-warning-soft); color: #b45309; }
+/* folder path under the panel title (Learning Objects › Sample Folder › …) */
+body.theme-1gov .og-lo-trail { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .375rem; }
+body.theme-1gov .og-lo-trail button { padding: 0; border: 0; background: none; color: var(--og-primary-text); font: inherit; cursor: pointer; }
+body.theme-1gov .og-lo-trail button:hover { text-decoration: underline; }
+body.theme-1gov .og-lo-trail button:focus-visible { outline: 2px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; border-radius: 2px; }
+body.theme-1gov .og-lo-trail [aria-current] { color: var(--og-foreground); }
+/* empty folder (replaces main.js's "No learning objects in this course yet" inside a folder) */
+body.theme-1gov .fv-is-student-area #lo-not-found:has(.og-lo-folder-empty) { padding: 0 !important; border: 0 !important; background: none !important; }
+body.theme-1gov .og-lo-folder-empty { border: 1px dashed var(--og-border); border-radius: var(--og-radius-xl); background: var(--og-card); }
+body.theme-1gov .og-lo__up { display: inline-flex; align-items: center; gap: .375rem; height: var(--og-control-h); padding: 0 .875rem; border-radius: var(--og-radius); font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); cursor: pointer; }
+body.theme-1gov .og-lo__up svg { width: .875rem; height: .875rem; }
+body.theme-1gov .og-lo__up:hover { background-color: var(--og-primary-soft); }
+body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-folder { cursor: pointer; }
+body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-folder .folderView__el { flex-direction: column; justify-content: center; }
+body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-folder .folderView__status { display: none !important; }
+body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-folder:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
+
 body.theme-1gov .og-lo__reason {
   display: block;
   margin-top: 0.125rem;
@@ -2562,14 +2595,14 @@ body.theme-1gov .fv-is-student-area .folderViewContent--two-third {
 }
 
 /* rows: the actions keep their width (main.min.css clips `.actions-wrapper { overflow: hidden }`) and the title wraps */
-body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file .actions-wrapper:has(.folderView__visibleActions) { flex: none !important; }
-body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file .folderView__el { flex: 1 1 0 !important; }
+body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) .actions-wrapper:has(.folderView__visibleActions) { flex: none !important; }
+body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) .folderView__el { flex: 1 1 0 !important; }
 
 /* narrow course panel: the actions drop under the title, right-aligned */
 @container og-course (max-width: 42rem) {
-  body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file { flex-wrap: wrap !important; }
-  body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file .folderView__el { flex-basis: calc(100% - 3.5rem) !important; }
-  body.theme-1gov .fv-is-student-area .folderView .folderView__li.js-folderView-file .actions-wrapper:has(.folderView__visibleActions) { flex: 1 1 100% !important; }
+  body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) { flex-wrap: wrap !important; }
+  body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) .folderView__el { flex-basis: calc(100% - 3.5rem) !important; }
+  body.theme-1gov .fv-is-student-area .folderView .folderView__li:is(.js-folderView-file, .js-folderView-folder) .actions-wrapper:has(.folderView__visibleActions) { flex: 1 1 100% !important; }
   body.theme-1gov .fv-is-student-area .folderView__visibleActions { justify-content: flex-end; flex-wrap: wrap; }
 }
 

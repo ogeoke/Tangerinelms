@@ -380,11 +380,31 @@
         'completed': ['Completed', 'success', 'Review'], 'passed': ['Passed', 'success', 'Review'],
         'failed': ['Failed', 'danger', 'Retake']
     };
-    // Gov Knowledge design (pages 8-11): an icon tile per type, an icon on each status pill and action
-    var LO_ICONS = {
-        scormorg: 'presentation', test: 'clipboard-check', item: 'file-text', htmlpage: 'file-code', video: 'circle-play',
-        link: 'link', faq: 'circle-help', glossary: 'book-a', poll: 'vote', aicc: 'presentation', tincan: 'presentation', deliverable: 'upload'
+    // One icon (Lucide) and label per learning object type, shared by the learner list and the Teacher Area manager
+    // (OneGovTheme.loType). An uploaded file ("item") is shown by its kind, read from the file extension.
+    var LO_UI = {
+        scormorg: ['presentation', 'SCORM'], aicc: ['presentation', 'AICC'], tincan: ['presentation', 'xAPI'],
+        htmlpage: ['code', 'HTML'], folder: ['folder', 'Folder'], test: ['clipboard-check', 'Test'], video: ['video', 'Video'],
+        poll: ['list-checks', 'Survey'], faq: ['circle-help', 'FAQ'], glossary: ['book-text', 'Glossary'], wiki: ['network', 'Wiki'],
+        link: ['link', 'Link'], deliverable: ['upload', 'Assignment'], item: ['file-text', 'File']
     };
+    var FILE_KINDS = [
+        [/^(jpe?g|png|gif|webp|svg|bmp|tiff?)$/, 'image', 'Image'], [/^(mp4|m4v|mov|avi|webm|mkv|wmv)$/, 'video', 'Video'],
+        [/^(mp3|wav|ogg|oga|m4a|aac|flac)$/, 'audio-lines', 'Audio'], [/^pdf$/, 'file-text', 'PDF'],
+        [/^(docx?|odt|rtf|txt|pptx?|odp|xlsx?|ods|csv)$/, 'file-text', 'Document']
+    ];
+    /** { icon, label, kind } for a type (and, for an uploaded file, its extension) */
+    function loType(type, ext) {
+        if (type === 'item' && ext) {
+            for (var i = 0; i < FILE_KINDS.length; i++) {
+                if (FILE_KINDS[i][0].test(ext)) {
+                    return { icon: FILE_KINDS[i][1], label: FILE_KINDS[i][2], kind: FILE_KINDS[i][2].toLowerCase() };
+                }
+            }
+        }
+        var ui = LO_UI[type] || ['file', type ? type.charAt(0).toUpperCase() + type.slice(1) : 'Object'];
+        return { icon: ui[0], label: ui[1], kind: LO_UI[type] ? type : 'other' };
+    }
     var STATUS_ICONS = { muted: 'circle', warning: 'clock', success: 'circle-check', danger: 'circle-x' };
     var ACTION_ICONS = { Start: 'play', Resume: 'play', Retake: 'rotate-ccw', Review: 'eye' };
     function lucide(name) {
@@ -443,7 +463,7 @@
             var item = map[li.getAttribute('data-id')];
             var tile = document.createElement('span');
             tile.className = 'og-lo__icon og-lo__icon--' + (locked ? 'locked' : (type || 'item'));
-            tile.innerHTML = lucide(locked ? 'lock' : (LO_ICONS[type] || 'file'));
+            tile.innerHTML = lucide(locked ? 'lock' : loType(type).icon);
             li.insertBefore(tile, li.firstChild);
             var label = li.querySelector('.folderView__label');
             if (label) {
@@ -489,6 +509,54 @@
                 }
             }
         });
+        // folder rows: the same row as an object (icon tile, "Folder" line, status pill) with an Open button
+        root.querySelectorAll('.folderView__li.js-folderView-folder').forEach(function (li) {
+            if (li.__ogDecorated || li.closest('.folderTree')) {
+                return;
+            }
+            li.__ogDecorated = true;
+            var tile = document.createElement('span');
+            tile.className = 'og-lo__icon og-lo__icon--folder';
+            tile.innerHTML = lucide('folder');
+            li.insertBefore(tile, li.firstChild);
+            var label = li.querySelector('.folderView__label');
+            if (label) {
+                var meta = document.createElement('span');
+                meta.className = 'og-lo__meta';
+                meta.textContent = 'Folder';
+                label.parentNode.insertBefore(meta, label);
+            }
+            var actions = li.querySelector('.folderView__visibleActions');
+            if (actions) {
+                var info = LO_STATUS[classValue(actions.querySelector('.folderView__status'), 'fv-is-')];
+                if (info) {
+                    actions.insertAdjacentHTML('afterbegin', '<span class="og-badge og-badge--' + info[1] + ' og-lo__status">' + lucide(STATUS_ICONS[info[1]]) + ' ' + info[0] + '</span>');
+                }
+                // the whole row opens the folder (see initCourseDocuments); the button makes that visible and focusable
+                actions.insertAdjacentHTML('beforeend', '<button type="button" class="folderView__action og-lo__cta og-lo__cta--outline og-lo__open"'
+                    + ' aria-label="Open folder ' + (label ? label.textContent.trim().replace(/"/g, '&quot;') : '') + '">' + lucide('folder-open') + ' Open</button>');
+            }
+        });
+        // an empty folder: main.js says "No learning objects in this course yet", which reads as the whole course
+        var notFound = root.querySelector('#lo-not-found');
+        var current = root.querySelector('.folderTree__link.ft-is-selected');
+        if (notFound && current && !current.classList.contains('ft-is-root') && !notFound.querySelector('.og-lo-folder-empty')) {
+            var parentLi = current.closest('.folderTree__li');
+            var parentLink = parentLi && parentLi.parentNode.closest('.folderTree__li');
+            parentLink = parentLink && parentLink.querySelector(':scope > .folderTree__link');
+            var parentName = parentLink ? parentLink.textContent.trim().replace(/\s*\d+$/, '') : '';
+            notFound.innerHTML = '<div class="og-empty og-empty--compact og-lo-folder-empty"><span class="og-empty__icon">' + lucide('folder-open') + '</span>'
+                + '<p class="og-empty__title"></p><p class="og-empty__text">Nothing has been added to this folder yet.</p>'
+                + (parentLink ? '<button type="button" class="og-lo__cta og-lo__cta--outline og-lo__up" data-og-lo-up>' + lucide('arrow-left') + ' <span></span></button>' : '') + '</div>';
+            notFound.querySelector('.og-empty__title').textContent = '“' + current.textContent.trim() + '” is empty';
+            var up = notFound.querySelector('[data-og-lo-up]');
+            if (up) {
+                up.querySelector('span').textContent = 'Back to ' + parentName;
+                up.addEventListener('click', function () {
+                    parentLink.click();
+                });
+            }
+        }
         // Course menu (left): titled card, root item "Learning Objects" with an icon and the item count
         var aside = root.querySelector('.folderTreeContent');
         if (aside && !aside.querySelector('.og-lo-menu__title')) {
@@ -507,7 +575,8 @@
             rootLink.insertAdjacentHTML('beforeend', '<span class="og-lo-menu__count"></span>');
         }
         var count = rootLink && rootLink.querySelector('.og-lo-menu__count');
-        if (count && rootLink.classList.contains('ft-is-selected') && count.textContent !== String(rows.length)) {
+        // only once the root list has loaded (rows or main.js's empty message), never from a list still loading
+        if (count && rootLink.classList.contains('ft-is-selected') && root.querySelector('.folderView__ul > li, #lo-not-found') && count.textContent !== String(rows.length)) {
             count.textContent = rows.length; // only on change: the observer sees this write
         }
         if (window.renderLucideIcons) {
@@ -526,6 +595,54 @@
             head.innerHTML = '<div><h2 class="og-panel__title">Learning Objects</h2><p class="og-panel__sub">Complete each item to finish the course.</p></div><div class="og-panel__actions" data-og-lo-counts></div>';
             var host = main.querySelector('.folderView') || main; // main is a row-reverse flex box
             host.insertBefore(head, host.firstChild);
+            head.addEventListener('click', function (e) {
+                var go = e.target.closest('[data-og-lo-go]');
+                var node = go && root.querySelector('.folderTree__link[data-id="' + go.getAttribute('data-og-lo-go') + '"]');
+                if (node) {
+                    node.click();
+                }
+            });
+        }
+        // inside a folder the header names the folder and shows the way back up (each level opens its menu entry)
+        var trail = [];
+        for (var node = root.querySelector('.folderTree__link.ft-is-selected'); node && !node.classList.contains('ft-is-root');) {
+            trail.unshift(node);
+            var up = node.closest('.folderTree__li').parentNode.closest('.folderTree__li');
+            node = up && up.querySelector(':scope > .folderTree__link');
+        }
+        var nameOf = function (link) {
+            return (link.querySelector('span') || link).textContent.trim();
+        };
+        var pathKey = trail.map(function (l) { return l.getAttribute('data-id'); }).join('/');
+        if (head.getAttribute('data-og-path') !== pathKey) {
+            head.setAttribute('data-og-path', pathKey); // only on change: the observer sees these writes
+            var title = head.querySelector('.og-panel__title');
+            var sub = head.querySelector('.og-panel__sub');
+            if (!trail.length) {
+                title.textContent = 'Learning Objects';
+                sub.textContent = 'Complete each item to finish the course.';
+            } else {
+                title.textContent = nameOf(trail[trail.length - 1]);
+                sub.innerHTML = '';
+                var nav = document.createElement('nav');
+                nav.className = 'og-lo-trail';
+                nav.setAttribute('aria-label', 'Folder path');
+                var crumb = function (id, label) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.setAttribute('data-og-lo-go', id);
+                    b.textContent = label;
+                    nav.appendChild(b);
+                    nav.insertAdjacentHTML('beforeend', '<span aria-hidden="true">›</span>');
+                };
+                crumb('0', 'Learning Objects');
+                trail.slice(0, -1).forEach(function (l) { crumb(l.getAttribute('data-id'), nameOf(l)); });
+                var here = document.createElement('span');
+                here.setAttribute('aria-current', 'page');
+                here.textContent = nameOf(trail[trail.length - 1]);
+                nav.appendChild(here);
+                sub.appendChild(nav);
+            }
         }
         var badges = '';
         [['In progress', 'warning', 'in progress'], ['Failed', 'danger', 'failed'], ['Locked', 'muted', 'locked']].forEach(function (b) {
@@ -553,6 +670,24 @@
                 queued = false;
                 decorateCourseDocuments(view);
             };
+            // a folder opened from the list goes through its course-menu entry, so the menu shows where the
+            // learner is (main.js opens it without selecting it, which left "Learning Objects" selected and
+            // showed the course-wide "No course documents" message inside an empty folder)
+            var openFolder = function (e) {
+                var li = e.target.closest && e.target.closest('.folderView__li.js-folderView-folder');
+                if (!li || li.closest('.folderTree') || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) {
+                    return;
+                }
+                var node = view.querySelector('.folderTree__link[data-id="' + li.getAttribute('data-id') + '"]');
+                if (!node) {
+                    return; // not in the menu: main.js opens it as before
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                node.click();
+            };
+            view.addEventListener('click', openFolder, true);
+            view.addEventListener('keydown', openFolder, true);
             new MutationObserver(function () {
                 if (!queued) {
                     queued = true;
@@ -598,6 +733,7 @@
 
     window.OneGovTheme = {
         initLists: pageLists,
+        loType: loType,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

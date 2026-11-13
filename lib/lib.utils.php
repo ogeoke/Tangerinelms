@@ -1759,8 +1759,11 @@ class Validator
     {
         $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $allowed = $session->get('markup_fields', []);
-        $scope = self::requestScope();
-        $allowed[$scope] = array_values(array_unique(array_merge($allowed[$scope] ?? [], $names)));
+        // the page that renders the field, and the module its form posts to when that is another one
+        // (a learning object's editor is shown in modname=storage but posts to modname=htmlpage, faq, ...)
+        foreach (array_unique(array_filter([self::requestScope(), self::$formScope])) as $scope) {
+            $allowed[$scope] = array_values(array_unique(array_merge($allowed[$scope] ?? [], $names)));
+        }
         $session->set('markup_fields', $allowed);
         $session->save();
     }
@@ -1780,15 +1783,36 @@ class Validator
         return false;
     }
 
+    /** The scope the form being rendered posts to (set by Form::openForm, cleared by Form::closeForm). */
+    private static ?string $formScope = null;
+
+    /** Form::openForm: remember where this form posts, so its rich text fields are allowed there too. */
+    public static function setFormAction(?string $action): void
+    {
+        self::$formScope = null;
+        $action = html_entity_decode(trim((string) $action), ENT_QUOTES);
+        if ($action === '' || $action[0] === '#') {
+            return; // posts back to this page: the request scope already covers it
+        }
+        $params = [];
+        parse_str((string) parse_url($action, PHP_URL_QUERY), $params);
+        self::$formScope = self::scopeOf($params, basename((string) parse_url($action, PHP_URL_PATH)));
+    }
+
     /** The controller (r=platform/mvc) or legacy module (modname) of this request: a form is rendered and saved within one. */
     private static function requestScope(): string
     {
-        $route = (string) ($_GET['r'] ?? $_POST['r'] ?? '');
+        return self::scopeOf($_GET + $_POST, basename($_SERVER['SCRIPT_NAME'] ?? ''));
+    }
+
+    private static function scopeOf(array $params, string $script): string
+    {
+        $route = is_string($params['r'] ?? null) ? $params['r'] : '';
         if ($route !== '') {
             return strtolower(implode('/', array_slice(explode('/', $route), 0, 2)));
         }
 
-        return 'modname:' . strtolower((string) ($_GET['modname'] ?? $_POST['modname'] ?? basename($_SERVER['SCRIPT_NAME'] ?? '')));
+        return 'modname:' . strtolower(is_string($params['modname'] ?? null) ? $params['modname'] : $script);
     }
 
     public static function fieldError(string $label, string $kind): string

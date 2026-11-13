@@ -5282,3 +5282,357 @@ body.theme-1gov .og-lo__done { margin: 0; }
     body.theme-1gov .og-lo__back { width: 100%; justify-content: center; }
     body.theme-1gov .og-lo__complete .btn { width: 100%; justify-content: center; }
 }
+
+/* ==========================================================================
+   Teacher Area – Learning Object Management (r=lms/lomanager/show, .og-lom on 1Gov)
+   The bundle (static/main.js) renders tree, cards and actions; this only lays them out. Selectors outrank the
+   base theme and the inline !important rules of lomanager/container.html.twig.
+   ========================================================================== */
+body.theme-1gov .og-lom__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1rem; margin: 0 0 1rem; }
+body.theme-1gov .og-lom__title { margin: 0; font-size: var(--og-text-2xl, 1.5rem); font-weight: var(--og-weight-semibold); }
+body.theme-1gov .og-lom__sub { margin: .25rem 0 0; max-width: 60rem; font-size: var(--og-text-sm, .875rem); color: var(--og-muted-foreground); }
+body.theme-1gov .og-lom__legend { display: block; margin-top: .125rem; }
+body.theme-1gov .og-lom__legend strong { color: var(--og-foreground); font-weight: var(--og-weight-medium, 500); }
+body.theme-1gov .og-lom.std_block { padding: 0; background: none; border: 0; box-shadow: none; }
+
+/* tabs: segmented control, active in 1Gov green */
+body.theme-1gov .og-lom .tabs-wrapper > .nav-pills {
+    display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 0 0 1rem; padding: 3px;
+    border-radius: var(--og-radius); background: var(--og-muted); border: 0;
+}
+body.theme-1gov .og-lom .tabs-wrapper > .nav-pills > .tab-link { margin: 0; }
+body.theme-1gov .og-lom .tabs-wrapper > .nav-pills > .tab-link > a {
+    display: inline-flex; align-items: center; padding: .4375rem 1rem; border-radius: calc(var(--og-radius) - 2px);
+    font-size: var(--og-text-sm, .875rem); font-weight: var(--og-weight-medium, 500); color: var(--og-muted-foreground);
+    background: transparent; text-decoration: none; white-space: nowrap;
+}
+body.theme-1gov .og-lom .tabs-wrapper > .nav-pills > .tab-link > a:hover { color: var(--og-foreground); }
+body.theme-1gov .og-lom .tabs-wrapper > .nav-pills > .tab-link.active > a { background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+body.theme-1gov .og-lom .tabs-wrapper > .nav-pills > .tab-link > a:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
+
+/* ---- workspace (approved design): folder panel | object panel. js/1gov-lom.js adds the headings, toolbar, row cells
+   and pager around main.js's own tree and list; the rules below lay them out. Local surface: white panels on the grey page. */
+body.theme-1gov .og-lom { --lom-surface: #fff; --lom-row-h: 3.75rem; }
+html[data-theme="dark"] body.theme-1gov .og-lom { --lom-surface: var(--og-card); }
+body.theme-1gov .og-lom .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+body.theme-1gov .og-lom .tab-pane.active .folderTreeView {
+    display: grid !important; grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); gap: 1rem; align-items: start; margin: 0;
+}
+body.theme-1gov .og-lom .folderTreeContent,
+body.theme-1gov .og-lom .folderViewContent {
+    width: auto !important; max-width: none !important; min-width: 0; flex: none !important; margin: 0 !important;
+    border: 1px solid var(--og-border) !important; border-radius: var(--og-radius-xl) !important; background: var(--lom-surface) !important; box-shadow: var(--og-shadow-sm) !important;
+}
+body.theme-1gov .og-lom .folderTreeContent { display: block !important; padding: 1rem .75rem .75rem !important; }
+
+/* folder panel: heading with New folder and options */
+body.theme-1gov .og-lom .og-lom__fhead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 .75rem; padding: 0 .25rem; }
+body.theme-1gov .og-lom .og-lom__ftitle { margin: 0; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); color: var(--og-foreground); }
+body.theme-1gov .og-lom .og-lom__factions { display: flex; align-items: center; gap: .375rem; }
+body.theme-1gov .og-lom .og-lom__ibtn {
+    display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0;
+    border: 1px solid var(--og-border); border-radius: var(--og-radius-md); background: var(--lom-surface); color: var(--og-foreground); cursor: pointer;
+}
+body.theme-1gov .og-lom .og-lom__ibtn:hover { background: var(--og-muted); }
+body.theme-1gov .og-lom .og-lom__ibtn:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 1px; }
+body.theme-1gov .og-lom .og-lom__ibtn svg { width: 1rem; height: 1rem; }
+body.theme-1gov .og-lom .og-lom__drawer-close, body.theme-1gov .og-lom .og-lom__drawer-open { display: none; }
+body.theme-1gov .og-lom .og-lom__menu-wrap { position: relative; }
+
+/* the tree: chevron, folder icon, name, count; the selected folder in soft green.
+   style_override.css draws each entry as a 48px card (`.fv-is-teacher-area .folderTree__link { background: #fff !important;
+   border-left: 5px solid … !important; padding: 12px 16px 12px 48px !important … }`) */
+body.theme-1gov .og-lom .folderTree { margin: 0; }
+body.theme-1gov .og-lom .folderTree__link {
+    display: flex !important; align-items: center !important; gap: .5rem; width: 100%; min-height: 2.25rem; margin: 0 0 2px !important;
+    padding: .375rem .5rem .375rem 1.75rem !important; border: 0 !important; border-radius: var(--og-radius-md) !important;
+    background: transparent none !important; box-shadow: none !important; transform: none !important; text-align: left;
+    font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium) !important; color: var(--og-foreground) !important;
+}
+body.theme-1gov .og-lom .folderTree__link:hover { background: var(--og-muted) !important; }
+body.theme-1gov .og-lom .folderTree__link.ft-is-selected { background: var(--og-primary-soft) !important; color: var(--og-foreground) !important; font-weight: var(--og-weight-semibold) !important; }
+body.theme-1gov .og-lom .folderTree__link:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 1px; }
+body.theme-1gov .og-lom .folderTree__link span { color: inherit !important; font-family: inherit !important; }
+body.theme-1gov .og-lom .og-lom__ficon { display: inline-flex; flex: none; color: var(--og-muted-foreground) !important; }
+body.theme-1gov .og-lom .og-lom__ficon svg { width: 1rem; height: 1rem; }
+body.theme-1gov .og-lom .ft-is-selected .og-lom__ficon { color: var(--og-primary-text) !important; }
+body.theme-1gov .og-lom .og-lom__fname { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+body.theme-1gov .og-lom .og-lom__fcount { flex: none; font-size: var(--og-text-xs); font-weight: var(--og-weight-medium); color: var(--og-muted-foreground) !important; font-variant-numeric: tabular-nums; }
+body.theme-1gov .og-lom .og-lom__fcount::before { content: '('; }
+body.theme-1gov .og-lom .og-lom__fcount::after { content: ')'; }
+body.theme-1gov .og-lom .folderTree__li { position: relative; }
+body.theme-1gov .og-lom .folderTree__li > .folderTree__ul { margin-left: 1rem; padding-left: .25rem; border-left: 0; }
+/* expand / collapse: main.js's span.arrow, drawn as a chevron beside the folder icon */
+body.theme-1gov .og-lom .folderTree__li > .arrow {
+    top: 1.125rem; left: .5rem; width: .4375rem !important; height: .4375rem !important; margin: 0; z-index: 2; cursor: pointer;
+    border: 0 !important; border-right: 1.5px solid var(--og-muted-foreground) !important; border-bottom: 1.5px solid var(--og-muted-foreground) !important;
+    transform: translate(-50%, -50%) rotate(-45deg); transition: transform .15s ease;
+}
+body.theme-1gov .og-lom .folderTree__li > .arrow.opened { transform: translate(-50%, -70%) rotate(45deg); }
+
+/* object panel: heading + Create new on one line, then toolbar, new-folder form, list, empty state, pager. A wrapping
+   flex box (order): main.js keeps Create new in .folderTree__actions, and absent pieces leave no gap */
+body.theme-1gov .og-lom .folderViewContent {
+    display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; gap: 1rem; padding: 1.125rem 1.25rem 1rem !important;
+}
+body.theme-1gov .og-lom .folderViewContent > * { flex: 1 1 100%; min-width: 0; }
+body.theme-1gov .og-lom .og-lom__phead { order: 1; flex: 1 1 14rem; display: flex; align-items: center; gap: .75rem; min-width: 0; }
+body.theme-1gov .og-lom .og-lom__picon { display: inline-flex; color: var(--og-foreground); }
+body.theme-1gov .og-lom .og-lom__picon svg { width: 1.75rem; height: 1.75rem; stroke-width: 1.5; }
+body.theme-1gov .og-lom .og-lom__ptitle { margin: 0; font-size: var(--og-text-lg); font-weight: var(--og-weight-semibold); color: var(--og-foreground); overflow-wrap: anywhere; }
+body.theme-1gov .og-lom .og-lom__psub { margin: .125rem 0 0; font-size: var(--og-text-xs); color: var(--og-muted-foreground); }
+
+body.theme-1gov .og-lom .folderTree__actions { order: 2; flex: none !important; align-self: center; position: relative; z-index: 20; width: auto !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+/* the new-folder form opens on its own row under the toolbar */
+body.theme-1gov .og-lom .folderTree__actions:has(.createFolderForm:not(.hidden)) { display: contents !important; }
+body.theme-1gov .og-lom .folderTree__actions:has(.createFolderForm:not(.hidden)) .dropdown { display: contents !important; }
+body.theme-1gov .og-lom .folderTree__actions:has(.createFolderForm:not(.hidden)) .create-object-button { order: 2; flex: none; }
+body.theme-1gov .og-lom .createFolderForm:not(.hidden) { order: 4; flex: 1 1 100%; width: 100%; margin: 0; padding: .75rem; border: 1px solid var(--og-border); border-radius: var(--og-radius); background: var(--og-muted); }
+body.theme-1gov .og-lom .create-object-button {
+    display: inline-flex !important; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 1.25rem !important; border-radius: var(--og-radius) !important;
+    background: var(--og-primary) !important; border: 1px solid var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important;
+    font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-semibold) !important; width: auto !important; min-width: 0; box-shadow: none !important;
+}
+body.theme-1gov .og-lom .create-object-button::before { content: '+'; font-size: 1.25rem; line-height: 1; font-weight: 300; }
+body.theme-1gov .og-lom .create-object-button::after { display: none !important; }
+body.theme-1gov .og-lom .create-object-button:hover { background: var(--og-primary-hover) !important; }
+body.theme-1gov .og-lom .create-object-button:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
+body.theme-1gov .og-lom .folderTree__actions .dropdown { position: relative; display: inline-flex; flex-direction: column; align-items: flex-end; }
+body.theme-1gov .og-lom .folderTree__actions .dropdown-menu.show { display: flex !important; }
+body.theme-1gov .og-lom .folderTree__actions .dropdown-menu { position: absolute !important; top: calc(100% + .375rem) !important; right: 0 !important; bottom: auto !important; left: auto !important; /* Popper writes inset: auto auto 0 0 inline */ transform: none !important; z-index: 40; flex-direction: column; gap: 2px !important; width: max-content !important; height: auto !important; background: var(--lom-surface) !important; min-width: 14rem; max-width: calc(100vw - 2rem); max-height: min(24rem, 70vh) !important; overflow-y: auto; padding: .375rem !important; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius-xl); box-shadow: var(--og-shadow-popover) !important; } /* style_override.css: transparent, borderless, 100% wide, gap 10px (all !important) */
+body.theme-1gov .og-lom .folderTree__actions .dropdown-menu .folderView__li { margin: 0 !important; border: 0 !important; height: auto !important; min-height: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; flex: none !important; }
+body.theme-1gov .og-lom .folderTree__actions .dropdown-menu .folderView__el { height: auto; min-height: 2.25rem; padding: .375rem .625rem .375rem 2.5rem; border-radius: var(--og-radius-md); background-size: 1.125rem auto; background-position: .625rem 50%; }
+body.theme-1gov .og-lom .folderTree__actions .dropdown-menu .itemType:hover .folderView__el { background-color: var(--og-muted) !important; }
+body.theme-1gov .og-lom .folderTree__actions .dropdown-menu .itemType { cursor: pointer; }
+/* main.js (clickOnType) reads the type from the clicked entry itself: a click on its icon or label must land on the entry */
+body.theme-1gov .og-lom .folderTree__actions .dropdown-menu .itemType * { pointer-events: none; }
+body.theme-1gov .og-lom .folderTree__actions .dropdown-menu .folderView__label { font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); color: var(--og-foreground); text-decoration: none; }
+
+/* toolbar: search, type, status, owner, sort */
+body.theme-1gov .og-lom .og-lom__tools { order: 3; display: grid; grid-template-columns: minmax(12rem, 1.6fr) repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .5rem; }
+body.theme-1gov .og-lom .og-lom__search, body.theme-1gov .og-lom .og-lom__select {
+    position: relative; display: flex; align-items: center; min-width: 0; height: 2.5rem; margin: 0;
+    border: 1px solid var(--og-border); border-radius: var(--og-radius); background: var(--lom-surface); color: var(--og-foreground);
+}
+body.theme-1gov .og-lom .og-lom__search:focus-within, body.theme-1gov .og-lom .og-lom__select:focus-within { border-color: var(--og-primary); box-shadow: 0 0 0 3px var(--og-primary-soft); }
+body.theme-1gov .og-lom .og-lom__search > svg, body.theme-1gov .og-lom .og-lom__select > svg:first-child { position: absolute; left: .75rem; width: 1rem; height: 1rem; color: var(--og-muted-foreground); pointer-events: none; }
+body.theme-1gov .og-lom .og-lom__select > svg:last-child { position: absolute; right: .625rem; width: 1rem; height: 1rem; color: var(--og-muted-foreground); pointer-events: none; }
+body.theme-1gov .og-lom .og-lom__search input {
+    width: 100%; height: 100%; margin: 0; padding: 0 .75rem 0 2.25rem; border: 0; background: transparent; outline: 0; box-shadow: none;
+    font: inherit; font-size: var(--og-text-sm); color: var(--og-foreground);
+}
+body.theme-1gov .og-lom .og-lom__select select {
+    appearance: none; -webkit-appearance: none; width: 100%; height: 100%; margin: 0; padding: 0 2rem 0 2.25rem; border: 0; background: transparent;
+    outline: 0; box-shadow: none; font: inherit; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); color: var(--og-foreground);
+    text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer;
+}
+body.theme-1gov .og-lom .og-lom__select[hidden] { display: none; }
+
+/* rows: one object per row, icon | title | type | owner | updated | Open object, Edit, more */
+body.theme-1gov .og-lom .folderView { order: 5; display: block !important; width: 100% !important; max-width: none !important; min-width: 0; margin: 0 !important; padding: 0 !important; flex: none !important; }
+body.theme-1gov .og-lom .folderView__ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--og-border-subtle); border-radius: var(--og-radius); overflow: visible; }
+body.theme-1gov .og-lom .folderView .folderView__li {
+    display: flex !important; flex-direction: row !important; align-items: center !important; gap: .875rem; min-height: var(--lom-row-h); height: auto !important;
+    margin: 0 !important; padding: .625rem .875rem !important; border: 0 !important; border-top: 1px solid var(--og-border-subtle) !important; border-radius: 0 !important;
+    background: var(--lom-surface) !important; box-shadow: none !important; transform: none !important; position: relative; overflow: visible; width: auto !important; max-width: none !important;
+}
+body.theme-1gov .og-lom .folderView .folderView__li:first-child { border-top: 0 !important; border-radius: var(--og-radius) var(--og-radius) 0 0 !important; }
+body.theme-1gov .og-lom .folderView .folderView__li:last-child { border-radius: 0 0 var(--og-radius) var(--og-radius) !important; }
+body.theme-1gov .og-lom .folderView .folderView__li:only-child { border-radius: var(--og-radius) !important; }
+body.theme-1gov .og-lom .folderView .folderView__li:hover { background: color-mix(in srgb, var(--og-muted) 45%, var(--lom-surface)) !important; }
+body.theme-1gov .og-lom .folderView .folderView__li.fv-is-selected { background: var(--og-primary-soft) !important; box-shadow: inset 3px 0 0 var(--og-primary) !important; }
+body.theme-1gov .og-lom .og-lom__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: var(--og-radius); background: var(--og-success-soft); color: var(--og-primary-text); }
+body.theme-1gov .og-lom .og-lom__icon svg { width: 1.125rem; height: 1.125rem; }
+body.theme-1gov .og-lom .og-lom__icon--htmlpage, body.theme-1gov .og-lom .og-lom__icon--link, body.theme-1gov .og-lom .og-lom__icon--video, body.theme-1gov .og-lom .og-lom__icon--audio { background: var(--og-info-soft); color: var(--og-info); }
+body.theme-1gov .og-lom .og-lom__icon--folder, body.theme-1gov .og-lom .og-lom__icon--item, body.theme-1gov .og-lom .og-lom__icon--pdf, body.theme-1gov .og-lom .og-lom__icon--document, body.theme-1gov .og-lom .og-lom__icon--image, body.theme-1gov .og-lom .og-lom__icon--deliverable { background: var(--og-warning-soft); color: #b45309; }
+body.theme-1gov .og-lom .folderView .folderView__el {
+    display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; gap: .125rem;
+    flex: 1 1 14rem !important; min-width: 0; max-width: none !important; height: auto !important; min-height: 0 !important; padding: 0 !important; background-image: none !important; cursor: pointer;
+}
+body.theme-1gov .og-lom .folderView .folderView__label {
+    display: block; padding: 0 !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-semibold) !important; line-height: 1.35;
+    color: var(--og-foreground) !important; text-align: left; text-transform: none; white-space: normal; overflow-wrap: anywhere;
+}
+body.theme-1gov .og-lom .og-lom__where { display: inline-flex; align-items: center; gap: .25rem; font-size: var(--og-text-xs); color: var(--og-muted-foreground); }
+body.theme-1gov .og-lom .og-lom__where svg { width: .75rem; height: .75rem; }
+body.theme-1gov .og-lom .og-lom__cells { display: grid; grid-template-columns: 6.5rem 8.5rem 10rem auto; align-items: center; gap: .75rem; flex: none; }
+body.theme-1gov .og-lom .og-lom__badges { display: flex; flex-wrap: wrap; gap: .25rem; }
+body.theme-1gov .og-lom .og-lom__badge { display: inline-flex; align-items: center; height: 1.375rem; padding: 0 .5rem; border-radius: var(--og-radius-sm, .375rem); background: var(--og-success-soft); color: var(--og-primary-text); font-size: var(--og-text-xs); font-weight: var(--og-weight-semibold); white-space: nowrap; }
+body.theme-1gov .og-lom .og-lom__badge--scormorg, body.theme-1gov .og-lom .og-lom__badge--aicc, body.theme-1gov .og-lom .og-lom__badge--tincan,
+body.theme-1gov .og-lom .og-lom__badge--htmlpage, body.theme-1gov .og-lom .og-lom__badge--test { background: var(--og-info-soft); color: var(--og-info); }
+body.theme-1gov .og-lom .og-lom__badge--folder { background: var(--og-muted); color: var(--og-muted-foreground); }
+body.theme-1gov .og-lom .og-lom__badge--hidden, body.theme-1gov .og-lom .og-lom__badge--expired { background: var(--og-muted); color: var(--og-muted-foreground); }
+body.theme-1gov .og-lom .og-lom__badge--scheduled { background: var(--og-warning-soft); color: #b45309; }
+body.theme-1gov .og-lom .og-lom__meta { display: inline-flex; align-items: center; gap: .375rem; min-width: 0; font-size: var(--og-text-xs); color: var(--og-foreground); white-space: nowrap; }
+body.theme-1gov .og-lom .og-lom__meta svg { flex: none; width: .875rem; height: .875rem; color: var(--og-muted-foreground); }
+body.theme-1gov .og-lom .og-lom__btns { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+body.theme-1gov .og-lom .og-lom__btn, body.theme-1gov .og-lom .folderView .og-lom__btn {
+    display: inline-flex !important; align-items: center; justify-content: center; gap: .375rem; width: auto !important; height: 2.25rem !important; min-width: 0; margin: 0 !important;
+    padding: 0 .875rem !important; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--lom-surface) none !important;
+    color: var(--og-foreground) !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium); text-decoration: none !important; white-space: nowrap; cursor: pointer; position: static !important; opacity: 1 !important;
+}
+body.theme-1gov .og-lom .og-lom__btn::before, body.theme-1gov .og-lom .og-lom__btn::after { content: none !important; display: none !important; }
+body.theme-1gov .og-lom .og-lom__btn svg { width: 1rem; height: 1rem; flex: none; }
+body.theme-1gov .og-lom .og-lom__btn:hover { background: var(--og-muted) !important; }
+body.theme-1gov .og-lom .og-lom__btn:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
+body.theme-1gov .og-lom .og-lom__btn:disabled { opacity: .5 !important; cursor: default; }
+body.theme-1gov .og-lom .og-lom__btn--primary, body.theme-1gov .og-lom .folderView .og-lom__btn--primary { min-width: 8.25rem; border-color: var(--og-primary) !important; background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; font-weight: var(--og-weight-semibold); }
+body.theme-1gov .og-lom .og-lom__btn--primary:hover { background: var(--og-primary-hover) !important; }
+body.theme-1gov .og-lom .og-lom__btn--icon { width: 2.25rem !important; padding: 0 !important; }
+
+/* main.js's own controls: the status dot and the "ooo" / close toggles are replaced by the cells and the menu */
+body.theme-1gov .og-lom .folderView .actions-wrapper { position: static !important; flex: none !important; width: 0 !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
+body.theme-1gov .og-lom .folderView .folderView__visibleActions,
+body.theme-1gov .og-lom .folderView .folderView__buttons,
+body.theme-1gov .og-lom .folderView .fv-is-menu-close { display: none !important; }
+/* the rest of the actions: a menu under the row's "more" button (above it near the bottom of the screen) */
+body.theme-1gov .og-lom .folderView .folderView__actions {
+    position: absolute !important; top: calc(100% - .375rem) !important; right: .875rem !important; left: auto !important; bottom: auto !important; z-index: 30;
+    display: none !important; flex-direction: column; align-items: stretch; gap: 2px; min-width: 12rem; width: max-content !important; max-width: calc(100vw - 2rem);
+    margin: 0; padding: .375rem !important; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius-xl) !important;
+    background: var(--lom-surface) !important; box-shadow: var(--og-shadow-popover) !important; transform: none !important; opacity: 1 !important; transition: none !important; height: auto !important;
+}
+body.theme-1gov .og-lom .folderView .folderView__actions.og-open { display: flex !important; }
+body.theme-1gov .og-lom .folderView .folderView__actions.og-up { top: auto !important; bottom: calc(100% - .375rem) !important; }
+body.theme-1gov .og-lom .folderView .folderView__actions > .folderView__action,
+body.theme-1gov .og-lom .folderView .folderView__actions > .folderView__button {
+    display: flex !important; align-items: center; justify-content: flex-start !important; gap: .625rem; width: 100% !important; height: 2.25rem !important; margin: 0 !important;
+    padding: 0 .625rem 0 2.25rem !important; border: 0 !important; border-radius: var(--og-radius-md) !important; background-color: transparent !important;
+    color: var(--og-foreground) !important; font-size: var(--og-text-sm) !important; text-align: left; text-indent: 0 !important; text-decoration: none; position: relative !important; opacity: 1 !important;
+}
+body.theme-1gov .og-lom .folderView .folderView__actions > .fv-is-menu-close { display: none !important; }
+/* the icons are main.js's ::after masks: placed at the start of the item */
+body.theme-1gov .og-lom .folderView .folderView__actions > .folderView__action::after,
+body.theme-1gov .og-lom .folderView .folderView__actions > .folderView__button::after {
+    position: absolute !important; left: .625rem !important; top: 50% !important; transform: translateY(-50%) !important; width: 1rem !important; height: 1rem !important; margin: 0 !important; background-color: var(--og-muted-foreground) !important;
+}
+body.theme-1gov .og-lom .folderView .folderView__actions > .folderView__action::before,
+body.theme-1gov .og-lom .folderView .folderView__actions > .folderView__button::before { content: none !important; }
+body.theme-1gov .og-lom .folderView .folderView__actions > :hover,
+body.theme-1gov .og-lom .folderView .folderView__actions > :focus-visible { background-color: var(--og-muted) !important; outline: 0; }
+body.theme-1gov .og-lom .folderView .folderView__actions > .fv-is-delete { margin-top: .25rem !important; border-top: 1px solid var(--og-border-subtle) !important; border-radius: 0 0 var(--og-radius-md) var(--og-radius-md) !important; color: var(--og-destructive) !important; }
+body.theme-1gov .og-lom .folderView .folderView__actions > .fv-is-delete::after { background-color: var(--og-destructive) !important; }
+body.theme-1gov .og-lom .folderView .folderView__actions > .fv-is-delete:hover { background-color: var(--og-destructive-soft) !important; }
+body.theme-1gov .og-lom .og-lom__alabel { pointer-events: none; font-size: var(--og-text-sm) !important; color: inherit; white-space: nowrap; }
+
+/* pager */
+body.theme-1gov .og-lom .og-lom__foot { order: 7; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.25rem; }
+body.theme-1gov .og-lom .og-lom__foot:empty { display: none; }
+body.theme-1gov .og-lom .og-lom__count { font-size: var(--og-text-sm); color: var(--og-foreground); }
+body.theme-1gov .og-lom .og-lom__pager { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+body.theme-1gov .og-lom .og-lom__page {
+    min-width: 2.25rem; height: 2.25rem; padding: 0 .5rem; border: 1px solid var(--og-border); border-radius: var(--og-radius); background: var(--lom-surface);
+    color: var(--og-foreground); font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); cursor: pointer; font-variant-numeric: tabular-nums;
+}
+body.theme-1gov .og-lom .og-lom__page:hover { background: var(--og-muted); }
+body.theme-1gov .og-lom .og-lom__page.is-current { border-color: var(--og-primary); background: var(--og-primary); color: var(--og-primary-foreground, #fff); }
+body.theme-1gov .og-lom .og-lom__page:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
+body.theme-1gov .og-lom .og-lom__gap { padding: 0 .25rem; color: var(--og-muted-foreground); }
+
+/* folder options menu */
+body.theme-1gov .og-lom .og-lom__menu {
+    position: absolute; top: calc(100% + .375rem); right: 0; z-index: 40; display: flex; flex-direction: column; gap: 2px; min-width: 11rem; padding: .375rem;
+    border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); background: var(--lom-surface); box-shadow: var(--og-shadow-popover);
+}
+body.theme-1gov .og-lom .og-lom__menu[hidden] { display: none; }
+body.theme-1gov .og-lom .og-lom__menu.og-up { top: auto; bottom: calc(100% + .375rem); }
+body.theme-1gov .og-lom .og-lom__menu button {
+    display: flex; align-items: center; gap: .5rem; width: 100%; height: 2.25rem; padding: 0 .625rem; border: 0; border-radius: var(--og-radius-md);
+    background: transparent; color: var(--og-foreground); font-size: var(--og-text-sm); text-align: left; cursor: pointer; white-space: nowrap;
+}
+body.theme-1gov .og-lom .og-lom__menu button:hover, body.theme-1gov .og-lom .og-lom__menu button:focus-visible { background: var(--og-muted); outline: 0; }
+body.theme-1gov .og-lom .og-lom__menu svg { width: 1rem; height: 1rem; color: var(--og-muted-foreground); }
+
+/* empty lists: main.js's message (a folder, or no match) and the tab's empty state at the root */
+body.theme-1gov .og-lom #lo-not-found { margin: 0; padding: 2rem 1rem !important; border: 1px dashed var(--og-border) !important; border-radius: var(--og-radius-xl); background: transparent !important; color: var(--og-muted-foreground) !important; font-size: var(--og-text-sm) !important; text-align: center; }
+body.theme-1gov .og-lom .lo-empty { order: 6; padding: 1.5rem 1rem 2rem; border: 1px dashed var(--og-border); border-radius: var(--og-radius-xl); }
+body.theme-1gov .og-lom .lo-empty__art { max-width: 220px; margin-bottom: 1rem; }
+body.theme-1gov .og-lom .lo-empty__title { font-size: var(--og-text-xl); }
+body.theme-1gov .og-lom .lo-empty__text { font-size: var(--og-text-sm) !important; color: var(--og-muted-foreground); }
+/* a search or filter with no match shows the "no match" message, not the tab's first-use empty state */
+body.theme-1gov .og-lom .og-lom--filtered .lo-empty { display: none !important; }
+body.theme-1gov .og-lom .og-lom--filtered #lo-not-found { display: block !important; }
+body.theme-1gov .og-lom .og-lom--filtered .folderView:has(#lo-not-found) { display: block !important; }
+/* the tab's empty state replaces the (empty) list at the root */
+body.theme-1gov .og-lom .tab-pane:not(.og-lom--filtered) .folderTreeView:has(.ft-is-root.ft-is-selected) .folderView:has(#lo-not-found) { display: none !important; }
+
+/* the copy target overlay ("Copy element in"): a centred panel */
+body.theme-1gov .og-lom .folderView__copyOverlay { background: rgb(15 23 42 / .35) !important; }
+body.theme-1gov .og-lom .folderView__copyOverlay__content {
+    display: flex; flex-direction: column; gap: .75rem; width: min(22rem, calc(100vw - 2rem)) !important; padding: 1rem !important;
+    border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); background: var(--lom-surface) !important; box-shadow: 0 16px 40px rgb(0 0 0 / .18);
+}
+body.theme-1gov .og-lom .folderView__copyOverlay__close {
+    position: static !important; display: flex !important; align-items: center; justify-content: space-between; gap: .75rem; width: 100% !important;
+    padding: 0 !important; border: 0; background: none; text-align: left; cursor: pointer;
+}
+body.theme-1gov .og-lom .folderView__copyOverlay__title { position: static !important; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); color: var(--og-foreground); white-space: nowrap; }
+body.theme-1gov .og-lom .folderView__copyOverlay__close::after { content: '\00D7'; flex: none; font-size: 1.375rem; line-height: 1; color: var(--og-muted-foreground); }
+body.theme-1gov .og-lom .folderView__copyOverlay__close:hover::after { color: var(--og-foreground); }
+body.theme-1gov .og-lom .folderView__copyOverlay__close:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; border-radius: var(--og-radius); }
+body.theme-1gov .og-lom .folderView__copyOverlay__content > .dropdown-menu {
+    position: static !important; display: flex !important; flex-direction: column; gap: .25rem; width: 100% !important; margin: 0; padding: 0;
+    border: 0; box-shadow: none; background: transparent; transform: none !important;
+}
+body.theme-1gov .og-lom .folderView__copyOverlay .js-fv-copy-target {
+    margin: 0 !important; height: auto !important; min-height: 0 !important; padding: 0 !important; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; box-shadow: none !important; background: var(--lom-surface) !important;
+}
+body.theme-1gov .og-lom .folderView__copyOverlay .js-fv-copy-target:hover { border-color: var(--og-primary) !important; background: var(--og-primary-soft) !important; }
+body.theme-1gov .og-lom .folderView__copyOverlay .js-fv-copy-target .folderView__el { height: auto !important; min-height: 0 !important; padding: .5rem .875rem !important; justify-content: flex-start; }
+body.theme-1gov .og-lom .folderView__copyOverlay .js-fv-copy-target .folderView__label { font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
+
+/* ---- responsive: by the workspace's own width (app sidebar and course navigation already taken out) ---- */
+body.theme-1gov .og-lom { container-type: inline-size; container-name: og-lom; }
+/* the rows and the toolbar follow the object panel's own width (the folder panel beside it takes ~17rem),
+   so a laptop screen gets the compact row instead of a title squeezed to a few letters */
+body.theme-1gov .og-lom .folderViewContent { container-type: inline-size; container-name: og-lomlist; }
+body.theme-1gov .og-lom .folderView .folderView__el { min-width: 10rem; }
+@container og-lomlist (max-width: 72rem) {
+    body.theme-1gov .og-lom .og-lom__tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    body.theme-1gov .og-lom .og-lom__search { grid-column: 1 / -1; }
+}
+/* owner and date leave the row (the owner stays in the filter and the type badge stays) */
+@container og-lomlist (max-width: 66rem) {
+    body.theme-1gov .og-lom .og-lom__cells { grid-template-columns: auto auto; }
+    body.theme-1gov .og-lom .og-lom__cells .og-lom__meta { display: none; }
+}
+@container og-lomlist (max-width: 44rem) {
+    body.theme-1gov .og-lom .og-lom__tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.theme-1gov .og-lom .og-lom__select select { padding-left: 2rem; font-size: var(--og-text-xs); }
+    body.theme-1gov .og-lom .og-lom__select > svg:first-child { left: .625rem; }
+}
+/* narrow panel: the row's type badge and actions go under the title */
+@container og-lomlist (max-width: 40rem) {
+    body.theme-1gov .og-lom .folderView .folderView__li { flex-wrap: wrap !important; align-items: flex-start !important; }
+    body.theme-1gov .og-lom .folderView .folderView__el { flex: 1 1 calc(100% - 3.5rem) !important; min-width: 0; }
+    body.theme-1gov .og-lom .og-lom__cells { flex: 1 1 100%; grid-template-columns: minmax(0, 1fr); padding-left: 3.375rem; }
+    body.theme-1gov .og-lom .og-lom__btns { justify-content: flex-start; margin-left: -3.375rem; }
+    body.theme-1gov .og-lom .og-lom__btns .og-lom__btn--primary { flex: 1 1 auto; min-width: 0; }
+    body.theme-1gov .og-lom .og-lom__foot { flex-direction: column; align-items: flex-start; }
+}
+/* smaller workspace: a narrower folder panel */
+@container og-lom (max-width: 72rem) {
+    body.theme-1gov .og-lom .tab-pane.active .folderTreeView { grid-template-columns: minmax(12.5rem, 15rem) minmax(0, 1fr); }
+}
+/* the folder panel becomes a drawer, opened from the list heading */
+@container og-lom (max-width: 52rem) {
+    body.theme-1gov .og-lom .tab-pane.active .folderTreeView { grid-template-columns: minmax(0, 1fr); }
+    body.theme-1gov .og-lom .og-lom__drawer-open, body.theme-1gov .og-lom .og-lom__drawer-close { display: inline-flex; }
+    body.theme-1gov .og-lom .og-lom__picon { display: none; }
+    body.theme-1gov .og-lom .folderTreeContent {
+        position: fixed !important; top: 0; left: 0; bottom: 0; z-index: 1050; display: block !important; width: min(20rem, 88vw) !important; overflow-y: auto;
+        border-radius: 0 var(--og-radius-xl) var(--og-radius-xl) 0 !important; transform: translateX(-105%); transition: transform .2s ease; visibility: hidden;
+    }
+    body.theme-1gov .og-lom .og-lom--drawer .folderTreeContent { transform: none; visibility: visible; box-shadow: 0 16px 40px rgb(0 0 0 / .25) !important; }
+    body.theme-1gov .og-lom .og-lom__drawer-bg { display: none; }
+    body.theme-1gov .og-lom .og-lom--drawer .og-lom__drawer-bg { display: block; position: fixed; inset: 0; z-index: 1049; background: rgb(15 23 42 / .35); }
+}
+/* phone: tabs and Create new full width */
+@container og-lom (max-width: 36rem) {
+    body.theme-1gov .og-lom .tabs-wrapper > .nav-pills { display: flex; width: 100%; }
+    body.theme-1gov .og-lom .tabs-wrapper > .nav-pills > .tab-link { flex: 1 1 0; }
+    body.theme-1gov .og-lom .tabs-wrapper > .nav-pills > .tab-link > a { justify-content: center; width: 100%; padding: .4375rem .5rem; white-space: normal; text-align: center; }
+    body.theme-1gov .og-lom .folderViewContent { padding: 1rem .875rem !important; }
+    body.theme-1gov .og-lom .folderTree__actions, body.theme-1gov .og-lom .folderTree__actions .dropdown { flex: 1 1 100% !important; width: 100% !important; display: flex; align-items: stretch; }
+    body.theme-1gov .og-lom .create-object-button { width: 100% !important; justify-content: center; }
+}

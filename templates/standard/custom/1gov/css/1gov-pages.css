@@ -5546,9 +5546,10 @@ body.theme-1gov .og-lom .og-lom__menu svg { width: 1rem; height: 1rem; color: va
 /* empty lists: main.js's message (a folder, or no match) and the tab's empty state at the root */
 body.theme-1gov .og-lom #lo-not-found { margin: 0; padding: 2rem 1rem !important; border: 1px dashed var(--og-border) !important; border-radius: var(--og-radius-xl); background: transparent !important; color: var(--og-muted-foreground) !important; font-size: var(--og-text-sm) !important; text-align: center; }
 body.theme-1gov .og-lom .lo-empty { order: 6; padding: 1.5rem 1rem 2rem; border: 1px dashed var(--og-border); border-radius: var(--og-radius-xl); }
-body.theme-1gov .og-lom .lo-empty__art { max-width: 220px; margin-bottom: 1rem; }
-body.theme-1gov .og-lom .lo-empty__title { font-size: var(--og-text-xl); }
-body.theme-1gov .og-lom .lo-empty__text { font-size: var(--og-text-sm) !important; color: var(--og-muted-foreground); }
+/* one size for the empty state in the Teacher Area and the learner's Course documents */
+body.theme-1gov .lo-empty__art { max-width: 220px; margin-bottom: 1rem; }
+body.theme-1gov .lo-empty__title { font-size: var(--og-text-xl); }
+body.theme-1gov .lo-empty__text { font-size: var(--og-text-sm) !important; color: var(--og-muted-foreground); }
 /* a search or filter with no match shows the "no match" message, not the tab's first-use empty state */
 body.theme-1gov .og-lom .og-lom--filtered .lo-empty { display: none !important; }
 body.theme-1gov .og-lom .og-lom--filtered #lo-not-found { display: block !important; }

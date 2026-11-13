@@ -574,19 +574,14 @@
             rootLink.insertAdjacentHTML('afterbegin', lucide('layers'));
             rootLink.insertAdjacentHTML('beforeend', '<span class="og-lo-menu__count"></span>');
         }
-        // folder names: full name as tooltip (cut in the narrow-screen bar); in the bar, the chosen folder is scrolled into view
+        // folder names: full name as tooltip; the drawer button says where the learner is
         root.querySelectorAll('.folderTreeContent .folderTree__link').forEach(function (link) {
             var span = link.querySelector('span:not(.og-lo-menu__count)');
             if (span && !link.title) {
                 link.title = span.textContent.trim();
             }
         });
-        var chosen = root.querySelector('.folderTreeContent .folderTree__link.ft-is-selected');
-        var bar = chosen && chosen.closest('.folderTree');
-        if (bar && chosen !== root.__ogChosen && bar.scrollWidth > bar.clientWidth) {
-            root.__ogChosen = chosen;
-            bar.scrollLeft += chosen.getBoundingClientRect().left - bar.getBoundingClientRect().left - 16;
-        }
+        updateMenuButton(root);
         var count = rootLink && rootLink.querySelector('.og-lo-menu__count');
         // only once the root list has loaded (rows or main.js's empty message), never while the next one is loading
         if (count && rootLink.classList.contains('ft-is-selected') && !root.querySelector('.og-listload') && root.querySelector('.folderView__ul > li, #lo-not-found') && count.textContent !== String(rows.length)) {
@@ -786,6 +781,115 @@
         };
     }
 
+    /*
+     * Course menu drawer (narrow course area, 1gov-learner.css): the menu keeps its tree (nesting, expand / collapse,
+     * counts) in a drawer opened from a "Course menu" button above the content. Choosing a folder, the backdrop, the
+     * close button and Escape close it; focus goes into the drawer and back to the button.
+     */
+    function menuPath(view) {
+        var names = [];
+        for (var node = view.querySelector('.folderTreeContent .folderTree__link.ft-is-selected'); node && !node.classList.contains('ft-is-root');) {
+            names.unshift((node.querySelector('span:not(.og-lo-menu__count)') || node).textContent.trim());
+            var up = node.closest('.folderTree__li').parentNode.closest('.folderTree__li');
+            node = up && up.querySelector(':scope > .folderTree__link');
+        }
+        return names.join(' › ');
+    }
+
+    function updateMenuButton(view) {
+        var where = view.querySelector('.og-lo-menubtn__where');
+        if (where) {
+            // the current folder only (the panel heading's trail has the whole path); the full path in the label
+            var path = menuPath(view);
+            var text = path ? '· ' + path.split(' › ').pop() : '';
+            if (where.textContent !== text) {
+                where.textContent = text; // only on change: the observer sees this write
+                var button = where.closest('.og-lo-menubtn');
+                button.setAttribute('aria-label', 'Course menu' + (path ? ', current folder: ' + path : ''));
+                button.title = path ? 'Course menu: ' + path : 'Course menu';
+            }
+        }
+    }
+
+    function setupMenuDrawer(view) {
+        var aside = view.querySelector('.folderTreeContent');
+        if (!aside || view.querySelector('.og-lo-menubar')) {
+            return;
+        }
+        if (!aside.id) {
+            aside.id = 'og-course-menu';
+        }
+        var bar = document.createElement('div');
+        bar.className = 'og-lo-menubar';
+        bar.innerHTML = '<button type="button" class="og-lo-menubtn" aria-expanded="false" aria-controls="' + aside.id + '">'
+            + lucide('folder-tree') + '<span>Course menu</span><span class="og-lo-menubtn__where"></span></button>';
+        aside.insertAdjacentElement('afterend', bar);
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'og-lo-menu__close';
+        close.setAttribute('aria-label', 'Close course menu');
+        close.innerHTML = lucide('x');
+        aside.appendChild(close);
+        var backdrop = document.createElement('div');
+        backdrop.className = 'og-lo-drawer-bg';
+        view.appendChild(backdrop);
+        var button = bar.querySelector('button');
+        var isDrawer = function () {
+            return window.getComputedStyle(aside).position === 'fixed';
+        };
+        var setOpen = function (open, refocus) {
+            view.classList.toggle('og-lo--drawer', open);
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                aside.setAttribute('role', 'dialog');
+                aside.setAttribute('aria-label', 'Course menu');
+                var first = aside.querySelector('.folderTree__link.ft-is-selected') || aside.querySelector('.folderTree__link');
+                window.setTimeout(function () {
+                    if (first) {
+                        first.focus();
+                    }
+                }, 50);
+            } else {
+                aside.removeAttribute('role');
+                aside.removeAttribute('aria-label');
+                if (refocus) {
+                    button.focus();
+                }
+            }
+        };
+        button.addEventListener('click', function () {
+            setOpen(true);
+        });
+        close.addEventListener('click', function () {
+            setOpen(false, true);
+        });
+        backdrop.addEventListener('click', function () {
+            setOpen(false, true);
+        });
+        // a folder chosen in the drawer: main.js loads it, the drawer goes (the arrows only expand / collapse)
+        aside.addEventListener('click', function (e) {
+            if (view.classList.contains('og-lo--drawer') && e.target.closest('.folderTree__link')) {
+                setOpen(false, true);
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && view.classList.contains('og-lo--drawer')) {
+                setOpen(false, true);
+            }
+        });
+        // back to two columns (window made wider): no drawer state left behind
+        window.addEventListener('resize', function () {
+            if (view.classList.contains('og-lo--drawer') && !isDrawer()) {
+                setOpen(false);
+            }
+        });
+        if (window.renderLucideIcons) {
+            window.renderLucideIcons(bar);
+            window.renderLucideIcons(close);
+        }
+        updateMenuButton(view);
+    }
+
     function initCourseDocuments() {
         document.querySelectorAll('.js-folder-tree-view').forEach(function (view) {
             if (view.querySelector('.folderTree__actions')) {
@@ -795,6 +899,7 @@
                 return;
             }
             watchLearnerLoads(view);
+            setupMenuDrawer(view);
             // main.js redraws the list (and replaces its container) on every folder change
             var queued = false;
             var run = function () {

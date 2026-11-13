@@ -1612,7 +1612,16 @@ class Org_TreeView extends RepoTreeView
 
         // $out = '<div class="TreeViewRowBase">';
         $out = '<td>';
-        $id = (isset($stack[$level]['isExpanded'])) ? ($this->_getCompressActionId()) : ($this->_getExpandActionId());
+        // The folder's open/close button: "collapse" while its children are on screen, "expand" otherwise. It used
+        // isset($stack[$level]['isExpanded']), true for a collapsed folder too (isExpanded = false), so a collapsed
+        // folder only offered "collapse" again and could not be reopened. The rows shown are posFlat (the nodes
+        // loaded), and the isExpanded flag can disagree with them, so the children actually loaded decide.
+        $expanded = !empty($stack[$level]['isExpanded']);
+        if (empty($stack[$level]['isLeaf']) && isset($stack[$level]['folder']) && is_array($this->posFlat)) {
+            $children = $this->_getChildrens($stack[$level]['folder']->id);
+            $expanded = is_array($children) && count(array_intersect(array_map('strval', $children), array_map('strval', $this->posFlat))) > 0;
+        }
+        $id = $expanded ? ($this->_getCompressActionId()) : ($this->_getExpandActionId());
         $id .= isset($stack[$level]['folder']) ? $stack[$level]['folder']->id : '';
         for ($i = 0; $i <= $level; ++$i) {
             [$classImg, $imgFileName, $imgAlt] = $this->getImage($stack, $i, $level);
@@ -1621,8 +1630,12 @@ class Org_TreeView extends RepoTreeView
                     . 'class="' . $classImg . '" alt="' . $imgAlt . '" '
                     . 'title="' . $imgAlt . '" />';
             } else {
+                // named after what it does to which folder (it had no accessible name)
+                $toggleLabel = ($expanded ? $this->lang->def('_CLOSE') : $this->lang->def('_OPEN'))
+                    . (isset($stack[$level]['folder']) ? ': ' . strip_tags((string) $stack[$level]['folder']->otherValues[REPOFIELDTITLE]) : '');
                 $out .= '<input type="submit" class="' . $classImg . '" value="'
-                    . '" name="' . $id . '" id="seq_' . $stack[$level]['idSeq'] . 'img" />';
+                    . '" name="' . $id . '" id="seq_' . $stack[$level]['idSeq'] . 'img"'
+                    . ' title="' . htmlspecialchars($toggleLabel, ENT_QUOTES, 'UTF-8', false) . '" aria-label="' . htmlspecialchars($toggleLabel, ENT_QUOTES, 'UTF-8', false) . '" />';
             }
         }
         if (isset($stack[$level]['folder']) && $stack[$level]['folder']->id == $this->selectedFolder) {

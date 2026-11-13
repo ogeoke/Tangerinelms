@@ -141,7 +141,8 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 		{{ Layout_getZone('helpdesk') }}
 
 	  <!-- Main content -->
-	  <section class="content">
+	  {% set og_lo_edit = Util_ogLoEditPage() %}{# 1Gov: learning-object editing pages (properties, editors, categorize) #}
+	  <section class="content{% if og_lo_edit %} og-loedit og-loedit--{{ og_lo_edit }}{% endif %}">
 		<!-- feedback popup -->
 		{{ Layout_getZone('feedback') }}
 	  	<div id="lms_main_container" class="row">

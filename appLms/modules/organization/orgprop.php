@@ -33,6 +33,15 @@ function organization_property(&$treeView, $idItem)
     require_once _base_ . '/lib/lib.form.php';
     $form = new Form();
 
+    if (use1GovBranding()) {
+        // 1Gov: which object these properties belong to, and the way back (the form below is unchanged)
+        $ogFolder = $treeView->tdb->getFolderById($idItem);
+        if ($ogFolder) {
+            $ogType = (string) $ogFolder->otherValues[REPOFIELDOBJECTTYPE];
+            $GLOBALS['page']->add(ogLoEditContext($ogType === '' ? 'Folder properties' : 'Properties and prerequisites',
+                (string) $ogFolder->otherValues[REPOFIELDTITLE], $ogType), 'content');
+        }
+    }
     $GLOBALS['page']->add($form->openForm('properties', 'index.php?modname=storage&amp;op=display'));
 
     $GLOBALS['page']->add($form->getHidden($tv->_getStateId(),

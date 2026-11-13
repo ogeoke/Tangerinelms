@@ -5636,3 +5636,274 @@ body.theme-1gov .og-lom .folderView .folderView__el { min-width: 10rem; }
     body.theme-1gov .og-lom .folderTree__actions, body.theme-1gov .og-lom .folderTree__actions .dropdown { flex: 1 1 100% !important; width: 100% !important; display: flex; align-items: stretch; }
     body.theme-1gov .og-lom .create-object-button { width: 100% !important; justify-content: center; }
 }
+
+/* ==========================================================================
+   Learning object editing pages (Teacher Area): Properties and prerequisites, Categorize, Manage access, and the
+   create / edit forms and inner editors of the HTML page, FAQ, glossary, link, survey, file upload and SCORM.
+   Scope: section.content.og-loedit (ogLoEditPage() in lib/lib.utils_ext.php, 1Gov only). The pages keep their
+   legacy markup (Form, TabView, TreeView, Table helpers) and every field name and button; this only styles it.
+   ========================================================================== */
+body.theme-1gov .og-loedit { --lom-surface: #fff; }
+html[data-theme="dark"] body.theme-1gov .og-loedit { --lom-surface: var(--og-card); }
+
+/* context bar: action, object (type icon + title), way back */
+body.theme-1gov .og-loedit .og-loedit__ctx {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 0 0 1rem; padding: .875rem 1rem;
+  border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); background: var(--lom-surface); box-shadow: var(--og-shadow-sm);
+}
+body.theme-1gov .og-loedit .std_block .og-loedit__ctx,
+body.theme-1gov .og-loedit form .og-loedit__ctx { margin: 0 0 1.25rem; padding: 0 0 1rem; border: 0; border-bottom: 1px solid var(--og-border-subtle); border-radius: 0; background: none; box-shadow: none; }
+body.theme-1gov .og-loedit .og-loedit__ctx-icon {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem;
+  border-radius: var(--og-radius); background: var(--og-success-soft); color: var(--og-primary-text);
+}
+body.theme-1gov .og-loedit .og-loedit__ctx-icon svg { width: 1.125rem; height: 1.125rem; }
+body.theme-1gov .og-loedit .og-loedit__ctx-text { display: flex; flex: 1 1 14rem; flex-direction: column; min-width: 0; }
+body.theme-1gov .og-loedit .og-loedit__ctx-action { font-size: var(--og-text-xs); font-weight: var(--og-weight-medium); color: var(--og-muted-foreground); text-transform: uppercase; letter-spacing: .04em; }
+body.theme-1gov .og-loedit .og-loedit__ctx-title { margin: 0; font-size: var(--og-text-lg); font-weight: var(--og-weight-semibold); line-height: 1.3; color: var(--og-foreground); overflow-wrap: anywhere; }
+body.theme-1gov .og-loedit .og-loedit__intro { margin: -.25rem 0 1rem; font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
+body.theme-1gov .og-loedit .og-loedit__back,
+body.theme-1gov .og-loedit .container-back a {
+  display: inline-flex; align-items: center; gap: .375rem; height: 2.25rem; padding: 0 .875rem;
+  border: 1px solid var(--og-border); border-radius: var(--og-radius); background: var(--lom-surface);
+  color: var(--og-foreground) !important; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); text-decoration: none !important; white-space: nowrap;
+}
+body.theme-1gov .og-loedit .og-loedit__back:hover, body.theme-1gov .og-loedit .container-back a:hover { background: var(--og-muted); }
+body.theme-1gov .og-loedit .og-loedit__back svg, body.theme-1gov .og-loedit .container-back a svg { width: 1rem; height: 1rem; }
+body.theme-1gov .og-loedit .container-back { float: none !important; margin: 0 0 1rem; text-align: left; }
+
+/* page title of the legacy content header */
+body.theme-1gov .og-loedit .content-header { margin: 0 0 1rem; padding: 0; }
+body.theme-1gov .og-loedit .content-header .page-title { margin: 0; font-size: var(--og-text-2xl, 1.5rem); font-weight: var(--og-weight-semibold); color: var(--og-foreground); }
+body.theme-1gov .og-loedit .content-header .page-title:empty { display: none; }
+
+/* the working area: one white panel */
+body.theme-1gov .og-loedit .std_block {
+  margin: 0 0 1.5rem; padding: 1.25rem 1.5rem !important; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius-xl);
+  background: var(--lom-surface) !important; box-shadow: var(--og-shadow-sm);
+}
+/* a module's panel inside the storage page's panel: one panel */
+body.theme-1gov .og-loedit .std_block .std_block { margin: 0; padding: 0 !important; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none; }
+body.theme-1gov .og-loedit .std_block .content-header { margin: 0 0 1rem; }
+body.theme-1gov .og-loedit .std_block .content-header .page-title { font-size: var(--og-text-xl, 1.25rem); }
+body.theme-1gov .og-loedit .std_block > b,
+body.theme-1gov .og-loedit .std_block > strong { display: block; margin: 0 0 .75rem; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); color: var(--og-foreground); }
+
+/* form rows: label above a full-width field */
+body.theme-1gov .og-loedit .form_line_l { display: block; float: none !important; width: auto !important; margin: 0 0 1.125rem !important; padding: 0 !important; }
+body.theme-1gov .og-loedit .form_line_l > p { margin: 0 0 .375rem; padding: 0; }
+body.theme-1gov .og-loedit .form_line_l label.floating,
+body.theme-1gov .og-loedit .form_line_l .label_effect,
+body.theme-1gov .og-loedit .form_line_l > p > label {
+  display: block; float: none !important; width: auto !important; margin: 0; padding: 0; text-align: left;
+  font-size: var(--og-text-sm); font-weight: var(--og-weight-semibold); color: var(--og-foreground);
+}
+body.theme-1gov .og-loedit .form_line_l .label_effect + * { font-size: var(--og-text-sm); }
+body.theme-1gov .og-loedit .form_line_l input[type="text"],
+body.theme-1gov .og-loedit .form_line_l input[type="number"],
+body.theme-1gov .og-loedit .form_line_l input[type="email"],
+body.theme-1gov .og-loedit .form_line_l input[type="url"],
+body.theme-1gov .og-loedit .form_line_l input[type="password"],
+body.theme-1gov .og-loedit .form_line_l input[type="date"],
+body.theme-1gov .og-loedit .form_line_l input[type="datetime-local"],
+body.theme-1gov .og-loedit .form_line_l select,
+body.theme-1gov .og-loedit .form_line_l textarea:not(.tinymce_complex):not(.tinymce_simple) {
+  display: block; width: 100% !important; max-width: 40rem; height: 2.5rem; margin: 0; padding: 0 .75rem;
+  border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--lom-surface) !important;
+  color: var(--og-foreground); font: inherit; font-size: var(--og-text-sm); box-shadow: none !important;
+}
+body.theme-1gov .og-loedit .form_line_l textarea:not(.tinymce_complex):not(.tinymce_simple) { height: auto; min-height: 6rem; padding: .5rem .75rem; }
+body.theme-1gov .og-loedit .form_line_l input:focus, body.theme-1gov .og-loedit .form_line_l select:focus, body.theme-1gov .og-loedit .form_line_l textarea:focus {
+  outline: 0; border-color: var(--og-primary) !important; box-shadow: 0 0 0 3px var(--og-primary-soft) !important;
+}
+/* radio and checkbox options: a row of choices */
+body.theme-1gov .og-loedit .form_line_l:has(> input[type="radio"]),
+body.theme-1gov .og-loedit .form_line_l:has(> input[type="checkbox"]) { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; }
+body.theme-1gov .og-loedit .form_line_l:has(> input[type="radio"]) > p,
+body.theme-1gov .og-loedit .form_line_l:has(> input[type="radio"]) > .label_effect { flex: 1 1 100%; }
+body.theme-1gov .og-loedit input[type="radio"], body.theme-1gov .og-loedit input[type="checkbox"] { width: 1.0625rem; height: 1.0625rem; margin: 0 .125rem 0 0; accent-color: var(--og-primary); vertical-align: middle; }
+body.theme-1gov .og-loedit .form_line_l .label_padded,
+body.theme-1gov .og-loedit .form_line_l .label_normal { display: inline-flex; align-items: center; margin: 0 .875rem 0 0 !important; padding: 0 !important; font-size: var(--og-text-sm); font-weight: var(--og-weight-normal); color: var(--og-foreground); }
+/* the legacy forms space their rows with <br> and empty .nofloat clearers: the rows' own margin does that here */
+body.theme-1gov .og-loedit :is(.padding05, .form_elem, .TabView_content, .std_form > div, .fieldset-content) > br,
+body.theme-1gov .og-loedit .std_form .nofloat { display: none; }
+/* option groups (Form::getRadioSet): label on its own line, the choices in a row ("No  Yes") */
+body.theme-1gov .og-loedit .form_line_l > p { display: block; float: none !important; width: auto !important; }
+body.theme-1gov .og-loedit .grouping { display: flex !important; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; float: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+body.theme-1gov .og-loedit .grouping > br { display: none; }
+body.theme-1gov .og-loedit .grouping > .form_line_l { display: inline-flex !important; align-items: center; gap: .375rem; margin: 0 !important; }
+body.theme-1gov .og-loedit .grouping > input[type="radio"], body.theme-1gov .og-loedit .grouping > input[type="checkbox"] { margin-right: -.25rem; }
+body.theme-1gov .og-loedit .grouping label { margin: 0 !important; cursor: pointer; }
+/* rich text editor */
+body.theme-1gov .og-loedit .tox-tinymce { border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; }
+
+/* file fields: the browser's button as a secondary button; "(+)" adds another field */
+body.theme-1gov .og-loedit input[type="file"] { max-width: 40rem; font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
+body.theme-1gov .og-loedit input[type="file"]::file-selector-button {
+  height: 2.25rem; margin-right: .75rem; padding: 0 .875rem; border: 1px solid var(--og-border); border-radius: var(--og-radius);
+  background: var(--lom-surface); color: var(--og-foreground); font: inherit; font-weight: var(--og-weight-medium); cursor: pointer;
+}
+body.theme-1gov .og-loedit input[type="file"]::file-selector-button:hover { background: var(--og-muted); }
+body.theme-1gov .og-loedit #attachment_area + a[href^="javascript:addAttachment"] {
+  display: inline-flex; align-items: center; margin: .25rem 0 0; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); color: var(--og-primary-text);
+}
+/* sections */
+body.theme-1gov .og-loedit fieldset.fieldset-std, body.theme-1gov .og-loedit .fieldset-std {
+  margin: 0 0 1.25rem; padding: 1rem 1.125rem; border: 1px solid var(--og-border); border-radius: var(--og-radius-lg, .75rem); background: transparent;
+}
+body.theme-1gov .og-loedit fieldset.fieldset-std > legend {
+  width: auto; margin: 0; padding: 0 .375rem; border: 0; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); color: var(--og-foreground);
+}
+
+/* buttons: the submit is primary, Cancel / Back / Undo are secondary */
+body.theme-1gov .og-loedit .form_elem_button,
+body.theme-1gov .og-loedit .button_space,
+body.theme-1gov .og-loedit .button-container { display: flex !important; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1.25rem 0 0 !important; padding: 1rem 0 0 !important; border-top: 1px solid var(--og-border-subtle) !important; }
+body.theme-1gov .og-loedit .forma-button,
+body.theme-1gov .og-loedit input.button[type="submit"],
+body.theme-1gov .og-loedit .std_form input[type="submit"]:where(:not(.TabView_hotspot):not(.TreeItem):not([class*="TreeView"])) {
+  display: inline-flex; align-items: center; justify-content: center; height: 2.5rem; min-width: 6rem; padding: 0 1.125rem !important;
+  border: 1px solid var(--og-primary) !important; border-radius: var(--og-radius) !important; background: var(--og-primary) !important;
+  color: var(--og-primary-foreground, #fff) !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-semibold) !important; text-decoration: none !important; box-shadow: none !important; cursor: pointer;
+}
+body.theme-1gov .og-loedit .forma-button:hover,
+body.theme-1gov .og-loedit .std_form input[type="submit"]:hover { filter: brightness(.95); }
+body.theme-1gov .og-loedit .std_form .forma-button-v1, body.theme-1gov .og-loedit .forma-button-v1,
+body.theme-1gov .og-loedit .std_form input[type="submit"]:is([name$="_cancel"], [name="undo"], [name="cancel"], [name$="[cancel]"], [name*="undo"]) {
+  border-color: var(--og-border) !important; background: var(--lom-surface) !important; color: var(--og-foreground) !important; font-weight: var(--og-weight-medium) !important;
+}
+body.theme-1gov .og-loedit .forma-button:focus-visible,
+body.theme-1gov .og-loedit .std_form input[type="submit"]:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
+
+/* the Prerequisites | Properties tabs (TabView: submit buttons), as the manager's segmented tabs */
+body.theme-1gov .og-loedit .TabView_container { margin: 0; border: 0; background: none; }
+body.theme-1gov .og-loedit .TabView_tabspace {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 0 0 1.25rem !important; padding: 3px !important; border: 0 !important;
+  border-radius: var(--og-radius); background: var(--og-muted); list-style: none;
+}
+body.theme-1gov .og-loedit .TabView_tabspace > li { float: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+body.theme-1gov .og-loedit .TabView_tabspace > li > div { margin: 0; padding: 0; background: none !important; border: 0 !important; }
+body.theme-1gov .og-loedit .TabView_tabspace .TabView_hotspot {
+  height: 2.25rem; padding: 0 1rem !important; border: 0 !important; border-radius: calc(var(--og-radius) - 2px) !important;
+  background: transparent none !important; color: var(--og-muted-foreground) !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium) !important; cursor: pointer; box-shadow: none !important;
+}
+body.theme-1gov .og-loedit .TabView_tabspace .TabElemDefault_active .TabView_hotspot { background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; }
+body.theme-1gov .og-loedit .TabView_tabspace .TabView_hotspot:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
+body.theme-1gov .og-loedit .TabView_content { padding: 0 !important; border: 0 !important; background: none !important; }
+
+/* prerequisites tree (TreeView in selector mode): a plain list with checkboxes, names as text, not green pills */
+body.theme-1gov .og-loedit .panel-treeview { margin: 0; border: 1px solid var(--og-border-subtle) !important; border-radius: var(--og-radius) !important; box-shadow: none !important; overflow: hidden; }
+body.theme-1gov .og-loedit .panel-treeview .panel-heading { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem !important; border-bottom: 1px solid var(--og-border-subtle) !important; background: var(--og-muted) !important; }
+body.theme-1gov .og-loedit .panel-treeview table { margin: 0 !important; }
+body.theme-1gov .og-loedit .panel-treeview table > tbody > tr > td { display: flex; align-items: center; gap: .375rem; padding: .375rem .75rem !important; border-top: 1px solid var(--og-border-subtle) !important; background: var(--lom-surface) !important; }
+body.theme-1gov .og-loedit .panel-treeview table > tbody > tr:first-child > td { border-top: 0 !important; }
+body.theme-1gov .og-loedit .panel-treeview table > tbody > tr:hover > td { background: color-mix(in srgb, var(--og-muted) 45%, var(--lom-surface)) !important; }
+body.theme-1gov .og-loedit .panel-treeview .TreeViewImage { flex: none; width: auto; max-height: 1.125rem; opacity: .7; }
+body.theme-1gov .og-loedit .panel-treeview .TreeItem {
+  flex: 1 1 auto; min-width: 0; height: auto !important; min-height: 2rem; padding: .25rem .375rem !important; border: 0 !important; border-radius: var(--og-radius-md, .5rem) !important;
+  background: transparent none !important; color: var(--og-foreground) !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium) !important;
+  text-align: left; white-space: normal; box-shadow: none !important; cursor: pointer;
+}
+body.theme-1gov .og-loedit .panel-treeview .TreeItem:hover { background: var(--og-muted) !important; }
+body.theme-1gov .og-loedit .panel-treeview .TreeItem:disabled, body.theme-1gov .og-loedit .panel-treeview .TreeItem[disabled] { color: var(--og-muted-foreground) !important; font-style: italic; cursor: default; }
+body.theme-1gov .og-loedit .panel-treeview .TreeViewOpExpandCorner,
+body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOpExpand"],
+body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOpCollapse"] {
+  flex: none; width: 1.5rem !important; height: 1.5rem !important; padding: 0 !important; border: 0 !important; border-radius: var(--og-radius-sm, .375rem) !important; box-shadow: none !important; cursor: pointer;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / 1rem no-repeat !important;
+}
+/* expanded folders carry treeview_docompress_* (clicking closes them): the chevron points down */
+body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOp"][name*="docompress"],
+body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOpCollapse"] { transform: rotate(90deg); }
+body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOp"]:hover { background-color: var(--og-muted) !important; }
+
+/* tables (Table helper) */
+body.theme-1gov .og-loedit .table-responsive { margin: 0; border: 0; }
+body.theme-1gov .og-loedit .table-responsive > .panel { margin: 0; border: 1px solid var(--og-border-subtle) !important; border-radius: var(--og-radius) !important; box-shadow: none !important; overflow: hidden; }
+body.theme-1gov .og-loedit table.table-view { margin: 0 !important; border: 0 !important; background: var(--lom-surface); }
+body.theme-1gov .og-loedit table.table-view > thead > tr > th {
+  padding: .625rem .75rem !important; border: 0 !important; border-bottom: 1px solid var(--og-border-subtle) !important; background: var(--og-muted) !important;
+  color: var(--og-muted-foreground) !important; font-size: var(--og-text-xs) !important; font-weight: var(--og-weight-semibold) !important; text-transform: uppercase; letter-spacing: .03em; vertical-align: middle;
+}
+body.theme-1gov .og-loedit table.table-view > tbody > tr > td { padding: .625rem .75rem !important; border: 0 !important; border-top: 1px solid var(--og-border-subtle) !important; background: var(--lom-surface) !important; color: var(--og-foreground); font-size: var(--og-text-sm); vertical-align: middle; }
+body.theme-1gov .og-loedit table.table-view > tbody > tr:first-child > td { border-top: 0 !important; }
+body.theme-1gov .og-loedit table.table-view > tbody > tr:hover > td { background: color-mix(in srgb, var(--og-muted) 40%, var(--lom-surface)) !important; }
+body.theme-1gov .og-loedit table.table-view th.image, body.theme-1gov .og-loedit table.table-view td.image { width: 3rem; text-align: center; }
+body.theme-1gov .og-loedit table.table-view th img, body.theme-1gov .og-loedit table.table-view td img { width: 1rem; height: 1rem; object-fit: contain; opacity: .75; }
+/* the column icons are white, drawn for the old dark header: dark on the light one */
+body.theme-1gov .og-loedit table.table-view th img { filter: brightness(0); opacity: .5; }
+body.theme-1gov .og-loedit table.table-view td a:hover img { opacity: 1; }
+
+/* legacy action links above / beside the lists: Edit title, Add word / link, Fix sequence error, categorize whole object */
+body.theme-1gov .og-loedit .mod_container,
+body.theme-1gov .og-loedit .table-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem !important; padding: 0 !important; }
+body.theme-1gov .og-loedit .table-actions > *, body.theme-1gov .og-loedit .mod_container > * { flex: none !important; width: auto !important; max-width: none; }
+body.theme-1gov .og-loedit .mod_container a,
+body.theme-1gov .og-loedit .table-actions a,
+body.theme-1gov .og-loedit .align-right > a.ico-wt-sprite {
+  display: inline-flex; align-items: center; gap: .375rem; height: 2.25rem; padding: 0 .875rem !important; margin: 0 !important;
+  border: 1px solid var(--og-border); border-radius: var(--og-radius); background: var(--lom-surface) none !important;
+  color: var(--og-foreground) !important; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); text-decoration: none !important;
+}
+body.theme-1gov .og-loedit .table-actions a { border-color: var(--og-primary); background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; }
+body.theme-1gov .og-loedit .table-actions a img { filter: brightness(0) invert(1); }
+body.theme-1gov .og-loedit .mod_container a:hover, body.theme-1gov .og-loedit .align-right > a.ico-wt-sprite:hover { background-color: var(--og-muted) !important; }
+body.theme-1gov .og-loedit .mod_container a img, body.theme-1gov .og-loedit .table-actions a img { width: 1rem; height: 1rem; }
+body.theme-1gov .og-loedit .align-right { display: flex; justify-content: flex-end; margin: 1rem 0 0; }
+body.theme-1gov .og-loedit .align-right > a.ico-wt-sprite::before, body.theme-1gov .og-loedit .align-right > a.ico-wt-sprite::after { display: none !important; }
+body.theme-1gov .og-loedit .text_bold.text_little { display: inline-block; margin: .75rem 0 0; font-size: var(--og-text-xs); font-weight: var(--og-weight-medium); }
+body.theme-1gov .og-loedit .text_bold.text_little a { color: var(--og-primary-text); }
+
+/* SCORM package page: Update / Export, back, and the launch links */
+body.theme-1gov .og-loedit .scorm_button_wrapper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 1rem; }
+body.theme-1gov .og-loedit .scorm_button_wrapper > div:first-child { display: flex; flex-wrap: wrap; gap: .5rem; }
+body.theme-1gov .og-loedit .scorm_button_wrapper .container-back { margin: 0; }
+body.theme-1gov .og-loedit table.table-view td:nth-child(2) { word-break: break-all; }
+
+/* file upload drop zone */
+body.theme-1gov .og-loedit #forma-uploader .forma-drop-zone {
+  display: flex; align-items: center; justify-content: center; min-height: 12rem; margin: 0; padding: 1.5rem;
+  border: 2px dashed var(--og-border) !important; border-radius: var(--og-radius-xl) !important; background: color-mix(in srgb, var(--og-muted) 35%, var(--lom-surface)) !important;
+  color: var(--og-muted-foreground); text-align: center; transition: border-color .15s, background-color .15s;
+}
+body.theme-1gov .og-loedit #forma-uploader .forma-drop-zone:hover,
+body.theme-1gov .og-loedit #forma-uploader .forma-drop-zone.dragover,
+body.theme-1gov .og-loedit #forma-uploader .forma-drop-zone.is-dragover { border-color: var(--og-primary) !important; background: var(--og-primary-soft) !important; }
+body.theme-1gov .og-loedit #forma-uploader .fd-middle-wrapper { display: flex; flex-direction: column; align-items: center; gap: .375rem; padding: 0; border: 0 !important; background: none !important; }
+body.theme-1gov .og-loedit #forma-uploader .fd-middle-wrapper::before {
+  content: ''; width: 2.5rem; height: 2.5rem; margin-bottom: .25rem; border-radius: var(--og-radius); background: var(--og-success-soft)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23177248' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 13v8'/%3E%3Cpath d='M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2'/%3E%3Cpath d='m8 17 4-4 4 4'/%3E%3C/svg%3E") center no-repeat;
+}
+body.theme-1gov .og-loedit #forma-uploader .fd-middle-wrapper span:first-child { font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); color: var(--og-foreground); text-transform: none; }
+body.theme-1gov .og-loedit #forma-uploader .fd-middle-wrapper span:last-child { font-size: var(--og-text-xs); }
+
+/* Manage access (admin layout): the selector's tabs and tables follow the same look */
+body.theme-1gov .og-loedit--access #multiuserselector_tab .nav-pills { display: inline-flex; gap: 2px; margin: 0 0 1rem; padding: 3px; border-radius: var(--og-radius); background: var(--og-muted); }
+body.theme-1gov .og-loedit--access #multiuserselector_tab .nav-pills > li > a { padding: .4375rem 1rem; border-radius: calc(var(--og-radius) - 2px); color: var(--og-muted-foreground); font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
+body.theme-1gov .og-loedit--access #multiuserselector_tab .nav-pills > li.active > a,
+body.theme-1gov .og-loedit--access #multiuserselector_tab .nav-pills > li > a.active { background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; }
+body.theme-1gov .og-loedit--access .tab-content.app-card_shadow { padding: 1rem; border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); background: var(--lom-surface); box-shadow: var(--og-shadow-sm); }
+body.theme-1gov .og-loedit--access .modal-footer { justify-content: flex-start; padding: 0; border: 0; background: none !important; }
+body.theme-1gov .og-loedit--access #multiuserselector_tab { margin-top: 0 !important; padding-top: 0 !important; }
+body.theme-1gov .og-loedit--access .tab-content.app-card_shadow { margin-top: 0; }
+/* the table toolbar (DataTables buttons): dark text with a white text-shadow on green read as struck through */
+body.theme-1gov .og-loedit--access .dt-button {
+  display: inline-flex; align-items: center; height: 2.25rem; margin: 0 .375rem .375rem 0 !important; padding: 0 .875rem !important;
+  border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--lom-surface) none !important;
+  color: var(--og-foreground) !important; text-shadow: none !important; box-shadow: none !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium) !important;
+}
+body.theme-1gov .og-loedit--access .dt-button:hover { background: var(--og-muted) !important; }
+body.theme-1gov .og-loedit--access .dt-button.disabled { opacity: .5; }
+body.theme-1gov .og-loedit--access .dataTables_filter input,
+body.theme-1gov .og-loedit--access .dataTables_length select,
+body.theme-1gov .og-loedit--access thead input {
+  height: 2.25rem; padding: 0 .625rem; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--lom-surface); font-size: var(--og-text-sm);
+}
+body.theme-1gov .og-loedit--access table.dataTable thead th { font-size: var(--og-text-xs); font-weight: var(--og-weight-semibold); color: var(--og-muted-foreground); text-transform: uppercase; letter-spacing: .03em; }
+body.theme-1gov .og-loedit--access .modal-footer .form_elem_button { width: 100%; }
+
+@media (max-width: 640px) {
+  body.theme-1gov .og-loedit .std_block { padding: 1rem !important; }
+  body.theme-1gov .og-loedit .og-loedit__back { order: 3; }
+  body.theme-1gov .og-loedit .form_elem_button > *, body.theme-1gov .og-loedit .button_space > * { flex: 1 1 auto; }
+}

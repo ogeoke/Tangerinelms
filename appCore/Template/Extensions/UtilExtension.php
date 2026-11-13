@@ -69,6 +69,9 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_use1GovBranding', function () {
                 return use1GovBranding();
             }),
+            new TwigFunction('Util_ogLoEditPage', function () {
+                return ogLoEditPage();
+            }),
             new TwigFunction('Util_get1GovToggles', function () {
                 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';

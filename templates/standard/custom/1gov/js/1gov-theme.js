@@ -934,10 +934,46 @@
         });
     }
 
+    // learning object editing pages (section.og-loedit): the object's type icon in the context bar, and the legacy
+    // "<< Back" links as an arrow and "Back" (the link itself is unchanged)
+    function initLoEditPages() {
+        var page = document.querySelector('.og-loedit');
+        if (!page) {
+            return;
+        }
+        page.querySelectorAll('.og-loedit__ctx-icon[data-og-lotype]').forEach(function (el) {
+            el.innerHTML = lucide(loType(el.getAttribute('data-og-lotype')).icon);
+        });
+        // prerequisite tree: each checkbox is named after its object (they had no accessible name)
+        page.querySelectorAll('.Treeview_checkbox').forEach(function (box) {
+            var item = box.parentNode.querySelector('.TreeItem');
+            if (item && !box.hasAttribute('aria-label')) {
+                box.setAttribute('aria-label', 'Prerequisite: ' + (item.value || item.textContent).trim());
+            }
+        });
+        // HTML page: the "(+)" link that adds another file field
+        page.querySelectorAll('a[href^="javascript:addAttachment"]').forEach(function (a) {
+            if (a.textContent.trim() === '(+)') {
+                a.innerHTML = lucide('plus') + ' Add another file';
+            }
+        });
+        page.querySelectorAll('.container-back a').forEach(function (a) {
+            var text = a.textContent.replace(/^\s*(<<|«|&lt;&lt;)\s*/, '').trim();
+            if (text !== a.textContent.trim() || !a.querySelector('svg, i')) {
+                a.textContent = text;
+                a.insertAdjacentHTML('afterbegin', lucide('arrow-left') + ' ');
+            }
+        });
+        if (window.renderLucideIcons) {
+            window.renderLucideIcons(page);
+        }
+    }
+
     function initLists() {
         if (!document.body.classList.contains('theme-1gov')) {
             return;
         }
+        initLoEditPages();
         initCourseDocuments();
         pageLists(document);
         document.addEventListener('click', viewToggle);

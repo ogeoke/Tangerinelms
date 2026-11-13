@@ -2289,6 +2289,7 @@ body.theme-1gov .og-lo__icon--test,
 body.theme-1gov .og-lo__icon--poll { background: var(--og-info-soft); color: var(--og-info); }
 body.theme-1gov .og-lo__icon--item,
 body.theme-1gov .og-lo__icon--htmlpage,
+body.theme-1gov .og-lo__icon--pdf,
 body.theme-1gov .og-lo__icon--deliverable { background: var(--og-warning-soft); color: #b45309; }
 
 body.theme-1gov .fv-is-student-area .folderView__visibleActions {

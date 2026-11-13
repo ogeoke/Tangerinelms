@@ -61,7 +61,7 @@ use Plugin\Gamification\Streaks\StreakCategory;
 final class AchievementSourceRepository
 {
     /** Achievement scope object type => Tangerine365 learning_organization.objectType values. */
-    public const OBJECT_TYPES = ['video' => ['video'], 'scorm' => ['scormorg'], 'document' => ['item', 'htmlpage'], 'test' => ['test'], 'poll' => ['poll']];
+    public const OBJECT_TYPES = ['video' => ['video'], 'scorm' => ['scormorg'], 'document' => ['item', 'htmlpage', 'pdf'], 'test' => ['test'], 'poll' => ['poll']];
 
     /** Types with no trusted data source yet: never evaluated, never unlocked automatically. */
     public const UNTRACKED = ['learning_hours'];

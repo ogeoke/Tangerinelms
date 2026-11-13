@@ -107,6 +107,17 @@ function play($idResource, $idParams, $back_url)
       $downloadUrl = "index.php?modname=item&op=downloaditem&id_item=$idResource";
       $fileUrl = (fsMethod()) ? \Tangerine365\lib\Get::cfg("fsfilepath").'/appLms/' . Tangerine365\lib\Get::sett('pathlesson').$file :Tangerine365\lib\Get::abs_path('base').'files/appLms/' . Tangerine365\lib\Get::sett('pathlesson').$file;
       //$fileUrl = 'https://tangerine365.loca.lt/files/appLms/' . Tangerine365\lib\Get::sett('pathlesson').$file;
+      // 1Gov: a file missing from local storage used to show the web server's raw "Not Found" page inside the viewer
+      // (checked before pdf-lo.js is loaded: it shows a loading overlay until the viewer frame loads)
+      if (use1GovBranding() && !fsMethod() && !is_file(_files_lms_ . '/' . Tangerine365\lib\Get::sett('pathlesson') . $file)) {
+          $GLOBALS['page']->add('<h4>' . htmlspecialchars(strtoupper((string) $title), ENT_QUOTES, 'UTF-8') . '</h4>'
+              . '<div class="og-empty" role="status"><span class="og-empty__icon"><i data-lucide="file-x" aria-hidden="true"></i></span>'
+              . '<p class="og-empty__title">This file is unavailable</p>'
+              . '<p class="og-empty__text">The material could not be found on the server. Please contact your course administrator or Help Desk.</p></div>', 'content');
+
+          return;
+      }
+
       Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/item/pdf-lo.js', true, true);
 
       $ext = strtolower($expFileName[$totPart]);

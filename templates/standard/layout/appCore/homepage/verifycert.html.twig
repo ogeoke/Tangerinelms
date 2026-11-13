@@ -1,3 +1,100 @@
+{% if Util_use1GovBranding() %}
+{# 1Gov: single centred page (layout home_onegov.html.twig, styles 1gov-verify.css). The form, its ids and field names are
+   the ones the script at the end of this file and the controller use, so verification works as for every instance. #}
+<div class="og-verify">
+    <div class="og-verify__mark" aria-hidden="true"><i data-lucide="shield-check"></i></div>
+    <h1 class="og-verify__title">{{ text.title }}</h1>
+    <p class="og-verify__lead">Verify the authenticity of a certificate issued through our platform.</p>
+
+    <section class="og-verify__card" aria-labelledby="og-verify-form-label">
+        <form method="get" action="{{ verifyAction }}" id="verifycert_form" autocomplete="off" novalidate
+              data-required="{{ text.required }}" data-format="{{ text.format }}" data-loading="{{ text.loading }}">
+            <label for="verifycert_cert_number" id="og-verify-form-label">{{ text.code }}</label>
+            <div class="og-verify__input">
+                <i data-lucide="id-card" aria-hidden="true"></i>
+                <input type="text" id="verifycert_cert_number" name="cert_number" placeholder="e.g. {{ placeholder }}"
+                       maxlength="64" value="{{ certNumberInput }}" spellcheck="false" autocapitalize="characters"
+                       aria-describedby="verifycert_error"
+                       {% if submitted and not result.valid and not result.revoked and not result.error %}aria-invalid="true"{% endif %}>
+            </div>
+            <p class="og-verify__error" id="verifycert_error" role="alert" hidden></p>
+            <button type="submit" id="verifycert_send" class="og-verify__submit">
+                <span class="cv-btn__icon"><i data-lucide="search" aria-hidden="true"></i></span>
+                <span class="cv-btn__label">{{ text.button }}</span>
+            </button>
+        </form>
+
+        {% if submitted %}
+            <div class="og-verify__result" id="verifycert_result" aria-live="polite">
+                {% if result.valid or result.revoked %}
+                    <div class="og-verify__status og-verify__status--{{ result.valid ? 'valid' : 'revoked' }}" role="status">
+                        <span class="og-verify__status-icon"><i data-lucide="{{ result.valid ? 'badge-check' : 'shield-alert' }}" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>{{ result.valid ? text.valid : text.revoked }}</strong>
+                            <p>{{ result.valid ? text.validHint : text.revokedHint }}</p>
+                        </div>
+                    </div>
+
+                    <dl class="og-verify__details">
+                        <div class="og-verify__row">
+                            <dt>{{ text.code }}</dt>
+                            <dd class="og-verify__number">
+                                <span>{{ result.certNumber }}</span>
+                                <button type="button" class="cv-copy og-verify__copy" data-copy="{{ result.certNumber }}"
+                                        title="{{ text.copy }}" aria-label="{{ text.copy }}" data-copied="{{ text.copied }}">
+                                    <span class="cv-copy__idle"><i data-lucide="copy" aria-hidden="true"></i></span>
+                                    <span class="cv-copy__done" hidden><i data-lucide="check" aria-hidden="true"></i></span>
+                                </button>
+                            </dd>
+                        </div>
+                        {% if result.valid %}
+                            <div class="og-verify__row"><dt>{{ text.awardedTo }}</dt><dd>{{ result.recipientName }}</dd></div>
+                        {% endif %}
+                        <div class="og-verify__row"><dt>{{ text.certificate }}</dt><dd>{{ result.certificateName }}</dd></div>
+                        <div class="og-verify__row"><dt>{{ text.course }}</dt><dd>{{ result.courseName }}</dd></div>
+                        {% if result.valid %}
+                            <div class="og-verify__row"><dt>{{ text.date }}</dt><dd>{{ result.issueDate|default('-') }}</dd></div>
+                            {% if result.completionDate is not empty %}
+                                <div class="og-verify__row"><dt>{{ text.completed }}</dt><dd>{{ result.completionDate }}</dd></div>
+                            {% endif %}
+                        {% endif %}
+                        <div class="og-verify__row">
+                            <dt>{{ text.status }}</dt>
+                            <dd><span class="og-verify__badge og-verify__badge--{{ result.valid ? 'valid' : 'revoked' }}">{{ result.valid ? text.statusValid : text.statusRevoked }}</span></dd>
+                        </div>
+                    </dl>
+
+                    <a href="{{ verifyAction }}" class="og-verify__again" id="verifycert_another">
+                        <i data-lucide="rotate-cw" aria-hidden="true"></i>{{ text.another }}
+                    </a>
+                {% elseif result.error %}
+                    <div class="og-verify__status og-verify__status--error" role="status">
+                        <span class="og-verify__status-icon"><i data-lucide="triangle-alert" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>{{ text.failed }}</strong>
+                            <p>{{ text.failedHint }}</p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="og-verify__status og-verify__status--invalid" role="status">
+                        <span class="og-verify__status-icon"><i data-lucide="circle-x" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>{{ text.notFound }}</strong>
+                            <p>{{ text.notFoundHint }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+
+    <ul class="og-verify__trust">
+        <li><i data-lucide="badge-check" aria-hidden="true"></i><div><strong>Authentic</strong><span>Confirm the certificate is genuinely issued by 1Gov.</span></div></li>
+        <li><i data-lucide="shield-check" aria-hidden="true"></i><div><strong>Secure</strong><span>Verify using a unique certificate number.</span></div></li>
+        <li><i data-lucide="layers" aria-hidden="true"></i><div><strong>Trusted</strong><span>For employers, partners and training providers.</span></div></li>
+    </ul>
+</div>
+{% else %}
 <!-- Certificate verification (public, no login required). Only the right-hand panel content: the login layout around it is untouched. -->
 <style>
     .cv {
@@ -532,6 +629,7 @@
         </nav>
     </div>
 </div>
+{% endif %}
 
 <script>
     (function () {
@@ -627,6 +725,8 @@
 </script>
 
 {% block homeFooter %}
-    {# Contact support modal #}
-    {{ Layout_getZone('supportmodal') }}
+    {# Contact support modal (1Gov: Contact Support opens support.1gov.ng from the page header) #}
+    {% if not Util_use1GovBranding() %}
+        {{ Layout_getZone('supportmodal') }}
+    {% endif %}
 {% endblock %}

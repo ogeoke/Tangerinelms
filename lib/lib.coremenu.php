@@ -159,7 +159,7 @@ SQL;
             ];
         }
 
-        return $menu_items;
+        return array_values(array_filter($menu_items, fn($item) => !is1GovDisabledModule($item->module_name)));
     }
 
 

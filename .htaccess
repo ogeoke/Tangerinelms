@@ -25,6 +25,9 @@ DirectoryIndex index.php index.html index.htm
   # ==========================================
 
   # 1. Route 1Gov Backend API Requests (api.convergenceondemand.com/lms/* -> /api/*)
+  # /lms/api/* is accepted too, so /lms/api/courses and /lms/courses reach the same endpoint (not /api/api/*)
+  RewriteCond %{HTTP_HOST} ^api\.convergenceondemand\.com$ [NC]
+  RewriteRule ^lms/api/(.*)$ /api/$1 [L,QSA]
   RewriteCond %{HTTP_HOST} ^api\.convergenceondemand\.com$ [NC]
   RewriteRule ^lms/?(.*)$ /api/$1 [L,QSA]
 

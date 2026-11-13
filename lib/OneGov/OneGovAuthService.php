@@ -206,7 +206,7 @@ class OneGovAuthService
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Authentication Error - 1Gov LMS</title>
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
-    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css?v=<?= (int) @filemtime(_templates_ . '/standard/static/style_override.css') ?>">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">
 
 </head>
@@ -1068,7 +1068,7 @@ class OneGovAuthService
        }
     }
 
-    /** Courses recommended through PMS before the learner's first sign-in are enrolled now; a problem here never stops the login. */
+    /** Courses recommended or assigned through PMS before the learner's first sign-in are enrolled now; a problem here never stops the login. */
     private function claimEcmsTasks(array $userInfo, array $userData): void
     {
         try {
@@ -1076,6 +1076,9 @@ class OneGovAuthService
             if ($idOrg) {
                 require_once _lms_ . '/lib/lib.ecms_task.php';
                 \EcmsTask::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
+                // and the courses a supervisor assigned through PMS before then
+                require_once _lms_ . '/lib/lib.pms_assignment.php';
+                \PmsAssignment::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
                 $token = self::getToken();
                 if ($token !== null) {
                     \EcmsTask::openPending((int) $userInfo[ACL_INFO_IDST], $token);

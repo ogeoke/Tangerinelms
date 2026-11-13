@@ -367,16 +367,22 @@ class API
         $class_name = str_replace('-', '_', ucfirst(strtolower($module))) . '_API';
         $file_name = \Tangerine365\lib\Tangerine365::inc(_base_ . '/api/lib/api.' . strtolower($module) . '.php');
 
+        // an unknown module is answered without naming the file or class looked for (it showed the server path)
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
         if (!file_exists($file_name)) {
             $result['success'] = false;
-            $result['message'] = sprintf('File not found : %s', $file_name);
+            $result['message'] = 'The requested API is not available.';
+            http_response_code(404);
+            \ApplicationLogger::logError('API module file not found', ['stage' => 'api_execute', 'module' => (string) $module, 'file' => $file_name]);
         }
         if ($result['success']) {
             require_once $file_name;
 
             if (!class_exists($class_name)) {
                 $result['success'] = false;
-                $result['message'] = sprintf('Class not found : %s', $class_name);
+                $result['message'] = 'The requested API is not available.';
+                http_response_code(404);
+            \ApplicationLogger::logError('API module class not found', ['stage' => 'api_execute', 'module' => (string) $module, 'class' => $class_name]);
             }
             if ($result['success']) {
                 /** @var API $api_obj */

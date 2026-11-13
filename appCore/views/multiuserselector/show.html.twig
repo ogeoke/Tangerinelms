@@ -1,4 +1,4 @@
-<h2>{{ Lang_translate('_MULTIUSERSELECTOR_TITLE') }}</h2>
+{% if og_header is defined and og_header %}{{ og_header|raw }}{% else %}<h2>{{ Lang_translate('_MULTIUSERSELECTOR_TITLE') }}</h2>{% endif %}
 
 {{ Form_openForm('form_tabs', 'index.php?r=adm/userselector/associate', false, 'post', 'multipart/form-data') }}
 

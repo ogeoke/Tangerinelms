@@ -1266,6 +1266,83 @@ if(!function_exists('is1Gov')){
     }
 }
 
+if (!function_exists('use1GovBranding')) {
+    /** The 1Gov look (theme, shell, learner screens): a 1Gov instance reached through the portal, or a dev environment. */
+    function use1GovBranding(): bool
+    {
+        $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+
+        return is1Gov() && (is1GovSource() || in_array($appEnvironment, ['dev', 'development', 'local'], true));
+    }
+}
+
+if (!function_exists('ogLoEditPage')) {
+    /**
+     * 1Gov: which learning-object editing page of the Teacher Area this request shows, for the page class that the
+     * shared editor styles hang on (1gov-pages.css, "Learning object editing pages"): 'categorize', 'access' or
+     * 'editor' (properties and prerequisites, create and edit forms, the inner editors), '' elsewhere. The learner
+     * players (op=play...) and the test editor, which already has its own design, are not included.
+     */
+    function ogLoEditPage(): string
+    {
+        if (!use1GovBranding()) {
+            return '';
+        }
+        $route = strtolower((string) ($_GET['r'] ?? ''));
+        $module = strtolower((string) ($_GET['modname'] ?? $_POST['modname'] ?? ''));
+        $op = strtolower((string) ($_GET['op'] ?? $_POST['op'] ?? ''));
+        if ($route === 'adm/userselector/show') {
+            // only a learning object's access list; the admin area's other user selectors keep their own look
+            return in_array((string) ($_GET['instance'] ?? ''), ['organization', 'pubrepo', 'homerepo'], true) ? 'access' : '';
+        }
+        if (preg_match('#^(?:lms/)?lomanager(organization|homerepo|repo)/edit$#', $route, $m)) {
+            $tables = ['organization' => ['%lms_organization', 'idOrg'], 'homerepo' => ['%lms_homerepo', 'idRepo'], 'repo' => ['%lms_repo', 'idRepo']];
+            [$table, $key] = $tables[$m[1]];
+            $row = sql_fetch_row(sql_query('SELECT objectType FROM ' . $table . ' WHERE ' . $key . ' = ' . (int) ($_GET['id'] ?? 0)));
+
+            return ($row && $row[0] === 'test') ? '' : 'editor';
+        }
+        if ($module === 'storage') {
+            return $op === 'org_select_sco' ? 'categorize' : 'editor';
+        }
+        if (in_array($module, ['htmlpage', 'faq', 'glossary', 'link', 'poll', 'item', 'video', 'pdf', 'scorm', 'scormorg'], true) && strpos($op, 'play') !== 0) {
+            return 'editor';
+        }
+
+        return '';
+    }
+}
+
+if (!function_exists('ogLoEditContext')) {
+    /**
+     * 1Gov: the bar at the top of a learning object's Properties, Categorize and Manage access pages: what is being
+     * done, to which object (title and type icon, drawn by 1gov-theme.js) and the way back to the object list.
+     */
+    function ogLoEditContext(string $action, string $title, string $type = '', string $back = 'index.php?r=lms/lomanager/show', string $titleTag = 'p'): string
+    {
+        $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8', false); // titles are stored entity-encoded
+        $tag = in_array($titleTag, ['h1', 'h2', 'p'], true) ? $titleTag : 'p';
+
+        return '<div class="og-loedit__ctx">'
+            . '<span class="og-loedit__ctx-icon" data-og-lotype="' . $e($type === '' ? 'folder' : $type) . '" aria-hidden="true"></span>'
+            . '<div class="og-loedit__ctx-text"><span class="og-loedit__ctx-action">' . $e($action) . '</span>'
+            . '<' . $tag . ' class="og-loedit__ctx-title">' . $e(strip_tags(html_entity_decode((string) $title, ENT_QUOTES, 'UTF-8'))) . '</' . $tag . '></div>'
+            . '<a class="og-loedit__back" href="' . $e($back) . '"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to learning objects</a>'
+            . '</div>';
+    }
+}
+
+if (!function_exists('is1GovDisabledModule')) {
+    /**
+     * Modules switched off on 1Gov: Inbox (message) and Calendar are covered by Gov email / Gov Calendar,
+     * Communications is not needed.
+     */
+    function is1GovDisabledModule($module): bool
+    {
+        return is1Gov() && in_array(strtolower((string) $module), ['message', 'calendar', 'communication'], true);
+    }
+}
+
 if (!function_exists('is1GovImportedUsers')) {
     /**
      * The idsts, among the given ones, of users imported from 1Gov (core_user.onegov_id set), keyed by idst.

@@ -126,6 +126,7 @@
             if (window.renderLucideIcons) {
                 window.renderLucideIcons($box[0]);
             }
+            decorate($box);
             var current = $box.find('.og-pager__btn.is-current').attr('data-og-page');
             if (current && parseInt(current, 10) !== state.page) {
                 // the server clamps an out-of-range page (e.g. an old link)
@@ -151,6 +152,28 @@
                 pending = null;
             }
         });
+    }
+
+    // Panel title = the selected category; "All courses" carries the result count
+    // (a CSS variable on the tree root, so it survives the tree's redraws); the
+    // Grid/List choice is re-applied to the freshly rendered panel.
+    function decorate($box) {
+        var title = 'All Courses';
+        var $tree = $('#treeview1');
+        if (state.category && $tree.data('treeview')) {
+            var node = ($tree.treeview('getSelected') || [])[0];
+            if (node) {
+                title = $('<div>').html(node.text).text().trim() || title;
+            }
+        }
+        $box.find('[data-og-catalog-title]').text(title);
+        var total = $box.find('[data-og-total]').attr('data-og-total');
+        if (!state.category && total !== undefined && $tree.length) {
+            $tree[0].style.setProperty('--og-all-count', '"' + parseInt(total, 10) + '"');
+        }
+        if (window.OneGovTheme && window.OneGovTheme.initLists) {
+            window.OneGovTheme.initLists($box[0]);
+        }
     }
 
     function treeNodeForCategory(idCategory) {
@@ -247,6 +270,10 @@
             }
             state.page = page;
             load({ push: true, scroll: true });
+        });
+        $('#og_catalog_reset').on('click', function (event) {
+            event.preventDefault();
+            resetFilters();
         });
         container().on('click', '[data-og-reset]', function (event) {
             event.preventDefault();

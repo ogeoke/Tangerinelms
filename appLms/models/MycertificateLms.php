@@ -60,6 +60,13 @@ class MycertificateLms extends Model
         $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'desc');
 
         $filter = ['id_user' => $this->id_user];
+        // the paged feed sorts the whole (filtered) list and then takes the page: getAssignment() used to cut the page
+        // first, so a sort only reordered the rows already on screen. One user's certificates are a short list.
+        $page = $pagination ? ['start' => (int) $pagination['startIndex'], 'length' => (int) $pagination['rowsPerPage']] : null;
+        if ($pagination && !$count) {
+            $pagination['startIndex'] = 0;
+            $pagination['rowsPerPage'] = PHP_INT_MAX;
+        }
         $myCertificates = $this->certificate->getAssignment($filter, $pagination, $count);
 
         if ($count) {
@@ -90,7 +97,8 @@ class MycertificateLms extends Model
                 // an empty completion date is shown as nothing, never as 1970; the time is in 24 hours
                 $date_complete = CertificateDate::format($cert['date_complete']);
                 $data[] = [
-                    'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : date('Y-m-d'),
+                    // not issued yet: 1Gov shows no date ("Not issued yet") instead of today's date; other instances unchanged
+                    'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : (use1GovBranding() ? '' : date('Y-m-d')),
                     'code' => $cert['code'],
                     'course_name' => $cert['course_name'],
                     'cert_name' => $cert['cert_name'],
@@ -103,24 +111,29 @@ class MycertificateLms extends Model
         if ($order = isset($_REQUEST['order']) ? $_REQUEST['order'] : null) {
             $sort_index = $order[0]['column'];
 
+            // the sortable columns of the table (mycertificate/show.php), by DataTables column index; the old lookup
+            // compared the index with the names (in_array), so every sort fell back to the date
             $fields = [
                 'on_date',
                 'code',
                 'course_name',
                 'cert_name',
                 'date_complete',
-                'preview',
-                'download',
             ];
 
-            $sort = in_array($sort_index, $fields) ? $fields[$sort_index] : $fields[0];
-            $dir = $order[0]['dir'];
+            $sort = $fields[(int) $sort_index] ?? $fields[0];
+            $dir = (($order[0]['dir'] ?? '') === 'asc') ? 'asc' : 'desc';
         }
 
 
         usort($data, function ($a, $b) use ($sort, $dir) {
             return $dir == 'desc' ? strcmp($b[$sort], $a[$sort]) : strcmp($a[$sort], $b[$sort]);
         });
+
+        if ($page) {
+            // the requested page (DataTables start/length) of the sorted list
+            return array_map('array_values', array_slice($data, max(0, $page['start']), $page['length'] > 0 ? $page['length'] : null));
+        }
 
         $data_to_display = [];
         for ($i = $startIndex; $i < ($startIndex + $results) && $i < count($data); ++$i) {

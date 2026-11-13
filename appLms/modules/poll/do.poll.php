@@ -58,6 +58,34 @@ function intro($object_poll, $id_param)
     $play_man = new PlayPollManagement($id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_track, $poll_man);
     $poll_info = $poll_man->getPollAllInfo();
 
+    if (use1GovBranding()) {
+        // 1Gov: the same introduction, state and "begin" form (same fields, same next step), as a course panel
+        require_once _lms_ . '/lib/lib.lo_ui.php';
+        $score_status = $play_man->getStatus();
+        $quest_number = (int) $poll_man->getTotalQuestionNumber();
+        $done = $id_track !== false && $score_status == 'valid';
+        $out = ogLoOpen('Survey', 'clipboard-list', $poll_info['title'], Util::str_replace_once('&', '&amp;', $object_poll->back_url),
+                $quest_number . ' ' . ($quest_number === 1 ? 'question' : 'questions'))
+            . (trim(strip_tags((string) $poll_info['description'])) !== '' ? '<div class="og-lo__content og-lo__intro">' . $poll_info['description'] . '</div>' : '');
+        if ($quest_number === 0) {
+            $out .= '<div class="og-empty og-empty--compact"><span class="og-empty__icon"><i data-lucide="clipboard-x" aria-hidden="true"></i></span><p class="og-empty__text">' . ogLoE(strip_tags($lang->def('_NO_QUESTION_IN_POLL'))) . '</p></div>';
+        } elseif ($done) {
+            $out .= '<p class="og-lo__done"><span class="og-badge og-badge--success"><i data-lucide="circle-check" aria-hidden="true"></i> ' . ogLoE(strip_tags($lang->def('_POLL_ALREDY_VOTED'))) . '</span></p>';
+        } else {
+            $out .= Form::openForm('poll_intro', 'index.php?modname=poll&amp;op=play', 'og-lo__start')
+                . Form::getHidden('id_poll', 'id_poll', $id_poll)
+                . Form::getHidden('id_param', 'id_param', $id_param)
+                . Form::getHidden('id_track', 'id_track', $id_track)
+                . Form::getHidden('back_url', 'back_url', $url_coded)
+                . Form::getHidden('next_step', 'next_step', 'play')
+                . '<button type="submit" class="btn btn-primary" id="begin" name="begin" value="1"><i data-lucide="play" aria-hidden="true"></i> ' . ogLoE(strip_tags($lang->def('_POLL_BEGIN'))) . '</button>'
+                . Form::closeForm();
+        }
+        $GLOBALS['page']->add($out . ogLoClose(), 'content');
+
+        return;
+    }
+
     $page_title = [
         Util::str_replace_once('&', '&amp;', $object_poll->back_url) => $lang->def('_TITLE'),
         $poll_info['title'],

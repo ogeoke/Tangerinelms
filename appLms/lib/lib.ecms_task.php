@@ -564,6 +564,12 @@ class EcmsTask
         }
     }
 
+    /** Enrols a learner as a student on a course of their own ministry (used by the PMS course assignment too). */
+    public static function enrolInMinistry(int $idUser, int $idCourse, int $idOrg): bool
+    {
+        return static::enrol($idUser, $idCourse, $idOrg);
+    }
+
     protected static function enrol(int $idUser, int $idCourse, int $idOrg): bool
     {
         // the event is signed, but it must still name a course of the learner's own ministry

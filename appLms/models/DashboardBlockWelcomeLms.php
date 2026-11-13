@@ -63,6 +63,13 @@ class DashboardBlockWelcomeLms extends DashboardBlockLms
         $data['msg'] = $msg;
         $data['title'] = $title;
 
+        if (is1Gov()) {
+            require_once _lms_ . '/lib/lib.onegov_learner.php';
+            $overview = OneGovLearner::overview((int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+            $overview['timeThisWeek'] = OneGovLearner::duration($overview['secondsThisWeek']);
+            $data['overview'] = $overview;
+        }
+
         return $data;
     }
 

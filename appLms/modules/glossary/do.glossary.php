@@ -64,6 +64,47 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $termsQuery .= ' ORDER BY term';
         $reTerms = sql_query($termsQuery);
 
+        if (use1GovBranding()) {
+            // 1Gov: the same terms, search, letter filter and links (lib.lo_ui.php). The selected term must belong to
+            // this glossary, and the search is highlighted as plain text (the legacy view used it as a regex pattern).
+            require_once _lms_ . '/lib/lib.lo_ui.php';
+            $searching = $search != '' && !isset($_POST['empty']);
+            $base = 'index.php?modname=glossary&amp;op=play&amp;idGlossary=' . (int) $idGlossary . '&amp;idParams=' . $id_param . '&amp;back_url=' . $back_coded;
+            $id_term = isset($_GET['idTerm']) ? (int) sanitizeInt($_GET['idTerm']) : 0;
+            $terms = [];
+            while (list($idTerm, $term) = sql_fetch_row($reTerms)) {
+                $terms[(int) $idTerm] = $term;
+            }
+            $out = ogLoOpen('Glossary', 'book-a', $title, Util::str_replace_once('&', '&amp;', $object_glos->back_url),
+                    count($terms) . ' ' . (count($terms) === 1 ? 'term' : 'terms') . ($searching || $letter ? ' match this filter' : ''))
+                . ogLoSearch('glossary_play', 'index.php?modname=glossary&amp;op=play', ['idGlossary' => $idGlossary, 'idParams' => $id_param, 'back_url' => $back_coded], $searching ? $search : '', 'Search terms and definitions')
+                . ogLoLetters(static fn ($c) => $base . '&amp;letter=' . $c, $letter, $base)
+                . '<div class="og-lo__split"><div class="og-lo__index"><h3 class="og-lo__index-title">Terms <span class="og-count">' . count($terms) . '</span></h3>';
+            if ($terms) {
+                $out .= '<ul class="og-lo__index-list">';
+                foreach ($terms as $idTerm => $term) {
+                    $active = $idTerm === $id_term;
+                    $out .= '<li><a class="og-lo__index-link' . ($active ? ' is-active' : '') . '"' . ($active ? ' aria-current="true"' : '')
+                        . ' href="' . $base . '&amp;letter=' . (int) $letter . '&amp;idTerm=' . $idTerm . '&amp;search=' . urlencode($search) . '">' . ogLoE(strip_tags((string) $term)) . '</a></li>';
+                }
+                $out .= '</ul>';
+            } else {
+                $out .= '<p class="og-lo__none">No terms' . ($searching || $letter ? ' match this filter' : ' in this glossary') . '.</p>';
+            }
+            $out .= '</div><div class="og-lo__detail">';
+            $found = $id_term > 0 ? sql_fetch_row(sql_query('SELECT term, description FROM ' . $GLOBALS['prefix_lms'] . '_glossaryterm WHERE idTerm = ' . $id_term . ' AND idGlossary = ' . (int) $idGlossary)) : false;
+            if ($found) {
+                [$term, $descr] = $found;
+                $out .= '<article class="og-lo__entry"><h3 class="og-lo__entry-title">' . ogLoE(strip_tags((string) $term)) . '</h3>'
+                    . '<div class="og-lo__entry-body">' . ($searching ? ogLoHighlight((string) $descr, $search) : $descr) . '</div></article>';
+            } else {
+                $out .= '<div class="og-empty og-empty--compact"><span class="og-empty__icon"><i data-lucide="mouse-pointer-click" aria-hidden="true"></i></span><p class="og-empty__text">Choose a term to read its definition.</p></div>';
+            }
+            $GLOBALS['page']->add($out . '</div></div>' . ogLoClose(), 'content');
+
+            return;
+        }
+
         $page_title = [
         $lang->def('_GLOSSARY'),
     ];

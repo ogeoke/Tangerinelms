@@ -8,8 +8,9 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * Video learning object: an uploaded video file or a YouTube / Vimeo / direct video link, completed once the learner
- * has watched it to the end. Every statement is guarded, so it can run again.
+ * Video learning object: an uploaded video file or a YouTube / Vimeo / direct video link. Each video sets how it is
+ * completed (completion_mode): watched to the end, watched to completion_percent, or opened.
+ * Every statement is guarded, so it can run again.
  */
 final class Version20261113000002 extends AbstractMigration
 {
@@ -30,6 +31,8 @@ final class Version20261113000002 extends AbstractMigration
                     description NVARCHAR(MAX) NULL,
                     source_type NVARCHAR(10) NOT NULL DEFAULT 'file',
                     path NVARCHAR(1024) NOT NULL DEFAULT '',
+                    completion_mode NVARCHAR(10) NOT NULL DEFAULT 'end',
+                    completion_percent INT NOT NULL DEFAULT 90,
                     created_at DATETIME NULL DEFAULT GETDATE(),
                     updated_at DATETIME NULL DEFAULT GETDATE()
                 )
@@ -63,6 +66,8 @@ final class Version20261113000002 extends AbstractMigration
                 description LONGTEXT NULL,
                 source_type VARCHAR(10) NOT NULL DEFAULT 'file',
                 path VARCHAR(1024) NOT NULL DEFAULT '',
+                completion_mode VARCHAR(10) NOT NULL DEFAULT 'end',
+                completion_percent INT NOT NULL DEFAULT 90,
                 created_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

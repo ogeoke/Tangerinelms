@@ -1,6 +1,8 @@
 /*
- * Video learning object player: the learner may not seek past the furthest point watched, and the object is
- * completed (through organization&op=mark_item_as_completed) once the video plays to its end.
+ * Video learning object player: until it is completed the learner may not seek past the furthest point watched, and
+ * the object is completed (through organization&op=mark_item_as_completed) by the author's rule (data-mode): once the
+ * video plays to its end ("end"), or once the watched part reaches data-percent of it ("percent"). "open" is
+ * completed by the server when the video is opened.
  */
 function ogVideoInit() {
     const box = document.getElementById('og-video');
@@ -9,6 +11,8 @@ function ogVideoInit() {
         return;
     }
     const status = document.getElementById('og-video-status');
+    const mode = box.dataset.mode || 'end';
+    const percent = Math.min(100, Math.max(1, parseInt(box.dataset.percent, 10) || 90));
     let done = box.dataset.completed === '1';
     let watched = 0; // furthest second reached by playing, not by seeking
     let duration = 0;
@@ -24,18 +28,25 @@ function ogVideoInit() {
     function progress(t) {
         if (done || t <= watched + 2) {
             watched = Math.max(watched, t);
+            if (!done && mode === 'percent' && duration && watched >= duration * percent / 100) {
+                complete();
+            }
             return null;
         }
         return watched;
     }
 
     function ended() {
-        if (done) {
+        if (done || mode === 'open') {
             return;
         }
         if (duration && watched < duration - 3) {
             return; // reached the end by skipping, which the seek guard missed
         }
+        complete();
+    }
+
+    function complete() {
         done = true;
         if (!box.dataset.completeUrl) {
             setStatus('<i data-lucide="circle-check" aria-hidden="true"></i> Finished');
@@ -52,7 +63,7 @@ function ogVideoInit() {
             })
             .catch(function () {
                 done = false;
-                setStatus('Your progress could not be saved. Please check your connection and watch the end again.');
+                setStatus('Your progress could not be saved. Please check your connection and keep watching.');
             });
     }
 

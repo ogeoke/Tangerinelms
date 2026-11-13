@@ -14,11 +14,13 @@ require_once __DIR__ . '/learning.object.php';
 
 /**
  * Video learning object: an uploaded video file (stored with the File objects, in pathlesson) or a YouTube, Vimeo or
- * direct video link. It completes when the learner watches it to the end; seeking past what was watched is blocked.
+ * direct video link. The author picks how it completes (completion_mode): watched to the end, watched to a percentage
+ * (completion_percent), or opened. Until it is completed, seeking past what was watched is blocked.
  */
 class Learning_Video extends Learning_Object
 {
     public const EXTENSIONS = ['mp4', 'webm', 'ogv', 'm4v'];
+    public const COMPLETION_MODES = ['end', 'percent', 'open'];
 
     public $back_url;
 
@@ -38,7 +40,7 @@ class Learning_Video extends Learning_Object
 
     public static function row(int $id): ?array
     {
-        $row = sql_fetch_assoc(sql_query('SELECT idVideo, author, title, description, source_type, path FROM %lms_video WHERE idVideo = ' . $id));
+        $row = sql_fetch_assoc(sql_query('SELECT idVideo, author, title, description, source_type, path, completion_mode, completion_percent FROM %lms_video WHERE idVideo = ' . $id));
 
         return $row ?: null;
     }
@@ -137,10 +139,11 @@ class Learning_Video extends Learning_Object
             }
         }
 
-        $ok = sql_query('INSERT INTO %lms_video (author, title, description, source_type, path) VALUES ('
+        $ok = sql_query('INSERT INTO %lms_video (author, title, description, source_type, path, completion_mode, completion_percent) VALUES ('
             . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", '"
             . sanitizeData($row['title']) . "', '" . sanitizeData((string) $row['description']) . "', '"
-            . sanitizeData($row['source_type']) . "', '" . sanitizeData($path) . "')");
+            . sanitizeData($row['source_type']) . "', '" . sanitizeData($path) . "', '"
+            . sanitizeData($row['completion_mode']) . "', " . (int) $row['completion_percent'] . ')');
         if (!$ok) {
             if ($row['source_type'] === 'file') {
                 sl_unlink(self::filesPath() . $path);
@@ -165,21 +168,25 @@ class Learning_Video extends Learning_Object
         require_once _lms_ . '/lib/lib.param.php';
         $idReference = getLOParam($id_param, 'idReference');
         $idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $mode = in_array($row['completion_mode'] ?? '', self::COMPLETION_MODES, true) ? $row['completion_mode'] : 'end';
+        $percent = max(1, min(100, (int) ($row['completion_percent'] ?? 90)));
         $completed = false;
         if ($idReference !== false && $embed) {
             require_once _lms_ . '/class.module/track.video.php';
             list($exist, $idTrack) = Track_Video::getIdTrack($idReference, $idUser, $this->id, true);
             $ti = new Track_Video($exist ? $idTrack : false);
+            $status = $mode === 'open' ? 'completed' : 'attempted'; // "opens it": opening is the completion
             if ($exist) {
                 $completed = in_array($ti->status, ['completed', 'passed'], true);
                 $ti->setDate(date('Y-m-d H:i:s'));
                 if (!$completed) {
-                    $ti->status = 'attempted';
+                    $ti->status = $status;
                 }
                 $ti->update();
             } else {
-                $ti->createTrack($idReference, $idTrack, $idUser, date('Y-m-d H:i:s'), 'attempted', 'video');
+                $ti->createTrack($idReference, $idTrack, $idUser, date('Y-m-d H:i:s'), $status, 'video');
             }
+            $completed = $completed || $status === 'completed';
         }
 
         if (!$embed) {
@@ -196,11 +203,13 @@ class Learning_Video extends Learning_Object
                 $media = '<video id="og-video-player" src="' . $e($src) . '" controls controlsList="nodownload" preload="metadata" playsinline></video>';
             }
             $completeUrl = $idReference !== false ? 'index.php?modname=organization&op=mark_item_as_completed&id_item=' . (int) $idReference : '';
-            $player = '<div class="og-video" id="og-video" data-complete-url="' . $e($completeUrl) . '" data-completed="' . ($completed ? '1' : '0') . '">'
+            $player = '<div class="og-video" id="og-video" data-complete-url="' . $e($completeUrl) . '" data-completed="' . ($completed ? '1' : '0') . '"'
+                . ' data-mode="' . $mode . '" data-percent="' . $percent . '">'
                 . '<div class="og-video__frame">' . $media . '</div>'
                 . (trim(strip_tags((string) $row['description'])) !== '' ? '<div class="og-video__desc textof">' . $row['description'] . '</div>' : '') // rich text, purified on save
                 . '<p class="og-video__status" id="og-video-status" role="status" aria-live="polite">'
-                . ($completed ? '<i data-lucide="circle-check" aria-hidden="true"></i> Completed' : 'Watch the video to the end to complete it.')
+                . ($completed ? '<i data-lucide="circle-check" aria-hidden="true"></i> Completed'
+                    : ($mode === 'percent' ? 'Watch at least ' . $percent . '% of the video to complete it.' : 'Watch the video to the end to complete it.'))
                 . '</p></div>';
         }
 

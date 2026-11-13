@@ -25,6 +25,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             'title' => $row['title'] ?? '',
             'description' => $row['description'] ?? '',
             'url' => ($row['source_type'] ?? '') === 'url' ? $row['path'] : '',
+            'completion_mode' => $row['completion_mode'] ?? 'end',
+            'completion_percent' => $row['completion_percent'] ?? 90,
         ];
         $current = '';
         if ($row) {
@@ -46,13 +48,23 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             . Form::getFilefield('Upload a video file (MP4, WebM, OGV, M4V)', 'videofile', 'videofile', '', '', '', '', '', null)
             . Form::getTextfield('Or paste a video link (YouTube, Vimeo or a direct .mp4 / .webm link)', 'url', 'url', 1024, $e($values['url']), '', '', '', 'placeholder="https://"')
             . Form::getTextarea(Lang::t('_DESCRIPTION'), 'description', 'description', $values['description'])
+            . Form::getRadioSet('Completed when the learner', 'completion_mode', 'completion_mode', [
+                'watches it to the end' => 'end',
+                'watches a percentage of it' => 'percent',
+                'opens it' => 'open',
+            ], $values['completion_mode'])
+            . '<div class="form_line_l" id="completion_percent_line"><p><label class="floating" for="completion_percent">Percentage to watch</label></p>'
+            . '<input type="number" class="form-control" id="completion_percent" name="completion_percent" min="1" max="100" step="1" style="max-width:8rem;display:inline-block" value="' . (int) $values['completion_percent'] . '"> %</div>'
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('savevideo', 'savevideo', Lang::t($id ? '_SAVE' : '_INSERT'))
             . Form::closeButtonSpace()
             . Form::closeForm()
             . '</div>'
-            . '<script>document.getElementById("videofile").setAttribute("accept", ".mp4,.webm,.ogv,.m4v");</script>', 'content');
+            . '<script>document.getElementById("videofile").setAttribute("accept", ".mp4,.webm,.ogv,.m4v");'
+            . '(function () { var f = document.getElementById("videoform"), line = document.getElementById("completion_percent_line");'
+            . 'function sync() { var c = f.querySelector("input[name=completion_mode]:checked"); line.style.display = c && c.value === "percent" ? "" : "none"; }'
+            . 'f.addEventListener("change", sync); sync(); })();</script>', 'content');
     }
 
     /**
@@ -133,7 +145,10 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $id = (int) ($_POST['idVideo'] ?? 0);
         $title = trim(Tangerine365\lib\Get::filter((string) ($_POST['title'] ?? ''), DOTY_STRING));
         $description = trim((string) ($_REQUEST['description'] ?? ''));
-        $values = ['title' => $title, 'description' => $description, 'url' => (string) ($_POST['url'] ?? '')];
+        $mode = in_array($_POST['completion_mode'] ?? '', Learning_Video::COMPLETION_MODES, true) ? $_POST['completion_mode'] : 'end';
+        $percent = max(1, min(100, (int) ($_POST['completion_percent'] ?? 90)));
+        $values = ['title' => $title, 'description' => $description, 'url' => (string) ($_POST['url'] ?? ''),
+            'completion_mode' => $mode, 'completion_percent' => $percent];
 
         $row = $id ? Learning_Video::row($id) : null;
         if ($id && !$row) {
@@ -154,13 +169,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         $idUser = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         if (!$id) {
-            $ok = sql_query('INSERT INTO %lms_video (author, title, description, source_type, path) VALUES ('
-                . $idUser . ", '" . sanitizeData($title) . "', '" . sanitizeData($description) . "', '" . $sourceType . "', '" . sanitizeData($path) . "')");
+            $ok = sql_query('INSERT INTO %lms_video (author, title, description, source_type, path, completion_mode, completion_percent) VALUES ('
+                . $idUser . ", '" . sanitizeData($title) . "', '" . sanitizeData($description) . "', '" . $sourceType . "', '" . sanitizeData($path) . "', '"
+                . $mode . "', " . $percent . ')');
             if ($ok) {
                 list($id) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
             }
         } else {
             $ok = sql_query("UPDATE %lms_video SET title = '" . sanitizeData($title) . "', description = '" . sanitizeData($description) . "'"
+                . ", completion_mode = '" . $mode . "', completion_percent = " . $percent
                 . ($sourceType !== null ? ", source_type = '" . $sourceType . "', path = '" . sanitizeData($path) . "'" : '')
                 . ' WHERE idVideo = ' . $id);
             if ($ok && $sourceType !== null) {

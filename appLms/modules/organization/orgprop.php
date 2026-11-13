@@ -101,6 +101,26 @@ function organization_property_prereqisites(&$treeView, $idItem, &$form, &$lang)
     $treeView->selector_mode = true;
     $treeView->simple_selector = true;
     $treeView->itemDisabled = [$idItem];
+    if (use1GovBranding()) {
+        // 1Gov: every folder's contents are sent so 1gov-theme.js opens and closes folders in the page (no submit,
+        // ticks untouched); without the script the toggles still submit and work as before.
+        $openAll = function ($id) use (&$openAll, $treeView) {
+            $children = $treeView->_getChildrens($id);
+            if (!is_array($children) || !$children) {
+                return $id;
+            }
+            $branch = [];
+            foreach ($children as $child) {
+                $branch[$child] = $openAll($child);
+            }
+
+            return $branch;
+        };
+        $treeView->posTree = [0 => $openAll(0)];
+        $treeView->posFlat = [];
+        $none = [];
+        $treeView->_visitArrayDeep($treeView->posTree, $treeView->posFlat, $none, $none);
+    }
     $GLOBALS['page']->add($treeView->load());
     $GLOBALS['page']->add($form->getCloseFieldset());
 

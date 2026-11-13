@@ -951,6 +951,36 @@
                 box.setAttribute('aria-label', 'Prerequisite: ' + (item.value || item.textContent).trim());
             }
         });
+        // prerequisite tree: the server sends it fully open (orgprop.php), so a folder's arrow shows or hides its rows
+        // here instead of submitting the form (ticks stay as they are). Not fully open = older server: leave it.
+        var tree = page.querySelector('.panel-treeview');
+        if (tree && !tree.querySelector('input[data-label-open][name*="doexpand"]')) {
+            tree.addEventListener('click', function (e) {
+                var arrow = e.target.closest('input[data-label-open]');
+                if (!arrow) {
+                    return;
+                }
+                e.preventDefault();
+                var opening = arrow.name.indexOf('doexpand') !== -1;
+                arrow.name = opening ? arrow.name.replace('doexpand', 'docompress') : arrow.name.replace('docompress', 'doexpand');
+                var label = arrow.getAttribute(opening ? 'data-label-close' : 'data-label-open');
+                arrow.title = label;
+                arrow.setAttribute('aria-label', label);
+                arrow.setAttribute('aria-expanded', String(opening));
+                // a row is hidden when any folder above it is closed (rows are id="row_0.<folder>.<child>…")
+                var closed = Array.prototype.map.call(tree.querySelectorAll('input[data-label-open][name*="doexpand"]'), function (b) {
+                    return 'row_' + b.id.slice(4, -3) + '.';
+                });
+                tree.querySelectorAll('tr[id^="row_"]').forEach(function (row) {
+                    row.hidden = closed.some(function (prefix) {
+                        return row.id.indexOf(prefix) === 0;
+                    });
+                });
+            });
+            tree.querySelectorAll('input[data-label-open]').forEach(function (arrow) {
+                arrow.setAttribute('aria-expanded', 'true');
+            });
+        }
         // HTML page: the "(+)" link that adds another file field
         page.querySelectorAll('a[href^="javascript:addAttachment"]').forEach(function (a) {
             if (a.textContent.trim() === '(+)') {

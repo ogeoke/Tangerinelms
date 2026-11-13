@@ -1631,11 +1631,14 @@ class Org_TreeView extends RepoTreeView
                     . 'title="' . $imgAlt . '" />';
             } else {
                 // named after what it does to which folder (it had no accessible name)
-                $toggleLabel = ($expanded ? $this->lang->def('_CLOSE') : $this->lang->def('_OPEN'))
-                    . (isset($stack[$level]['folder']) ? ': ' . strip_tags((string) $stack[$level]['folder']->otherValues[REPOFIELDTITLE]) : '');
+                $folderName = isset($stack[$level]['folder']) ? ': ' . strip_tags((string) $stack[$level]['folder']->otherValues[REPOFIELDTITLE]) : '';
+                $openLabel = htmlspecialchars($this->lang->def('_OPEN') . $folderName, ENT_QUOTES, 'UTF-8', false);
+                $closeLabel = htmlspecialchars($this->lang->def('_CLOSE') . $folderName, ENT_QUOTES, 'UTF-8', false);
+                $toggleLabel = $expanded ? $closeLabel : $openLabel;
                 $out .= '<input type="submit" class="' . $classImg . '" value="'
                     . '" name="' . $id . '" id="seq_' . $stack[$level]['idSeq'] . 'img"'
-                    . ' title="' . htmlspecialchars($toggleLabel, ENT_QUOTES, 'UTF-8', false) . '" aria-label="' . htmlspecialchars($toggleLabel, ENT_QUOTES, 'UTF-8', false) . '" />';
+                    . ' title="' . $toggleLabel . '" aria-label="' . $toggleLabel . '"'
+                    . ' data-label-open="' . $openLabel . '" data-label-close="' . $closeLabel . '" />';
             }
         }
         if (isset($stack[$level]['folder']) && $stack[$level]['folder']->id == $this->selectedFolder) {
@@ -2245,6 +2248,9 @@ class Org_TreeView extends RepoTreeView
             while ($folder = $coll->getNext()) {
                 $key = key($stack[$level - 1]['childs']);
                 $val = current($stack[$level - 1]['childs']);
+                // step to the next sibling, as TreeView::load() does: without it every row read the first child's
+                // entry, so no folder was seen as open and sub-folder contents were drawn at the top level
+                next($stack[$level - 1]['childs']);
                 $stack[$level] = [];
                 $stack[$level]['folder'] = $folder;
                 $stack[$level]['childs'] = $val;

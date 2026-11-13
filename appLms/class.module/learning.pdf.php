@@ -13,7 +13,8 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 require_once __DIR__ . '/learning.object.php';
 
 /**
- * PDF learning object: an uploaded PDF (stored with the File objects, in pathlesson) shown with PDF.js (addons/pdfjs).
+ * PDF learning object: an uploaded PDF (stored with the File objects, in pathlesson) shown with PDF.js 4 (addons/pdfjs,
+ * ES modules imported by modules/pdf/pdf.js).
  * The author picks how it completes (completion_mode): opened, every page viewed, or completion_percent of the pages
  * viewed. Viewed pages are kept per learner in learning_pdf_track, so they add up across visits; the viewer reports
  * them to modname=pdf&op=progress, which decides the completion.
@@ -227,10 +228,11 @@ class Learning_Pdf extends Learning_Object
             }
 
             $rule = $mode === 'open' ? '' : ($mode === 'percent' ? 'View at least ' . $percent . '% of the pages to complete it.' : 'View every page to complete it.');
-            $pdfjs = Tangerine365\lib\Get::rel_path('base') . '/addons/pdfjs/';
+            // PDF.js ships as ES modules; pdf.js imports them by these absolute, file-versioned URLs
+            $pdfjs = static fn (string $file) => Tangerine365\lib\Get::abs_path('base') . 'addons/pdfjs/' . $file . '?v=' . filemtime(_base_ . '/addons/pdfjs/' . $file);
             $viewer = '<div class="og-pdf" id="og-pdf"'
                 . ' data-src="' . $e(self::fileUrl($row['path'])) . '"'
-                . ' data-worker="' . $e($pdfjs . 'pdf.worker.min.js?v=' . filemtime(_base_ . '/addons/pdfjs/pdf.worker.min.js')) . '"'
+                . ' data-lib="' . $e($pdfjs('pdf.min.mjs')) . '" data-worker="' . $e($pdfjs('pdf.worker.min.mjs')) . '"'
                 . ' data-progress-url="' . ($idReference !== false ? 'index.php?modname=pdf&amp;op=progress' : '') . '"'
                 . ' data-reference="' . (int) $idReference . '" data-signature="' . $e(Util::getSignature()) . '"'
                 . ' data-mode="' . $mode . '" data-completed="' . ($completed ? '1' : '0') . '"'
@@ -268,7 +270,6 @@ class Learning_Pdf extends Learning_Object
             . '</style>';
         $GLOBALS['page']->add($out, 'content');
         if ($exists) {
-            Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/pdfjs/pdf.min.js?v=' . filemtime(_base_ . '/addons/pdfjs/pdf.min.js'), true, true);
             Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/pdf/pdf.js?v=' . filemtime(_lms_ . '/modules/pdf/pdf.js'), true, true);
         }
     }

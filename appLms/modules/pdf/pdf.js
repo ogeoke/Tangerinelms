@@ -1,14 +1,20 @@
 /*
- * PDF learning object viewer (PDF.js, addons/pdfjs). Pages render as they come near the screen. A page counts as
+ * PDF learning object viewer (PDF.js 4, addons/pdfjs, imported as an ES module from data-lib). Pages render as they
+ * come near the screen. A page counts as
  * viewed once most of it (or most of the screen, for a page taller than the screen) has stayed in view for a second.
  * Viewed pages and the page on screen go to modname=pdf&op=progress, which adds them to the learner's saved pages and
  * answers whether the PDF's completion rule is met; the next visit opens at the last page.
  */
-function ogPdfInit() {
-    const box = document.getElementById('og-pdf');
-    if (!box || !window.pdfjsLib) {
-        return;
+function ogPdfFailed(box) {
+    box.querySelector('[data-pdf="pages"]').innerHTML = '<div class="og-empty" role="alert"><span class="og-empty__icon"><i data-lucide="file-x" aria-hidden="true"></i></span>'
+        + '<p class="og-empty__title">The PDF could not be shown</p>'
+        + '<p class="og-empty__text">Please reload the page. If it keeps failing, contact your course administrator or Help Desk.</p></div>';
+    if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
     }
+}
+
+function ogPdfInit(box, pdfjsLib) {
     const $ = function (name) { return box.querySelector('[data-pdf="' + name + '"]'); };
     const scroller = $('pages');
     const status = $('status');
@@ -251,20 +257,26 @@ function ogPdfInit() {
     $('zoom-out').addEventListener('click', function () { setZoom(zoom - 0.25); });
     pageInput.addEventListener('change', function () { goTo(parseInt(pageInput.value, 10) || 1, true); });
 
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = box.dataset.worker;
-    // isEvalSupported: false is PDF.js's mitigation for CVE-2024-4367 (font code run with eval) in versions < 4.2.67
-    window.pdfjsLib.getDocument({url: box.dataset.src, isEvalSupported: false}).promise.then(start, function () {
-        scroller.innerHTML = '<div class="og-empty" role="alert"><span class="og-empty__icon"><i data-lucide="file-x" aria-hidden="true"></i></span>'
-            + '<p class="og-empty__title">The PDF could not be shown</p>'
-            + '<p class="og-empty__text">Please reload the page. If it keeps failing, contact your course administrator or Help Desk.</p></div>';
-        if (window.lucide && window.lucide.createIcons) {
-            window.lucide.createIcons();
-        }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = box.dataset.worker;
+    // PDF.js 4.2.67+ fixes CVE-2024-4367; eval stays off as defence in depth (fonts are drawn without it)
+    pdfjsLib.getDocument({url: box.dataset.src, isEvalSupported: false}).promise.then(start, function () {
+        ogPdfFailed(box);
     });
+}
+
+// PDF.js 4 is an ES module: import it here, so this file stays a plain script (Util::get_js)
+function ogPdfLoad() {
+    const box = document.getElementById('og-pdf');
+    if (!box) {
+        return;
+    }
+    import(new URL(box.dataset.lib, document.baseURI).href)
+        .then(function (pdfjsLib) { ogPdfInit(box, pdfjsLib); })
+        .catch(function () { ogPdfFailed(box); });
 }
 // the script is loaded in the page head, before the viewer markup
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ogPdfInit);
+    document.addEventListener('DOMContentLoaded', ogPdfLoad);
 } else {
-    ogPdfInit();
+    ogPdfLoad();
 }

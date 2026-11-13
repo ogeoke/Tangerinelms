@@ -8904,3 +8904,8 @@ body.dark-skin .ut-card {
   width: auto;
   max-width: 100%;
 }
+
+/* Video learning object: its icon in the "Create new" menu, beside the other types (main.min.css .bg-fv-is-*) */
+.bg-fv-is-video {
+  background-image: url("images/folderView/icon-video.svg");
+}

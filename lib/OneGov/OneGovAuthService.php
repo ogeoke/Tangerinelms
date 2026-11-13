@@ -206,7 +206,7 @@ class OneGovAuthService
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Authentication Error - 1Gov LMS</title>
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
-    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css?v=<?= (int) @filemtime(_templates_ . '/standard/static/style_override.css') ?>">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">
 
 </head>

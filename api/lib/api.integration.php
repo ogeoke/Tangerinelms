@@ -10,7 +10,7 @@ require_once _base_ . '/api/lib/lib.api.php';
  * GET  /api/courses       the course list of a ministry for Gov PMS, authenticated by a 1Gov SSO token (the user's ministry only)
  * GET  /api/courses/categories  the categories of those courses, for a category filter (same authentication)
  * POST /api/courses/{course_id}/assignments  a supervisor assigns that course to a learner of their ministry (same authentication;
- *                         the signed-in user is the supervisor)
+ *                         the token's user is the supervisor: only supervisors can assign courses in PMS)
  */
 class Integration_API extends API
 {
@@ -198,18 +198,11 @@ class Integration_API extends API
             return $this->failure(400, 'The body must be a JSON object');
         }
         $learner = is_array($body['learner'] ?? null) ? $body['learner'] : [];
-        $supervisor = is_array($body['supervisor'] ?? null) ? $body['supervisor'] : [];
         $learnerEmail = strtolower(trim((string) ($learner['email'] ?? '')));
-        $supervisorEmail = strtolower(trim((string) ($supervisor['email'] ?? '')));
+        // the supervisor is the token's user: PMS offers course assignment to supervisors only
+        $supervisorEmail = strtolower(trim((string) ($caller['email'] ?? '')));
         if (strlen($learnerEmail) > 255 || !filter_var($learnerEmail, FILTER_VALIDATE_EMAIL)) {
             return $this->failure(400, 'learner.email must be a valid email address');
-        }
-        if ($supervisorEmail === '') {
-            return $this->failure(400, 'supervisor.email is required');
-        }
-        // the token decides who the supervisor is; the field only confirms PMS sent the token of the person assigning
-        if ($supervisorEmail !== strtolower(trim((string) ($caller['email'] ?? '')))) {
-            return $this->failure(403, 'supervisor.email must be the user the token belongs to');
         }
 
         $courseId = (string) ($params['course_id'] ?? '');

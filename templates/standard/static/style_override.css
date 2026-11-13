@@ -8909,3 +8909,8 @@ body.dark-skin .ut-card {
 .bg-fv-is-video {
   background-image: url("images/folderView/icon-video.svg");
 }
+
+/* PDF learning object: its icon in the "Create new" menu (main.min.css .bg-fv-is-*). icon-pdf.svg is the uploaded File icon. */
+.bg-fv-is-pdf {
+  background-image: url("images/folderView/icon-lo-pdf.svg");
+}

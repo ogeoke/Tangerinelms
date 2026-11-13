@@ -371,7 +371,7 @@
      * prerequisites (locked rows) are untouched.
      */
     var LO_TYPES = {
-        scormorg: 'SCORM', test: 'Exam', item: 'Document', htmlpage: 'Page', video: 'Video', link: 'Link',
+        scormorg: 'SCORM', test: 'Exam', item: 'Document', htmlpage: 'Page', video: 'Video', pdf: 'PDF', link: 'Link',
         faq: 'FAQ', glossary: 'Glossary', poll: 'Survey', aicc: 'AICC', tincan: 'xAPI', deliverable: 'Assignment'
     };
     var LO_STATUS = {
@@ -386,7 +386,7 @@
         scormorg: ['presentation', 'SCORM'], aicc: ['presentation', 'AICC'], tincan: ['presentation', 'xAPI'],
         htmlpage: ['code', 'HTML'], folder: ['folder', 'Folder'], test: ['clipboard-check', 'Test'], video: ['video', 'Video'],
         poll: ['list-checks', 'Survey'], faq: ['circle-help', 'FAQ'], glossary: ['book-text', 'Glossary'], wiki: ['network', 'Wiki'],
-        link: ['link', 'Link'], deliverable: ['upload', 'Assignment'], item: ['file-text', 'File']
+        link: ['link', 'Link'], deliverable: ['upload', 'Assignment'], item: ['file-text', 'File'], pdf: ['file-text', 'PDF']
     };
     var FILE_KINDS = [
         [/^(jpe?g|png|gif|webp|svg|bmp|tiff?)$/, 'image', 'Image'], [/^(mp4|m4v|mov|avi|webm|mkv|wmv)$/, 'video', 'Video'],

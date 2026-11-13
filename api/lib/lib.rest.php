@@ -58,15 +58,41 @@ class RestAPI
      */
     public static function matchRoute($method, $path, array $routes)
     {
-        $path = trim(preg_replace('#^/api/#', '', (string) $path), '/');
-        foreach ($routes as [$verb, $pattern, $module, $function]) {
-            $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#D';
-            if ($verb === $method && preg_match($regex, $path, $matches)) {
-                return [$module, $function, array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY)];
+        foreach (self::routesForPath($path, $routes) as [$verb, $module, $function, $params]) {
+            if ($verb === $method) {
+                return [$module, $function, $params];
             }
         }
 
         return null;
+    }
+
+    /**
+     * The HTTP verbs api/routes.php declares for a path, so a path called with another verb is answered 405
+     * instead of falling through to the module/method handling.
+     *
+     * @return string[]
+     */
+    public static function allowedMethods($path, array $routes)
+    {
+        return array_values(array_unique(array_column(self::routesForPath($path, $routes), 0)));
+    }
+
+    /** @return array[] [verb, module, method, named params] of every route matching the path */
+    private static function routesForPath($path, array $routes)
+    {
+        // /api/api/... is the same route: a proxy in front (the 1Gov gateway maps /lms/ to /api/) turns /lms/api/courses into
+        // /api/api/courses, and no API module is called "api"
+        $path = trim(preg_replace('#^/api/(api/)?#', '', (string) $path), '/');
+        $found = [];
+        foreach ($routes as [$verb, $pattern, $module, $function]) {
+            $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[^/]+)', $pattern) . '$#D';
+            if (preg_match($regex, $path, $matches)) {
+                $found[] = [$verb, $module, $function, array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY)];
+            }
+        }
+
+        return $found;
     }
 
     /**

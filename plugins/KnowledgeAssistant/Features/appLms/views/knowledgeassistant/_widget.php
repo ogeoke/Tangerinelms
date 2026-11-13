@@ -29,7 +29,7 @@ $kaWidgetEscape = static function ($value): string {
                 <button type="button" class="ka-widget__archive-view" data-status="archived"><i data-lucide="archive" aria-hidden="true"></i><span>Archived Chats</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
             </aside>
             <div class="ka-widget__sidebar-scrim" aria-hidden="true"></div>
-            <main class="ka-widget__chat">
+            <?php $kaChatTag = use1GovBranding() ? 'div' : 'main'; /* 1Gov: not <main>, the layout provides the page landmark */ ?><<?php echo $kaChatTag; ?> class="ka-widget__chat">
                 <div class="ka-widget__chat-toolbar">
                     <button type="button" class="ka-widget__toolbar-new" aria-label="Start a new chat"><i data-lucide="plus" aria-hidden="true"></i><span>New Chat</span></button>
                 </div>
@@ -52,7 +52,7 @@ $kaWidgetEscape = static function ($value): string {
                     <textarea id="ka-widget-question" maxlength="2000" rows="1" placeholder="Ask a question…" required></textarea>
                     <button type="submit" aria-label="Send question"><i data-lucide="send" aria-hidden="true"></i></button>
                 </form>
-            </main>
+            </<?php echo $kaChatTag; ?>>
             <div class="ka-widget__confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-confirm-title"><div><strong id="ka-widget-confirm-title">Archive this chat?</strong><p>You can restore it later from Archived Chats.</p><span><button type="button" class="ka-widget__confirm-archive">Archive</button><button type="button" class="ka-widget__confirm-cancel">Cancel</button></span></div></div>
             <div class="ka-widget__rename" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-rename-title"><form><strong id="ka-widget-rename-title">Rename chat</strong><label for="ka-widget-rename-input">Chat title</label><input id="ka-widget-rename-input" maxlength="150" required><p class="ka-widget__rename-error" role="alert"></p><span><button type="submit" class="ka-widget__rename-save">Save</button><button type="button" class="ka-widget__rename-cancel">Cancel</button></span></form></div>
         </div>

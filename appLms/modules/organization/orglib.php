@@ -1249,7 +1249,9 @@ class Org_TreeView extends RepoTreeView
 {
     /** bool $playOnly if true show only play action */
     public $playOnly = false;
-    private bool $user_presence;
+    // Only classroom courses load attendance (getLoData); without a default, an attendance-only item in any other
+    // course read an uninitialised property and crashed the course page. Same default as the class above.
+    private bool $user_presence = true;
 
     public function _getPropertiesId()
     {
@@ -1610,7 +1612,16 @@ class Org_TreeView extends RepoTreeView
 
         // $out = '<div class="TreeViewRowBase">';
         $out = '<td>';
-        $id = (isset($stack[$level]['isExpanded'])) ? ($this->_getCompressActionId()) : ($this->_getExpandActionId());
+        // The folder's open/close button: "collapse" while its children are on screen, "expand" otherwise. It used
+        // isset($stack[$level]['isExpanded']), true for a collapsed folder too (isExpanded = false), so a collapsed
+        // folder only offered "collapse" again and could not be reopened. The rows shown are posFlat (the nodes
+        // loaded), and the isExpanded flag can disagree with them, so the children actually loaded decide.
+        $expanded = !empty($stack[$level]['isExpanded']);
+        if (empty($stack[$level]['isLeaf']) && isset($stack[$level]['folder']) && is_array($this->posFlat)) {
+            $children = $this->_getChildrens($stack[$level]['folder']->id);
+            $expanded = is_array($children) && count(array_intersect(array_map('strval', $children), array_map('strval', $this->posFlat))) > 0;
+        }
+        $id = $expanded ? ($this->_getCompressActionId()) : ($this->_getExpandActionId());
         $id .= isset($stack[$level]['folder']) ? $stack[$level]['folder']->id : '';
         for ($i = 0; $i <= $level; ++$i) {
             [$classImg, $imgFileName, $imgAlt] = $this->getImage($stack, $i, $level);
@@ -1619,8 +1630,15 @@ class Org_TreeView extends RepoTreeView
                     . 'class="' . $classImg . '" alt="' . $imgAlt . '" '
                     . 'title="' . $imgAlt . '" />';
             } else {
+                // named after what it does to which folder (it had no accessible name)
+                $folderName = isset($stack[$level]['folder']) ? ': ' . strip_tags((string) $stack[$level]['folder']->otherValues[REPOFIELDTITLE]) : '';
+                $openLabel = htmlspecialchars($this->lang->def('_OPEN') . $folderName, ENT_QUOTES, 'UTF-8', false);
+                $closeLabel = htmlspecialchars($this->lang->def('_CLOSE') . $folderName, ENT_QUOTES, 'UTF-8', false);
+                $toggleLabel = $expanded ? $closeLabel : $openLabel;
                 $out .= '<input type="submit" class="' . $classImg . '" value="'
-                    . '" name="' . $id . '" id="seq_' . $stack[$level]['idSeq'] . 'img" />';
+                    . '" name="' . $id . '" id="seq_' . $stack[$level]['idSeq'] . 'img"'
+                    . ' title="' . $toggleLabel . '" aria-label="' . $toggleLabel . '"'
+                    . ' data-label-open="' . $openLabel . '" data-label-close="' . $closeLabel . '" />';
             }
         }
         if (isset($stack[$level]['folder']) && $stack[$level]['folder']->id == $this->selectedFolder) {
@@ -2230,6 +2248,9 @@ class Org_TreeView extends RepoTreeView
             while ($folder = $coll->getNext()) {
                 $key = key($stack[$level - 1]['childs']);
                 $val = current($stack[$level - 1]['childs']);
+                // step to the next sibling, as TreeView::load() does: without it every row read the first child's
+                // entry, so no folder was seen as open and sub-folder contents were drawn at the top level
+                next($stack[$level - 1]['childs']);
                 $stack[$level] = [];
                 $stack[$level]['folder'] = $folder;
                 $stack[$level]['childs'] = $val;

@@ -21,20 +21,12 @@ if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 /** @noinspection PhpUnusedLocalVariableInspection
  * @noinspection PhpUnusedLocalVariableInspection
  */
-function adviceList()
+/**
+ * Ids of the announcements addressed to the current user (or their groups) that they have not archived,
+ * across courses (callers filter by course).
+ */
+function unreadAdviceIds()
 {
-    require_once _base_ . '/lib/lib.navbar.php';
-    require_once _base_ . '/lib/lib.table.php';
-    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = Tangerine365Language::createInstance('advice');
-    $mod_perm = checkPerm('mod', true);
-    $out = $GLOBALS['page'];
-    $out->setWorkingZone('content');
-
-    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0);
-    $nav_bar->setLink('index.php?modname=advice&amp;op=advice&amp;tab=advice');
-    $ini = $nav_bar->getSelectedElement();
-
     $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(); // $acl->getUserGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $query_my_advice = 'SELECT DISTINCT idAdvice FROM %lms_adviceuser
@@ -56,6 +48,48 @@ function adviceList()
     if (isset($advice_arch) && is_array($advice_arch)) {
         $advice_all = array_diff($advice_all, $advice_arch);
     }
+
+    return $advice_all;
+}
+
+/** Unread announcements of the current course (the 1Gov "Not read" tab count). */
+function unreadAdviceCount()
+{
+    $ids = unreadAdviceIds();
+    if (empty($ids)) {
+        return 0;
+    }
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    list($count) = sql_fetch_row(sql_query("SELECT COUNT(DISTINCT idAdvice) FROM %lms_advice WHERE idCourse='" . (int) $idCourse . "' AND idAdvice IN ( " . implode(',', array_map('intval', $ids)) . ' )'));
+
+    return (int) $count;
+}
+
+/** 1Gov empty state for the announcement lists. */
+function adviceEmptyState($title, $text, $canAdd)
+{
+    return '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="megaphone" aria-hidden="true"></i></span>'
+        . '<p class="og-empty__title">' . $title . '</p><p class="og-empty__text">' . $text . '</p>'
+        . ($canAdd ? '<a class="btn btn-default" href="index.php?modname=advice&amp;op=addadvice"><i data-lucide="file-plus-2" aria-hidden="true"></i> Add announcement</a>' : '')
+        . '</div>';
+}
+
+function adviceList()
+{
+    require_once _base_ . '/lib/lib.navbar.php';
+    require_once _base_ . '/lib/lib.table.php';
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    $lang = Tangerine365Language::createInstance('advice');
+    $mod_perm = checkPerm('mod', true);
+    $out = $GLOBALS['page'];
+    $out->setWorkingZone('content');
+
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0);
+    $nav_bar->setLink('index.php?modname=advice&amp;op=advice&amp;tab=advice');
+    $ini = $nav_bar->getSelectedElement();
+
+    $advice_all = unreadAdviceIds();
+    $onegov = use1GovBranding();
 
     if (isset($_GET['result'])) {
         switch ($_GET['result']) {
@@ -85,7 +119,7 @@ function adviceList()
 			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_all) . ' )'));
         $nav_bar->setElementTotal($numofadvice);
 
-        if (sql_num_rows($re_advice) >= 1 && $mod_perm) {
+        if (sql_num_rows($re_advice) >= 1 && $mod_perm && !$onegov) { // 1Gov: "Add announcement" is in the panel head
             $out->add('<div class="table-container-over">'
                 . '<a" href="index.php?modname=advice&amp;op=addadvice" title="' . $lang->def('_ADD_ADVICE') . '">'
                 . '<i data-lucide="file-plus-2" class="me-5"></i>'
@@ -128,12 +162,19 @@ function adviceList()
         }
     }
 
-    if ($mod_perm) {
+    if ($onegov && empty($numofadvice)) {
+        $out->add(adviceEmptyState('You’re all caught up', 'There are no unread announcements for this course. Older ones are under History.', $mod_perm));
+    }
+    if ($mod_perm && !$onegov) {
         cout('<br/><div class="table-container-below">
 			<a href="index.php?modname=advice&amp;op=addadvice" title="' . $lang->def('_ADD_ADVICE') . '">
 			<i data-lucide="file-plus-2" class="me-1"></i><span>' . $lang->def('_ADD_ADVICE') . '</span></a>
 		</div>', 'content');
 
+        require_once _base_ . '/lib/lib.dialog.php';
+        setupHrefDialogBox('a[href*=deladvice]');
+    }
+    if ($mod_perm && $onegov) {
         require_once _base_ . '/lib/lib.dialog.php';
         setupHrefDialogBox('a[href*=deladvice]');
     }
@@ -226,6 +267,9 @@ function archiveList()
         }
     }
 
+    if (use1GovBranding() && empty($advice_arch)) {
+        $out->add(adviceEmptyState('No announcements in History', 'Announcements you have read and archived appear here.', false));
+    }
     $form = new Form();
     $out->add($form->getHidden('archive_status', 'archive_status', '1')
         . $nav_bar->getNavBar($ini));
@@ -245,6 +289,23 @@ function advice()
     $mod_perm = checkPerm('mod', true);
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
+
+    if (use1GovBranding()) {
+        // 1Gov (Gov Knowledge learner design, page 10): one panel, segmented Not read / History tabs
+        $unread = unreadAdviceCount();
+        cout('<div class="std_block og-panel og-advice">'
+            . '<header class="og-panel__head"><div><h2 class="og-panel__title">Announcements</h2><p class="og-panel__sub">Updates and notices shared with everyone on this course.</p></div>'
+            . ($mod_perm ? '<div class="og-panel__actions"><a class="btn btn-primary" href="index.php?modname=advice&amp;op=addadvice"><i data-lucide="plus" aria-hidden="true"></i> Add announcement</a></div>' : '')
+            . '</header>'
+            . '<nav class="og-segmented og-advice__tabs" aria-label="Announcements">'
+            . '<a href="index.php?modname=advice&amp;op=advice&amp;tab=advice"' . ($active_tab == 'advice' ? ' class="is-active" aria-current="page"' : '') . '><i data-lucide="mail" aria-hidden="true"></i> ' . Lang::t('_UNREAD', 'advice') . ' <span class="og-segmented__count">' . $unread . '</span></a>'
+            . '<a href="index.php?modname=advice&amp;op=advice&amp;tab=archive"' . ($active_tab == 'archive' ? ' class="is-active" aria-current="page"' : '') . '><i data-lucide="history" aria-hidden="true"></i> ' . Lang::t('_HISTORY', 'advice') . '</a>'
+            . '</nav><div class="og-advice__list">', 'content');
+        $active_tab == 'archive' ? archiveList() : adviceList();
+        cout('</div></div>', 'content');
+
+        return;
+    }
 
     $out->add(
         getTitleArea($lang->def('_ADVICE'), 'advice')

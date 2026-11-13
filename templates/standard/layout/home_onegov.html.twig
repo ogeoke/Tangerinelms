@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+{# 1Gov public pages outside the learner area (certificate verification): a single centred page with the Gov Knowledge
+   header, footer and waves. Chosen by Layout::getHomeLayoutRender() only when use1GovBranding(); other instances keep
+   home_split / home_card. #}
+<html lang="{{ Layout_getLangCode() }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ Layout_getTitle() }}</title>
+    {{ Layout_getZone('meta') }}
+    <meta name="robots" content="{{ robots_meta|default('noindex,follow') }}">
+    {% if robots_meta|default('noindex,follow') == 'index,follow' %}
+        <link rel="canonical" href="{{ canonical_url|default('/') }}">
+    {% endif %}
+    <link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}">
+    {% set onegov_theme_path = Layout_getPath() ~ 'custom/1gov/' %}
+    <link rel="preload" href="{{ onegov_theme_path }}fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    {% for sheet in ['tokens', 'verify'] %}
+        <link rel="stylesheet" href="{{ onegov_theme_path }}css/1gov-{{ sheet }}.css?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/css/1gov-' ~ sheet ~ '.css') }}">
+    {% endfor %}
+    {{ Layout_getZone('page_head') }}
+    <script src="{{ Layout_getPath() }}script/lucide.min.js?v={{ Template_getVersion() }}" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            lucide.createIcons();
+        });
+    </script>
+</head>
+
+<body class="theme-1gov og-public">
+    <a class="og-public__skip" href="#og-public-main">Skip to main content</a>
+
+    <header class="og-public__header">
+        <a class="og-public__brand" href="{{ Get_relPath('base') }}/">
+            <img src="{{ Layout_getAppLogo() }}" alt="Gov Knowledge" width="200" height="40">
+        </a>
+        <nav class="og-public__nav" aria-label="Help">
+            <a href="{{ Get_relPath('base') }}/" id="back-to-home"><i data-lucide="house" aria-hidden="true"></i><span>Go to Homepage</span></a>
+            <span class="og-public__divider" aria-hidden="true"></span>
+            <a href="https://support.1gov.ng" target="_blank" rel="noopener noreferrer" aria-label="Contact Support (opens support.1gov.ng in a new tab)"><i data-lucide="headset" aria-hidden="true"></i><span>Contact Support</span></a>
+        </nav>
+    </header>
+
+    <main class="og-public__main" id="og-public-main">
+        {{ Layout_getZone('content') }}
+    </main>
+
+    <footer class="og-public__footer">
+        <p>&copy; {{ "now"|date("Y") }} <span>Gov Knowledge</span>. All Rights Reserved.</p>
+    </footer>
+
+    {# decorative waves behind the footer: below the content, never take clicks or scroll #}
+    <svg class="og-public__waves" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 96 C 240 40, 420 40, 640 92 S 1060 150, 1440 70 L 1440 220 L 0 220 Z" fill="#177248" fill-opacity=".05"/>
+        <path d="M0 140 C 260 92, 520 120, 760 150 S 1180 168, 1440 118 L 1440 220 L 0 220 Z" fill="#177248" fill-opacity=".06"/>
+        <path d="M0 176 C 300 150, 600 186, 900 178 S 1260 160, 1440 170 L 1440 220 L 0 220 Z" fill="#177248" fill-opacity=".05"/>
+    </svg>
+
+    {{ Layout_getZone('def_lang') }}
+    {{ Layout_getZone('scripts') }}
+    {{ Layout_getZone('debug') }}
+    {{ Layout_getAnalytics() }}
+</body>
+</html>

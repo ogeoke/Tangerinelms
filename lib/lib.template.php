@@ -790,7 +790,7 @@ function getContentHeader(
                     <nav>
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item">
-                                <a href="index.php">Dashboard</a>
+                                <a href="index.php">' . (function_exists('use1GovBranding') && use1GovBranding() ? 'Overview' : 'Dashboard') . '</a>
                             </li>';
 
         foreach ($breadcrumbs as $index => $crumb) {

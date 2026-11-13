@@ -12,10 +12,19 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+    if (use1GovBranding()) {
+        // 1Gov: learning-path cards (same data and rules, see _onegov_coursepath.php)
+        include __DIR__ . '/_onegov_coursepath.php';
+
+        return;
+    }
+
     require_once _lms_ . '/lib/lib.stats.php';
 
     $first = true;
     foreach ($user_coursepath as $id_path => $path_info) {
+        // a path with no courses has no entry here; without this the view errors (HTTP 500) and the whole list is lost
+        $coursepath_courses[$id_path] = $coursepath_courses[$id_path] ?? [];
         echo '<div class="coursepath_container">'
                 . '<h2>' . $path_info['path_name'] . '</h2>'
                 . '<div class="yui-ge">'

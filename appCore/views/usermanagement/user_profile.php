@@ -12,6 +12,22 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+if (function_exists('use1GovBranding') && use1GovBranding()) {
+    // 1Gov quick profile (dashboard "User profile" and User Management "Details"): identity header and
+    // compact tabs from lib/lib.onegov_profile.php; edit links still go to r=adm/usermanagement/editprofile
+    require_once _base_ . '/lib/lib.onegov_profile.php';
+    $profile->setViewer(false);
+    $og = new OneGovProfile($profile->_up_viewer);
+    $tabs = $og->dialog('index.php?r=adm/usermanagement/editprofile&id_user=' . (int) $id_user);
+    if (isset($json)) {
+        echo $this->json->encode(['success' => true, 'header' => $title, 'body' => $tabs]);
+    } else {
+        echo getTitleArea($title) . '<div class="std_block">' . $tabs . '</div>';
+    }
+
+    return;
+}
+
 $body = '';
 
 $body .= $profile->getHead();

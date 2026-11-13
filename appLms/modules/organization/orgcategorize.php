@@ -151,10 +151,21 @@ function organization_select_sco()
     $idItem = Tangerine365\lib\Get::req('idItem', DOTY_INT, 0);
     $scormorg_title = Tangerine365\lib\Get::req('scormorg_title', DOTY_STRING, '');
 
-    $title_arr = [];
-    $title_arr['index.php?modname=storage&amp;op=display'] = stripslashes($scormorg_title);
-    $title_arr[] = stripslashes($scormorg_title);
-    cout(getTitleArea($title_arr));
+    if (use1GovBranding()) {
+        // 1Gov: the Teacher Area's link does not send scormorg_title, which left the header empty: the package is
+        // named from the course's own tree, in a bar with the way back
+        if ($scormorg_title === '') {
+            $row = sql_fetch_row(sql_query('SELECT title FROM %lms_organization WHERE objectType = \'scormorg\' AND idResource = ' . (int) $idResource
+                . ' AND idCourse = ' . (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse')));
+            $scormorg_title = $row ? (string) $row[0] : '';
+        }
+        cout(ogLoEditContext('Categorize', $scormorg_title, 'scormorg'));
+    } else {
+        $title_arr = [];
+        $title_arr['index.php?modname=storage&amp;op=display'] = stripslashes($scormorg_title);
+        $title_arr[] = stripslashes($scormorg_title);
+        cout(getTitleArea($title_arr));
+    }
 
     cout('<div class="std_block">');
     cout(Form::openForm('sco_res', $form_url));

@@ -67,10 +67,10 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                 return \EnvUtil::getTourDriver();
             }),
             new TwigFunction('Util_use1GovBranding', function () {
-                $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
-                $isLocalEnvironment = in_array($appEnvironment, ['dev', 'development', 'local'], true);
-
-                return is1Gov() && (is1GovSource() || $isLocalEnvironment);
+                return use1GovBranding();
+            }),
+            new TwigFunction('Util_ogLoEditPage', function () {
+                return ogLoEditPage();
             }),
             new TwigFunction('Util_get1GovToggles', function () {
                 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {

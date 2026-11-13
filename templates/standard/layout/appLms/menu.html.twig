@@ -80,12 +80,10 @@
                     {% endfor %}
 
                     <li class="header">Help &amp; Support</li>
-                    {% if byPath['helpdesk'] is defined %}
-                        {# id/name _HELPDESK: the Help Desk modal opens from this link, as before #}
-                        <li title="Request Help">
-                            <a href="{{ byPath['helpdesk'].url }}" id="{{ byPath['helpdesk'].name }}" name="{{ byPath['helpdesk'].name }}" role="button" aria-label="Request Help"><i data-lucide="circle-help" aria-hidden="true"></i><span>Request Help</span></a>
-                        </li>
-                    {% endif %}
+                    {# 1Gov: help is the 1Gov support site, in a new tab (not the Help Desk modal) #}
+                    <li title="Request Help">
+                        <a href="https://support.1gov.ng" target="_blank" rel="noopener noreferrer" aria-label="Request Help (opens support.1gov.ng in a new tab)"><i data-lucide="circle-help" aria-hidden="true"></i><span>Request Help</span></a>
+                    </li>
                     <li title="Start Tour" class="sidebar-start-tour-item">
                         <a href="javascript:void(0);" onclick="if (window.LmsTour) { window.LmsTour.replay(); } return false;"><i data-lucide="globe" aria-hidden="true"></i><span>Start Tour</span></a>
                     </li>

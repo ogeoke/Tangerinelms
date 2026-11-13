@@ -1007,24 +1007,6 @@
         initCourseDocuments();
         pageLists(document);
         document.addEventListener('click', viewToggle);
-
-        // "Request Help" outside the sidebar: the sidebar's Help Desk link (#_HELPDESK) opens the modal,
-        // so reuse it; without it the user has no Help Desk access and the shortcut goes.
-        var helpdesk = function () {
-            return document.getElementById('_HELPDESK');
-        };
-        document.querySelectorAll('[data-og-open-helpdesk]').forEach(function (b) {
-            if (!helpdesk()) {
-                (b.closest('li') || b).remove();
-            }
-        });
-        document.addEventListener('click', function (e) {
-            var b = e.target.closest('[data-og-open-helpdesk]');
-            if (b && helpdesk()) {
-                e.preventDefault();
-                helpdesk().click();
-            }
-        });
     }
 
     if (document.readyState === 'loading') {

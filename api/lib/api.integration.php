@@ -9,6 +9,8 @@ require_once _base_ . '/api/lib/lib.api.php';
  * POST /api/ecms/webhook  events from Gov ECMS, authenticated by their signature
  * GET  /api/courses       the course list of a ministry for Gov PMS, authenticated by a 1Gov SSO token (the user's ministry only)
  * GET  /api/courses/categories  the categories of those courses, for a category filter (same authentication)
+ * POST /api/courses/{course_id}/assignments  a supervisor assigns that course to a learner of their ministry (same authentication;
+ *                         the signed-in user is the supervisor)
  */
 class Integration_API extends API
 {
@@ -33,6 +35,8 @@ class Integration_API extends API
                 return $this->courses($params);
             case 'courseCategories':
                 return $this->courseCategories();
+            case 'assignCourse':
+                return $this->assignCourse($params);
             default:
                 return $this->failure(404, 'The requested API method is not available.');
         }
@@ -175,6 +179,76 @@ class Integration_API extends API
         return ['success' => true, 'categories' => $categories];
     }
 
+    /**
+     * The learner is enrolled at once (201), or at their first 1Gov sign-in when they have no LMS account yet (202), and is sent the
+     * enrolment email naming the supervisor. Assigning a course again changes nothing and sends nothing (200).
+     */
+    private function assignCourse(array $params): array
+    {
+        require_once _lms_ . '/lib/lib.pms_assignment.php';
+
+        $ministry = $this->callerMinistry();
+        if (isset($ministry['success'])) {
+            return $ministry;
+        }
+        [$idOrg, $tenant, $caller] = $ministry;
+
+        $body = json_decode((string) $this->request->getContent(), true);
+        if (!is_array($body)) {
+            return $this->failure(400, 'The body must be a JSON object');
+        }
+        $learner = is_array($body['learner'] ?? null) ? $body['learner'] : [];
+        $supervisor = is_array($body['supervisor'] ?? null) ? $body['supervisor'] : [];
+        $learnerEmail = strtolower(trim((string) ($learner['email'] ?? '')));
+        $supervisorEmail = strtolower(trim((string) ($supervisor['email'] ?? '')));
+        if (strlen($learnerEmail) > 255 || !filter_var($learnerEmail, FILTER_VALIDATE_EMAIL)) {
+            return $this->failure(400, 'learner.email must be a valid email address');
+        }
+        if ($supervisorEmail === '') {
+            return $this->failure(400, 'supervisor.email is required');
+        }
+        // the token decides who the supervisor is; the field only confirms PMS sent the token of the person assigning
+        if ($supervisorEmail !== strtolower(trim((string) ($caller['email'] ?? '')))) {
+            return $this->failure(403, 'supervisor.email must be the user the token belongs to');
+        }
+
+        $courseId = (string) ($params['course_id'] ?? '');
+        $res = ctype_digit($courseId)
+            ? sql_query('SELECT c.idCourse, c.name, c.description, c.mediumTime' . self::ministryCourses($idOrg) . ' AND c.idCourse = ' . (int) $courseId)
+            : false;
+        $course = $res ? sql_fetch_assoc($res) : false;
+        if (!$course) {
+            return $this->failure(404, 'Course not found');
+        }
+
+        $supervisorName = trim((string) ($caller['firstname'] ?? '') . ' ' . (string) ($caller['lastname'] ?? ''));
+        try {
+            [$result, $emailSent] = PmsAssignment::assign($idOrg, $tenant, $course,
+                ['email' => $learnerEmail, 'name' => (string) ($learner['name'] ?? '')],
+                ['email' => $supervisorEmail, 'name' => $supervisorName]);
+        } catch (\RuntimeException $e) {
+            \ApplicationLogger::logError('PMS assignment: ' . $e->getMessage(), ['stage' => 'pms_assignment', 'course' => $courseId]);
+
+            return $this->failure(500, 'The learner could not be enrolled');
+        }
+
+        $codes = [PmsAssignment::ENROLLED => 201, PmsAssignment::PENDING => 202];
+        http_response_code($codes[$result] ?? 200);
+
+        return [
+            'success' => true,
+            'message' => $result,
+            'assignment' => [
+                'course_id' => (string) $course['idCourse'],
+                'course_title' => $course['name'],
+                'learner_email' => $learnerEmail,
+                'assigned_by' => ['email' => $supervisorEmail, 'name' => $supervisorName !== '' ? $supervisorName : null],
+                'enrolled' => in_array($result, [PmsAssignment::ENROLLED, PmsAssignment::ALREADY_ENROLLED], true),
+                'email_sent' => $emailSent,
+            ],
+        ];
+    }
+
     /** FROM/WHERE of the courses a ministry offers (Available or Confirmed), with their category as cat */
     private static function ministryCourses(int $idOrg): string
     {
@@ -193,7 +267,7 @@ class Integration_API extends API
     }
 
     /**
-     * @return array [LMS org id, 1Gov tenant id] of the ministry the caller may read, or a failure response
+     * @return array [LMS org id, 1Gov tenant id, the 1Gov user of the token] of the ministry the caller may read, or a failure response
      *
      * Only a 1Gov SSO token is accepted: the ministry comes from the signed-in user, so a caller cannot ask for
      * another ministry's courses (a service token would let it name any ministry).
@@ -216,7 +290,7 @@ class Integration_API extends API
         $tenant = (string) ($user['tenantId'] ?? '');
         $idOrg = $tenant !== '' ? (int) $sso->getOrgIdByTenantId($tenant) : 0;
 
-        return $idOrg > 0 ? [$idOrg, $tenant] : $this->failure(403, 'This ministry is not set up on the LMS');
+        return $idOrg > 0 ? [$idOrg, $tenant, $user] : $this->failure(403, 'This ministry is not set up on the LMS');
     }
 
     private function failure(int $status, string $message): array

@@ -228,11 +228,11 @@ class Learning_Pdf extends Learning_Object
             }
 
             $rule = $mode === 'open' ? '' : ($mode === 'percent' ? 'View at least ' . $percent . '% of the pages to complete it.' : 'View every page to complete it.');
-            // PDF.js ships as ES modules; pdf.js imports them by these absolute, file-versioned URLs
+            // PDF.js ships as ES modules (kept as .js: some servers send .mjs as octet-stream, which browsers refuse to run as a module); pdf.js imports them by these absolute, file-versioned URLs
             $pdfjs = static fn (string $file) => Tangerine365\lib\Get::abs_path('base') . 'addons/pdfjs/' . $file . '?v=' . filemtime(_base_ . '/addons/pdfjs/' . $file);
             $viewer = '<div class="og-pdf" id="og-pdf"'
                 . ' data-src="' . $e(self::fileUrl($row['path'])) . '"'
-                . ' data-lib="' . $e($pdfjs('pdf.min.mjs')) . '" data-worker="' . $e($pdfjs('pdf.worker.min.mjs')) . '"'
+                . ' data-lib="' . $e($pdfjs('pdf.min.js')) . '" data-worker="' . $e($pdfjs('pdf.worker.min.js')) . '"'
                 . ' data-progress-url="' . ($idReference !== false ? 'index.php?modname=pdf&amp;op=progress' : '') . '"'
                 . ' data-reference="' . (int) $idReference . '" data-signature="' . $e(Util::getSignature()) . '"'
                 . ' data-mode="' . $mode . '" data-completed="' . ($completed ? '1' : '0') . '"'

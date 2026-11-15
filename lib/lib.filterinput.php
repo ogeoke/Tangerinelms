@@ -78,16 +78,19 @@ class FilterInput
                     // Разрешить iFrame для YOUTUBE & VIMEO!!!!!!!!!!!!!!!!!!!!!
                     $config->set('HTML.SafeIframe', true);
                     $config->set('URI.SafeIframeRegexp', '%^(https?:)?//(www\.youtube(?:-nocookie)?\.com/embed/|player\.vimeo\.com/video/)%'); //allow YouTube and Vimeo
-                    // This line is important allow iframe in allowed elements or it will not work
-                    $config->set('HTML.AllowedElements', array('iframe'));// <-- IMPORTANT
-                    $config->set('HTML.AllowedAttributes','iframe@src,iframe@allowfullscreen');
+                    // HTML5 media: HTMLPurifier only knows HTML4, so a video or audio added in the editor (HTML page
+                    // learning objects, ...) was silently dropped on save. src goes through the normal URI checks.
+                    $media = ['video', 'audio', 'source'];
+                    $mediaAttributes = ['video.src', 'video.poster', 'video.controls', 'video.width', 'video.height', 'video.preload', 'video.muted', 'video.loop', 'video.playsinline',
+                        'audio.src', 'audio.controls', 'audio.preload', 'audio.muted', 'audio.loop', 'source.src', 'source.type'];
 
+                    // This line is important allow iframe in allowed elements or it will not work
+                    $elements = array_merge(['iframe'], $media); // <-- IMPORTANT
+                    $attributes = array_merge(['iframe.src', 'iframe.allowfullscreen'], $mediaAttributes);
 
                     if (count($this->getWhitelist('tag')) > 0) {
                         $default = $this->getHtmlPurifierDefaultElements(); // this has to be the first thing to be setup!
-                        $allowed = array_unique(array_merge($default, $this->getWhitelist('tag')));
-                        $allowed[] = 'iframe';
-                        $config->set('HTML.AllowedElements', $allowed);
+                        $elements = array_unique(array_merge($default, $this->getWhitelist('tag'), $elements));
                         if (in_array('object', $this->getWhitelist('tag'))) {
                             $config->set('HTML.SafeObject', true);
                             $config->set('Output.FlashCompat', true);
@@ -96,12 +99,22 @@ class FilterInput
 
                     if (count($this->getWhitelist('attrib')) > 0) {
                         $default = $this->getHtmlPurifierDefaultAttributes();
-                        $allowed = array_unique(array_merge($default, $this->getWhitelist('attrib')));
-                        $config->set('HTML.AllowedAttributes', $allowed);
+                        $attributes = array_unique(array_merge($default, $this->getWhitelist('attrib'), $mediaAttributes));
                     }
+                    $config->set('HTML.AllowedElements', array_values($elements));
+                    $config->set('HTML.AllowedAttributes', array_values($attributes));
+                    $config->set('HTML.DefinitionID', 'tangerine-html5-media');
+                    $config->set('HTML.DefinitionRev', 1);
 
                     $config->set('HTML.TidyLevel', 'none');
                     $config->set('Cache.SerializerPath', _files_ . '/cache/twig');
+                    if ($def = $config->maybeGetRawHTMLDefinition()) {
+                        $mediaAttr = ['src' => 'URI', 'width' => 'Length', 'height' => 'Length', 'preload' => 'Enum#auto,metadata,none',
+                            'controls' => 'Bool', 'muted' => 'Bool', 'loop' => 'Bool'];
+                        $def->addElement('video', 'Block', 'Optional: (source, Flow) | (Flow, source) | Flow', 'Common', $mediaAttr + ['poster' => 'URI', 'playsinline' => 'Bool']);
+                        $def->addElement('audio', 'Block', 'Optional: (source, Flow) | (Flow, source) | Flow', 'Common', $mediaAttr);
+                        $def->addElement('source', 'Block', 'Flow', 'Common', ['src' => 'URI', 'type' => 'Text']);
+                    }
                     $this->htmlpurifier = new HTMLPurifier($config);
 
                 break;

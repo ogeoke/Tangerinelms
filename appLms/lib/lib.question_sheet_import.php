@@ -25,49 +25,49 @@ class QuestionSheetImport
                 'columns' => ['Category (Optional)', 'Question', 'Correct Answer', 'Wrong Answer 1', 'Wrong Answer 2', 'Wrong Answer 3', 'Wrong Answer 4', 'Wrong Answer 5', 'Shuffle Answers (Y/N)', 'Points', 'Feedback for Correct Answer', 'Feedback for Wrong Answers', 'Difficulty (1-5)'],
                 'required' => ['question', 'correct answer'],
                 'example' => ['', 'Example: What is the capital of France?', 'Paris', 'London', 'Madrid', 'Rome', '', '', 'Y', '1', 'Well done.', 'Try again.', '3'],
-                'help' => 'One correct answer and up to five wrong answers.',
+                'help' => 'One correct answer and up to five wrong answers. Points are whole numbers.',
             ],
             'multiple' => [
                 'label' => 'Multiple choice (one or more correct answers)', 'quest' => 'choice_multiple',
                 'columns' => ['Category (Optional)', 'Question', 'Answer 1', 'Answer 2', 'Answer 3', 'Answer 4', 'Answer 5', 'Answer 6', 'Correct Answers', 'Shuffle Answers (Y/N)', 'Points for Each Correct Answer', 'Penalty for Each Wrong Answer', 'Difficulty (1-5)'],
                 'required' => ['question', 'correct answers'],
                 'example' => ['', 'Example: Which of these are fruits?', 'Apple', 'Carrot', 'Banana', 'Potato', '', '', '1,3', 'Y', '1', '0', '3'],
-                'help' => 'Up to six answers. In "Correct Answers" write the numbers of the right answers, separated by commas (1,3 = Answer 1 and Answer 3).',
+                'help' => 'Up to six answers. In "Correct Answers" write the numbers of the right answers, separated by commas (1,3 = Answer 1 and Answer 3). Points are whole numbers.',
             ],
             'association' => [
                 'label' => 'Association (match the pairs)', 'quest' => 'associate',
                 'columns' => ['Category (Optional)', 'Question', 'Left 1', 'Right 1', 'Left 2', 'Right 2', 'Left 3', 'Right 3', 'Left 4', 'Right 4', 'Left 5', 'Right 5', 'Left 6', 'Right 6', 'Shuffle (Y/N)', 'Points for Each Pair', 'Difficulty (1-5)'],
                 'required' => ['question'],
                 'example' => ['', 'Example: Match each country with its capital.', 'France', 'Paris', 'Spain', 'Madrid', 'Italy', 'Rome', '', '', '', '', '', '', 'Y', '1', '3'],
-                'help' => 'Up to six pairs. Each "Left" item belongs with the "Right" item of the same number. At least two pairs.',
+                'help' => 'Up to six pairs. Each "Left" item belongs with the "Right" item of the same number. At least two pairs. Points are whole numbers.',
             ],
             'inline' => [
                 'label' => 'Inline choice (a gap in the sentence)', 'quest' => 'inline_choice',
                 'columns' => ['Category (Optional)', 'Question', 'Correct Answer', 'Wrong Answer 1', 'Wrong Answer 2', 'Wrong Answer 3', 'Wrong Answer 4', 'Wrong Answer 5', 'Shuffle Answers (Y/N)', 'Points', 'Difficulty (1-5)'],
                 'required' => ['question', 'correct answer'],
                 'example' => ['', 'Example: The sun rises in the [answer].', 'East', 'West', 'North', '', '', '', 'Y', '1', '3'],
-                'help' => 'Write [answer] once in the question, where the learner picks from a list.',
+                'help' => 'Write [answer] once in the question, where the learner picks from a list. Points are whole numbers.',
             ],
             'text' => [
                 'label' => 'Text entry (the learner types the answer)', 'quest' => 'text_entry',
                 'columns' => ['Category (Optional)', 'Question', 'Correct Answer', 'Points', 'Feedback', 'Difficulty (1-5)'],
                 'required' => ['question', 'correct answer'],
                 'example' => ['', 'Example: What is 2 + 2 (in words)?', 'four', '1', '', '3'],
-                'help' => 'One short correct answer. Capital letters do not matter.',
+                'help' => 'One short correct answer. Capital letters do not matter. Points are whole numbers.',
             ],
             'extended' => [
                 'label' => 'Extended text (a long written answer, marked by hand)', 'quest' => 'extended_text',
                 'columns' => ['Category (Optional)', 'Question', 'Points', 'Difficulty (1-5)'],
                 'required' => ['question'],
                 'example' => ['', 'Example: Describe how you would welcome a new colleague.', '5', '3'],
-                'help' => 'The learner writes a free answer; you give the points afterwards.',
+                'help' => 'The learner writes a free answer; you give the points afterwards. Points are whole numbers.',
             ],
             'upload' => [
                 'label' => 'Upload file (the learner uploads a document)', 'quest' => 'upload',
                 'columns' => ['Category (Optional)', 'Question', 'Points', 'Difficulty (1-5)'],
                 'required' => ['question'],
                 'example' => ['', 'Example: Upload your signed code of conduct.', '5', '3'],
-                'help' => 'The learner uploads a file; you give the points afterwards.',
+                'help' => 'The learner uploads a file; you give the points afterwards. Points are whole numbers.',
             ],
             'title' => [
                 'label' => 'Title (a heading between questions)', 'quest' => 'title',
@@ -453,11 +453,12 @@ class QuestionSheetImport
             return $default;
         }
         $value = str_replace(',', '.', $value);
-        if (!is_numeric($value) || (float)$value < 0) {
-            throw new \InvalidArgumentException('"' . $column . '" must be a number, 0 or more (found "' . $value . '").');
+        // the LMS keeps a score as a whole number (the column has no decimals), so a half point would be lost silently
+        if (!is_numeric($value) || (float)$value < 0 || (float)$value != floor((float)$value)) {
+            throw new \InvalidArgumentException('"' . $column . '" must be a whole number, 0 or more (found "' . $value . '").');
         }
 
-        return round((float)$value, 2);
+        return (float)$value;
     }
 
     private function difficulty(string $value): int

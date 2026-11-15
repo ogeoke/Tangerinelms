@@ -78,6 +78,15 @@ namespace {
         $db->query($ddl);
     }
 
+    if (!class_exists('Validator')) {
+        class Validator
+        {
+            public static function allowMarkup($field)
+            {
+            }
+        }
+    }
+
     function sql_query($sql)
     {
         global $db;

@@ -187,8 +187,7 @@ namespace {
     }
     fclose($csv);
     $lines = (new qformat_csv($file))->readQuestions();
-    check('empty and question-less rows are skipped, a short row is read', is_array($lines) && !isset($lines['error']) && substr_count(implode('', $lines), "{
-") === 4, $lines);
+    check('empty and question-less rows are skipped, a short row is read', is_array($lines) && !isset($lines['error']) && substr_count(implode('', $lines), '{' . chr(10)) === 4, $lines);
     $questions = gift(array_map('rtrim', $lines));
     check('four questions come out of the GIFT reader', count($questions) === 4);
     $by = [];

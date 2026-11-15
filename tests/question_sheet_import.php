@@ -41,7 +41,7 @@ function sql_escape_string($s) { global $db; return $db->real_escape_string((str
 
 foreach ([
     'CREATE TABLE lms_testquest (idQuest INT AUTO_INCREMENT PRIMARY KEY, idTest INT, idCategory INT DEFAULT 0, type_quest VARCHAR(255), title_quest TEXT, difficult INT DEFAULT 3, time_assigned INT DEFAULT 0, sequence INT DEFAULT 0, page INT DEFAULT 1, shuffle TINYINT DEFAULT 0)',
-    'CREATE TABLE lms_testquestanswer (idAnswer INT AUTO_INCREMENT PRIMARY KEY, idQuest INT, is_correct INT DEFAULT 0, answer TEXT, comment TEXT, score_correct DOUBLE DEFAULT 0, score_incorrect DOUBLE DEFAULT 0)',
+    'CREATE TABLE lms_testquestanswer (idAnswer INT AUTO_INCREMENT PRIMARY KEY, idQuest INT, is_correct INT DEFAULT 0, answer TEXT, comment TEXT, score_correct FLOAT(53,0) DEFAULT 0, score_incorrect FLOAT(53,0) DEFAULT 0)',
     'CREATE TABLE lms_testquestanswer_associate (idAnswer INT AUTO_INCREMENT PRIMARY KEY, idQuest INT, answer TEXT)',
     'CREATE TABLE lms_quest_category (idCategory INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(255), author INT DEFAULT 0)',
 ] as $ddl) {
@@ -155,6 +155,10 @@ foreach ($types as $key => $def) {
     $r = $import->import($tmp . '/tpl_' . $key . '.csv', 'csv', $key, 1);
     check($key . ': the template as it is adds nothing and skips only its example', ($r['added'] ?? -1) === 0 && ($r['examples'] ?? 0) === 1 && ($r['failed'] ?? []) === [], $r);
 }
+$r = $import->import(csvFile('half.csv', [header_of('single'), row_of('single', ['Question' => 'Half', 'Correct Answer' => 'a', 'Wrong Answer 1' => 'b', 'Points' => '1,5']), row_of('single', ['Question' => 'Whole', 'Correct Answer' => 'a', 'Wrong Answer 1' => 'b', 'Points' => '2.0'])]), 'csv', 'single', 77, true);
+check('half points are refused (the LMS keeps whole points), 2.0 is read as 2', $r['added'] === 1 && count($r['failed']) === 1 && stripos($r['failed'][0]['reason'], 'whole number') !== false, $r);
+$db->query('DELETE FROM lms_testquestanswer');
+$db->query('DELETE FROM lms_testquest');
 check('no question was written by the templates', rows('SELECT COUNT(*) c FROM lms_testquest')[0]['c'] === '0');
 check('an unknown template gives nothing', QuestionSheetImport::template('nope') === '');
 
@@ -186,7 +190,7 @@ check('and the category "Safety" is reused, not created again', rows("SELECT COU
 echo "\nMultiple choice\n";
 $f = csvFile('multi.csv', [
     header_of('multiple'),
-    row_of('multiple', ['Question' => 'Fruits?', 'Answer 1' => 'Apple', 'Answer 2' => 'Carrot', 'Answer 3' => 'Banana', 'Correct Answers' => '1, 3', 'Points for Each Correct Answer' => '1,5', 'Penalty for Each Wrong Answer' => '0.5']),
+    row_of('multiple', ['Question' => 'Fruits?', 'Answer 1' => 'Apple', 'Answer 2' => 'Carrot', 'Answer 3' => 'Banana', 'Correct Answers' => '1, 3', 'Points for Each Correct Answer' => '3', 'Penalty for Each Wrong Answer' => '1']),
     row_of('multiple', ['Question' => 'Bad key', 'Answer 1' => 'a', 'Answer 2' => 'b', 'Correct Answers' => '3']),
     row_of('multiple', ['Question' => 'No key', 'Answer 1' => 'a', 'Answer 2' => 'b', 'Correct Answers' => '']),
     row_of('multiple', ['Question' => 'One answer', 'Answer 1' => 'a', 'Correct Answers' => '1']),
@@ -195,7 +199,7 @@ $r = $import->import($f, 'csv', 'multiple', 5, true);
 check('one added, three refused', $r['added'] === 1 && count($r['failed']) === 3, $r);
 $q = rows("SELECT * FROM lms_testquest WHERE type_quest = 'choice_multiple'");
 $a = rows('SELECT * FROM lms_testquestanswer WHERE idQuest = ' . $q[0]['idQuest'] . ' ORDER BY idAnswer');
-check('answers 1 and 3 are correct with 1.5 points, the wrong one costs 0.5', count($a) === 3 && $a[0]['is_correct'] === '1' && (float)$a[0]['score_correct'] === 1.5 && $a[1]['is_correct'] === '0' && (float)$a[1]['score_incorrect'] === 0.5 && $a[2]['is_correct'] === '1', $a);
+check('answers 1 and 3 are correct with 3 points, the wrong one costs 1', count($a) === 3 && $a[0]['is_correct'] === '1' && (float)$a[0]['score_correct'] === 3.0 && $a[1]['is_correct'] === '0' && (float)$a[1]['score_incorrect'] === 1.0 && $a[2]['is_correct'] === '1', $a);
 
 echo "\nAssociation\n";
 $f = csvFile('assoc.csv', [

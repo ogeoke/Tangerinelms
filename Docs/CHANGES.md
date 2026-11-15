@@ -13,7 +13,7 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 **Where.** `appLms/modules/question/class.question.php` (`QuestionRaw::setCategoryFromName`, `Question::importFromRaw`), `class.extended_text.php` (new `importFromRaw`), `format.gift.php`, `format.csv.php`, `appLms/modules/quest_bank/quest_bank.php`. **Database.** No change. **Audit log.** No change. **Go-live.** Nothing to run.
 
-**Tested.** `php tests/question_import_fixes.php` (scratch MySQL): 17 checks; the same test run against the unrepaired code fails 7 of them (categories, the answers of a multiple-answer question, the junk rows, the extended text row, the title). `tests/question_sheet_import.php` still passes. **Not tested:** the question bank import screen in the browser, SQL Server, a real GIFT file of a teacher.
+**Tested.** `php tests/question_import_fixes.php` (scratch MySQL): 17 checks; the same test run against the unrepaired code fails 7 of them (categories, the answers of a multiple-answer question, the junk rows, the extended text row, the title). `tests/question_sheet_import.php` still passes. **Tested in the browser (local site):** the question bank import with a GIFT file (a multiple choice question with four answers and two correct, an extended text question with its score row) and with a CSV (apostrophe, `=`, braces, `#`, `~`, a short row, an empty row): all as expected. **Not tested:** SQL Server, a real GIFT file of a teacher. Seen on the way and not changed: a `$CATEGORY:` line followed by an empty line in a GIFT file makes a title question named after the category, and the question bank import does not create categories.
 
 ## 2026-11-15 — Test questions: upload many questions of every type from a CSV or Excel file
 
@@ -23,7 +23,9 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 **Texts.** The screens of this part are in English in the template files, as the rest of the test import screen was. **Go-live.** Nothing to run. **Not imported:** page break (add it in the test) and the numerical type (not available in the test screens).
 
-**Tested.** `php tests/question_sheet_import.php` (scratch MySQL): 50 checks for the eight templates, every type's rows and answers, points/penalty, categories, order and page breaks, `.xlsx`, `;` and Windows-encoded CSV, refusals, and that a row that fails leaves no half question. The Import page template renders. **Not tested:** the screens in the browser (the browser pane could not open the local site), a real Excel-saved file, SQL Server, a phone layout.
+**Points are whole numbers.** The LMS keeps a score in a column without decimals (a half point is lost), so the upload refuses "1,5" with a clear message instead of rounding it silently; "2.0" is read as 2.
+
+**Tested.** `php tests/question_sheet_import.php` (scratch MySQL): 50 checks for the eight templates, every type's rows and answers, points/penalty, categories, order and page breaks, `.xlsx`, `;` and Windows-encoded CSV, refusals, and that a row that fails leaves no half question. The Import page template renders. **Tested in the browser (local site):** the Import screen (type choice, columns, template link), the template download (CSV, right file name), and a real upload of a multiple choice file with one good row, one bad row and the example row: the success and the warning messages show, the question appears in the test with its answers and points. **Not tested:** a real Excel-saved file (.xlsx made by Excel), SQL Server, a phone layout.
 
 ## 2026-11-06 — Manager Tools: team page with one table, tables and fields like the rest of the LMS
 

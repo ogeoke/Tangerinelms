@@ -394,6 +394,7 @@ $titles = [
     numVarFields: <?php echo $num_var_fields; ?>,
     perms: {
       mod_user: <?php echo $permissions['mod_user'] ? 'true' : 'false'; ?>,
+      reset_pwd: <?php echo $permissions['mod_user'] && !is1Gov() ? 'true' : 'false'; ?>,
       del_user: <?php echo $permissions['del_user'] && !Tangerine365\lib\Get::cfg('demo_mode') ? 'true' : 'false'; ?>,
       associate_user: <?php echo $permissions['associate_user'] ? 'true' : 'false'; ?>
     },

@@ -4969,11 +4969,13 @@ body.theme-1gov table.og-cert-cards tbody td.og-cert-cards__actions {
     border-top: 1px solid var(--og-border) !important;
 }
 body.theme-1gov table.og-cert-cards tbody td.og-cert-cards__actions::before { display: none; }
-body.theme-1gov table.og-cert-cards .cert-actions { display: inline-flex; flex-wrap: wrap; gap: .5rem; }
+/* download and share groups join the cell's single row: same gap, same line, no stacked-group margin */
+body.theme-1gov table.og-cert-cards .cert-actions { display: contents; }
 body.theme-1gov table.og-cert-cards .cert-btn {
     display: inline-flex;
     align-items: center;
     gap: .375rem;
+    box-sizing: border-box; /* <a> and <button> share one height */
     height: 2rem;
     padding: 0 .75rem;
     border: 1px solid var(--og-border);
@@ -4993,6 +4995,8 @@ body.theme-1gov table.og-cert-cards .cert-actions .cert-btn:first-child:hover,
 body.theme-1gov table.og-cert-cards .cert-actions .cert-btn:first-child:focus-visible { color: #fff; filter: brightness(.95); }
 body.theme-1gov table.og-cert-cards .cert-btn--share { color: var(--og-muted-foreground); }
 body.theme-1gov table.og-cert-cards td.dataTables_empty { display: block; grid-column: 1 / -1; }
+/* the meta-certificate note under the table: body copy size, not the base theme's 16px */
+body.theme-1gov .cert-page .cert-note { font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
 @media (max-width: 575.98px) {
     body.theme-1gov table.og-cert-cards tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -5792,31 +5796,47 @@ body.theme-1gov .og-loedit .TabView_tabspace .TabElemDefault_active .TabView_hot
 body.theme-1gov .og-loedit .TabView_tabspace .TabView_hotspot:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
 body.theme-1gov .og-loedit .TabView_content { padding: 0 !important; border: 0 !important; background: none !important; }
 
-/* prerequisites tree (TreeView in selector mode): a plain list with checkboxes, names as text, not green pills */
-body.theme-1gov .og-loedit .panel-treeview { margin: 0; border: 1px solid var(--og-border-subtle) !important; border-radius: var(--og-radius) !important; box-shadow: none !important; overflow: hidden; }
-body.theme-1gov .og-loedit .panel-treeview .panel-heading { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem !important; border-bottom: 1px solid var(--og-border-subtle) !important; background: var(--og-muted) !important; }
-body.theme-1gov .og-loedit .panel-treeview table { margin: 0 !important; }
-body.theme-1gov .og-loedit .panel-treeview table > tbody > tr > td { display: flex; align-items: center; gap: .375rem; padding: .375rem .75rem !important; border-top: 1px solid var(--og-border-subtle) !important; background: var(--lom-surface) !important; }
-body.theme-1gov .og-loedit .panel-treeview table > tbody > tr:first-child > td { border-top: 0 !important; }
-body.theme-1gov .og-loedit .panel-treeview table > tbody > tr:hover > td { background: color-mix(in srgb, var(--og-muted) 45%, var(--lom-surface)) !important; }
-body.theme-1gov .og-loedit .panel-treeview .TreeViewImage { flex: none; width: auto; max-height: 1.125rem; opacity: .7; }
-body.theme-1gov .og-loedit .panel-treeview .TreeItem {
+/* legacy TreeView (prerequisites, course selector of Copy subscriptions, ...): a plain list with checkboxes, names as text, not green pills */
+body.theme-1gov .panel-treeview { margin: 0; border: 1px solid var(--og-border-subtle) !important; border-radius: var(--og-radius) !important; box-shadow: none !important; overflow: hidden; }
+body.theme-1gov .panel-treeview .panel-heading { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem !important; border-bottom: 1px solid var(--og-border-subtle) !important; background: var(--og-muted) !important; }
+body.theme-1gov .panel-treeview table { margin: 0 !important; }
+body.theme-1gov .panel-treeview table > tbody > tr > td { display: flex; align-items: center; gap: .375rem; padding: .375rem .75rem !important; border-top: 1px solid var(--og-border-subtle) !important; background: var(--lom-surface, var(--og-card)) !important; }
+body.theme-1gov .panel-treeview table > tbody > tr:first-child > td { border-top: 0 !important; }
+body.theme-1gov .panel-treeview table > tbody > tr:hover > td { background: color-mix(in srgb, var(--og-muted) 45%, var(--lom-surface, var(--og-card))) !important; }
+body.theme-1gov .panel-treeview .TreeViewImage { flex: none; width: auto; max-height: 1.125rem; opacity: .7; }
+body.theme-1gov .panel-treeview .TreeItem {
   flex: 1 1 auto; min-width: 0; height: auto !important; min-height: 2rem; padding: .25rem .375rem !important; border: 0 !important; border-radius: var(--og-radius-md, .5rem) !important;
   background: transparent none !important; color: var(--og-foreground) !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium) !important;
   text-align: left; white-space: normal; box-shadow: none !important; cursor: pointer;
 }
-body.theme-1gov .og-loedit .panel-treeview .TreeItem:hover { background: var(--og-muted) !important; }
-body.theme-1gov .og-loedit .panel-treeview .TreeItem:disabled, body.theme-1gov .og-loedit .panel-treeview .TreeItem[disabled] { color: var(--og-muted-foreground) !important; font-style: italic; cursor: default; }
-body.theme-1gov .og-loedit .panel-treeview .TreeViewOpExpandCorner,
-body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOpExpand"],
-body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOpCollapse"] {
+body.theme-1gov .panel-treeview .TreeItem:hover { background: var(--og-muted) !important; }
+body.theme-1gov .panel-treeview .TreeItem:disabled, body.theme-1gov .panel-treeview .TreeItem[disabled] { color: var(--og-muted-foreground) !important; font-style: italic; cursor: default; }
+body.theme-1gov .panel-treeview .TreeViewOpExpandCorner,
+body.theme-1gov .panel-treeview [class*="TreeViewOpExpand"],
+body.theme-1gov .panel-treeview [class*="TreeViewOpCollapse"] {
   flex: none; width: 1.5rem !important; height: 1.5rem !important; padding: 0 !important; border: 0 !important; border-radius: var(--og-radius-sm, .375rem) !important; box-shadow: none !important; cursor: pointer;
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / 1rem no-repeat !important;
 }
 /* expanded folders carry treeview_docompress_* (clicking closes them; 1gov-theme.js swaps it in the page): the
    chevron points down. The name, not the class, since the class is drawn once by the server. */
-body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOp"][name*="docompress"] { transform: rotate(90deg); }
-body.theme-1gov .og-loedit .panel-treeview [class*="TreeViewOp"]:hover { background-color: var(--og-muted) !important; }
+body.theme-1gov .panel-treeview [class*="TreeViewOp"][name*="docompress"] { transform: rotate(90deg); }
+body.theme-1gov .panel-treeview [class*="TreeViewOp"]:hover { background-color: var(--og-muted) !important; }
+/* the selected node: a soft highlight, not the legacy solid pill */
+body.theme-1gov .panel-treeview .TreeItemSelected {
+  height: auto !important; min-height: 2rem; padding: .25rem .5rem !important; border: 0 !important; border-radius: var(--og-radius-md, .5rem) !important; box-shadow: none !important;
+  background: var(--og-primary-soft, color-mix(in srgb, var(--og-primary) 12%, #fff)) none !important; color: var(--og-primary-text, var(--og-primary)) !important;
+  font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-semibold) !important; text-align: left;
+}
+/* course selector search (lib.course.php loadCourseSelector): "children too" option, name box and the legacy 16px image button as one row */
+body.theme-1gov .quick_search_form:has(#c_filter_name) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: .75rem 0 1rem !important; }
+body.theme-1gov .quick_search_form:has(#c_filter_name) > div { display: flex; align-items: center; gap: .5rem; margin: 0; }
+body.theme-1gov .quick_search_form:has(#c_filter_name) label { margin: 0; font-size: var(--og-text-sm); font-weight: var(--og-weight-normal, 400); color: var(--og-foreground); }
+body.theme-1gov .quick_search_form #c_filter_name { width: 18rem; max-width: 100%; height: 2.25rem; margin: 0; padding: 0 .625rem; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--og-card); font-size: var(--og-text-sm); }
+body.theme-1gov .quick_search_form #c_filter_set {
+  width: auto !important; height: 2.25rem !important; margin: 0 !important; padding: 0 .875rem !important; text-indent: 0 !important; overflow: visible;
+  border: 1px solid var(--og-primary) !important; border-radius: var(--og-radius) !important; background: var(--og-primary) none !important;
+  color: #fff !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium) !important; box-shadow: none !important;
+}
 
 /* tables (Table helper) */
 body.theme-1gov .og-loedit .table-responsive { margin: 0; border: 0; }
@@ -5878,30 +5898,34 @@ body.theme-1gov .og-loedit #forma-uploader .fd-middle-wrapper::before {
 body.theme-1gov .og-loedit #forma-uploader .fd-middle-wrapper span:first-child { font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); color: var(--og-foreground); text-transform: none; }
 body.theme-1gov .og-loedit #forma-uploader .fd-middle-wrapper span:last-child { font-size: var(--og-text-xs); }
 
-/* Manage access (admin layout): the selector's tabs and tables follow the same look */
-body.theme-1gov .og-loedit--access #multiuserselector_tab .nav-pills { display: inline-flex; gap: 2px; margin: 0 0 1rem; padding: 3px; border-radius: var(--og-radius); background: var(--og-muted); }
-body.theme-1gov .og-loedit--access #multiuserselector_tab .nav-pills > li > a { padding: .4375rem 1rem; border-radius: calc(var(--og-radius) - 2px); color: var(--og-muted-foreground); font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
-body.theme-1gov .og-loedit--access #multiuserselector_tab .nav-pills > li.active > a,
-body.theme-1gov .og-loedit--access #multiuserselector_tab .nav-pills > li > a.active { background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; }
-body.theme-1gov .og-loedit--access .tab-content.app-card_shadow { padding: 1rem; border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); background: var(--lom-surface); box-shadow: var(--og-shadow-sm); }
-body.theme-1gov .og-loedit--access .modal-footer { justify-content: flex-start; padding: 0; border: 0; background: none !important; }
-body.theme-1gov .og-loedit--access #multiuserselector_tab { margin-top: 0 !important; padding-top: 0 !important; }
-body.theme-1gov .og-loedit--access .tab-content.app-card_shadow { margin-top: 0; }
+/* The user selector (multiuserselector: course enrolment, Manage access, ...): tabs, toolbar and table in the 1Gov look */
+body.theme-1gov #multiuserselector_tab .nav-pills { display: inline-flex; gap: 2px; margin: 0 0 1rem; padding: 3px; border-radius: var(--og-radius); background: var(--og-muted); }
+body.theme-1gov #multiuserselector_tab .nav-pills > li > a { padding: .4375rem 1rem; border-radius: calc(var(--og-radius) - 2px); color: var(--og-muted-foreground); font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
+body.theme-1gov #multiuserselector_tab .nav-pills > li.active > a,
+body.theme-1gov #multiuserselector_tab .nav-pills > li > a.active { background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; }
+body.theme-1gov #multiuserselector_tab .tab-content.app-card_shadow { padding: 1rem; border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); background: var(--og-card); box-shadow: var(--og-shadow-sm); }
+body.theme-1gov #multiuserselector_tab .modal-footer { justify-content: flex-start; padding: 0; border: 0; background: none !important; }
+body.theme-1gov #multiuserselector_tab { margin-top: 0 !important; padding-top: 0 !important; }
+body.theme-1gov #multiuserselector_tab .tab-content.app-card_shadow { margin-top: 0; }
 /* the table toolbar (DataTables buttons): dark text with a white text-shadow on green read as struck through */
-body.theme-1gov .og-loedit--access .dt-button {
+body.theme-1gov #multiuserselector_tab .dt-button {
   display: inline-flex; align-items: center; height: 2.25rem; margin: 0 .375rem .375rem 0 !important; padding: 0 .875rem !important;
-  border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--lom-surface) none !important;
+  border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--og-card) none !important;
   color: var(--og-foreground) !important; text-shadow: none !important; box-shadow: none !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium) !important;
 }
-body.theme-1gov .og-loedit--access .dt-button:hover { background: var(--og-muted) !important; }
-body.theme-1gov .og-loedit--access .dt-button.disabled { opacity: .5; }
-body.theme-1gov .og-loedit--access .dataTables_filter input,
-body.theme-1gov .og-loedit--access .dataTables_length select,
-body.theme-1gov .og-loedit--access thead input {
-  height: 2.25rem; padding: 0 .625rem; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--lom-surface); font-size: var(--og-text-sm);
+body.theme-1gov #multiuserselector_tab .dt-button:hover { background: var(--og-muted) !important; }
+body.theme-1gov #multiuserselector_tab .dt-button.disabled { opacity: .5; }
+body.theme-1gov #multiuserselector_tab .dataTables_filter input,
+body.theme-1gov #multiuserselector_tab .dataTables_length select,
+body.theme-1gov #multiuserselector_tab thead input {
+  height: 2.25rem; padding: 0 .625rem; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--og-card); font-size: var(--og-text-sm);
 }
-body.theme-1gov .og-loedit--access table.dataTable thead th { font-size: var(--og-text-xs); font-weight: var(--og-weight-semibold); color: var(--og-muted-foreground); text-transform: uppercase; letter-spacing: .03em; }
-body.theme-1gov .og-loedit--access .modal-footer .form_elem_button { width: 100%; }
+body.theme-1gov #multiuserselector_tab table.dataTable thead th { font-size: var(--og-text-xs); font-weight: var(--og-weight-semibold); color: var(--og-muted-foreground); text-transform: uppercase; letter-spacing: .03em; }
+body.theme-1gov #multiuserselector_tab .modal-footer .form_elem_button { width: 100%; }
+/* room for the sort arrows (th::before/::after, 10px from the edge) so they don't sit inside the column search box */
+body.theme-1gov #multiuserselector_tab table.dataTable thead th[class*="sorting"] { padding-right: 1.75rem !important; }
+/* selected rows: DataTables paints the text white for its dark highlight; on the light green tint it vanished */
+body.theme-1gov #multiuserselector_tab table.dataTable tbody tr.selected > * { color: var(--og-foreground) !important; }
 
 @media (max-width: 640px) {
   body.theme-1gov .og-loedit .std_block { padding: 1rem !important; }

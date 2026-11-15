@@ -1621,7 +1621,7 @@ class CourseAlmsController extends AlmsController
         ];
         foreach ($fields as $field => [$label, $kind]) {
             if (!Validator::isValidField($data[$field] ?? '', $kind)) {
-                return Validator::fieldError(strip_tags($label), $kind);
+                return Validator::fieldError(strip_tags($label), $kind, $data[$field] ?? '');
             }
         }
 

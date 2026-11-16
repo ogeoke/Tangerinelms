@@ -109,7 +109,9 @@ class DashboardAdmController extends AdmController
             'upgrade_trigger' => (bool)\Tangerine365\lib\Version\VersionChecker::compareVersions(false)['upgradeTrigger'],
             'user_stats' => $this->model->getUsersStats(),
             'user_status_stats' => $this->model->getUserStatusStats(),
-            'recent_users' => $this->model->getRecentUsers(5),
+            // 1Gov: accounts come from 1Gov, so users are followed by when they last accessed the LMS, not when they registered
+            'by_access' => is1Gov(),
+            'recent_users' => $this->model->getRecentUsers(5, is1Gov()),
 
             'course_stats' => $this->model->getCoursesStats(),
             'course_months_stats' => $this->model->getCoursesMonthsStats(),
@@ -120,7 +122,7 @@ class DashboardAdmController extends AdmController
             'tenant_info' => $isTenantView && $tenantId ? $this->model->getTenantInformation($tenantId) : null,
             'system_info' => $isTenantView ? null : $this->model->getSystemInformation(),
 
-            'userdata_registrations_js' => $this->model->getUsersChartRegisterDataJS($charts_num_days),
+            'userdata_registrations_js' => $this->model->getUsersChartRegisterDataJS($charts_num_days, is1Gov() ? 'lastenter' : 'register_date'),
 
             'coursedata_subscriptions_js' => $this->model->getCoursesChartSubscriptionDataJS($charts_num_days),
 

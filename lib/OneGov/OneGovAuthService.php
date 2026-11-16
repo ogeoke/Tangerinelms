@@ -307,7 +307,7 @@ class OneGovAuthService
      * signed in, so on its own a session outlives a change of 1Gov sign-in in the same browser, and a session for one
      * tenant can be shown on another tenant's address (the tenant subdomains share the LMS), with a misleading URL.
      * - The browser now carries the token of another 1Gov user or tenant: the LMS session is ended (locally; 1Gov
-     *   is not signed out) and the page reloads, so SSO signs in the person 1Gov has signed in.
+     *   is not signed out), so the SSO step that follows in the entry point signs in the person 1Gov has signed in.
      * - The session's tenant is not the tenant of the address: redirect to the same page on the tenant's own address.
      */
     public static function enforceSessionMatchesRequest(): void
@@ -340,9 +340,10 @@ class OneGovAuthService
                     ]);
                     require_once _base_ . '/lib/lib.authenticationmanager.php';
                     \AuthenticationManager::logout();
-                    // reload the same page on this host: one leading slash, so "//other.site/..." can never leave it
-                    header('Location: /' . ltrim($uri, '/'));
-                    exit;
+                    // now a visitor: the entry point's SSO step, which runs next, signs in the person 1Gov has signed in
+                    \Tangerine365\lib\Tangerine365User::loadUserFromSession();
+
+                    return;
                 }
                 $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $cookieToken);
                 $session->save();
@@ -360,8 +361,8 @@ class OneGovAuthService
         }
         // keep the page: the part of the address from the platform folder on (appLms/..., appCore/..., index.php...)
         $page = preg_match('#/((?:appLms|appCore|appScs)/.*|index\.php.*)$#', $uri, $m) ? $m[1] : '';
-        header('Location: ' . rtrim($siteUrl, '/') . '/' . $page);
-        exit;
+        // the host is the tenant's own (from ONEGOV_BASE_URL), never taken from the request
+        \Util::jump_to(rtrim($siteUrl, '/') . '/' . $page, '', false, true);
     }
 
     /**

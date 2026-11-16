@@ -55,6 +55,15 @@ class SettingAdm extends Model
     // User options packs that make no sense on 1Gov: password rules and self-registration
     private const ONEGOV_HIDDEN_USER_PACKS = ['password', 'register'];
 
+    // 1Gov tenant admins: users sign in through 1Gov SSO and are managed there, so profile editing, login lockout,
+    // inactive-user locking and the login hint are not theirs to set; nor are server file paths or super-admin options
+    private const ONEGOV_ADMIN_HIDDEN_PARAMS = [
+        'User' => ['profile_modify', 'profile_modify_url', 'request_mandatory_fields_compilation', 'register_deleted_user',
+            'max_log_attempt', 'save_log_attempt', 'lock_inactive_users', 'inactive_user_lock_days', 'login_hint'],
+        'Advanced' => ['htmledit_image_godadmin', 'report_storage_folder'],
+    ];
+    private const ONEGOV_ADMIN_HIDDEN_ADVANCED_PACKS = ['path', 'twig_cache'];
+
     /**
      * 1Gov: Videoconference and Ecommerce are not in use for anyone; Utilities, SSO/API, LDAP and 2FA
      * (the Api_SSO and Ldap tabs) are for the base Super Administrator only, never for tenant admins or tenant-bound superadmins.
@@ -129,7 +138,8 @@ class SettingAdm extends Model
 
         //$group['suite_man'] = 'suite_man';
 
-        return array_filter($group, fn($name, $id) => !$this->isRegroupHidden($id), ARRAY_FILTER_USE_BOTH);
+        return array_filter($group, fn($name, $id) => !$this->isRegroupHidden($id)
+            && ((int) $id === MANUAL_UTILS_GROUP || (int) $id === SMS_GROUP || $this->hasVisibleSettings((int) $id)), ARRAY_FILTER_USE_BOTH);
     }
 
     public function server_info()
@@ -370,7 +380,7 @@ class SettingAdm extends Model
                 $max_size = $row['max_size'];
                 $extra_info = $row['extra_info'];
                 $i_param = ($var_name === 'client_id' && !isSpecialUser()) ? ' readonly = "readonly" ' : '';
-                if ($var_name == 'client_id' && !isSpecialUser()) {
+                if (($var_name == 'client_id' && !isSpecialUser()) || $this->isParamHidden((int) $regroup, (string) $var_name)) {
                     continue;
                 }
 
@@ -1053,7 +1063,7 @@ class SettingAdm extends Model
         $auditFailed = [];
         while (list($var_name, $value_type, $extra_info, $param_value, $pack) = sql_fetch_row($reSetting)) {
             // a hidden section is not posted: leave its values untouched instead of blanking them
-            if ($this->isPackHidden((int)$regroup, (string)$pack)) {
+            if ($this->isPackHidden((int)$regroup, (string)$pack) || $this->isParamHidden((int)$regroup, (string)$var_name)) {
                 continue;
             }
             $skip = false;
@@ -1795,12 +1805,35 @@ class SettingAdm extends Model
             if ($pack === 'google') {
                 return true;
             }
-            if (in_array($pack, ['security', 'debug'], true)) {
+            if (in_array($pack, ['security', 'debug'], true) || in_array($pack, self::ONEGOV_ADMIN_HIDDEN_ADVANCED_PACKS, true)) {
                 return !$this->isBaseSuperAdmin();
             }
         }
 
         return $group === 'User' && in_array($pack, self::ONEGOV_HIDDEN_USER_PACKS, true) && !isSuperAdmin();
+    }
+
+    private function isParamHidden(int $groupId, string $param): bool
+    {
+        return is1Gov() && !$this->isBaseSuperAdmin()
+            && in_array($param, self::ONEGOV_ADMIN_HIDDEN_PARAMS[self::NAMES[$groupId] ?? ''] ?? [], true);
+    }
+
+    // a tab is listed only when at least one of its settings would be shown
+    private function hasVisibleSettings(int $groupId): bool
+    {
+        $tenantConditions = getTenantSettingsQuery('core_setting');
+        $rows = sql_query("SELECT pack, param_name FROM " . $this->table . " WHERE regroup = '" . $groupId . "' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) $tenantConditions");
+        foreach ($rows as $row) {
+            if ($row['param_name'] === 'client_id' && !isSpecialUser()) {
+                continue;
+            }
+            if (!$this->shouldExcludePackForTenant($groupId, (string) $row['pack']) && !$this->isParamHidden($groupId, (string) $row['param_name'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function shouldExcludePackForTenant(int $groupId, string $pack): bool

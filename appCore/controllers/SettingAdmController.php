@@ -50,6 +50,9 @@ class SettingAdmController extends AdmController
         $regroup = $model->getRegroupUnit();
 
         $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        if (!isset($regroup[$active_tab]) && !empty($regroup)) {
+            $active_tab = array_key_first($regroup); // the requested tab is hidden (e.g. an empty Main Options)
+        }
         $this->render('show', [
                 'model' => $model,
                 'regroup' => $regroup,

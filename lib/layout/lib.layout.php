@@ -1170,7 +1170,7 @@ class Layout
         $totalNotifications++;
     }
 
-        $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute" style="right:10px;"></span>' : '';
+        $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute"></span>' : '';
 
         // 1Gov: with nothing to show the menu used to open as a tall empty panel; say so instead
         $emptyNotification = '';

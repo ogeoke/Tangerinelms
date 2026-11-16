@@ -70,6 +70,12 @@ SQL;
         $_menu = [];
         foreach ($menu as &$item) {
             if ((int)$item->idParent === $parent) {
+                // pages whose controllers refuse everyone else: Plugin Manager (God Admin), Privacy Policies and
+                // I/O Task (base Super Administrator only, never tenant admins)
+                if ((($item->mvc_path ?? '') === 'adm/pluginmanager/show' && !isSuperAdmin())
+                    || ((($item->mvc_path ?? '') === 'adm/privacypolicy/show' || ($item->module_name ?? '') === 'iotask') && !isBaseSuperAdmin())) {
+                    continue;
+                }
                 $item->submenu = self::buildMenuArray($menu, (int)$item->idMenu);
                 $item->role = self::role($item->of_platform, $item->module_name, $item->associated_token);
                 $item->url = self::url($item->of_platform, $item->mvc_path, $item->module_name, $item->default_op);
@@ -159,7 +165,7 @@ SQL;
             ];
         }
 
-        return $menu_items;
+        return array_values(array_filter($menu_items, fn($item) => !is1GovDisabledModule($item->module_name)));
     }
 
 

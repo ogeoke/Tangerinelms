@@ -5,7 +5,14 @@ include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 $certIcon = static function (string $name): string {
     return '<i data-lucide="' . $name . '" aria-hidden="true"></i>';
 };
-echo '<div class="cert-head"><h1 class="cert-heading">' . Lang::t('_MY_CERTIFICATE', 'certificate') . '</h1><p class="cert-subtitle">' . Lang::t('_CERT_PAGE_SUBTITLE', 'certificate') . '</p></div>';
+$onegov = use1GovBranding();
+if ($onegov) {
+    // 1Gov My Certificates (Gov Knowledge learner design, page 7)
+    echo getContentHeader('My Certificates', [['label' => 'Achievements'], ['label' => 'Certificates']], 'View your certificates and download a copy.',
+        [['label' => 'My Skills', 'url' => 'index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse', 'class' => 'btn og-btn-link', 'icon' => $certIcon('badge-check')]]);
+} else {
+    echo '<div class="cert-head"><h1 class="cert-heading">' . Lang::t('_MY_CERTIFICATE', 'certificate') . '</h1><p class="cert-subtitle">' . Lang::t('_CERT_PAGE_SUBTITLE', 'certificate') . '</p></div>';
+}
 
 $cert_columns = [
     ['key' => 'on_date', 'label' => Lang::t('_DATE'), 'className' => 'min-cell', 'sortable' => true],
@@ -18,7 +25,8 @@ $cert_columns = [
 
 // tabs
 $selected_tab = Tangerine365\lib\Get::req('current_tab', DOTY_STRING, 'cert');
-$tabs_header = '<ul class="nav nav-tabs cert-tabs" role="tablist">'
+// 1Gov: a segmented control; style_override.css styles .nav-tabs.cert-tabs with !important throughout
+$tabs_header = '<ul class="' . ($onegov ? 'nav og-cert-tabs' : 'nav nav-tabs cert-tabs') . '" role="tablist">'
     . '<li role="presentation" class="' . ($selected_tab == 'cert' ? 'active' : '') . '"><a href="#cert" aria-controls="cert" role="tab" data-toggle="tab">' . $certIcon('award') . ' <em>' . Lang::t('_CERT_TAB_CERTS', 'certificate') . '</em></a></li>'
     . '<li role="presentation" class="' . ($selected_tab == 'meta' ? 'active' : '') . '"><a href="#meta" aria-controls="meta" role="tab" data-toggle="tab">' . $certIcon('file-text') . ' <em>' . Lang::t('_CERT_TAB_META', 'certificate') . '</em></a></li>'
     . '</ul>';
@@ -31,7 +39,7 @@ $tabs_header = '<ul class="nav nav-tabs cert-tabs" role="tablist">'
             <div role="tabpanel" class="tab-pane fade in <?php echo ($selected_tab == 'cert' ? ' active show ' : '');?>" id="cert">
                 <div class="cert-card">
                 <h2 class="cert-card-title"><?php echo Lang::t('_CERT_TITLE_CERTS', 'certificate'); ?> <span id="cert-count"></span></h2>
-                <table class="table display cert-table" style="width:100%" id="mycertificates">
+                <table class="table display cert-table<?php echo $onegov ? ' og-cert-cards' : ''; ?>" style="width:100%" id="mycertificates">
                   <thead>
                     <tr><?php
                       foreach ($cert_columns as $column) {?>
@@ -46,7 +54,7 @@ $tabs_header = '<ul class="nav nav-tabs cert-tabs" role="tablist">'
             <div role="tabpanel" class="tab-pane fade in <?php echo ($selected_tab == 'meta' ? ' active show ' : '');?>" id="meta">
                     <div class="cert-card">
                     <h2 class="cert-card-title"><?php echo Lang::t('_CERT_TITLE_META', 'certificate'); ?> <span id="meta-count"></span></h2>
-                    <table class="table display cert-table" style="width:100%" id="mymetacertificates">
+                    <table class="table display cert-table<?php echo $onegov ? ' og-cert-cards' : ''; ?>" style="width:100%" id="mymetacertificates">
                     </table>
                     </div>
                     <p class="cert-note"><?php echo Lang::t('_CERT_META_NOTE', 'certificate'); ?></p>
@@ -56,6 +64,26 @@ $tabs_header = '<ul class="nav nav-tabs cert-tabs" role="tablist">'
 
 <script>
 
+// 1Gov: each certificate row is shown as a card (1gov-pages.css .og-cert-cards). Cells get their column name as a
+// label; an empty issue date reads "Not issued yet" and a missing certificate name "Certificate". Data, paging,
+// search and sorting stay with the DataTables feed.
+function ogCertCards(tableSel, nameCol) {
+    if (!<?php echo $onegov ? 'true' : 'false'; ?>) { return; }
+    var table = document.querySelector(tableSel);
+    if (!table) { return; }
+    var labels = [].map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+        var cells = tr.querySelectorAll('td');
+        if (cells.length < 2) { return; } // the empty-state row
+        cells.forEach(function (td, i) {
+            td.setAttribute('data-label', i === 0 ? 'Issued on' : (labels[i] || ''));
+            if (i === 0 && td.textContent.trim() === '') { td.textContent = 'Not issued yet'; td.classList.add('is-muted'); }
+            if (i === nameCol && td.textContent.trim() === '') { td.textContent = 'Certificate'; }
+            else if (i > 0 && i < cells.length - 1 && td.textContent.trim() === '') { td.textContent = '\u2014'; td.classList.add('is-muted'); }
+            if (i === cells.length - 1) { td.classList.add('og-cert-cards__actions'); }
+        });
+    });
+}
 $("body").on("click", "#pdf_download", function () {
     $(this).text("<?php echo Lang::t('_DOWNLOAD'); ?>")
 });
@@ -69,7 +97,12 @@ $(function() {
                     'infoEmpty': '',
                     'sSearch': <?php echo json_encode(Lang::t('_CERT_SEARCH_CERTS', 'certificate')); ?>,
                     'searchPlaceholder': <?php echo json_encode(Lang::t('_CERT_SEARCH_CERTS_PLACEHOLDER', 'certificate')); ?>,
-                    'sEmptyTable' : '<?php echo Lang::t('_NO_CERT_AVAILABLE', 'certificate'); ?> '
+                    'sEmptyTable' : <?php echo json_encode($onegov
+                        ? '<div class="og-empty og-empty--plain"><span class="og-empty__icon">' . $certIcon('award') . '</span>'
+                          . '<p class="og-empty__title">No certificates yet</p>'
+                          . '<p class="og-empty__text">Finish a course to earn your first certificate. It will appear here, ready to download.</p>'
+                          . '<a class="btn btn-primary" href="index.php?r=lms/mycourses/show&amp;sop=unregistercourse">Go to My Courses ' . $certIcon('arrow-right') . '</a></div>'
+                        : Lang::t('_NO_CERT_AVAILABLE', 'certificate') . ' '); ?>
                  }
   var metaLanguageObj = Object.assign({}, languageObj, {
                     'sInfo' : <?php echo json_encode(Lang::t('_CERT_SHOWING_META', 'certificate')); ?>,
@@ -89,7 +122,7 @@ $(function() {
       type: "POST",
       complete: function(json) {},
     },
-    drawCallback: function () { (function c() { try { $('#cert-count').text('(' + $('#mycertificates').DataTable().page.info().recordsTotal + ')'); } catch (e) { setTimeout(c, 150); } }()); if (window.lucide) { lucide.createIcons(); } },
+    drawCallback: function () { (function c() { try { var n = $('#mycertificates').DataTable().page.info().recordsTotal; $('#cert-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) { setTimeout(c, 150); } }()); ogCertCards('#mycertificates', 3); if (window.lucide) { lucide.createIcons(); } },
     language:languageObj
   });
 
@@ -133,7 +166,7 @@ $(function() {
                     }
        }}
        ],
-       drawCallback: function () { (function c() { try { $('#meta-count').text('(' + $('#mymetacertificates').DataTable().page.info().recordsTotal + ')'); } catch (e) { setTimeout(c, 150); } }()); if (window.lucide) { lucide.createIcons(); } },
+       drawCallback: function () { (function c() { try { var n = $('#mymetacertificates').DataTable().page.info().recordsTotal; $('#meta-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) { setTimeout(c, 150); } }()); ogCertCards('#mymetacertificates', 2); if (window.lucide) { lucide.createIcons(); } },
        scrollX: false,
        autoWidth: false,
        language:metaLanguageObj
@@ -205,7 +238,7 @@ function download_certificate(id_user, id_course, id_certificate, type, id_assoc
         .then(response => response.json())
         .then(data => {
             if (!data.success) {
-                throw new Error(data.message || 'Unable to load certificate data.');
+                throw new Error(data.message || data.error || 'Unable to load certificate data.'); // the handler reports its reason in "error"
             }
 
             const templateJson = typeof data.template === 'string' ? JSON.parse(data.template) : data.template;
@@ -242,6 +275,15 @@ function download_certificate(id_user, id_course, id_certificate, type, id_assoc
                     quality: 1,
                     multiplier: scaleFactor
                 });
+
+                // a copy for the server, in the formats it still needs (Certificate storage settings)
+                if (window.CertificateStore) {
+                    CertificateStore.save({certificate_id: id_certificate, course_id: id_course, user_id: id_user, id_association: id_association}, data.store_formats, imgData, function () {
+                        const copy = new jsPDF({orientation: orientation, unit: 'px', format: [pdfWidth, pdfHeight], compress: true});
+                        copy.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+                        return copy.output('blob');
+                    }, authenticReq);
+                }
 
                 if (type === 'pdf') {
                     const pdf = new jsPDF({

@@ -77,7 +77,7 @@ final class LMSTemplateController extends TemplateController
     $fullMenu = array_merge($menu, $otherMenu);
 
     $this->render('menu', 'main-menu', [
-      'user' => $this->model->getUser(), 'menu' => $menu, 'otherMenu' => $otherMenu, 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN],
+      'user' => $this->model->getUser(), 'menu' => $menu, 'otherMenu' => $otherMenu, 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], 'profileModifyUrl' => getProfileModifyUrl(),
     ]);
   }
 
@@ -99,6 +99,9 @@ final class LMSTemplateController extends TemplateController
   private function showHelpDesk()
   {
     // Temporary solution before helpdesk refactoring.
+    if (use1GovBranding()) {
+        return; // 1Gov: Request Help opens support.1gov.ng in a new tab (menu.html.twig, onegov_main-header.html.twig)
+    }
     $user = $this->model->getUser();
     $userDetails = $this->model->getUserDetails();
     $username = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userDetails[ACL_INFO_USERID]);

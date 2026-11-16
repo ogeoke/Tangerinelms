@@ -1621,7 +1621,28 @@ class CourseAlmsController extends AlmsController
         ];
         foreach ($fields as $field => [$label, $kind]) {
             if (!Validator::isValidField($data[$field] ?? '', $kind)) {
-                return Validator::fieldError(strip_tags($label), $kind);
+                return Validator::fieldError(strip_tags($label), $kind, $data[$field] ?? '');
+            }
+        }
+
+        // the files are optional, but one that was picked must be acceptable
+        $files = ['course_logo' => Lang::t('_COURSE_LOGO', 'course'), 'course_demo' => Lang::t('_COURSE_DEMO', 'course')];
+        foreach ($files as $field => $label) {
+            $file = $_FILES[$field] ?? null;
+            if ($file === null || $file['error'] == UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $label = strip_tags($label);
+            if ($file['error'] != UPLOAD_ERR_OK) {
+                return "$label: the file could not be uploaded.";
+            }
+            $rejection = Validator::strictUploadRejection($file['tmp_name'], $file['name']);
+            $allowed = CourseAlms::UPLOAD_EXTENSIONS[$field];
+            if ($rejection === null && !Validator::validateFileExtension(strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)), $allowed)) {
+                $rejection = 'Accepted formats: ' . strtoupper(implode(', ', $allowed));
+            }
+            if ($rejection !== null) {
+                return "$label: $rejection.";
             }
         }
 
@@ -1845,6 +1866,8 @@ class CourseAlmsController extends AlmsController
 
         Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true, 'text/javascript', 'defer');
         Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true, 'text/javascript', 'defer');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate_storage.php');
+        CertificateStorage::addScript();
         Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jszip.min.js', true, true, 'text/javascript', 'defer');
         Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/FileSaver.min.js', true, true, 'text/javascript', 'defer');
 

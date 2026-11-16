@@ -4,6 +4,33 @@
 
     {% import "helper/helper.html.twig" as helper %}
 
+    {% if Util_use1GovBranding() %}
+    {# 1Gov: one panel; the same 4 latest items (block.news), "Important" said in words, titles as plain text #}
+    {% set og_title = block.data.title is empty ? Lang_translate('_DASHBOARDBLOCKNEWSLMS','dashboard') : block.data.title %}
+    <div class="{{ helper.column_class(block.type)|trim }}">
+        <section class="og-panel og-dash-list" aria-labelledby="og-dash-news-title">
+            <header class="og-panel__head">
+                <div><h2 class="og-panel__title" id="og-dash-news-title">{{ og_title }}</h2></div>
+                <div class="og-panel__actions"><a href="index.php?r=lms/news/all" class="btn btn-default btn-sm">View All</a></div>
+            </header>
+            {% if block.news is empty %}
+                <div class="og-empty og-empty--compact"><span class="og-empty__icon"><i data-lucide="newspaper" aria-hidden="true"></i></span><p class="og-empty__title">No news yet</p><p class="og-empty__text">{{ Lang_translate('_THERE_IS_NO_NEWS', 'standard') }}</p></div>
+            {% else %}
+                <ul class="og-dash-list__items">
+                {% for n in block.news|slice(0, 4) %}
+                    <li class="og-dash-list__item og-dash-list__item--text">
+                        <div class="og-dash-list__body">
+                            <p class="og-dash-list__meta"><time>{{ n.date|date("d/m/Y") }}</time>{% if n.important == 1 %} <span class="og-badge og-badge--warning"><i data-lucide="circle-alert" aria-hidden="true"></i> Important</span>{% endif %}</p>
+                            <p class="og-dash-list__title"><a href="{{ n.url }}">{{ n.title|striptags }}</a></p>
+                            <p class="og-dash-list__text">{{ Util_cut(n.shortDescriptions|striptags, 110) }}</p>
+                        </div>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+    {% else %}
     <div class=" {{ helper.column_class(block.type)|trim }}">
         <div class="box bg-transparent no-shadow mb-20">
             <div class="box-header no-border pb-0">
@@ -48,5 +75,6 @@
                     {% endif %}
                 {% endif %}
     </div>
+    {% endif %}
 
 {% endblock %}

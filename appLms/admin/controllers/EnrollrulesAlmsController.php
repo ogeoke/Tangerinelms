@@ -146,7 +146,7 @@ class EnrollrulesAlmsController extends AlmsController
         $i = 0;
         foreach ($logs as $key => $log) {
             if ($i >= $start_index && $i < $start_index + $results) {
-                $log->log_action = Lang::t($log->log_action, 'enrollrules');
+                $log->log_action = $log->log_action === '_RULE_APPROVED' ? Lang::t('_RULE_APPROVED', 'enrollrules', [], false, 'Approval accepted') : Lang::t($log->log_action, 'enrollrules');
                 $log->log_detail = 'index.php?r=alms/enrollrules/logdetails&amp;id_log=' . $log->id_log;
                 $log->rollback = 'ajax.adm_server.php?r=alms/enrollrules/logrollback&amp;id_log=' . $log->id_log;
                 $logs[$key] = $log;
@@ -342,12 +342,36 @@ class EnrollrulesAlmsController extends AlmsController
             $keys[] = 'course_' . $id_course;
             $columns[] = ['key' => 'course_' . $id_course, 'label' => $coursename, 'formatter' => 'coursecheckbox'];
         }
+        // one row per group, department or role, with the courses of the rule it gets (the screen shows them as tags)
+        $entities = $this->model->getEntityRule($id_rule);
+        $entities_name = $this->model->convertEntity(array_keys($entities), $rule->rule_type);
+        $rows = [];
+        foreach ($entities as $entity) {
+            $selected = [];
+            foreach ((array) $entity->course_list as $idc) {
+                if (isset($courselist[(int) $idc])) {
+                    $selected[] = (int) $idc;
+                }
+            }
+            $rows[] = [
+                'id' => (string) $entity->id_entity,
+                'name' => isset($entities_name[$entity->id_entity]) ? (string) $entities_name[$entity->id_entity] : (string) $entity->id_entity,
+                'courses' => $selected,
+            ];
+        }
+        usort($rows, static function ($a, $b) {
+            return strcasecmp($a['name'], $b['name']);
+        });
+
         $this->render('rule', [
             'id_rule' => $id_rule,
             'keys' => $keys,
             'columns' => $columns,
             'rule' => $rule,
-            'tab' => $tab
+            'tab' => $tab,
+            'rows' => $rows,
+            'approvalBox' => $this->approvalBox($rule),
+            'courses' => $courselist,
         ]);
     }
 
@@ -422,20 +446,27 @@ class EnrollrulesAlmsController extends AlmsController
         $prev_entities = $this->model->getEntityRule($id_rule);
 
         $re = true;
-        foreach ($_POST['entity_course'] as $id_entity => $courses) {
+        // "entity_present" lists every row that was on the screen, so a row whose last course was taken away is saved as empty
+        // (before, a row with nothing ticked posted nothing and kept its old courses)
+        $posted = isset($_POST['entity_course']) && is_array($_POST['entity_course']) ? $_POST['entity_course'] : [];
+        $present = isset($_POST['entity_present']) && is_array($_POST['entity_present']) ? $_POST['entity_present'] : [];
+        $entity_ids = array_unique(array_merge(array_keys($posted), array_keys($present)));
+        foreach ($entity_ids as $id_entity) {
+            $id_entity = (int) $id_entity;   // a group, department or role is a number; the value goes into a query
+            $courses = isset($posted[$id_entity]) && is_array($posted[$id_entity]) ? $posted[$id_entity] : [];
             $course_list = [];
             foreach ($courses as $id_c => $v) {
                 $course_list[] = (int) str_replace('course_', '', $id_c);
             }
 
             if (isset($prev_entities[$id_entity])) {
-                $re = $this->model->saveEntityRule($id_rule, $id_entity, $course_list);
-            } else {
-                $re = $this->model->insertEntityRule($id_rule, $id_entity, $course_list);
+                $re = $this->model->saveEntityRule($id_rule, $id_entity, $course_list) && $re;
+            } elseif (isset($posted[$id_entity])) {
+                $re = $this->model->insertEntityRule($id_rule, $id_entity, $course_list) && $re;
             }
         }
         $rule = $this->model->getRule($id_rule);
-        $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule courses per entity updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Entities updated' => count((array) $_POST['entity_course'])]);
+        $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule courses per entity updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Entities updated' => count($entity_ids)]);
         Util::jump_to('index.php?r=alms/enrollrules/show&amp;result=' . ($re ? 'true' : 'false'));
     }
 
@@ -556,11 +587,30 @@ class EnrollrulesAlmsController extends AlmsController
             $keys[] = 'course_' . $id_course;
             $columns[] = ['key' => 'course_' . $id_course, 'label' => $coursename, 'formatter' => 'coursecheckbox'];
         }
+        // one row for "all languages" and one for each language, with the courses of the rule it gets (shown as tags, like the other rule screens)
+        $rows = [];
+        foreach ($this->model->getBaseEntityRule($id_rule) as $entity) {
+            $selected = [];
+            foreach ((array) $entity->course_list as $idc) {
+                if (isset($courselist[(int) $idc])) {
+                    $selected[] = (int) $idc;
+                }
+            }
+            $rows[] = [
+                'id' => (string) $entity->id_entity,
+                'name' => $entity->id_entity === 'all' ? Lang::t('_ALL', 'enrollrules') : ucfirst((string) $entity->id_entity),
+                'courses' => $selected,
+            ];
+        }
+
         $this->render('baserule', [
             'id_rule' => $id_rule,
             'keys' => $keys,
             'columns' => $columns,
             'rule' => $rule,
+            'rows' => $rows,
+            'approvalBox' => $this->approvalBox($rule),
+            'courses' => $courselist,
         ]);
     }
 
@@ -657,6 +707,87 @@ class EnrollrulesAlmsController extends AlmsController
         Util::jump_to('index.php?r=alms/enrollrules/show&amp;result=' . ($re ? 'true' : 'false'));
     }
 
+    /** what the approval box of a rule screen shows: whether the rule asks for approval, who approves, who can be chosen, how many requests wait */
+    private function approvalBox($rule)
+    {
+        $approval = $this->model->approval();
+        $box = ['ready' => EnrollrulesApprovalAlms::ready(), 'need' => false, 'approvers' => [], 'admins' => [], 'waiting' => 0];
+        if ($box['ready']) {
+            $settings = $approval->settings($rule->id_rule);
+            $box['need'] = $settings['need'];
+            $box['approvers'] = $settings['approvers'];
+            $box['admins'] = $approval->administrators();
+            $box['waiting'] = $approval->pendingCount((int) Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        }
+
+        return $box;
+    }
+
+    /**
+     * Save whether a rule asks for approval, and who approves.
+     */
+    protected function saveapproval()
+    {
+        checkPerm('view', true, 'enrollrules', 'lms');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Util::jump_to('index.php?r=alms/enrollrules/show');
+        }
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
+        $rule = $this->model->getRule($id_rule);
+        if (!$rule) {
+            Util::jump_to('index.php?r=alms/enrollrules/show');
+        }
+        $need = !empty($_POST['need_approval']);
+        $approvers = isset($_POST['approvers']) && is_array($_POST['approvers']) ? array_map('intval', $_POST['approvers']) : [];
+        $before = $this->model->approval()->settings($id_rule);
+        $ok = $this->model->approval()->saveSettings($id_rule, $need, $approvers);
+        $after = $this->model->approval()->settings($id_rule);
+        $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule approval setting updated', 'enrollment_rule.approval_setting_changed', $id_rule, $rule->title ?? '', (bool) $ok,
+            ['Approval required' => $after['need'] ? 'Yes' : 'No', 'Approvers' => count($after['approvers'])],
+            \Tangerine365\lib\Audit\AuditLog::diff(['approval' => $before['need'] ? 'required' : 'not required', 'approvers' => implode(',', $before['approvers'])], ['approval' => $after['need'] ? 'required' : 'not required', 'approvers' => implode(',', $after['approvers'])]));
+        Util::jump_to('index.php?r=alms/enrollrules/' . ($rule->rule_type == 'base' ? 'modbaseelem' : 'modelem') . '&id_rule=' . $id_rule . '&saved=' . ($ok ? '1' : '0'));
+    }
+
+    /**
+     * The requests that wait for approval (and the ones decided lately). A person sees the requests that name them; a super administrator sees all.
+     */
+    protected function approvals()
+    {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
+            exit('Access denied.');
+        }
+        $user = (int) Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $approval = $this->model->approval();
+        $open = Tangerine365\lib\Get::req('open', DOTY_INT, 0);
+        $this->render('approvals', [
+            'ready' => EnrollrulesApprovalAlms::ready(),
+            'pending' => $approval->requests('pending', $user),
+            'done' => $approval->requests('done', $user, 50),
+            'detail' => $open ? $approval->request($open, $user) : null,
+            'msg' => (string) Tangerine365\lib\Get::req('msg', DOTY_ALPHANUM, ''),
+        ]);
+    }
+
+    /**
+     * An approver accepts or refuses a request.
+     */
+    protected function decideapproval()
+    {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+            exit('Access denied.');
+        }
+        $user = (int) Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+        $decision = isset($_POST['reject']) ? 'rejected' : (isset($_POST['approve']) ? 'approved' : '');
+        $comment = (string) Tangerine365\lib\Get::req('comment', DOTY_MIXED, '');
+        $msg = 'unknown';
+        if ($decision !== '') {
+            $result = $this->model->approval()->decide($id, $decision, $comment, $user);
+            $msg = $result['done'] ? $decision : $result['reason'];
+        }
+        Util::jump_to('index.php?r=alms/enrollrules/approvals&msg=' . $msg);
+    }
+
     protected function applyrule()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
@@ -666,15 +797,27 @@ class EnrollrulesAlmsController extends AlmsController
         $types = $this->model->ruleTypes();
         $rule->rule_type_text = $types[$rule->rule_type];
 
+        // a rule that is switched off enrols nobody, whatever its type
+        if (!$rule->rule_active) {
+            echo $this->json->encode(['success' => false, 'reason' => 'inactive', 'users' => 0, 'courses' => 0, 'message' => $this->applyMessage(false, 'inactive')]);
+
+            return;
+        }
+
+        $ok = true;
         // Get user for rule
         if ($rule->rule_type == 'base') {
-            // ----------- Applicazione politiche di iscrizione disabilitate regole di tipo BASE -----------
-            //require_once(_adm_.'/models/UsermanagementAdm.php');
-            //$usermanagement = new UsermanagementAdm();
-            //$listUsersBase = $usermanagement->getUsersList(0,  false, array('startIndex' => 0,'results' => 9999999,'sort' => 'u.userid','dir' => 'ASC') );
-            //$listUsers = array_keys($listUsersBase);
-            //$this->model->newRules('_NEW_USER', $listUsers);
-            // ----------- Applicazione politiche di iscrizione disabilitate regole di tipo BASE -----------
+            // the new-user rule is applied to the people who already exist (it was switched off); a rule that is switched off enrols nobody
+            $base = $this->model->applyBaseRuleToExisting($id_rule);
+            echo $this->json->encode([
+                'success' => $base['applied'],
+                'reason' => $base['reason'],
+                'users' => $base['users'],
+                'courses' => $base['courses'],
+                'message' => $this->applyMessage($base['applied'], $base['reason'], $base['users'], $base['courses']),
+            ]);
+
+            return;
         } elseif ($rule->rule_type == 'group') {
             require_once _adm_ . '/models/GroupmanagementAdm.php';
             $groupmanagement = new GroupmanagementAdm();
@@ -694,7 +837,7 @@ class EnrollrulesAlmsController extends AlmsController
                     $listUsers[] = $userGroup->idst;
                 }
                 // Apply enroll rule
-                $this->model->applyRulesMultiLang('_LOG_USERS_TO_GROUP', $listUsers, false, $entity->id_entity, false, $id_rule);
+                $ok = $this->model->applyRulesMultiLang('_LOG_USERS_TO_GROUP', $listUsers, false, $entity->id_entity, false, $id_rule) && $ok;
             }
         } elseif ($rule->rule_type == 'orgchart') {
             require_once _adm_ . '/models/UsermanagementAdm.php';
@@ -727,7 +870,7 @@ class EnrollrulesAlmsController extends AlmsController
                     ['startIndex' => 0, 'results' => 9999999, 'sort' => 'u.userid', 'dir' => 'ASC']);
                 $listUsers = array_keys($listUsersOrgchart);
                 // Apply enroll rule
-                $this->model->applyRulesMultiLang('_LOG_USERS_TO_ORGCHART', $listUsers, false, $entity->id_entity, false, $id_rule);
+                $ok = $this->model->applyRulesMultiLang('_LOG_USERS_TO_ORGCHART', $listUsers, false, $entity->id_entity, false, $id_rule) && $ok;
             }
         } elseif ($rule->rule_type == 'fncrole') {
             require_once _adm_ . '/models/FunctionalrolesAdm.php';
@@ -748,12 +891,35 @@ class EnrollrulesAlmsController extends AlmsController
                     $listUsers[] = $userFncrole->idst;
                 }
                 // Apply enroll rule
-                $this->model->applyRulesMultiLang('_LOG_USERS_TO_FNCROLE', $listUsers, false, $entity->id_entity, false, $id_rule);
+                $ok = $this->model->applyRulesMultiLang('_LOG_USERS_TO_FNCROLE', $listUsers, false, $entity->id_entity, false, $id_rule) && $ok;
             }
         }
-        $result = [
-            'success' => true,
-        ];
-        echo $this->json->encode($result);
+        $reason = $this->model->sentForApproval ? 'approval' : '';
+        echo $this->json->encode(['success' => $ok, 'reason' => $reason, 'message' => $this->applyMessage($ok, $reason)]);
+    }
+
+    /** what the screen says after Apply rule; $users is null where the number of people is not known */
+    private function applyMessage(bool $ok, string $reason, ?int $users = null, int $courses = 0): string
+    {
+        $t = static function (string $key, string $english, array $vars = []): string {
+            return Lang::t($key, 'enrollrules', $vars, false, $english);
+        };
+        if ($reason === 'inactive') {
+            return $t('_ER_APPLY_INACTIVE', 'This rule is switched off, so nobody was enrolled.');
+        }
+        if (!$ok) {
+            return $t('_ER_APPLY_FAILED', 'The rule could not be applied.');
+        }
+        if ($reason === 'approval') {
+            return $t('_ER_APPLY_APPROVAL', 'Nobody is enrolled yet: the request is waiting for an approver (see Approvals).');
+        }
+        if ($users === null) {
+            return $t('_ER_APPLY_DONE', 'The rule was applied.');
+        }
+        if ($users === 0) {
+            return $t('_ER_APPLY_NOTHING', 'Nothing to enrol: this rule has no courses.');
+        }
+
+        return $t('_ER_APPLY_DONE_N', 'The rule was applied to {users} people and {courses} courses.', ['{users}' => $users, '{courses}' => $courses]);
     }
 }

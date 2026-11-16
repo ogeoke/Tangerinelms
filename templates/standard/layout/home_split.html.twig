@@ -26,7 +26,7 @@
 	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
 	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
 	<link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/split_style.css">
-	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getFileVersion('static/style_override.css') }}"/>
 
 	{% if custom_css_path is defined %}
 	<link rel="stylesheet" type="text/css" href="{{ custom_css_path }}?v={{ Template_getVersion() }}" />
@@ -71,7 +71,7 @@
 		href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}" />
 	{{ Layout_getCssVariables() }}
 	{% if Layout_getClientStyle() is not empty %}
-	<link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}{{ Util_use1GovBranding() ? '.' ~ Template_getFileVersion('custom/1gov.css') }}">
 	{% endif %}
 	<!-- Scripts -->
 	<script type="text/javascript"

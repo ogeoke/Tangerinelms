@@ -140,6 +140,8 @@
 
         $("select#typeCourse").val(getCurrentTypeCourse())
 
+        {# 1Gov: custom/1gov/js/1gov-catalog.js binds the type select and search instead. #}
+        {% if not Util_use1GovBranding() %}
         $('#typeCourse').change(function () {
             setCookie('catalog[' + current_catalogue + '].type_course', this.value, 60);
             callAjaxCatalog(getCookie('id_current_category'))
@@ -183,6 +185,7 @@
             event.preventDefault();
             handleSearch();
         });
+        {% endif %}
 
 
     });
@@ -191,6 +194,62 @@
 
 <div class="middlearea_container middlearea_container--margintop-small">
 
+{% if Util_use1GovBranding() %}
+    {# 1Gov (Gov Knowledge learner design, page 3): page header with shortcuts, then one
+       filter card holding the catalogue tabs (only with two or more catalogues) and the
+       filter row. Control IDs are unchanged, so getCurrentTypeCourse() and
+       custom/1gov/js/1gov-catalog.js bind as before. #}
+    {{ Template_getContentHeader(
+        Lang_translate('_CATALOGUE'),
+        [{'label': 'Courses'}, {'label': Lang_translate('_CATALOGUE')}],
+        'Browse the courses available to you and enrol.',
+        [
+            {'label': 'Recommendations', 'url': 'index.php?r=lms/home/show', 'class': 'btn og-btn-link', 'icon': '<i data-lucide="sparkles" aria-hidden="true"></i>'},
+            {'label': 'My Courses', 'url': 'index.php?r=lms/mycourses/show', 'class': 'btn btn-primary', 'icon': '<i data-lucide="list" aria-hidden="true"></i>'}
+        ]
+    ) }}
+
+    <section class="og-catalog-filters" aria-label="Find courses">
+        {% if data.show_user_catalogue_tab and data.user_catalogue|length > 1 %}
+            <nav class="og-catalog-tabs" aria-label="Catalogues">
+                {% for catalogue, catalogueInfo in data.user_catalogue %}
+                    {% if ((data.id_catalogue == 0 or data.id_catalogue == catalogue) and not(og_tab_active)) %}
+                        {% set og_is_active = true %}
+                        {% set og_tab_active = true %}
+                    {% else %}
+                        {% set og_is_active = false %}
+                    {% endif %}
+                    <a class="og-catalog-tabs__link{% if og_is_active %} is-active{% endif %}" href="index.php?r={{ data.endpoint }}/show&amp;id_catalogue={{ catalogue }}"{% if og_is_active %} aria-current="page"{% endif %}>
+                        {{ catalogueInfo.name }}
+                        {% if og_is_active and data.og_catalogue_total is defined %}<span class="og-catalog-tabs__count" title="Courses in this catalogue">{{ data.og_catalogue_total }}</span>{% endif %}
+                    </a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+
+        <div class="og-catalog-toolbar" role="search" aria-label="Filter courses">
+            <div class="og-catalog-toolbar__field og-catalog-toolbar__field--type">
+                <label for="typeCourse">Course type</label>
+                <select class="form-select og-catalog-toolbar__type" id="typeCourse">
+                    <option value=''>{{ Lang_translate('_ALL') }} course types</option>
+                    <option value='elearning'>{{ Lang_translate('_ELEARNING', 'catalogue') }}</option>
+                    <option value='classroom'>{{ Lang_translate('_CLASSROOM_COURSE', 'cart') }}</option>
+                </select>
+            </div>
+            <div class="og-catalog-toolbar__field og-catalog-toolbar__field--search">
+                <label for="course_search_filter_text">Search</label>
+                <div class="og-catalog-toolbar__search">
+                    <i data-lucide="search" class="og-catalog-toolbar__search-icon" aria-hidden="true"></i>
+                    <input type="search" id="course_search_filter_text" name="filter_text" class="og-catalog-toolbar__input" placeholder="Search courses" autocomplete="off">
+                </div>
+            </div>
+            <div class="og-catalog-toolbar__actions">
+                <button type="button" class="btn btn-primary" id="course_search_filter_set2">Apply filter</button>
+                <button type="button" class="btn btn-default" id="og_catalog_reset">Reset</button>
+            </div>
+        </div>
+    </section>
+{% else %}
     <!-- Course Catalogue tabs -->
     <div class="catalog-header-bar">
         <ul id="catalog_nav" class="nav nav-pills mb-3" role="tablist">
@@ -239,3 +298,4 @@
         <button class="forma-button forma-button--active" type="button" id="course_search_filter_set2" name="filter_set" title="{{ Lang_translate('_SEARCH_BUTTON', 'catalogue') }}">{{ Lang_translate('_SEARCH_BUTTON', 'catalogue') }}</button>
     </div>
 </div>
+{% endif %}

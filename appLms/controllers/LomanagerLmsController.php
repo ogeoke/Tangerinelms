@@ -49,9 +49,9 @@ class LomanagerLmsController extends LmsController
      *
      * @return array|void
      */
-    protected function getFolders($idCourse, $idFolder = false)
+    protected function getFolders($idCourse, $idFolder = false, $reorder = true)
     {
-        $folders = array_values($this->model->getFolders($idCourse, $idFolder));
+        $folders = array_values($this->model->getFolders($idCourse, $idFolder, $reorder));
         $loData = $this->filterLoByAuthor($folders);
         $results = [];
         if(count($loData)){
@@ -196,6 +196,10 @@ class LomanagerLmsController extends LmsController
         $id = Tangerine365\lib\Get::req('id', DOTY_INT, false);
         $responseData = [];
         $responseData['data'] = $this->getFolders($this->idCourse, $id);
+        if (use1GovBranding() && Tangerine365\lib\Get::req('og', DOTY_INT, 0) === 1) {
+            // 1Gov toolbar (lomanager/show.html.twig): search, filters, sort and page applied to this same listing
+            [$responseData['data'], $responseData['og']] = $this->ogList((int) $id, $responseData['data']);
+        }
         $responseData['currentState'] = serialize([$this->getCurrentState(0)]);
         echo $this->json->encode($responseData);
         exit;
@@ -355,6 +359,198 @@ class LomanagerLmsController extends LmsController
             default:
                 return $learningObject['image_type'];
         }
+    }
+
+    /** rows of the list before paging: the 1Gov "Course order" view pages nothing, so drag-and-drop reorder sees every sibling */
+    public const OG_PAGE_SIZE = 10;
+
+    /**
+     * 1Gov: the toolbar's search, type, status and owner filters, sort and page, applied on the server to the listing
+     * get() built, and the data the design shows that the listing lacks (updated date, owner, status, folder counts).
+     * A search or filter looks through the whole selected folder, sub-folders included, through the same listing
+     * code (getFolders), so what a user may see and do is unchanged.
+     *
+     * @return array [items of the page, meta]
+     */
+    protected function ogList(int $idFolder, array $items): array
+    {
+        $get = static fn ($name, $default = '') => trim((string) Tangerine365\lib\Get::req($name, DOTY_STRING, $default));
+        $q = mb_strtolower($get('og_q'));
+        $type = $get('og_type');
+        $status = $get('og_status');
+        $owner = (int) Tangerine365\lib\Get::req('og_owner', DOTY_INT, 0);
+        $sort = in_array($get('og_sort', 'order'), ['order', 'updated_desc', 'updated_asc', 'name_asc', 'name_desc', 'type'], true) ? $get('og_sort', 'order') : 'order';
+        $page = max(1, (int) Tangerine365\lib\Get::req('og_page', DOTY_INT, 1));
+        $filtered = $q !== '' || $type !== '' || $status !== '' || $owner > 0;
+
+        $scope = $this->ogScope();
+        $rows = $scope['rows'];
+        if ($idFolder > 0 && !in_array($idFolder, $scope['folders'], true)) {
+            // main.js keeps one selected folder for all three tabs (localStorage), so a tab can be asked for a folder
+            // of another tab; the listing then falls back to this tab's root, and so do the counts
+            $idFolder = 0;
+        }
+
+        if ($filtered) {
+            // the selected folder and everything below it
+            $all = [];
+            $queue = $items;
+            while ($queue) {
+                $item = array_shift($queue);
+                $all[] = $item;
+                if (!empty($item['is_folder'])) {
+                    foreach ($this->getFolders($this->idCourse, (int) $item['id'], false) as $child) {
+                        $queue[] = $child;
+                    }
+                }
+            }
+            $items = $all;
+        }
+
+        foreach ($items as &$item) {
+            $row = $rows[(int) $item['id']] ?? [];
+            $isFolder = !empty($item['is_folder']);
+            $item['og'] = [
+                'type' => $isFolder ? 'folder' : (string) ($item['type'] ?? ''),
+                'ext' => $isFolder ? '' : strtolower((string) ($item['image_type'] ?? '')),
+                'updated' => $row['updated'] ?? '',
+                'owner' => (int) ($row['author'] ?? 0),
+                'ownerName' => $scope['owners'][(int) ($row['author'] ?? 0)] ?? '',
+                'status' => $row['status'] ?? '',
+                'count' => $isFolder ? (int) ($scope['counts'][(int) $item['id']] ?? 0) : null,
+                // where a search result lives, under the selected folder
+                'where' => $filtered ? $this->ogTrail($row['path'] ?? '', $scope, $idFolder) : '',
+            ];
+        }
+        unset($item);
+
+        if ($filtered) {
+            $items = array_values(array_filter($items, static function ($item) use ($q, $type, $status, $owner) {
+                return ($q === '' || mb_strpos(mb_strtolower(strip_tags((string) $item['title'])), $q) !== false)
+                    && ($type === '' || $item['og']['type'] === $type)
+                    && ($status === '' || $item['og']['status'] === $status)
+                    && ($owner === 0 || $item['og']['owner'] === $owner);
+            }));
+        }
+
+        $title = static fn ($item) => mb_strtolower(strip_tags((string) $item['title']));
+        switch ($sort) {
+            case 'updated_desc':
+            case 'updated_asc':
+                usort($items, static fn ($a, $b) => $sort === 'updated_desc' ? strcmp($b['og']['updated'], $a['og']['updated']) : strcmp($a['og']['updated'], $b['og']['updated']));
+                break;
+            case 'name_asc':
+            case 'name_desc':
+                usort($items, static fn ($a, $b) => $sort === 'name_asc' ? strcmp($title($a), $title($b)) : strcmp($title($b), $title($a)));
+                break;
+            case 'type':
+                usort($items, static fn ($a, $b) => strcmp($a['og']['type'], $b['og']['type']) ?: strcmp($title($a), $title($b)));
+                break;
+        }
+
+        $total = count($items);
+        $reorderable = !$filtered && $sort === 'order';
+        $per = $reorderable ? max(1, $total) : self::OG_PAGE_SIZE;
+        $pages = max(1, (int) ceil($total / $per));
+        $page = min($page, $pages);
+        $items = array_slice($items, ($page - 1) * $per, $per);
+
+        return [$items, [
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'from' => $total ? ($page - 1) * $per + 1 : 0,
+            'to' => ($page - 1) * $per + count($items),
+            'filtered' => $filtered,
+            'reorderable' => $reorderable,
+            'folderCount' => (int) ($scope['counts'][$idFolder] ?? 0),
+            'counts' => $scope['counts'],
+            'types' => $scope['types'],
+            'owners' => array_map(static fn ($id, $name) => ['id' => $id, 'name' => $name], array_keys($scope['owners']), array_values($scope['owners'])),
+            'statuses' => $scope['hasStatus'] ? ['visible', 'hidden', 'scheduled', 'expired'] : [],
+        ]];
+    }
+
+    /**
+     * Every row of this tab's tree in one query, scoped by the tree's own filter (course, owner, ...): updated date,
+     * author and status per id, learning objects per folder (sub-folders included), and the types and owners in use.
+     */
+    protected function ogScope(): array
+    {
+        $tdb = $this->model->getTdb();
+        $table = $tdb->table;
+        $fields = $tdb->_getArrBaseFields($table);
+        $hasStatus = $table === $GLOBALS['prefix_lms'] . '_organization';
+        $rs = sql_query('SELECT ' . $fields['id'] . ' AS id, ' . $fields['path'] . ' AS path, ' . $table . '.objectType AS objectType, ' . $table . '.title AS title, '
+            . $table . '.idAuthor AS author, ' . $table . '.updated_at AS updated_at'
+            . ($hasStatus ? ', ' . $table . '.visible AS visible, ' . $table . '.publish_from AS publish_from, ' . $table . '.publish_to AS publish_to' : '')
+            . ' FROM ' . $table . $tdb->_getOtherTables() . $tdb->_outJoinFilter($table)
+            . ' WHERE (1 = 1' . $tdb->_getFilter($table) . ')');
+
+        $now = date('Y-m-d H:i:s');
+        $date = static fn ($v) => ($v && strpos((string) $v, '0000') !== 0) ? (string) $v : '';
+        $rows = $folders = $titles = $counts = $types = $authors = [];
+        while ($rs && ($r = sql_fetch_assoc($rs))) {
+            $status = '';
+            if ($hasStatus) {
+                $from = $date($r['publish_from']);
+                $to = $date($r['publish_to']);
+                $status = !(int) $r['visible'] ? 'hidden' : ($from !== '' && $from > $now ? 'scheduled' : ($to !== '' && $to < $now ? 'expired' : 'visible'));
+            }
+            $isFolder = (string) $r['objectType'] === '';
+            $rows[(int) $r['id']] = ['path' => (string) $r['path'], 'updated' => $date($r['updated_at']), 'author' => $isFolder ? 0 : (int) $r['author'], 'status' => $status];
+            if ($isFolder) {
+                $folders[(string) $r['path']] = (int) $r['id'];
+                $titles[(int) $r['id']] = (string) $r['title'];
+                $types['folder'] = true;
+            } else {
+                $types[(string) $r['objectType']] = true;
+                if ((int) $r['author'] > 0) {
+                    $authors[(int) $r['author']] = true;
+                }
+            }
+        }
+        $counts = [0 => 0];
+        foreach ($rows as $row) {
+            if (isset($folders[$row['path']])) {
+                continue;
+            }
+            ++$counts[0];
+            for ($path = $row['path']; ($cut = strrpos($path, '/')) > 0;) {
+                $path = substr($path, 0, $cut);
+                if (isset($folders[$path])) {
+                    $counts[$folders[$path]] = ($counts[$folders[$path]] ?? 0) + 1;
+                }
+            }
+        }
+
+        $owners = [];
+        if ($authors) {
+            $rs = sql_query('SELECT idst, userid, firstname, lastname FROM %adm_user WHERE idst IN (' . implode(',', array_map('intval', array_keys($authors))) . ')');
+            while ($rs && ($u = sql_fetch_assoc($rs))) {
+                $name = trim($u['firstname'] . ' ' . $u['lastname']);
+                $owners[(int) $u['idst']] = $name !== '' ? $name : ltrim((string) $u['userid'], '/');
+            }
+            asort($owners, SORT_NATURAL | SORT_FLAG_CASE);
+        }
+
+        return ['rows' => $rows, 'folders' => $folders, 'titles' => $titles, 'counts' => $counts, 'types' => array_keys($types), 'owners' => $owners, 'hasStatus' => $hasStatus];
+    }
+
+    /** "Sample Folder › Unit 2": the folders between the selected folder and this row */
+    protected function ogTrail(string $path, array $scope, int $idFolder): string
+    {
+        $names = [];
+        for ($p = $path; ($cut = strrpos($p, '/')) > 0;) {
+            $p = substr($p, 0, $cut);
+            $id = $scope['folders'][$p] ?? null;
+            if ($id === null || $id === $idFolder) {
+                break;
+            }
+            $names[] = $scope['titles'][$id] ?? '';
+        }
+
+        return implode(' › ', array_reverse(array_filter($names)));
     }
 
     public function filterLoByAuthor($loData) {

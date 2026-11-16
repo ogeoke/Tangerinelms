@@ -19,12 +19,17 @@ DirectoryIndex index.php index.html index.htm
 
   # recordings of proctored tests: no direct address, the Proctoring controller is the only way to a video (it checks who asks and records who watched)
   RewriteRule "^files/appLms/proctoring(/|$)" - [F]
+  # Composer packages and the db folder (drivers, queries, database backups) are server-side only
+  RewriteRule "^(vendor|db)(/|$)" - [F]
 
   # ==========================================
   # 1Gov LMS Routing Rules
   # ==========================================
 
   # 1. Route 1Gov Backend API Requests (api.convergenceondemand.com/lms/* -> /api/*)
+  # /lms/api/* is accepted too, so /lms/api/courses and /lms/courses reach the same endpoint (not /api/api/*)
+  RewriteCond %{HTTP_HOST} ^api\.convergenceondemand\.com$ [NC]
+  RewriteRule ^lms/api/(.*)$ /api/$1 [L,QSA]
   RewriteCond %{HTTP_HOST} ^api\.convergenceondemand\.com$ [NC]
   RewriteRule ^lms/?(.*)$ /api/$1 [L,QSA]
 
@@ -57,7 +62,7 @@ DirectoryIndex index.php index.html index.htm
   Deny from all
 </FilesMatch>
 
-<FilesMatch "(index\.php|admin\.php|status\.php|ajax\..*\.php|cron\.php|cron\..*\.php|tasks\.php|tinymce\.gzip\.php|index_tiny\.php|scormXmlTree\.php|soaplms\.php|scorm_page_body\.php|keep_alive\.php|text\.php|users\.php|write\.php|check\.php|verify-email\.php|migrate\.php|scheduler\.php)$">
+<FilesMatch "(index\.php|admin\.php|status\.php|ajax\..*\.php|cron\.php|cron\..*\.php|tasks\.php|tinymce\.gzip\.php|index_tiny\.php|scormXmlTree\.php|soaplms\.php|scorm_page_body\.php|keep_alive\.php|text\.php|users\.php|write\.php|check\.php|verify-email\.php|verify-certificate\.php|migrate\.php|scheduler\.php)$">
   Order Allow,Deny
   Allow from all
 </FilesMatch>

@@ -67,10 +67,10 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                 return \EnvUtil::getTourDriver();
             }),
             new TwigFunction('Util_use1GovBranding', function () {
-                $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
-                $isLocalEnvironment = in_array($appEnvironment, ['dev', 'development', 'local'], true);
-
-                return is1Gov() && (is1GovSource() || $isLocalEnvironment);
+                return use1GovBranding();
+            }),
+            new TwigFunction('Util_ogLoEditPage', function () {
+                return ogLoEditPage();
             }),
             new TwigFunction('Util_get1GovToggles', function () {
                 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
@@ -97,7 +97,7 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                         [
                             'name' => 'Gov InMail',
                             'app' => 'govmail',
-                            'logo' => 'https://govlmssandbox.convergenceondemand.com/ecms/_next/image?url=https%3A%2F%2Fres.cloudinary.com%2Fdmwoafliu%2Fimage%2Fupload%2Fv1791397174%2FInmail_ymmbja.png&w=256&q=75',
+                            'logo' => 'https://res.cloudinary.com/dmwoafliu/image/upload/v1791397174/Inmail_ymmbja.png',
                             'url' => 'https://govtest.convergenceondemand.com/govmail/',
                         ],
                         [
@@ -108,7 +108,7 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                         ],
                     ],
                     'adminUI' => [
-                        'name' => '1Gov Admin',
+                        'name' => 'Gov Workspace',
                         'url' => 'https://govtest.convergenceondemand.com/admin/tenant',
                     ],
                 ];

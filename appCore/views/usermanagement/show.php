@@ -175,11 +175,14 @@ $titles = [
 
       <div class="common_options">
         <?php
-        echo Form::getInputCheckbox('flatview', 'flatview', '1', ($show_descendants ? true : false), '')
+        // each checkbox stays on the same line as its label when the options wrap
+        echo '<span class="common_options__item">'
+          . Form::getInputCheckbox('flatview', 'flatview', '1', ($show_descendants ? true : false), '')
           . ' <label class=" label_normal" for="flatview">' . Lang::t('_DIRECTORY_FILTER_FLATMODE', 'admin_directory') . '</label>'
-          . '&nbsp;&nbsp;&nbsp;&nbsp;'
+          . '</span><span class="common_options__item">'
           . Form::getInputCheckbox('show_suspended', 'show_suspended', '1', ($show_suspended ? true : false), '')
-          . ' <label class=" label_normal" for="show_suspended">' . Lang::t('_SHOW_SUSPENDED', 'organization_chart') . '</label>'; ?>
+          . ' <label class=" label_normal" for="show_suspended">' . Lang::t('_SHOW_SUSPENDED', 'organization_chart') . '</label>'
+          . '</span>'; ?>
       </div>
     </div>
   <?php
@@ -391,6 +394,7 @@ $titles = [
     numVarFields: <?php echo $num_var_fields; ?>,
     perms: {
       mod_user: <?php echo $permissions['mod_user'] ? 'true' : 'false'; ?>,
+      reset_pwd: <?php echo $permissions['mod_user'] && !is1Gov() ? 'true' : 'false'; ?>,
       del_user: <?php echo $permissions['del_user'] && !Tangerine365\lib\Get::cfg('demo_mode') ? 'true' : 'false'; ?>,
       associate_user: <?php echo $permissions['associate_user'] ? 'true' : 'false'; ?>
     },

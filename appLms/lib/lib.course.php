@@ -349,7 +349,7 @@ class Man_Course
 
     public function courseExists($idCourse)
     {
-        $query = "SELECT idCourse FROM %lms_course WHERE idCourse = '" . $idCourse . "'";
+        $query = 'SELECT idCourse FROM %lms_course WHERE idCourse = ' . (int) $idCourse;
         $re = sql_query($query);
 
         return sql_num_rows($re) > 0;
@@ -2613,7 +2613,8 @@ function getSubscribedInfo($idCourse, $subdived_for_level = false, $id_level = f
         }
     }
     if ($user_filter && $user_filter !== '') {
-        $query_courseuser .= " AND (u.firstname LIKE '%" . $user_filter . "%' OR u.lastname LIKE '%" . $user_filter . "%' OR u.userid LIKE '%" . $user_filter . "%')";
+        $user_filter_sql = sql_escape_string((string) $user_filter); // callers pass the raw search text: a quote used to break the query
+        $query_courseuser .= " AND (u.firstname LIKE '%" . $user_filter_sql . "%' OR u.lastname LIKE '%" . $user_filter_sql . "%' OR u.userid LIKE '%" . $user_filter_sql . "%')";
     }
     if ($sort) {
         $query_courseuser .= ' ORDER BY u.lastname, u.firstname, u.userid';
@@ -2812,6 +2813,10 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
         require_once _lms_ . '/lib/lib.stats.php';
         saveTrackStatusChange(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse, _CUS_BEGIN);
     }
+
+    require_once _lms_ . '/lib/lib.ecms_task.php';
+    EcmsTask::courseEntered((int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), (int) $idCourse, (int) $course_info['user_status'], (int) $course_info['level']);
+
     // Setup some session data
     $session->set('timeEnter', date('Y-m-d H:i:s'));
     $session->set('idCourse', $idCourse);

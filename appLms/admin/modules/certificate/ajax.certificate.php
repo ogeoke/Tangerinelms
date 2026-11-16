@@ -22,6 +22,22 @@ require_once \Tangerine365\lib\Tangerine365::inc(_base_ .  '/lib/lib.upload.php'
 $json = new Services_JSON();
 $op = importVar('op', false, '');
 
+// who may call what: a learner only gets their own certificates, issuing and previewing are for administrators
+$me = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+if (in_array($op, ['downloadcert', 'downloadmetacert'], true)) {
+    $allowed = certificateAccessAllowed((int)importVar('user_id', true, 0));
+} elseif (in_array($op, ['print', 'previewcert', 'ajax_preview'], true)) {
+    $allowed = $me->isLoggedIn() && $me->isAdmin();
+} else {
+    $allowed = true;
+}
+if (!$allowed) {
+    http_response_code(403);
+    aout($json->encode(['success' => false, 'message' => 'Not allowed.']));
+
+    return;
+}
+
 switch ($op) {
     case 'getpopup':
         $output = ['success' => true];
@@ -49,8 +65,8 @@ switch ($op) {
         requireTenantAccess('%lms_course', 'idCourse', $id_course);
         requireTenantAccess('%adm_user', 'idst', $id_user);
         ob_start();
-        if ($id_user > 0 && $id_course > 0 && $id_certificate > 0) {
-            $cert = new Certificate();
+        $cert = new Certificate();
+        if ($id_user > 0 && $id_course > 0 && $id_certificate > 0 && !$cert->heldByEcms($id_certificate, $id_course, $id_user)) {
             $subs = $cert->getSubstitutionArray($id_user, $id_course, 0, $id_certificate);
             $cert->generate_certificate($id_certificate, $id_user, $id_course, $subs, true );
 
@@ -93,25 +109,35 @@ switch ($op) {
             $bgImageFile = $_FILES['bgImageFile'];
             $file_extension = strtolower(pathinfo($bgImageFile['name'], PATHINFO_EXTENSION));
 
-            if (!in_array($file_extension, ['png', 'jpg', 'jpeg', 'gif'], true)) {
-                $bgImageFile['name'] = '';
-            }
+            if (empty($bgImageFile['name'])) {
+                $certImage = '';
+            } elseif (!in_array($file_extension, ['jpg', 'jpeg', 'png', 'gif'], true)) {
+                $output['message'] = 'Error: The file type is not allowed. Please upload a valid file.';
+                aout($json->encode($output));
+                break;
+            } else {
+                if (($rejection = Validator::imageUploadRejection($bgImageFile['tmp_name'], $bgImageFile['name'])) !== null) {
+                    $output['message'] = "Error: The file type is not allowed. Please upload a valid file. ($rejection)";
+                    aout($json->encode($output));
+                    break;
+                }
 
-            if (!empty($bgImageFile['name']) && Validator::validateImage($bgImageFile['tmp_name'])) {
                 sl_open_fileoperations();
 
                 $filename = 'previewcert.'.$file_extension;
-
-                if (!sl_upload($bgImageFile['tmp_name'], $uploadDir . $filename)) {
-                    $certImage = '';
-                } else {
-                    $unlinkFile = _files_. $uploadDir . $filename;
-                    $certImage = $filename;
-                }
+                $uploaded = sl_upload($bgImageFile['tmp_name'], $uploadDir . $filename);
 
                 sl_close_fileoperations();
-            } else {
-                $certImage = '';
+
+                if (!$uploaded) {
+                    \Tangerine365\lib\Tangerine365::removeErrors(); // reported here, must not resurface on a later page
+                    $output['message'] = Lang::t('_ERROR_UPLOAD', 'standard');
+                    aout($json->encode($output));
+                    break;
+                }
+
+                $unlinkFile = _files_. $uploadDir . $filename;
+                $certImage = $filename;
             }
         }
         $output['certImage'] = $certImage;
@@ -184,8 +210,12 @@ switch ($op) {
             $info_report = current($report_info);
 
             $cert_download_name = substr($info_report[ASSIGN_CERT_SENDNAME],0,-3);
+            // certificates issued before the current designer have no stored design (only the old PDF file name)
+            if (!is_array($info_report) || trim((string) ($info_report[ASSIGN_CERT_TEMPLATE] ?? '')) === '') {
+                throw new Exception('This certificate was issued with an older certificate format and has no stored design, so it cannot be generated again. Please ask your administrator to reissue it.');
+            }
             $template = json_decode($info_report[ASSIGN_CERT_TEMPLATE], true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($template)) {
                 throw new Exception('Invalid certificate template data.');
             }
 
@@ -193,6 +223,7 @@ switch ($op) {
                 'success' => true,
                 'template' => $template,
                 'cert_download_name' => $cert_download_name,
+                'store_formats' => certificateStoreFormats((int)$id_certificate, (int)$id_course, (int)$id_user, 0),
             ];
             \Tangerine365\lib\Audit\AuditLog::record('Certificate Download', [
                 'summary' => 'Issued certificate downloaded',
@@ -296,6 +327,7 @@ switch ($op) {
                     'success' => true,
                     'template' => $template,
                     'cert_download_name' => $cert_download_name,
+                    'store_formats' => certificateStoreFormats((int)$id_certificate, 0, (int)$id_user, (int)$id_association),
                 ];
                 \Tangerine365\lib\Audit\AuditLog::record('Aggregated Certificate Download', [
                     'summary' => 'Issued aggregated certificate downloaded',
@@ -317,5 +349,85 @@ switch ($op) {
 
             aout($json->encode($output));
             break;
+    // a file the browser made of an issued certificate (certificate-store.js), kept as set in Configuration > LMS > Certificate storage
+    case 'storecert':
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate_storage.php');
+
+        $id_certificate = Tangerine365\lib\Get::req('certificate_id', DOTY_INT, 0, 'post');
+        $id_course = Tangerine365\lib\Get::req('course_id', DOTY_INT, 0, 'post');
+        $id_user = Tangerine365\lib\Get::req('user_id', DOTY_INT, 0, 'post');
+        $id_association = Tangerine365\lib\Get::req('id_association', DOTY_INT, 0, 'post');
+        $format = Tangerine365\lib\Get::req('format', DOTY_ALPHANUM, '', 'post');
+        $file = $_FILES['file'] ?? null;
+
+        // this ajax entry point does not check the request signature itself, so a page on another site could post here with the user's cookies
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $signature = (string)Tangerine365\lib\Get::req('authentic_request', DOTY_STRING, '', 'post');
+        $signed = $signature !== '' && $session->has('mdsign') && hash_equals((string)$session->get('mdsign'), $signature);
+
+        $error = null;
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$signed || !certificateAccessAllowed($id_user)) {
+            http_response_code(403);
+            $error = 'Not allowed.';
+        } elseif (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+            $error = 'No file was received.';
+        } else {
+            if ($id_course > 0) {
+                requireTenantAccess('%lms_course', 'idCourse', $id_course);
+            }
+            requireTenantAccess('%adm_user', 'idst', $id_user);
+            $name = issuedCertificateName($id_certificate, $id_course, $id_user, $id_association);
+            $error = $name === null
+                ? 'This certificate has not been issued.'
+                : CertificateStorage::store($id_certificate, $id_association > 0 ? 0 : $id_course, $id_user, $id_association, $format, $file['tmp_name'], $name);
+        }
+
+        aout($json->encode(['success' => $error === null, 'message' => $error]));
+        break;
     default:
+}
+
+/** the user themselves, or an administrator */
+function certificateAccessAllowed(int $id_user): bool
+{
+    $me = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+    if (!$me->isLoggedIn() || $id_user <= 0) {
+        return false;
+    }
+
+    return (int)$me->getIdSt() === $id_user || $me->isAdmin();
+}
+
+/** the formats the browser should send after drawing this certificate (empty when storage is off, all is stored, or it is not the caller's) */
+function certificateStoreFormats(int $id_certificate, int $id_course, int $id_user, int $id_association): array
+{
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate_storage.php');
+    if (!certificateAccessAllowed($id_user)) {
+        return [];
+    }
+    try {
+        return CertificateStorage::missing($id_certificate, $id_course, $id_user, $id_association);
+    } catch (\Throwable $e) {
+        return [];
+    }
+}
+
+/** @return string|null a name for the stored file of an issued certificate, null when it was not issued */
+function issuedCertificateName(int $id_certificate, int $id_course, int $id_user, int $id_association): ?string
+{
+    if ($id_association > 0) {
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.aggregated_certificate.php');
+        $agg = new AggregatedCertificate();
+        $row = sql_fetch_row(sql_query('SELECT cert_template FROM ' . $agg->table_assign_agg_cert
+            . ' WHERE idUser = ' . $id_user . ' AND idCertificate = ' . $id_certificate . ' AND idAssociation = ' . $id_association));
+
+        return is_array($row) && (string)$row[0] !== '' ? 'meta_certificate' : null;
+    }
+    $row = sql_fetch_row(sql_query('SELECT cert_template FROM %lms_certificate_assign'
+        . ' WHERE id_certificate = ' . $id_certificate . ' AND id_course = ' . $id_course . ' AND id_user = ' . $id_user));
+    if (!is_array($row) || (string)$row[0] === '') {
+        return null;
+    }
+
+    return (new Certificate())->getOrCreateCertificateNumber($id_certificate, $id_course, $id_user);
 }

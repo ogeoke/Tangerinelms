@@ -1,0 +1,20 @@
+{#
+    Include before StudentLearningObject / TeacherLearningObject start (all instances, not only 1Gov).
+    static/main.js (FolderTree._setAsOpen) reopens every folder id kept in localStorage "openedIds", a single list shared
+    by every course and by the three Teacher Area trees, and reads two elements of each without checking them:
+        container.querySelector('.folderTree__li[data-id="<id>"] button.folderTree__link').classList
+        container.querySelector('.folderTree__li[data-id="<id>"] span.arrow').classList
+    A folder of another course or tab, or one without sub-folders (no arrow), gives null and the throw stops the tree
+    load: the list never appears and "Processing please wait..." stays on screen. For those two lookups only, a missing
+    element is answered with a detached stand-in, so the load completes; folders that exist reopen as before.
+#}
+<script>
+document.querySelectorAll('[data-container]').forEach(function (container) {
+    var find = container.querySelector;
+    var reopenLookup = /^\.folderTree__li\[data-id="[^"]*"\] (button\.folderTree__link|span\.arrow)$/;
+    container.querySelector = function (selector) {
+        var hit = find.call(this, selector);
+        return hit || (reopenLookup.test(selector) ? document.createElement('span') : hit);
+    };
+});
+</script>

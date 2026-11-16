@@ -1,0 +1,9 @@
+{# 1Gov theme layer: loaded last so it wins the cascade over theme.css without !important. #}
+{% if Util_use1GovBranding() %}
+    {% set onegov_theme_path = Layout_getPath() ~ 'custom/1gov/' %}
+    <link rel="preload" href="{{ onegov_theme_path }}fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    {% for sheet in ['tokens', 'layout', 'components', 'pages', 'learner', 'responsive'] %}
+        <link rel="stylesheet" type="text/css" href="{{ onegov_theme_path }}css/1gov-{{ sheet }}.css?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/css/1gov-' ~ sheet ~ '.css') }}">
+    {% endfor %}
+    <script type="text/javascript" src="{{ onegov_theme_path }}js/1gov-theme.js?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/js/1gov-theme.js') }}"></script>
+{% endif %}

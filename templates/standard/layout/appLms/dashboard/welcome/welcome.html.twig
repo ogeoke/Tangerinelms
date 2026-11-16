@@ -4,6 +4,47 @@
 
 	{% import "helper/helper.html.twig" as helper %}
 
+	{% if Util_use1GovBranding() and block.overview is defined %}
+        {# 1Gov overview (Gov Knowledge learner design, page 1): greeting, shortcuts and the learner's own figures #}
+        {% set o = block.overview %}
+        <div class="col-12">
+            <section class="og-overview">
+                <div class="og-page-head">
+                    <div class="og-page-head__text">
+                        <h1 class="og-page-title">Welcome, <span class="og-page-title__accent">{{ block.data.firstname ?: block.data.lastname }}</span></h1>
+                        <p class="og-page-sub">{{ block.title is not empty ? block.title : "Here's what you're learning today." }}</p>
+                    </div>
+                    <div class="og-page-actions">
+                        <a class="btn og-btn-link" href="index.php?r=lms/home/show"><i data-lucide="sparkles" aria-hidden="true"></i> Recommendations</a>
+                        <a class="btn og-btn-link" href="index.php?r=lms/catalog/show"><i data-lucide="library" aria-hidden="true"></i> Course Catalogue</a>
+                        <a class="btn btn-primary" href="index.php?r=lms/mycourses/show"><i data-lucide="list" aria-hidden="true"></i> My Courses</a>
+                    </div>
+                </div>
+                <div class="og-section-head">
+                    <h2>Your learning</h2>
+                    <a href="index.php?r=lms/mycourses/show">View my courses <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="og-stats">
+                    <a class="og-stat og-stat--emerald" href="index.php?r=lms/mycourses/show">
+                        <span class="og-stat__icon"><i data-lucide="book-open" aria-hidden="true"></i></span>
+                        <span class="og-stat__body"><strong>{{ o.totalCourses }}</strong><span>Total Courses</span></span>
+                    </a>
+                    <a class="og-stat og-stat--blue" href="index.php?r=lms/mycourses/show">
+                        <span class="og-stat__icon"><i data-lucide="circle-play" aria-hidden="true"></i></span>
+                        <span class="og-stat__body"><strong>{{ o.inProgress }}</strong><span>Courses In Progress</span></span>
+                    </a>
+                    <div class="og-stat og-stat--orange">
+                        <span class="og-stat__icon"><i data-lucide="clock" aria-hidden="true"></i></span>
+                        <span class="og-stat__body"><strong>{{ o.timeThisWeek }}</strong><span>Hours Spent This Week</span></span>
+                    </div>
+                    <a class="og-stat og-stat--violet" href="index.php?r=lms/mycertificate/show">
+                        <span class="og-stat__icon"><i data-lucide="award" aria-hidden="true"></i></span>
+                        <span class="og-stat__body"><strong>{{ o.certificates }}</strong><span>Certificates Earned</span></span>
+                    </a>
+                </div>
+            </section>
+        </div>
+	{% else %}
 	<div class="{{ helper.column_class(block.type)|trim }}">
         <section class="dashboard-welcome">
             <h2>
@@ -31,5 +72,6 @@
             {% endif %}
         </section>
     </div>
+	{% endif %}
 
 {% endblock %}

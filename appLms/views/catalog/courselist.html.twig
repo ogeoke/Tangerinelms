@@ -94,7 +94,7 @@
             type: 'question',
             title: dialog_title,
             message: 'Do you wish to subscribe to ' + dialog_body + '?',
-            confirmText: '{{ Lang_translate('_CONFIRM','standard') }}',
+            confirmText: '{{ Util_use1GovBranding() ? 'Subscribe' : Lang_translate('_CONFIRM','standard') }}', {# 1Gov: name the action instead of "Submit" #}
             cancelText: '{{ Lang_translate('_UNDO','standard') }}',
             onConfirm: function () {
                 showLoadingModal('Processing... Please wait.');
@@ -142,10 +142,172 @@
     }
 </script>
 
+{# data.pagination is only set by the paged 1Gov catalogue (CatalogLmsController::allCourseForma). #}
+{% set pager = data.pagination ?? null %}
+{% if pager %}
+{# 1Gov (Gov Knowledge learner design, page 3): one panel with title, result count, Grid/List
+   switch, the cards and the pager. The title follows the selected category (1gov-catalog.js). #}
+<div id="cbp-vm">
+  <section class="og-panel og-catalog-panel" id="og-catalog-panel" data-og-view="grid">
+    <header class="og-panel__head">
+      <div>
+        <h2 class="og-panel__title" data-og-catalog-title>All Courses</h2>
+        <p class="og-panel__sub og-catalog-summary" role="status" data-og-total="{{ pager.total }}">
+          {% if pager.total > 0 %}
+            Showing <strong>{{ pager.from }}&ndash;{{ pager.to }}</strong> of <strong>{{ pager.total }}</strong> {{ pager.total == 1 ? 'course' : 'courses' }}
+          {% else %}
+            No courses found
+          {% endif %}
+        </p>
+      </div>
+      {% if pager.total > 0 %}
+        <div class="og-segmented" role="group" aria-label="Layout">
+          <button type="button" class="is-active" data-og-view-set="grid" aria-pressed="true">Grid</button>
+          <button type="button" data-og-view-set="list" aria-pressed="false">List</button>
+        </div>
+      {% endif %}
+    </header>
+    {% if pager.total == 0 %}
+      <div class="catalog-empty og-catalog-empty" role="status">
+        {% if data.filtered %}
+          <i data-lucide="search-x" aria-hidden="true"></i>
+          <p class="catalog-empty__title og-catalog-empty__title">No courses match your filters</p>
+          <p class="catalog-empty__text og-catalog-empty__text">Try another category, course type or search term.</p>
+          <button type="button" class="btn btn-default" data-og-reset>Reset filters</button>
+        {% else %}
+          <i data-lucide="library" aria-hidden="true"></i>
+          <p class="catalog-empty__title og-catalog-empty__title">No courses in this catalogue yet</p>
+          <p class="catalog-empty__text og-catalog-empty__text">Courses added to this catalogue will appear here.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="og-catalog-view og-catalog-view--grid">
+      <div class="mycourses-list catalog_courselist">
+        {% for course in data.courses %}
+          {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'catalog', 'catalogueType': data.catalogueType, 'endpoint' : data.endpoint, 'logged_in': data.logged_in } %}
+        {% endfor %}
+      </div>
+    </div>
+    {% if data.courses is not empty %}
+      {# List view: compact table over the same page of courses. The Action cell uses the same
+         enrol/enter partials and conditions as the course card (partials/course-card.html.twig, card_type 'catalog'). #}
+      <div class="og-catalog-view og-catalog-view--list">
+        <div class="og-ctab" role="table" aria-label="Courses">
+          <div class="og-ctab__row og-ctab__row--head" role="row">
+            <span role="columnheader">#</span>
+            <span role="columnheader">Course</span>
+            <span role="columnheader">Course Type</span>
+            <span role="columnheader">Course Period</span>
+            <span role="columnheader">Action</span>
+          </div>
+          {% for course in data.courses %}
+            {% set summary = (course.box_description|striptags|trim) ?: (course.description|striptags|trim) ?: 'Learn key processes, requirements, and best practices for this course.' %}
+            <div class="og-ctab__row" role="row">
+              <span class="og-ctab__num" role="cell">{{ pager.from + loop.index0 }}</span>
+              <span class="og-ctab__course" role="cell">
+                <span class="og-ctab__thumb">
+                  {% if course.img_course %}<img src="{{ course.img_course }}" alt="" loading="lazy">{% else %}<i data-lucide="book-open" aria-hidden="true"></i>{% endif %}
+                </span>
+                <span class="og-ctab__name">
+                  {% if (course.waiting) or not course.canEnter %}
+                    <span title="{{ course.name }}">{{ course.name }}</span>
+                  {% else %}
+                    <a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}" title="{{ course.name }}">{{ course.name }}</a>
+                  {% endif %}
+                  <small>{{ summary }}</small>
+                </span>
+              </span>
+              <span class="og-ctab__type" role="cell" data-label="Course Type">{{ course.course_type == 'elearning' ? 'eLearning' : course.course_type|capitalize }}</span>
+              <span class="og-ctab__period" role="cell" data-label="Course Period">
+                <i data-lucide="calendar" aria-hidden="true"></i>
+                {% if course.has_dates %}{{ course.date_begin_formatted }} &rarr; {{ course.date_end_formatted }}{% else %}<span class="text-muted" title="No course dates">&mdash;</span>{% endif %}
+              </span>
+              <span class="og-ctab__action _course-box__cta" role="cell">
+                {% set og_cta %}
+                {% if data.logged_in %}
+                  {% if data.catalogueType == 'catalog' or data.catalogueType == 'homecatalogue' %}
+                    {% if course.course_type == 'classroom' %}
+                      {% include 'catalog/partials/classroom-button.html.twig' with { 'course': course, 'endpoint' : data.endpoint } %}
+                    {% elseif course.course_type == 'elearning' %}
+                      {% include 'catalog/partials/elearning-button.html.twig' with { 'course': course, 'endpoint' : data.endpoint } %}
+                    {% endif %}
+                  {% else %}
+                    <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                      <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}View course{% if course.canEnter %} <i data-lucide="arrow-right"></i>{% endif %}</span>
+                    </a>
+                  {% endif %}
+                {% else %}
+                  {% if course.course_type == 'classroom' %}
+                    {% include 'catalog/partials/classroom-login-button.html.twig' with { 'course': course, 'endpoint' : data.endpoint } %}
+                  {% elseif course.course_type == 'elearning' %}
+                    {% include 'catalog/partials/elearning-login-button.html.twig' with { 'course': course, 'endpoint' : data.endpoint } %}
+                  {% endif %}
+                {% endif %}
+                {% endset %}
+                {# the enrol rules render nothing when enrolment has closed (end date passed) #}
+                {% if og_cta|trim %}{{ og_cta }}{% else %}<span class="og-ctab__closed"><i data-lucide="lock" aria-hidden="true"></i> Enrolment closed</span>{% endif %}
+                {# same actions, and same conditions, as the course card's options menu #}
+                {% if (course.userCanUnsubscribe and course.is_enrolled) or course.course_demo %}
+                  <span class="dropdown">
+                    <button type="button" class="og-ctab__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="More actions for {{ course.name }}"><i data-lucide="more-vertical" aria-hidden="true"></i></button>
+                    <span class="dropdown-menu dropdown-menu-end">
+                      {% if course.userCanUnsubscribe and course.is_enrolled %}
+                        <a class="dropdown-item" href="javascript:confirmDialog('{{ course.name }}', {{ course.idCourse }})">{{ Lang_translate('_SELF_UNSUBSCRIBE', 'course') }}</a>
+                      {% endif %}
+                      {% if course.course_demo %}
+                        <a class="dropdown-item" href="index.php?r=catalog/downloadDemoMaterial&amp;course_id={{ course.idCourse }}">{{ Lang_translate('_COURSE_DEMO', 'course') }}</a>
+                      {% endif %}
+                    </span>
+                  </span>
+                {% endif %}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if pager.pages > 1 %}
+      <nav class="og-pager og-catalog-pager" aria-label="Course pages">
+        <ul class="og-pager__list">
+          <li><button type="button" class="og-pager__btn" data-og-page="1" {% if pager.page <= 1 %}disabled{% endif %} aria-label="First page">&laquo;</button></li>
+          <li><button type="button" class="og-pager__btn" data-og-page="{{ pager.page - 1 }}" {% if pager.page <= 1 %}disabled{% endif %} aria-label="Previous page">&lsaquo;</button></li>
+          {% for n in pager.numbers %}
+            <li>
+              {% if n is null %}
+                <span class="og-pager__gap" aria-hidden="true">&hellip;</span>
+              {% else %}
+                <button type="button" class="og-pager__btn{% if n == pager.page %} is-current{% endif %}" data-og-page="{{ n }}" aria-label="Page {{ n }}"{% if n == pager.page %} aria-current="page"{% endif %}>{{ n }}</button>
+              {% endif %}
+            </li>
+          {% endfor %}
+          <li><button type="button" class="og-pager__btn" data-og-page="{{ pager.page + 1 }}" {% if pager.page >= pager.pages %}disabled{% endif %} aria-label="Next page">&rsaquo;</button></li>
+          <li><button type="button" class="og-pager__btn" data-og-page="{{ pager.pages }}" {% if pager.page >= pager.pages %}disabled{% endif %} aria-label="Last page">&raquo;</button></li>
+        </ul>
+      </nav>
+    {% endif %}
+  </section>
+</div>
+{% else %}
 <div id="cbp-vm" style="margin-top: 15px;">
+  {% if data.courses is empty %}
+    {# catalog-empty: base style for every instance (style_override.css) #}
+    <div class="catalog-empty og-catalog-empty" role="status">
+      {% if data.filtered %}
+        <i data-lucide="search-x" aria-hidden="true"></i>
+        <p class="catalog-empty__title og-catalog-empty__title">No courses match your filters</p>
+        <p class="catalog-empty__text og-catalog-empty__text">Try another category, course type or search term.</p>
+        <button type="button" class="btn btn-default" data-og-reset>Reset filters</button>
+      {% else %}
+        <i data-lucide="library" aria-hidden="true"></i>
+        <p class="catalog-empty__title og-catalog-empty__title">No courses in this catalogue yet</p>
+        <p class="catalog-empty__text og-catalog-empty__text">Courses added to this catalogue will appear here.</p>
+      {% endif %}
+    </div>
+  {% endif %}
   <div class="mycourses-list catalog_courselist">
     {% for course in data.courses %}
       {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'catalog', 'catalogueType': data.catalogueType, 'endpoint' : data.endpoint, 'logged_in': data.logged_in } %}
     {% endfor %}
   </div>
 </div>
+{% endif %}

@@ -31,6 +31,26 @@ function showhtml()
     $re_htmlfront = sql_query($query);
     list($textof) = sql_fetch_row($re_htmlfront);
 
+    if (use1GovBranding()) {
+        // 1Gov (Gov Knowledge learner design, page 9): the introduction in a panel, or an empty state
+        $canEdit = checkPerm('mod', true);
+        $editLink = '<a class="btn btn-' . (trim(strip_tags((string) $textof)) === '' ? 'primary' : 'default') . '" href="index.php?modname=htmlfront&amp;op=edithtml"><i data-lucide="pencil" aria-hidden="true"></i> Edit introduction</a>';
+        $GLOBALS['page']->add(
+            '<div class="std_block og-panel og-intro">'
+            . (isset($_GET['saveok']) ? getResultUi($lang->def('_OPERATION_SUCCESSFUL')) : '')
+            . '<header class="og-panel__head"><div><h2 class="og-panel__title">Introduction</h2><p class="og-panel__sub">What this course covers, who it is for and how long it takes.</p></div>'
+            . ($canEdit && trim(strip_tags((string) $textof)) !== '' ? '<div class="og-panel__actions">' . $editLink . '</div>' : '') . '</header>'
+            . (trim(strip_tags((string) $textof)) !== '' || preg_match('/<(img|video|iframe)\b/i', (string) $textof)
+                ? '<div class="htmlfront_container">' . $textof . '</div>'
+                : '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="book-open-text" aria-hidden="true"></i></span>'
+                  . '<p class="og-empty__title">No introduction yet</p>'
+                  . '<p class="og-empty__text">' . ($canEdit ? 'Introduce the course: what learners will cover, who it is for and how long it takes.' : 'The course introduction will appear here once it is written.') . '</p>'
+                  . ($canEdit ? $editLink : '') . '</div>')
+            . '</div>', 'content');
+
+        return;
+    }
+
     $GLOBALS['page']->add(
         getTitleArea($lang->def('_HTMLFRONT'), 'htmlfront')
         . '<div class="std_block">'
@@ -64,6 +84,7 @@ function edithtml()
 
     $error = false;
     if (isset($_REQUEST['save'])) {
+        useFilteredRequest(['description']);
         if (sql_num_rows($re_htmlfront) > 0) {
             $upd_query = '
 			UPDATE ' . $GLOBALS['prefix_lms'] . "_htmlfront
@@ -96,6 +117,25 @@ function edithtml()
     $lang = Tangerine365Language::createInstance('htmlfront', 'lms');
 
     list($textof) = sql_fetch_row($re_htmlfront);
+
+    if (use1GovBranding()) {
+        // 1Gov (Gov Knowledge learner design, page 9): same form, fields and buttons (save / undo)
+        $GLOBALS['page']->add(
+            '<div class="std_block og-panel og-intro og-intro--edit">'
+            . Form::openForm('formnotes', 'index.php?modname=htmlfront&amp;op=edithtml')
+            . '<header class="og-panel__head"><div><h2 class="og-panel__title">Edit introduction</h2><p class="og-panel__sub">This text is shown to learners on the course\'s Introduction tab.</p></div>'
+            . '<div class="og-panel__actions"><a class="btn btn-default" href="index.php?modname=htmlfront&amp;op=showhtml"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to course</a></div></header>'
+            . ($error ? getErrorUi($lang->def('_ERROR_IN_SAVE')) : '')
+            . Form::getTextarea('Text', 'description', 'description', importVar('description', false, $textof))
+            . '<footer class="og-intro__footer">'
+            . '<button type="submit" class="btn btn-default" id="undo" name="undo" value="1">Cancel</button>'
+            . '<button type="submit" class="btn btn-primary" id="save" name="save" value="1"><i data-lucide="check" aria-hidden="true"></i> Save introduction</button>'
+            . '</footer>'
+            . Form::closeForm()
+            . '</div>', 'content');
+
+        return;
+    }
 
     $title_page = [
         'index.php?modname=htmlfront&amp;op=showhtml' => $lang->def('_HTMLFRONT'),

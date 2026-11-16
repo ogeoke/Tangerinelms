@@ -154,10 +154,12 @@ class OneGovAuthService
      * @param string $app The app identifier (e.g. "lms", "adm")
      * @return string|null The tenant URL, or null if not a 1Gov login
      */
-    public static function getOneGovSiteUrl(string $app = 'lms'): ?string
+    public static function getOneGovSiteUrl(string $app = 'lms', ?string $tenantId = null): ?string
     {
-        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
-        $tenantId = $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, '');
+        if ($tenantId === null) {
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+            $tenantId = $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, '');
+        }
 
         if (empty($tenantId)) {
             return null;
@@ -204,7 +206,7 @@ class OneGovAuthService
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Authentication Error - 1Gov LMS</title>
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
-    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css?v=<?= (int) @filemtime(_templates_ . '/standard/static/style_override.css') ?>">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">
 
 </head>
@@ -298,6 +300,69 @@ class OneGovAuthService
         }
 
         return true;
+    }
+
+    /**
+     * Keep a signed-in 1Gov session in line with the request it serves. SSO only runs for visitors who are not
+     * signed in, so on its own a session outlives a change of 1Gov sign-in in the same browser, and a session for one
+     * tenant can be shown on another tenant's address (the tenant subdomains share the LMS), with a misleading URL.
+     * - The browser now carries the token of another 1Gov user or tenant: the LMS session is ended (locally; 1Gov
+     *   is not signed out), so the SSO step that follows in the entry point signs in the person 1Gov has signed in.
+     * - The session's tenant is not the tenant of the address: redirect to the same page on the tenant's own address.
+     */
+    public static function enforceSessionMatchesRequest(): void
+    {
+        if (!self::is1Gov() || !self::is1GovLogin() || !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn()) {
+            return;
+        }
+
+        $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+        if (strpos($uri, 'check_inactivity') !== false || strpos($uri, 'network_status') !== false) {
+            return; // background polling
+        }
+
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $sessionTenant = strtolower((string) $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, ''));
+
+        // 1. a different token: check whose it is (a refreshed token of the same person is only remembered)
+        $sessionToken = (string) $session->get(self::SESSION_KEY_ONEGOV_TOKEN, '');
+        $cookieToken = self::hasToken() ? trim((string) $_COOKIE['token']) : '';
+        if ($cookieToken !== '' && $sessionToken !== '' && !hash_equals($sessionToken, $cookieToken)) {
+            $userData = self::getInstance()->validateToken($cookieToken);
+            if ($userData !== null) {
+                $sameUser = strcasecmp(trim((string) ($userData['email'] ?? '')), trim((string) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getEmail())) === 0
+                    && strtolower((string) ($userData['tenantId'] ?? '')) === $sessionTenant;
+                if (!$sameUser) {
+                    self::logSsoError('1Gov sign-in changed in this browser: ending the LMS session of the previous user', [
+                        'host' => $_SERVER['HTTP_HOST'] ?? '',
+                        'session_tenant' => $sessionTenant,
+                        'token_tenant' => (string) ($userData['tenantId'] ?? ''),
+                    ]);
+                    require_once _base_ . '/lib/lib.authenticationmanager.php';
+                    \AuthenticationManager::logout();
+                    // now a visitor: the entry point's SSO step, which runs next, signs in the person 1Gov has signed in
+                    \Tangerine365\lib\Tangerine365User::loadUserFromSession();
+
+                    return;
+                }
+                $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $cookieToken);
+                $session->save();
+            }
+        }
+
+        // 2. signed in to one tenant, on another tenant's address
+        $hostTenant = strtolower((string) \TenantContext::getSubdomain());
+        if ($sessionTenant === '' || $hostTenant === '' || $hostTenant === $sessionTenant) {
+            return;
+        }
+        $siteUrl = self::getOneGovSiteUrl('lms');
+        if ($siteUrl === null) {
+            return;
+        }
+        // keep the page: the part of the address from the platform folder on (appLms/..., appCore/..., index.php...)
+        $page = preg_match('#/((?:appLms|appCore|appScs)/.*|index\.php.*)$#', $uri, $m) ? $m[1] : '';
+        // the host is the tenant's own (from ONEGOV_BASE_URL), never taken from the request
+        \Util::jump_to(rtrim($siteUrl, '/') . '/' . $page, '', false, true);
     }
 
     /**
@@ -401,11 +466,13 @@ class OneGovAuthService
     /**
      * Validate the token against the 1Gov API and retrieve user data.
      *
+     * @param string|null $token A token sent to the API; the signed-in user's token when omitted
+     *
      * @return array|null User data array on success, null on failure
      */
-    public function validateToken(): ?array
+    public function validateToken(?string $token = null): ?array
     {
-        $token = self::getToken();
+        $token = $token ?? self::getToken();
         if ($token === null) {
             self::logSsoError('Token is null or empty');
 
@@ -944,7 +1011,7 @@ class OneGovAuthService
      * @param string $tenantId The 1Gov tenant ID string
      * @return int|false       The orgId integer on success, false if not found
      */
-    private function getOrgIdByTenantId(string $tenantId)
+    public function getOrgIdByTenantId(string $tenantId)
     {
         $tenantId = sql_escape_string(trim($tenantId));
 
@@ -1064,6 +1131,28 @@ class OneGovAuthService
        }
     }
 
+    /** Courses recommended or assigned through PMS before the learner's first sign-in are enrolled now; a problem here never stops the login. */
+    private function claimEcmsTasks(array $userInfo, array $userData): void
+    {
+        try {
+            $idOrg = $this->getOrgIdByTenantId((string) ($userData['tenantId'] ?? ''));
+            if ($idOrg) {
+                require_once _lms_ . '/lib/lib.ecms_task.php';
+                \EcmsTask::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
+                // and the courses a supervisor assigned through PMS before then
+                require_once _lms_ . '/lib/lib.pms_assignment.php';
+                \PmsAssignment::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
+                $token = self::getToken();
+                if ($token !== null) {
+                    \EcmsTask::openPending((int) $userInfo[ACL_INFO_IDST], $token);
+                    \EcmsTask::refreshLearnerDetails((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), $token, $userData);
+                }
+            }
+        } catch (\Throwable $e) {
+            self::logSsoError('ECMS tasks could not be claimed at sign-in', ['error' => $e->getMessage()]);
+        }
+    }
+
     // =========================================================================
     // Main SSO Entry Point
     // =========================================================================
@@ -1154,6 +1243,7 @@ return false;
 
         // Establish Tangerine365 LMS session
         $result = $this->loginUser($userInfo);
+        $this->claimEcmsTasks($userInfo, $userData);
 
         if ($result === USER_SAVED) {
             $this->persistTokenToSession($userData);

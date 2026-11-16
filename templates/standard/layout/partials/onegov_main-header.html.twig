@@ -18,10 +18,35 @@
                     <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo"></span>
                 </a>
             </div>
+
+            {% if quickActions ?? false %}
+                {# Learner shortcuts (Gov Knowledge design): links to existing pages only; each page checks access itself #}
+                <div class="dropdown onegov-quick-actions">
+                    <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i data-lucide="plus" aria-hidden="true"></i> Quick Actions
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="index.php?r=lms/mycourses/show&amp;sop=unregistercourse"><i data-lucide="list" aria-hidden="true"></i> My Courses</a></li>
+                        <li><a class="dropdown-item" href="index.php?r=lms/catalog/show&amp;sop=unregistercourse"><i data-lucide="library" aria-hidden="true"></i> Browse the Course Catalogue</a></li>
+                        <li><a class="dropdown-item" href="index.php?r=lms/knowledgeassistant/show&amp;sop=unregistercourse"><i data-lucide="bot" aria-hidden="true"></i> Ask the Knowledge Assistant</a></li>
+                        <li><a class="dropdown-item" href="index.php?r=lms/mycertificate/show&amp;sop=unregistercourse"><i data-lucide="award" aria-hidden="true"></i> My Certificates</a></li>
+                        <li><a class="dropdown-item" href="https://support.1gov.ng" target="_blank" rel="noopener noreferrer" aria-label="Request Help (opens support.1gov.ng in a new tab)"><i data-lucide="circle-help" aria-hidden="true"></i> Request Help</a></li>
+                    </ul>
+                </div>
+            {% endif %}
         </div>
 
         <div class="navbar-custom-menu r-side">
             <ul class="nav navbar-nav">
+                <!-- Tenant badge, as in the Gov ECMS header: the organisation name from
+                     core_domain_configs; outside a tenant, the platform's org chart title -->
+                {% set onegov_tenant_name = TenantUtil_currentTenantTitle() ?: Get_getSetting('title_organigram_chart', '')|striptags|trim %}
+                {% if onegov_tenant_name is not empty %}
+                    <li class="nav-item onegov-tenant-badge-item d-none d-md-inline-flex">
+                        <span class="onegov-tenant-badge" title="{{ onegov_tenant_name|e('html_attr') }}">{{ onegov_tenant_name|e }}</span>
+                    </li>
+                {% endif %}
+
                 <!-- Learner/Admin view switch -->
                 {% include 'partials/view_switch.html.twig' %}
 

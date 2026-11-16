@@ -130,6 +130,8 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
 
     if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()) {
+        // a signed-in session must match the 1Gov sign-in the browser carries now, on its own tenant address
+        \Tangerine365\lib\OneGov\OneGovAuthService::enforceSessionMatchesRequest();
         $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         if (!$currentUser->isLoggedIn()) {

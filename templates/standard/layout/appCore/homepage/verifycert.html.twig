@@ -1,105 +1,732 @@
-<!-- Certificate verification (public, no login required) -->
-<div class="w-100 h-100 mx-auto flex-grow-1 d-flex flex-column justify-content-center" style="max-width: 90%;">
-	<div class="d-flex justify-content-center text-center mb-3">
-		{% if Layout_getClientName() == 'wema' %}
-			<img src="{{ Layout_getPath() }}images/wings_logo.png" class="login_logo" alt="wings logo" />
-		{% else %}
-			<a href="{{ Get_relPath('base') }}"><img class="login_logo" src="{{ Layout_getAppLogo() }}" /></a>
-		{% endif %}
-	</div>
+{% if Util_use1GovBranding() %}
+{# 1Gov: single centred page (layout home_onegov.html.twig, styles 1gov-verify.css). The form, its ids and field names are
+   the ones the script at the end of this file and the controller use, so verification works as for every instance. #}
+<div class="og-verify">
+    <div class="og-verify__mark" aria-hidden="true"><i data-lucide="shield-check"></i></div>
+    <h1 class="og-verify__title">{{ text.title }}</h1>
+    <p class="og-verify__lead">Verify the authenticity of a certificate issued through our platform.</p>
 
-	<h3 class="primary-color mb-2 mt-1 text-center">
-		<i data-lucide="shield-check" class="me-2"></i>
-		Certificate Verification
-		<span class="border-bottom border-3 primary-border d-block mx-auto mt-1" style="width: 3.5rem;"></span>
-	</h3>
-	<h6 class="fw-medium mb-4 fs-4 text-center">
-		Verify the authenticity of a certificate issued through our learning platform.
-	</h6>
+    <section class="og-verify__card" aria-labelledby="og-verify-form-label">
+        <form method="get" action="{{ verifyAction }}" id="verifycert_form" autocomplete="off" novalidate
+              data-required="{{ text.required }}" data-format="{{ text.format }}" data-loading="{{ text.loading }}">
+            <label for="verifycert_cert_number" id="og-verify-form-label">{{ text.code }}</label>
+            <div class="og-verify__input">
+                <i data-lucide="id-card" aria-hidden="true"></i>
+                <input type="text" id="verifycert_cert_number" name="cert_number" placeholder="e.g. {{ placeholder }}"
+                       maxlength="64" value="{{ certNumberInput }}" spellcheck="false" autocapitalize="characters"
+                       aria-describedby="verifycert_error"
+                       {% if submitted and not result.valid and not result.revoked and not result.error %}aria-invalid="true"{% endif %}>
+            </div>
+            <p class="og-verify__error" id="verifycert_error" role="alert" hidden></p>
+            <button type="submit" id="verifycert_send" class="og-verify__submit">
+                <span class="cv-btn__icon"><i data-lucide="search" aria-hidden="true"></i></span>
+                <span class="cv-btn__label">{{ text.button }}</span>
+            </button>
+        </form>
 
-	{% if result is not empty and result.valid %}
-		<div class="alert alert-success d-flex align-items-center mb-4" role="status">
-			<i data-lucide="circle-check" class="me-2 flex-shrink-0"></i>
-			<div>
-				<strong>Certificate Verified</strong>
-				<div class="small">This certificate number matches a genuinely issued certificate.</div>
-			</div>
-		</div>
+        {% if submitted %}
+            <div class="og-verify__result" id="verifycert_result" aria-live="polite">
+                {% if result.valid or result.revoked %}
+                    <div class="og-verify__status og-verify__status--{{ result.valid ? 'valid' : 'revoked' }}" role="status">
+                        <span class="og-verify__status-icon"><i data-lucide="{{ result.valid ? 'badge-check' : 'shield-alert' }}" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>{{ result.valid ? text.valid : text.revoked }}</strong>
+                            <p>{{ result.valid ? text.validHint : text.revokedHint }}</p>
+                        </div>
+                    </div>
 
-		<dl class="row mb-4">
-			<dt class="col-sm-5">Certificate Number</dt>
-			<dd class="col-sm-7">{{ result.certNumber }}</dd>
+                    <dl class="og-verify__details">
+                        <div class="og-verify__row">
+                            <dt>{{ text.code }}</dt>
+                            <dd class="og-verify__number">
+                                <span>{{ result.certNumber }}</span>
+                                <button type="button" class="cv-copy og-verify__copy" data-copy="{{ result.certNumber }}"
+                                        title="{{ text.copy }}" aria-label="{{ text.copy }}" data-copied="{{ text.copied }}">
+                                    <span class="cv-copy__idle"><i data-lucide="copy" aria-hidden="true"></i></span>
+                                    <span class="cv-copy__done" hidden><i data-lucide="check" aria-hidden="true"></i></span>
+                                </button>
+                            </dd>
+                        </div>
+                        {% if result.valid %}
+                            <div class="og-verify__row"><dt>{{ text.awardedTo }}</dt><dd>{{ result.recipientName }}</dd></div>
+                        {% endif %}
+                        <div class="og-verify__row"><dt>{{ text.certificate }}</dt><dd>{{ result.certificateName }}</dd></div>
+                        <div class="og-verify__row"><dt>{{ text.course }}</dt><dd>{{ result.courseName }}</dd></div>
+                        {% if result.valid %}
+                            <div class="og-verify__row"><dt>{{ text.date }}</dt><dd>{{ result.issueDate|default('-') }}</dd></div>
+                            {% if result.completionDate is not empty %}
+                                <div class="og-verify__row"><dt>{{ text.completed }}</dt><dd>{{ result.completionDate }}</dd></div>
+                            {% endif %}
+                        {% endif %}
+                        <div class="og-verify__row">
+                            <dt>{{ text.status }}</dt>
+                            <dd><span class="og-verify__badge og-verify__badge--{{ result.valid ? 'valid' : 'revoked' }}">{{ result.valid ? text.statusValid : text.statusRevoked }}</span></dd>
+                        </div>
+                    </dl>
 
-			<dt class="col-sm-5">Recipient</dt>
-			<dd class="col-sm-7">{{ result.recipientName }}</dd>
+                    <a href="{{ verifyAction }}" class="og-verify__again" id="verifycert_another">
+                        <i data-lucide="rotate-cw" aria-hidden="true"></i>{{ text.another }}
+                    </a>
+                {% elseif result.error %}
+                    <div class="og-verify__status og-verify__status--error" role="status">
+                        <span class="og-verify__status-icon"><i data-lucide="triangle-alert" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>{{ text.failed }}</strong>
+                            <p>{{ text.failedHint }}</p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="og-verify__status og-verify__status--invalid" role="status">
+                        <span class="og-verify__status-icon"><i data-lucide="circle-x" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>{{ text.notFound }}</strong>
+                            <p>{{ text.notFoundHint }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
 
-			<dt class="col-sm-5">Certificate</dt>
-			<dd class="col-sm-7">{{ result.certificateName }}</dd>
-
-			<dt class="col-sm-5">Course</dt>
-			<dd class="col-sm-7">{{ result.courseName }}</dd>
-
-			<dt class="col-sm-5">Date Issued</dt>
-			<dd class="col-sm-7">{{ result.issueDate|default('-') }}</dd>
-
-			{% if result.completionDate is not empty %}
-				<dt class="col-sm-5">Completion Date</dt>
-				<dd class="col-sm-7">{{ result.completionDate }}</dd>
-			{% endif %}
-
-			<dt class="col-sm-5">Status</dt>
-			<dd class="col-sm-7"><span class="badge bg-success">Valid</span></dd>
-		</dl>
-
-		<div class="text-center mb-4">
-			<a href="{{ verifyAction }}" class="forma-button">Verify Another Certificate</a>
-		</div>
-	{% elseif submitted %}
-		<div class="alert alert-danger d-flex align-items-center mb-4" role="status">
-			<i data-lucide="circle-x" class="me-2 flex-shrink-0"></i>
-			<div>
-				<strong>Certificate Not Verified</strong>
-				<div class="small">We could not verify a certificate with the supplied certificate number. Check the number and try again.</div>
-			</div>
-		</div>
-	{% else %}
-		<h6 class="fw-medium mb-3 fs-5 text-center">Verify a Certificate</h6>
-	{% endif %}
-
-	{% if not (result is not empty and result.valid) %}
-		<form method="get" action="{{ verifyAction }}" id="verifycert_form" autocomplete="off">
-			<input type="hidden" name="r" value="{{ constant('_verifycert_') }}" />
-			<div class="auth-page__input-container">
-				<label for="verifycert_cert_number">Certificate Number</label>
-				<input
-					type="text"
-					class="{{ submitted and not (result is not empty and result.valid) ? 'has-error' : '' }}"
-					id="verifycert_cert_number"
-					name="cert_number"
-					alt="Certificate Number"
-					placeholder="e.g. ABC123XYZ9"
-					maxlength="64"
-					value="{{ certNumberInput }}"
-				/>
-			</div>
-			<input type="submit" id="verifycert_send" name="send" value="Verify Certificate" class="forma-button" />
-		</form>
-	{% endif %}
-
-	<div class="auth-page__footer-links mw-100">
-		<div class="login__footer">
-			<a href="{{ Get_relPath('base') }}/index.php" id="back-to-login">
-				<i data-lucide="arrow-left" class="me-2"></i>
-				Back to Login
-			</a>
-			<a href="#" id="_SUPPORT" data-bs-toggle="modal" data-bs-target="#test_modal">
-				Contact Support
-			</a>
-		</div>
-	</div>
+    <ul class="og-verify__trust">
+        <li><i data-lucide="badge-check" aria-hidden="true"></i><div><strong>Authentic</strong><span>Confirm the certificate is genuinely issued by 1Gov.</span></div></li>
+        <li><i data-lucide="shield-check" aria-hidden="true"></i><div><strong>Secure</strong><span>Verify using a unique certificate number.</span></div></li>
+        <li><i data-lucide="layers" aria-hidden="true"></i><div><strong>Trusted</strong><span>For employers, partners and training providers.</span></div></li>
+    </ul>
 </div>
+{% else %}
+<!-- Certificate verification (public, no login required). Only the right-hand panel content: the login layout around it is untouched. -->
+<style>
+    .cv {
+        container-type: inline-size;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        --cv-primary: var(--color-primary, #1b7a3a);
+        --cv-dark: color-mix(in srgb, var(--cv-primary) 72%, #000);
+        --cv-soft: color-mix(in srgb, var(--cv-primary) 10%, #fff);
+        --cv-line: #e3e8e5;
+        --cv-muted: #5b6660;
+        --cv-ink: #1d2621;
+        --cv-red: #b42318;
+        --cv-red-soft: #fef1f0;
+    }
+
+    .cv__inner {
+        width: 100%;
+        max-width: 560px;
+        margin: auto;
+        padding: 8px 0;
+    }
+
+    .cv__head {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .cv__head .login_logo {
+        max-height: 56px;
+        width: auto;
+    }
+
+    .cv__title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px 10px;
+        text-align: center;
+        text-wrap: balance;
+        margin: 18px 0 0;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--cv-dark);
+        line-height: 1.25;
+    }
+
+    .cv__title svg {
+        width: 30px;
+        height: 30px;
+        flex: none;
+        color: var(--cv-primary);
+    }
+
+    .cv__rule {
+        display: block;
+        width: 56px;
+        height: 3px;
+        margin: 10px auto 14px;
+        border-radius: 2px;
+        background: var(--cv-primary);
+    }
+
+    .cv__lead {
+        margin: 0;
+        color: var(--cv-muted);
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .cv-card {
+        container-type: inline-size;
+        background: #fff;
+        border: 1px solid var(--cv-line);
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(16, 40, 24, .06);
+        padding: 24px;
+    }
+
+    .cv-form label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--cv-ink);
+    }
+
+    .cv-input {
+        position: relative;
+    }
+
+    .cv-input svg {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        color: var(--cv-muted);
+        pointer-events: none;
+    }
+
+    .cv-input input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px 0 44px;
+        border: 1px solid #cfd6d2;
+        border-radius: 8px;
+        font-size: 1rem;
+        letter-spacing: .02em;
+        color: var(--cv-ink);
+        background: #fff;
+    }
+
+    .cv-input input:focus {
+        outline: none;
+        border-color: var(--cv-primary);
+        box-shadow: 0 0 0 3px var(--cv-soft);
+    }
+
+    .cv-input input[aria-invalid="true"] {
+        border-color: var(--cv-red);
+    }
+
+    .cv-error {
+        margin: 6px 0 0;
+        color: var(--cv-red);
+        font-size: .875rem;
+    }
+
+    .cv-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 48px;
+        padding: 0 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color .15s, color .15s;
+    }
+
+    .cv-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .cv-btn--primary {
+        width: 100%;
+        margin-top: 16px;
+        border: 0;
+        background: var(--cv-primary);
+        color: #fff;
+    }
+
+    .cv-btn--primary:hover {
+        background: var(--cv-dark);
+    }
+
+    .cv-btn--primary[disabled] {
+        opacity: .8;
+        cursor: progress;
+    }
+
+    .cv-btn--outline {
+        border: 1px solid var(--cv-primary);
+        background: #fff;
+        color: var(--cv-primary);
+    }
+
+    .cv-btn--outline:hover {
+        background: var(--cv-soft);
+        color: var(--cv-dark);
+    }
+
+    .cv-spin {
+        animation: cv-spin 1s linear infinite;
+    }
+
+    @keyframes cv-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .cv-result {
+        margin-top: 22px;
+    }
+
+    .cv-banner {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: var(--cv-soft);
+    }
+
+    .cv-banner__icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--cv-primary);
+        color: #fff;
+    }
+
+    .cv-banner__icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .cv-banner strong {
+        display: block;
+        font-size: 1.1rem;
+        color: var(--cv-dark);
+    }
+
+    .cv-banner p {
+        margin: 2px 0 0;
+        color: var(--cv-ink);
+        font-size: .9rem;
+    }
+
+    .cv-banner--bad {
+        background: var(--cv-red-soft);
+    }
+
+    .cv-banner--bad .cv-banner__icon {
+        background: var(--cv-red);
+    }
+
+    .cv-banner--bad strong {
+        color: var(--cv-red);
+    }
+
+    .cv-details {
+        margin: 14px 0 0;
+        padding: 0;
+    }
+
+    .cv-row {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1.25fr) auto;
+        align-items: center;
+        gap: 4px 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--cv-line);
+    }
+
+    .cv-row > svg {
+        width: 18px;
+        height: 18px;
+        color: var(--cv-muted);
+    }
+
+    .cv-row dt {
+        margin: 0;
+        font-weight: 600;
+        color: var(--cv-ink);
+    }
+
+    .cv-row dd {
+        margin: 0;
+        color: var(--cv-ink);
+        overflow-wrap: anywhere;
+    }
+
+    .cv-row dd:not(.cv-row__action) {
+        grid-column: 3;
+    }
+
+    .cv-row__action {
+        grid-column: 4;
+    }
+
+    .cv-copy {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 1px solid var(--cv-line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--cv-muted);
+        cursor: pointer;
+    }
+
+    .cv-copy:hover {
+        color: var(--cv-primary);
+        border-color: var(--cv-primary);
+    }
+
+    .cv-copy svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .cv-badge {
+        display: inline-block;
+        padding: 2px 12px;
+        border-radius: 999px;
+        font-size: .875rem;
+        font-weight: 600;
+        background: var(--cv-soft);
+        color: var(--cv-dark);
+    }
+
+    .cv-badge--bad {
+        background: var(--cv-red-soft);
+        color: var(--cv-red);
+    }
+
+    .cv-another {
+        display: flex;
+        width: fit-content;
+        max-width: 100%;
+        margin: 20px auto 0;
+    }
+
+    .cv-foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .cv-foot a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--cv-primary);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .cv-foot a:hover {
+        color: var(--cv-dark);
+        text-decoration: underline;
+    }
+
+    .cv-foot svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    @container (max-width: 380px) {
+        .cv-card {
+            padding: 18px 14px;
+        }
+
+        .cv__title {
+            font-size: 1.35rem;
+        }
+
+        .cv-banner {
+            align-items: flex-start;
+        }
+    }
+
+    @container (max-width: 400px) {
+        .cv-row {
+            grid-template-columns: 22px minmax(0, 1fr) auto;
+        }
+
+        .cv-row dd:not(.cv-row__action) {
+            grid-column: 2;
+        }
+
+        .cv-row__action {
+            grid-column: 3;
+            grid-row: 1 / span 2;
+        }
+    }
+
+    /* phones: the layout column is full width with 3rem side padding; take back 2rem of it here so the gutter is 1rem */
+    @media (max-width: 767.98px) {
+        .cv {
+            margin-inline: -2rem;
+        }
+
+        .cv-card {
+            padding: 18px 16px;
+            border-radius: 12px;
+        }
+
+        .cv__lead {
+            font-size: .95rem;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .cv-btn--outline {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="cv">
+    <div class="cv__inner">
+        <header class="cv__head">
+            {% if Layout_getClientName() == 'wema' %}
+                <img src="{{ Layout_getPath() }}images/wings_logo.png" class="login_logo" alt="wings logo"/>
+            {% else %}
+                <a href="{{ Get_relPath('base') }}/"><img class="login_logo" src="{{ Layout_getAppLogo() }}"
+                                                          alt=""/></a>
+            {% endif %}
+            <h1 class="cv__title"><i data-lucide="shield-check"></i>{{ text.title }}</h1>
+            <span class="cv__rule" aria-hidden="true"></span>
+            <p class="cv__lead">{{ text.subtitle }}</p>
+        </header>
+
+        <section class="cv-card">
+            <form class="cv-form" method="get" action="{{ verifyAction }}" id="verifycert_form" autocomplete="off"
+                  novalidate
+                  data-required="{{ text.required }}" data-format="{{ text.format }}" data-loading="{{ text.loading }}">
+                <label for="verifycert_cert_number">{{ text.code }}</label>
+                <div class="cv-input">
+                    <i data-lucide="id-card"></i>
+                    <input type="text" id="verifycert_cert_number" name="cert_number" placeholder="{{ placeholder }}"
+                           maxlength="64"
+                           value="{{ certNumberInput }}" spellcheck="false" autocapitalize="characters"
+                           aria-describedby="verifycert_error"
+                           {% if submitted and not result.valid and not result.revoked %}aria-invalid="true"{% endif %} />
+                </div>
+                <p class="cv-error" id="verifycert_error" role="alert" hidden></p>
+                <button type="submit" id="verifycert_send" class="cv-btn cv-btn--primary">
+                    <span class="cv-btn__icon"><i data-lucide="search"></i></span>
+                    <span class="cv-btn__label">{{ text.button }}</span>
+                </button>
+            </form>
+
+            {% if submitted %}
+                <div class="cv-result" id="verifycert_result" aria-live="polite">
+                    {% if result.valid or result.revoked %}
+                        {% if result.valid %}
+                            <div class="cv-banner" role="status">
+                                <span class="cv-banner__icon"><i data-lucide="badge-check"></i></span>
+                                <div><strong>{{ text.valid }}</strong>
+                                    <p>{{ text.validHint }}</p></div>
+                            </div>
+                        {% else %}
+                            <div class="cv-banner cv-banner--bad" role="status">
+                                <span class="cv-banner__icon"><i data-lucide="shield-alert"></i></span>
+                                <div><strong>{{ text.revoked }}</strong>
+                                    <p>{{ text.revokedHint }}</p></div>
+                            </div>
+                        {% endif %}
+
+                        <dl class="cv-details">
+                            <div class="cv-row">
+                                <i data-lucide="hash"></i>
+                                <dt>{{ text.code }}</dt>
+                                <dd>{{ result.certNumber }}</dd>
+                                <dd class="cv-row__action">
+                                    <button type="button" class="cv-copy" data-copy="{{ result.certNumber }}"
+                                            title="{{ text.copy }}" aria-label="{{ text.copy }}"
+                                            data-copied="{{ text.copied }}">
+                                        <span class="cv-copy__idle"><i data-lucide="copy"></i></span>
+                                        <span class="cv-copy__done" hidden><i data-lucide="check"></i></span>
+                                    </button>
+                                </dd>
+                            </div>
+                            {% if result.valid %}
+                                <div class="cv-row"><i data-lucide="user"></i>
+                                    <dt>{{ text.awardedTo }}</dt>
+                                    <dd>{{ result.recipientName }}</dd>
+                                </div>
+                            {% endif %}
+                            <div class="cv-row"><i data-lucide="award"></i>
+                                <dt>{{ text.certificate }}</dt>
+                                <dd>{{ result.certificateName }}</dd>
+                            </div>
+                            <div class="cv-row"><i data-lucide="layers"></i>
+                                <dt>{{ text.course }}</dt>
+                                <dd>{{ result.courseName }}</dd>
+                            </div>
+                            {% if result.valid %}
+                                <div class="cv-row"><i data-lucide="calendar"></i>
+                                    <dt>{{ text.date }}</dt>
+                                    <dd>{{ result.issueDate|default('-') }}</dd>
+                                </div>
+                                {% if result.completionDate is not empty %}
+                                    <div class="cv-row"><i data-lucide="calendar-check"></i>
+                                        <dt>{{ text.completed }}</dt>
+                                        <dd>{{ result.completionDate }}</dd>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                            <div class="cv-row">
+                                <i data-lucide="shield-check"></i>
+                                <dt>{{ text.status }}</dt>
+                                <dd>
+                                    {% if result.valid %}
+                                        <span class="cv-badge">{{ text.statusValid }}</span>
+                                    {% else %}
+                                        <span class="cv-badge cv-badge--bad">{{ text.statusRevoked }}</span>
+                                    {% endif %}
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <a href="{{ verifyAction }}" class="cv-btn cv-btn--outline cv-another" id="verifycert_another">
+                            <i data-lucide="rotate-cw"></i>{{ text.another }}
+                        </a>
+                    {% else %}
+                        <div class="cv-banner cv-banner--bad" role="status">
+                            <span class="cv-banner__icon"><i data-lucide="circle-x"></i></span>
+                            <div><strong>{{ text.notFound }}</strong>
+                                <p>{{ text.notFoundHint }}</p></div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+
+        <nav class="cv-foot">
+            <a href="{{ Get_relPath('base') }}/" id="back-to-home"><i data-lucide="house"></i>{{ text.home }}</a>
+            <a href="#" id="_SUPPORT" data-bs-toggle="modal" data-bs-target="#test_modal"><i
+                        data-lucide="headset"></i>{{ text.support }}</a>
+        </nav>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    (function () {
+        var form = document.getElementById('verifycert_form');
+        var input = document.getElementById('verifycert_cert_number');
+        var error = document.getElementById('verifycert_error');
+        var button = document.getElementById('verifycert_send');
+
+        function showError(message) {
+            error.textContent = message;
+            error.hidden = !message;
+            if (message) {
+                input.setAttribute('aria-invalid', 'true');
+            } else {
+                input.removeAttribute('aria-invalid');
+            }
+        }
+
+        input.addEventListener('input', function () {
+            showError('');
+        });
+
+        form.addEventListener('submit', function (event) {
+            var value = input.value.trim();
+            if (value === '') {
+                event.preventDefault();
+                showError(form.dataset.required);
+                input.focus();
+                return;
+            }
+            if (!/^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/.test(value)) {
+                event.preventDefault();
+                showError(form.dataset.format);
+                input.focus();
+                return;
+            }
+            input.value = value.toUpperCase();
+            button.disabled = true;
+            button.querySelector('.cv-btn__label').textContent = form.dataset.loading;
+            button.querySelector('.cv-btn__icon').innerHTML = '<svg class="cv-spin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+        });
+
+        // the page can come back from the back/forward cache with the button still in its loading state
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+
+        var another = document.getElementById('verifycert_another');
+        if (another) {
+            another.addEventListener('click', function (event) {
+                event.preventDefault();
+                document.getElementById('verifycert_result').remove();
+                input.value = '';
+                showError('');
+                history.replaceState(null, '', another.href);
+                input.focus();
+            });
+        }
+
+        document.querySelectorAll('.cv-copy').forEach(function (copy) {
+            copy.addEventListener('click', function () {
+                var done = function () {
+                    copy.querySelector('.cv-copy__idle').hidden = true;
+                    copy.querySelector('.cv-copy__done').hidden = false;
+                    copy.title = copy.dataset.copied;
+                    setTimeout(function () {
+                        copy.querySelector('.cv-copy__idle').hidden = false;
+                        copy.querySelector('.cv-copy__done').hidden = true;
+                        copy.title = copy.getAttribute('aria-label');
+                    }, 1500);
+                };
+                var fallback = function () {
+                    var field = document.createElement('textarea');
+                    field.value = copy.dataset.copy;
+                    document.body.appendChild(field);
+                    field.select();
+                    var ok = document.execCommand('copy');
+                    field.remove();
+                    if (ok) {
+                        done();
+                    }
+                };
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(copy.dataset.copy).then(done, fallback);
+                } else {
+                    fallback();
+                }
+            });
+        });
+    })();
+</script>
 
 {% block homeFooter %}
-	{# Contact support modal #}
-	{{ Layout_getZone('supportmodal') }}
+    {# Contact support modal (1Gov: Contact Support opens support.1gov.ng from the page header) #}
+    {% if not Util_use1GovBranding() %}
+        {{ Layout_getZone('supportmodal') }}
+    {% endif %}
 {% endblock %}

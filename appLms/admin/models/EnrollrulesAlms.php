@@ -16,6 +16,8 @@ use Tangerine365\lib\Interfaces\Accessible;
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
+require_once __DIR__ . '/EnrollrulesApprovalAlms.php';
+
 class EnrollrulesAlms extends Model implements Accessible
 {
     protected $sortable = ['title', 'lang_code', 'creation_date'];
@@ -232,6 +234,13 @@ class EnrollrulesAlms extends Model implements Accessible
 
         while ($entity = $this->db->fetch_obj($result)) {
             //$entity->course_list = $this->json->decode($entity->course_list);
+            if (!isset($entities_name[$entity->id_entity])) {
+                // "only existing" starts with nothing: the row is made here (assigning a property to a missing row stopped the save of a new-user rule with a fatal error)
+                $row = new stdClass();
+                $row->id_entity = $entity->id_entity;
+                $row->title = $entity->id_entity;
+                $entities_name[$entity->id_entity] = $row;
+            }
             $entities_name[$entity->id_entity]->course_list = $this->json->decode($entity->course_list);
         }
 
@@ -338,7 +347,8 @@ class EnrollrulesAlms extends Model implements Accessible
         if (!$language) {
             $language = Lang::get();
         }
-        $query = 'SELECT re.id_rule, re.course_list '
+        $approval = [];
+        $query = 'SELECT re.id_rule, re.course_list, r.lang_code' . $this->approvalColumns() . ' '
             . 'FROM %adm_rules AS r JOIN %adm_rules_entity AS re '
             . ' ON (r.id_rule = re.id_rule) '
             . "WHERE r.rule_type <> 'base' "
@@ -346,14 +356,20 @@ class EnrollrulesAlms extends Model implements Accessible
             . " AND id_entity IN ( '" . implode("','", $id_entities) . "' ) AND r.rule_active = 1";
         $result = sql_query($query);
         while ($entity = $this->db->fetch_obj($result)) {
-            $rules[] = $entity->id_rule;
             $entity_course_list = $this->json->decode($entity->course_list);
+            if (!empty($entity->need_approval)) {
+                // a rule that asks for approval enrols nobody now: the people wait in a request
+                $approval[] = ['id_rule' => (int) $entity->id_rule, 'approvers' => (string) $entity->approver_ids, 'lang' => (string) $entity->lang_code, 'courses' => (array) $entity_course_list];
+                continue;
+            }
+            $rules[] = $entity->id_rule;
             $course_list = array_merge($course_list, $entity_course_list);
         }
 
         return [
             'rules' => $rules,
             'course_list' => $course_list,
+            'approval' => $approval,
         ];
     }
 
@@ -362,7 +378,8 @@ class EnrollrulesAlms extends Model implements Accessible
         $rules = [];
         $course_list = [];
         // only the rules that are switched on (this query used to ignore the switch), and, when asked, only the one rule
-        $query = 'SELECT re.id_rule, re.id_entity, r.lang_code, re.course_list '
+        $approval = [];
+        $query = 'SELECT re.id_rule, re.id_entity, r.lang_code, re.course_list' . $this->approvalColumns() . ' '
             . 'FROM %adm_rules AS r JOIN %adm_rules_entity AS re '
             . ' ON (r.id_rule = re.id_rule) '
             . "WHERE r.rule_type <> 'base' AND r.rule_active = 1 "
@@ -370,8 +387,13 @@ class EnrollrulesAlms extends Model implements Accessible
             . " AND id_entity IN ( '" . implode("','", array_map('strval', $id_entities)) . "' ) ";
         $result = sql_query($query);
         while ($entity = $this->db->fetch_obj($result)) {
-            $rules[] = $entity->id_rule . '_' . $entity->id_entity;
             $entity_course_list = $this->json->decode($entity->course_list);
+            if (!empty($entity->need_approval)) {
+                // a rule that asks for approval enrols nobody now: the people wait in a request
+                $approval[] = ['id_rule' => (int) $entity->id_rule, 'approvers' => (string) $entity->approver_ids, 'lang' => (string) $entity->lang_code, 'courses' => (array) $entity_course_list];
+                continue;
+            }
+            $rules[] = $entity->id_rule . '_' . $entity->id_entity;
             if (!isset($course_list[$entity->lang_code])) {
                 $course_list[$entity->lang_code] = [];
             }
@@ -381,6 +403,7 @@ class EnrollrulesAlms extends Model implements Accessible
         return [
             'rules' => $rules,
             'course_list' => $course_list,
+            'approval' => $approval,
         ];
     }
 
@@ -398,7 +421,8 @@ class EnrollrulesAlms extends Model implements Accessible
         if (!$language) {
             $language = Lang::get();
         }
-        $query = 'SELECT re.id_rule, re.id_entity, re.course_list '
+        $approval = [];
+        $query = 'SELECT re.id_rule, re.id_entity, re.course_list' . $this->approvalColumns() . ' '
             . 'FROM %adm_rules AS r JOIN %adm_rules_entity AS re '
             . ' ON (r.id_rule = re.id_rule) '
             . "WHERE r.rule_type = 'base' AND r.rule_active = 1 "
@@ -406,14 +430,19 @@ class EnrollrulesAlms extends Model implements Accessible
             . " AND ( re.id_entity = 'all' OR re.id_entity = '" . sql_escape_string($language) . "' ) ";
         $result = sql_query($query);
         while ($entity = $this->db->fetch_obj($result)) {
-            $rules[] = $entity->id_rule . '_' . $entity->id_entity;
             $entity_course_list = $this->json->decode($entity->course_list);
+            if (!empty($entity->need_approval)) {
+                $approval[] = ['id_rule' => (int) $entity->id_rule, 'approvers' => (string) $entity->approver_ids, 'lang' => 'all', 'courses' => (array) $entity_course_list];
+                continue;
+            }
+            $rules[] = $entity->id_rule . '_' . $entity->id_entity;
             $course_list = array_merge($course_list, $entity_course_list);
         }
 
         return [
             'rules' => $rules,
             'course_list' => $course_list,
+            'approval' => $approval,
         ];
     }
 
@@ -469,8 +498,12 @@ class EnrollrulesAlms extends Model implements Accessible
 
         $course_list = $more_applicable['course_list'] ?? [];
         $rules = $more_applicable['rules'] ?? [];
+        $approval = $more_applicable['approval'] ?? [];
         if (!empty($ent)) {
             $applicable = $this->getApplicableRuleForEntity($ent, $language);
+            if (!empty($applicable['approval'])) {
+                $approval = array_merge($approval, $applicable['approval']);
+            }
             if (!empty($applicable['course_list'])) {
                 $course_list = array_merge($course_list, $applicable['course_list']);
             }
@@ -478,6 +511,11 @@ class EnrollrulesAlms extends Model implements Accessible
                 $rules = array_merge($rules, $applicable['rules']);
             }
         }
+        // the rules that ask for approval: the people wait in a request instead of being enrolled
+        foreach ($approval as $request) {
+            $this->approval()->queue($request['id_rule'], $request['approvers'], $log_action, (array) $arr_user, $this->onlyExistingCourses($request['courses']));
+        }
+
         // do the subscription
         $course_list = $this->onlyExistingCourses($course_list);
         if (empty($course_list)) {
@@ -558,7 +596,7 @@ class EnrollrulesAlms extends Model implements Accessible
         }
 
         if (!$re_query) {
-            return false;
+            return empty($users_arr);   // nobody to enrol is not a failure
         }
 
         $arr_users = [];
@@ -579,6 +617,18 @@ class EnrollrulesAlms extends Model implements Accessible
         $course_list = $applicable['course_list'];
         if (!isset($course_list['all'])) {
             $course_list['all'] = [];
+        }
+
+        // the rules that ask for approval: the people of the right language wait in a request instead of being enrolled
+        foreach ($applicable['approval'] ?? [] as $request) {
+            $targets = [];
+            foreach ($arr_users as $lang_code => $users) {
+                if ($request['lang'] === 'all' || $request['lang'] === $lang_code) {
+                    $targets = array_merge($targets, $users);
+                }
+            }
+            $this->approval()->queue($request['id_rule'], $request['approvers'], $log_action, $targets, $this->onlyExistingCourses($request['courses']));
+            $this->sentForApproval = true;
         }
 
         // what has to be done, per language; courses that do not exist any more are left out
@@ -624,6 +674,120 @@ class EnrollrulesAlms extends Model implements Accessible
     }
 
     /**
+     * Apply the new-user (base) rule to the people who already exist: every active user of this company gets the courses of the rule
+     * for "all" languages and for their own language (a person with no language setting counts as the default language).
+     * A rule that is switched off enrols nobody. People already in a course are left as they are.
+     *
+     * @param int $id_rule the base rule
+     *
+     * @return array ['applied' => bool, 'reason' => '' | 'inactive' | 'unknown', 'users' => int, 'courses' => int]
+     */
+    public function applyBaseRuleToExisting($id_rule)
+    {
+        $result = ['applied' => false, 'reason' => '', 'users' => 0, 'courses' => 0];
+
+        $query = 'SELECT r.rule_active' . $this->approvalColumns() . ' FROM %adm_rules AS r WHERE r.id_rule = ' . (int) $id_rule . " AND r.rule_type = 'base'" . getTenantQuery('%adm_rules', 'r');
+        $row = $this->db->fetch_row(sql_query($query));
+        if (empty($row)) {
+            $result['reason'] = 'unknown';
+
+            return $result;
+        }
+        if ((int) $row[0] !== 1) {
+            $result['reason'] = 'inactive';
+
+            return $result;
+        }
+
+        // the courses of the rule, per language ("all" is for everybody)
+        $course_list = [];
+        foreach ($this->getEntityRule($id_rule) as $entity) {
+            $course_list[(string) $entity->id_entity] = array_map('intval', (array) $entity->course_list);
+        }
+
+        // the people, grouped by their language
+        $default_lang = Lang::getDefault();
+        $users_by_lang = [];
+        $result_users = sql_query(
+            'SELECT u.idst, us.value FROM %adm_user AS u LEFT JOIN %adm_setting_user AS us'
+            . " ON u.idst = us.id_user AND us.path_name = 'ui.language'"
+            . ' WHERE u.valid = 1' . getTenantQuery('%adm_user', 'u')
+        );
+        while (list($idst, $value) = $this->db->fetch_row($result_users)) {
+            $lang = $value == '' ? $default_lang : $value;
+            $users_by_lang[$lang][] = (int) $idst;
+        }
+
+        $plan = [];
+        foreach ($users_by_lang as $lang => $users) {
+            $courses = $this->onlyExistingCourses(array_merge($course_list['all'] ?? [], $course_list[$lang] ?? []));
+            if (!empty($courses)) {
+                $plan[$lang] = $courses;
+            }
+        }
+        if (empty($plan)) {
+            return ['applied' => true] + $result;
+        }
+
+        // a rule that asks for approval enrols nobody now: the people wait in a request for the approver
+        if ((int) $row[1] === 1) {
+            $waiting = 0;
+            $waiting_users = [];
+            foreach ($plan as $lang => $courses) {
+                $waiting += $this->approval()->queue($id_rule, (string) $row[2], '_NEW_USER', $users_by_lang[$lang], $courses);
+                $waiting_users = array_merge($waiting_users, $users_by_lang[$lang]);
+            }
+
+            return ['applied' => true, 'reason' => 'approval', 'users' => count(array_unique($waiting_users)), 'courses' => $waiting];
+        }
+
+        require_once _lms_ . '/lib/lib.subscribe.php';
+        $cs = new CourseSubscribe_Management();
+        $this->db->start_transaction();
+        $id_log = $this->addLogEntry('_NEW_USER', [$id_rule . '_all']);
+        if (!$id_log) {
+            $this->db->rollback();
+
+            return $result;
+        }
+        $ok = true;
+        $audit_users = [];
+        $audit_courses = [];
+        foreach ($plan as $lang => $courses) {
+            $ok = $cs->multipleSubscribe($users_by_lang[$lang], $courses, 3, $id_log) && $ok;
+            $audit_users = array_merge($audit_users, $users_by_lang[$lang]);
+            $audit_courses = array_merge($audit_courses, $courses);
+        }
+        $this->db->commit();
+        $this->auditRuleApplication('_NEW_USER', $id_log, [$id_rule], $audit_users, array_unique($audit_courses), $ok);
+
+        return ['applied' => $ok, 'reason' => '', 'users' => count(array_unique($audit_users)), 'courses' => count(array_unique($audit_courses))];
+    }
+
+    /** the extra columns of a rule that the approval step needs (none where the migration has not run) */
+    protected function approvalColumns()
+    {
+        return EnrollrulesApprovalAlms::ready() ? ', r.need_approval, r.approver_ids' : ", 0 AS need_approval, '' AS approver_ids";
+    }
+
+    /** @var bool true once applyRulesMultiLang has put people in a request instead of enrolling them */
+    public $sentForApproval = false;
+
+    /** @var EnrollrulesApprovalAlms|null */
+    private $approvalModel = null;
+
+    /** the approval step of the rules */
+    public function approval()
+    {
+        if ($this->approvalModel === null) {
+            require_once __DIR__ . '/EnrollrulesApprovalAlms.php';
+            $this->approvalModel = new EnrollrulesApprovalAlms($this);
+        }
+
+        return $this->approvalModel;
+    }
+
+    /**
      * Keep only the courses that exist. A rule keeps the id of a course that was deleted afterwards; enrolling in it would leave a
      * ghost enrolment behind.
      *
@@ -631,7 +795,7 @@ class EnrollrulesAlms extends Model implements Accessible
      *
      * @return array the ids that are in the course table
      */
-    protected function onlyExistingCourses($ids)
+    public function onlyExistingCourses($ids)
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', (array) $ids))));
         if (empty($ids)) {
@@ -728,9 +892,10 @@ class EnrollrulesAlms extends Model implements Accessible
         if (!sql_query($query)) {
             return false;
         }
-        updateTenantIdAfterInsert("%adm_rules_log", null, 'id_log');
+        $id_log = $this->db->insert_id();   // read first: the tenant update below runs other queries, after which this returns 0
+        updateTenantIdAfterInsert('%adm_rules_log', $id_log, 'id_log');
 
-        return $this->db->insert_id();
+        return $id_log;
     }
 
     public function logInfo($id_log)

@@ -61,7 +61,11 @@ class Plugin extends \Tangerine365Plugin
     /** Plugin Manager "update": the same idempotent schema run (upgrades earlier versions in place). */
     public static function update()
     {
-        return self::applySchema('update');
+        if (!self::applySchema('update')) {
+            return false;
+        }
+        self::ensureLearnerMenu(); // fixes the menu role of installs made before it was visible to tenant users
+        return true;
     }
 
     /**
@@ -175,11 +179,18 @@ class Plugin extends \Tangerine365Plugin
             $admins
         );
 
-        // Learner area, top-level LMS menu entry.
-        self::addMenu(
+        self::ensureLearnerMenu();
+    }
+
+    /**
+     * Learner area, top-level LMS menu entry. Tenant and 1Gov users sit in an org chart node, so level groups
+     * don't reach them (CoreMenu::userHasMenuAccess); addGlobalMenu grants the role to /oc_0. Idempotent.
+     */
+    private static function ensureLearnerMenu(): void
+    {
+        self::addGlobalMenu(
             ['name' => '_LMS_GAMIFICATION', 'idParent' => null, 'ofPlatform' => 'lms', 'image' => '<i data-lucide="trophy"></i>'],
-            ['moduleName' => 'gamification', 'defaultName' => '_LMS_GAMIFICATION', 'associatedToken' => 'view', 'mvcPath' => 'lms/gamification/hub', 'ofPlatform' => 'lms'],
-            array_filter([$godAdmin, $admin, $acl->getGroupST('/framework/level/user')])
+            ['moduleName' => 'gamification', 'defaultName' => '_LMS_GAMIFICATION', 'associatedToken' => 'view', 'mvcPath' => 'lms/gamification/hub', 'ofPlatform' => 'lms']
         );
     }
 }

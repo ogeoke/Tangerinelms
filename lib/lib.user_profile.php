@@ -54,6 +54,12 @@ class UserProfile
 
   public $_god_mode = false;
 
+  /**
+   * @var array|null 1Gov: breadcrumb set by the page that shows the profile (e.g. a forum author's profile), instead of
+   *                 Settings / User Management
+   */
+  public $og_crumbs = null;
+
   public $_policy_mode = true;
 
   /**
@@ -620,6 +626,9 @@ class UserProfile
       case 'saveavatar':
           $avatar= $this->_up_viewer->getFilledAvatar();
           if(!in_array($avatar,['delete_current','nop'])){
+              if(($rejection = Validator::imageUploadRejection($avatar['tmp_name'], $avatar['name'])) !== null){
+                  return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file. ($rejection)");
+              }
               //check if file being uploaded is an executable or we application file
               if(Validator::isExecutableOrWebAppFile($avatar['tmp_name'])){
                   return $this->_up_viewer->modAvatarGui().getErrorUi("Error: The file type is not allowed. Please upload a valid file.");
@@ -640,6 +649,7 @@ class UserProfile
             . $this->getProfile();
         } else {
           // some error saving ---------------------------
+          \Tangerine365\lib\Tangerine365::removeErrors(); // already reported here, must not resurface on a later page
           return getErrorUi($this->_lang->def('_OPERATION_FAILURE'))
             . $this->_up_viewer->modAvatarGui();
         }
@@ -1515,16 +1525,39 @@ class UserProfileViewer
   
   private function getNewProfileView()
   {
+      if (function_exists('use1GovBranding') && use1GovBranding()) {
+          // 1Gov: complete profile page (lib/lib.onegov_profile.php), same data and edit actions
+          require_once _base_ . '/lib/lib.onegov_profile.php';
+          // the account may no longer exist (e.g. the author of an old forum post): say so instead of rendering a profile
+          if (empty($this->user_info) || empty($this->user_info[ACL_INFO_USERID])) {
+              return getContentHeader('User profile', [['label' => 'User profile']])
+                  . '<div class="og-empty" role="status"><span class="og-empty__icon"><i data-lucide="user-x" aria-hidden="true"></i></span>'
+                  . '<p class="og-empty__title">This user no longer exists</p>'
+                  . '<p class="og-empty__text">The account has been removed, so there is no profile to show.</p></div>';
+          }
+          $og = new OneGovProfile($this);
+          $self = (int) $this->getViewer() === (int) $this->_id_user;
+          $crumbs = $this->_user_profile->og_crumbs ?? ($self
+              ? [['label' => 'Settings'], ['label' => 'User Profile']]
+              : [['label' => 'Users'], ['label' => 'User Management', 'url' => 'index.php?r=adm/usermanagement/show'], ['label' => trim($this->user_info[ACL_INFO_FIRSTNAME] . ' ' . $this->user_info[ACL_INFO_LASTNAME]) ?: $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID])]]);
+          $badges = '';
+          if (\PluginManager::is_plugin_active('Tiga')) {
+              $badges = '<section class="og-prof__card og-prof__card--wide">' . $this->renderBadgesTab() . '</section>';
+          }
+
+          return getContentHeader($self ? 'User Profile' : 'User profile', $crumbs) . $og->page($badges);
+      }
+
       $username = $this->resolveUsername();
 
       $styles = ProfileCards::styles();
       $header = $this->renderProfileHeader($username);
       $tabs = $this->renderTabs();
+      // 1Gov: breadcrumb follows the sidebar group (Settings)
+      $og_up = function_exists('use1GovBranding') && use1GovBranding();
       $contentHeader = getContentHeader('User Profile',
-      [
-        ['label' => 'User Profile'],
-      ]);
-
+        array_merge($og_up ? [['label' => 'Settings']] : [], [['label' => 'User Profile']]));
+  
       return <<<HTML
         {$styles}
         {$contentHeader}
@@ -3101,6 +3134,13 @@ class UserProfileViewer
    */
   public function getUserInfoModUi()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->editProfile();
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.preference.php';
 
@@ -3108,10 +3148,11 @@ class UserProfileViewer
 
     $preference = new UserPreferences($this->_user_profile->getIdUser());
 
-    $getContentHeader= getContentHeader('Edit Profile', [
+    $getContentHeader= getContentHeader('Edit Profile', array_merge(
+      function_exists('use1GovBranding') && use1GovBranding() ? [['label' => 'Settings']] : [], [
       ['label' => 'User Profile', 'url' => 'index.php?r=lms/profile/show'],
       ['label' => 'Edit Profile'],
-    ]);
+    ]));
 
     $html = $getContentHeader . '<div class="box">
     <div class="up_user_info box-body">'
@@ -3237,6 +3278,13 @@ class UserProfileViewer
 
   public function getProfileDetailGui()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->details();
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.preference.php';
 
@@ -3476,6 +3524,13 @@ class UserProfileViewer
    */
   public function getUserPwdModUi()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->password();
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.password.php';
 
@@ -3604,6 +3659,13 @@ class UserProfileViewer
 
   public function modAvatarGui()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->avatar((int) $this->max_dim_avatar);
+    }
+
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.preference.php';
 
@@ -3701,6 +3763,13 @@ class UserProfileViewer
 
   public function modUserPolicyGui()
   {
+    if (function_exists('use1GovBranding') && use1GovBranding()) {
+      // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
+      require_once _base_ . '/lib/lib.onegov_profile.php';
+
+      return (new OneGovProfileForms($this))->policy();
+    }
+
     require_once _base_ . '/lib/lib.form.php';
 
     $this->loadUserData($this->_id_user);
@@ -4860,7 +4929,11 @@ class UserProfileData
    */
   public function getFieldAccessList($id_user)
   {
-    if (isset($this->_field_access_list[$id_user])) {
+    if (isset($this->_field_access_list[$id_user]) && is_string($this->_field_access_list[$id_user])) {
+      // Preloaded by getSettingValueOfUsers() as the raw serialized setting; returning the string made
+      // callers such as isOnline() index a string (TypeError on PHP 8). Decode it and normalise below.
+      $this->_field_access_list[$id_user] = @unserialize(stripslashes($this->_field_access_list[$id_user]), ['allowed_classes' => false]);
+    } elseif (isset($this->_field_access_list[$id_user])) {
       return $this->_field_access_list[$id_user];
     } else {
       // load from database the saved access list for the user
@@ -5368,10 +5441,6 @@ class UserProfileData
    */
   public function saveAvatarData($id_user, $file_descriptor, $max_width, $max_height)
   {
-    if (!$this->deleteAvatarData($id_user)) {
-      return false;
-    }
-
     if (!isset($file_descriptor['error'])) {
       return false;
     }
@@ -5389,6 +5458,9 @@ class UserProfileData
     if (file_exists(_files_ . $this->getPAPath() . $savefile)) {
       return false;
     }
+
+    // read before the update below; the file is removed only once the new one is in place
+    $old_avatar = $this->getUserDataNoRestriction($id_user)[ACL_INFO_AVATAR];
 
     sl_open_fileoperations();
     if (createImageFromTmp(
@@ -5417,6 +5489,10 @@ class UserProfileData
       sl_unlink(substr($this->getPAPath(), 1) . $savefile);
 
       return false;
+    }
+
+    if ($old_avatar != '') {
+      sl_unlink(substr($this->getPAPath(), 1) . $old_avatar);
     }
 
     return true;

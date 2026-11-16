@@ -141,7 +141,18 @@ class UserselectorAdmController extends AdmController
         }
 
 
-        $this->render('show', ['tabs' => $this->tabs,
+        // 1Gov: a learning object's access list says which object it is and how to get back to the course's list
+        $ogHeader = '';
+        if (use1GovBranding() && $instanceId && in_array($instanceValue, ['organization', 'pubrepo', 'homerepo'], true)) {
+            $tables = ['organization' => ['%lms_organization', 'idOrg'], 'pubrepo' => ['%lms_repo', 'idRepo'], 'homerepo' => ['%lms_homerepo', 'idRepo']];
+            [$table, $key] = $tables[$instanceValue];
+            $row = sql_fetch_row(sql_query('SELECT title, objectType FROM ' . $table . ' WHERE ' . $key . ' = ' . (int) $instanceId));
+            if ($row) {
+                $ogHeader = ogLoEditContext('Manage access', (string) $row[0], (string) $row[1], '../appLms/index.php?r=lms/lomanager/show', 'h1')
+                    . '<p class="og-loedit__intro">Choose the users and groups who can open this learning object, then save.</p>';
+            }
+        }
+        $this->render('show', ['og_header' => $ogHeader, 'tabs' => $this->tabs,
                             'selection'=> $this->selection,
                             'columns' => $columns,
                             'ajax' => $disableAjax,

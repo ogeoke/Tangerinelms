@@ -49,6 +49,8 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
 
     if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()) {
+        // a signed-in session must match the 1Gov sign-in the browser carries now, on its own tenant address
+        \Tangerine365\lib\OneGov\OneGovAuthService::enforceSessionMatchesRequest();
         $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         if (!$currentUser->isLoggedIn()) {
@@ -57,7 +59,11 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 $oneGovAuth = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
 
                 if ($oneGovAuth->authenticate()) {
-                    Util::jump_to('index.php?r=' . $oneGovAuth->getPostLoginRedirect());
+                    // a course link from another 1Gov app (course_url) goes on to the course after sign-in
+                    $linkedCourse = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '') === 'aula' ? Tangerine365\lib\Get::req('idCourse', DOTY_INT, 0) : 0;
+                    Util::jump_to($linkedCourse > 0
+                        ? 'index.php?modname=course&op=aula&idCourse=' . $linkedCourse
+                        : 'index.php?r=' . $oneGovAuth->getPostLoginRedirect());
                     exit;
                 }
 
@@ -117,6 +123,14 @@ if ($user->isLoggedIn() && !$user->isAnonymous()) {
 YuiLib::activateConnectLoadingBox();
 
 $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+
+// a main-area page (dashboard, my courses, profile...) is outside any course, however it was reached; course menu
+// links carry id_module_sel and never leave. Done before the page writer and layout read idCourse.
+if ($session->has("idCourse") && ($_SERVER["REQUEST_METHOD"] ?? "GET") === "GET" && !isset($_GET["id_module_sel"])
+    && isMainAreaPage((string) $GLOBALS["req"], (string) $GLOBALS["modname"], (string) $GLOBALS["op"])) {
+    logOutOfCourse();
+}
+
 // instanciate the page-writer that we want (maybe we can rewrite it in a
 // different way with the introduction of the layout manager)
 if (isset($_GET["no_redirect"]) || isset($_POST["no_redirect"])) {

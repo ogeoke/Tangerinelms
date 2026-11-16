@@ -17,6 +17,10 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // XXX: quest_create
 function quest_create($type_quest, $idTest, $back_test)
 {
+    // question types are plain identifiers (choice, extended_text, ...); anything else never reaches SQL
+    if (!preg_match('/^[a-z_]+$/D', (string) $type_quest)) {
+        return;
+    }
     Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
     $re_quest = sql_query('
 	SELECT type_file, type_class 
@@ -90,6 +94,10 @@ function quest_create($type_quest, $idTest, $back_test)
 // XXX: quest_edit
 function quest_edit($type_quest, $idQuest, $back_test)
 {
+    // question types are plain identifiers (choice, extended_text, ...); anything else never reaches SQL
+    if (!preg_match('/^[a-z_]+$/D', (string) $type_quest)) {
+        return;
+    }
     $re_quest = sql_query('
 	SELECT type_file, type_class 
 	FROM ' . $GLOBALS['prefix_lms'] . "_quest_type 

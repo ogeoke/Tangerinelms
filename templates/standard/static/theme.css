@@ -459,12 +459,10 @@ html[data-theme="dark"] .treeview-menu > li > a {
   color: #d1d5db !important;
 }
 
+/* Colour only: headings keep the light theme's size and weight (style_override.css). */
 body.dark-skin .sidebar-menu li.header,
 html[data-theme="dark"] .sidebar-menu li.header {
   color: #9ca3af !important;
-  font-weight: 700 !important;
-  font-size: 11px !important;
-  letter-spacing: 0.5px !important;
 }
 
 
@@ -830,6 +828,24 @@ body.dark-skin.theme-primary .main-header .badge-dot {
   border-radius: 50%;
 }
 
+/* Unread dot on the header bell: reset generic .badge padding/offsets so it stays a small dot on every skin */
+body .main-header .notifications-menu > a > .badge-dot.badge-danger {
+  top: 4px !important;
+  right: 4px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border: 2px solid var(--theme-surface, #fff) !important;
+  border-radius: 50% !important;
+  background: #dc2626 !important;
+  z-index: 1;
+}
+
 body.dark-skin .onegov-general-sidebar + .content-wrapper,
 body.dark-skin .onegov-general-sidebar ~ .content-wrapper,
 html[data-theme="dark"] .onegov-general-sidebar + .content-wrapper,
@@ -891,24 +907,14 @@ body.dark-skin .main-sidebar .sidebar-footer {
   background-color: hsl(var(--sidebar-background, 240 5.9% 10%)) !important;
 }
 
-body.dark-skin .sidebar-menu > li:not(.header) {
-  margin: 2px 12px !important;
-  padding: 0 !important;
-}
-
+/* Item sizes are shared with light mode (style_override.css "Base link reset");
+   dark mode only changes colours. */
 body.dark-skin .sidebar-menu > li > a,
 body.dark-skin .treeview-menu > li > a,
 html[data-theme="dark"] .sidebar-menu > li > a,
 html[data-theme="dark"] .treeview-menu > li > a {
-  min-height: 38px !important;
-  padding: 0 5px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
   background: transparent;
   border: 0 !important;
-  border-radius: 6px !important;
-  line-height: 1.35 !important;
   white-space: normal;
   color: #d1d5db !important;
   transition: background-color 0.18s ease, color 0.18s ease;
@@ -1237,16 +1243,14 @@ body.light-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.tre
 .theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
 .theme-primary.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treeview) > a,
 body.sidebar-collapse.theme-primary.light-skin.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
+  /* Colours only: the active item keeps the size of the other items (and of dark mode). */
   background-color: rgba(0, 0, 0, 0.06) !important;
   color: var(--color-primary) !important;
   border-radius: 6px !important;
   width: 100% !important;
-  min-height: 40px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 10px !important;
-  padding: 8px 12px !important;
   margin: 0 !important;
 }
 
@@ -4310,10 +4314,11 @@ body.dark-skin .supportdesk-dashboard .supportdesk-filter-clear:hover {
   color: var(--theme-heading) !important;
 }
 
+/* header colours: --table-head-* tokens ("Table headers" below) */
 body.dark-skin .supportdesk-dashboard .support-table thead th {
-  background: var(--color-primary) !important;
+  background: var(--table-head-bg) !important;
   background-image: none !important;
-  color: var(--color-primary-text, #ffffff) !important;
+  color: var(--table-head-fg) !important;
 }
 
 body.dark-skin .supportdesk-dashboard .support-table tbody td,
@@ -5738,25 +5743,13 @@ body.dark-skin .notifications-menu .dropdown-menu .bg-warning-subtle {
 /* ========================================================================== */
 
 /* Admin Sidebar Active & Treeview Consistency ------------------------------ */
-body.dark-skin .sidebar-menu > li:not(.header),
-html[data-theme="dark"] .sidebar-menu > li:not(.header) {
-  margin: 2px 12px !important;
-  padding: 0 !important;
-}
-
+/* Sizes come from the light/dark-shared rules in style_override.css. */
 body.dark-skin .sidebar-menu > li > a,
 body.dark-skin .treeview-menu > li > a,
 html[data-theme="dark"] .sidebar-menu > li > a,
 html[data-theme="dark"] .treeview-menu > li > a {
-  min-height: 38px !important;
-  padding: 0 12px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
   background: transparent;
   border: 0 !important;
-  border-radius: 6px !important;
-  line-height: 1.35 !important;
   white-space: normal;
   color: #d1d5db !important;
   transition: background-color 0.18s ease, color 0.18s ease;
@@ -7600,4 +7593,513 @@ html[data-theme="dark"] #logout.text-danger:hover {
   body.sidebar-open {
     overflow: hidden !important;
   }
+}
+
+/* ==========================================================================
+   Admin > Users > User Management (appCore/views/usermanagement) - all clients
+   ========================================================================== */
+
+/* Suspended users: their details are written in red (no badge, no row tint).
+   Rows get .user-row--suspended from UserManagement.decorateRows(). */
+#usertable_table_container {
+  --um-suspended-text: #dc2626;
+}
+
+/* #dc2626 is too dark to read on the dark surfaces */
+html[data-theme="dark"] #usertable_table_container,
+body.dark-skin #usertable_table_container {
+  --um-suspended-text: #f87171;
+}
+
+#usertable tbody.yui-dt-data > tr.user-row--suspended > td:not(.img-cell) > .yui-dt-liner,
+#usertable tbody.yui-dt-data > tr.user-row--suspended > td:not(.img-cell) > .yui-dt-liner * {
+  color: var(--um-suspended-text) !important;
+}
+
+#usertable .user-row__status {
+  color: var(--um-suspended-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Tree action bar and table toolbars draw light-grey rules (#ccc, #eee) in every theme */
+html[data-theme="dark"] .folder_action_space,
+body.dark-skin .folder_action_space,
+html[data-theme="dark"] :is(.table-container-over, .table-container-below),
+body.dark-skin :is(.table-container-over, .table-container-below) {
+  border-color: var(--theme-border) !important;
+}
+
+/* Checkbox options under the search: each box stays with its label */
+.common_options__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-right: 1.25rem;
+}
+
+.common_options__item label {
+  margin: 0;
+}
+
+@media (max-width: 767.98px) {
+  /* --- Advanced search: full-width field, wrapping options --- */
+  #usermanagement_simple_filter_options .input-group {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  #usermanagement_simple_filter_options .input-group > .form-control {
+    min-width: 0;
+  }
+
+  .common_options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .common_options__item {
+    margin-right: 0;
+  }
+
+  /* --- Bulk actions and pagination of YUI tables: wrap instead of overflowing --- */
+  .table-container-over .table-actions,
+  .table-container-below .table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .table-actions > .d-inline-flex {
+    margin-left: 0 !important;
+  }
+
+  .table-actions .ma_selected_users {
+    white-space: nowrap;
+  }
+
+  .table-actions .user_filter {
+    max-width: none !important;
+  }
+
+  .table-container-over .yui-pg-container,
+  .table-container-below .yui-pg-container {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem 0.5rem;
+    float: none !important;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0.5rem 0 !important;
+    white-space: normal !important;
+    text-align: center;
+  }
+
+  .yui-pg-container .yui-pg-pages {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .yui-pg-container :is(.yui-pg-first, .yui-pg-previous, .yui-pg-next, .yui-pg-last, .yui-pg-page) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    margin: 0 !important;
+  }
+
+  .yui-pg-container .yui-pg-range-records,
+  .yui-pg-container .yui-pg-rpp-options {
+    margin: 0 !important;
+  }
+
+  /* --- Org chart tree: labels wrap, actions keep their own column --- */
+  .folder_tree {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .folder_tree .ygtvitem table {
+    table-layout: auto;
+  }
+
+  .folder_tree td.ygtvhtml.ygtvcontent {
+    width: 100%;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    white-space: normal !important;
+    overflow-wrap: break-word; /* wrap between words; split one only if it can't fit */
+    line-height: 1.35;
+  }
+
+  .folder_tree td.ygtvoptions {
+    width: 1%;
+    padding-left: 0;
+    white-space: nowrap !important;
+    text-align: right;
+    vertical-align: top;
+  }
+
+  .folder_tree td.ygtvoptions .node_option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 2rem;
+  }
+
+  .folder_tree td.ygtvoptions .node_option:empty,
+  .folder_tree td.ygtvoptions .node_option:has(> i.fa:empty:only-child) {
+    display: none;
+  }
+
+  /* --- User table: one card per user, label/value pairs, actions in a row --- */
+  #usertable,
+  #usertable > table {
+    width: 100% !important;
+    overflow: visible;
+  }
+
+  #usertable > table,
+  #usertable > table > tbody.yui-dt-data {
+    display: block;
+  }
+
+  /* keep the header (select-all, sorting, column pickers) in the DOM, off screen */
+  #usertable > table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 0.75rem;
+    padding: 0.75rem 0.75rem 0.5rem 2.75rem;
+    background: var(--theme-surface) !important;
+    border: 1px solid var(--theme-border);
+    border-radius: 0.75rem;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td {
+    display: grid;
+    flex: 1 1 100%;
+    width: auto !important; /* YUI injects per-column widths */
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: baseline;
+    min-width: 0;
+    padding: 0.1875rem 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    text-align: left;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-hidden {
+    display: none;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td::before {
+    content: attr(data-label);
+    color: var(--theme-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  /* YUI writes a fixed column width on each liner (style="width: …") */
+  #usertable > table > tbody.yui-dt-data > tr > td > .yui-dt-liner {
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--theme-text);
+    font-size: 0.875rem;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* selection checkbox: top-left corner of the card */
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-_select {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: block;
+    flex: none;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-_select::before {
+    content: none;
+  }
+
+  /* username: the card title, with the status beside it */
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-userid {
+    display: block;
+    padding-bottom: 0.375rem !important;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-userid::before {
+    content: none;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.yui-dt-col-userid > .yui-dt-liner {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* Bootstrap's .visually-hidden is all !important */
+  #usertable tr.user-row--suspended .user-row__status {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 0 0 0.5rem !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* actions (view, remove from node, suspend, edit, delete): one row at the bottom */
+  #usertable > table > tbody.yui-dt-data > tr > td.img-cell:not(.yui-dt-col-_select) {
+    display: block;
+    flex: 0 0 auto;
+    margin-top: 0.5rem;
+    padding: 0 !important;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.img-cell:not(.yui-dt-col-_select)::before {
+    content: none;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td:not(.img-cell) + td.img-cell {
+    margin-left: auto;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td:not(.img-cell):has(+ td.img-cell) {
+    padding-bottom: 0.5rem !important;
+    border-bottom: 1px solid var(--theme-border) !important;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td.img-cell:not(.yui-dt-col-_select) > .yui-dt-liner > :is(a, span) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  #usertable > table > tbody.yui-dt-data > tr > td,
+  #usertable > table > tbody.yui-dt-data > tr:hover > td,
+  #usertable > table > tbody.yui-dt-data > tr.user-row--suspended > td,
+  #usertable > table > tbody.yui-dt-data > tr.user-row--suspended:hover > td,
+  #usertable > table > tbody.yui-dt-data > tr.user-row--suspended > td:first-child {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ==========================================================================
+   Table headers - all clients
+   Data grids (DataTables, Support Desk) get a header filled with the client's
+   primary colour; YUI admin grids, which carry selects and icons in their
+   headers, get a neutral one. Clients restyle both through these tokens
+   (1Gov: custom/1gov/css/1gov-components.css).
+   ========================================================================== */
+:root {
+  --table-head-bg: var(--color-primary);
+  --table-head-fg: #ffffff;
+  --table-head-border: color-mix(in srgb, var(--color-primary) 75%, #000000);
+  --table-head-neutral-bg: var(--theme-surface-muted, #f5f6f8);
+  --table-head-neutral-fg: var(--theme-heading, #212529);
+  --table-head-sorted-bg: color-mix(in srgb, var(--color-primary) 12%, var(--table-head-neutral-bg));
+}
+
+/* Text colour follows the primary's lightness: white on dark primaries, near-black on
+   light ones, whatever --color-primary-text a client has set. */
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --table-head-fg: oklch(from var(--color-primary) clamp(0.18, (0.7 - l) * 100, 1) 0 0);
+  }
+}
+
+html[data-theme="dark"],
+body.dark-skin {
+  --table-head-bg: color-mix(in srgb, var(--color-primary) 40%, var(--theme-surface-muted, #191919));
+  --table-head-fg: #f9fafb;
+  --table-head-border: var(--theme-border);
+  --table-head-neutral-bg: var(--theme-surface-muted, #191919);
+  --table-head-neutral-fg: var(--theme-heading, #f9fafb);
+  --table-head-sorted-bg: color-mix(in srgb, var(--color-primary) 22%, var(--theme-surface-muted, #191919));
+}
+
+/* Filled: DataTables (also the pinned header of scrolling tables) and Support Desk */
+:is(table.dataTable, .dataTables_scrollHead table) > thead > tr > :is(th, td),
+.supportdesk-dashboard .support-table > thead > tr > th {
+  background: var(--table-head-bg) !important;
+  color: var(--table-head-fg) !important;
+  font-size: 13px; /* px: clients set different root sizes */
+  font-weight: 600 !important;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-transform: none;
+  vertical-align: middle;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  padding-left: 14px;
+  border-bottom: 1px solid var(--table-head-border) !important;
+}
+
+/* The dark cell rule (body.dark-skin .dataTable > :not(caption) > * > *) paints headers
+   like body cells; filled headers keep their own colour */
+body.dark-skin :is(table.dataTable, .dataTables_scrollHead table) > thead > tr > :is(th, td) {
+  background: var(--table-head-bg) !important;
+  color: var(--table-head-fg) !important;
+}
+
+/* DataTables keeps 30px on the right of sortable columns for its arrows */
+:is(table.dataTable, .dataTables_scrollHead table) > thead > tr > :is(th, td):not([class*="sorting"]),
+.supportdesk-dashboard .support-table > thead > tr > th {
+  padding-right: 14px;
+}
+
+:is(table.dataTable, .dataTables_scrollHead table) > thead > tr > :is(th, td) :is(a, span, i, svg, label, .primary-color),
+.supportdesk-dashboard .support-table > thead > tr > th :is(a, span, i, svg) {
+  color: inherit !important;
+}
+
+/* Sort arrows (DataTables glyphs) take the header text colour */
+table.dataTable > thead :is(.sorting, .sorting_asc, .sorting_desc)::after,
+table.dataTable > thead :is(.sorting, .sorting_asc, .sorting_desc)::before {
+  color: inherit;
+}
+
+/* Neutral: YUI DataTable grids (Admin > Users, Courses, Groups, ...) */
+.yui-skin-sam .yui-dt th {
+  background: var(--table-head-neutral-bg);
+  border-color: var(--theme-border, #e5e7eb);
+}
+
+.yui-skin-sam .yui-dt th,
+.yui-skin-sam .yui-dt th a {
+  color: var(--table-head-neutral-fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The sorted column was white text on --color-primary-light, a pale tint on most clients */
+.yui-skin-sam .yui-dt th:is(.yui-dt-asc, .yui-dt-desc) {
+  background: var(--table-head-sorted-bg);
+}
+
+.yui-skin-sam .yui-dt th:is(.yui-dt-asc, .yui-dt-desc) :is(span, a) {
+  color: var(--table-head-neutral-fg) !important;
+}
+
+/* ==========================================================================
+   Status badges - all clients
+   Light pills with dark text. Use .status-badge.status-badge--{active|inactive|
+   pending|expired|suspended|trial|brand}; Bootstrap badges in the page content
+   (.bg-* and the older .badge-*; not counters inside buttons or nav links) map
+   onto the same colours. Bootstrap's .bg-*
+   utilities are !important, hence the !important here.
+   ========================================================================== */
+:root {
+  --status-active-bg: #e8f5ee;
+  --status-active-fg: #167347;
+  --status-inactive-bg: #f1f3f5;
+  --status-inactive-fg: #59636e;
+  --status-pending-bg: #fff4db;
+  --status-pending-fg: #946200;
+  --status-danger-bg: #fdecec;
+  --status-danger-fg: #c62828;
+  --status-trial-bg: #eaf2ff;
+  --status-trial-fg: #2459a6;
+  --status-brand-bg: color-mix(in srgb, var(--color-primary) 12%, #ffffff);
+  --status-brand-fg: color-mix(in srgb, var(--color-primary) 85%, #000000);
+}
+
+html[data-theme="dark"],
+body.dark-skin {
+  --status-active-bg: rgba(34, 197, 94, 0.16);
+  --status-active-fg: #6ee7a0;
+  --status-inactive-bg: rgba(148, 163, 184, 0.16);
+  --status-inactive-fg: #cbd5e1;
+  --status-pending-bg: rgba(234, 179, 8, 0.16);
+  --status-pending-fg: #fcd34d;
+  --status-danger-bg: rgba(239, 68, 68, 0.16);
+  --status-danger-fg: #fca5a5;
+  --status-trial-bg: rgba(59, 130, 246, 0.18);
+  --status-trial-fg: #93c5fd;
+  --status-brand-bg: color-mix(in srgb, var(--color-primary) 26%, transparent);
+  --status-brand-fg: color-mix(in srgb, var(--color-primary) 35%, #ffffff);
+}
+
+.status-badge,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-success, .bg-secondary, .bg-light, .bg-warning, .bg-danger, .bg-info, .bg-primary,
+  .badge-success, .badge-secondary, .badge-light, .badge-warning, .badge-danger, .badge-info, .badge-primary) {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  padding: 0.125rem 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+.status-badge--active,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-success, .badge-success) {
+  background-color: var(--status-active-bg) !important;
+  color: var(--status-active-fg) !important;
+}
+
+.status-badge--inactive,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-secondary, .bg-light, .badge-secondary, .badge-light) {
+  background-color: var(--status-inactive-bg) !important;
+  color: var(--status-inactive-fg) !important;
+}
+
+.status-badge--pending,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-warning, .badge-warning) {
+  background-color: var(--status-pending-bg) !important;
+  color: var(--status-pending-fg) !important;
+}
+
+.status-badge--expired,
+.status-badge--suspended,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-danger, .badge-danger) {
+  background-color: var(--status-danger-bg) !important;
+  color: var(--status-danger-fg) !important;
+}
+
+.status-badge--trial,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-info, .badge-info) {
+  background-color: var(--status-trial-bg) !important;
+  color: var(--status-trial-fg) !important;
+}
+
+/* not a status (e.g. billing cycle): a light tint of the client's brand */
+.status-badge--brand,
+.content-wrapper .badge:not(:is(.btn, .nav-link) *):is(.bg-primary, .badge-primary) {
+  background-color: var(--status-brand-bg) !important;
+  color: var(--status-brand-fg) !important;
 }

@@ -398,8 +398,25 @@ class Certificate
         return $cert;
     }
 
+    /** a certificate not issued yet, on an enrolment Gov ECMS has not confirmed as completed; one already issued stays with the learner */
+    public function heldByEcms($id_cert, $id_course, $id_user): bool
+    {
+        require_once _lms_ . '/lib/lib.ecms_task.php';
+        if (!EcmsTask::holdsCertificate((int) $id_user, (int) $id_course)) {
+            return false;
+        }
+        list($issued) = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_certificate_assign WHERE id_certificate = ' . (int) $id_cert
+            . ' AND id_course = ' . (int) $id_course . ' AND id_user = ' . (int) $id_user));
+
+        return (int) $issued === 0;
+    }
+
     public function certificateAvailableForUser($id_cert, $id_course, $id_user)
     {
+        if ($this->heldByEcms($id_cert, $id_course, $id_user)) {
+            return false;
+        }
+
         $sql = 'SELECT minutes_required FROM learning_certificate_course WHERE id_course = ' . $id_course . ' AND id_certificate = ' . $id_cert;
         $re = sql_query($sql);
         list($minutes_required) = sql_fetch_row($re);
@@ -754,7 +771,7 @@ class Certificate
             if ($resolvedCertificateId > 0) {
                 $certNumber = $this->getOrCreateCertificateNumber($resolvedCertificateId, (int)$id_course, (int)$id_user);
                 $subst['[cert_number]'] = $certNumber;
-                $subst['[cert_verification_url]'] = $this->buildVerificationUrl($certNumber);
+                $subst['[cert_verification_url]'] = self::buildVerificationUrl($certNumber);
             }
         }
 
@@ -779,7 +796,7 @@ class Certificate
             return $existing;
         }
 
-        $candidate = $this->generateCertificateNumberValue($id_user, $id_course);
+        $candidate = self::generateCertificateNumberValue();
         $insert = 'INSERT INTO %lms_certificate_number'
             . ' (id_certificate, id_course, id_user, cert_number, created_at)'
             . ' VALUES (' . $id_certificate . ', ' . $id_course . ', ' . $id_user . ', '
@@ -823,24 +840,44 @@ class Certificate
         return count($ids) === 1 ? $ids[0] : 0;
     }
 
-    private function generateCertificateNumberValue($id_user, $id_course)
+    /** the prefix of new certificate numbers: CERT_NUMBER_PREFIX in .env (letters and digits, up to 16), TNG when it is missing or not valid */
+    public static function certificateNumberPrefix(): string
     {
-        $input = $id_user . '-' . $id_course . '-' . microtime(true) . '-' . random_int(0, PHP_INT_MAX);
-        $hash = hash('sha256', $input);
-        $base36 = base_convert(substr($hash, 0, 12), 16, 36);
+        $prefix = strtoupper(trim((string)\EnvUtil::getEnv('CERT_NUMBER_PREFIX')));
 
-        return strtoupper($base36);
+        return preg_match('/^[A-Z0-9]{1,16}$/', $prefix) ? $prefix : 'TNG';
     }
 
-    private function buildVerificationUrl($certNumber)
+    /** a new, unused certificate number: PREFIX-XXXX-XXXX-XXXX (12 random characters from A-Z and 0-9) */
+    public static function generateCertificateNumberValue(): string
     {
-        return rtrim(getSiteUrl(), '/') . '/index.php?r=' . _verifycert_ . '&cert_number=' . rawurlencode($certNumber);
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $prefix = self::certificateNumberPrefix();
+        for ($attempt = 0; $attempt < 10; ++$attempt) {
+            $body = '';
+            for ($i = 0; $i < 12; ++$i) {
+                $body .= $alphabet[random_int(0, 35)];
+            }
+            $number = $prefix . '-' . implode('-', str_split($body, 4));
+            $res = sql_query("SELECT 1 FROM %lms_certificate_number WHERE cert_number = '" . $number . "'");
+            if (!$res || !sql_fetch_row($res)) {
+                return $number;
+            }
+        }
+
+        throw new \RuntimeException('Could not generate a unique certificate number');
+    }
+
+    public static function buildVerificationUrl($certNumber)
+    {
+        return rtrim(getSiteUrl(), '/') . '/verify-certificate.php?cert_number=' . rawurlencode((string)$certNumber);
     }
 
     public function verifyCertificateNumber($certNumber)
     {
         $certNumber = strtoupper(trim((string)$certNumber));
-        if ($certNumber === '' || !preg_match('/^[A-Z0-9]{1,64}$/', $certNumber)) {
+        // new numbers are PREFIX-XXXX-XXXX-XXXX, older ones are letters and digits only: both are matched exactly, hyphens included
+        if (strlen($certNumber) > 64 || !preg_match('/^[A-Z0-9]+(-[A-Z0-9]+)*$/', $certNumber)) {
             return null;
         }
 
@@ -1025,6 +1062,10 @@ class Certificate
                 . ' ( id_certificate, id_course, id_user, on_date, cert_file ) '
                 . ' VALUES '
                 . " ( '" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_file) . "' ) ";
+            if (!isMssql()) {
+                // the table has a unique key on (certificate, course, user): a second release updates the row instead of failing
+                $query .= ' ON DUPLICATE KEY UPDATE on_date = VALUES(on_date), cert_file = VALUES(cert_file) ';
+            }
         } else {
             $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
                 . " SET on_date = '" . $the_date

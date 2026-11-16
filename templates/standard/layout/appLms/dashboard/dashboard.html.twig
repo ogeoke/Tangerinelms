@@ -20,8 +20,11 @@
     {% endif %} #}
 
     {% if blocks | length %}
-		{% for block in blocks %}
-			{% include block.view with {'block': block } %}
+		{% for key, block in blocks %}
+			{# Inbox, Calendar and Communications are switched off on 1Gov (is1GovDisabledModule) #}
+			{% if not (Util_is1Gov() and key in ['messages', 'calendar', 'communication']) %}
+				{% include block.view with {'block': block } %}
+			{% endif %}
 		{% endfor %}
 	{% else %}
 		<div class="middlearea_container col-md-12">

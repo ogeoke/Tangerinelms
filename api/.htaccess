@@ -1,6 +1,10 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Apache keeps a Bearer Authorization header from PHP; pass it on (read as REDIRECT_HTTP_AUTHORIZATION after the rewrite)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
   # Handle tenant-specific API routes first
   RewriteCond %{HTTP_HOST} ^(demo|fbn|uat|learningzone|mssql-qa|mysql-qa|smescaleup|suntrust|signaturebankng|uploads)\.tangerine365\.com$ [NC]
   RewriteRule ^(.*)$ /tenants/%1/api/$1 [L]

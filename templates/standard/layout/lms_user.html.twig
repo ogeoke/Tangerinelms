@@ -15,10 +15,10 @@
     <!-- Style-->
     <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
     <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
-    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}.{{ "now"|date("Ymd") }}"/>
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getFileVersion('static/style_override.css') }}"/>
 
     {% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}{{ Util_use1GovBranding() ? '.' ~ Template_getFileVersion('custom/1gov.css') }}">
     {% endif %}
 {% endblock %}
 
@@ -69,9 +69,9 @@ $(this).fadeOut(500);
 
         <div class="content-wrapper" id="content-container">
             {% if Util_use1GovBranding() %}
-                {% include 'partials/onegov_main-header.html.twig' %}
+                {% include 'partials/onegov_main-header.html.twig' with {'quickActions': true} %}
             {% endif %}
-            <div class="container-full">
+            <div class="container-full"{% if Util_use1GovBranding() %} role="main"{% endif %}>{# 1Gov: the page landmark (the header is outside it) #}
                 {# Temporary solution before helpdesk refactoring. #}
                 {{ Layout_getZone('helpdesk') }}
 

@@ -446,7 +446,7 @@ function showCertificateForm($load = false){
     checkPerm('mod', true);
 
     require_once _base_ . '/lib/lib.form.php';
-    Util::get_css(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css', true, true);
+    Util::get_css(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css?v=' . filemtime(_lms_ . '/admin/modules/certificate/certbuilder.css'), true, true);
     Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
     Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
     Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.js', true, true);

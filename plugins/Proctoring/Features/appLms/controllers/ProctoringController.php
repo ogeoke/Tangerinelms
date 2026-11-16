@@ -82,6 +82,12 @@ class ProctoringController extends LmsController
         return $idTrack;
     }
 
+    /** true when the attempt is the signed-in learner's own (for the places that answer a refusal in their own way) */
+    private function ownsTrack($idTrack): bool
+    {
+        return ProctoringGuard::ownsTrack(ProctoringGuard::trackId($idTrack), $this->userId());
+    }
+
     private function stop(int $status, string $message): void
     {
         http_response_code($status);
@@ -101,7 +107,7 @@ class ProctoringController extends LmsController
 
         $videoData = str_replace('data:video/mp4;base64,', '', $videoData);
 
-        if($videoData && $idTrack) {
+        if($videoData && $idTrack && $this->ownsTrack($idTrack)) {
             $proctoringVideoPath = $this->getProctoringVideoPath($idTrack);
             $videoBlob = base64_decode($videoData);
             $uploadDirectory = _files_lms_ . '/proctoring/';
@@ -344,7 +350,7 @@ class ProctoringController extends LmsController
                 $this->stop(403, 'You cannot see the violations of this attempt.');
             }
 
-            $res = $this->model->getViolations($idTrack);
+            $res = $idTrack > 0 ? $this->model->getViolations($idTrack) : false;
             if($res){
                 $response = [
                     'success' => true,
@@ -382,8 +388,8 @@ class ProctoringController extends LmsController
         } catch (Exception $e) {
             $this->logger->logError('Chunk upload failed', [
                 'error' => $e->getMessage(),
-                'session' => $_REQUEST['sessionToken'] ?? 'unknown',
-                'chunk' => $_REQUEST['chunkIndex'] ?? 'unknown'
+                'session' => (string) ($_REQUEST['sessionToken'] ?? 'unknown'),
+                'chunk' => (string) ($_REQUEST['chunkIndex'] ?? 'unknown')
             ]);
             $this->handleError($e);
         }
@@ -400,6 +406,10 @@ class ProctoringController extends LmsController
         // Validate session token format
         if (!preg_match('/^[a-f0-9]{32,64}$/', $_REQUEST['sessionToken'])) {
             throw new InvalidArgumentException('Invalid session token format');
+        }
+
+        if (!$this->ownsTrack($_REQUEST['idTrack'])) {
+            throw new InvalidArgumentException('Not your test attempt');
         }
 
         // Validate chunk file
@@ -441,6 +451,10 @@ class ProctoringController extends LmsController
         }
         $idTrack = sanitizeInt($_POST['idTrack']);
         $sessionToken = $this->sanitizeInput($_POST['sessionToken']);
+        if (!$this->ownsTrack($idTrack)) {
+            echo json_encode(['success' => false, 'error' => 'Not your test attempt']);
+            return;
+        }
         $filePath =  _folder_files_.'/' ._folder_files_lms_ .'/proctoring/tmp/'.$idTrack. '/'  . $sessionToken;
         // the browser may report the end of a recording more than once: one row per attempt and recording, so the merge job does not run for each
         $known = sql_query("SELECT id FROM core_chunk_path WHERE idTrack = " . $idTrack . " AND session_token = '" . sql_escape_string($sessionToken) . "'");

@@ -160,11 +160,18 @@ class HomepageAdmController extends AdmController
 
         $result = null;
         if ($submitted) {
-            $certificate = new Certificate();
-            $verified = $certificate->verifyCertificateNumber($certNumber);
+            $failed = false;
+            try {
+                $verified = (new Certificate())->verifyCertificateNumber($certNumber);
+            } catch (\Throwable $ex) {
+                // never show internal errors on this public page: treat it as not found (1Gov says the service failed)
+                $verified = null;
+                $failed = true;
+            }
             if ($verified) {
                 $result = [
-                    'valid' => true,
+                    'valid' => $verified['status'] === 'valid',
+                    'revoked' => $verified['status'] === 'revoked',
                     'certNumber' => $verified['certNumber'],
                     'certificateName' => $verified['certificateName'],
                     'courseName' => $verified['courseName'],
@@ -174,15 +181,70 @@ class HomepageAdmController extends AdmController
                     'status' => $verified['status'],
                 ];
             } else {
-                $result = ['valid' => false];
+                $result = ['valid' => false, 'error' => $failed];
             }
         }
+
+        // a public page about a person: never cached, never indexed
+        header('Cache-Control: no-store, no-cache, must-revalidate, private');
+        header('Pragma: no-cache');
+        header('X-Robots-Tag: noindex, nofollow, noarchive');
+
+        $t = static function (string $key, string $english): string {
+            return Lang::t($key, 'certificate', [], false, $english);
+        };
+        $text = [
+            'title' => $t('_CERT_VERIFY_TITLE', 'Certificate Verification'),
+            'subtitle' => $t('_CERT_VERIFY_SUBTITLE', 'Verify the authenticity of a certificate issued through our learning platform.'),
+            'valid' => $t('_CERT_VERIFY_VALID', 'Certificate Verified'),
+            'validHint' => $t('_CERT_VERIFY_VALID_HINT', 'This certificate number matches a genuinely issued certificate.'),
+            'notFound' => $t('_CERT_VERIFY_NOT_FOUND', 'Certificate Not Verified'),
+            'notFoundHint' => $t('_CERT_VERIFY_NOT_FOUND_HINT', 'We could not verify a certificate with the supplied certificate number. Check the number and try again.'),
+            'enter' => $t('_CERT_VERIFY_ENTER', 'Verify a Certificate'),
+            'code' => $t('_CERT_VERIFY_CODE', 'Certificate Number'),
+            'awardedTo' => $t('_CERT_VERIFY_AWARDED_TO', 'Recipient'),
+            'certificate' => $t('_CERT_VERIFY_CERT', 'Certificate'),
+            'course' => $t('_CERT_VERIFY_COURSE', 'Course'),
+            'date' => $t('_CERT_VERIFY_DATE', 'Date Issued'),
+            'completed' => $t('_CERT_VERIFY_COMPLETED', 'Completion Date'),
+            'status' => $t('_CERT_VERIFY_STATUS', 'Status'),
+            'statusValid' => $t('_CERT_VERIFY_STATUS_VALID', 'Valid'),
+            'button' => $t('_CERT_VERIFY_BUTTON', 'Verify Certificate'),
+            'another' => $t('_CERT_VERIFY_ANOTHER', 'Verify Another Certificate'),
+            'home' => $t('_CERT_VERIFY_HOME', 'Go to Homepage'),
+            'support' => $t('_CERT_VERIFY_SUPPORT', 'Contact Support'),
+            'revoked' => $t('_CERT_VERIFY_REVOKED', 'Certificate Revoked'),
+            'revokedHint' => $t('_CERT_VERIFY_REVOKED_HINT', 'This certificate was issued but has since been revoked and is no longer valid.'),
+            'statusRevoked' => $t('_CERT_VERIFY_STATUS_REVOKED', 'Revoked'),
+            'required' => $t('_CERT_VERIFY_REQUIRED', 'Enter a certificate number.'),
+            'format' => $t('_CERT_VERIFY_FORMAT', 'Use letters, numbers and hyphens only, for example TNG-XXXX-XXXX-XXXX.'),
+            'loading' => $t('_CERT_VERIFY_LOADING', 'Verifying...'),
+            'copy' => $t('_CERT_VERIFY_COPY', 'Copy certificate number'),
+            'copied' => $t('_CERT_VERIFY_COPIED', 'Copied'),
+            'failed' => $t('_CERT_VERIFY_FAILED', 'Verification Unavailable'),
+            'failedHint' => $t('_CERT_VERIFY_FAILED_HINT', 'We could not check certificates just now. Please try again in a few minutes.'),
+        ];
+
+        // the preview LinkedIn and others show for a shared link: the certificate, never the learner
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate_share.php');
+        $issuer = CertificateShare::issuer();
+        $ogTitle = $text['title'] . ' - ' . $issuer;
+        $ogDescription = ($result['valid'] ?? false) ? $text['valid'] . ': ' . $result['certificateName'] : $text['subtitle'];
+        $e = static function (string $v): string {
+            return htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+        };
+        $GLOBALS['page']->add('<meta property="og:type" content="website" />'
+            . '<meta property="og:title" content="' . $e($ogTitle) . '" />'
+            . '<meta property="og:description" content="' . $e($ogDescription) . '" />'
+            . '<meta property="og:site_name" content="' . $e($issuer) . '" />', 'page_head');
 
         $params = [
             'submitted' => $submitted,
             'certNumberInput' => $certNumber,
             'result' => $result,
-            'verifyAction' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _verifycert_,
+            'text' => $text,
+            'placeholder' => Certificate::certificateNumberPrefix() . '-XXXX-XXXX-XXXX',
+            'verifyAction' => Tangerine365\lib\Get::rel_path('base') . '/verify-certificate.php',
         ];
 
         $this->showSupportModal();

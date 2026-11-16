@@ -298,7 +298,7 @@ function getAdminSidebar()
       $activeClass = $menu_0_active ? ' active menu-open' : '';
       $menu_html .= '
                 <li class="treeview treeviewmenu' . $activeClass . '">
-                    <a href="#">' . $menu_0->image . '&nbsp;<span>' . ucwords(Lang::t($menu_0->name, 'menu')) . '</span>
+                    <a href="#">' . $menu_0->image . '<span>' . ucwords(Lang::t($menu_0->name, 'menu')) . '</span>
                         <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right"></i></span>
                     </a>
                     <ul class="treeview-menu">' . $menu_1_html . '</ul>
@@ -311,7 +311,7 @@ function getAdminSidebar()
       $activeClass = $menu_0_active ? ' class="active"' : '';
       $menu_html .= '
                 <li' . $activeClass . '>
-                    <a href="' . $menu_0->url . '">' . $menu_0->image . '&nbsp;<span>' . ucwords(Lang::t($menu_0->name, 'menu')) . '</span></a>
+                    <a href="' . $menu_0->url . '">' . $menu_0->image . '<span>' . ucwords(Lang::t($menu_0->name, 'menu')) . '</span></a>
                 </li>';
     }
   }

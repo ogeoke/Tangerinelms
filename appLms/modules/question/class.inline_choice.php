@@ -30,128 +30,7 @@ class InlineChoice_Question extends Question
         return 'inline_choice';
     }
 
-    /**
-     * this function write a gui line for answer insertion.
-     *
-     * @param int $i indicate the line number
-     *
-     * @return nothing
-     *
-     * @author Fabio Pirovano (fabio@docebo.com)
-     */
-    public function _lineAnswer($i)
-    {
-        $lang = Tangerine365Language::createInstance('test');
-        $template = '<tr class="line_answer">'
-            . '<td rowspan="2" class=" valign_top align_center">'
-            . '<label for="is_correct_' . $i . '">' . $lang->def('_TEST_CORRECT') . '</label><br /><br />'
-            . '<input type="radio" id="is_correct_' . $i . '" name="is_correct" value="' . $i . '"'
-            . ((isset($_POST['is_correct']) && ($_POST['is_correct'] == $i)) ? ' checked="checked"' : '')
-            . ' />'
-            . '</td>'
-            . '<td rowspan="2" class="image">'
-            //answer
-            . '<label for="answer_' . $i . '">' . $lang->def('_TEST_TEXT_ANSWER') . '</label>'
-            . '<textarea class="test_area_answer" id="answer_' . $i . '" name="answer[' . $i . ']" cols="25" rows="3">'
-            . (isset($_POST['answer'][$i]) ? stripslashes($_POST['answer'][$i]) : '')//$lang->def('_QUEST_ANSWER')
-            . '</textarea>'
-            . '</td>'
-            . '<td rowspan="2" class="image">'
-            //comment
-            . '<label for="comment_' . $i . '">' . $lang->def('_COMMENTS') . '</label>'
-            . '<textarea class="test_comment" id="comment_' . $i . '" name="comment[' . $i . ']" cols="14" rows="3">'
-            . (isset($_POST['comment'][$i]) ? stripslashes($_POST['comment'][$i]) : '')
-            . '</textarea>'
-            . '</td>'
-            . '<td class="test_ifcorrect">'
-            . '<label for="score_correct_' . $i . '">' . $lang->def('_TEST_IFCORRECT') . '</label>'
-            . '</td>'
-            . '<td class="align_right">'
-            //score correct
-            . '<input type="text" class="test_point" id="score_correct_' . $i . '" name="score_correct[' . $i . ']" alt="' . $lang->def('_TEST_IFCORRECT') . '" size="5" value="'
-            . (isset($_POST['score_correct'][$i]) ? $_POST['score_correct'][$i] : '0.0') . '" />'
-            . '</td>'
-            . '</tr>' . "\n"
-            . '<tr class="line_answer">'
-            . '<td class="test_ifcorrect">'
-            . '<label for="score_incorrect_' . $i . '">' . $lang->def('_TEST_IFINCORRECT') . '</label>'
-            . '</td>'
-            . '<td class="align_right">'
-            //score incorrect
-            . '- <input type="text" class="test_point" id="score_incorrect_' . $i . '" name="score_incorrect[' . $i . ']" alt="' . $lang->def('_TEST_IFINCORRECT') . '" size="5" value="'
-            . (isset($_POST['score_incorrect'][$i]) ? $_POST['score_incorrect'][$i] : '0.0') . '" />'
-            . '</td>'
-            . '</tr>' . "\n";
 
-            $GLOBALS['page']->add($template, 'content');
-            if($i === 0){
-                $jsTemplate = '<template id="answerTemplate">'.$template.'</template>';
-                $GLOBALS['page']->add($jsTemplate, 'content');
-            }
-    }
-
-    /**
-     * this function write a gui line for answer insertion,projected for modify.
-     *
-     * @param int $i indicate the line number
-     *
-     * @return nothing
-     *
-     * @author Fabio Pirovano (fabio@docebo.com)
-     */
-    public function _lineModAnswer($i)
-    {
-        $lang = Tangerine365Language::createInstance('test');
-        $template = '<tr class="line_answer">'
-            . '<td rowspan="2" class=" valign_top align_center">'
-            . '<label for="is_correct_' . $i . '">' . $lang->def('_TEST_CORRECT') . '</label><br /><br />';
-        if (isset($_POST['answer_id'][$i])) {
-            $GLOBALS['page']->add('<input type="hidden" id="answer_id_' . $i . '" name="answer_id[' . $i . ']" value="' . $_POST['answer_id'][$i] . '" />', 'content');
-        }
-        $GLOBALS['page']->add('<input type="radio" id="is_correct_' . $i . '" name="is_correct" value="' . $i . '"'
-            . ((isset($_POST['is_correct']) && ($_POST['is_correct'] == $i)) ? ' checked="checked"' : '')
-            . ' />'
-            . '</td>'
-            . '<td rowspan="2" class="image">'
-            //answer
-            . '<label for="answer_' . $i . '">' . $lang->def('_TEST_TEXT_ANSWER') . '</label>'
-            . '<textarea class="test_area_answer" id="answer_' . $i . '" name="answer[' . $i . ']" cols="25" rows="3">'
-            . (isset($_POST['answer'][$i]) ? stripslashes($_POST['answer'][$i]) : '')
-            . '</textarea>'
-            . '</td>'
-            . '<td rowspan="2" class="image">'
-            //comment
-            . '<label for="comment_' . $i . '">' . $lang->def('_COMMENTS') . '</label>'
-            . '<textarea class="test_comment" id="comment_' . $i . '" name="comment[' . $i . ']" cols="14" rows="3">'
-            . (isset($_POST['comment'][$i]) ? stripslashes($_POST['comment'][$i]) : '')
-            . '</textarea>'
-            . '</td>'
-            . '<td class="test_ifcorrect">'
-            . '<label for="score_correct_' . $i . '">' . $lang->def('_TEST_IFCORRECT') . '</label>'
-            . '</td>'
-            . '<td class="align_right">'
-            //score correct
-            . '<input type="text" class="test_point" id="score_correct_' . $i . '" name="score_correct[' . $i . ']" alt="' . $lang->def('_TEST_IFCORRECT') . '" size="5" value="'
-            . (isset($_POST['score_correct'][$i]) ? $_POST['score_correct'][$i] : '0.0') . '" />'
-            . '</td>'
-            . '</tr>' . "\n"
-            . '<tr class="line_answer">'
-            . '<td class="test_ifcorrect">'
-            . '<label for="score_incorrect_' . $i . '">' . $lang->def('_TEST_IFINCORRECT') . '</label>'
-            . '</td>'
-            . '<td class="align_right">'
-            //score incorrect
-            . '- <input type="text" class="test_point" id="score_incorrect_' . $i . '" name="score_incorrect[' . $i . ']" alt="' . $lang->def('_TEST_IFINCORRECT') . '" size="5" value="'
-            . (isset($_POST['score_incorrect'][$i]) ? $_POST['score_incorrect'][$i] : '0.0') . '" />'
-            . '</td>'
-            . '</tr>' . "\n", 'content');
-
-            $GLOBALS['page']->add($template, 'content');
-            if($i === 0){
-                $jsTemplate = '<template id="answerTemplate">'.$template.'</template>';
-                $GLOBALS['page']->add($jsTemplate, 'content');
-            }
-    }
 
     /**
      * this function create a new question.
@@ -302,7 +181,7 @@ class InlineChoice_Question extends Question
             }
         }
 
-        $default_title = isset($_REQUEST['title_quest']) ? stripslashes($_REQUEST['title_quest']) : '';
+        $default_title = isset($_POST['title_quest']) ? stripslashes($_POST['title_quest']) : '';
 
         $template_data = [
             'form_action' => 'index.php?modname=question&op=create',
@@ -459,7 +338,7 @@ class InlineChoice_Question extends Question
 						comment = '" . $db->real_escape_string($commentText) . "',
 						score_correct = '" . $scoreCorrect . "',
 						score_incorrect = '" . $scoreIncorrect . "'
-					WHERE idAnswer = '" . $idAnswer . "'";
+					WHERE idAnswer = '" . $idAnswer . "' AND idQuest = '" . (int) $this->id . "'";
                     if (!sql_query($upd_ans_query)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                     }
@@ -593,7 +472,7 @@ class InlineChoice_Question extends Question
             'idQuest' => (int)$this->id,
             'is_edit' => true,
             'url_encode' => $url_encode,
-            'title_quest' => isset($_REQUEST['title_quest']) ? stripslashes($_REQUEST['title_quest']) : $quest,
+            'title_quest' => isset($_POST['title_quest']) ? stripslashes($_POST['title_quest']) : $quest,
             'categories' => $categories,
             'idCategory' => isset($_REQUEST['idCategory']) ? sanitizeInt($_REQUEST['idCategory']) : $sel_cat,
             'difficult' => isset($_REQUEST['difficult']) ? sanitizeInt($_REQUEST['difficult']) : ($sel_diff ?: 3),

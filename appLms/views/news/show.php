@@ -1,3 +1,32 @@
+<?php
+if (use1GovBranding()) {
+    // 1Gov news article: the same news (getNews checks the audience) and the same "latest news" list as below
+    $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8', false);
+    $title = strip_tags((string) $news['title']);
+    $currentId = (int) Tangerine365\lib\Get::req('newsid', DOTY_INT, 0);
+    echo getContentHeader($title, [['label' => 'News', 'url' => 'index.php?r=lms/news/all'], ['label' => mb_strimwidth($title, 0, 60, '…')]],
+        ($news['date'] ?? '') !== '' ? 'Published ' . $news['date'] : null,
+        [['label' => 'All news', 'class' => 'btn btn-default', 'url' => 'index.php?r=lms/news/all', 'icon' => '<i data-lucide="newspaper" aria-hidden="true"></i>']]);
+    echo '<input type="hidden" id="tenants_authentic_request" value="' . \Util::getSignature() . '" />';
+    $more = '';
+    foreach ($allnews as $item) {
+        $isCurrent = (int) $item['idNews'] === $currentId;
+        $more .= '<li class="og-news__side-item' . ($isCurrent ? ' is-current' : '') . '">'
+            . '<a href="' . $e($item['url']) . '"' . ($isCurrent ? ' aria-current="page"' : '') . '>' . $e(strip_tags((string) $item['title'])) . '</a>'
+            . '<span>' . $e($item['date']) . ((int) $item['important'] === 1 ? ' · Important' : '') . '</span></li>';
+    }
+    echo '<div class="std_block og-news og-news--article">'
+        . '<article class="og-panel og-news__article">'
+        . ((int) $news['important'] === 1 ? '<p class="og-news__flag"><span class="og-badge og-badge--warning"><i data-lucide="circle-alert" aria-hidden="true"></i> Important</span></p>' : '')
+        . '<div class="og-news__body">' . $news['long_desc'] . '</div>'
+        . '</article>'
+        . ($more !== '' ? '<aside class="og-panel og-news__side" aria-labelledby="og-news-latest"><header class="og-panel__head"><div><h2 class="og-panel__title" id="og-news-latest">Latest news</h2></div>'
+            . '<a class="og-link" href="index.php?r=lms/news/all">View all</a></header><ul class="og-news__side-list">' . $more . '</ul></aside>' : '')
+        . '</div>';
+
+    return;
+}
+?>
 <div class="content-header">
     <input type="hidden" id="tenants_authentic_request" value="<?php echo \Util::getSignature(); ?>" />
 </div>

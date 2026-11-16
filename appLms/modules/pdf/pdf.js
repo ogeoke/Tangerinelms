@@ -31,6 +31,7 @@ function ogPdfInit(box, pdfjsLib) {
     let baseH = 1.414; // page 1's size, for pages not rendered yet
     let dirty = false;
     let sendTimer = null;
+    let near = null; // renders pages as they come near the screen
     const dwell = {};
 
     function setStatus(html) {
@@ -209,7 +210,7 @@ function ogPdfInit(box, pdfjsLib) {
             }
             layout();
 
-            const near = new IntersectionObserver(function (entries) {
+            near = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
                     if (entry.isIntersecting) {
                         render(entry.target);
@@ -248,6 +249,14 @@ function ogPdfInit(box, pdfjsLib) {
         $('zoom').textContent = Math.round(zoom * 100) + '%';
         layout();
         goTo(keep, false);
+        // layout() cleared every page; pages already near the screen never "enter" again, so re-observe them to
+        // get a fresh callback and render them at the new size
+        if (near) {
+            sheets.forEach(function (sheet) {
+                near.unobserve(sheet);
+                near.observe(sheet);
+            });
+        }
     }
 
     // ---- controls ----------------------------------------------------------------------------------------------

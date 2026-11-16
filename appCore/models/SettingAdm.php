@@ -1762,7 +1762,7 @@ class SettingAdm extends Model
 
     private function isBaseSuperAdmin(): bool
     {
-        return isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser();
+        return isBaseSuperAdmin();
     }
 
     /**
@@ -1788,6 +1788,11 @@ class SettingAdm extends Model
 
     private function isPackHidden(int $groupId, string $pack): bool
     {
+        // certificate storage (target, Google service-account key, API token) is platform-wide: base Super Administrator only
+        if ($pack === 'cert_storage' && !$this->isBaseSuperAdmin()) {
+            return true;
+        }
+
         return $this->isPackHiddenOnOneGov($groupId, $pack) || $this->isCustomizationPackHidden($groupId, $pack);
     }
 

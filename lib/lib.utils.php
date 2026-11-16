@@ -1408,6 +1408,12 @@ function isSuperAdmin()
     return $currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN;
 }
 
+// the platform's own Super Administrator, not a superadmin bound to a tenant
+function isBaseSuperAdmin(): bool
+{
+    return isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser();
+}
+
 function isAdmin()
 {
     $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();

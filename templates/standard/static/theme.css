@@ -828,6 +828,24 @@ body.dark-skin.theme-primary .main-header .badge-dot {
   border-radius: 50%;
 }
 
+/* Unread dot on the header bell: reset generic .badge padding/offsets so it stays a small dot on every skin */
+body .main-header .notifications-menu > a > .badge-dot.badge-danger {
+  top: 4px !important;
+  right: 4px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border: 2px solid var(--theme-surface, #fff) !important;
+  border-radius: 50% !important;
+  background: #dc2626 !important;
+  z-index: 1;
+}
+
 body.dark-skin .onegov-general-sidebar + .content-wrapper,
 body.dark-skin .onegov-general-sidebar ~ .content-wrapper,
 html[data-theme="dark"] .onegov-general-sidebar + .content-wrapper,

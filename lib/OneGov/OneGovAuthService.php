@@ -340,7 +340,8 @@ class OneGovAuthService
                     ]);
                     require_once _base_ . '/lib/lib.authenticationmanager.php';
                     \AuthenticationManager::logout();
-                    header('Location: ' . ($uri !== '' ? $uri : '/'));
+                    // reload the same page on this host: one leading slash, so "//other.site/..." can never leave it
+                    header('Location: /' . ltrim($uri, '/'));
                     exit;
                 }
                 $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $cookieToken);

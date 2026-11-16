@@ -68,6 +68,11 @@ class Module_IOTask extends Module
 
     public function loadBody()
     {
+        // I/O tasks (connectors, imports, files on the server) are platform-wide, not for tenant admins
+        if (!isBaseSuperAdmin()) {
+            http_response_code(403);
+            exit("You can't access");
+        }
         require_once _adm_ . '/modules/' . $this->module_name . '/' . $this->module_name . '.php';
         $out = &$this->get_out();
         $lang = &$this->get_lang();

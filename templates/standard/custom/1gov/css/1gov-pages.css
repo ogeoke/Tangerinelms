@@ -5826,6 +5826,31 @@ body.theme-1gov .panel-treeview [class*="TreeViewOpCollapse"] {
    chevron points down. The name, not the class, since the class is drawn once by the server. */
 body.theme-1gov .panel-treeview [class*="TreeViewOp"][name*="docompress"] { transform: rotate(90deg); }
 body.theme-1gov .panel-treeview [class*="TreeViewOp"]:hover { background-color: var(--og-muted) !important; }
+/* A tree click is waiting on the server (1gov-theme.js sets aria-busy on the form): dim the tree, show a spinner,
+   and ignore further clicks until the new tree is in. */
+body.theme-1gov form[aria-busy="true"] .panel-treeview {
+  position: relative;
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: progress;
+  transition: opacity 0.15s ease;
+}
+body.theme-1gov form[aria-busy="true"] .panel-treeview::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem 0 0 -0.75rem;
+  border: 2px solid var(--og-border);
+  border-top-color: var(--og-primary);
+  border-radius: 50%;
+  animation: og-tree-spin 0.8s linear infinite;
+}
+@keyframes og-tree-spin {
+  to { transform: rotate(360deg); }
+}
 /* the selected node: a soft highlight, not the legacy solid pill */
 body.theme-1gov .panel-treeview .TreeItemSelected {
   height: auto !important; min-height: 2rem; padding: .25rem .5rem !important; border: 0 !important; border-radius: var(--og-radius-md, .5rem) !important; box-shadow: none !important;

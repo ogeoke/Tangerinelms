@@ -188,6 +188,11 @@ body.theme-1gov .table-container-below {
   font-size: var(--og-text-sm);
 }
 
+/* The bottom pager does the same job as the top one, so only the bottom one shows */
+body.theme-1gov .table-container-over > [id$="_pag_over"] {
+  display: none;
+}
+
 body.theme-1gov .table-actions {
   display: flex;
   flex-wrap: wrap;

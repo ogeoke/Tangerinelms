@@ -5924,10 +5924,17 @@ body.theme-1gov #classroom_calendar .yui-calendar td.calcell {
   height: 2.25rem; padding: 0; text-align: center; vertical-align: middle; border-radius: var(--og-radius-md);
   color: var(--og-foreground); transition: background-color 0.15s ease;
 }
-body.theme-1gov #classroom_calendar .yui-calendar td.calcell:hover { background-color: var(--og-accent); }
+/* YUI also paints the day's <a> (blue hover, blue selected, white today), so the <a> stays transparent and each state sets its own colors */
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell a { background: transparent; }
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell:hover,
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.calcellhover { background-color: var(--og-accent); color: var(--og-accent-foreground); cursor: pointer; }
 body.theme-1gov #classroom_calendar .yui-calendar td.calcell.oom { color: var(--og-muted-foreground); opacity: 0.5; }
 body.theme-1gov #classroom_calendar .yui-calendar td.calcell.today { box-shadow: inset 0 0 0 1px var(--og-primary); color: var(--og-primary-text); font-weight: var(--og-weight-semibold); }
-body.theme-1gov #classroom_calendar .yui-calendar td.calcellhighlight1 { background-color: var(--og-primary-soft); color: var(--og-primary-text); font-weight: var(--og-weight-semibold); }
+/* classroom dates: YUI adds the class highlight1 (not calcellhighlight1) */
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.highlight1 { background-color: var(--og-primary-soft); color: var(--og-primary-text); font-weight: var(--og-weight-semibold); }
+/* active (selected) day: primary on the cell and its <a> */
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.selected,
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.selected a { background-color: var(--og-primary); color: var(--og-primary-foreground); }
 
 /* tables (Table helper) */
 body.theme-1gov .og-loedit .table-responsive { margin: 0; border: 0; }

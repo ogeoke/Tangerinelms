@@ -5929,6 +5929,11 @@ body.theme-1gov #multiuserselector_tab table.dataTable thead th { font-size: var
 body.theme-1gov #multiuserselector_tab .modal-footer .form_elem_button { width: 100%; }
 /* room for the sort arrows (th::before/::after, 10px from the edge) so they don't sit inside the column search box */
 body.theme-1gov #multiuserselector_tab table.dataTable thead th[class*="sorting"] { padding-right: 1.75rem !important; }
+/* getInputSearchField puts a <br> before each search box, which drops the box under the column title. Keep the title and box on one line. */
+body.theme-1gov #multiuserselector_tab table.dataTable thead th > br { display: none; }
+body.theme-1gov #multiuserselector_tab table.dataTable thead th > input.searchbar { display: inline-block; vertical-align: middle; width: 6.5rem; margin-left: .5rem; }
+/* Fields visibility (DataTables Buttons colvis) adds a dim layer behind the menu. Hide it: the menu still closes on an outside click. */
+body.theme-1gov .dt-button-background { display: none !important; }
 /* selected rows: DataTables paints the text white for its dark highlight; on the light green tint it vanished */
 body.theme-1gov #multiuserselector_tab table.dataTable tbody tr.selected > * { color: var(--og-foreground) !important; }
 

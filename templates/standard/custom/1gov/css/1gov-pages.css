@@ -430,6 +430,11 @@ body.theme-1gov #global_conf .tab-content .tab-pane h3 {
   border-bottom: 1px solid var(--og-border);
 }
 
+/* The system variable form includes an item ID in its action only when editing. */
+body.theme-1gov #systemVariableModal:has(#sysvariableForm[action*="&parent_id="]:not([action*="&id="])) #systemVariableModalTitle {
+  color: var(--og-primary-foreground, #fff);
+}
+
 /* style/lms.css paints the LMS content container white; ECMS content sits on
  * the page background with cards providing the surfaces. */
 body.theme-1gov #lms_main_container {
@@ -1429,6 +1434,16 @@ body.theme-1gov.dark-skin {
   --og-kx-ring: 0 0 0 3px rgb(22 136 83 / 0.3);
 }
 
+body.theme-1gov .ka-settings {
+  max-width: none;
+}
+
+@media (min-width: 1360px) {
+  body.theme-1gov .ka-settings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* ---- Repository hero ---- */
 body.theme-1gov .kr-user-hero {
   padding: clamp(1.5rem, 4vw, 3rem);
@@ -1448,6 +1463,19 @@ body.theme-1gov .kr-user-hero h1 {
 body.theme-1gov .kr-user-hero__copy p {
   color: var(--og-muted-foreground);
   font-size: var(--og-text-base);
+}
+
+/* ---- Admin repository search ---- */
+body.theme-1gov .kr-search-field #filter_text {
+  padding-inline-start: 2.375rem;
+  border-inline-start: 1px solid var(--og-border);
+}
+
+body.theme-1gov .kr-search-field > :is(i, svg.lucide) {
+  inset-inline-start: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--og-muted-foreground);
 }
 
 /* ---- Repository search: one control (icon, field, button) ---- */
@@ -5903,6 +5931,9 @@ body.theme-1gov #multiuserselector_tab .nav-pills { display: inline-flex; gap: 2
 body.theme-1gov #multiuserselector_tab .nav-pills > li > a { padding: .4375rem 1rem; border-radius: calc(var(--og-radius) - 2px); color: var(--og-muted-foreground); font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
 body.theme-1gov #multiuserselector_tab .nav-pills > li.active > a,
 body.theme-1gov #multiuserselector_tab .nav-pills > li > a.active { background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; }
+body.theme-1gov #main_selector_tabview > .nav-pills :is(li.active > a, a.active) > em {
+  color: var(--og-primary-foreground, #fff) !important;
+}
 body.theme-1gov #multiuserselector_tab .tab-content.app-card_shadow { padding: 1rem; border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); background: var(--og-card); box-shadow: var(--og-shadow-sm); }
 body.theme-1gov #multiuserselector_tab .modal-footer { justify-content: flex-start; padding: 0; border: 0; background: none !important; }
 body.theme-1gov #multiuserselector_tab { margin-top: 0 !important; padding-top: 0 !important; }

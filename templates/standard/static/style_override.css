@@ -8891,6 +8891,18 @@ html body .dataTables_scrollHead table.dataTable {
   border-bottom-right-radius: 0 !important;
   margin-bottom: 0 !important;
 }
+
+.ut-group.tone-0 {
+  background: #f3f9f5;
+}
+
+.ut-group.tone-1 {
+  background: #f1f5fa;
+}
+
+.ut-group.tone-2 {
+  background: #fdf8ee;
+}
 /* Admin add/edit event form (reservation): every field row is a grid, label column then a 20em field column */
 .event-form .form_line_l {
   margin: 0 0 10px;

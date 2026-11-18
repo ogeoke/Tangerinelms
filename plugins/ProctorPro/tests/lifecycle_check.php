@@ -26,6 +26,8 @@ ok($cfg['use_defaults'] && $cfg['detectors'] === ProctorPro::globalDefaults()['d
 $norm = ProctorPro::normaliseGlobalSettings(['default_detectors' => ['tab', 'evil'], 'face_match_threshold' => '5', 'noise_threshold_db' => 'x', 'ffmpeg_path' => '/usr/bin/ffmpeg; rm -rf /', 'default_auto_submit_after' => '-4']);
 ok($norm['ProctorPro_default_detectors'] === 'tab' && $norm['ProctorPro_face_match_threshold'] === '0.9' && $norm['ProctorPro_noise_threshold_db'] === '-35'
     && $norm['ProctorPro_ffmpeg_path'] === '' && $norm['ProctorPro_default_auto_submit_after'] === '0', 'global settings validated and clamped');
+$norm = ProctorPro::normaliseGlobalSettings(['retention_days' => '99999', 'max_away_seconds' => '3']);
+ok($norm['ProctorPro_retention_days'] === '3650' && $norm['ProctorPro_max_away_seconds'] === '10', 'retention and away limits clamped');
 ok(ProctorPro::saveTestConfig($idTest, true, false, ['screen', 'camera', 'bogus', 'noise'], 2), 'save test config (custom mode)');
 $cfg = ProctorPro::testConfig($idTest);
 ok(!$cfg['use_defaults'] && $cfg['detectors'] === ['screen', 'camera', 'noise'] && $cfg['auto_submit_after'] === 2, 'custom mode: detectors whitelisted, threshold stored');
@@ -41,6 +43,10 @@ ok(ProctorPro::authSession((int) $s['id'], str_repeat('a', 64), $idUser) === nul
 ok(ProctorPro::authSession((int) $s['id'], $s['token'], $idUser + 1) === null, 'other user rejected');
 ok(ProctorPro::activeSessionForTrack($idTrack, $idUser, $s['token']) !== null, 'play gate passes with token');
 ok(ProctorPro::activeSessionForTrack($idTrack, $idUser, '') === null, 'play gate refuses without token');
+sql_query("UPDATE proctorpro_session SET last_heartbeat_at = '" . date('Y-m-d H:i:s', time() - ProctorPro::GATE_HEARTBEAT_SEC - 5) . "' WHERE id = " . (int) $s['id']);
+ok(ProctorPro::activeSessionForTrack($idTrack, $idUser, $s['token']) === null, 'play gate refuses a room that stopped sending heartbeats');
+ProctorPro::heartbeat($s);
+ok(ProctorPro::activeSessionForTrack($idTrack, $idUser, $s['token']) !== null, 'play gate passes again after a heartbeat');
 
 // chunks: a webm header so finfo sees video/webm
 $webm = hex2bin('1a45dfa3') . str_repeat("\x00", 200);
@@ -60,11 +66,13 @@ ok($r1['recorded'] && !$r2['recorded'], 'server debounce drops repeat within 3s'
 ok(!$r1['auto_submit'], 'below threshold: no auto-submit');
 $r3 = ProctorPro::recordViolation($s, 'FACE_MISMATCH', 'similarity 0.21', 4000, $jpeg);
 ok($r3['count'] === 2 && $r3['auto_submit'], 'threshold reached -> auto_submit');
-$r4 = ProctorPro::recordViolation($s, 'NOISE', '', 5000, null);
-ok($r4['count'] === 2, 'low severity not counted towards threshold');
+$r4 = ProctorPro::recordViolation($s, 'CLIPBOARD', 'paste', 5000, null);
+ok($r4['count'] === 2 && $r4['total'] === 3, 'low severity counted in the total but not towards the threshold');
+$r5 = ProctorPro::recordViolation($s, 'NOISE', 'peak -25 dBFS', 6000, null);
+ok($r5['count'] === 3 && $r5['total'] === 4 && ProctorPro::violations((int) $s['id'])[3]['severity'] == 2, 'noise is medium severity and counts towards the threshold');
 try { ProctorPro::recordViolation($s, 'MADE_UP', '', 0, null); ok(false, 'unknown type accepted'); } catch (Throwable $e) { ok(true, 'unknown type rejected'); }
 $v = ProctorPro::violations((int) $s['id']);
-ok(count($v) === 3 && $v[0]['detail'] === "x'); DROP TABLE y;--", 'violations stored, detail escaped verbatim');
+ok(count($v) === 4 && $v[0]['detail'] === "x'); DROP TABLE y;--", 'violations stored, detail escaped verbatim');
 ok(!empty($v[1]['snapshot']) && is_file(ProctorPro::dir($s) . '/' . $v[1]['snapshot']), 'snapshot stored');
 
 ProctorPro::endSession($s, 'submitted');
@@ -84,6 +92,16 @@ sql_query("UPDATE proctorpro_session SET last_heartbeat_at = '2000-01-01 00:00:0
 $s2 = ProctorPro::closeIfStale(ProctorPro::findSession((int) $s2['id']));
 ok($s2['status'] === 'abandoned' && $s2['end_reason'] === 'connection_lost', 'silent session abandoned');
 ok(ProctorPro::finalize($s2)['status'] === 'ready', 'empty session finalizes');
+
+// retention: an old finished session and its files are deleted, a recent one is kept
+$old = ProctorPro::startSession($idTrack, $idUser, $idTest, $cfg['detectors'], null, $jpeg);
+ProctorPro::endSession($old, 'submitted');
+sql_query("UPDATE proctorpro_session SET started_at = '2000-01-01 00:00:00' WHERE id = " . (int) $old['id']);
+ProctorPro::recordViolation(ProctorPro::findSession((int) $old['id']), 'NOISE', '', 0, null);
+ProctorPro::purgeExpired(30);
+ok(ProctorPro::findSession((int) $old['id']) === null && !is_dir(ProctorPro::dir($old)) && !ProctorPro::violations((int) $old['id']), 'retention purges old sessions, files and violations');
+ok(ProctorPro::findSession((int) $s2['id']) !== null, 'retention keeps recent sessions');
+ok(ProctorPro::purgeExpired(0)['message'] === 'retention off', 'retention 0 keeps everything');
 
 // clean up test data
 foreach ([$s, $s2] as $x) {

@@ -8,6 +8,9 @@ use Plugin\ProctorPro\ProctorPro;
 /** @var string $faceMatchThreshold */
 /** @var string $noiseThresholdDb */
 /** @var string $ffmpegPath */
+/** @var string $privacyNotice */
+/** @var int $retentionDays */
+/** @var int $maxAwaySeconds */
 /** @var bool $canEdit */
 /** @var array $stats */
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
@@ -51,6 +54,15 @@ echo getContentHeader(
             <?php echo Form::getTextarea('Rules', 'pp_rules', 'pp[rules]', $rules); ?>
         </section>
 
+        <section class="proctorpro-card" aria-labelledby="pp-privacy-title">
+            <h2 id="pp-privacy-title">Privacy and data retention</h2>
+            <p class="text-muted">Shown to the learner with the rules, under "How your data is handled". The retention period is added automatically.</p>
+            <?php echo Form::getTextarea('Privacy notice', 'pp_privacy', 'pp[privacy_notice]', $privacyNotice); ?>
+            <label class="form-label mt-3" for="pp_retention">Delete recordings, photos and snapshots after (days, 0 = keep)</label>
+            <input class="form-control proctorpro-narrow" type="number" min="0" max="3650" id="pp_retention" name="pp[retention_days]" value="<?php echo $retentionDays; ?>" aria-describedby="pp_retention_help">
+            <p class="form-text" id="pp_retention_help">Finished sessions older than this are deleted for good once a day by the scheduler task "ProctorPro Retention Task", including their violation records.</p>
+        </section>
+
         <section class="proctorpro-card" aria-labelledby="pp-defaults-title">
             <h2 id="pp-defaults-title">Default test settings</h2>
             <p class="text-muted">Used by tests set to "Use the global ProctorPro settings". Changes apply to their next attempt.</p>
@@ -59,6 +71,9 @@ echo getContentHeader(
             </fieldset>
             <label class="form-label" for="pp_auto">Submit the test automatically after this many medium or high violations (0 = never)</label>
             <input class="form-control proctorpro-narrow" type="number" min="0" max="999" id="pp_auto" name="pp[default_auto_submit_after]" value="<?php echo (int) $defaults['auto_submit_after']; ?>">
+            <label class="form-label mt-3" for="pp_away">Submit the test when the learner is out of the camera view for (seconds, 0 = never)</label>
+            <input class="form-control proctorpro-narrow" type="number" min="0" max="600" id="pp_away" name="pp[max_away_seconds]" value="<?php echo $maxAwaySeconds; ?>" aria-describedby="pp_away_help">
+            <p class="form-text" id="pp_away_help">Applies to every proctored test with face checks. At least 10 seconds; the learner is warned halfway.</p>
         </section>
 
         <section class="proctorpro-card" aria-labelledby="pp-key-title">

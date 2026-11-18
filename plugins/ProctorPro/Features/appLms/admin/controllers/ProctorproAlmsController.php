@@ -49,6 +49,9 @@ class ProctorproAlmsController extends AlmsController
             'faceMatchThreshold' => (string) ProctorPro::setting('face_match_threshold', '0.5'),
             'noiseThresholdDb' => (string) ProctorPro::setting('noise_threshold_db', '-35'),
             'ffmpegPath' => (string) ProctorPro::setting('ffmpeg_path', ''),
+            'privacyNotice' => (string) ProctorPro::setting('privacy_notice', ProctorPro::DEFAULT_PRIVACY_NOTICE),
+            'retentionDays' => (int) ProctorPro::setting('retention_days', 0),
+            'maxAwaySeconds' => (int) ProctorPro::setting('max_away_seconds', 0),
             'canEdit' => $this->can('mod'),
             'stats' => ['tests' => (int) $tests, 'custom' => (int) $custom, 'sessions' => (int) $sessions, 'flagged' => (int) $flagged],
         ]);

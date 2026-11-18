@@ -191,3 +191,17 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 /* page title icon, as on the other admin plugin pages */
 .pp-title-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: 10px; border-radius: 10px; vertical-align: middle; background: color-mix(in srgb, var(--color-primary, #0b5cad) 12%, transparent); color: var(--color-primary, #0b5cad); }
 .pp-title-icon svg { width: 20px; height: 20px; }
+
+/* intro: privacy notice, setup check */
+.proctorpro-privacy { margin: .75rem 0; }
+.proctorpro-privacy summary { cursor: pointer; font-weight: 600; }
+.proctorpro-privacy p { margin: .5rem 0 0; }
+.proctorpro-check { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .75rem; }
+#proctorpro-check-result { color: #067647; font-weight: 600; }
+
+/* wizard: live microphone level */
+.proctorpro-meter { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; font-size: .85rem; }
+.proctorpro-meter[hidden] { display: none; }
+.proctorpro-meter__bar { flex: 1; height: .5rem; border-radius: 999px; background: #eaecf0; overflow: hidden; }
+.proctorpro-meter__bar span { display: block; width: 0; height: 100%; background: #12b76a; transition: width .08s linear; }
+.proctorpro-meter.is-loud .proctorpro-meter__bar span { background: #f04438; }

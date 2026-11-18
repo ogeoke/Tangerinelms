@@ -12,10 +12,14 @@ namespace Plugin\ProctorPro;
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
+require_once __DIR__ . '/Features/lib/lib.proctorpro.php';
+
 class Plugin extends \Tangerine365Plugin
 {
     /** Administrator Profile permissions /lms/admin/proctorpro/<token>; super admins always pass. */
     public const ADMIN_PERMISSIONS = ['view', 'mod'];
+    /** scheduler/Tasks/ProctorProRetentionTask.php; the scheduler runs only tasks listed in core_scheduler_tasks */
+    public const RETENTION_TASK = 'ProctorPro Retention Task';
 
     /** Every step is idempotent, so update() runs the same code on an existing install. */
     public static function install()
@@ -33,6 +37,14 @@ class Plugin extends \Tangerine365Plugin
         parent::addSetting('ProctorPro_ffmpeg_path', 'string', 255, '', 4);
         parent::addSetting('ProctorPro_default_detectors', 'string', 255, 'screen,camera,identity,face,noise,tab,fullscreen,monitors,clipboard', 5);
         parent::addSetting('ProctorPro_default_auto_submit_after', 'int', 4, '0', 6);
+        parent::addSetting('ProctorPro_privacy_notice', 'tinymyce_textarea', 65535, \Plugin\ProctorPro\ProctorPro::DEFAULT_PRIVACY_NOTICE, 7);
+        parent::addSetting('ProctorPro_retention_days', 'int', 5, '0', 8);
+        parent::addSetting('ProctorPro_max_away_seconds', 'int', 4, '0', 9);
+
+        $task = sql_query("SELECT 1 FROM core_scheduler_tasks WHERE task_name = '" . self::RETENTION_TASK . "'");
+        if ($task && !sql_num_rows($task)) { // the table is missing on installs without the scheduler: $task is false
+            sql_query("INSERT INTO core_scheduler_tasks (task_name, enabled, interval_minutes) VALUES ('" . self::RETENTION_TASK . "', 1, 1440)");
+        }
 
         // Admin > E-Learning (core menu 2), next to the other assessment tools
         $exists = sql_query("SELECT 1 FROM %adm_menu_under WHERE mvc_path = 'alms/proctorpro/show'");

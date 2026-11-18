@@ -10065,6 +10065,17 @@ body.light-skin .dataTables_wrapper .dataTables_info {
   color: #111827;
 }
 
+body.light-skin .dataTables_wrapper .dataTables_paginate .paginate_button {
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+body.light-skin .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+  border-color: var(--color-primary) !important;
+}
+
 body.light-skin .dataTables_scrollHead table,
 body.light-skin .dataTables_scrollBody table {
   width: 100% !important;

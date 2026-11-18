@@ -110,7 +110,7 @@ echo getContentHeader(
             <div>
                 <label class="form-label" for="pp_ffmpeg">ffmpeg path</label>
                 <input class="form-control" type="text" id="pp_ffmpeg" name="pp[ffmpeg_path]" value="<?php echo $e($ffmpegPath); ?>" placeholder="/usr/bin/ffmpeg" aria-describedby="pp_ffmpeg_help">
-                <p class="form-text" id="pp_ffmpeg_help">Absolute path to ffmpeg on the server. Used to make recordings seekable in the review page; leave empty if ffmpeg is not installed.</p>
+                <p class="form-text" id="pp_ffmpeg_help">Absolute path to ffmpeg on the server. Optional: recordings are seekable without it; ffmpeg adds an index that makes seeking in long recordings faster. Leave empty if ffmpeg is not installed.</p>
             </div>
         </section>
 

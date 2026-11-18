@@ -90,7 +90,8 @@ class ProctorproLmsController extends LmsController
                 (int) ($_POST['index'] ?? -1),
                 (int) ($_POST['offset_ms'] ?? 0),
                 $_FILES['chunk']['tmp_name'],
-                (string) ($_POST['sha256'] ?? '')
+                (string) ($_POST['sha256'] ?? ''),
+                (string) ($_POST['format'] ?? 'webm')
             );
             ProctorPro::heartbeat($session);
 
@@ -238,7 +239,7 @@ class ProctorproLmsController extends LmsController
         $session = ProctorPro::findSession((int) \Tangerine365\lib\Get::req('session_id', DOTY_INT, 0));
         $file = (string) \Tangerine365\lib\Get::req('file', DOTY_STRING, '');
         if (!$session || !ProctorPro::canReview((int) $session['id_test'])
-            || !preg_match('/^((screen|camera|roomscan)-\d{3}\.webm|reference\.jpg|id\.jpg|snap-\d+\.jpg)$/', $file)) {
+            || !preg_match('/^((screen|camera|roomscan)-\d{3}\.(webm|mp4)|reference\.jpg|id\.jpg|snap-\d+\.jpg)$/', $file)) {
             http_response_code(404);
 
             return;
@@ -256,7 +257,7 @@ class ProctorproLmsController extends LmsController
         while (ob_get_level()) {
             ob_end_clean();
         }
-        header('Content-Type: ' . (substr($file, -4) === 'webm' ? 'video/webm' : 'image/jpeg'));
+        header('Content-Type: ' . (['webm' => 'video/webm', 'mp4' => 'video/mp4'][pathinfo($file, PATHINFO_EXTENSION)] ?? 'image/jpeg'));
         header('Accept-Ranges: bytes');
         header('Cache-Control: private, max-age=3600');
         header('X-Content-Type-Options: nosniff');

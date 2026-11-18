@@ -8,6 +8,9 @@
  *   lms.test.intro.render       intro page: rules, consent, pre-flight checks
  *   lms.test.play.starting      test page: refused outside an active proctoring session
  *   lms.coursereport.test.cell  course report: review link for proctored attempts
+ *   core.notifications.collect  notification bell: flagged attempts for course staff
+ *   lms.lo_user.deleted         attempt reset: its proctoring data is deleted
+ *   lms.test.deleted            test deleted: its sessions and settings are deleted
  */
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
@@ -87,3 +90,15 @@ Events::listen('core.notifications.collect', static function ($event): void {
     $event->setArgument('html', $event->getArgument('html') . $html);
     $event->setArgument('count', (int) $event->getArgument('count') + count($items));
 });
+
+// a reset attempt or a deleted test takes its recordings, photos, flags and decisions with it
+Events::listen('lms.lo_user.deleted', function ($event) {
+    if ($event->hasArgument('object_type') && $event->getArgument('object_type') === 'test' && $event->hasArgument('id_track')) { // other trackers fire it without these
+        ProctorPro::deleteForTracks([(int) $event->getArgument('id_track')]);
+    }
+});
+Events::listen('lms.test.deleted', function ($event) {
+    ProctorPro::deleteForTracks((array) $event->getArgument('id_tracks'));
+    sql_query('DELETE FROM proctorpro_test WHERE id_test = ' . (int) $event->getArgument('id_test'));
+});
+

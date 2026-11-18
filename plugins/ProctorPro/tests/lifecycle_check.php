@@ -171,6 +171,31 @@ ok($patched && $at !== false && unpack('E', substr($bytes, $at + 3, 8))[1] == 15
 ok(!ProctorPro::addDuration($tmp) && !ProctorPro::addDuration(__FILE__), 'Duration is added once, other files are left alone');
 unlink($tmp);
 
+// Safari records fragmented MP4: an ftyp piece, then moof/mdat pieces finfo cannot name
+$fakeTrack = 999999990; // never a real attempt: the delete checks below must not touch real data
+$s5 = ProctorPro::startSession($fakeTrack, $idUser, $idTest, $testCfg['detectors'], null, null);
+$pieces = ["\x00\x00\x00\x18ftypiso5\x00\x00\x02\x00iso5mp41" . str_repeat("\x00", 64), "\x00\x00\x00\x10moof" . str_repeat("\x01", 64)];
+foreach ($pieces as $i => $bytes) {
+    $tmp = tempnam(sys_get_temp_dir(), 'pp'); file_put_contents($tmp, $bytes);
+    ProctorPro::storeChunk($s5, 'camera', 1, $i, 0, $tmp, hash('sha256', $bytes), 'mp4');
+}
+try { $tmp = tempnam(sys_get_temp_dir(), 'pp'); file_put_contents($tmp, $pieces[1]); ProctorPro::storeChunk($s5, 'camera', 1, 9, 0, $tmp, hash('sha256', $pieces[1]), 'exe'); ok(false, 'unknown format accepted'); } catch (Throwable $e) { ok(true, 'unknown recording format rejected'); }
+ProctorPro::endSession($s5, 'submitted');
+$s5 = ProctorPro::finalize(ProctorPro::findSession((int) $s5['id']));
+ok(array_column(json_decode($s5['media'], true), 'file') === ['camera-001.mp4'] && filesize(ProctorPro::dir($s5) . '/camera-001.mp4') === strlen(implode('', $pieces)), 'MP4 pieces merged into an .mp4 recording');
+
+// a reset attempt (core lms.lo_user.deleted) or a deleted test (lms.test.deleted) removes its proctoring data
+ProctorPro::recordViolation($s5, 'TAB_HIDDEN', '', 100, null);
+$dir5 = ProctorPro::dir($s5);
+Events::trigger('lms.lo_user.deleted', ['ids_reference' => [1], 'environment' => 'course_lo']); // other trackers send no id_track
+Events::trigger('lms.lo_user.deleted', ['id_track' => $fakeTrack, 'object_type' => 'scorm', 'environment' => 'course_lo']);
+ok(ProctorPro::findSession((int) $s5['id']) !== null, 'other learning objects being reset leave proctoring data alone');
+Events::trigger('lms.lo_user.deleted', ['id_track' => $fakeTrack, 'object_type' => 'test', 'environment' => 'course_lo']);
+ok(ProctorPro::findSession((int) $s5['id']) === null && !is_dir($dir5) && !sql_num_rows(sql_query('SELECT 1 FROM proctorpro_violation WHERE session_id = ' . (int) $s5['id'])), 'attempt reset deletes its sessions, files and flags');
+$s6 = ProctorPro::startSession($fakeTrack, $idUser, $idTest, $testCfg['detectors'], null, $jpeg);
+Events::trigger('lms.test.deleted', ['id_test' => 999999991, 'id_tracks' => [$fakeTrack]]);
+ok(ProctorPro::findSession((int) $s6['id']) === null && !is_dir(ProctorPro::dir($s6)), 'test deletion deletes its sessions');
+
 // decisions and appeals
 try { ProctorPro::submitAppeal($s3, $idUser, 'Please look at this again.'); ok(false, 'appeal before any decision accepted'); } catch (Throwable $e) { ok(true, 'no appeal before a decision'); }
 ok(!ProctorPro::decide($s3, 'bogus', '', $idUser), 'unknown decision refused');

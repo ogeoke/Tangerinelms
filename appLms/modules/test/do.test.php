@@ -200,14 +200,6 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
         . Form::getHidden('back_url', 'back_url', $url_coded)
         . Form::getHidden('next_step', 'next_step', 'play'), 'content');
 
-    //Handle proctoring plugin for individual test
-    $pg = new PluginManager('Proctoring');
-    $proctoringPlugin = $pg->get_plugin("Proctoring");
-    if($proctoringPlugin !== false){
-        $GLOBALS['page']->add($proctoringPlugin->getProcturingRuleGui($id_test), 'content');
-        //$GLOBALS['page']->add($proctoringPlugin->launchDeviceTestModal(), 'content');
-    }
-
     // plugins add their own intro content (rules, consent, pre-checks) for this attempt
     $introEvent = Events::trigger('lms.test.intro.render', [
         'object_test' => $object_test,
@@ -612,15 +604,6 @@ function play($object_test, $id_param)
     $lang = Tangerine365Language::createInstance('test');
     $id_test = $object_test->getId();
 
-    //Handle proctoring plugin for individual test
-    $pg = new PluginManager('Proctoring');
-    $proctoringPlugin = false;
-    $testProctoringActive = false;
-    if($pg::is_plugin_active("Proctoring")){
-        $proctoringPlugin  = $pg->get_plugin("Proctoring");
-        $testProctoringActive = $proctoringPlugin->isProctoringEnabledForTest($id_test);
-    }
-
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
     $id_track = retriveTrack($id_reference, $id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
@@ -752,7 +735,7 @@ function play($object_test, $id_param)
                             </div>
                          </div>';
 
-        $submitAction = ($proctoringPlugin && $testProctoringActive) ? "stopTestandEndRecording();" : "submit_to_end.submit();";
+        $submitAction = 'submit_to_end.submit();';
 
         // Js for time counter
         $time_string .=
@@ -814,10 +797,7 @@ function play($object_test, $id_param)
 				id_timeout 		= window.setTimeout(\"whenTimeElapsed()\", (start_count_from - 1) * 1000);
 			}";
 
-        if(!$proctoringPlugin || !$testProctoringActive){
-            $time_string .= "activateCounter();";
-        }
-        $time_string .="
+        $time_string .= "activateCounter();
 			</script>";
         $time_string .= Form::getHidden('time_elapsed', 'time_elapsed', '0')
             . '<br />';
@@ -941,9 +921,6 @@ function play($object_test, $id_param)
 					</script>";
 
 
-    if($proctoringPlugin !== false){
-        $GLOBALS['page']->add($proctoringPlugin->startProctoring($id_test), 'content');
-    }
     $GLOBALS['page']->add($playEvent['html'] ?? '', 'content');
 
     $GLOBALS['page']->add(

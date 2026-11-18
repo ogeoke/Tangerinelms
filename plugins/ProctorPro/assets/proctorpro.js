@@ -118,9 +118,17 @@
     });
   });
 
+  /** WebM where the browser can (Chrome, Edge, Firefox), otherwise fragmented MP4 (Safari). */
+  function recordingType() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return null;
+    var mime = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4']
+      .filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
+    return mime ? { mime: mime, format: mime.indexOf('mp4') > -1 ? 'mp4' : 'webm' } : null;
+  }
+
   function supported() {
-    if (navigator.mediaDevices && (!has('screen') || navigator.mediaDevices.getDisplayMedia) && window.MediaRecorder) return true;
-    alert('This browser cannot run a proctored test. Use a recent Chrome, Edge or Firefox on a computer.');
+    if (navigator.mediaDevices && (!has('screen') || navigator.mediaDevices.getDisplayMedia) && recordingType()) return true;
+    alert('This browser cannot run a proctored test. Use a recent Chrome, Edge, Firefox or Safari on a computer.');
     return false;
   }
 
@@ -335,15 +343,16 @@
   /** A 20-second camera recording of the room, desk and floor, uploaded once the session starts. */
   function roomScan() {
     return new Promise(function (resolve, reject) {
-      var mime = ['video/webm;codecs=vp8,opus', 'video/webm'].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
-      var rec = new MediaRecorder(S.camera, { mimeType: mime, videoBitsPerSecond: 600000 });
+      var type = recordingType();
+      var rec = new MediaRecorder(S.camera, { mimeType: type.mime, videoBitsPerSecond: 600000 });
       var parts = [];
       var left = ROOM_SCAN_MS / 1000;
       rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
       rec.onstop = function () {
         clearInterval(timer);
         if (left > 0) { reject(new Error('The room scan was interrupted. Start it again.')); return; }
-        S.roomScan = new Blob(parts, { type: 'video/webm' });
+        S.roomScan = new Blob(parts, { type: type.mime });
+        S.roomScan.format = type.format;
         S.say('Room scan recorded.');
         resolve();
       };
@@ -422,7 +431,7 @@
       if (has('screen') && S.screen) record('screen', S.screen);
       if (has('camera') && S.camera) record('camera', S.camera);
       if (S.roomScan) {
-        S.queue.push({ kind: 'roomscan', segment: 1, index: 0, offset: 0, blob: S.roomScan });
+        S.queue.push({ kind: 'roomscan', segment: 1, index: 0, offset: 0, blob: S.roomScan, format: S.roomScan.format });
         pump();
       }
       startDetectors();
@@ -615,11 +624,11 @@
     var seg = ++S.segment[kind];
     var offset = Date.now() - S.startedAt;
     var index = 0;
-    var mime = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm'].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
-    var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: kind === 'screen' ? 1200000 : 500000 });
+    var type = recordingType();
+    var rec = new MediaRecorder(stream, { mimeType: type.mime, videoBitsPerSecond: kind === 'screen' ? 1200000 : 500000 });
     rec.ondataavailable = function (e) {
       if (e.data && e.data.size) {
-        S.queue.push({ kind: kind, segment: seg, index: index++, offset: offset, blob: e.data });
+        S.queue.push({ kind: kind, segment: seg, index: index++, offset: offset, blob: e.data, format: type.format });
         pump();
       }
     };
@@ -654,7 +663,8 @@
         data.append('index', c.index);
         data.append('offset_ms', c.offset);
         data.append('sha256', hash);
-        data.append('chunk', c.blob, c.kind + '.webm');
+        data.append('format', c.format);
+        data.append('chunk', c.blob, c.kind + '.' + c.format);
         return api('chunk', data);
       }).then(function () {
         S.queue.shift();

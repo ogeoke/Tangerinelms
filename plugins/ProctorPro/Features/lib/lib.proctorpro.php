@@ -328,7 +328,8 @@ final class ProctorPro
         $learner = self::personName($learnerRow);
         [$test] = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int) $session['id_test'])) ?: [''];
         [$outcome] = self::outcome($session);
-        $url = Get::abs_path('lms') . 'index.php?r=lms/proctorpro/review&id_track=' . (int) $session['id_track'] . '&id_session=' . (int) $session['id'];
+        // absolute: emails are opened outside the app, and the scheduler raises some alerts with no request
+        $url = rtrim(Get::site_url(), '/') . '/' . trim(_folder_lms_, '/') . '/index.php?r=lms/proctorpro/review&id_track=' . (int) $session['id_track'] . '&id_session=' . (int) $session['id'];
         $title = "$learner · $test: {$summary['count']} violations"; // shown under 'Flagged proctored attempts' in the bell
 
         if (!empty($config['notify_app'])) {
@@ -381,9 +382,10 @@ final class ProctorPro
     // ----------------------------------------------------------------- uploads
 
     /** Store one recorder chunk. Idempotent: a retried upload of the same bytes succeeds. */
-    public static function storeChunk(array $session, string $kind, int $segment, int $index, int $segmentOffsetMs, string $tmpFile, string $sha256): void
+    public static function storeChunk(array $session, string $kind, int $segment, int $index, int $segmentOffsetMs, string $tmpFile, string $sha256, string $format = 'webm'): void
     {
-        if (!in_array($kind, self::MEDIA_KINDS, true) || $segment < 1 || $segment > 999 || $index < 0 || $index > 999999) {
+        // WebM from Chrome, Edge and Firefox; fragmented MP4 from Safari
+        if (!in_array($format, ['webm', 'mp4'], true) || !in_array($kind, self::MEDIA_KINDS, true) || $segment < 1 || $segment > 999 || $index < 0 || $index > 999999) {
             throw new \InvalidArgumentException('Invalid chunk coordinates');
         }
         $size = filesize($tmpFile);
@@ -391,7 +393,7 @@ final class ProctorPro
             throw new \InvalidArgumentException('Invalid chunk size');
         }
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($tmpFile);
-        if (!in_array($mime, ['video/webm', 'audio/webm', 'video/x-matroska', 'application/octet-stream'], true)) {
+        if (!in_array($mime, ['video/webm', 'audio/webm', 'video/x-matroska', 'video/mp4', 'audio/mp4', 'video/quicktime', 'application/octet-stream'], true)) {
             throw new \InvalidArgumentException('Invalid chunk type');
         }
         if (!hash_equals(hash_file('sha256', $tmpFile), strtolower($sha256))) {
@@ -401,7 +403,7 @@ final class ProctorPro
         $chunks = self::dir($session) . '/chunks';
         self::ensureDir($chunks);
         $base = sprintf('%s/%s-%03d', $chunks, $kind, $segment);
-        $target = sprintf('%s-%06d.webm', $base, $index);
+        $target = sprintf('%s-%06d.%s', $base, $index, $format);
         if (is_file($target)) {
             if (hash_equals(hash_file('sha256', $target), strtolower($sha256))) {
                 return;
@@ -487,10 +489,11 @@ final class ProctorPro
         $id = (int) $session['id'];
         $dir = self::dir($session);
         try {
-            $groups = [];
-            foreach (glob($dir . '/chunks/*-*-*.webm') ?: [] as $file) {
-                if (preg_match('/\/(screen|camera|roomscan)-(\d{3})-(\d{6})\.webm$/', $file, $m)) {
+            $groups = $formats = [];
+            foreach (glob($dir . '/chunks/*-*-*.*') ?: [] as $file) {
+                if (preg_match('/\/(screen|camera|roomscan)-(\d{3})-(\d{6})\.(webm|mp4)$/', $file, $m)) {
                     $groups[$m[1] . '-' . $m[2]][(int) $m[3]] = $file;
+                    $formats[$m[1] . '-' . $m[2]] = $m[4];
                 }
             }
             ksort($groups);
@@ -498,10 +501,10 @@ final class ProctorPro
             $media = [];
             foreach ($groups as $name => $files) {
                 ksort($files);
-                $out = "$dir/$name.webm";
+                $out = "$dir/$name." . $formats[$name];
                 $fh = fopen($out, 'wb');
                 if (!$fh) {
-                    throw new \RuntimeException("Cannot write $name.webm");
+                    throw new \RuntimeException("Cannot write $out");
                 }
                 foreach ($files as $file) {
                     $in = fopen($file, 'rb');
@@ -517,7 +520,7 @@ final class ProctorPro
                 $media[] = [
                     'kind' => $kind,
                     'segment' => (int) $segment,
-                    'file' => "$name.webm",
+                    'file' => basename($out),
                     'size' => filesize($out),
                     'offset_ms' => (int) ($meta['offset_ms'] ?? 0),
                     // a missing index means a chunk never arrived: playback may stop or jump there
@@ -709,7 +712,7 @@ final class ProctorPro
         if ($ffmpeg === '' || !is_executable($ffmpeg) || !function_exists('exec')) {
             return;
         }
-        $tmp = $file . '.fixed.webm';
+        $tmp = $file . '.fixed.' . pathinfo($file, PATHINFO_EXTENSION); // ffmpeg picks the container from it
         exec(escapeshellarg($ffmpeg) . ' -y -v error -i ' . escapeshellarg($file) . ' -c copy ' . escapeshellarg($tmp) . ' 2>&1', $output, $code);
         if ($code === 0 && is_file($tmp) && filesize($tmp) > 0) {
             rename($tmp, $file);
@@ -762,18 +765,36 @@ final class ProctorPro
         $before = date('Y-m-d H:i:s', time() - $days * 86400);
         $purged = 0;
         foreach (self::rows("SELECT * FROM proctorpro_session WHERE status <> 'active' AND started_at < '$before'") as $session) {
-            $dir = self::dir($session);
-            foreach (array_merge(glob($dir . '/chunks/*') ?: [], glob($dir . '/*') ?: []) as $file) {
-                is_file($file) && unlink($file);
-            }
-            @rmdir($dir . '/chunks');
-            @rmdir($dir);
-            sql_query('DELETE FROM proctorpro_violation WHERE session_id = ' . (int) $session['id']);
-            sql_query('DELETE FROM proctorpro_session WHERE id = ' . (int) $session['id']);
+            self::deleteSession($session);
             ++$purged;
         }
 
         return ['success' => true, 'message' => "purged $purged session(s) older than $days days"];
+    }
+
+    /** Removes a session's files and every row that belongs to it. */
+    public static function deleteSession(array $session): void
+    {
+        $dir = self::dir($session);
+        foreach (array_merge(glob($dir . '/chunks/*') ?: [], glob($dir . '/*') ?: []) as $file) {
+            is_file($file) && unlink($file);
+        }
+        @rmdir($dir . '/chunks');
+        @rmdir($dir);
+        foreach (['proctorpro_violation', 'proctorpro_decision', 'proctorpro_appeal', 'proctorpro_notification'] as $table) {
+            sql_query("DELETE FROM $table WHERE session_id = " . (int) $session['id']);
+        }
+        sql_query('DELETE FROM proctorpro_session WHERE id = ' . (int) $session['id']);
+    }
+
+    /** A learner's attempt was reset or its test deleted: its proctoring evidence goes with it. */
+    public static function deleteForTracks(array $idTracks): int
+    {
+        $ids = implode(',', array_map('intval', $idTracks) ?: [0]);
+        $sessions = self::rows("SELECT * FROM proctorpro_session WHERE id_track IN ($ids)");
+        array_map([self::class, 'deleteSession'], $sessions);
+
+        return count($sessions);
     }
 
     /** The admin's privacy notice, followed by the retention period actually configured. */
@@ -1087,7 +1108,7 @@ final class ProctorPro
             . self::monitoredHtml($testConfig)
             . '<details class="proctorpro-privacy"><summary>How your data is handled</summary>' . self::privacyHtml() . '</details>'
             . ((int) self::setting('break_minutes', 0) > 0 ? '<p class="proctorpro-note"><strong>Breaks:</strong> you may take breaks of up to ' . (int) self::setting('break_minutes', 0) . ((int) self::setting('break_minutes', 0) === 1 ? ' minute' : ' minutes') . ' in total with the <em>Take a break</em> button. Your test time keeps running during a break.</p>' : '')
-            . '<p class="proctorpro-note"><strong>You need:</strong> a computer with one monitor, a webcam, a microphone, a stable internet connection and a recent Chrome, Edge or Firefox, in a quiet, well-lit room. Your browser asks for camera, microphone and screen access when you start.</p>'
+            . '<p class="proctorpro-note"><strong>You need:</strong> a computer with one monitor, a webcam, a microphone, a stable internet connection and a recent Chrome, Edge, Firefox or Safari, in a quiet, well-lit room. Your browser asks for camera, microphone and screen access when you start.</p>'
             . '<div class="proctorpro-check"><button type="button" class="forma-button forma-button--light" id="proctorpro-check">Test my setup</button>'
             . '<span id="proctorpro-check-result" role="status"></span></div>'
             . self::learnerOutcomesHtml($idTrack)

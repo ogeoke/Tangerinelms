@@ -919,10 +919,17 @@ class CoursereportLmsController extends LmsController
 
                                         $courseReportDetailValues[] = $value;
                                     }
+                                    // plugins add their own per-attempt actions (e.g. a proctoring review link) to this cell
+                                    $testCellEvent = Events::trigger('lms.coursereport.test.cell', [
+                                        'id_test' => (int) $info_report->getIdSource(),
+                                        'id_user' => (int) $idst_user,
+                                        'id_track' => (int) ($tests_score[$info_report->getIdSource()][$idst_user]['idTrack'] ?? 0),
+                                        'html' => '',
+                                    ]);
                                     $value = [
                                         'icon' => 'proctoring-button',
                                         'showIcon' => false,
-                                        'value' => '<button type="button" class="gb-camera btn-proctoring-summary" title="Proctoring: see the violations recorded during this attempt" aria-label="Proctoring violations of this attempt" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i data-lucide="camera" aria-hidden="true"></i></button>',
+                                        'value' => '<button type="button" class="gb-camera btn-proctoring-summary" title="Proctoring: see the violations recorded during this attempt" aria-label="Proctoring violations of this attempt" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i data-lucide="camera" aria-hidden="true"></i></button>' . ($testCellEvent['html'] ?? ''),
                                         'link' => 'javascript:void(0)',
                                         'active' => false,
                                     ];

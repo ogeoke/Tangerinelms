@@ -1,0 +1,88 @@
+<?php
+/*
+ * ProctorPro lifecycle check against the configured database (CLI only; cleans up after itself).
+ *   docker exec -i tangerine-web php plugins/ProctorPro/tests/lifecycle_check.php
+ */
+PHP_SAPI === 'cli' or exit;
+const CORE = true;
+const IN_TANGERINE365 = true;
+const _deeppath_ = '';
+chdir(dirname(__DIR__, 3));
+$_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'localhost';
+require dirname(__DIR__, 3) . '/base.php';
+require _base_ . '/lib/lib.bootstrap.php';
+Boot::init(BOOT_HOOKS);
+require_once _plugins_ . '/ProctorPro/Features/lib/lib.proctorpro.php';
+use Plugin\ProctorPro\ProctorPro;
+function ok($c, $m) { echo ($c ? 'PASS ' : 'FAIL ') . $m . "\n"; if (!$c) $GLOBALS['fail'] = 1; }
+// any existing attempt to hang the session on
+[$idTrack, $idUser, $idTest] = sql_fetch_row(sql_query('SELECT idTrack, idUser, idTest FROM %lms_testtrack ORDER BY idTrack DESC LIMIT 1')) ?: [0, 0, 0];
+if (!$idTrack) { echo "no testtrack rows to test with\n"; exit; }
+$hadConfig = sql_num_rows(sql_query("SELECT 1 FROM proctorpro_test WHERE id_test = $idTest")) > 0;
+ok(ProctorPro::saveTestConfig($idTest, true, ['screen', 'camera', 'bogus', 'noise'], 2), 'save test config');
+$cfg = ProctorPro::testConfig($idTest);
+ok($cfg['detectors'] === ['screen', 'camera', 'noise'] && $cfg['auto_submit_after'] === 2, 'detectors whitelisted, threshold stored');
+
+$emb = array_fill(0, 128, 0.1);
+$jpeg = 'data:image/jpeg;base64,' . base64_encode("\xFF\xD8\xFF\xE0" . str_repeat('x', 100));
+$s = ProctorPro::startSession($idTrack, $idUser, $idTest, $cfg['detectors'], $emb, $jpeg);
+ok($s && $s['status'] === 'active' && strlen($s['token']) === 64, 'session started');
+ok(is_file(ProctorPro::dir($s) . '/reference.jpg'), 'reference photo stored');
+ok(ProctorPro::firstEmbedding($idTrack) !== null, 'identity embedding stored for resume');
+ok(ProctorPro::authSession((int) $s['id'], $s['token'], $idUser) !== null, 'token authenticates owner');
+ok(ProctorPro::authSession((int) $s['id'], str_repeat('a', 64), $idUser) === null, 'wrong token rejected');
+ok(ProctorPro::authSession((int) $s['id'], $s['token'], $idUser + 1) === null, 'other user rejected');
+ok(ProctorPro::activeSessionForTrack($idTrack, $idUser, $s['token']) !== null, 'play gate passes with token');
+ok(ProctorPro::activeSessionForTrack($idTrack, $idUser, '') === null, 'play gate refuses without token');
+
+// chunks: a webm header so finfo sees video/webm
+$webm = hex2bin('1a45dfa3') . str_repeat("\x00", 200);
+foreach ([0, 1, 3] as $i) {
+    $tmp = tempnam(sys_get_temp_dir(), 'pp'); file_put_contents($tmp, $webm . $i);
+    ProctorPro::storeChunk($s, 'screen', 1, $i, 0, $tmp, hash('sha256', $webm . $i));
+}
+$tmp = tempnam(sys_get_temp_dir(), 'pp'); file_put_contents($tmp, $webm . '1');
+try { ProctorPro::storeChunk($s, 'screen', 1, 1, 0, $tmp, hash('sha256', $webm . '1')); ok(true, 'retried chunk is idempotent'); } catch (Throwable $e) { ok(false, 'retried chunk: ' . $e->getMessage()); }
+$tmp = tempnam(sys_get_temp_dir(), 'pp'); file_put_contents($tmp, $webm);
+try { ProctorPro::storeChunk($s, 'screen', 1, 5, 0, $tmp, str_repeat('0', 64)); ok(false, 'bad checksum accepted'); } catch (Throwable $e) { ok(true, 'bad checksum rejected'); }
+try { ProctorPro::storeChunk($s, '../x', 1, 5, 0, $tmp, hash('sha256', $webm)); ok(false, 'bad kind accepted'); } catch (Throwable $e) { ok(true, 'bad kind rejected'); }
+
+$r1 = ProctorPro::recordViolation($s, 'TAB_HIDDEN', "x'); DROP TABLE y;--", 1500, null);
+$r2 = ProctorPro::recordViolation($s, 'TAB_HIDDEN', '', 1600, null);
+ok($r1['recorded'] && !$r2['recorded'], 'server debounce drops repeat within 3s');
+ok(!$r1['auto_submit'], 'below threshold: no auto-submit');
+$r3 = ProctorPro::recordViolation($s, 'FACE_MISMATCH', 'similarity 0.21', 4000, $jpeg);
+ok($r3['count'] === 2 && $r3['auto_submit'], 'threshold reached -> auto_submit');
+$r4 = ProctorPro::recordViolation($s, 'NOISE', '', 5000, null);
+ok($r4['count'] === 2, 'low severity not counted towards threshold');
+try { ProctorPro::recordViolation($s, 'MADE_UP', '', 0, null); ok(false, 'unknown type accepted'); } catch (Throwable $e) { ok(true, 'unknown type rejected'); }
+$v = ProctorPro::violations((int) $s['id']);
+ok(count($v) === 3 && $v[0]['detail'] === "x'); DROP TABLE y;--", 'violations stored, detail escaped verbatim');
+ok(!empty($v[1]['snapshot']) && is_file(ProctorPro::dir($s) . '/' . $v[1]['snapshot']), 'snapshot stored');
+
+ProctorPro::endSession($s, 'submitted');
+ProctorPro::endSession($s, 'submitted');
+$s = ProctorPro::findSession((int) $s['id']);
+ok($s['status'] === 'ended' && $s['end_reason'] === 'submitted', 'session ended (idempotent)');
+ok(ProctorPro::activeSessionForTrack($idTrack, $idUser, $s['token']) === null, 'gate closed after end');
+$s = ProctorPro::finalize($s);
+$media = json_decode($s['media'], true);
+ok($s['status'] === 'ready' && count($media) === 1 && $media[0]['gaps'] === [2], 'merged, gap at chunk 2 reported');
+ok(filesize(ProctorPro::dir($s) . '/screen-001.webm') === 3 * strlen($webm) + 3, 'merged file has all chunk bytes');
+ok(!is_dir(ProctorPro::dir($s) . '/chunks'), 'chunks cleaned up');
+
+// stale session -> abandoned
+$s2 = ProctorPro::startSession($idTrack, $idUser, $idTest, $cfg['detectors'], null, null);
+sql_query("UPDATE proctorpro_session SET last_heartbeat_at = '2000-01-01 00:00:00' WHERE id = " . (int) $s2['id']);
+$s2 = ProctorPro::closeIfStale(ProctorPro::findSession((int) $s2['id']));
+ok($s2['status'] === 'abandoned' && $s2['end_reason'] === 'connection_lost', 'silent session abandoned');
+ok(ProctorPro::finalize($s2)['status'] === 'ready', 'empty session finalizes');
+
+// clean up test data
+foreach ([$s, $s2] as $x) {
+    array_map('unlink', glob(ProctorPro::dir($x) . '/*') ?: []); @rmdir(ProctorPro::dir($x));
+    sql_query('DELETE FROM proctorpro_violation WHERE session_id = ' . (int) $x['id']);
+    sql_query('DELETE FROM proctorpro_session WHERE id = ' . (int) $x['id']);
+}
+if (!$hadConfig) sql_query("DELETE FROM proctorpro_test WHERE id_test = $idTest");
+echo empty($GLOBALS['fail']) ? "ALL PASSED\n" : "SOME FAILED\n";

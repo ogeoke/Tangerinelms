@@ -1,0 +1,597 @@
+/*
+ * ProctorPro runtime, loaded on the test intro page.
+ *
+ * The intro page becomes the "exam room": it keeps the camera, microphone and screen streams,
+ * the recorders and the detectors, and the test pages run inside an iframe in it. Test pages
+ * reload on every question page; the room never does, so recording is never interrupted.
+ * bridge.js (on each test page) talks back to window.top.ProctorPro.
+ */
+(function () {
+  'use strict';
+
+  var C = window.ProctorProConfig;
+  var form = document.getElementById('test_intro');
+  if (!C || !form) return;
+
+  var CHUNK_MS = 10000;      // recorder timeslice: at most this much video is lost on a crash
+  var HEARTBEAT_MS = 20000;
+  var FACE_EVERY_MS = 2000;
+  var COOLDOWN_MS = 10000;   // same violation type is not reported again within this window
+  var FRAME = 'proctorpro-exam';
+
+  var MESSAGES = {
+    TAB_HIDDEN: 'You left the exam tab. Stay on the exam page.',
+    FOCUS_LOST: 'Another window or application took focus. Stay in the exam.',
+    FULLSCREEN_EXIT: 'You left fullscreen.',
+    MULTIPLE_MONITORS: 'An extra monitor is connected. Use a single screen.',
+    CLIPBOARD: 'Copy, paste and right click are not allowed.',
+    NO_FACE: 'Your face is not visible. Look at the camera.',
+    MULTIPLE_FACES: 'More than one person is in view.',
+    FACE_MISMATCH: 'The person in view does not match the enrolled face.',
+    FACE_SPOOF: 'The camera image does not look like a live person.',
+    NOISE: 'Noise or voices detected. Keep the room quiet.',
+    SCREEN_SHARE_STOPPED: 'Screen sharing stopped.',
+    CAMERA_LOST: 'The camera or microphone was disconnected.'
+  };
+
+  var S = {
+    sessionId: 0, token: '', startedAt: 0, active: false, finishing: false,
+    camera: null, screen: null, human: null, reference: null, referenceJpeg: null,
+    recorders: {}, segment: { screen: 0, camera: 0 }, queue: [], uploading: false, drained: [],
+    last: {}, count: 0, reason: '', autoSubmitting: false, timers: [], audio: null
+  };
+
+  var has = function (d) { return C.detectors.indexOf(d) !== -1; };
+  var needsCamera = has('camera') || has('face') || has('identity') || has('noise');
+  var needsFace = has('face') || has('identity');
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  // ------------------------------------------------------------------ server
+
+  function api(task, body) {
+    var headers = { 'X-Signature': C.signature };
+    if (S.token) headers['X-ProctorPro-Token'] = S.token;
+    if (!(body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(body || {});
+    }
+    return fetch(C.endpoint + task, { method: 'POST', headers: headers, body: body, credentials: 'same-origin' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || !j.success) {
+            var err = new Error(j.error || ('HTTP ' + r.status));
+            err.status = r.status;
+            throw err;
+          }
+          return j;
+        });
+      });
+  }
+
+  // --------------------------------------------------------------- intro gate
+
+  document.getElementById('proctorpro-consent').addEventListener('change', function () {
+    this.closest('.form-check').classList.remove('proctorpro-required');
+  });
+
+  form.addEventListener('submit', function (ev) {
+    var submitter = ev.submitter;
+    if (submitter && submitter.name === 'show_review') return; // reviewing a finished attempt is not an exam
+    ev.preventDefault();
+    var consent = document.getElementById('proctorpro-consent');
+    if (!consent.checked) {
+      consent.focus();
+      consent.closest('.form-check').classList.add('proctorpro-required');
+      return;
+    }
+    if (!navigator.mediaDevices || (has('screen') && !navigator.mediaDevices.getDisplayMedia) || !window.MediaRecorder) {
+      alert('This browser cannot run a proctored test. Use a recent Chrome, Edge or Firefox on a computer.');
+      return;
+    }
+    openWizard(submitter);
+  });
+
+  // ------------------------------------------------------------------ wizard
+
+  function openWizard(submitter) {
+    var steps = [];
+    if (needsCamera) steps.push({ label: 'Allow camera' + (has('camera') || has('noise') ? ' and microphone' : ''), action: 'Allow camera', run: enableCamera });
+    if (needsFace) steps.push({ label: 'Verify your face', action: 'Capture my face', run: enrolFace });
+    if (has('screen')) steps.push({ label: 'Share your entire screen', action: 'Share entire screen', run: shareScreen });
+    if (has('monitors')) steps.push({ label: 'Use a single monitor', action: 'Check monitors', run: checkMonitors });
+    steps.push({ label: 'Start the exam' + (has('fullscreen') ? ' in fullscreen' : ''), action: 'Start the exam', run: function () { return start(submitter); } });
+
+    var dlg = document.createElement('dialog');
+    dlg.className = 'proctorpro-wizard';
+    dlg.setAttribute('aria-labelledby', 'proctorpro-wizard-title');
+    dlg.innerHTML =
+      '<h2 id="proctorpro-wizard-title">Proctoring checks</h2>' +
+      '<ol class="proctorpro-steps">' + steps.map(function (s) { return '<li>' + s.label + '</li>'; }).join('') + '</ol>' +
+      '<video class="proctorpro-preview" muted playsinline hidden></video>' +
+      '<p class="proctorpro-status" role="status" aria-live="polite"></p>' +
+      '<div class="proctorpro-actions"><button type="button" class="forma-button forma-button--light" data-cancel>Cancel</button>' +
+      '<button type="button" class="forma-button" data-next></button></div>';
+    document.body.appendChild(dlg);
+
+    var i = 0;
+    var items = dlg.querySelectorAll('.proctorpro-steps li');
+    var next = dlg.querySelector('[data-next]');
+    var status = dlg.querySelector('.proctorpro-status');
+    var show = function () {
+      items.forEach(function (li, n) { li.className = n < i ? 'done' : (n === i ? 'current' : ''); });
+      next.textContent = steps[i].action;
+      next.disabled = false;
+    };
+    S.say = function (text) { status.textContent = text; };
+    S.preview = dlg.querySelector('.proctorpro-preview');
+
+    next.addEventListener('click', function () {
+      next.disabled = true;
+      S.say('');
+      // called synchronously inside the click, as browsers require for fullscreen
+      if (i === steps.length - 1 && has('fullscreen') && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function () {});
+      }
+      Promise.resolve().then(steps[i].run).then(function () {
+        if (++i < steps.length) show(); else dlg.close();
+      }).catch(function (err) {
+        S.say(err && err.message ? err.message : String(err));
+        next.disabled = false;
+      });
+    });
+    dlg.querySelector('[data-cancel]').addEventListener('click', function () {
+      stopTracks();
+      dlg.close();
+    });
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    show();
+    dlg.showModal();
+  }
+
+  function enableCamera() {
+    return navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: has('camera') || has('noise')
+    }).then(function (stream) {
+      S.camera = stream;
+      S.preview.srcObject = stream;
+      S.preview.hidden = false;
+      return S.preview.play();
+    }).catch(function (err) {
+      throw new Error(err.name === 'NotAllowedError'
+        ? 'Camera access was blocked. Allow it in the browser address bar, then try again.'
+        : 'No usable camera or microphone was found (' + err.name + ').');
+    });
+  }
+
+  function loadHuman() {
+    if (S.human) return Promise.resolve(S.human);
+    S.say('Loading face recognition…');
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = C.assets + 'vendor/human/human.js';
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('Face recognition could not be loaded.')); };
+      document.head.appendChild(s);
+    }).then(function () {
+      var human = new window.Human.Human({
+        modelBasePath: C.assets + 'vendor/human/models/',
+        debug: false, warmup: 'none', cacheSensitivity: 0,
+        face: {
+          enabled: true,
+          detector: { rotation: false, maxDetected: 4, minConfidence: 0.5, return: false },
+          mesh: { enabled: true }, iris: { enabled: false }, emotion: { enabled: false },
+          description: { enabled: true }, antispoof: { enabled: true }, liveness: { enabled: true }
+        },
+        body: { enabled: false }, hand: { enabled: false }, object: { enabled: false },
+        gesture: { enabled: false }, segmentation: { enabled: false }
+      });
+      return human.load().then(function () { S.human = human; return human; });
+    });
+  }
+
+  function faces() {
+    return S.human.detect(S.preview).then(function (res) {
+      return (res.face || []).filter(function (f) { return f.faceScore >= 0.5; });
+    });
+  }
+
+  function enrolFace() {
+    return loadHuman().then(function () {
+      S.say('Look straight at the camera…');
+      return faces();
+    }).then(function (found) {
+      if (found.length === 0) throw new Error('No face found. Sit in good light, facing the camera, then try again.');
+      if (found.length > 1) throw new Error('More than one face is in view. Only you may be in front of the camera.');
+      var face = found[0];
+      if (!face.embedding || !face.embedding.length) throw new Error('Your face could not be read clearly. Try again.');
+      if (typeof face.real === 'number' && face.real < 0.4) throw new Error('The camera image does not look like a live person.');
+      // a resumed attempt stays locked to the face enrolled when it first started
+      if (C.priorEmbedding) {
+        if (S.human.match.similarity(C.priorEmbedding, face.embedding) < C.faceMatchThreshold) {
+          throw new Error('Your face does not match the person who started this attempt.');
+        }
+        S.reference = C.priorEmbedding;
+      } else {
+        S.reference = Array.prototype.slice.call(face.embedding);
+      }
+      S.referenceJpeg = snapshot();
+      S.say('Face verified.');
+    });
+  }
+
+  function shareScreen() {
+    return navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor', frameRate: 10 }, audio: false })
+      .then(function (stream) {
+        var surface = stream.getVideoTracks()[0].getSettings().displaySurface;
+        if (surface && surface !== 'monitor') {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          throw new Error('Share your entire screen, not a window or a tab.');
+        }
+        if (S.screen) S.screen.getTracks().forEach(function (t) { t.stop(); });
+        S.screen = stream;
+      }, function (err) {
+        throw new Error(err.name === 'NotAllowedError' ? 'Screen sharing is required to take this test.' : 'Screen sharing failed (' + err.name + ').');
+      });
+  }
+
+  function checkMonitors() {
+    if (window.screen.isExtended) throw new Error('A second monitor is connected. Disconnect it, then check again.');
+  }
+
+  // ------------------------------------------------------------------- start
+
+  function start(submitter) {
+    S.say('Starting…');
+    return api('start', { idTrack: C.idTrack, embedding: S.reference, reference: S.referenceJpeg }).then(function (res) {
+      S.sessionId = res.session_id;
+      S.token = res.token;
+      S.startedAt = Date.now();
+      S.active = true;
+
+      buildRoom();
+      if (has('screen') && S.screen) record('screen', S.screen);
+      if (has('camera') && S.camera) record('camera', S.camera);
+      startDetectors();
+      S.timers.push(setInterval(function () {
+        api('heartbeat', { session_id: S.sessionId }).catch(function (err) {
+          if (err.status === 403) block('The proctoring session was closed. Reload the page to continue.', null);
+        });
+      }, HEARTBEAT_MS));
+      window.addEventListener('beforeunload', guardUnload);
+
+      // the test pages open inside the room, carrying the session token
+      hidden(form, 'pp_token', S.token);
+      if (submitter && submitter.name) hidden(form, submitter.name, submitter.value);
+      form.target = FRAME;
+      form.submit();
+    });
+  }
+
+  function hidden(target, name, value) {
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    target.appendChild(input);
+  }
+
+  function guardUnload(ev) {
+    if (S.active || S.queue.length) {
+      ev.preventDefault();
+      ev.returnValue = '';
+    }
+  }
+
+  // -------------------------------------------------------------------- room
+
+  function buildRoom() {
+    var room = document.createElement('div');
+    room.id = 'proctorpro-room';
+    room.innerHTML =
+      '<iframe name="' + FRAME + '" title="Exam"></iframe>' +
+      '<aside class="proctorpro-hud" aria-label="Proctoring status">' +
+      (S.camera ? '<video muted playsinline aria-hidden="true"></video>' : '') +
+      '<div><strong></strong><span class="proctorpro-rec">Recording</span><span class="proctorpro-count">Violations: 0</span></div></aside>' +
+      '<div class="proctorpro-toast" role="status" aria-live="polite"></div>' +
+      '<div class="proctorpro-block" role="alertdialog" aria-modal="true" aria-labelledby="proctorpro-block-msg" hidden>' +
+      '<div><p id="proctorpro-block-msg"></p><button type="button" class="forma-button"></button></div></div>';
+    document.body.appendChild(room);
+    document.documentElement.classList.add('proctorpro-in-room');
+    room.querySelector('.proctorpro-hud strong').textContent = C.userName;
+    var bubble = room.querySelector('.proctorpro-hud video');
+    if (bubble) {
+      bubble.srcObject = S.camera;
+      bubble.play().catch(function () {});
+      S.preview = bubble; // the wizard's video leaves the page (and pauses); face checks and snapshots use this one
+    }
+    S.room = room;
+    S.frame = room.querySelector('iframe');
+    S.frame.addEventListener('load', onFrameLoad);
+  }
+
+  function onFrameLoad() {
+    var inExam = false;
+    try {
+      // a new iframe first "loads" about:blank before the test page arrives
+      if (S.frame.contentWindow.location.href === 'about:blank') return;
+      inExam = !!S.frame.contentWindow.ProctorProBridge;
+    } catch (e) { /* left the site */ }
+    if (inExam || !S.active) return;
+    finish(S.autoSubmitting ? 'auto_submitted' : (S.reason || 'left_exam'));
+  }
+
+  function toast(text) {
+    var el = S.room.querySelector('.proctorpro-toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(function () { el.classList.remove('show'); }, 5000);
+  }
+
+  /** Cover the exam until the learner fixes the problem (fullscreen, screen share, camera). */
+  function block(message, label, fix) {
+    var el = S.room.querySelector('.proctorpro-block');
+    var btn = el.querySelector('button');
+    el.querySelector('p').textContent = message;
+    btn.hidden = !label;
+    btn.textContent = label || '';
+    btn.onclick = function () {
+      btn.disabled = true;
+      Promise.resolve().then(fix).then(function () { el.hidden = true; }, function (err) {
+        el.querySelector('p').textContent = message + ' ' + (err && err.message ? err.message : '');
+      }).then(function () { btn.disabled = false; });
+    };
+    el.hidden = false;
+    if (label) btn.focus();
+  }
+
+  // --------------------------------------------------------------- recording
+
+  function record(kind, stream) {
+    var seg = ++S.segment[kind];
+    var offset = Date.now() - S.startedAt;
+    var index = 0;
+    var mime = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm'].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
+    var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: kind === 'screen' ? 1200000 : 500000 });
+    rec.ondataavailable = function (e) {
+      if (e.data && e.data.size) {
+        S.queue.push({ kind: kind, segment: seg, index: index++, offset: offset, blob: e.data });
+        pump();
+      }
+    };
+    rec.done = new Promise(function (resolve) { rec.onstop = resolve; });
+    rec.start(CHUNK_MS);
+    S.recorders[kind] = rec;
+  }
+
+  function sha256(blob) {
+    return blob.arrayBuffer().then(function (buf) { return crypto.subtle.digest('SHA-256', buf); }).then(function (hash) {
+      return Array.prototype.map.call(new Uint8Array(hash), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+
+  /** One chunk at a time, in order, retried until it is stored. */
+  function pump() {
+    if (S.uploading) return;
+    S.uploading = true;
+    var failures = 0;
+    (function nextChunk() {
+      var c = S.queue[0];
+      if (!c) {
+        S.uploading = false;
+        S.drained.splice(0).forEach(function (resolve) { resolve(); });
+        return;
+      }
+      sha256(c.blob).then(function (hash) {
+        var data = new FormData();
+        data.append('session_id', S.sessionId);
+        data.append('kind', c.kind);
+        data.append('segment', c.segment);
+        data.append('index', c.index);
+        data.append('offset_ms', c.offset);
+        data.append('sha256', hash);
+        data.append('chunk', c.blob, c.kind + '.webm');
+        return api('chunk', data);
+      }).then(function () {
+        S.queue.shift();
+        failures = 0;
+        nextChunk();
+      }, function (err) {
+        if (err.status === 403 || err.status === 422) { S.queue.shift(); nextChunk(); return; } // will never be accepted
+        failures++;
+        if (S.room && failures === 3) toast('Connection problem: the recording will be uploaded when the connection is back.');
+        sleep(Math.min(30000, 1000 * Math.pow(2, failures))).then(nextChunk);
+      });
+    })();
+  }
+
+  function drained() {
+    return S.queue.length || S.uploading ? new Promise(function (r) { S.drained.push(r); }) : Promise.resolve();
+  }
+
+  // --------------------------------------------------------------- detectors
+
+  function report(type, detail, withSnapshot) {
+    if (!S.active) return;
+    var now = Date.now();
+    if (now - (S.last[type] || 0) < COOLDOWN_MS) return;
+    S.last[type] = now;
+    toast(MESSAGES[type] || 'Proctoring rule broken.');
+    var body = { session_id: S.sessionId, type: type, detail: detail || '', offset_ms: now - S.startedAt };
+    if (withSnapshot) body.snapshot = snapshot();
+    api('violation', body).then(function (res) {
+      S.count = res.count;
+      S.room.querySelector('.proctorpro-count').textContent = 'Violations: ' + res.count;
+      if (res.auto_submit) autoSubmit();
+    }).catch(function () { /* the recording still shows what happened */ });
+  }
+
+  function startDetectors() {
+    if (has('tab')) {
+      document.addEventListener('visibilitychange', function () { if (document.hidden) report('TAB_HIDDEN'); });
+      // focus inside the exam iframe still counts as focus on this document
+      var focused = true;
+      S.timers.push(setInterval(function () {
+        var now = document.hasFocus();
+        if (focused && !now && !document.hidden) report('FOCUS_LOST');
+        focused = now;
+      }, 1000));
+    }
+
+    if (has('fullscreen')) {
+      document.addEventListener('fullscreenchange', function () {
+        if (!document.fullscreenElement && S.active) {
+          report('FULLSCREEN_EXIT');
+          block('You left fullscreen. Return to fullscreen to continue the exam.', 'Return to fullscreen', function () {
+            return document.documentElement.requestFullscreen();
+          });
+        }
+      });
+      if (!document.fullscreenElement) {
+        block('This exam runs in fullscreen.', 'Enter fullscreen', function () { return document.documentElement.requestFullscreen(); });
+      }
+    }
+
+    if (has('monitors') && 'isExtended' in window.screen) {
+      var extended = false;
+      S.timers.push(setInterval(function () {
+        if (window.screen.isExtended && !extended) report('MULTIPLE_MONITORS');
+        extended = window.screen.isExtended;
+      }, 3000));
+    }
+
+    if (S.screen) {
+      S.screen.getVideoTracks()[0].addEventListener('ended', function onEnded() {
+        if (!S.active) return;
+        report('SCREEN_SHARE_STOPPED');
+        block('Screen sharing stopped. Share your entire screen again to continue.', 'Share entire screen', function () {
+          return shareScreen().then(function () {
+            if (has('screen')) record('screen', S.screen);
+            S.screen.getVideoTracks()[0].addEventListener('ended', onEnded);
+          });
+        });
+      });
+    }
+
+    if (S.camera) {
+      S.camera.getTracks().forEach(function (track) {
+        track.addEventListener('ended', function () {
+          if (!S.active) return;
+          report('CAMERA_LOST');
+          block('The camera or microphone was disconnected. Reconnect it to continue.', 'Reconnect camera', function () {
+            S.preview = S.room.querySelector('.proctorpro-hud video');
+            return enableCamera().then(function () {
+              if (has('camera')) record('camera', S.camera);
+              if (has('noise')) listenNoise();
+            });
+          });
+        });
+      });
+    }
+
+    if (needsFace && S.human) watchFace();
+    if (has('noise')) listenNoise();
+  }
+
+  /** Each problem must persist over consecutive checks before it is reported, to avoid false alarms. */
+  function watchFace() {
+    var streak = { none: 0, many: 0, other: 0, spoof: 0 };
+    (function check() {
+      if (!S.active) return;
+      faces().then(function (found) {
+        streak.none = found.length === 0 ? streak.none + 1 : 0;
+        streak.many = found.length > 1 ? streak.many + 1 : 0;
+        var one = found.length === 1 ? found[0] : null;
+        var similarity = one && one.embedding && S.reference ? S.human.match.similarity(S.reference, one.embedding) : 1;
+        streak.other = has('identity') && one && similarity < C.faceMatchThreshold ? streak.other + 1 : 0;
+        streak.spoof = has('face') && one && typeof one.real === 'number' && one.real < 0.4 ? streak.spoof + 1 : 0;
+
+        if (has('face') && streak.none === 3) report('NO_FACE', '', true);
+        if ((has('face') || has('identity')) && streak.many === 2) report('MULTIPLE_FACES', found.length + ' faces', true);
+        if (streak.other === 2) report('FACE_MISMATCH', 'similarity ' + similarity.toFixed(2), true);
+        if (streak.spoof === 3) report('FACE_SPOOF', 'real ' + one.real.toFixed(2), true);
+      }).catch(function () {}).then(function () { setTimeout(check, FACE_EVERY_MS); });
+    })();
+  }
+
+  function listenNoise() {
+    var track = S.camera && S.camera.getAudioTracks()[0];
+    if (!track) return;
+    if (S.audio) S.audio.close();
+    var ctx = S.audio = new (window.AudioContext || window.webkitAudioContext)();
+    var analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    ctx.createMediaStreamSource(new MediaStream([track])).connect(analyser);
+    var samples = new Float32Array(analyser.fftSize);
+    var loud = 0;
+    var timer = setInterval(function () {
+      if (ctx.state === 'closed') { clearInterval(timer); return; }
+      analyser.getFloatTimeDomainData(samples);
+      var sum = 0;
+      for (var i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+      var db = 20 * Math.log10(Math.sqrt(sum / samples.length) || 1e-8);
+      loud = db > C.noiseThresholdDb ? loud + 1 : 0;
+      if (loud === 8) report('NOISE', 'level ' + Math.round(db) + ' dBFS'); // about 1.6 s of sustained sound
+    }, 200);
+    S.timers.push(timer);
+  }
+
+  function snapshot() {
+    var video = S.preview;
+    if (!video || !video.videoWidth) return null;
+    var canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = Math.round(320 * video.videoHeight / video.videoWidth);
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.7);
+  }
+
+  function autoSubmit() {
+    if (S.autoSubmitting) return;
+    S.autoSubmitting = true;
+    block('The test is being submitted automatically because of repeated violations.', null);
+    try { S.frame.contentWindow.ProctorProBridge.submit(); } catch (e) { finish('auto_submitted'); }
+  }
+
+  // ------------------------------------------------------------------ finish
+
+  function stopTracks() {
+    [S.camera, S.screen].forEach(function (s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); });
+  }
+
+  function finish(reason) {
+    if (S.finishing) return;
+    S.finishing = true;
+    S.active = false;
+    S.timers.forEach(clearInterval);
+    if (S.audio) S.audio.close();
+    block('Saving the exam recording. Do not close this page…', null);
+
+    var stops = Object.keys(S.recorders).map(function (k) {
+      var rec = S.recorders[k];
+      if (rec.state !== 'inactive') rec.stop();
+      return rec.done;
+    });
+    Promise.all(stops).then(drained).then(function () {
+      return api('end', { session_id: S.sessionId, reason: reason }).catch(function () {});
+    }).then(function () {
+      stopTracks();
+      window.removeEventListener('beforeunload', guardUnload);
+      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      S.room.querySelector('.proctorpro-hud').remove();
+      S.room.querySelector('.proctorpro-block').hidden = true;
+      document.documentElement.classList.add('proctorpro-finished');
+      // links and forms of the result page leave the room
+      try { S.frame.contentDocument.head.insertAdjacentHTML('afterbegin', '<base target="_top">'); } catch (e) { /* not same origin */ }
+    });
+  }
+
+  window.ProctorPro = {
+    isActive: function () { return S.active; },
+    has: has,
+    token: function () { return S.token; },
+    report: report,
+    leaving: function (reason) { S.reason = reason; }
+  };
+})();

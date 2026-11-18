@@ -146,6 +146,26 @@ class UserselectorAdmController extends AdmController
                     . '<p class="og-loedit__intro">Choose the users and groups who can open this learning object, then save.</p>';
             }
         }
+        // 1Gov: the selector's breadcrumb leads back through the pages that opened it, named as those pages name themselves
+        if (use1GovBranding() && $ogHeader === '') {
+            $title = Lang::t('_MULTIUSERSELECTOR_TITLE', 'standard');
+            $trail = [
+                'group' => [[Lang::t('_GROUPS', 'admin_directory'), 'index.php?r=adm/groupmanagement/show']],
+                'role' => [[Lang::t('_FUNCTIONAL_ROLE', 'fncroles'), 'index.php?r=adm/functionalroles/show']],
+                'competence' => [['Skills & Competencies', 'index.php?r=adm/competences/show']],
+                'multiplecoursesubscription' => [[Lang::t('_COURSE', 'course'), '../appCore/index.php?r=alms/course/show']],
+                'coursesubscription' => [[Lang::t('_COURSES', 'course'), '../appCore/index.php?r=alms/course/show']],
+                'coursepath' => [[Lang::t('_COURSEPATH', 'coursepath'), '../appCore/index.php?modname=coursepath&op=pathlist&of_platform=lms']],
+                'orgnode' => [['User Management', 'index.php?r=adm/usermanagement/show']],
+                'adminmanager' => [[Lang::t('_ADMIN_MANAGER', 'menu'), 'index.php?r=adm/adminmanager/show']],
+            ];
+            $crumbs = [];
+            foreach ($trail[$instanceValue] ?? [] as [$label, $url]) {
+                $crumbs[] = ['label' => $label, 'url' => $url];
+            }
+            $crumbs[] = ['label' => $title];
+            $ogHeader = getContentHeader($title, $crumbs);
+        }
         $this->render('show', ['og_header' => $ogHeader, 'tabs' => $this->tabs,
                             'selection'=> $this->selection,
                             'columns' => $columns,

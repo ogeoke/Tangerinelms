@@ -1001,12 +1001,65 @@
         }
     }
 
+    // Tree clicks in a form (the course catalogue's category tree: expand, collapse, select) post the form
+    // in the background and swap the new form in, so the page does not reload and keeps its scroll position.
+    // Any other submit, and any failure, goes the normal way.
+    function initFormTrees() {
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            var button = event.submitter;
+            if (!button || !/^treeview_/.test(button.name || '') || !form.id) {
+                return;
+            }
+            event.preventDefault();
+            if (form.getAttribute('aria-busy') === 'true') {
+                return; // one tree post at a time
+            }
+            form.setAttribute('aria-busy', 'true');
+            fetch(form.action, { method: 'POST', body: new FormData(form, button), credentials: 'same-origin' })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('tree post failed');
+                    }
+                    return response.text();
+                })
+                .then(function (html) {
+                    var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById(form.id);
+                    if (!fresh) {
+                        throw new Error('tree form missing from response');
+                    }
+                    form.innerHTML = fresh.innerHTML;
+                    // scripts inserted with innerHTML do not run, so run them again (the course checkboxes need them)
+                    form.querySelectorAll('script').forEach(function (old) {
+                        var script = document.createElement('script');
+                        script.textContent = old.textContent;
+                        old.replaceWith(script);
+                    });
+                    form.removeAttribute('aria-busy');
+                    if (window.renderLucideIcons) {
+                        window.renderLucideIcons(form);
+                    }
+                })
+                .catch(function () {
+                    // the normal post: the button's name goes in as a hidden field, since submit() drops it
+                    form.removeAttribute('aria-busy');
+                    var hidden = document.createElement('input');
+                    hidden.type = 'hidden';
+                    hidden.name = button.name;
+                    hidden.value = button.value;
+                    form.appendChild(hidden);
+                    form.submit();
+                });
+        });
+    }
+
     function initLists() {
         if (!document.body.classList.contains('theme-1gov')) {
             return;
         }
         initLoEditPages();
         initCourseDocuments();
+        initFormTrees();
         pageLists(document);
         document.addEventListener('click', viewToggle);
     }

@@ -1344,6 +1344,10 @@ function getHiddenMenuItems()
     if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         $hidden[] = '_MOBILE_APP_SETTINGS';
     }
+    if (is1Gov()) {
+        $hidden[] = '_MANAGEMENT_COMMUNICATION'; // Contents > Communications
+        $hidden[] = '_CONTEST'; // Contents > Contests
+    }
     return $hidden;
 }
 
@@ -1402,6 +1406,12 @@ function isSuperAdmin()
 {
     $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
     return $currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN;
+}
+
+// the platform's own Super Administrator, not a superadmin bound to a tenant
+function isBaseSuperAdmin(): bool
+{
+    return isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser();
 }
 
 function isAdmin()
@@ -1729,8 +1739,8 @@ class Validator
         // usernames: letters, digits, the separators of e-mail style ids and the tenant / prefix
         'username' => '/^[\p{L}\p{M}\p{N}._@\/-]+$/u',
         'phone' => '/^[0-9]{4,20}$/',
-        // short codes: letters, digits, dot, underscore, hyphen, slash
-        'code' => '/^[\p{L}\p{N}._\/-]+$/u',
+        // short codes: letters, digits, dot, underscore, hyphen, slash and space (TRN 101)
+        'code' => '/^[\p{L}\p{N} ._\/-]+$/u',
         // titles and labels: letters, digits, space and everyday punctuation only
         'label' => "/^[\p{L}\p{M}\p{N} _.,:;'()&\/+-]+$/u",
         // free plain text (descriptions, messages): anything but markup brackets and control characters
@@ -1756,8 +1766,11 @@ class Validator
     {
         $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $allowed = $session->get('markup_fields', []);
-        $scope = self::requestScope();
-        $allowed[$scope] = array_values(array_unique(array_merge($allowed[$scope] ?? [], $names)));
+        // the page that renders the field, and the module its form posts to when that is another one
+        // (a learning object's editor is shown in modname=storage but posts to modname=htmlpage, faq, ...)
+        foreach (array_unique(array_filter([self::requestScope(), self::$formScope])) as $scope) {
+            $allowed[$scope] = array_values(array_unique(array_merge($allowed[$scope] ?? [], $names)));
+        }
         $session->set('markup_fields', $allowed);
         $session->save();
     }
@@ -1777,29 +1790,64 @@ class Validator
         return false;
     }
 
+    /** The scope the form being rendered posts to (set by Form::openForm, cleared by Form::closeForm). */
+    private static ?string $formScope = null;
+
+    /** Form::openForm: remember where this form posts, so its rich text fields are allowed there too. */
+    public static function setFormAction(?string $action): void
+    {
+        self::$formScope = null;
+        $action = html_entity_decode(trim((string) $action), ENT_QUOTES);
+        if ($action === '' || $action[0] === '#') {
+            return; // posts back to this page: the request scope already covers it
+        }
+        $params = [];
+        parse_str((string) parse_url($action, PHP_URL_QUERY), $params);
+        self::$formScope = self::scopeOf($params, basename((string) parse_url($action, PHP_URL_PATH)));
+    }
+
     /** The controller (r=platform/mvc) or legacy module (modname) of this request: a form is rendered and saved within one. */
     private static function requestScope(): string
     {
-        $route = (string) ($_GET['r'] ?? $_POST['r'] ?? '');
+        return self::scopeOf($_GET + $_POST, basename($_SERVER['SCRIPT_NAME'] ?? ''));
+    }
+
+    private static function scopeOf(array $params, string $script): string
+    {
+        $route = is_string($params['r'] ?? null) ? $params['r'] : '';
         if ($route !== '') {
             return strtolower(implode('/', array_slice(explode('/', $route), 0, 2)));
         }
 
-        return 'modname:' . strtolower((string) ($_GET['modname'] ?? $_POST['modname'] ?? basename($_SERVER['SCRIPT_NAME'] ?? '')));
+        return 'modname:' . strtolower(is_string($params['modname'] ?? null) ? $params['modname'] : $script);
     }
 
-    public static function fieldError(string $label, string $kind): string
+    /** With the rejected $value, the message also names the characters that were refused (users rarely spot them). */
+    public static function fieldError(string $label, string $kind, $value = null): string
     {
+        $found = '';
+        if ($value !== null && $kind !== 'person_name') { // person_name's rule depends on position, not per character
+            $value = trim(html_entity_decode(stripslashes((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $bad = array_unique(array_filter(preg_split('//u', $value, -1, PREG_SPLIT_NO_EMPTY), static function ($ch) use ($kind) {
+                return preg_match(self::FIELD_PATTERNS[$kind], $ch) !== 1;
+            }));
+            if ($bad) {
+                $found = ' (found: ' . implode(' ', array_map(static function ($ch) {
+                    return $ch === ' ' ? 'space' : '"' . htmlspecialchars($ch, ENT_QUOTES, 'UTF-8') . '"';
+                }, $bad)) . ')';
+            }
+        }
+
         $allowed = [
             'person_name' => 'letters, spaces, apostrophes, dots and hyphens',
             'username' => 'letters, numbers, dots, underscores, hyphens, @ and /',
             'phone' => 'digits (4 to 20)',
-            'code' => 'letters, numbers, dots, underscores, hyphens and slashes',
+            'code' => 'letters, numbers, spaces, dots, underscores, hyphens and slashes',
             'label' => 'letters, numbers, spaces and the punctuation . , : ; \' ( ) & / + - _',
             'plain_text' => 'any text except < and >',
         ];
 
-        return $label . ' contains characters that are not allowed. Use only ' . $allowed[$kind] . '.';
+        return $label . ' contains characters that are not allowed' . $found . '. Use only ' . $allowed[$kind] . '.';
     }
 
     public static function validateNumber($input)

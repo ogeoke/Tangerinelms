@@ -9,6 +9,14 @@
 .folderTreeView:has(.ft-is-root.ft-is-selected) .folderView:has(#lo-not-found) ~ .lo-empty { display: flex; }
 .folderTreeView:has(.ft-is-root.ft-is-selected) .folderView:has(#lo-not-found) { flex: 0 0 0; min-width: 0; }
 .folderTreeView:has(.ft-is-root.ft-is-selected) #lo-not-found { display: none; }
+/* Non-1Gov: style_override.css lays the content out as a row-reverse flex row and forces .folderView to grow,
+   squeezing this block beside Create new. Wrap it onto its own full-width row instead. */
+body:not(.theme-1gov) .folderViewContent:has(> .lo-empty) { flex-wrap: wrap !important; }
+body:not(.theme-1gov) .folderTreeView:has(.ft-is-root.ft-is-selected) .folderView:has(#lo-not-found) ~ .lo-empty { flex: 1 1 100%; }
+body:not(.theme-1gov) .lo-empty__text { text-align: center !important; max-width: 560px; font-size: 15px !important; }
+body:not(.theme-1gov) .lo-empty__art { max-width: 300px; margin-bottom: 12px; }
+body:not(.theme-1gov) .lo-empty__title { font-size: 24px; margin-bottom: 8px; }
+body:not(.theme-1gov) .lo-empty__hint { margin-top: 16px; font-size: 14px !important; }
 .lo-empty__art { width: 100%; max-width: 480px; height: auto; margin-bottom: 20px; }
 .lo-empty__title { margin: 0 0 12px; font-size: 32px; font-weight: 700; line-height: 1.2; color: color-mix(in srgb, var(--color-primary, #087747) 85%, black 15%); }
 /* !important: the theme forces p { font-size: .875rem !important } */
@@ -28,7 +36,22 @@ html[data-theme="dark"] .lo-empty__title, html[data-theme="dark"] .lo-empty__hin
 </style>
 <div class="lo-empty" role="status">
     <img class="lo-empty__art" src="{{ Layout_getPath() }}static/images/folderView/empty-{{ variant }}.svg" alt="" width="480" height="300">
-    {% if variant == 'teacher' %}
+    {% if variant == 'teacher' and Util_use1GovBranding() and og_tab is defined and og_tab in ['homerepo', 'pubrepo'] %}
+        {# 1Gov Learning Object Management: the personal and shared repositories are not "this course" #}
+        {% if og_tab == 'homerepo' %}
+            <h2 class="lo-empty__title">No personal objects yet</h2>
+            <p class="lo-empty__text">My objects is your own library. Objects you create here are visible only to you until you copy them into a course or share them.</p>
+        {% else %}
+            <h2 class="lo-empty__title">No shared objects yet</h2>
+            <p class="lo-empty__text">Shared objects are available to every course. Nothing has been shared yet.</p>
+        {% endif %}
+        {% if og_can_create ?? false %}
+            <p class="lo-empty__hint">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10 19z"/></svg>
+                <span>Get started with <strong>Create new</strong></span>
+            </p>
+        {% endif %}
+    {% elseif variant == 'teacher' %}
         <h2 class="lo-empty__title">No learning objects yet</h2>
         <p class="lo-empty__text">This course doesn't have any learning objects yet. Create your first learning object to add lessons, files, videos, or other learning resources for your students.</p>
         <p class="lo-empty__hint">

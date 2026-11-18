@@ -63,6 +63,24 @@ body.theme-1gov :is(.btn-primary, .btn-theme, .btn-success, .btn-info):active {
   border-color: var(--og-primary-hover);
 }
 
+/* Hover / focus / pressed = the darker primary, never the template's blue.
+   Override of shared !important rules: modern/assets/css/color_theme.css (imported by style.css)
+   `.theme-primary .btn-primary:hover, …:active, …:focus, .btn-primary.active { background-color: #003e99 !important; border-color: #003e99 !important }`
+   and the same pattern for .btn-info (#0095cc) and .btn-success (#036e60). */
+body.theme-1gov :is(.btn-primary, .btn-theme, .btn-success, .btn-info):is(:hover, :focus, :active, .active):not(:disabled, .disabled) {
+  color: var(--og-primary-foreground) !important;
+  background-color: var(--og-primary-hover) !important;
+  border-color: var(--og-primary-hover) !important;
+}
+
+/* color_theme.css: `.theme-primary .btn-primary-light:hover, … { background-color: var(--color-primary) !important; color: #ffffff !important }`
+   (and -info-light, -success-light); 1Gov keeps these as the secondary button. */
+body.theme-1gov :is(.btn-primary-light, .btn-success-light, .btn-info-light):is(:hover, :focus, :active, .active):not(:disabled, .disabled) {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-accent) !important;
+  border-color: transparent !important;
+}
+
 /* outline: the most common ECMS button (Quick Actions, Reset, Sync, Filters) */
 body.theme-1gov :is(.btn-default, .btn-outline, .btn-light, .btn-white, .btn-secondary,
   .btn-outline-primary, .btn-outline-secondary, .btn-outline-success, .btn-outline-dark,

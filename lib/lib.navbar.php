@@ -476,7 +476,7 @@ class NavBar
         $page = 1;
         if ($kind_of == 'link') {
             if (isset($_GET[$var_name])) {
-                $page = $_GET[$var_name];
+                $page = max(1, (int) $_GET[$var_name]); // '' or junk in the URL threw a TypeError on PHP 8
             } else {
                 $page = 1;
             }

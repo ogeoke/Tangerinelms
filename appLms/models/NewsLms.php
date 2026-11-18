@@ -38,7 +38,9 @@ class NewsLms extends Model
             return $result;
         }
 
-        $query_news = "SELECT title, short_desc, long_desc, important, viewer FROM " . $GLOBALS['prefix_lms'] . "_news_internal WHERE idNews = '$newsId'";
+        // tenant-scoped like the Overview news block (DashboardBlockNewsLms): another tenant's news must not open by id
+        $query_news = "SELECT title, short_desc, long_desc, important, viewer, publish_date FROM " . $GLOBALS['prefix_lms'] . "_news_internal WHERE idNews = '" . (int) $newsId . "'"
+            . getTenantQuery('%lms_news_internal');
 
         $res = sql_query($query_news);
 
@@ -61,6 +63,7 @@ class NewsLms extends Model
                 'short_desc' => !empty($newsDetails['short_desc']) ? Layout::cleanSlashes($newsDetails['short_desc']) : '',
                 'long_desc' => !empty($newsDetails['long_desc']) ? Layout::cleanSlashes($newsDetails['long_desc']) : '',
                 'important' => $newsDetails['important'],
+                'date' => !empty($newsDetails['publish_date']) ? Format::date($newsDetails['publish_date'], 'date') : '', // for the 1Gov article page
             ];
 
             $result = [
@@ -81,18 +84,18 @@ class NewsLms extends Model
         $news = [];
         $ma = new Man_MiddleArea();
 
+        // the limit counts the news this user may see: it is applied after the audience check below (a LIMIT in the
+        // query let restricted items take the slots, so "latest news" could show fewer items than it should)
         $limit = (int)$limit;
-
-        $limit = !empty($limit) ? " LIMIT $limit " : '';
 
         if ($ma->currentCanAccessObj('news')) {
             $user_assigned = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
             $query_news = "
             SELECT idNews, publish_date, title, short_desc,long_desc, important, viewer
             FROM %lms_news_internal
-            WHERE language = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getLanguage() . "'
-            OR language = 'all'
-            ORDER BY important DESC, publish_date DESC $limit";
+            WHERE (language = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getLanguage() . "'
+            OR language = 'all') " . getTenantQuery('%lms_news_internal') . "
+            ORDER BY important DESC, publish_date DESC"; // tenant-scoped like the Overview news block
             $re_news = sql_query($query_news);
 
             while (list($idNews, $publishDate, $title, $shortDesc, $longDesc, $important, $viewer) = sql_fetch_row($re_news)) {
@@ -109,6 +112,9 @@ class NewsLms extends Model
                         'date' => Format::date($publishDate, 'date'),
                         'url' => 'index.php?r=lms/news/show&newsid=' . $idNews,
                     ];
+                    if ($limit > 0 && count($news) >= $limit) {
+                        break;
+                    }
                 }
             }
         }

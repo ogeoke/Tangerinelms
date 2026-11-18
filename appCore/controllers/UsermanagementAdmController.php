@@ -44,7 +44,7 @@ class UsermanagementAdmController extends AdmController
             'view_deleted_user' => true,                    //view the users deleted list - default true per superadmin eventualmente viene resetato sotto
             'add_user' => checkPerm('add', true, 'usermanagement'),                    //create users
             'mod_user' => checkPerm('mod', true, 'usermanagement'),                    //edit users
-            'del_user' => checkPerm('del', true, 'usermanagement'),                    //remove users
+            'del_user' => checkPerm('del', true, 'usermanagement') && (!is1Gov() || isBaseSuperAdmin()), //remove users (on 1Gov only the base Super Administrator: accounts belong to 1Gov SSO)
             'approve_waiting_user' => checkPerm('approve_waiting_user', true, 'usermanagement'),    //approve waiting users
             'view_org' => checkPerm('view', true, 'usermanagement'),                    //view orgchart tree
             'add_org' => checkPerm('add_org', true, 'usermanagement'),                    //create orgchart branches
@@ -1711,7 +1711,7 @@ class UsermanagementAdmController extends AdmController
 
         //delete action
         if ($this->permissions['del_org']) {
-            if ($node['is_leaf'] && !$is_root) {
+            if ($node['is_leaf'] && !$is_root && !$this->tenantNodeInfo((int)$id_action)[0]) {
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => 'delete',
@@ -1888,6 +1888,13 @@ class UsermanagementAdmController extends AdmController
 
         $output = ['success' => false];
         $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
+
+        // cloud: a tenant's base node holds the whole tenant and is never deleted from here
+        if ($id > 0 && $this->tenantNodeInfo($id)[0]) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
 
         if ($id > 0) {
             $node = $this->model->getFolderById($id);
@@ -3628,7 +3635,7 @@ class UsermanagementAdmController extends AdmController
 
     public function multimodTask()
     {
-        if (!$this->permissions['mod_user']) {
+        if (!$this->permissions['mod_user'] || (is1Gov() && Tangerine365\lib\Get::req('reset_pwd', DOTY_INT, 0))) { // 1Gov: passwords live in 1Gov SSO
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
             echo $this->json->encode($output);
 

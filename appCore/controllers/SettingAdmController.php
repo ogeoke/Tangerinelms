@@ -50,6 +50,9 @@ class SettingAdmController extends AdmController
         $regroup = $model->getRegroupUnit();
 
         $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        if (!isset($regroup[$active_tab]) && !empty($regroup)) {
+            $active_tab = array_key_first($regroup); // the requested tab is hidden (e.g. an empty Main Options)
+        }
         $this->render('show', [
                 'model' => $model,
                 'regroup' => $regroup,
@@ -620,7 +623,7 @@ class SettingAdmController extends AdmController
 
     private function getBulkImportTemplates(): array
     {
-        return [
+        $templates = [
             'users' => [
                 'name' => 'User Creation Template',
                 'filename' => 'users_import.csv',
@@ -658,6 +661,12 @@ class SettingAdmController extends AdmController
                 'description' => 'Use this Excel template to prepare multiple-choice questions without individual answer feedback. Enter the question title, correct answer, and incorrect answers. Copy the generated GIFT output into a UTF-8 text file for import.',
             ],
         ];
+        // 1Gov accounts come from 1Gov SSO, never created in the LMS: no user creation template there
+        if (is1Gov()) {
+            unset($templates['users']);
+        }
+
+        return $templates;
     }
 
     public function banners()

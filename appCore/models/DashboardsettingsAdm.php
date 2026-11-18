@@ -103,7 +103,8 @@ class DashboardsettingsAdm extends Model implements Accessible
         $result = sql_query($query_blocks);
 
         foreach ($result as $block) {
-            if (file_exists(\Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/' . $block['block_class'] . '.php'))) {
+            if ($file = self::blockFile($block['block_class'])) {
+                require_once $file;
                 /** @var DashboardBlockLms $blockObj */
                 $blockObj = new $block['block_class']($block['block_config']);
                 $blockObj->setOrder($block['position']);
@@ -113,17 +114,49 @@ class DashboardsettingsAdm extends Model implements Accessible
         }
     }
 
+    /**
+     * The file defining a dashboard block class: appLms/models (core blocks, as before), else
+     * Features/appLms/models of an active plugin, so a plugin can ship its own block.
+     */
+    public static function blockFile($class): ?string
+    {
+        if (!is_string($class) || !preg_match('/^DashboardBlock[A-Za-z0-9]+Lms$/', $class)) {
+            return null;
+        }
+        $core = \Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/' . $class . '.php');
+        if (file_exists($core)) {
+            return $core;
+        }
+        foreach (glob(_plugins_ . '/*/Features/appLms/models/' . $class . '.php') ?: [] as $file) {
+            if (PluginManager::is_plugin_active(basename(dirname($file, 4)))) {
+                return $file;
+            }
+        }
+
+        return null;
+    }
+
     public function loadInstalledBlocks()
     {
         $query_blocks = 'SELECT id, block_class FROM dashboard_blocks';
 
         $result = sql_query($query_blocks);
 
+        $classes = [];
         foreach ($result as $block) {
-            if (file_exists(\Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/' . $block['block_class'] . '.php'))) {
-                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/' . $block['block_class'] . '.php');
+            $classes[] = $block['block_class'];
+        }
+        // blocks shipped by active plugins (Features/appLms/models/DashboardBlock*Lms.php) need no row:
+        // plugins do not write core tables, and a deactivated plugin's block simply drops out
+        foreach (glob(_plugins_ . '/*/Features/appLms/models/DashboardBlock*Lms.php') ?: [] as $file) {
+            $classes[] = basename($file, '.php');
+        }
+
+        foreach (array_unique($classes) as $class) {
+            if ($file = self::blockFile($class)) {
+                require_once $file;
                 /** @var DashboardBlockLms $blockObj */
-                $blockObj = new $block['block_class']('');
+                $blockObj = new $class('');
 
                 $this->installedBlocks[] = $blockObj;
             }

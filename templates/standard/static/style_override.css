@@ -9667,3 +9667,26 @@ html[data-theme="dark"] body .rpt-list .quick_search_form input.search_t, body.d
 body #report_list .forma-button.dropdown-toggle:hover { border: 1px solid var(--color-primary) !important; }
 /* The report list: everything in a cell is centred (text, icons, checkboxes and the Actions button), in the header and the body. */
 body #report_list table.table-view > thead > tr > th, body #report_list table.table-view > tbody > tr > td { text-align: center !important; vertical-align: middle; }
+
+/* Video learning object: its icon in the "Create new" menu, beside the other types (main.min.css .bg-fv-is-*) */
+.bg-fv-is-video {
+  background-image: url("images/folderView/icon-video.svg");
+}
+
+/* PDF learning object: its icon in the "Create new" menu (main.min.css .bg-fv-is-*). icon-pdf.svg is the uploaded File icon. */
+.bg-fv-is-pdf {
+  background-image: url("images/folderView/icon-lo-pdf.svg");
+}
+
+/* Keyword views of the Link, FAQ and Glossary learning objects (do.link.php, do.faq.php, do.glossary.php): the legacy
+   YUI grid (yui-gf: a third for the word list, the rest for the results) had no grid CSS, so the results floated loose */
+.yui-gf { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: 1.25rem; align-items: start; margin: 0 0 1rem; }
+.yui-gf > .yui-u { float: none; width: auto; margin: 0; min-width: 0; }
+.yui-gf .boxinfo_title { padding: .625rem .875rem; border: 1px solid #e5e7eb; border-bottom: 0; border-radius: 8px 8px 0 0; background: #f3f4f6; font-weight: 600; }
+.yui-gf .boxinfo_container { margin-bottom: .75rem; padding: .75rem .875rem; border: 1px solid #e5e7eb; border-radius: 0 0 8px 8px; overflow-wrap: anywhere; }
+.yui-gf .link_list { margin: 0; padding: 0; list-style: none; }
+.yui-gf .link_list li + li { margin-top: .25rem; }
+.yui-gf > .yui-u:not(.first):not(:has(.boxinfo_title)) { padding: .75rem .875rem; border: 1px dashed #d1d5db; border-radius: 8px; color: #6b7280; }
+@media (max-width: 640px) { .yui-gf { grid-template-columns: 1fr; } }
+/* Link learning object editor: the URL column holds long addresses */
+td.link-url, th.link-url { width: 45%; text-align: left; overflow-wrap: anywhere; word-break: break-all; }

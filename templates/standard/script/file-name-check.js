@@ -15,6 +15,18 @@
         return null;
     }
 
+    // SweetAlert2 (loaded by the layouts), not a native alert(), which blocks the page; without it, the
+    // browser's own non-blocking validation bubble on the input
+    function notify(input, message) {
+        if (window.Swal && typeof window.Swal.fire === 'function') {
+            window.Swal.fire({ icon: 'error', title: 'File not accepted', text: message });
+            return;
+        }
+        input.setCustomValidity(message);
+        input.reportValidity();
+        input.addEventListener('change', function () { input.setCustomValidity(''); }, { once: true });
+    }
+
     // capture phase, so the page's own change handlers already see the cleared input
     document.addEventListener('change', function (event) {
         var input = event.target;
@@ -25,7 +37,7 @@
             var name = input.files[i].name, reason = rejection(input, input.files[i]);
             if (reason) {
                 input.value = '';
-                alert('"' + name + '" cannot be uploaded. ' + reason);
+                notify(input, '"' + name + '" cannot be uploaded. ' + reason);
                 return;
             }
         }

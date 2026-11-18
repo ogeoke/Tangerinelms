@@ -3,9 +3,18 @@
 include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/views/coursestats/coursestats.js', true, true);
 
-echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
+$og = use1GovBranding();
+if ($og) {
+    // 1Gov: header with the export, summary tiles and per-object completion from the controller's own data
+    // (total_users, lo_list, lo_totals); the grid below is unchanged (same table id, AJAX source and handlers)
+    echo getContentHeader('Users/objects grid', [], 'Every learner against every learning object of the course.',
+        [['label' => Lang::t('_EXPORT_CSV', 'report'), 'class' => 'btn btn-default', 'url' => 'index.php?r=coursestats/export_csv', 'icon' => '<i data-lucide="file-down" aria-hidden="true"></i>']]);
+}
+if (!$og) {
+    echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
+}
 ?>
-<div class="std_block">
+<div class="std_block<?php echo $og ? ' og-cstats og-cstats--grid' : ''; ?>">
     <?php if (isset($result_message)) {
     echo $result_message;
 } ?>
@@ -49,9 +58,31 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         </a>';
         ?>
 
+        <?php if ($og) {
+            $og_users = (int) $total_users;
+            $og_los = is_array($lo_list) ? count($lo_list) : 0;
+            $og_rows = '';
+            foreach ($lo_list as $lo) {
+                $done = (int) ($lo_totals[$lo->id] ?? 0);
+                $pct = $og_users > 0 ? round($done / $og_users * 100) : 0;
+                $og_rows .= '<li class="og-cstats__lo"><span class="og-cstats__lo-name">' . htmlspecialchars(strip_tags((string) $lo->title), ENT_QUOTES, 'UTF-8', false)
+                    . ' <span class="og-cstats__lo-type">' . htmlspecialchars((string) $lo->type, ENT_QUOTES) . '</span></span>'
+                    . '<div class="og-cstats__bar"><div class="progress" role="progressbar" aria-label="Learners who completed it" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $pct . '"><div class="progress-bar" style="width:' . $pct . '%"></div></div>'
+                    . '<span>' . $done . ' / ' . $og_users . '</span></div></li>';
+            }
+            echo '<ul class="og-cstats__tiles">'
+                . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $og_users . '</span><span class="og-cstats__tile-label">Learners</span></li>'
+                . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $og_los . '</span><span class="og-cstats__tile-label">Learning objects</span></li>'
+                . '</ul>'
+                . ($og_los > 0 ? '<section class="og-panel og-cstats__panel"><header class="og-panel__head"><div><h2 class="og-panel__title">Completion by learning object</h2>'
+                    . '<p class="og-panel__sub">Learners who completed or passed each object.</p></div></header><ul class="og-cstats__los">' . $og_rows . '</ul></section>' : '')
+                . '<section class="og-panel og-cstats__panel"><header class="og-panel__head"><div><h2 class="og-panel__title">Learners and objects</h2>'
+                . '<p class="og-panel__sub">Search, sort and page through the grid; edit a status or date inline where allowed.</p></div></header>';
+        } else { ?>
         <br><?php
     echo $rel_actions; ?>
         <br><br>
+        <?php } ?>
         <div class="dtable-responsive">
             <table class="table table-striped table-bordered display" style="width:100%; overflow: scroll" id="coursestats">
                 <thead>
@@ -63,9 +94,13 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
                 </thead>
             </table>
         </div>
+        <?php if ($og) {
+            echo '</section>';
+        } else { ?>
         <br><?php
     echo $rel_actions; ?>
         <br><br>
+        <?php } ?>
     </div>
 
     <script>
@@ -114,10 +149,25 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
         });
     });
 
+    // SweetAlert2 (loaded by the base layout), not the browser's blocking confirm()
     $(document).on('click', '.reset-course', function(e) {
         e.preventDefault();
-        if (confirm("Are you sure you want to reset this course progress for this user? All Learning Objects will be reset. This action is irreversible")) {
-            window.location.href = $(this).attr('href');
-        }
+        var href = $(this).attr('href');
+        Swal.fire({
+            icon: 'warning',
+            title: 'Reset course progress?',
+            text: 'All Learning Objects will be reset for this user. This action is irreversible.',
+            showCancelButton: true,
+            confirmButtonText: 'Reset progress',
+            cancelButtonText: 'Cancel',
+            focusCancel: true,
+            reverseButtons: true,
+            // the theme styles SweetAlert's buttons; only the destructive action takes the theme's red
+            confirmButtonColor: getComputedStyle(document.body).getPropertyValue('--og-destructive').trim() || '#dc2626'
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                window.location.href = href;
+            }
+        });
     });
     </script>

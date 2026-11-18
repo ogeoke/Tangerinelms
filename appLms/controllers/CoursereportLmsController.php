@@ -49,6 +49,17 @@ class CoursereportLmsController extends LmsController
     public function init()
     {
         $this->idCourse = (int) $this->session->get('idCourse');
+        if ($this->idCourse <= 0) {
+            // no course selected (superadmin only; checkPerm stops everyone else): the report code below is course-scoped
+            Util::jump_to('index.php?r=lms/mycourses/show');
+        }
+        // the grade book is a staff tool (learners have their report card in modname=gradebook): every task needs the
+        // course's coursereport/view. The checks in the tasks were written checkPerm(..., true, ...) and never enforced,
+        // so a learner could open it and reach the write actions (scores, final grade, activities) by URL.
+        if (!checkPerm('view', true, 'coursereport')) {
+            http_response_code(403);
+            exit("You can't access");
+        }
 
         /* @var Services_JSON json */
         $this->json = new Services_JSON();
@@ -80,8 +91,7 @@ class CoursereportLmsController extends LmsController
 
     public function coursereport()
     {
-        checkPerm('view', true, $this->_mvc_name);
-
+        checkPerm('view', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
@@ -1361,7 +1371,7 @@ class CoursereportLmsController extends LmsController
     public function scormreport()
     {
         $idTest = Tangerine365\lib\Get::gReq('idTest');
-        checkPerm('view', true, $this->_mvc_name);
+        checkPerm('view', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
@@ -1470,7 +1480,7 @@ class CoursereportLmsController extends LmsController
 
             return;
         }
-        checkPerm('mod', true, $this->_mvc_name);
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
@@ -1778,8 +1788,7 @@ class CoursereportLmsController extends LmsController
 
     public function testDetail()
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
@@ -1862,7 +1871,7 @@ class CoursereportLmsController extends LmsController
 
     public function testreview()
     {
-        checkPerm('mod', true, $this->_mvc_name);
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         $undo = Tangerine365\lib\Get::pReq('undo_testreview', DOTY_MIXED, false);
         $id_test = importVar('id_test', true, 0);
         if ($undo) {
@@ -1993,8 +2002,7 @@ class CoursereportLmsController extends LmsController
      */
     public function testdelete()
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
@@ -2039,8 +2047,7 @@ class CoursereportLmsController extends LmsController
 
     public function finalvote()
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
@@ -2226,8 +2233,7 @@ class CoursereportLmsController extends LmsController
 
     public function roundtest($id_test)
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
@@ -2256,8 +2262,7 @@ class CoursereportLmsController extends LmsController
 
     public function roundreport($idReport)
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
@@ -2290,8 +2295,7 @@ class CoursereportLmsController extends LmsController
      */
     public function redofinal()
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
@@ -2424,8 +2428,7 @@ class CoursereportLmsController extends LmsController
 
     public function modscorm()
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
@@ -2674,7 +2677,7 @@ class CoursereportLmsController extends LmsController
 
     public function modactivity()
     {
-        checkPerm('mod', true, $this->_mvc_name);
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
@@ -2807,8 +2810,7 @@ class CoursereportLmsController extends LmsController
 
     public function modactivityscore()
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
@@ -3055,7 +3057,7 @@ class CoursereportLmsController extends LmsController
 
     public function delactivity()
     {
-        checkPerm('mod', true, $this->_mvc_name);
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
@@ -3127,8 +3129,7 @@ class CoursereportLmsController extends LmsController
 
     public function movereport($direction)
     {
-        checkPerm('mod', true, $this->_mvc_name);
-
+        checkPerm('mod', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
 
         // XXX: Initializaing
@@ -3174,7 +3175,7 @@ class CoursereportLmsController extends LmsController
 
     public function export()
     {
-        checkPerm('view', true, $this->_mvc_name);
+        checkPerm('view', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
@@ -3585,7 +3586,7 @@ class CoursereportLmsController extends LmsController
 
     public function testQuestion()
     {
-        checkPerm('view', true, $this->_mvc_name);
+        checkPerm('view', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         $responseValue = [];
         $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
@@ -3821,8 +3822,7 @@ class CoursereportLmsController extends LmsController
     {
         $responseValue = [];
 
-        checkPerm('view', true, $this->_mvc_name);
-
+        checkPerm('view', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         YuiLib::load(['animation' => 'my_animation.js']);
         addJs($GLOBALS['where_lms_relative'] . '/modules/coursereport/', 'ajax.coursereport.js');
 

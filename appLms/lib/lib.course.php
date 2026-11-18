@@ -2613,7 +2613,8 @@ function getSubscribedInfo($idCourse, $subdived_for_level = false, $id_level = f
         }
     }
     if ($user_filter && $user_filter !== '') {
-        $query_courseuser .= " AND (u.firstname LIKE '%" . $user_filter . "%' OR u.lastname LIKE '%" . $user_filter . "%' OR u.userid LIKE '%" . $user_filter . "%')";
+        $user_filter_sql = sql_escape_string((string) $user_filter); // callers pass the raw search text: a quote used to break the query
+        $query_courseuser .= " AND (u.firstname LIKE '%" . $user_filter_sql . "%' OR u.lastname LIKE '%" . $user_filter_sql . "%' OR u.userid LIKE '%" . $user_filter_sql . "%')";
     }
     if ($sort) {
         $query_courseuser .= ' ORDER BY u.lastname, u.firstname, u.userid';

@@ -29,7 +29,8 @@ BEGIN
         risk_score INT NOT NULL DEFAULT 0,
         media NVARCHAR(MAX) NULL,
         merge_attempts INT NOT NULL DEFAULT 0,
-        merge_error NVARCHAR(255) NULL
+        merge_error NVARCHAR(255) NULL,
+        checks NVARCHAR(MAX) NULL
     )
     CREATE INDEX idx_proctorpro_session_track ON proctorpro_session (id_track)
     CREATE INDEX idx_proctorpro_session_test ON proctorpro_session (id_test)
@@ -50,3 +51,33 @@ BEGIN
     )
     CREATE INDEX idx_proctorpro_violation_session ON proctorpro_violation (session_id)
 END;
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'proctorpro_decision')
+BEGIN
+    CREATE TABLE proctorpro_decision (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        session_id INT NOT NULL,
+        decision VARCHAR(20) NOT NULL,
+        notes NVARCHAR(MAX) NULL,
+        decided_by INT NOT NULL,
+        decided_at DATETIME2 NOT NULL
+    )
+    CREATE INDEX idx_proctorpro_decision_session ON proctorpro_decision (session_id)
+END;
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'proctorpro_appeal')
+BEGIN
+    CREATE TABLE proctorpro_appeal (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        session_id INT NOT NULL,
+        id_user INT NOT NULL,
+        message NVARCHAR(MAX) NOT NULL,
+        status VARCHAR(20) NOT NULL DEFAULT 'open',
+        created_at DATETIME2 NOT NULL,
+        response NVARCHAR(MAX) NULL,
+        responded_by INT NULL,
+        responded_at DATETIME2 NULL
+    )
+    CREATE INDEX idx_proctorpro_appeal_session ON proctorpro_appeal (session_id)
+END;
+

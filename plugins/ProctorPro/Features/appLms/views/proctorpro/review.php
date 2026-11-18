@@ -7,6 +7,8 @@ use Plugin\ProctorPro\ProctorPro;
 /** @var array $sessions newest first */
 /** @var string $learner */
 /** @var string $testTitle */
+/** @var array $decisions session id => latest decision */
+/** @var array $openAppeals session id => open appeals */
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $duration = static function (array $s): string {
     if (empty($s['ended_at'])) {
@@ -33,6 +35,7 @@ $duration = static function (array $s): string {
                     <th scope="col">Duration</th>
                     <th scope="col">Violations</th>
                     <th scope="col">Risk score</th>
+                    <th scope="col">Decision</th>
                     <th scope="col"><span class="visually-hidden">Actions</span></th>
                 </tr>
             </thead>
@@ -57,6 +60,14 @@ $duration = static function (array $s): string {
                     <td><?php echo $duration($s); ?></td>
                     <td><?php echo (int) $s['violation_count']; ?></td>
                     <td><span class="badge text-bg-<?php echo $riskTone; ?>"><?php echo $risk; ?></span></td>
+                    <td>
+                        <?php if (isset($decisions[(int) $s['id']])): [$dl, $dt] = ProctorPro::DECISIONS[$decisions[(int) $s['id']]['decision']]; ?>
+                            <span class="badge text-bg-<?php echo $dt; ?>"><?php echo $dl; ?></span>
+                        <?php else: ?>
+                            <span class="text-muted">Not reviewed</span>
+                        <?php endif; ?>
+                        <?php if (!empty($openAppeals[(int) $s['id']])): ?><span class="badge text-bg-primary">Appeal open</span><?php endif; ?>
+                    </td>
                     <td class="text-end">
                         <a class="forma-button btn-sm" href="<?php echo $e('index.php?r=lms/proctorpro/review&id_track=' . $idTrack . '&id_session=' . (int) $s['id']); ?>"
                            aria-label="View session <?php echo $number; ?>">View</a>

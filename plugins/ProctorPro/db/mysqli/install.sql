@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS proctorpro_session (
     media TEXT NULL,
     merge_attempts INT NOT NULL DEFAULT 0,
     merge_error VARCHAR(255) NULL,
+    checks TEXT NULL,
     INDEX idx_proctorpro_session_track (id_track),
     INDEX idx_proctorpro_session_test (id_test),
     INDEX idx_proctorpro_session_status (status)
@@ -41,3 +42,27 @@ CREATE TABLE IF NOT EXISTS proctorpro_violation (
     snapshot VARCHAR(100) NULL,
     INDEX idx_proctorpro_violation_session (session_id)
 );
+
+CREATE TABLE IF NOT EXISTS proctorpro_decision (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    session_id INT NOT NULL,
+    decision VARCHAR(20) NOT NULL,
+    notes TEXT NULL,
+    decided_by INT NOT NULL,
+    decided_at DATETIME NOT NULL,
+    INDEX idx_proctorpro_decision_session (session_id)
+);
+
+CREATE TABLE IF NOT EXISTS proctorpro_appeal (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    session_id INT NOT NULL,
+    id_user INT NOT NULL,
+    message TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'open',
+    created_at DATETIME NOT NULL,
+    response TEXT NULL,
+    responded_by INT NULL,
+    responded_at DATETIME NULL,
+    INDEX idx_proctorpro_appeal_session (session_id)
+);
+

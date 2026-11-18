@@ -40,6 +40,7 @@ class Plugin extends \Tangerine365Plugin
         parent::addSetting('ProctorPro_privacy_notice', 'tinymyce_textarea', 65535, \Plugin\ProctorPro\ProctorPro::DEFAULT_PRIVACY_NOTICE, 7);
         parent::addSetting('ProctorPro_retention_days', 'int', 5, '0', 8);
         parent::addSetting('ProctorPro_max_away_seconds', 'int', 4, '0', 9);
+        parent::addSetting('ProctorPro_break_minutes', 'int', 4, '0', 10);
 
         $task = sql_query("SELECT 1 FROM core_scheduler_tasks WHERE task_name = '" . self::RETENTION_TASK . "'");
         if ($task && !sql_num_rows($task)) { // the table is missing on installs without the scheduler: $task is false
@@ -76,12 +77,22 @@ class Plugin extends \Tangerine365Plugin
         return true;
     }
 
-    /** Columns added after 1.0.0 (install.sql already has them for new installs). */
+    /**
+     * Brings an existing install up to date: install.sql only creates missing tables (IF NOT EXISTS),
+     * and columns added to existing tables after 1.0.0 are added here.
+     */
     private static function ensureSchema(): void
     {
+        require_once _adm_ . '/models/PluginmanagerAdm.php';
+        $driver = getDatabaseDriver();
+        (new \PluginmanagerAdm())->importSqlFile(__DIR__ . '/db/' . $driver . '/install.sql');
+
+        $add = $driver === 'mssql' ? 'ADD' : 'ADD COLUMN';
         if (!sql_column_exists('proctorpro_test', 'use_defaults')) {
-            $add = getDatabaseDriver() === 'mssql' ? 'ADD' : 'ADD COLUMN';
             sql_query("ALTER TABLE proctorpro_test $add use_defaults TINYINT NOT NULL DEFAULT 0");
+        }
+        if (!sql_column_exists('proctorpro_session', 'checks')) {
+            sql_query("ALTER TABLE proctorpro_session $add checks " . ($driver === 'mssql' ? 'NVARCHAR(MAX)' : 'TEXT') . ' NULL');
         }
     }
 }

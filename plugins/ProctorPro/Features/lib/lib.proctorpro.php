@@ -25,6 +25,9 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  *
  * Events emitted for other plugins (payloads are plain arrays):
  *   proctorpro.session.started       session
+ *   proctorpro.session.decided       session, decision, notes, decided_by
+ *   proctorpro.appeal.submitted      session, appeal
+ *   proctorpro.appeal.answered       session, appeal
  *   proctorpro.violation.recorded    session, violation, count
  *   proctorpro.violation.threshold_reached  session, count, threshold
  *   proctorpro.session.ended         session, reason
@@ -33,7 +36,8 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  */
 final class ProctorPro
 {
-    public const DETECTORS = ['screen', 'camera', 'identity', 'face', 'noise', 'tab', 'fullscreen', 'monitors', 'clipboard'];
+    public const DETECTORS = ['screen', 'camera', 'identity', 'face', 'noise', 'tab', 'fullscreen', 'monitors', 'clipboard',
+        'idcheck', 'roomscan', 'gaze', 'talking'];
 
     /** type => severity (1 low, 2 medium, 3 high); severity >= 2 counts towards auto-submit */
     public const VIOLATIONS = [
@@ -49,6 +53,9 @@ final class ProctorPro
         'NOISE' => 2, // talking is not allowed, so it counts towards auto-submit
         'SCREEN_SHARE_STOPPED' => 3,
         'CAMERA_LOST' => 3,
+        'LOOKING_AWAY' => 2,
+        'TALKING' => 2,
+        'BREAK' => 0, // a break the learner took: shown on the timeline, never counted as a violation
     ];
 
     /** end_reason => [label, Bootstrap tone] for the review pages */
@@ -62,7 +69,14 @@ final class ProctorPro
         'error' => ['Error', 'danger'],
     ];
 
-    public const MEDIA_KINDS = ['screen', 'camera'];
+    public const MEDIA_KINDS = ['screen', 'camera', 'roomscan'];
+
+    /** decision => [label, Bootstrap tone] */
+    public const DECISIONS = [
+        'cleared' => ['Cleared', 'success'],
+        'warning' => ['Warning', 'warning'],
+        'invalidated' => ['Invalidated', 'danger'],
+    ];
     public const MAX_CHUNK_BYTES = 30 * 1024 * 1024;
     public const MAX_JPEG_BYTES = 600 * 1024;
     public const HEARTBEAT_TIMEOUT_MIN = 10;
@@ -156,6 +170,7 @@ final class ProctorPro
             'ProctorPro_retention_days' => (string) max(0, min(3650, (int) ($in['retention_days'] ?? 0))),
             // 0 = never; otherwise at least 10 s so a brief glance away cannot end an exam
             'ProctorPro_max_away_seconds' => (string) (($away = (int) ($in['max_away_seconds'] ?? 0)) > 0 ? max(10, min(600, $away)) : 0),
+            'ProctorPro_break_minutes' => (string) max(0, min(120, (int) ($in['break_minutes'] ?? 0))),
         ];
     }
 
@@ -206,7 +221,7 @@ final class ProctorPro
         return is_array($embedding) ? $embedding : null;
     }
 
-    public static function startSession(int $idTrack, int $idUser, int $idTest, array $detectors, ?array $embedding, ?string $referenceJpeg): array
+    public static function startSession(int $idTrack, int $idUser, int $idTest, array $detectors, ?array $embedding, ?string $referenceJpeg, ?string $idJpeg = null, array $checks = []): array
     {
         $now = self::now();
         // one live session per attempt: a restart supersedes any previous one
@@ -218,9 +233,10 @@ final class ProctorPro
         $dir = bin2hex(random_bytes(16));
         $csv = implode(',', self::cleanDetectors($detectors));
         $embeddingSql = $embedding ? "'" . json_encode(array_map('floatval', $embedding)) . "'" : 'NULL';
+        $checksSql = $checks ? "'" . sql_escape_string(json_encode($checks)) . "'" : 'NULL';
 
-        sql_query("INSERT INTO proctorpro_session (id_track, id_user, id_test, token, storage_dir, status, detectors, reference_embedding, started_at, last_heartbeat_at, violation_count, risk_score, merge_attempts)
-            VALUES ($idTrack, $idUser, $idTest, '$token', '$dir', 'active', '$csv', $embeddingSql, '$now', '$now', 0, 0, 0)");
+        sql_query("INSERT INTO proctorpro_session (id_track, id_user, id_test, token, storage_dir, status, detectors, reference_embedding, started_at, last_heartbeat_at, violation_count, risk_score, merge_attempts, checks)
+            VALUES ($idTrack, $idUser, $idTest, '$token', '$dir', 'active', '$csv', $embeddingSql, '$now', '$now', 0, 0, 0, $checksSql)");
         $session = self::findSession((int) sql_insert_id());
         if (!$session) {
             throw new \RuntimeException('Could not create the proctoring session');
@@ -229,6 +245,9 @@ final class ProctorPro
         self::ensureDir(self::dir($session) . '/chunks');
         if ($referenceJpeg !== null) {
             self::saveJpeg($referenceJpeg, self::dir($session) . '/reference.jpg');
+        }
+        if ($idJpeg !== null) {
+            self::saveJpeg($idJpeg, self::dir($session) . '/id.jpg');
         }
 
         \Events::trigger('proctorpro.session.started', ['session' => self::publicSession($session)]);
@@ -314,7 +333,9 @@ final class ProctorPro
             if ($jpeg !== null && $violationId > 0 && self::saveJpeg($jpeg, self::dir($session) . "/snap-$violationId.jpg")) {
                 sql_query("UPDATE proctorpro_violation SET snapshot = 'snap-$violationId.jpg' WHERE id = $violationId");
             }
-            sql_query("UPDATE proctorpro_session SET violation_count = violation_count + 1, risk_score = risk_score + $severity WHERE id = $id");
+            if ($severity > 0) {
+                sql_query("UPDATE proctorpro_session SET violation_count = violation_count + 1, risk_score = risk_score + $severity WHERE id = $id");
+            }
         }
 
         [$count] = sql_fetch_row(sql_query("SELECT COUNT(*) FROM proctorpro_violation WHERE session_id = $id AND severity >= 2")) ?: [0];
@@ -360,7 +381,7 @@ final class ProctorPro
         try {
             $groups = [];
             foreach (glob($dir . '/chunks/*-*-*.webm') ?: [] as $file) {
-                if (preg_match('/\/(screen|camera)-(\d{3})-(\d{6})\.webm$/', $file, $m)) {
+                if (preg_match('/\/(screen|camera|roomscan)-(\d{3})-(\d{6})\.webm$/', $file, $m)) {
                     $groups[$m[1] . '-' . $m[2]][(int) $m[3]] = $file;
                 }
             }
@@ -487,6 +508,102 @@ final class ProctorPro
             . '</p>';
     }
 
+    // ------------------------------------------------------------------ people
+
+    public static function personName(array $row): string
+    {
+        return trim(($row['firstname'] ?? '') . ' ' . ($row['lastname'] ?? '')) ?: ltrim((string) ($row['userid'] ?? ''), '/');
+    }
+
+    // --------------------------------------------------- decisions and appeals
+
+    /** Every decision is kept: the latest one is the session's current outcome. */
+    public static function decide(array $session, string $decision, string $notes, int $byUser): bool
+    {
+        if (!isset(self::DECISIONS[$decision])) {
+            return false;
+        }
+        $id = (int) $session['id'];
+        $notesSql = sql_escape_string(mb_substr(trim($notes), 0, 5000));
+        $ok = (bool) sql_query("INSERT INTO proctorpro_decision (session_id, decision, notes, decided_by, decided_at) VALUES ($id, '$decision', '$notesSql', $byUser, '" . self::now() . "')");
+        if ($ok) {
+            \Events::trigger('proctorpro.session.decided', ['session' => self::publicSession($session), 'decision' => $decision, 'notes' => $notes, 'decided_by' => $byUser]);
+        }
+
+        return $ok;
+    }
+
+    /** Newest first, with the reviewer's name. */
+    public static function decisions(int $sessionId): array
+    {
+        return self::rows("SELECT d.*, u.firstname, u.lastname, u.userid FROM proctorpro_decision d LEFT JOIN %adm_user u ON u.idst = d.decided_by WHERE d.session_id = $sessionId ORDER BY d.id DESC");
+    }
+
+    /** session id => its latest decision row, for a list of sessions */
+    public static function latestDecisions(array $sessionIds): array
+    {
+        $ids = implode(',', array_map('intval', $sessionIds)) ?: '0';
+        $latest = [];
+        foreach (self::rows("SELECT * FROM proctorpro_decision WHERE session_id IN ($ids) ORDER BY id ASC") as $row) {
+            $latest[(int) $row['session_id']] = $row;
+        }
+
+        return $latest;
+    }
+
+    public static function appeals(int $sessionId): array
+    {
+        return self::rows("SELECT a.*, u.firstname, u.lastname, u.userid FROM proctorpro_appeal a LEFT JOIN %adm_user u ON u.idst = a.responded_by WHERE a.session_id = $sessionId ORDER BY a.id DESC");
+    }
+
+    /** session id => number of open appeals */
+    public static function openAppeals(array $sessionIds): array
+    {
+        $ids = implode(',', array_map('intval', $sessionIds)) ?: '0';
+        $open = [];
+        foreach (self::rows("SELECT session_id, COUNT(*) AS n FROM proctorpro_appeal WHERE status = 'open' AND session_id IN ($ids) GROUP BY session_id") as $row) {
+            $open[(int) $row['session_id']] = (int) $row['n'];
+        }
+
+        return $open;
+    }
+
+    /** One appeal per session, by the learner it is about, once a decision exists. */
+    public static function submitAppeal(array $session, int $idUser, string $message): void
+    {
+        $id = (int) $session['id'];
+        $message = trim($message);
+        if ((int) $session['id_user'] !== $idUser) {
+            throw new \DomainException('Not your session');
+        }
+        if (!self::decisions($id)) {
+            throw new \InvalidArgumentException('This session has not been reviewed yet');
+        }
+        if (self::appeals($id)) {
+            throw new \InvalidArgumentException('An appeal was already submitted for this session');
+        }
+        if (mb_strlen($message) < 10 || mb_strlen($message) > 2000) {
+            throw new \InvalidArgumentException('Explain your appeal in 10 to 2000 characters');
+        }
+        $msg = sql_escape_string($message);
+        sql_query("INSERT INTO proctorpro_appeal (session_id, id_user, message, status, created_at) VALUES ($id, $idUser, '$msg', 'open', '" . self::now() . "')");
+        \Events::trigger('proctorpro.appeal.submitted', ['session' => self::publicSession($session), 'appeal' => ['message' => $message]]);
+    }
+
+    public static function answerAppeal(int $appealId, string $status, string $response, int $byUser): ?array
+    {
+        $appeal = sql_fetch_assoc(sql_query("SELECT * FROM proctorpro_appeal WHERE id = $appealId"));
+        if (!$appeal || !in_array($status, ['upheld', 'rejected'], true)) {
+            return null;
+        }
+        $resp = sql_escape_string(mb_substr(trim($response), 0, 5000));
+        sql_query("UPDATE proctorpro_appeal SET status = '$status', response = '$resp', responded_by = $byUser, responded_at = '" . self::now() . "' WHERE id = $appealId");
+        $session = self::findSession((int) $appeal['session_id']);
+        \Events::trigger('proctorpro.appeal.answered', ['session' => self::publicSession($session), 'appeal' => ['status' => $status, 'response' => $response]]);
+
+        return $session;
+    }
+
     // ------------------------------------------------------------------ review
 
     public static function sessionsForTrack(int $idTrack): array
@@ -536,6 +653,10 @@ final class ProctorPro
         'fullscreen' => 'Fullscreen enforcement',
         'monitors' => 'Extra monitor detection',
         'clipboard' => 'Block copy, paste and right click',
+        'idcheck' => 'Photo ID check (the ID photo must match the learner)',
+        'roomscan' => 'Room and desk scan (20 s recording before the exam)',
+        'gaze' => 'Looking away from the screen',
+        'talking' => 'Talking (voice detection, quieter than noise)',
     ];
 
     public static function assetUrl(string $file): string
@@ -621,6 +742,7 @@ final class ProctorPro
             'noiseThresholdDb' => (int) self::setting('noise_threshold_db', -35),
             'priorEmbedding' => self::firstEmbedding($idTrack),
             'maxAwaySeconds' => (int) self::setting('max_away_seconds', 0),
+            'breakMinutes' => (int) self::setting('break_minutes', 0),
             'userName' => trim($user->getFirstName() . ' ' . $user->getLastName()),
         ];
 
@@ -631,13 +753,53 @@ final class ProctorPro
             . '<div class="form-check"><input class="form-check-input" type="checkbox" id="proctorpro-consent">'
             . '<label class="form-check-label" for="proctorpro-consent">I have read the rules and agree that my camera, microphone and screen are recorded and reviewed for this test.</label></div>'
             . '<details class="proctorpro-privacy"><summary>How your data is handled</summary>' . self::privacyHtml() . '</details>'
+            . ((int) self::setting('break_minutes', 0) > 0 ? '<p class="proctorpro-note"><strong>Breaks:</strong> you may take breaks of up to ' . (int) self::setting('break_minutes', 0) . ((int) self::setting('break_minutes', 0) === 1 ? ' minute' : ' minutes') . ' in total with the <em>Take a break</em> button. Your test time keeps running during a break.</p>' : '')
             . '<p class="proctorpro-note"><strong>You need:</strong> a computer with one monitor, a webcam, a microphone, a stable internet connection and a recent Chrome, Edge or Firefox, in a quiet, well-lit room. Your browser asks for camera, microphone and screen access when you start.</p>'
             . '<div class="proctorpro-check"><button type="button" class="forma-button forma-button--light" id="proctorpro-check">Test my setup</button>'
             . '<span id="proctorpro-check-result" role="status"></span></div>'
+            . self::learnerOutcomesHtml($idTrack)
             . '</section>'
             // JSON_HEX_* keeps names and settings from closing the script element
             . '<script>window.ProctorProConfig = ' . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>'
             . '<script src="' . self::assetUrl('proctorpro.js') . '"></script>';
+    }
+
+    /** The learner's reviewed sessions of this attempt: decision, notes, and an appeal box. */
+    public static function learnerOutcomesHtml(int $idTrack): string
+    {
+        $sessions = self::sessionsForTrack($idTrack);
+        $latest = self::latestDecisions(array_column($sessions, 'id'));
+        if (!$latest) {
+            return '';
+        }
+        $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $html = '<div class="proctorpro-outcomes"><h4>Proctoring review results</h4><ul>';
+        foreach ($sessions as $index => $session) {
+            $decision = $latest[(int) $session['id']] ?? null;
+            if (!$decision) {
+                continue;
+            }
+            [$label, $tone] = self::DECISIONS[$decision['decision']];
+            $appeal = self::appeals((int) $session['id'])[0] ?? null;
+            $html .= '<li><p><strong>Session ' . (count($sessions) - $index) . '</strong> · ' . $e($session['started_at'])
+                . ' · <span class="badge text-bg-' . $tone . '">' . $label . '</span></p>'
+                . ($decision['notes'] !== '' && $decision['notes'] !== null ? '<p class="proctorpro-outcomes__notes">' . nl2br($e($decision['notes'])) . '</p>' : '');
+            if ($appeal) {
+                $html .= '<p class="proctorpro-outcomes__appeal">Your appeal: <em>' . ($appeal['status'] === 'open' ? 'waiting for a reviewer' : $e($appeal['status'])) . '</em>'
+                    . ($appeal['response'] ? '<br>Reviewer\'s answer: ' . nl2br($e($appeal['response'])) : '') . '</p>';
+            } else {
+                // no <form>: this sits inside the test's own form
+                $id = (int) $session['id'];
+                $html .= '<details class="proctorpro-appeal"><summary>Appeal this decision</summary>'
+                    . '<label class="form-label" for="pp-appeal-' . $id . '">Explain why the decision should be reviewed again</label>'
+                    . '<textarea class="form-control" id="pp-appeal-' . $id . '" rows="3" maxlength="2000"></textarea>'
+                    . '<button type="button" class="forma-button mt-2" data-appeal="' . $id . '">Send appeal</button>'
+                    . '<span class="proctorpro-appeal__status" role="status"></span></details>';
+            }
+            $html .= '</li>';
+        }
+
+        return $html . '</ul></div>';
     }
 
     // ----------------------------------------------------------------- helpers

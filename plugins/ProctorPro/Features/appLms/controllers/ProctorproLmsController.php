@@ -34,6 +34,7 @@ class ProctorproLmsController extends LmsController
             if ($idTrack <= 0 || (int) $owner !== $this->userId()) {
                 throw new InvalidArgumentException('Not your test attempt');
             }
+            // the test decides which checks run, not the browser
             $config = ProctorPro::testConfig((int) $idTest);
             if ($config === null) {
                 throw new InvalidArgumentException('This test is not proctored');
@@ -50,7 +51,21 @@ class ProctorproLmsController extends LmsController
                 $reference = is_string($body['reference'] ?? null) ? $body['reference'] : null;
             }
 
-            $session = ProctorPro::startSession($idTrack, $this->userId(), (int) $idTest, $config['detectors'], $embedding, $reference);
+            $idImage = null;
+            $checks = [];
+            if (in_array('idcheck', $config['detectors'], true)) {
+                $idImage = is_string($body['id_image'] ?? null) ? $body['id_image'] : null;
+                $similarity = $body['id_similarity'] ?? null;
+                if ($idImage === null || !is_numeric($similarity)) {
+                    throw new InvalidArgumentException('A photo ID check is required');
+                }
+                $checks['id_similarity'] = round(max(0, min(1, (float) $similarity)), 2);
+            }
+            if (in_array('roomscan', $config['detectors'], true)) {
+                $checks['room_scan'] = !empty($body['room_scan']);
+            }
+
+            $session = ProctorPro::startSession($idTrack, $this->userId(), (int) $idTest, $config['detectors'], $embedding, $reference, $idImage, $checks);
 
             return [
                 'session_id' => (int) $session['id'],
@@ -146,7 +161,8 @@ class ProctorproLmsController extends LmsController
         ];
 
         if ($idSession <= 0) {
-            $this->render('review', $data + ['sessions' => $sessions]);
+            $ids = array_column($sessions, 'id');
+            $this->render('review', $data + ['sessions' => $sessions, 'decisions' => ProctorPro::latestDecisions($ids), 'openAppeals' => ProctorPro::openAppeals($ids)]);
 
             return;
         }
@@ -162,6 +178,10 @@ class ProctorproLmsController extends LmsController
                     'media' => json_decode((string) $session['media'], true) ?: [],
                     'violations' => ProctorPro::violations((int) $session['id']),
                     'hasReference' => is_file(ProctorPro::dir($session) . '/reference.jpg'),
+                    'hasId' => is_file(ProctorPro::dir($session) . '/id.jpg'),
+                    'checks' => json_decode((string) $session['checks'], true) ?: [],
+                    'decisions' => ProctorPro::decisions((int) $session['id']),
+                    'appeals' => ProctorPro::appeals((int) $session['id']),
                 ]);
 
                 return;
@@ -170,13 +190,54 @@ class ProctorproLmsController extends LmsController
         echo getErrorUi('This proctoring session does not belong to this attempt.');
     }
 
+    /** Reviewer decision on a session (form post from the session page). */
+    public function decide()
+    {
+        $session = ProctorPro::findSession((int) ($_POST['id_session'] ?? 0));
+        $ok = $session && $_SERVER['REQUEST_METHOD'] === 'POST' && ProctorPro::canReview((int) $session['id_test'])
+            && ProctorPro::decide($session, (string) ($_POST['decision'] ?? ''), (string) ($_POST['notes'] ?? ''), $this->userId());
+        $this->backToSession($session, $ok);
+    }
+
+    /** Reviewer answer to a learner's appeal (form post from the session page). */
+    public function answerappeal()
+    {
+        $appeal = sql_fetch_assoc(sql_query('SELECT session_id FROM proctorpro_appeal WHERE id = ' . (int) ($_POST['id_appeal'] ?? 0)));
+        $session = $appeal ? ProctorPro::findSession((int) $appeal['session_id']) : null;
+        $ok = $session && $_SERVER['REQUEST_METHOD'] === 'POST' && ProctorPro::canReview((int) $session['id_test'])
+            && ProctorPro::answerAppeal((int) $_POST['id_appeal'], (string) ($_POST['status'] ?? ''), (string) ($_POST['response'] ?? ''), $this->userId()) !== null;
+        $this->backToSession($session, $ok);
+    }
+
+    /** Learner appeal against a decision (AJAX from the test intro page). */
+    public function appeal()
+    {
+        $this->handle(function () {
+            $this->guardRequest();
+            $body = $this->jsonBody();
+            $session = ProctorPro::findSession((int) ($body['session_id'] ?? 0));
+            if (!$session) {
+                throw new InvalidArgumentException('Unknown session');
+            }
+            ProctorPro::submitAppeal($session, $this->userId(), (string) ($body['message'] ?? ''));
+
+            return ['status' => 'open'];
+        });
+    }
+
+    private function backToSession(?array $session, bool $ok): void
+    {
+        $url = $session ? 'index.php?r=lms/proctorpro/review&id_track=' . (int) $session['id_track'] . '&id_session=' . (int) $session['id'] : 'index.php';
+        Util::jump_to($url . '&res=' . ($ok ? 'ok' : 'err'));
+    }
+
     /** Streams a recording, the enrolment photo or a violation snapshot, with Range support for seeking. */
     public function media()
     {
         $session = ProctorPro::findSession((int) \Tangerine365\lib\Get::req('session_id', DOTY_INT, 0));
         $file = (string) \Tangerine365\lib\Get::req('file', DOTY_STRING, '');
         if (!$session || !ProctorPro::canReview((int) $session['id_test'])
-            || !preg_match('/^((screen|camera)-\d{3}\.webm|reference\.jpg|snap-\d+\.jpg)$/', $file)) {
+            || !preg_match('/^((screen|camera|roomscan)-\d{3}\.webm|reference\.jpg|id\.jpg|snap-\d+\.jpg)$/', $file)) {
             http_response_code(404);
 
             return;

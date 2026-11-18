@@ -4039,6 +4039,100 @@ a:hover {
   color: var(--color-primary);
 }
 
+.yui-skin-sam .yui-pg-container,
+.yui-pg-container {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: normal !important;
+  color: #374151;
+}
+
+.yui-pg-container > * {
+  margin: 0 !important;
+}
+
+.yui-pg-container span.yui-pg-first,
+.yui-pg-container span.yui-pg-previous,
+.yui-pg-container span.yui-pg-next,
+.yui-pg-container span.yui-pg-last {
+  padding: 6px 8px;
+  color: #9ca3af;
+}
+
+.yui-pg-container a.yui-pg-first,
+.yui-pg-container a.yui-pg-previous,
+.yui-pg-container a.yui-pg-next,
+.yui-pg-container a.yui-pg-last {
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: #111827;
+  text-decoration: none;
+}
+
+.yui-pg-container a.yui-pg-first:hover,
+.yui-pg-container a.yui-pg-previous:hover,
+.yui-pg-container a.yui-pg-next:hover,
+.yui-pg-container a.yui-pg-last:hover {
+  background: #f3f4f6;
+  color: var(--color-primary);
+}
+
+.yui-pg-container .yui-pg-pages {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.yui-skin-sam .yui-pg-container .yui-pg-page,
+.yui-pg-container .yui-pg-page {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px !important;
+  line-height: 1 !important;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  color: #111827;
+  text-decoration: none;
+}
+
+.yui-pg-container a.yui-pg-page:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.yui-skin-sam .yui-pg-container .yui-pg-current-page,
+.yui-pg-container .yui-pg-current-page {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+
+.yui-pg-container .yui-pg-rpp-options {
+  height: 32px;
+  padding: 0 24px 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  background-color: #fff;
+}
+
+@media (max-width: 767px) {
+  .yui-pg-container {
+    justify-content: center;
+  }
+}
+
 .yui-skin-sam .yui-dt-editor,
 .yui-dt-editor {
   background: #fff !important;

@@ -430,8 +430,7 @@ body.theme-1gov #global_conf .tab-content .tab-pane h3 {
   border-bottom: 1px solid var(--og-border);
 }
 
-/* The system variable form includes an item ID in its action only when editing. */
-body.theme-1gov #systemVariableModal:has(#sysvariableForm[action*="&parent_id="]:not([action*="&id="])) #systemVariableModalTitle {
+body.theme-1gov #systemVariableModal #systemVariableModalTitle {
   color: var(--og-primary-foreground, #fff);
 }
 

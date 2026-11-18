@@ -135,7 +135,12 @@ function schedule_recipients($idrep)
     $user_select->show_orgchart_selector = true;
     $user_select->show_orgchart_simple_selector = false;
 
-    cout(getTitleArea($lang->def('_SCHEDULE')), 'content'); //add beck url
+    cout(getContentHeader($lang->def('_SCHEDULE'), [
+        ['label' => $lang->def('_REPORT'), 'url' => 'index.php?modname=report&amp;op=reportlist'],
+        ['label' => $lang->def('_SCHEDULE')],
+    ], null, [
+        ['label' => html_entity_decode($lang->def('_BACK'), ENT_QUOTES, 'UTF-8'), 'url' => $back_url, 'class' => 'forma-button forma-button-v1'],
+    ]), 'content');
     cout('<div class="std_block">', 'content');
 
     //$user_select->setPageTitle($page_title);
@@ -262,8 +267,13 @@ function schedule_set($idrep, $checkperm = 'mod')
     $body .= Form::closeForm();
 
     //output content
-    cout(getTitleArea($lang->def('_SCHEDULE')));
-    cout('<div class="std_block">');
+    cout(getContentHeader($lang->def('_SCHEDULE'), [
+        ['label' => $lang->def('_REPORT'), 'url' => 'index.php?modname=report&amp;op=reportlist'],
+        ['label' => $lang->def('_SCHEDULE')],
+    ], null, [
+        ['label' => html_entity_decode($lang->def('_BACK'), ENT_QUOTES, 'UTF-8'), 'url' => $back_url, 'class' => 'forma-button forma-button-v1'],
+    ]));
+    cout('<div class="std_block rpt-page sch-page">');
 
     cout($body);
 

@@ -17,6 +17,8 @@
   var HEARTBEAT_MS = 20000;
   var FACE_EVERY_MS = 2000;
   var COOLDOWN_MS = 10000;   // same violation type is not reported again within this window
+  var NOISE_WINDOW = 10;     // noise: the last 2 s ...
+  var NOISE_LOUD = 5;        // ... loud for at least half of it
   var FRAME = 'proctorpro-exam';
 
   var MESSAGES = {
@@ -132,6 +134,7 @@
       if (i === steps.length - 1 && has('fullscreen') && document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(function () {});
       }
+      if (i === steps.length - 1 && has('noise')) audioContext();
       Promise.resolve().then(steps[i].run).then(function () {
         if (++i < steps.length) show(); else dlg.close();
       }).catch(function (err) {
@@ -151,7 +154,8 @@
   function enableCamera() {
     return navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: has('camera') || has('noise')
+      // raw microphone: the browser's noise suppression and gain control would hide the noise we measure
+      audio: has('camera') || has('noise') ? { echoCancellation: true, noiseSuppression: false, autoGainControl: false } : false
     }).then(function (stream) {
       S.camera = stream;
       S.preview.srcObject = stream;
@@ -515,26 +519,44 @@
     })();
   }
 
+  /** The context must be created (or resumed) inside a click, or Chrome keeps it suspended and it hears silence. */
+  function audioContext() {
+    if (!S.audio || S.audio.state === 'closed') S.audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (S.audio.state === 'suspended') S.audio.resume().catch(function () {});
+    return S.audio;
+  }
+
+  /**
+   * Loud in at least NOISE_LOUD of the last NOISE_WINDOW samples (200 ms each): speech has gaps between
+   * words, so a run of consecutive loud samples would almost never happen while someone talks.
+   */
   function listenNoise() {
     var track = S.camera && S.camera.getAudioTracks()[0];
     if (!track) return;
-    if (S.audio) S.audio.close();
-    var ctx = S.audio = new (window.AudioContext || window.webkitAudioContext)();
+    var ctx = audioContext();
+    if (S.noiseSource) S.noiseSource.disconnect(); // a reconnected microphone replaces the old one
     var analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
-    ctx.createMediaStreamSource(new MediaStream([track])).connect(analyser);
+    S.noiseSource = ctx.createMediaStreamSource(new MediaStream([track]));
+    S.noiseSource.connect(analyser);
     var samples = new Float32Array(analyser.fftSize);
-    var loud = 0;
-    var timer = setInterval(function () {
-      if (ctx.state === 'closed') { clearInterval(timer); return; }
+    var recent = [];
+    clearInterval(S.noiseTimer);
+    S.noiseTimer = setInterval(function () {
+      if (ctx.state === 'closed') { clearInterval(S.noiseTimer); return; }
+      if (ctx.state === 'suspended') { ctx.resume().catch(function () {}); return; }
       analyser.getFloatTimeDomainData(samples);
       var sum = 0;
       for (var i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
-      var db = 20 * Math.log10(Math.sqrt(sum / samples.length) || 1e-8);
-      loud = db > C.noiseThresholdDb ? loud + 1 : 0;
-      if (loud === 8) report('NOISE', 'level ' + Math.round(db) + ' dBFS'); // about 1.6 s of sustained sound
+      recent.push(20 * Math.log10(Math.sqrt(sum / samples.length) || 1e-8));
+      if (recent.length > NOISE_WINDOW) recent.shift();
+      var loud = recent.filter(function (db) { return db > C.noiseThresholdDb; }).length;
+      if (loud >= NOISE_LOUD) {
+        report('NOISE', 'peak ' + Math.round(Math.max.apply(null, recent)) + ' dBFS');
+        recent = [];
+      }
     }, 200);
-    S.timers.push(timer);
+    S.timers.push(S.noiseTimer);
   }
 
   function snapshot() {

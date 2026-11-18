@@ -19,9 +19,16 @@ function ok($c, $m) { echo ($c ? 'PASS ' : 'FAIL ') . $m . "\n"; if (!$c) $GLOBA
 [$idTrack, $idUser, $idTest] = sql_fetch_row(sql_query('SELECT idTrack, idUser, idTest FROM %lms_testtrack ORDER BY idTrack DESC LIMIT 1')) ?: [0, 0, 0];
 if (!$idTrack) { echo "no testtrack rows to test with\n"; exit; }
 $hadConfig = sql_num_rows(sql_query("SELECT 1 FROM proctorpro_test WHERE id_test = $idTest")) > 0;
-ok(ProctorPro::saveTestConfig($idTest, true, ['screen', 'camera', 'bogus', 'noise'], 2), 'save test config');
+$hadRow = ProctorPro::testRow($idTest);
+ok(ProctorPro::saveTestConfig($idTest, true, true, ['clipboard'], 9), 'save test config (global mode)');
 $cfg = ProctorPro::testConfig($idTest);
-ok($cfg['detectors'] === ['screen', 'camera', 'noise'] && $cfg['auto_submit_after'] === 2, 'detectors whitelisted, threshold stored');
+ok($cfg['use_defaults'] && $cfg['detectors'] === ProctorPro::globalDefaults()['detectors'], 'global mode uses the global defaults, not the stored custom values');
+$norm = ProctorPro::normaliseGlobalSettings(['default_detectors' => ['tab', 'evil'], 'face_match_threshold' => '5', 'noise_threshold_db' => 'x', 'ffmpeg_path' => '/usr/bin/ffmpeg; rm -rf /', 'default_auto_submit_after' => '-4']);
+ok($norm['ProctorPro_default_detectors'] === 'tab' && $norm['ProctorPro_face_match_threshold'] === '0.9' && $norm['ProctorPro_noise_threshold_db'] === '-35'
+    && $norm['ProctorPro_ffmpeg_path'] === '' && $norm['ProctorPro_default_auto_submit_after'] === '0', 'global settings validated and clamped');
+ok(ProctorPro::saveTestConfig($idTest, true, false, ['screen', 'camera', 'bogus', 'noise'], 2), 'save test config (custom mode)');
+$cfg = ProctorPro::testConfig($idTest);
+ok(!$cfg['use_defaults'] && $cfg['detectors'] === ['screen', 'camera', 'noise'] && $cfg['auto_submit_after'] === 2, 'custom mode: detectors whitelisted, threshold stored');
 
 $emb = array_fill(0, 128, 0.1);
 $jpeg = 'data:image/jpeg;base64,' . base64_encode("\xFF\xD8\xFF\xE0" . str_repeat('x', 100));
@@ -84,5 +91,9 @@ foreach ([$s, $s2] as $x) {
     sql_query('DELETE FROM proctorpro_violation WHERE session_id = ' . (int) $x['id']);
     sql_query('DELETE FROM proctorpro_session WHERE id = ' . (int) $x['id']);
 }
-if (!$hadConfig) sql_query("DELETE FROM proctorpro_test WHERE id_test = $idTest");
+if (!$hadConfig) {
+    sql_query("DELETE FROM proctorpro_test WHERE id_test = $idTest");
+} else {
+    ProctorPro::saveTestConfig($idTest, (bool) $hadRow['enabled'], (bool) $hadRow['use_defaults'], explode(',', $hadRow['detectors']), (int) $hadRow['auto_submit_after']);
+}
 echo empty($GLOBALS['fail']) ? "ALL PASSED\n" : "SOME FAILED\n";

@@ -67,36 +67,76 @@ final class ProctorPro
         return $value === '' || $value === null ? $default : $value;
     }
 
-    /** Per-test configuration, or null when the test is not proctored by this plugin. */
+    /** Global defaults (Admin > E-Learning > ProctorPro), used by tests set to "use the global settings". */
+    public static function globalDefaults(): array
+    {
+        return [
+            'detectors' => self::cleanDetectors(explode(',', (string) self::setting('default_detectors', implode(',', self::DETECTORS)))),
+            'auto_submit_after' => max(0, (int) self::setting('default_auto_submit_after', 0)),
+        ];
+    }
+
+    /** The stored row of a test (custom values are kept even while the test uses the global defaults). */
+    public static function testRow(int $idTest): ?array
+    {
+        $row = $idTest > 0 ? sql_fetch_assoc(sql_query('SELECT enabled, use_defaults, detectors, auto_submit_after FROM proctorpro_test WHERE id_test = ' . $idTest)) : null;
+
+        return $row ?: null;
+    }
+
+    /** Effective configuration of a test, or null when the test is not proctored by this plugin. */
     public static function testConfig(int $idTest): ?array
     {
-        if ($idTest <= 0) {
-            return null;
-        }
-        $row = sql_fetch_assoc(sql_query('SELECT enabled, detectors, auto_submit_after FROM proctorpro_test WHERE id_test = ' . $idTest));
+        $row = self::testRow($idTest);
         if (!$row || !(int) $row['enabled']) {
             return null;
         }
+        if ((int) $row['use_defaults']) {
+            return ['use_defaults' => true] + self::globalDefaults();
+        }
 
         return [
+            'use_defaults' => false,
             'detectors' => self::cleanDetectors(explode(',', (string) $row['detectors'])),
             'auto_submit_after' => max(0, (int) $row['auto_submit_after']),
         ];
     }
 
-    public static function saveTestConfig(int $idTest, bool $enabled, array $detectors, int $autoSubmitAfter): bool
+    public static function saveTestConfig(int $idTest, bool $enabled, bool $useDefaults, array $detectors, int $autoSubmitAfter): bool
     {
         if ($idTest <= 0) {
             return false;
         }
+        $enabled = (int) $enabled;
+        $useDefaults = (int) $useDefaults;
         $csv = implode(',', self::cleanDetectors($detectors));
-        $auto = max(0, $autoSubmitAfter);
-        $exists = sql_num_rows(sql_query('SELECT 1 FROM proctorpro_test WHERE id_test = ' . $idTest)) > 0;
-        $sql = $exists
-            ? "UPDATE proctorpro_test SET enabled = " . (int) $enabled . ", detectors = '$csv', auto_submit_after = $auto WHERE id_test = $idTest"
-            : "INSERT INTO proctorpro_test (id_test, enabled, detectors, auto_submit_after) VALUES ($idTest, " . (int) $enabled . ", '$csv', $auto)";
+        $auto = max(0, min(999, $autoSubmitAfter));
+        $sql = self::testRow($idTest)
+            ? "UPDATE proctorpro_test SET enabled = $enabled, use_defaults = $useDefaults, detectors = '$csv', auto_submit_after = $auto WHERE id_test = $idTest"
+            : "INSERT INTO proctorpro_test (id_test, enabled, use_defaults, detectors, auto_submit_after) VALUES ($idTest, $enabled, $useDefaults, '$csv', $auto)";
 
         return (bool) sql_query($sql);
+    }
+
+    /**
+     * Validated values for every ProctorPro setting, keyed by setting name, from the admin form.
+     * Out-of-range numbers fall back to safe bounds instead of failing the whole save.
+     */
+    public static function normaliseGlobalSettings(array $in): array
+    {
+        $threshold = is_numeric($in['face_match_threshold'] ?? null) ? (float) $in['face_match_threshold'] : 0.5;
+        $noise = is_numeric($in['noise_threshold_db'] ?? null) ? (int) $in['noise_threshold_db'] : -35;
+        $ffmpeg = trim((string) ($in['ffmpeg_path'] ?? ''));
+
+        return [
+            'ProctorPro_rules' => (string) ($in['rules'] ?? ''),
+            'ProctorPro_default_detectors' => implode(',', self::cleanDetectors((array) ($in['default_detectors'] ?? []))),
+            'ProctorPro_default_auto_submit_after' => (string) max(0, min(999, (int) ($in['default_auto_submit_after'] ?? 0))),
+            'ProctorPro_face_match_threshold' => (string) round(max(0.3, min(0.9, $threshold)), 2),
+            'ProctorPro_noise_threshold_db' => (string) max(-60, min(-10, $noise)),
+            // a path to an executable only: it is run by the server
+            'ProctorPro_ffmpeg_path' => preg_match('#^/[A-Za-z0-9._/-]+$#', $ffmpeg) ? $ffmpeg : '',
+        ];
     }
 
     public static function cleanDetectors(array $detectors): array
@@ -444,23 +484,54 @@ final class ProctorPro
         return $file !== '' && is_file($path) ? $url . '?v=' . filemtime($path) : $url;
     }
 
+    /** Checkbox list of the checks, shared by the admin page and the test options. */
+    public static function detectorChecklist(string $name, array $selected, string $idPrefix): string
+    {
+        $html = '';
+        foreach (self::DETECTOR_LABELS as $key => $label) {
+            $id = $idPrefix . $key;
+            $html .= '<div class="form-check"><input class="form-check-input" type="checkbox" name="' . $name . '[]" id="' . $id . '" value="' . $key . '"'
+                . (in_array($key, $selected, true) ? ' checked' : '') . '><label class="form-check-label" for="' . $id . '">' . $label . '</label></div>';
+        }
+
+        return $html;
+    }
+
+    public static function describe(array $config): string
+    {
+        $auto = (int) $config['auto_submit_after'];
+
+        return count($config['detectors']) . ' of ' . count(self::DETECTORS) . ' checks, '
+            . ($auto > 0 ? "auto-submit after $auto violations" : 'no auto-submit');
+    }
+
     /** Proctoring section of the test options form. */
     public static function optionsHtml(int $idTest): string
     {
-        $config = self::testConfig($idTest);
-        $detectors = $config['detectors'] ?? self::DETECTORS;
-        $html = '<hr class="my-4 border-light-subtle"><div class="form-section-header mb-3"><h4 class="form-section-title mb-1">Proctoring (ProctorPro)</h4></div>'
-            . '<input type="hidden" name="proctorpro_form" value="1">'
-            . '<div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="proctorpro_enabled" id="proctorpro_enabled" value="1"' . ($config ? ' checked' : '') . '>'
-            . '<label class="form-check-label fw-semibold" for="proctorpro_enabled">Proctor this test</label></div>'
-            . '<fieldset class="mb-3 ms-4"><legend class="fs-6">Checks</legend>';
-        foreach (self::DETECTOR_LABELS as $key => $label) {
-            $html .= '<div class="form-check"><input class="form-check-input" type="checkbox" name="proctorpro_detectors[]" id="proctorpro_d_' . $key . '" value="' . $key . '"'
-                . (in_array($key, $detectors, true) ? ' checked' : '') . '><label class="form-check-label" for="proctorpro_d_' . $key . '">' . $label . '</label></div>';
-        }
+        $row = self::testRow($idTest);
+        $global = self::globalDefaults();
+        $enabled = $row && (int) $row['enabled'];
+        $useDefaults = !$row || (int) $row['use_defaults'];
+        // custom values start from the global ones until the test has its own
+        $detectors = $row && !(int) $row['use_defaults'] ? self::cleanDetectors(explode(',', (string) $row['detectors'])) : $global['detectors'];
+        $auto = $row && !(int) $row['use_defaults'] ? (int) $row['auto_submit_after'] : $global['auto_submit_after'];
 
-        return $html . '</fieldset><div class="mb-3 ms-4"><label class="form-label" for="proctorpro_auto_submit_after">Submit the test automatically after this many medium or high violations (0 = never)</label>'
-            . '<input class="form-control" style="max-width:10rem" type="number" min="0" max="999" name="proctorpro_auto_submit_after" id="proctorpro_auto_submit_after" value="' . (int) ($config['auto_submit_after'] ?? 0) . '"></div>';
+        return '<hr class="my-4 border-light-subtle"><div class="form-section-header mb-3"><h4 class="form-section-title mb-1">Proctoring (ProctorPro)</h4></div>'
+            . '<input type="hidden" name="proctorpro_form" value="1">'
+            . '<div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="proctorpro_enabled" id="proctorpro_enabled" value="1"' . ($enabled ? ' checked' : '') . '>'
+            . '<label class="form-check-label fw-semibold" for="proctorpro_enabled">Proctor this test</label></div>'
+            . '<fieldset class="mb-3 ms-4" id="proctorpro-settings"><legend class="fs-6">Settings</legend>'
+            . '<div class="form-check"><input class="form-check-input" type="radio" name="proctorpro_mode" id="proctorpro_mode_global" value="global"' . ($useDefaults ? ' checked' : '') . '>'
+            . '<label class="form-check-label" for="proctorpro_mode_global">Use the global ProctorPro settings <span class="text-muted">(' . self::describe($global) . ')</span></label></div>'
+            . '<div class="form-check"><input class="form-check-input" type="radio" name="proctorpro_mode" id="proctorpro_mode_custom" value="custom"' . ($useDefaults ? '' : ' checked') . '>'
+            . '<label class="form-check-label" for="proctorpro_mode_custom">Use custom settings for this test</label></div>'
+            . '<fieldset class="mt-2 ms-4" id="proctorpro-custom"' . ($useDefaults ? ' hidden' : '') . '><legend class="fs-6">Checks for this test</legend>'
+            . self::detectorChecklist('proctorpro_detectors', $detectors, 'proctorpro_d_')
+            . '<div class="mt-2"><label class="form-label" for="proctorpro_auto_submit_after">Submit the test automatically after this many medium or high violations (0 = never)</label>'
+            . '<input class="form-control" style="max-width:10rem" type="number" min="0" max="999" name="proctorpro_auto_submit_after" id="proctorpro_auto_submit_after" value="' . $auto . '"></div>'
+            . '</fieldset></fieldset>'
+            . '<script>document.querySelectorAll(\'input[name="proctorpro_mode"]\').forEach(function (r) { r.addEventListener(\'change\', function () {'
+            . ' document.getElementById(\'proctorpro-custom\').hidden = document.getElementById(\'proctorpro_mode_global\').checked; }); });</script>';
     }
 
     /** Rules, consent and the browser runtime on the test intro page. */

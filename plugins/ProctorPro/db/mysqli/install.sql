@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS proctorpro_test (
     id_test INT NOT NULL PRIMARY KEY,
     enabled TINYINT NOT NULL DEFAULT 0,
+    use_defaults TINYINT NOT NULL DEFAULT 0,
     detectors VARCHAR(255) NOT NULL DEFAULT '',
     auto_submit_after INT NOT NULL DEFAULT 0
 );

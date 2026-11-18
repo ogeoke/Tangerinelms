@@ -26,6 +26,7 @@ Events::listen('lms.defmodality.updated', static function ($event): void {
         ProctorPro::saveTestConfig(
             (int) $event->getArgument('idTest'),
             !empty($_POST['proctorpro_enabled']),
+            ($_POST['proctorpro_mode'] ?? 'global') !== 'custom',
             (array) ($_POST['proctorpro_detectors'] ?? []),
             (int) ($_POST['proctorpro_auto_submit_after'] ?? 0)
         );

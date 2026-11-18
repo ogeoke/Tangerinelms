@@ -1170,6 +1170,11 @@ class Layout
         $totalNotifications++;
     }
 
+    // plugins add their own items (<li> markup) and how many of them are unread
+    $pluginNotifications = Events::trigger('core.notifications.collect', ['html' => '', 'count' => 0]);
+    $pluginNotificationHtml = (string) ($pluginNotifications['html'] ?? '');
+    $totalNotifications += (int) ($pluginNotifications['count'] ?? 0);
+
         $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute"></span>' : '';
 
         // 1Gov: with nothing to show the menu used to open as a tall empty panel; say so instead
@@ -1203,6 +1208,7 @@ class Layout
             <ul class="menu sm-scrol">
               {$certNotification}
               {$courseApprovalNotification}
+              {$pluginNotificationHtml}
               {$emptyNotification}
             </ul>
           </li>

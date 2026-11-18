@@ -53,6 +53,7 @@ class ProctorproAlmsController extends AlmsController
             'retentionDays' => (int) ProctorPro::setting('retention_days', 0),
             'maxAwaySeconds' => (int) ProctorPro::setting('max_away_seconds', 0),
             'breakMinutes' => (int) ProctorPro::setting('break_minutes', 0),
+            'notifyMin' => (int) ProctorPro::setting('notify_min_violations', 1),
             'canEdit' => $this->can('mod'),
             'stats' => ['tests' => (int) $tests, 'custom' => (int) $custom, 'sessions' => (int) $sessions, 'flagged' => (int) $flagged],
         ]);

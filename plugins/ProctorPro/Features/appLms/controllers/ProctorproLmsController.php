@@ -172,6 +172,7 @@ class ProctorproLmsController extends LmsController
             if ((int) $session['id'] === $idSession) {
                 // the recording is assembled only when someone opens this session
                 $session = ProctorPro::finalize($session);
+                ProctorPro::markNotificationsRead($this->userId(), (int) $session['id']);
                 $this->render('session', $data + [
                     'number' => count($sessions) - $index,
                     'session' => $session,

@@ -24,6 +24,9 @@
                 <key id="configuration&amp;_PROCTORPRO_DEFAULT_AUTO_SUBMIT_AFTER" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Default auto-submit after this many medium or high violations (0 = never)]]></key>
                 <key id="configuration&amp;_PROCTORPRO_PRIVACY_NOTICE" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Privacy notice shown to learners]]></key>
                 <key id="configuration&amp;_PROCTORPRO_RETENTION_DAYS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Delete recordings after (days, 0 = keep)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_NOTIFY_EMAIL" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Email alerts for flagged attempts (1 = on)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_NOTIFY_APP" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[In-app alerts for flagged attempts (1 = on)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_NOTIFY_MIN_VIOLATIONS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Flag an attempt from this many medium or high violations]]></key>
                 <key id="configuration&amp;_PROCTORPRO_BREAK_MINUTES" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Break time allowed per exam (minutes, 0 = no breaks)]]></key>
                 <key id="configuration&amp;_PROCTORPRO_MAX_AWAY_SECONDS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Submit when out of camera view for (seconds, 0 = never)]]></key>
             </module>

@@ -103,13 +103,15 @@ final class ProctorPro
         return [
             'detectors' => self::cleanDetectors(explode(',', (string) self::setting('default_detectors', implode(',', self::DETECTORS)))),
             'auto_submit_after' => max(0, (int) self::setting('default_auto_submit_after', 0)),
+            'notify_email' => (bool) (int) self::setting('notify_email', 0),
+            'notify_app' => (bool) (int) self::setting('notify_app', 0),
         ];
     }
 
     /** The stored row of a test (custom values are kept even while the test uses the global defaults). */
     public static function testRow(int $idTest): ?array
     {
-        $row = $idTest > 0 ? sql_fetch_assoc(sql_query('SELECT enabled, use_defaults, detectors, auto_submit_after FROM proctorpro_test WHERE id_test = ' . $idTest)) : null;
+        $row = $idTest > 0 ? sql_fetch_assoc(sql_query('SELECT enabled, use_defaults, detectors, auto_submit_after, notify_email, notify_app FROM proctorpro_test WHERE id_test = ' . $idTest)) : null;
 
         return $row ?: null;
     }
@@ -129,10 +131,12 @@ final class ProctorPro
             'use_defaults' => false,
             'detectors' => self::cleanDetectors(explode(',', (string) $row['detectors'])),
             'auto_submit_after' => max(0, (int) $row['auto_submit_after']),
+            'notify_email' => (bool) (int) $row['notify_email'],
+            'notify_app' => (bool) (int) $row['notify_app'],
         ];
     }
 
-    public static function saveTestConfig(int $idTest, bool $enabled, bool $useDefaults, array $detectors, int $autoSubmitAfter): bool
+    public static function saveTestConfig(int $idTest, bool $enabled, bool $useDefaults, array $detectors, int $autoSubmitAfter, bool $notifyEmail = false, bool $notifyApp = false): bool
     {
         if ($idTest <= 0) {
             return false;
@@ -141,9 +145,11 @@ final class ProctorPro
         $useDefaults = (int) $useDefaults;
         $csv = implode(',', self::cleanDetectors($detectors));
         $auto = max(0, min(999, $autoSubmitAfter));
+        $email = (int) $notifyEmail;
+        $app = (int) $notifyApp;
         $sql = self::testRow($idTest)
-            ? "UPDATE proctorpro_test SET enabled = $enabled, use_defaults = $useDefaults, detectors = '$csv', auto_submit_after = $auto WHERE id_test = $idTest"
-            : "INSERT INTO proctorpro_test (id_test, enabled, use_defaults, detectors, auto_submit_after) VALUES ($idTest, $enabled, $useDefaults, '$csv', $auto)";
+            ? "UPDATE proctorpro_test SET enabled = $enabled, use_defaults = $useDefaults, detectors = '$csv', auto_submit_after = $auto, notify_email = $email, notify_app = $app WHERE id_test = $idTest"
+            : "INSERT INTO proctorpro_test (id_test, enabled, use_defaults, detectors, auto_submit_after, notify_email, notify_app) VALUES ($idTest, $enabled, $useDefaults, '$csv', $auto, $email, $app)";
 
         return (bool) sql_query($sql);
     }
@@ -171,6 +177,9 @@ final class ProctorPro
             // 0 = never; otherwise at least 10 s so a brief glance away cannot end an exam
             'ProctorPro_max_away_seconds' => (string) (($away = (int) ($in['max_away_seconds'] ?? 0)) > 0 ? max(10, min(600, $away)) : 0),
             'ProctorPro_break_minutes' => (string) max(0, min(120, (int) ($in['break_minutes'] ?? 0))),
+            'ProctorPro_notify_email' => empty($in['notify_email']) ? '0' : '1',
+            'ProctorPro_notify_app' => empty($in['notify_app']) ? '0' : '1',
+            'ProctorPro_notify_min_violations' => (string) max(1, min(999, (int) ($in['notify_min_violations'] ?? 1))),
         ];
     }
 
@@ -267,7 +276,106 @@ final class ProctorPro
         $done = sql_query("UPDATE proctorpro_session SET status = '$status', end_reason = '$reason', ended_at = '" . self::now() . "' WHERE id = " . (int) $session['id'] . " AND status = 'active'");
         if ($done && sql_affected_rows() > 0) {
             \Events::trigger('proctorpro.session.ended', ['session' => self::publicSession($session), 'reason' => $reason]);
+            try {
+                self::notifyIfFlagged(self::findSession((int) $session['id']));
+            } catch (\Throwable $e) {
+                error_log('ProctorPro: flag notification failed: ' . $e->getMessage()); // never blocks ending the exam
+            }
         }
+    }
+
+    // ------------------------------------------------------------------ alerts
+
+    /**
+     * Medium/high violation count of a session and whether it counts as flagged: auto-submitted, or at
+     * least ProctorPro_notify_min_violations medium/high violations.
+     */
+    public static function flagSummary(array $session): array
+    {
+        $id = (int) $session['id'];
+        [$count] = sql_fetch_row(sql_query("SELECT COUNT(*) FROM proctorpro_violation WHERE session_id = $id AND severity >= 2")) ?: [0];
+        $count = (int) $count;
+        $min = max(1, (int) self::setting('notify_min_violations', 1));
+
+        return ['count' => $count, 'flagged' => $session['end_reason'] === 'auto_submitted' || $count >= $min];
+    }
+
+    /** Course teachers and course administrators of every course containing the test (not the learner). */
+    public static function courseStaff(int $idTest, int $exceptUser = 0): array
+    {
+        return self::rows("SELECT DISTINCT u.idst, u.email, u.firstname, u.lastname, u.userid FROM %lms_courseuser cu JOIN %adm_user u ON u.idst = cu.idUser
+            WHERE cu.idCourse IN (SELECT idCourse FROM %lms_organization WHERE objectType = 'test' AND idResource = $idTest)
+              AND cu.level >= 6 AND u.idst <> $exceptUser");
+    }
+
+    /** Email and/or bell notification to the course staff when a finished session is flagged. Returns the recipients. */
+    public static function notifyIfFlagged(?array $session): array
+    {
+        if (!$session) {
+            return [];
+        }
+        $config = self::testConfig((int) $session['id_test']);
+        $summary = self::flagSummary($session);
+        if (!$config || !$summary['flagged'] || (empty($config['notify_email']) && empty($config['notify_app']))) {
+            return [];
+        }
+        $staff = self::courseStaff((int) $session['id_test'], (int) $session['id_user']);
+        if (!$staff) {
+            return [];
+        }
+
+        $learnerRow = sql_fetch_assoc(sql_query('SELECT firstname, lastname, userid FROM %adm_user WHERE idst = ' . (int) $session['id_user'])) ?: [];
+        $learner = self::personName($learnerRow);
+        [$test] = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int) $session['id_test'])) ?: [''];
+        [$outcome] = self::outcome($session);
+        $url = Get::abs_path('lms') . 'index.php?r=lms/proctorpro/review&id_track=' . (int) $session['id_track'] . '&id_session=' . (int) $session['id'];
+        $title = "$learner · $test: {$summary['count']} violations"; // shown under 'Flagged proctored attempts' in the bell
+
+        if (!empty($config['notify_app'])) {
+            $titleSql = sql_escape_string(mb_substr($title, 0, 255));
+            $now = self::now();
+            foreach ($staff as $person) {
+                sql_query('INSERT INTO proctorpro_notification (id_user, session_id, title, created_at) VALUES (' . (int) $person['idst'] . ', ' . (int) $session['id'] . ", '$titleSql', '$now')");
+            }
+        }
+
+        if (!empty($config['notify_email'])) {
+            $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+            $rows = '';
+            foreach (self::rows('SELECT type, COUNT(*) AS n FROM proctorpro_violation WHERE session_id = ' . (int) $session['id'] . ' AND severity > 0 GROUP BY type ORDER BY n DESC') as $v) {
+                $rows .= '<tr><td style="padding:4px 12px 4px 0;">' . $e(ucfirst(strtolower(str_replace('_', ' ', $v['type'])))) . '</td><td style="padding:4px 0;"><strong>' . (int) $v['n'] . '</strong></td></tr>';
+            }
+            $body = '<p>A proctored test attempt needs your review.</p>'
+                . '<table style="border-collapse:collapse;margin:0 0 12px;">'
+                . '<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Learner</td><td>' . $e($learner) . '</td></tr>'
+                . '<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Test</td><td>' . $e($test) . '</td></tr>'
+                . '<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Outcome</td><td>' . $e($outcome) . '</td></tr>'
+                . '<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Risk score</td><td>' . (int) $session['risk_score'] . '</td></tr></table>'
+                . ($rows ? '<p style="margin:0 0 4px;"><strong>Violations</strong></p><table style="border-collapse:collapse;margin:0 0 16px;">' . $rows . '</table>' : '')
+                . '<p><a href="' . $e($url) . '" style="display:inline-block;padding:10px 16px;border-radius:6px;background:#15803d;color:#ffffff;font-weight:600;text-decoration:none;">Review the session</a></p>';
+            $emails = array_values(array_filter(array_column($staff, 'email'), static fn ($m) => filter_var($m, FILTER_VALIDATE_EMAIL)));
+            if ($emails) {
+                // one message per person: staff do not see each other's addresses
+                foreach ($emails as $email) {
+                    \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$email], 'Proctoring alert: ' . $learner . ' · ' . $test, $body);
+                }
+            }
+        }
+        \Events::trigger('proctorpro.session.flagged', ['session' => self::publicSession($session), 'count' => $summary['count'], 'recipients' => array_column($staff, 'idst')]);
+
+        return $staff;
+    }
+
+    /** Unread flag notifications of a user, newest first, for the header bell. */
+    public static function unreadNotifications(int $idUser): array
+    {
+        return self::rows("SELECT n.*, s.id_track FROM proctorpro_notification n JOIN proctorpro_session s ON s.id = n.session_id
+            WHERE n.id_user = $idUser AND n.read_at IS NULL ORDER BY n.id DESC LIMIT 10");
+    }
+
+    public static function markNotificationsRead(int $idUser, int $sessionId): void
+    {
+        sql_query("UPDATE proctorpro_notification SET read_at = '" . self::now() . "' WHERE id_user = $idUser AND session_id = $sessionId AND read_at IS NULL");
     }
 
     // ----------------------------------------------------------------- uploads
@@ -632,13 +740,12 @@ final class ProctorPro
         if (in_array($user->getUserLevelId(), [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], true)) {
             return true;
         }
-        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
-        $idCourse = (int) $session->get('idCourse');
-        if ($idCourse <= 0 || (int) $session->get('levelCourse') < 4) {
-            return false;
-        }
+        // tutor level or above in a course that contains the test (from the database, so links in
+        // emails and notifications work without entering the course first)
+        $idUser = (int) $user->getIdSt();
 
-        return sql_num_rows(sql_query("SELECT 1 FROM %lms_organization WHERE objectType = 'test' AND idResource = $idTest AND idCourse = $idCourse")) > 0;
+        return sql_num_rows(sql_query("SELECT 1 FROM %lms_courseuser cu JOIN %lms_organization o ON o.idCourse = cu.idCourse
+            WHERE cu.idUser = $idUser AND cu.level >= 4 AND o.objectType = 'test' AND o.idResource = $idTest")) > 0;
     }
 
     // -------------------------------------------------------------------- html
@@ -695,8 +802,11 @@ final class ProctorPro
     {
         $auto = (int) $config['auto_submit_after'];
 
+        $alerts = array_filter(['email' => !empty($config['notify_email']), 'in-app' => !empty($config['notify_app'])]);
+
         return count($config['detectors']) . ' of ' . count(self::DETECTORS) . ' checks, '
-            . ($auto > 0 ? "auto-submit after $auto violations" : 'no auto-submit');
+            . ($auto > 0 ? "auto-submit after $auto violations" : 'no auto-submit')
+            . ($alerts ? ', ' . implode(' and ', array_keys($alerts)) . ' alerts' : '');
     }
 
     /** Proctoring section of the test options form. */
@@ -709,6 +819,8 @@ final class ProctorPro
         // custom values start from the global ones until the test has its own
         $detectors = $row && !(int) $row['use_defaults'] ? self::cleanDetectors(explode(',', (string) $row['detectors'])) : $global['detectors'];
         $auto = $row && !(int) $row['use_defaults'] ? (int) $row['auto_submit_after'] : $global['auto_submit_after'];
+        $notifyEmail = $row && !(int) $row['use_defaults'] ? (int) $row['notify_email'] : (int) $global['notify_email'];
+        $notifyApp = $row && !(int) $row['use_defaults'] ? (int) $row['notify_app'] : (int) $global['notify_app'];
 
         return '<hr class="my-4 border-light-subtle"><div class="form-section-header mb-3"><h4 class="form-section-title mb-1">Proctoring (ProctorPro)</h4></div>'
             . '<input type="hidden" name="proctorpro_form" value="1">'
@@ -723,6 +835,11 @@ final class ProctorPro
             . self::detectorChecklist('proctorpro_detectors', $detectors, 'proctorpro_d_')
             . '<div class="mt-2"><label class="form-label" for="proctorpro_auto_submit_after">Submit the test automatically after this many medium or high violations (0 = never)</label>'
             . '<input class="form-control" style="max-width:10rem" type="number" min="0" max="999" name="proctorpro_auto_submit_after" id="proctorpro_auto_submit_after" value="' . $auto . '"></div>'
+            . '<fieldset class="mt-2"><legend class="fs-6">When an attempt is flagged, alert the course teachers and administrators</legend>'
+            . '<div class="form-check"><input class="form-check-input" type="checkbox" name="proctorpro_notify_email" id="proctorpro_notify_email" value="1"' . ($notifyEmail ? ' checked' : '') . '>'
+            . '<label class="form-check-label" for="proctorpro_notify_email">By email</label></div>'
+            . '<div class="form-check"><input class="form-check-input" type="checkbox" name="proctorpro_notify_app" id="proctorpro_notify_app" value="1"' . ($notifyApp ? ' checked' : '') . '>'
+            . '<label class="form-check-label" for="proctorpro_notify_app">In the notification bell</label></div></fieldset>'
             . '</fieldset></fieldset>'
             . '<script>document.querySelectorAll(\'input[name="proctorpro_mode"]\').forEach(function (r) { r.addEventListener(\'change\', function () {'
             . ' document.getElementById(\'proctorpro-custom\').hidden = document.getElementById(\'proctorpro_mode_global\').checked; }); });</script>';

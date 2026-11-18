@@ -4,6 +4,8 @@ BEGIN
         id_test INT NOT NULL PRIMARY KEY,
         enabled TINYINT NOT NULL DEFAULT 0,
         use_defaults TINYINT NOT NULL DEFAULT 0,
+        notify_email TINYINT NOT NULL DEFAULT 0,
+        notify_app TINYINT NOT NULL DEFAULT 0,
         detectors VARCHAR(255) NOT NULL DEFAULT '',
         auto_submit_after INT NOT NULL DEFAULT 0
     )
@@ -81,3 +83,16 @@ BEGIN
     CREATE INDEX idx_proctorpro_appeal_session ON proctorpro_appeal (session_id)
 END;
 
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'proctorpro_notification')
+BEGIN
+    CREATE TABLE proctorpro_notification (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        id_user INT NOT NULL,
+        session_id INT NOT NULL,
+        title NVARCHAR(255) NOT NULL,
+        created_at DATETIME2 NOT NULL,
+        read_at DATETIME2 NULL
+    )
+    CREATE INDEX idx_proctorpro_notification_user ON proctorpro_notification (id_user, read_at)
+END;

@@ -3,84 +3,76 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\ProctorPro\ProctorPro;
 
-/** @var array $views */
+/** @var int $idTrack */
+/** @var array $sessions newest first */
 /** @var string $learner */
 /** @var string $testTitle */
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$clock = static fn ($ms) => sprintf('%02d:%02d:%02d', intdiv($ms, 3600000), intdiv($ms, 60000) % 60, intdiv($ms, 1000) % 60);
-$media = static fn ($id, $file) => 'ajax.server.php?r=lms/proctorpro/media&session_id=' . (int) $id . '&file=' . rawurlencode($file);
-$severity = [1 => 'Low', 2 => 'Medium', 3 => 'High'];
+$outcomes = [
+    'submitted' => ['Submitted', 'success'],
+    'auto_submitted' => ['Auto submitted', 'danger'],
+    'saved_for_later' => ['Saved for later', 'secondary'],
+    'left_exam' => ['Left the exam', 'warning'],
+    'restarted' => ['Restarted', 'secondary'],
+    'connection_lost' => ['Connection lost', 'warning'],
+    'error' => ['Error', 'danger'],
+];
+$duration = static function (array $s): string {
+    if (empty($s['ended_at'])) {
+        return '–';
+    }
+    $sec = max(0, strtotime($s['ended_at']) - strtotime($s['started_at']));
+
+    return $sec >= 3600 ? sprintf('%d:%02d:%02d', intdiv($sec, 3600), intdiv($sec, 60) % 60, $sec % 60) : sprintf('%d:%02d', intdiv($sec, 60), $sec % 60);
+};
 ?>
 <link rel="stylesheet" href="<?php echo $e(ProctorPro::assetUrl('proctorpro.css')); ?>">
 <div class="proctorpro-review std_block">
     <h1 class="h3">Proctoring review</h1>
-    <p class="text-muted"><?php echo $e($learner); ?> · <?php echo $e($testTitle); ?></p>
+    <p class="text-muted"><?php echo $e($learner); ?> · <?php echo $e($testTitle); ?> · <?php echo count($sessions); ?> session<?php echo count($sessions) === 1 ? '' : 's'; ?></p>
 
-    <?php foreach ($views as $n => $view):
-        $s = $view['session']; ?>
-    <section class="proctorpro-session" data-session="<?php echo (int) $s['id']; ?>" aria-label="Proctoring session <?php echo count($views) - $n; ?>">
-        <header class="proctorpro-session-head">
-            <?php if ($view['has_reference']): ?>
-                <img class="proctorpro-reference" src="<?php echo $e($media($s['id'], 'reference.jpg')); ?>" alt="Face enrolled at the start of this session" width="96" height="72">
-            <?php endif; ?>
-            <dl>
-                <div><dt>Session</dt><dd><?php echo count($views) - $n; ?> · <?php echo $e($s['status']); ?><?php echo $s['end_reason'] ? ' (' . $e(str_replace('_', ' ', $s['end_reason'])) . ')' : ''; ?></dd></div>
-                <div><dt>Started</dt><dd><?php echo $e($s['started_at']); ?></dd></div>
-                <div><dt>Ended</dt><dd><?php echo $e($s['ended_at'] ?: '–'); ?></dd></div>
-                <div><dt>Violations</dt><dd><?php echo (int) $s['violation_count']; ?> · risk score <?php echo (int) $s['risk_score']; ?></dd></div>
-            </dl>
-        </header>
-
-        <?php if ($s['status'] === 'failed'): ?>
-            <p class="alert alert-danger">The recording could not be assembled: <?php echo $e($s['merge_error']); ?></p>
-        <?php elseif (!$view['media']): ?>
-            <p class="text-muted">No recording was uploaded for this session.</p>
-        <?php endif; ?>
-
-        <div class="proctorpro-videos">
-            <?php foreach ($view['media'] as $m): ?>
-                <figure>
-                    <video controls preload="metadata" src="<?php echo $e($media($s['id'], $m['file'])); ?>"
-                           data-kind="<?php echo $e($m['kind']); ?>" data-offset="<?php echo (int) $m['offset_ms']; ?>"></video>
-                    <figcaption><?php echo $m['kind'] === 'screen' ? 'Screen' : 'Camera and microphone'; ?>
-                        <?php echo $m['segment'] > 1 ? ' · part ' . (int) $m['segment'] . ' (from ' . $clock((int) $m['offset_ms']) . ')' : ''; ?>
-                        <?php echo $m['gaps'] ? ' · ' . count($m['gaps']) . ' missing piece(s), playback may jump' : ''; ?></figcaption>
-                </figure>
-            <?php endforeach; ?>
-        </div>
-
-        <?php if ($view['violations']): ?>
-        <table class="table table-sm proctorpro-violations">
-            <caption class="visually-hidden">Violations, in order. Select a time to play the recordings from that moment.</caption>
-            <thead><tr><th scope="col">Time</th><th scope="col">Violation</th><th scope="col">Severity</th><th scope="col">Detail</th><th scope="col">Snapshot</th></tr></thead>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle proctorpro-sessions">
+            <caption class="visually-hidden">Proctoring sessions of this attempt, newest first</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Session</th>
+                    <th scope="col">Outcome</th>
+                    <th scope="col">Started</th>
+                    <th scope="col">Duration</th>
+                    <th scope="col">Violations</th>
+                    <th scope="col">Risk score</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
             <tbody>
-            <?php foreach ($view['violations'] as $v): ?>
-                <tr class="proctorpro-sev-<?php echo (int) $v['severity']; ?>">
-                    <td><button type="button" class="btn btn-link p-0 proctorpro-seek" data-offset="<?php echo (int) $v['offset_ms']; ?>"><?php echo $clock((int) $v['offset_ms']); ?></button></td>
-                    <td><?php echo $e(ucfirst(strtolower(str_replace('_', ' ', $v['type'])))); ?></td>
-                    <td><?php echo $severity[(int) $v['severity']] ?? ''; ?></td>
-                    <td><?php echo $e($v['detail']); ?></td>
-                    <td><?php if ($v['snapshot']): ?><a href="<?php echo $e($media($s['id'], $v['snapshot'])); ?>" target="_blank" rel="noopener"><img src="<?php echo $e($media($s['id'], $v['snapshot'])); ?>" alt="Camera at the time of this violation" width="64" height="48" loading="lazy"></a><?php endif; ?></td>
+            <?php foreach ($sessions as $index => $s):
+                $number = count($sessions) - $index;
+                [$label, $tone] = $s['status'] === 'active' ? ['In progress', 'primary'] : ($outcomes[$s['end_reason']] ?? [ucfirst(str_replace('_', ' ', (string) $s['end_reason'])), 'secondary']);
+                $risk = (int) $s['risk_score'];
+                $riskTone = $risk >= 9 ? 'danger' : ($risk >= 4 ? 'warning' : 'success');
+                $hasReference = is_file(ProctorPro::dir($s) . '/reference.jpg'); ?>
+                <tr>
+                    <td>
+                        <span class="proctorpro-session-id">
+                            <?php if ($hasReference): ?>
+                                <img src="<?php echo $e('ajax.server.php?r=lms/proctorpro/media&session_id=' . (int) $s['id'] . '&file=reference.jpg'); ?>" alt="" width="40" height="30" loading="lazy">
+                            <?php endif; ?>
+                            <strong>#<?php echo $number; ?></strong>
+                        </span>
+                    </td>
+                    <td><span class="badge text-bg-<?php echo $tone; ?>"><?php echo $e($label); ?></span></td>
+                    <td><?php echo $e($s['started_at']); ?></td>
+                    <td><?php echo $duration($s); ?></td>
+                    <td><?php echo (int) $s['violation_count']; ?></td>
+                    <td><span class="badge text-bg-<?php echo $riskTone; ?>"><?php echo $risk; ?></span></td>
+                    <td class="text-end">
+                        <a class="forma-button btn-sm" href="<?php echo $e('index.php?r=lms/proctorpro/review&id_track=' . $idTrack . '&id_session=' . (int) $s['id']); ?>"
+                           aria-label="View session <?php echo $number; ?>">View</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
-        <?php endif; ?>
-    </section>
-    <?php endforeach; ?>
+    </div>
 </div>
-<script>
-document.addEventListener('click', function (e) {
-    var btn = e.target.closest('.proctorpro-seek');
-    if (!btn) return;
-    var at = +btn.dataset.offset;
-    var section = btn.closest('.proctorpro-session');
-    // each kind may have several parts: play the part that covers this moment
-    ['screen', 'camera'].forEach(function (kind) {
-        var parts = [].slice.call(section.querySelectorAll('video[data-kind="' + kind + '"]'))
-            .filter(function (v) { return +v.dataset.offset <= at; });
-        var video = parts[parts.length - 1];
-        if (video) { video.currentTime = Math.max(0, (at - video.dataset.offset) / 1000 - 2); video.play(); }
-    });
-});
-</script>

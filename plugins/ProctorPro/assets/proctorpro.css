@@ -135,3 +135,10 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 .proctorpro-card h2 { margin-top: 0; font-size: 1.1rem; }
 .proctorpro-narrow { max-width: 10rem; }
 .proctorpro-admin > fieldset, .proctorpro-admin form > fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+/* review: session list */
+.proctorpro-sessions td, .proctorpro-sessions th { white-space: nowrap; }
+.proctorpro-session-id { display: inline-flex; align-items: center; gap: .5rem; }
+.proctorpro-session-id img { border-radius: 4px; object-fit: cover; }
+.proctorpro-back { display: inline-flex; align-items: center; gap: .25rem; margin-bottom: .5rem; }
+.proctorpro-back svg { width: 1rem; height: 1rem; }

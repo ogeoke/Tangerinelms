@@ -124,35 +124,50 @@ class ProctorproLmsController extends LmsController
 
     // ----------------------------------------------------------------- review
 
+    /** Sessions of one attempt as a table; with id_session, the full detail of that session. */
     public function review()
     {
         $idTrack = (int) \Tangerine365\lib\Get::req('id_track', DOTY_INT, 0);
+        $idSession = (int) \Tangerine365\lib\Get::req('id_session', DOTY_INT, 0);
         $sessions = ProctorPro::sessionsForTrack($idTrack);
         if (!$sessions || !ProctorPro::canReview((int) $sessions[0]['id_test'])) {
             echo getErrorUi('No proctoring recording is available for this attempt, or you are not allowed to review it.');
 
             return;
         }
-
-        $views = [];
-        foreach ($sessions as $session) {
-            $session = ProctorPro::finalize(ProctorPro::closeIfStale($session));
-            $views[] = [
-                'session' => $session,
-                'media' => json_decode((string) $session['media'], true) ?: [],
-                'violations' => ProctorPro::violations((int) $session['id']),
-                'has_reference' => is_file(ProctorPro::dir($session) . '/reference.jpg'),
-            ];
-        }
+        $sessions = array_map([ProctorPro::class, 'closeIfStale'], $sessions);
 
         [$firstName, $lastName, $userid] = sql_fetch_row(sql_query('SELECT firstname, lastname, userid FROM %adm_user WHERE idst = ' . (int) $sessions[0]['id_user'])) ?: ['', '', ''];
         [$testTitle] = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int) $sessions[0]['id_test'])) ?: [''];
-
-        $this->render('review', [
-            'views' => $views,
+        $data = [
+            'idTrack' => $idTrack,
             'learner' => trim("$firstName $lastName") ?: ltrim((string) $userid, '/'),
             'testTitle' => (string) $testTitle,
-        ]);
+        ];
+
+        if ($idSession <= 0) {
+            $this->render('review', $data + ['sessions' => $sessions]);
+
+            return;
+        }
+
+        // sessions are newest first; their number counts from the first one
+        foreach ($sessions as $index => $session) {
+            if ((int) $session['id'] === $idSession) {
+                // the recording is assembled only when someone opens this session
+                $session = ProctorPro::finalize($session);
+                $this->render('session', $data + [
+                    'number' => count($sessions) - $index,
+                    'session' => $session,
+                    'media' => json_decode((string) $session['media'], true) ?: [],
+                    'violations' => ProctorPro::violations((int) $session['id']),
+                    'hasReference' => is_file(ProctorPro::dir($session) . '/reference.jpg'),
+                ]);
+
+                return;
+            }
+        }
+        echo getErrorUi('This proctoring session does not belong to this attempt.');
     }
 
     /** Streams a recording, the enrolment photo or a violation snapshot, with Range support for seeking. */

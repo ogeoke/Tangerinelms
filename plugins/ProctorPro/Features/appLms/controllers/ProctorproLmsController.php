@@ -80,7 +80,10 @@ class ProctorproLmsController extends LmsController
     {
         $this->handle(function () {
             $session = $this->guardSession((int) ($_POST['session_id'] ?? 0));
-            if (!isset($_FILES['chunk']) || $_FILES['chunk']['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($_FILES['chunk']['tmp_name'])) {
+            $upload = $_FILES['chunk'] ?? [];
+            $tmpFile = (string) ($upload['tmp_name'] ?? '');
+            // only a file PHP received in this request is accepted; storeChunk() then checks its size, type and checksum
+            if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || $tmpFile === '' || !is_uploaded_file($tmpFile)) {
                 throw new InvalidArgumentException('Chunk upload failed');
             }
             ProctorPro::storeChunk(
@@ -89,7 +92,7 @@ class ProctorproLmsController extends LmsController
                 (int) ($_POST['segment'] ?? 0),
                 (int) ($_POST['index'] ?? -1),
                 (int) ($_POST['offset_ms'] ?? 0),
-                $_FILES['chunk']['tmp_name'],
+                $tmpFile,
                 (string) ($_POST['sha256'] ?? ''),
                 (string) ($_POST['format'] ?? 'webm')
             );

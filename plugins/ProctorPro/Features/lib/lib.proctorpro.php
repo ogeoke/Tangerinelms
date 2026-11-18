@@ -1,0 +1,546 @@
+<?php
+
+/*
+ * ProctorPro
+ *
+ * Copyright (c) 2026 (Zercom Systems)
+ * https://zercomsystems.com/
+ * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+ */
+
+namespace Plugin\ProctorPro;
+
+use Tangerine365\lib\Get;
+
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
+
+/**
+ * Session lifecycle, storage, violations and review access for proctored test attempts.
+ *
+ *   active ──end()──────────────────────▶ ended ──┐
+ *     │                                           ├─finalize()─▶ ready | failed
+ *     └─no heartbeat for 10 min (closeIfStale())─▶ abandoned ─┘
+ *
+ * finalize() and closeIfStale() run when a reviewer opens the attempt, so no scheduler is needed.
+ *
+ * Events emitted for other plugins (payloads are plain arrays):
+ *   proctorpro.session.started       session
+ *   proctorpro.violation.recorded    session, violation, count
+ *   proctorpro.violation.threshold_reached  session, count, threshold
+ *   proctorpro.session.ended         session, reason
+ *   proctorpro.recording.ready       session, media
+ *   proctorpro.recording.failed      session, error
+ */
+final class ProctorPro
+{
+    public const DETECTORS = ['screen', 'camera', 'identity', 'face', 'noise', 'tab', 'fullscreen', 'monitors', 'clipboard'];
+
+    /** type => severity (1 low, 2 medium, 3 high); severity >= 2 counts towards auto-submit */
+    public const VIOLATIONS = [
+        'TAB_HIDDEN' => 2,
+        'FOCUS_LOST' => 2,
+        'FULLSCREEN_EXIT' => 2,
+        'MULTIPLE_MONITORS' => 3,
+        'CLIPBOARD' => 1,
+        'NO_FACE' => 2,
+        'MULTIPLE_FACES' => 3,
+        'FACE_MISMATCH' => 3,
+        'FACE_SPOOF' => 3,
+        'NOISE' => 1,
+        'SCREEN_SHARE_STOPPED' => 3,
+        'CAMERA_LOST' => 3,
+    ];
+
+    public const MEDIA_KINDS = ['screen', 'camera'];
+    public const MAX_CHUNK_BYTES = 30 * 1024 * 1024;
+    public const MAX_JPEG_BYTES = 600 * 1024;
+    public const HEARTBEAT_TIMEOUT_MIN = 10;
+    public const SERVER_DEBOUNCE_SEC = 3;
+    public const MAX_MERGE_ATTEMPTS = 3;
+
+    // ------------------------------------------------------------------ config
+
+    public static function setting(string $name, $default = '')
+    {
+        $value = Get::sett('ProctorPro_' . $name, $default);
+
+        return $value === '' || $value === null ? $default : $value;
+    }
+
+    /** Per-test configuration, or null when the test is not proctored by this plugin. */
+    public static function testConfig(int $idTest): ?array
+    {
+        if ($idTest <= 0) {
+            return null;
+        }
+        $row = sql_fetch_assoc(sql_query('SELECT enabled, detectors, auto_submit_after FROM proctorpro_test WHERE id_test = ' . $idTest));
+        if (!$row || !(int) $row['enabled']) {
+            return null;
+        }
+
+        return [
+            'detectors' => self::cleanDetectors(explode(',', (string) $row['detectors'])),
+            'auto_submit_after' => max(0, (int) $row['auto_submit_after']),
+        ];
+    }
+
+    public static function saveTestConfig(int $idTest, bool $enabled, array $detectors, int $autoSubmitAfter): bool
+    {
+        if ($idTest <= 0) {
+            return false;
+        }
+        $csv = implode(',', self::cleanDetectors($detectors));
+        $auto = max(0, $autoSubmitAfter);
+        $exists = sql_num_rows(sql_query('SELECT 1 FROM proctorpro_test WHERE id_test = ' . $idTest)) > 0;
+        $sql = $exists
+            ? "UPDATE proctorpro_test SET enabled = " . (int) $enabled . ", detectors = '$csv', auto_submit_after = $auto WHERE id_test = $idTest"
+            : "INSERT INTO proctorpro_test (id_test, enabled, detectors, auto_submit_after) VALUES ($idTest, " . (int) $enabled . ", '$csv', $auto)";
+
+        return (bool) sql_query($sql);
+    }
+
+    public static function cleanDetectors(array $detectors): array
+    {
+        return array_values(array_intersect(self::DETECTORS, array_map('trim', $detectors)));
+    }
+
+    // ---------------------------------------------------------------- sessions
+
+    public static function findSession(int $id): ?array
+    {
+        return $id > 0 ? (sql_fetch_assoc(sql_query('SELECT * FROM proctorpro_session WHERE id = ' . $id)) ?: null) : null;
+    }
+
+    /** The caller's active session, proven by its token. */
+    public static function authSession(int $id, string $token, int $idUser): ?array
+    {
+        $session = self::findSession($id);
+        if (!$session || $session['status'] !== 'active' || (int) $session['id_user'] !== $idUser
+            || !preg_match('/^[a-f0-9]{64}$/', $token) || !hash_equals((string) $session['token'], $token)) {
+            return null;
+        }
+
+        return $session;
+    }
+
+    /** Active session of a test attempt holding this token (gate for test pages). */
+    public static function activeSessionForTrack(int $idTrack, int $idUser, string $token): ?array
+    {
+        if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+            return null;
+        }
+        $session = sql_fetch_assoc(sql_query("SELECT * FROM proctorpro_session WHERE id_track = $idTrack AND id_user = $idUser AND status = 'active' AND token = '$token'"));
+
+        return $session ?: null;
+    }
+
+    /** Identity enrolled by the first session of this attempt, so a resumed attempt is locked to the same face. */
+    public static function firstEmbedding(int $idTrack): ?array
+    {
+        $res = sql_query("SELECT reference_embedding FROM proctorpro_session WHERE id_track = $idTrack AND reference_embedding IS NOT NULL ORDER BY id ASC LIMIT 1");
+        [$json] = sql_fetch_row($res) ?: [null];
+        $embedding = $json ? json_decode($json, true) : null;
+
+        return is_array($embedding) ? $embedding : null;
+    }
+
+    public static function startSession(int $idTrack, int $idUser, int $idTest, array $detectors, ?array $embedding, ?string $referenceJpeg): array
+    {
+        $now = self::now();
+        // one live session per attempt: a restart supersedes any previous one
+        foreach (self::rows("SELECT * FROM proctorpro_session WHERE id_track = $idTrack AND status = 'active'") as $old) {
+            self::endSession($old, 'restarted', 'ended');
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $dir = bin2hex(random_bytes(16));
+        $csv = implode(',', self::cleanDetectors($detectors));
+        $embeddingSql = $embedding ? "'" . json_encode(array_map('floatval', $embedding)) . "'" : 'NULL';
+
+        sql_query("INSERT INTO proctorpro_session (id_track, id_user, id_test, token, storage_dir, status, detectors, reference_embedding, started_at, last_heartbeat_at, violation_count, risk_score, merge_attempts)
+            VALUES ($idTrack, $idUser, $idTest, '$token', '$dir', 'active', '$csv', $embeddingSql, '$now', '$now', 0, 0, 0)");
+        $session = self::findSession((int) sql_insert_id());
+        if (!$session) {
+            throw new \RuntimeException('Could not create the proctoring session');
+        }
+
+        self::ensureDir(self::dir($session) . '/chunks');
+        if ($referenceJpeg !== null) {
+            self::saveJpeg($referenceJpeg, self::dir($session) . '/reference.jpg');
+        }
+
+        \Events::trigger('proctorpro.session.started', ['session' => self::publicSession($session)]);
+
+        return $session;
+    }
+
+    public static function heartbeat(array $session): void
+    {
+        sql_query("UPDATE proctorpro_session SET last_heartbeat_at = '" . self::now() . "' WHERE id = " . (int) $session['id']);
+    }
+
+    public static function endSession(array $session, string $reason, string $status = 'ended'): void
+    {
+        $reason = preg_replace('/[^a-z_]/', '', strtolower($reason)) ?: 'unknown';
+        $reason = substr($reason, 0, 30);
+        $done = sql_query("UPDATE proctorpro_session SET status = '$status', end_reason = '$reason', ended_at = '" . self::now() . "' WHERE id = " . (int) $session['id'] . " AND status = 'active'");
+        if ($done && sql_affected_rows() > 0) {
+            \Events::trigger('proctorpro.session.ended', ['session' => self::publicSession($session), 'reason' => $reason]);
+        }
+    }
+
+    // ----------------------------------------------------------------- uploads
+
+    /** Store one recorder chunk. Idempotent: a retried upload of the same bytes succeeds. */
+    public static function storeChunk(array $session, string $kind, int $segment, int $index, int $segmentOffsetMs, string $tmpFile, string $sha256): void
+    {
+        if (!in_array($kind, self::MEDIA_KINDS, true) || $segment < 1 || $segment > 999 || $index < 0 || $index > 999999) {
+            throw new \InvalidArgumentException('Invalid chunk coordinates');
+        }
+        $size = filesize($tmpFile);
+        if ($size === false || $size <= 0 || $size > self::MAX_CHUNK_BYTES) {
+            throw new \InvalidArgumentException('Invalid chunk size');
+        }
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($tmpFile);
+        if (!in_array($mime, ['video/webm', 'audio/webm', 'video/x-matroska', 'application/octet-stream'], true)) {
+            throw new \InvalidArgumentException('Invalid chunk type');
+        }
+        if (!hash_equals(hash_file('sha256', $tmpFile), strtolower($sha256))) {
+            throw new \InvalidArgumentException('Checksum mismatch');
+        }
+
+        $chunks = self::dir($session) . '/chunks';
+        self::ensureDir($chunks);
+        $base = sprintf('%s/%s-%03d', $chunks, $kind, $segment);
+        $target = sprintf('%s-%06d.webm', $base, $index);
+        if (is_file($target)) {
+            if (hash_equals(hash_file('sha256', $target), strtolower($sha256))) {
+                return;
+            }
+            throw new \RuntimeException('A different chunk with this index already exists');
+        }
+        if (!is_file($base . '.json')) {
+            file_put_contents($base . '.json', json_encode(['offset_ms' => max(0, $segmentOffsetMs)]));
+        }
+        if (!move_uploaded_file($tmpFile, $target) && !rename($tmpFile, $target)) {
+            throw new \RuntimeException('Could not store the chunk');
+        }
+        @chmod($target, 0640);
+    }
+
+    // -------------------------------------------------------------- violations
+
+    /** @return array{recorded: bool, count: int, auto_submit: bool} */
+    public static function recordViolation(array $session, string $type, string $detail, int $offsetMs, ?string $jpeg): array
+    {
+        $types = self::VIOLATIONS;
+        if (!isset($types[$type])) {
+            throw new \InvalidArgumentException('Unknown violation type');
+        }
+        $id = (int) $session['id'];
+        $now = self::now();
+        $since = date('Y-m-d H:i:s', time() - self::SERVER_DEBOUNCE_SEC);
+        $recent = sql_query("SELECT 1 FROM proctorpro_violation WHERE session_id = $id AND type = '$type' AND occurred_at >= '$since'");
+        $recorded = !($recent && sql_num_rows($recent) > 0);
+
+        if ($recorded) {
+            $severity = $types[$type];
+            $detailSql = sql_escape_string(mb_substr(trim($detail), 0, 255));
+            sql_query("INSERT INTO proctorpro_violation (session_id, type, severity, occurred_at, offset_ms, detail)
+                VALUES ($id, '$type', $severity, '$now', " . max(0, min($offsetMs, 86400000)) . ", '$detailSql')");
+            $violationId = (int) sql_insert_id();
+            if ($jpeg !== null && $violationId > 0 && self::saveJpeg($jpeg, self::dir($session) . "/snap-$violationId.jpg")) {
+                sql_query("UPDATE proctorpro_violation SET snapshot = 'snap-$violationId.jpg' WHERE id = $violationId");
+            }
+            sql_query("UPDATE proctorpro_session SET violation_count = violation_count + 1, risk_score = risk_score + $severity WHERE id = $id");
+        }
+
+        [$count] = sql_fetch_row(sql_query("SELECT COUNT(*) FROM proctorpro_violation WHERE session_id = $id AND severity >= 2")) ?: [0];
+        $count = (int) $count;
+        $threshold = (int) (self::testConfig((int) $session['id_test'])['auto_submit_after'] ?? 0);
+        $autoSubmit = $threshold > 0 && $count >= $threshold;
+
+        if ($recorded) {
+            \Events::trigger('proctorpro.violation.recorded', [
+                'session' => self::publicSession($session),
+                'violation' => ['type' => $type, 'severity' => $types[$type], 'detail' => $detail, 'offset_ms' => $offsetMs, 'occurred_at' => $now],
+                'count' => $count,
+            ]);
+            if ($autoSubmit && $count === $threshold) {
+                \Events::trigger('proctorpro.violation.threshold_reached', ['session' => self::publicSession($session), 'count' => $count, 'threshold' => $threshold]);
+            }
+        }
+
+        return ['recorded' => $recorded, 'count' => $count, 'auto_submit' => $autoSubmit];
+    }
+
+    public static function violations(int $sessionId): array
+    {
+        return self::rows("SELECT id, type, severity, occurred_at, offset_ms, detail, snapshot FROM proctorpro_violation WHERE session_id = $sessionId ORDER BY offset_ms ASC, id ASC");
+    }
+
+    // ------------------------------------------------------------ finalisation
+
+    /**
+     * Join each recorder segment's chunks into one playable file.
+     * Safe to call repeatedly; runs when the review page is opened.
+     */
+    public static function finalize(array $session): array
+    {
+        if (!in_array($session['status'], ['ended', 'abandoned'], true)) {
+            return $session;
+        }
+        $id = (int) $session['id'];
+        $dir = self::dir($session);
+        try {
+            $groups = [];
+            foreach (glob($dir . '/chunks/*-*-*.webm') ?: [] as $file) {
+                if (preg_match('/\/(screen|camera)-(\d{3})-(\d{6})\.webm$/', $file, $m)) {
+                    $groups[$m[1] . '-' . $m[2]][(int) $m[3]] = $file;
+                }
+            }
+            ksort($groups);
+
+            $media = [];
+            foreach ($groups as $name => $files) {
+                ksort($files);
+                $out = "$dir/$name.webm";
+                $fh = fopen($out, 'wb');
+                if (!$fh) {
+                    throw new \RuntimeException("Cannot write $name.webm");
+                }
+                foreach ($files as $file) {
+                    $in = fopen($file, 'rb');
+                    stream_copy_to_stream($in, $fh);
+                    fclose($in);
+                }
+                fclose($fh);
+                self::remux($out);
+
+                $meta = json_decode((string) @file_get_contents("$dir/chunks/$name.json"), true) ?: [];
+                [$kind, $segment] = explode('-', $name);
+                $media[] = [
+                    'kind' => $kind,
+                    'segment' => (int) $segment,
+                    'file' => "$name.webm",
+                    'size' => filesize($out),
+                    'offset_ms' => (int) ($meta['offset_ms'] ?? 0),
+                    // a missing index means a chunk never arrived: playback may stop or jump there
+                    'gaps' => array_values(array_diff(range(0, max(array_keys($files))), array_keys($files))),
+                ];
+            }
+
+            foreach (glob($dir . '/chunks/*') ?: [] as $file) {
+                @unlink($file);
+            }
+            @rmdir($dir . '/chunks');
+
+            $json = sql_escape_string(json_encode($media));
+            sql_query("UPDATE proctorpro_session SET status = 'ready', media = '$json', merge_error = NULL WHERE id = $id");
+            $session = self::findSession($id);
+            \Events::trigger('proctorpro.recording.ready', ['session' => self::publicSession($session), 'media' => $media]);
+        } catch (\Throwable $e) {
+            $attempts = (int) $session['merge_attempts'] + 1;
+            $status = $attempts >= self::MAX_MERGE_ATTEMPTS ? 'failed' : $session['status'];
+            $error = sql_escape_string(mb_substr($e->getMessage(), 0, 255));
+            sql_query("UPDATE proctorpro_session SET merge_attempts = $attempts, merge_error = '$error', status = '$status' WHERE id = $id");
+            $session = self::findSession($id);
+            if ($status === 'failed') {
+                \Events::trigger('proctorpro.recording.failed', ['session' => self::publicSession($session), 'error' => $e->getMessage()]);
+            }
+        }
+
+        return $session;
+    }
+
+    /**
+     * MediaRecorder output has no duration/cues, so browsers cannot seek in it.
+     * A stream copy through ffmpeg (no re-encode) fixes that when an ffmpeg path is configured.
+     */
+    private static function remux(string $file): void
+    {
+        $ffmpeg = (string) self::setting('ffmpeg_path', '');
+        if ($ffmpeg === '' || !is_executable($ffmpeg) || !function_exists('exec')) {
+            return;
+        }
+        $tmp = $file . '.fixed.webm';
+        exec(escapeshellarg($ffmpeg) . ' -y -v error -i ' . escapeshellarg($file) . ' -c copy ' . escapeshellarg($tmp) . ' 2>&1', $output, $code);
+        if ($code === 0 && is_file($tmp) && filesize($tmp) > 0) {
+            rename($tmp, $file);
+        } else {
+            @unlink($tmp);
+        }
+    }
+
+    /** A session whose browser went silent is closed, so what was uploaded can still be reviewed. */
+    public static function closeIfStale(array $session): array
+    {
+        $stale = time() - self::HEARTBEAT_TIMEOUT_MIN * 60;
+        if ($session['status'] === 'active' && strtotime((string) $session['last_heartbeat_at']) < $stale) {
+            self::endSession($session, 'connection_lost', 'abandoned');
+            $session = self::findSession((int) $session['id']);
+        }
+
+        return $session;
+    }
+
+    // ------------------------------------------------------------------ review
+
+    public static function sessionsForTrack(int $idTrack): array
+    {
+        return self::rows("SELECT * FROM proctorpro_session WHERE id_track = $idTrack ORDER BY id DESC");
+    }
+
+    /** Attempts of a test that have at least one proctoring session, cached per request. */
+    public static function trackIdsWithSessions(int $idTest): array
+    {
+        static $cache = [];
+        if (!isset($cache[$idTest])) {
+            $cache[$idTest] = [];
+            foreach (self::rows("SELECT DISTINCT id_track FROM proctorpro_session WHERE id_test = $idTest") as $row) {
+                $cache[$idTest][(int) $row['id_track']] = true;
+            }
+        }
+
+        return $cache[$idTest];
+    }
+
+    /** Admins, or a tutor/teacher of the current course that contains this test. */
+    public static function canReview(int $idTest): bool
+    {
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        if (in_array($user->getUserLevelId(), [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], true)) {
+            return true;
+        }
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $idCourse = (int) $session->get('idCourse');
+        if ($idCourse <= 0 || (int) $session->get('levelCourse') < 4) {
+            return false;
+        }
+
+        return sql_num_rows(sql_query("SELECT 1 FROM %lms_organization WHERE objectType = 'test' AND idResource = $idTest AND idCourse = $idCourse")) > 0;
+    }
+
+    // -------------------------------------------------------------------- html
+
+    public const DETECTOR_LABELS = [
+        'screen' => 'Record the screen',
+        'camera' => 'Record camera and microphone',
+        'identity' => 'Identity lock (the enrolled face must stay the same)',
+        'face' => 'Face presence (no face, several faces, spoof)',
+        'noise' => 'Noise and voice detection',
+        'tab' => 'Tab, window and application switching',
+        'fullscreen' => 'Fullscreen enforcement',
+        'monitors' => 'Extra monitor detection',
+        'clipboard' => 'Block copy, paste and right click',
+    ];
+
+    public static function assetUrl(string $file): string
+    {
+        $url = Get::rel_path('base') . '/plugins/ProctorPro/assets/' . $file;
+        $path = _plugins_ . '/ProctorPro/assets/' . $file;
+
+        // version by modification time so browsers pick up a new release
+        return $file !== '' && is_file($path) ? $url . '?v=' . filemtime($path) : $url;
+    }
+
+    /** Proctoring section of the test options form. */
+    public static function optionsHtml(int $idTest): string
+    {
+        $config = self::testConfig($idTest);
+        $detectors = $config['detectors'] ?? self::DETECTORS;
+        $html = '<hr class="my-4 border-light-subtle"><div class="form-section-header mb-3"><h4 class="form-section-title mb-1">Proctoring (ProctorPro)</h4></div>'
+            . '<input type="hidden" name="proctorpro_form" value="1">'
+            . '<div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="proctorpro_enabled" id="proctorpro_enabled" value="1"' . ($config ? ' checked' : '') . '>'
+            . '<label class="form-check-label fw-semibold" for="proctorpro_enabled">Proctor this test</label></div>'
+            . '<fieldset class="mb-3 ms-4"><legend class="fs-6">Checks</legend>';
+        foreach (self::DETECTOR_LABELS as $key => $label) {
+            $html .= '<div class="form-check"><input class="form-check-input" type="checkbox" name="proctorpro_detectors[]" id="proctorpro_d_' . $key . '" value="' . $key . '"'
+                . (in_array($key, $detectors, true) ? ' checked' : '') . '><label class="form-check-label" for="proctorpro_d_' . $key . '">' . $label . '</label></div>';
+        }
+
+        return $html . '</fieldset><div class="mb-3 ms-4"><label class="form-label" for="proctorpro_auto_submit_after">Submit the test automatically after this many medium or high violations (0 = never)</label>'
+            . '<input class="form-control" style="max-width:10rem" type="number" min="0" max="999" name="proctorpro_auto_submit_after" id="proctorpro_auto_submit_after" value="' . (int) ($config['auto_submit_after'] ?? 0) . '"></div>';
+    }
+
+    /** Rules, consent and the browser runtime on the test intro page. */
+    public static function introHtml(int $idTest, int $idTrack, array $testConfig): string
+    {
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $config = [
+            'idTrack' => $idTrack,
+            'detectors' => $testConfig['detectors'],
+            'endpoint' => 'ajax.server.php?r=lms/proctorpro/',
+            'signature' => \Util::getSignature(),
+            'assets' => self::assetUrl(''),
+            'faceMatchThreshold' => (float) self::setting('face_match_threshold', 0.5),
+            'noiseThresholdDb' => (int) self::setting('noise_threshold_db', -35),
+            'priorEmbedding' => self::firstEmbedding($idTrack),
+            'userName' => trim($user->getFirstName() . ' ' . $user->getLastName()),
+        ];
+
+        return '<link rel="stylesheet" href="' . self::assetUrl('proctorpro.css') . '">'
+            . '<section id="proctorpro-intro" class="proctorpro-intro" aria-labelledby="proctorpro-intro-title">'
+            . '<h3 id="proctorpro-intro-title">This test is proctored</h3>'
+            . '<div class="proctorpro-rules">' . self::setting('rules', '') . '</div>'
+            . '<div class="form-check"><input class="form-check-input" type="checkbox" id="proctorpro-consent">'
+            . '<label class="form-check-label" for="proctorpro-consent">I have read the rules and agree that my camera, microphone and screen are recorded and reviewed for this test.</label></div>'
+            . '<p class="proctorpro-note">When you start, your browser asks for camera, microphone and screen access. Use a recent Chrome, Edge or Firefox on a computer.</p>'
+            . '</section>'
+            // JSON_HEX_* keeps names and settings from closing the script element
+            . '<script>window.ProctorProConfig = ' . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>'
+            . '<script src="' . self::assetUrl('proctorpro.js') . '"></script>';
+    }
+
+    // ----------------------------------------------------------------- helpers
+
+    public static function dir(array $session): string
+    {
+        return _files_lms_ . '/proctorpro/' . preg_replace('/[^a-f0-9]/', '', (string) $session['storage_dir']);
+    }
+
+    /** Session fields that are safe to hand to other plugins (no token). */
+    public static function publicSession(array $session): array
+    {
+        return array_intersect_key($session, array_flip(['id', 'id_track', 'id_user', 'id_test', 'status', 'end_reason', 'started_at', 'ended_at', 'violation_count', 'risk_score']));
+    }
+
+    public static function saveJpeg(string $dataUrl, string $path): bool
+    {
+        if (!preg_match('#^data:image/jpeg;base64,([A-Za-z0-9+/=]+)$#', $dataUrl, $m)) {
+            return false;
+        }
+        $bytes = base64_decode($m[1], true);
+        if ($bytes === false || strlen($bytes) > self::MAX_JPEG_BYTES || strncmp($bytes, "\xFF\xD8\xFF", 3) !== 0) {
+            return false;
+        }
+        self::ensureDir(dirname($path));
+
+        return file_put_contents($path, $bytes) !== false;
+    }
+
+    /** Fetch every row first: the MSSQL driver cannot run other queries while a result set is open. */
+    public static function rows(string $sql): array
+    {
+        $rows = [];
+        $res = sql_query($sql);
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    public static function now(): string
+    {
+        return date('Y-m-d H:i:s');
+    }
+
+    private static function ensureDir(string $dir): void
+    {
+        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new \RuntimeException('Cannot create storage directory');
+        }
+    }
+
+}

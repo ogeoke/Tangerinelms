@@ -509,6 +509,7 @@ final class ProctorPro
                     fclose($in);
                 }
                 fclose($fh);
+                self::addDuration($out);
                 self::remux($out);
 
                 $meta = json_decode((string) @file_get_contents("$dir/chunks/$name.json"), true) ?: [];
@@ -551,6 +552,157 @@ final class ProctorPro
      * MediaRecorder output has no duration/cues, so browsers cannot seek in it.
      * A stream copy through ffmpeg (no re-encode) fixes that when an ffmpeg path is configured.
      */
+    /**
+     * Browser recordings are written as a live stream with no Duration, so players show an unknown
+     * length and cannot seek. Reads the last block time and writes it into the Segment Info, the same
+     * fix as the fix-webm-duration library. Any layout it does not expect is left untouched.
+     * ponytail: no Cues index, so a seek in a very long file is slower than after the ffmpeg pass.
+     */
+    public static function addDuration(string $file): bool
+    {
+        $in = @fopen($file, 'rb');
+        if (!$in) {
+            return false;
+        }
+        $done = false;
+        try {
+            if (self::ebmlId($in) !== 0x1A45DFA3 || ($headerSize = self::ebmlSize($in)) < 0) {
+                return false;
+            }
+            fseek($in, $headerSize, SEEK_CUR);
+            if (self::ebmlId($in) !== 0x18538067) {
+                return false;
+            }
+            $segSizePos = ftell($in);
+            [$segSize, $segSizeLen] = self::ebmlSize($in, true);
+            $info = null;
+            $scale = 1000000;
+            $last = -1;
+            while (($pos = ftell($in)) !== false && ($id = self::ebmlId($in)) !== null) {
+                [$size, $sizeLen] = self::ebmlSize($in, true);
+                $start = ftell($in);
+                if ($id === 0x1549A966) { // Info
+                    $info = ['pos' => $pos, 'sizeLen' => $sizeLen, 'size' => $size, 'start' => $start];
+                    while (ftell($in) < $start + $size && ($child = self::ebmlId($in)) !== null) {
+                        $childSize = self::ebmlSize($in);
+                        if ($childSize < 0) {
+                            return false;
+                        }
+                        if ($child === 0x4489) {
+                            return false; // already has a Duration
+                        }
+                        $child === 0x2AD7B1 ? $scale = self::ebmlUint($in, $childSize) : fseek($in, $childSize, SEEK_CUR);
+                    }
+                } elseif ($id === 0x1F43B675) { // Cluster, usually of unknown size: ends at the next Cluster
+                    $clusterTime = 0;
+                    while (($childPos = ftell($in)) !== false && ($child = self::ebmlId($in)) !== null) {
+                        if ($child === 0x1F43B675 || $child === 0x1C53BB6B || $child === 0x1254C367) {
+                            fseek($in, $childPos);
+                            break;
+                        }
+                        $childSize = self::ebmlSize($in);
+                        if ($childSize < 0) {
+                            return false;
+                        }
+                        if ($child === 0xE7) {
+                            $clusterTime = self::ebmlUint($in, $childSize);
+                        } elseif ($child === 0xA3 && $childSize >= 4) { // SimpleBlock: track, int16 time, ...
+                            $blockStart = ftell($in);
+                            self::ebmlSize($in);
+                            $rel = unpack('n', fread($in, 2))[1];
+                            $last = max($last, $clusterTime + ($rel >= 0x8000 ? $rel - 0x10000 : $rel));
+                            fseek($in, $blockStart + $childSize);
+                        } else {
+                            fseek($in, $childSize, SEEK_CUR);
+                        }
+                        if ($size >= 0 && ftell($in) >= $start + $size) {
+                            break;
+                        }
+                    }
+                } elseif ($id === 0x114D9B74 || $id === 0x1C53BB6B || $size < 0) {
+                    return false; // a SeekHead or Cues would point past the bytes inserted below
+                } else {
+                    fseek($in, $start + $size);
+                }
+            }
+            if (!$info || $last <= 0) {
+                return false;
+            }
+
+            // Info is rewritten with an 8-byte size and a Duration (float, in TimecodeScale units) appended
+            $grow = 8 - $info['sizeLen'] + 11;
+            $tmp = $file . '.duration.webm';
+            $out = fopen($tmp, 'wb');
+            rewind($in);
+            stream_copy_to_stream($in, $out, $segSizePos);
+            if ($segSize >= 0) { // a known Segment size grows too; Chrome and Firefox write it as unknown
+                if ($segSize + $grow >= (1 << (7 * $segSizeLen)) - 1) {
+                    fclose($out); @unlink($tmp);
+
+                    return false;
+                }
+                fwrite($out, self::ebmlSizeBytes($segSize + $grow, $segSizeLen));
+            } else {
+                fwrite($out, fread($in, $segSizeLen));
+            }
+            fseek($in, $segSizePos + $segSizeLen);
+            stream_copy_to_stream($in, $out, $info['pos'] - $segSizePos - $segSizeLen);
+            fwrite($out, "\x15\x49\xA9\x66" . self::ebmlSizeBytes($info['size'] + 11, 8));
+            fseek($in, $info['start']);
+            stream_copy_to_stream($in, $out, $info['size']);
+            fwrite($out, "\x44\x89\x88" . pack('E', (float) ($last + 33000000 / $scale))); // + one frame (33 ms)
+            stream_copy_to_stream($in, $out);
+            fclose($out);
+            $done = true;
+        } finally {
+            fclose($in);
+        }
+        $done = $done && rename($tmp, $file);
+
+        return $done;
+    }
+
+    /** An EBML element ID (marker bits kept), or null at the end of the file. */
+    private static function ebmlId($fh): ?int
+    {
+        $b = fread($fh, 1);
+        if ($b === '' || $b === false) {
+            return null;
+        }
+        $id = ord($b);
+        for ($len = 1; $len <= 4 && !($id & (0x80 >> ($len - 1))); ++$len);
+
+        return $len > 4 ? null : ($id << (8 * ($len - 1))) | self::ebmlUint($fh, $len - 1);
+    }
+
+    /** An EBML size (-1 = unknown), or [size, encoded length] when $withLength. */
+    private static function ebmlSize($fh, bool $withLength = false)
+    {
+        $first = ord((string) fread($fh, 1));
+        for ($len = 1; $len <= 8 && !($first & (0x80 >> ($len - 1))); ++$len);
+        $value = (($first & (0xFF >> $len)) << (8 * ($len - 1))) | self::ebmlUint($fh, $len - 1);
+        if ($value === (1 << (7 * $len)) - 1) {
+            $value = -1;
+        }
+
+        return $withLength ? [$value, $len] : $value;
+    }
+
+    private static function ebmlUint($fh, int $size): int
+    {
+        return $size <= 0 ? 0 : array_reduce(str_split((string) fread($fh, $size)), fn ($v, $c) => ($v << 8) | ord($c), 0);
+    }
+
+    private static function ebmlSizeBytes(int $value, int $len): string
+    {
+        $bytes = '';
+        for ($i = 0; $i < $len; ++$i, $value >>= 8) {
+            $bytes = chr($value & 0xFF) . $bytes;
+        }
+
+        return chr(ord($bytes[0]) | (0x80 >> ($len - 1))) . substr($bytes, 1);
+    }
+
     private static function remux(string $file): void
     {
         $ffmpeg = (string) self::setting('ffmpeg_path', '');

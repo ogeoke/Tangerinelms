@@ -19,7 +19,7 @@
                 <key id="configuration&amp;_PROCTORPRO_RULES" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Rules shown to learners before a proctored test]]></key>
                 <key id="configuration&amp;_PROCTORPRO_FACE_MATCH_THRESHOLD" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Face match threshold (0.3-0.9, higher is stricter; 0.5 recommended)]]></key>
                 <key id="configuration&amp;_PROCTORPRO_NOISE_THRESHOLD_DB" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Noise threshold in dBFS (-35 = normal speech nearby)]]></key>
-                <key id="configuration&amp;_PROCTORPRO_FFMPEG_PATH" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[ffmpeg path, used to make recordings seekable (e.g. /usr/bin/ffmpeg; empty = off)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_FFMPEG_PATH" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[ffmpeg path (optional, faster seeking in long recordings; e.g. /usr/bin/ffmpeg)]]></key>
                 <key id="configuration&amp;_PROCTORPRO_DEFAULT_DETECTORS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Default checks (comma separated)]]></key>
                 <key id="configuration&amp;_PROCTORPRO_DEFAULT_AUTO_SUBMIT_AFTER" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Default auto-submit after this many medium or high violations (0 = never)]]></key>
                 <key id="configuration&amp;_PROCTORPRO_PRIVACY_NOTICE" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Privacy notice shown to learners]]></key>

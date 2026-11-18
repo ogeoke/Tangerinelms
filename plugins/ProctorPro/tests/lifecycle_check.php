@@ -156,6 +156,21 @@ $s3 = ProctorPro::findSession((int) $s3['id']);
 ok($s3['status'] === 'ready' && strpos($merge['message'], 'merged') === 0, 'background merge assembles a finished session');
 ok(in_array('roomscan-001.webm', array_column(json_decode($s3['media'], true), 'file'), true), 'room scan assembled as its own clip');
 
+// seekable recordings without ffmpeg: a Chrome-style live WebM (unknown sizes, no Duration) gets one
+$live = "\x1A\x45\xDF\xA3\x84\x42\x82\x81\x77"                    // EBML header (DocType "w", enough here)
+    . "\x18\x53\x80\x67\x01\xFF\xFF\xFF\xFF\xFF\xFF\xFF"            // Segment, unknown size
+    . "\x15\x49\xA9\x66\x87\x2A\xD7\xB1\x83\x0F\x42\x40"            // Info: TimecodeScale 1 ms
+    . "\x1F\x43\xB6\x75\x01\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xE7\x82\x03\xE8" // Cluster (unknown size) at 1000 ms
+    . "\xA3\x85\x81\x01\xF4\x80\x00";                               // SimpleBlock track 1, +500 ms
+$tmp = tempnam(sys_get_temp_dir(), 'pp');
+file_put_contents($tmp, $live);
+$patched = ProctorPro::addDuration($tmp);
+$bytes = file_get_contents($tmp);
+$at = strpos($bytes, "\x44\x89\x88");
+ok($patched && $at !== false && unpack('E', substr($bytes, $at + 3, 8))[1] == 1533.0, 'live WebM gets a Duration (last block + one frame)');
+ok(!ProctorPro::addDuration($tmp) && !ProctorPro::addDuration(__FILE__), 'Duration is added once, other files are left alone');
+unlink($tmp);
+
 // decisions and appeals
 try { ProctorPro::submitAppeal($s3, $idUser, 'Please look at this again.'); ok(false, 'appeal before any decision accepted'); } catch (Throwable $e) { ok(true, 'no appeal before a decision'); }
 ok(!ProctorPro::decide($s3, 'bogus', '', $idUser), 'unknown decision refused');

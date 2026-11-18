@@ -120,6 +120,11 @@ ok($last['count'] === 2 && $last['auto_submit'] && $last['total'] === 2, 'talkin
 try { ProctorPro::recordViolation($s3, 'PHONE_IN_VIEW', '', 3000, null); ok(false, 'removed object type accepted'); } catch (Throwable $e) { ok(true, 'object types are no longer accepted'); }
 ok(count(ProctorPro::violations((int) $s3['id'])) === 3 && !in_array('objects', ProctorPro::cleanDetectors(['objects', 'gaze']), true), 'objects check removed');
 
+// the learner's "What is monitored" list follows the test's checks
+$list = ProctorPro::monitoredHtml(['detectors' => ['screen', 'talking'], 'auto_submit_after' => 3]);
+ok(strpos($list, 'Stopping screen sharing') !== false && strpos($list, 'Talking') !== false && strpos($list, 'Copying') === false, 'monitored list shows only the enabled checks');
+ok(strpos($list, 'After 3 medium or high flags') !== false && ProctorPro::monitoredHtml(['detectors' => [], 'auto_submit_after' => 0]) === '', 'monitored list states the auto-submit limit, empty without checks');
+
 // alerts for flagged attempts (no email here: only the in-app channel is exercised)
 $flag = ProctorPro::flagSummary(ProctorPro::findSession((int) $s3['id']));
 ok($flag['count'] === 2 && $flag['flagged'], 'two medium/high violations: flagged (default minimum 1)');

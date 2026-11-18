@@ -1,0 +1,86 @@
+<?php
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
+
+use Plugin\ProctorPro\ProctorPro;
+
+/** @var string $rules */
+/** @var array $defaults */
+/** @var string $faceMatchThreshold */
+/** @var string $noiseThresholdDb */
+/** @var string $ffmpegPath */
+/** @var bool $canEdit */
+/** @var array $stats */
+$e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$disabled = $canEdit ? '' : ' disabled';
+
+echo getTitleArea(Lang::t('_PROCTORPRO', 'menu'));
+?>
+<link rel="stylesheet" href="<?php echo $e(ProctorPro::assetUrl('proctorpro.css')); ?>">
+<div class="std_block proctorpro-admin">
+    <p class="text-muted">Settings for every test proctored by ProctorPro. A test uses these unless its own test options are set to custom settings.</p>
+
+    <?php /* the learner dashboard's stat cards (1gov-learner.css: og-section-head, og-stats, og-stat) */ ?>
+    <div class="og-section-head"><h2>Overview</h2></div>
+    <div class="og-stats">
+        <div class="og-stat og-stat--emerald">
+            <span class="og-stat__icon"><i data-lucide="shield-check" aria-hidden="true"></i></span>
+            <span class="og-stat__body"><strong><?php echo $stats['tests']; ?></strong><span>Proctored Tests</span></span>
+        </div>
+        <div class="og-stat og-stat--blue">
+            <span class="og-stat__icon"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span>
+            <span class="og-stat__body"><strong><?php echo $stats['tests'] - $stats['custom']; ?></strong><span>Use Global Settings</span></span>
+        </div>
+        <div class="og-stat og-stat--orange">
+            <span class="og-stat__icon"><i data-lucide="video" aria-hidden="true"></i></span>
+            <span class="og-stat__body"><strong><?php echo $stats['sessions']; ?></strong><span>Sessions (Last 30 Days)</span></span>
+        </div>
+        <div class="og-stat og-stat--violet">
+            <span class="og-stat__icon"><i data-lucide="triangle-alert" aria-hidden="true"></i></span>
+            <span class="og-stat__body"><strong><?php echo $stats['flagged']; ?></strong><span>Sessions With Violations</span></span>
+        </div>
+    </div>
+
+    <?php echo Form::openForm('proctorpro_settings', 'index.php?r=alms/proctorpro/save'); ?>
+    <fieldset<?php echo $disabled; ?>>
+
+        <section class="proctorpro-card" aria-labelledby="pp-rules-title">
+            <h2 id="pp-rules-title">Proctoring rules</h2>
+            <p class="text-muted">Shown on the introduction page of every proctored test. The learner must accept them before starting.</p>
+            <?php echo Form::getTextarea('Rules', 'pp_rules', 'pp[rules]', $rules); ?>
+        </section>
+
+        <section class="proctorpro-card" aria-labelledby="pp-defaults-title">
+            <h2 id="pp-defaults-title">Default test settings</h2>
+            <p class="text-muted">Used by tests set to "Use the global ProctorPro settings". Changes apply to their next attempt.</p>
+            <fieldset class="mb-3"><legend class="fs-6">Checks</legend>
+                <?php echo ProctorPro::detectorChecklist('pp[default_detectors]', $defaults['detectors'], 'pp_d_'); ?>
+            </fieldset>
+            <label class="form-label" for="pp_auto">Submit the test automatically after this many medium or high violations (0 = never)</label>
+            <input class="form-control proctorpro-narrow" type="number" min="0" max="999" id="pp_auto" name="pp[default_auto_submit_after]" value="<?php echo (int) $defaults['auto_submit_after']; ?>">
+        </section>
+
+        <section class="proctorpro-card" aria-labelledby="pp-key-title">
+            <h2 id="pp-key-title">Key configuration</h2>
+            <div class="mb-3">
+                <label class="form-label" for="pp_face">Face match threshold</label>
+                <input class="form-control proctorpro-narrow" type="number" min="0.3" max="0.9" step="0.05" id="pp_face" name="pp[face_match_threshold]" value="<?php echo $e($faceMatchThreshold); ?>" aria-describedby="pp_face_help">
+                <p class="form-text" id="pp_face_help">How closely the face in view must match the enrolled face (0.3 to 0.9). Higher is stricter; 0.5 is recommended.</p>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="pp_noise">Noise threshold (dBFS)</label>
+                <input class="form-control proctorpro-narrow" type="number" min="-60" max="-10" step="1" id="pp_noise" name="pp[noise_threshold_db]" value="<?php echo $e($noiseThresholdDb); ?>" aria-describedby="pp_noise_help">
+                <p class="form-text" id="pp_noise_help">Sound louder than this for about 1.5 seconds is reported (-60 to -10). -35 catches normal speech nearby; raise it towards -25 for noisy rooms.</p>
+            </div>
+            <div>
+                <label class="form-label" for="pp_ffmpeg">ffmpeg path</label>
+                <input class="form-control" type="text" id="pp_ffmpeg" name="pp[ffmpeg_path]" value="<?php echo $e($ffmpegPath); ?>" placeholder="/usr/bin/ffmpeg" aria-describedby="pp_ffmpeg_help">
+                <p class="form-text" id="pp_ffmpeg_help">Absolute path to ffmpeg on the server. Used to make recordings seekable in the review page; leave empty if ffmpeg is not installed.</p>
+            </div>
+        </section>
+
+        <?php if ($canEdit): ?>
+            <div class="form-actions-row pt-2"><?php echo Form::getButton('save', 'save', Lang::t('_SAVE', 'standard')); ?></div>
+        <?php endif; ?>
+    </fieldset>
+    <?php echo Form::closeForm(); ?>
+</div>

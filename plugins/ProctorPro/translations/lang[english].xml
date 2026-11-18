@@ -22,6 +22,9 @@
                 <key id="configuration&amp;_PROCTORPRO_FFMPEG_PATH" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[ffmpeg path, used to make recordings seekable (e.g. /usr/bin/ffmpeg; empty = off)]]></key>
                 <key id="configuration&amp;_PROCTORPRO_DEFAULT_DETECTORS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Default checks (comma separated)]]></key>
                 <key id="configuration&amp;_PROCTORPRO_DEFAULT_AUTO_SUBMIT_AFTER" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Default auto-submit after this many medium or high violations (0 = never)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_PRIVACY_NOTICE" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Privacy notice shown to learners]]></key>
+                <key id="configuration&amp;_PROCTORPRO_RETENTION_DAYS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Delete recordings after (days, 0 = keep)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_MAX_AWAY_SECONDS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Submit when out of camera view for (seconds, 0 = never)]]></key>
             </module>
         </platform>
     </LANG>

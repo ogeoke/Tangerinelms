@@ -5,6 +5,7 @@ require_once __DIR__ . '/Tasks/DBBackupTask.php';
 require_once __DIR__ . '/Tasks/ReportGenerationTask.php';
 require_once __DIR__ . '/Tasks/EmailDispatchTask.php';
 require_once __DIR__ . '/Tasks/ProctoringMergeTask.php';
+require_once __DIR__ . '/Tasks/ProctorProRetentionTask.php';
 require_once __DIR__ . '/Tasks/InactiveUserLockTask.php';
 require_once __DIR__ . '/Tasks/SubscriptionMaintenanceTask.php';
 require_once __DIR__ . '/Tasks/EnrollmentApprovalReminderTask.php';
@@ -24,6 +25,7 @@ class Kernel {
 
         // More data-intensive / maintenance tasks next
         $this->tasks[] = new InactiveUserLockTask();
+        $this->tasks[] = new ProctorProRetentionTask();
         $this->tasks[] = new SubscriptionMaintenanceTask();
         $this->tasks[] = new EnrollmentApprovalReminderTask();
 

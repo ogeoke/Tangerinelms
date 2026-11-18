@@ -46,7 +46,7 @@ final class ProctorPro
         'MULTIPLE_FACES' => 3,
         'FACE_MISMATCH' => 3,
         'FACE_SPOOF' => 3,
-        'NOISE' => 1,
+        'NOISE' => 2, // talking is not allowed, so it counts towards auto-submit
         'SCREEN_SHARE_STOPPED' => 3,
         'CAMERA_LOST' => 3,
     ];
@@ -66,6 +66,11 @@ final class ProctorPro
     public const MAX_CHUNK_BYTES = 30 * 1024 * 1024;
     public const MAX_JPEG_BYTES = 600 * 1024;
     public const HEARTBEAT_TIMEOUT_MIN = 10;
+    /** Test pages are refused when the exam room has been silent this long (heartbeats come every 20 s). */
+    public const GATE_HEARTBEAT_SEC = 90;
+    public const DEFAULT_PRIVACY_NOTICE = '<p><strong>What is recorded:</strong> your camera and microphone, your screen, a photo of your face taken at the start, and camera snapshots when a rule may have been broken.</p>
+<p><strong>Who can see it:</strong> the tutors and teachers of this course and the platform administrators.</p>
+<p><strong>Why:</strong> to confirm the test was taken fairly. Flagged moments are reviewed by a person.</p>';
     public const SERVER_DEBOUNCE_SEC = 3;
     public const MAX_MERGE_ATTEMPTS = 3;
 
@@ -147,6 +152,10 @@ final class ProctorPro
             'ProctorPro_noise_threshold_db' => (string) max(-60, min(-10, $noise)),
             // a path to an executable only: it is run by the server
             'ProctorPro_ffmpeg_path' => preg_match('#^/[A-Za-z0-9._/-]+$#', $ffmpeg) ? $ffmpeg : '',
+            'ProctorPro_privacy_notice' => (string) ($in['privacy_notice'] ?? ''),
+            'ProctorPro_retention_days' => (string) max(0, min(3650, (int) ($in['retention_days'] ?? 0))),
+            // 0 = never; otherwise at least 10 s so a brief glance away cannot end an exam
+            'ProctorPro_max_away_seconds' => (string) (($away = (int) ($in['max_away_seconds'] ?? 0)) > 0 ? max(10, min(600, $away)) : 0),
         ];
     }
 
@@ -180,7 +189,9 @@ final class ProctorPro
         if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
             return null;
         }
-        $session = sql_fetch_assoc(sql_query("SELECT * FROM proctorpro_session WHERE id_track = $idTrack AND id_user = $idUser AND status = 'active' AND token = '$token'"));
+        // a room that stopped sending heartbeats is no longer proctoring: its test pages are refused
+        $since = date('Y-m-d H:i:s', time() - self::GATE_HEARTBEAT_SEC);
+        $session = sql_fetch_assoc(sql_query("SELECT * FROM proctorpro_session WHERE id_track = $idTrack AND id_user = $idUser AND status = 'active' AND token = '$token' AND last_heartbeat_at >= '$since'"));
 
         return $session ?: null;
     }
@@ -322,7 +333,10 @@ final class ProctorPro
             }
         }
 
-        return ['recorded' => $recorded, 'count' => $count, 'auto_submit' => $autoSubmit];
+        [$total] = sql_fetch_row(sql_query("SELECT violation_count FROM proctorpro_session WHERE id = $id")) ?: [0];
+
+        // count: medium/high only, what auto-submit uses; total: every violation, what the learner and reviewer see
+        return ['recorded' => $recorded, 'count' => $count, 'total' => (int) $total, 'auto_submit' => $autoSubmit];
     }
 
     public static function violations(int $sessionId): array
@@ -433,6 +447,44 @@ final class ProctorPro
         }
 
         return $session;
+    }
+
+    /**
+     * Deletes the recordings, photos, snapshots and violations of finished sessions older than the
+     * retention period (0 = keep). Run by the scheduler task "ProctorPro Retention Task".
+     */
+    public static function purgeExpired(?int $days = null): array
+    {
+        $days = $days ?? (int) self::setting('retention_days', 0);
+        if ($days <= 0) {
+            return ['success' => true, 'message' => 'retention off'];
+        }
+        $before = date('Y-m-d H:i:s', time() - $days * 86400);
+        $purged = 0;
+        foreach (self::rows("SELECT * FROM proctorpro_session WHERE status <> 'active' AND started_at < '$before'") as $session) {
+            $dir = self::dir($session);
+            foreach (array_merge(glob($dir . '/chunks/*') ?: [], glob($dir . '/*') ?: []) as $file) {
+                is_file($file) && unlink($file);
+            }
+            @rmdir($dir . '/chunks');
+            @rmdir($dir);
+            sql_query('DELETE FROM proctorpro_violation WHERE session_id = ' . (int) $session['id']);
+            sql_query('DELETE FROM proctorpro_session WHERE id = ' . (int) $session['id']);
+            ++$purged;
+        }
+
+        return ['success' => true, 'message' => "purged $purged session(s) older than $days days"];
+    }
+
+    /** The admin's privacy notice, followed by the retention period actually configured. */
+    public static function privacyHtml(): string
+    {
+        $days = (int) self::setting('retention_days', 0);
+
+        return self::setting('privacy_notice', self::DEFAULT_PRIVACY_NOTICE)
+            . '<p><strong>How long it is kept:</strong> '
+            . ($days > 0 ? "recordings, photos and snapshots are deleted $days days after the session." : 'until an administrator deletes it.')
+            . '</p>';
     }
 
     // ------------------------------------------------------------------ review
@@ -568,6 +620,7 @@ final class ProctorPro
             'faceMatchThreshold' => (float) self::setting('face_match_threshold', 0.5),
             'noiseThresholdDb' => (int) self::setting('noise_threshold_db', -35),
             'priorEmbedding' => self::firstEmbedding($idTrack),
+            'maxAwaySeconds' => (int) self::setting('max_away_seconds', 0),
             'userName' => trim($user->getFirstName() . ' ' . $user->getLastName()),
         ];
 
@@ -577,7 +630,10 @@ final class ProctorPro
             . '<div class="proctorpro-rules">' . self::setting('rules', '') . '</div>'
             . '<div class="form-check"><input class="form-check-input" type="checkbox" id="proctorpro-consent">'
             . '<label class="form-check-label" for="proctorpro-consent">I have read the rules and agree that my camera, microphone and screen are recorded and reviewed for this test.</label></div>'
-            . '<p class="proctorpro-note">When you start, your browser asks for camera, microphone and screen access. Use a recent Chrome, Edge or Firefox on a computer.</p>'
+            . '<details class="proctorpro-privacy"><summary>How your data is handled</summary>' . self::privacyHtml() . '</details>'
+            . '<p class="proctorpro-note"><strong>You need:</strong> a computer with one monitor, a webcam, a microphone, a stable internet connection and a recent Chrome, Edge or Firefox, in a quiet, well-lit room. Your browser asks for camera, microphone and screen access when you start.</p>'
+            . '<div class="proctorpro-check"><button type="button" class="forma-button forma-button--light" id="proctorpro-check">Test my setup</button>'
+            . '<span id="proctorpro-check-result" role="status"></span></div>'
             . '</section>'
             // JSON_HEX_* keeps names and settings from closing the script element
             . '<script>window.ProctorProConfig = ' . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>'

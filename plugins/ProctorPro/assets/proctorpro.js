@@ -19,6 +19,9 @@
   var COOLDOWN_MS = 10000;   // same violation type is not reported again within this window
   var NOISE_WINDOW = 10;     // noise: the last 2 s ...
   var NOISE_LOUD = 5;        // ... loud for at least half of it
+  var MIN_BRIGHTNESS = 45;   // average camera luma (0-255) below which the room is too dark
+  // common virtual camera / microphone drivers (a renamed device still gets through)
+  var VIRTUAL_DEVICE = /virtual|\bobs\b|manycam|snap camera|xsplit|droidcam|epoccam|iriun|camtwist|\bndi\b|vb-audio|voicemeeter|blackhole|loopback|soundflower/i; // whole words: OBSBOT webcams are real
   var FRAME = 'proctorpro-exam';
 
   var MESSAGES = {
@@ -86,30 +89,45 @@
       consent.closest('.form-check').classList.add('proctorpro-required');
       return;
     }
-    if (!navigator.mediaDevices || (has('screen') && !navigator.mediaDevices.getDisplayMedia) || !window.MediaRecorder) {
-      alert('This browser cannot run a proctored test. Use a recent Chrome, Edge or Firefox on a computer.');
-      return;
-    }
-    openWizard(submitter);
+    if (supported()) openWizard(submitter, false);
   });
+
+  // the same checks without starting anything, so learners can fix their setup before test day
+  document.getElementById('proctorpro-check').addEventListener('click', function () {
+    if (supported()) openWizard(null, true);
+  });
+
+  function supported() {
+    if (navigator.mediaDevices && (!has('screen') || navigator.mediaDevices.getDisplayMedia) && window.MediaRecorder) return true;
+    alert('This browser cannot run a proctored test. Use a recent Chrome, Edge or Firefox on a computer.');
+    return false;
+  }
 
   // ------------------------------------------------------------------ wizard
 
-  function openWizard(submitter) {
+  function openWizard(submitter, practice) {
     var steps = [];
     if (needsCamera) steps.push({ label: 'Allow camera' + (has('camera') || has('noise') ? ' and microphone' : ''), action: 'Allow camera', run: enableCamera });
     if (needsFace) steps.push({ label: 'Verify your face', action: 'Capture my face', run: enrolFace });
     if (has('screen')) steps.push({ label: 'Share your entire screen', action: 'Share entire screen', run: shareScreen });
     if (has('monitors')) steps.push({ label: 'Use a single monitor', action: 'Check monitors', run: checkMonitors });
-    steps.push({ label: 'Start the exam' + (has('fullscreen') ? ' in fullscreen' : ''), action: 'Start the exam', run: function () { return start(submitter); } });
+    if (practice) {
+      steps.push({ label: 'All set', action: 'Finish', run: function () {
+        stopTracks();
+        document.getElementById('proctorpro-check-result').textContent = 'Your setup passed all checks.';
+      } });
+    } else {
+      steps.push({ label: 'Start the exam' + (has('fullscreen') ? ' in fullscreen' : ''), action: 'Start the exam', run: function () { return start(submitter); } });
+    }
 
     var dlg = document.createElement('dialog');
     dlg.className = 'proctorpro-wizard';
     dlg.setAttribute('aria-labelledby', 'proctorpro-wizard-title');
     dlg.innerHTML =
-      '<h2 id="proctorpro-wizard-title">Proctoring checks</h2>' +
+      '<h2 id="proctorpro-wizard-title">' + (practice ? 'Test my setup' : 'Proctoring checks') + '</h2>' +
       '<ol class="proctorpro-steps">' + steps.map(function (s) { return '<li>' + s.label + '</li>'; }).join('') + '</ol>' +
       '<video class="proctorpro-preview" muted playsinline hidden></video>' +
+      '<div class="proctorpro-meter" hidden><span class="proctorpro-meter__label">Microphone</span><span class="proctorpro-meter__bar"><span></span></span></div>' +
       '<p class="proctorpro-status" role="status" aria-live="polite"></p>' +
       '<div class="proctorpro-actions"><button type="button" class="forma-button forma-button--light" data-cancel>Cancel</button>' +
       '<button type="button" class="forma-button" data-next></button></div>';
@@ -131,10 +149,14 @@
       next.disabled = true;
       S.say('');
       // called synchronously inside the click, as browsers require for fullscreen
-      if (i === steps.length - 1 && has('fullscreen') && document.documentElement.requestFullscreen) {
+      if (!practice && i === steps.length - 1 && has('fullscreen') && document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(function () {});
       }
-      if (i === steps.length - 1 && has('noise')) audioContext();
+      if (!practice && i === steps.length - 1 && navigator.clipboard) {
+        navigator.clipboard.writeText('').catch(function () {}); // nothing copied before the exam can be pasted into it
+      }
+      // audio contexts made outside a click stay suspended: the meter and the noise check need one
+      if (steps[i].run === enableCamera || (!practice && i === steps.length - 1 && has('noise'))) audioContext();
       Promise.resolve().then(steps[i].run).then(function () {
         if (++i < steps.length) show(); else dlg.close();
       }).catch(function (err) {
@@ -152,20 +174,70 @@
   }
 
   function enableCamera() {
+    if (S.camera) S.camera.getTracks().forEach(function (t) { t.stop(); });
     return navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 640 }, height: { ideal: 480 } },
       // raw microphone: the browser's noise suppression and gain control would hide the noise we measure
       audio: has('camera') || has('noise') ? { echoCancellation: true, noiseSuppression: false, autoGainControl: false } : false
-    }).then(function (stream) {
-      S.camera = stream;
-      S.preview.srcObject = stream;
-      S.preview.hidden = false;
-      return S.preview.play();
     }).catch(function (err) {
       throw new Error(err.name === 'NotAllowedError'
         ? 'Camera access was blocked. Allow it in the browser address bar, then try again.'
         : 'No usable camera or microphone was found (' + err.name + ').');
+    }).then(function (stream) {
+      var fake = stream.getTracks().filter(function (t) { return VIRTUAL_DEVICE.test(t.label); })[0];
+      if (fake) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        throw new Error('Virtual cameras and microphones are not allowed ("' + fake.label + '"). Choose your real camera and microphone in the browser settings, then try again.');
+      }
+      S.camera = stream;
+      S.preview.srcObject = stream;
+      S.preview.hidden = false;
+      return S.preview.play();
+    }).then(checkLight).then(showMeter);
+  }
+
+  /** Average brightness of the camera picture, once the camera has adjusted its exposure. */
+  function checkLight() {
+    return sleep(800).then(function () {
+      var video = S.preview;
+      if (!video.videoWidth) return;
+      var canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 48;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, 64, 48);
+      var px = ctx.getImageData(0, 0, 64, 48).data;
+      var sum = 0;
+      for (var i = 0; i < px.length; i += 4) sum += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      if (sum / (px.length / 4) < MIN_BRIGHTNESS) {
+        throw new Error('Your room is too dark for the camera. Turn on a light or face a window, then try again.');
+      }
     });
+  }
+
+  /** Live microphone level in the checks dialog, marked when it would count as noise. */
+  function showMeter() {
+    var meter = document.querySelector('.proctorpro-wizard .proctorpro-meter');
+    var track = S.camera && S.camera.getAudioTracks()[0];
+    if (!meter || !track) return;
+    var ctx = audioContext();
+    var analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    var source = ctx.createMediaStreamSource(new MediaStream([track]));
+    source.connect(analyser);
+    var samples = new Float32Array(analyser.fftSize);
+    var fill = meter.querySelector('.proctorpro-meter__bar span');
+    meter.hidden = false;
+    (function draw() {
+      if (!meter.isConnected) { source.disconnect(); return; }
+      analyser.getFloatTimeDomainData(samples);
+      var sum = 0;
+      for (var i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+      var db = 20 * Math.log10(Math.sqrt(sum / samples.length) || 1e-8);
+      fill.style.width = Math.max(0, Math.min(100, (db + 70) * 2)) + '%';
+      meter.classList.toggle('is-loud', db > C.noiseThresholdDb);
+      requestAnimationFrame(draw);
+    })();
   }
 
   function loadHuman() {
@@ -257,9 +329,15 @@
       if (has('screen') && S.screen) record('screen', S.screen);
       if (has('camera') && S.camera) record('camera', S.camera);
       startDetectors();
+      var misses = 0;
       S.timers.push(setInterval(function () {
-        api('heartbeat', { session_id: S.sessionId }).catch(function (err) {
-          if (err.status === 403) block('The proctoring session was closed. Reload the page to continue.', null);
+        api('heartbeat', { session_id: S.sessionId }).then(function () {
+          if (misses >= 2) unblock('offline');
+          misses = 0;
+        }, function (err) {
+          if (err.status === 403) { block('The proctoring session was closed. Reload the page to continue.', null); return; }
+          // the server refuses test pages after 90 s without a heartbeat: hold the exam before that
+          if (++misses === 2) block('The connection to the proctoring server was lost. Reconnecting… Your answers on this page are kept.', null, null, 'offline');
         });
       }, HEARTBEAT_MS));
       window.addEventListener('beforeunload', guardUnload);
@@ -334,8 +412,9 @@
   }
 
   /** Cover the exam until the learner fixes the problem (fullscreen, screen share, camera). */
-  function block(message, label, fix) {
+  function block(message, label, fix, key) {
     var el = S.room.querySelector('.proctorpro-block');
+    el.dataset.key = key || '';
     var btn = el.querySelector('button');
     el.querySelector('p').textContent = message;
     btn.hidden = !label;
@@ -348,6 +427,12 @@
     };
     el.hidden = false;
     if (label) btn.focus();
+  }
+
+  /** Remove the cover only if it is still the one shown for `key`. */
+  function unblock(key) {
+    var el = S.room.querySelector('.proctorpro-block');
+    if (el.dataset.key === key) el.hidden = true;
   }
 
   // --------------------------------------------------------------- recording
@@ -425,8 +510,8 @@
     var body = { session_id: S.sessionId, type: type, detail: detail || '', offset_ms: now - S.startedAt };
     if (withSnapshot) body.snapshot = snapshot();
     api('violation', body).then(function (res) {
-      S.count = res.count;
-      S.room.querySelector('.proctorpro-count').textContent = 'Violations: ' + res.count;
+      S.count = res.total;
+      S.room.querySelector('.proctorpro-count').textContent = 'Violations: ' + res.total;
       if (res.auto_submit) autoSubmit();
     }).catch(function () { /* the recording still shows what happened */ });
   }
@@ -501,9 +586,23 @@
   /** Each problem must persist over consecutive checks before it is reported, to avoid false alarms. */
   function watchFace() {
     var streak = { none: 0, many: 0, other: 0, spoof: 0 };
+    var lastSeen = Date.now();
+    var warned = false;
+    var maxAway = (C.maxAwaySeconds || 0) * 1000;
     (function check() {
       if (!S.active) return;
       faces().then(function (found) {
+        if (found.length) { lastSeen = Date.now(); warned = false; }
+        var away = Date.now() - lastSeen;
+        if (maxAway && away > maxAway) {
+          report('NO_FACE', 'away ' + Math.round(away / 1000) + ' s', true);
+          autoSubmit('You left the camera view for more than ' + C.maxAwaySeconds + ' seconds, so the test is being submitted.');
+          return;
+        }
+        if (maxAway && away > maxAway / 2 && !warned) {
+          warned = true;
+          toast('Return to the camera within ' + Math.round((maxAway - away) / 1000) + ' seconds or the test is submitted.');
+        }
         streak.none = found.length === 0 ? streak.none + 1 : 0;
         streak.many = found.length > 1 ? streak.many + 1 : 0;
         var one = found.length === 1 ? found[0] : null;
@@ -569,10 +668,10 @@
     return canvas.toDataURL('image/jpeg', 0.7);
   }
 
-  function autoSubmit() {
+  function autoSubmit(message) {
     if (S.autoSubmitting) return;
     S.autoSubmitting = true;
-    block('The test is being submitted automatically because of repeated violations.', null);
+    block(message || 'The test is being submitted automatically because of repeated violations.', null);
     try { S.frame.contentWindow.ProctorProBridge.submit(); } catch (e) { finish('auto_submitted'); }
   }
 
@@ -599,6 +698,7 @@
       return api('end', { session_id: S.sessionId, reason: reason }).catch(function () {});
     }).then(function () {
       stopTracks();
+      if (navigator.clipboard) navigator.clipboard.writeText('').catch(function () {}); // may need focus; best effort
       window.removeEventListener('beforeunload', guardUnload);
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
       S.room.querySelector('.proctorpro-hud').remove();

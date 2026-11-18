@@ -21,7 +21,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  *     │                                           ├─finalize()─▶ ready | failed
  *     └─no heartbeat for 10 min (closeIfStale())─▶ abandoned ─┘
  *
- * finalize() and closeIfStale() run when a reviewer opens the attempt, so no scheduler is needed.
+ * The "ProctorPro Retention Task" runs both in the background; opening an attempt runs them too.
  *
  * Events emitted for other plugins (payloads are plain arrays):
  *   proctorpro.session.started       session
@@ -576,6 +576,25 @@ final class ProctorPro
         }
 
         return $session;
+    }
+
+    /**
+     * Closes silent sessions and assembles the recordings of finished ones, oldest first, so videos
+     * are ready before a reviewer opens them. Run by the scheduler task "ProctorPro Retention Task".
+     */
+    public static function mergeFinished(int $limit = 20): array
+    {
+        $stale = date('Y-m-d H:i:s', time() - self::HEARTBEAT_TIMEOUT_MIN * 60);
+        foreach (self::rows("SELECT * FROM proctorpro_session WHERE status = 'active' AND last_heartbeat_at < '$stale'") as $session) {
+            self::closeIfStale($session);
+        }
+        $ready = $failed = 0;
+        // ponytail: $limit sessions per run keeps one run short; raise it if a backlog builds up
+        foreach (array_slice(self::rows("SELECT * FROM proctorpro_session WHERE status IN ('ended', 'abandoned') ORDER BY id"), 0, $limit) as $session) {
+            self::finalize($session)['status'] === 'ready' ? ++$ready : ++$failed;
+        }
+
+        return ['success' => true, 'message' => "merged $ready recording(s)" . ($failed ? ", $failed failed" : '')];
     }
 
     /**

@@ -151,7 +151,9 @@ ok($norm['ProctorPro_notify_email'] === '1' && $norm['ProctorPro_notify_app'] ==
 $tmp = tempnam(sys_get_temp_dir(), 'pp'); file_put_contents($tmp, $webm . 'scan');
 ProctorPro::storeChunk($s3, 'roomscan', 1, 0, 0, $tmp, hash('sha256', $webm . 'scan'));
 ProctorPro::endSession($s3, 'submitted');
-$s3 = ProctorPro::finalize(ProctorPro::findSession((int) $s3['id']));
+$merge = ProctorPro::mergeFinished(1000); // the scheduler task's background merge, not a reviewer opening it
+$s3 = ProctorPro::findSession((int) $s3['id']);
+ok($s3['status'] === 'ready' && strpos($merge['message'], 'merged') === 0, 'background merge assembles a finished session');
 ok(in_array('roomscan-001.webm', array_column(json_decode($s3['media'], true), 'file'), true), 'room scan assembled as its own clip');
 
 // decisions and appeals

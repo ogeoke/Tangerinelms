@@ -10,10 +10,10 @@ if (!defined('IN_TANGERINE365')) {
     Boot::init(BOOT_HOOKS);
 }
 
-/** Deletes ProctorPro recordings, photos and violations older than the retention setting. */
+/** Assembles the recordings of finished ProctorPro sessions, then deletes those older than the retention setting. */
 class ProctorProRetentionTask extends AbstractTask
 {
-    protected int $intervalMinutes = 1440;
+    protected int $intervalMinutes = 15;
 
     public function getName(): string
     {
@@ -26,7 +26,9 @@ class ProctorProRetentionTask extends AbstractTask
             return ['success' => true, 'message' => 'ProctorPro is not active'];
         }
         require_once _plugins_ . '/ProctorPro/Features/lib/lib.proctorpro.php';
-        $result = \Plugin\ProctorPro\ProctorPro::purgeExpired();
+        $merged = \Plugin\ProctorPro\ProctorPro::mergeFinished();
+        $purged = \Plugin\ProctorPro\ProctorPro::purgeExpired();
+        $result = ['success' => true, 'message' => $merged['message'] . '; ' . $purged['message']];
         $this->lastRunTimestamp = time();
         $this->logLastRunTimestamp();
 

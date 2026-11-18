@@ -47,7 +47,9 @@ class Plugin extends \Tangerine365Plugin
 
         $task = sql_query("SELECT 1 FROM core_scheduler_tasks WHERE task_name = '" . self::RETENTION_TASK . "'");
         if ($task && !sql_num_rows($task)) { // the table is missing on installs without the scheduler: $task is false
-            sql_query("INSERT INTO core_scheduler_tasks (task_name, enabled, interval_minutes) VALUES ('" . self::RETENTION_TASK . "', 1, 1440)");
+            sql_query("INSERT INTO core_scheduler_tasks (task_name, enabled, interval_minutes) VALUES ('" . self::RETENTION_TASK . "', 1, 15)");
+        } elseif ($task) { // it also merges recordings now: move the old daily default to every 15 minutes, keep a custom interval
+            sql_query("UPDATE core_scheduler_tasks SET interval_minutes = 15 WHERE task_name = '" . self::RETENTION_TASK . "' AND interval_minutes = 1440");
         }
 
         // Admin > E-Learning (core menu 2), next to the other assessment tools

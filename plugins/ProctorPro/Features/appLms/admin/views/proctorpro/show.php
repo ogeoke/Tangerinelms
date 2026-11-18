@@ -13,12 +13,14 @@ use Plugin\ProctorPro\ProctorPro;
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $disabled = $canEdit ? '' : ' disabled';
 
-echo getTitleArea(Lang::t('_PROCTORPRO', 'menu'));
+echo getContentHeader(
+    '<span class="pp-title-icon" aria-hidden="true"><i data-lucide="scan-face"></i></span>' . $e(Lang::t('_PROCTORPRO', 'menu')),
+    [['label' => 'E-learning'], ['label' => Lang::t('_PROCTORPRO', 'menu'), 'url' => 'index.php?r=alms/proctorpro/show']],
+    'Settings for every test proctored by ProctorPro. A test uses these unless its own test options are set to custom settings.'
+);
 ?>
 <link rel="stylesheet" href="<?php echo $e(ProctorPro::assetUrl('proctorpro.css')); ?>">
 <div class="std_block proctorpro-admin">
-    <p class="text-muted">Settings for every test proctored by ProctorPro. A test uses these unless its own test options are set to custom settings.</p>
-
     <?php /* the learner dashboard's stat cards (1gov-learner.css: og-section-head, og-stats, og-stat) */ ?>
     <div class="og-section-head"><h2>Overview</h2></div>
     <div class="og-stats">
@@ -69,7 +71,7 @@ echo getTitleArea(Lang::t('_PROCTORPRO', 'menu'));
             <div class="mb-3">
                 <label class="form-label" for="pp_noise">Noise threshold (dBFS)</label>
                 <input class="form-control proctorpro-narrow" type="number" min="-60" max="-10" step="1" id="pp_noise" name="pp[noise_threshold_db]" value="<?php echo $e($noiseThresholdDb); ?>" aria-describedby="pp_noise_help">
-                <p class="form-text" id="pp_noise_help">Sound louder than this for about 1.5 seconds is reported (-60 to -10). -35 catches normal speech nearby; raise it towards -25 for noisy rooms.</p>
+                <p class="form-text" id="pp_noise_help">Sound louder than this for more than half of any 2 seconds is reported (-60 to -10). -35 catches normal speech nearby; raise it towards -30 or -25 for noisy rooms.</p>
             </div>
             <div>
                 <label class="form-label" for="pp_ffmpeg">ffmpeg path</label>

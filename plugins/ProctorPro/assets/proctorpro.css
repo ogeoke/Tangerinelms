@@ -115,7 +115,6 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 
 
 /* admin settings page */
-.proctorpro-admin { max-width: 1200px; }
 .proctorpro-card { margin: 1rem 0; padding: 1.25rem; border: 1px solid var(--bs-border-color, #d0d5dd); border-radius: 8px; }
 .proctorpro-card h2 { margin-top: 0; font-size: 1.1rem; }
 .proctorpro-narrow { max-width: 10rem; }
@@ -189,3 +188,6 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 .pp-identity__row { display: flex; align-items: center; gap: 1rem; }
 .pp-identity__row .pp-note { margin: 0; }
 .pp-violations th, .pp-violations td { text-align: left; border-left: 0; border-right: 0; }
+/* page title icon, as on the other admin plugin pages */
+.pp-title-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: 10px; border-radius: 10px; vertical-align: middle; background: color-mix(in srgb, var(--color-primary, #0b5cad) 12%, transparent); color: var(--color-primary, #0b5cad); }
+.pp-title-icon svg { width: 20px; height: 20px; }

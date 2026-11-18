@@ -156,6 +156,7 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 .pp-timeline__track { position: relative; height: 2rem; border-radius: 999px; background: var(--og-muted, #f2f4f7); }
 .pp-timeline__mark { position: absolute; top: 50%; width: .9rem; height: .9rem; padding: 0; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
 .pp-timeline__mark:hover, .pp-timeline__mark:focus-visible { width: 1.2rem; height: 1.2rem; outline: none; }
+.pp-sev-0 { background: #0ba5ec; } /* break */
 .pp-sev-1 { background: #98a2b3; }
 .pp-sev-2 { background: #f79009; }
 .pp-sev-3 { background: #d92d20; }
@@ -205,3 +206,30 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 .proctorpro-meter__bar { flex: 1; height: .5rem; border-radius: 999px; background: #eaecf0; overflow: hidden; }
 .proctorpro-meter__bar span { display: block; width: 0; height: 100%; background: #12b76a; transition: width .08s linear; }
 .proctorpro-meter.is-loud .proctorpro-meter__bar span { background: #f04438; }
+
+/* review: decision and appeals */
+.pp-decision__options { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; border: 0; padding: 0; }
+.pp-choice { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border: 1px solid var(--pp-border); border-radius: 999px; cursor: pointer; font-weight: 500; }
+.pp-choice:has(input:checked).pp-choice--success { border-color: #12b76a; background: #ecfdf3; }
+.pp-choice:has(input:checked).pp-choice--warning { border-color: #f79009; background: #fffaeb; }
+.pp-choice:has(input:checked).pp-choice--danger { border-color: #f04438; background: #fef3f2; }
+.pp-subtitle { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 .5rem; font-size: .95rem; font-weight: 600; }
+.pp-history { margin: 0; padding-left: 1.1rem; }
+.pp-history li { margin-bottom: .5rem; }
+.pp-history p { margin: .25rem 0 0; }
+.pp-appeal { margin-top: 1rem; padding: 1rem; border-radius: .75rem; background: var(--og-muted, #f9fafb); }
+.pp-appeal .pp-subtitle { margin-top: 0; }
+
+/* intro: the learner's review results */
+.proctorpro-outcomes { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--bs-border-color, #d0d5dd); }
+.proctorpro-outcomes h4 { font-size: 1rem; }
+.proctorpro-outcomes ul { list-style: none; padding: 0; margin: 0; }
+.proctorpro-outcomes li { margin-bottom: .75rem; }
+.proctorpro-outcomes li p { margin: 0 0 .25rem; }
+.proctorpro-appeal summary { cursor: pointer; font-weight: 600; }
+.proctorpro-appeal__status { display: block; margin-top: .25rem; color: #b42318; }
+
+/* exam room: break button in the status bubble (the bubble itself ignores the pointer) */
+.proctorpro-break-btn { pointer-events: auto; margin-top: .35rem; padding: .2rem .65rem; border: 1px solid rgb(255 255 255 / .45); border-radius: 999px; background: transparent; color: #fff; font-size: .8rem; }
+.proctorpro-break-btn:hover:not(:disabled), .proctorpro-break-btn:focus-visible { background: rgb(255 255 255 / .15); }
+.proctorpro-break-btn:disabled { opacity: .55; }

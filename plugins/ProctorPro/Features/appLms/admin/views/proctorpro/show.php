@@ -11,6 +11,7 @@ use Plugin\ProctorPro\ProctorPro;
 /** @var string $privacyNotice */
 /** @var int $retentionDays */
 /** @var int $maxAwaySeconds */
+/** @var int $breakMinutes */
 /** @var bool $canEdit */
 /** @var array $stats */
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
@@ -74,6 +75,9 @@ echo getContentHeader(
             <label class="form-label mt-3" for="pp_away">Submit the test when the learner is out of the camera view for (seconds, 0 = never)</label>
             <input class="form-control proctorpro-narrow" type="number" min="0" max="600" id="pp_away" name="pp[max_away_seconds]" value="<?php echo $maxAwaySeconds; ?>" aria-describedby="pp_away_help">
             <p class="form-text" id="pp_away_help">Applies to every proctored test with face checks. At least 10 seconds; the learner is warned halfway.</p>
+            <label class="form-label mt-3" for="pp_break">Break time allowed per exam (minutes in total, 0 = no breaks)</label>
+            <input class="form-control proctorpro-narrow" type="number" min="0" max="120" id="pp_break" name="pp[break_minutes]" value="<?php echo $breakMinutes; ?>" aria-describedby="pp_break_help">
+            <p class="form-text" id="pp_break_help">Learners get a <em>Take a break</em> button. During a break the proctoring checks pause and the exam is covered, but recording continues and the test timer keeps running. Breaks are shown on the review timeline.</p>
         </section>
 
         <section class="proctorpro-card" aria-labelledby="pp-key-title">

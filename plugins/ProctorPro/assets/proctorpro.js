@@ -36,19 +36,25 @@
     FACE_SPOOF: 'The camera image does not look like a live person.',
     NOISE: 'Noise or voices detected. Keep the room quiet.',
     SCREEN_SHARE_STOPPED: 'Screen sharing stopped.',
-    CAMERA_LOST: 'The camera or microphone was disconnected.'
+    CAMERA_LOST: 'The camera or microphone was disconnected.',
+    LOOKING_AWAY: 'Keep your eyes on the screen.',
+    TALKING: 'Talking is not allowed during the exam.'
   };
 
   var S = {
     sessionId: 0, token: '', startedAt: 0, active: false, finishing: false,
     camera: null, screen: null, human: null, reference: null, referenceJpeg: null,
     recorders: {}, segment: { screen: 0, camera: 0 }, queue: [], uploading: false, drained: [],
-    last: {}, count: 0, reason: '', autoSubmitting: false, timers: [], audio: null
+    last: {}, count: 0, reason: '', autoSubmitting: false, timers: [], audio: null,
+    breakLeftMs: (C.breakMinutes || 0) * 60000, onBreak: false
   };
 
   var has = function (d) { return C.detectors.indexOf(d) !== -1; };
-  var needsCamera = has('camera') || has('face') || has('identity') || has('noise');
-  var needsFace = has('face') || has('identity');
+  var needsCamera = ['camera', 'face', 'identity', 'noise', 'talking', 'idcheck', 'roomscan', 'gaze'].some(has);
+  var needsFace = has('face') || has('identity') || has('idcheck') || has('gaze');
+  var ROOM_SCAN_MS = 20000;
+  var GAZE_YAW = 0.45;       // radians (~26°) of head turn left/right counted as looking away
+  var GAZE_PITCH = 0.40;     // radians (~23°) of head tilt up/down
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
   // ------------------------------------------------------------------ server
@@ -97,6 +103,21 @@
     if (supported()) openWizard(null, true);
   });
 
+  // appeal against a reviewed session (learner's review results on the intro page)
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-appeal]');
+    if (!btn) return;
+    var box = btn.closest('.proctorpro-appeal');
+    var status = box.querySelector('.proctorpro-appeal__status');
+    btn.disabled = true;
+    api('appeal', { session_id: +btn.dataset.appeal, message: box.querySelector('textarea').value }).then(function () {
+      box.outerHTML = '<p class="proctorpro-outcomes__appeal">Your appeal: <em>waiting for a reviewer</em></p>';
+    }, function (err) {
+      status.textContent = err.message;
+      btn.disabled = false;
+    });
+  });
+
   function supported() {
     if (navigator.mediaDevices && (!has('screen') || navigator.mediaDevices.getDisplayMedia) && window.MediaRecorder) return true;
     alert('This browser cannot run a proctored test. Use a recent Chrome, Edge or Firefox on a computer.');
@@ -106,9 +127,12 @@
   // ------------------------------------------------------------------ wizard
 
   function openWizard(submitter, practice) {
+    S.idImage = S.idSimilarity = S.roomScan = null; // nothing from an earlier try (or a setup test) is reused
     var steps = [];
     if (needsCamera) steps.push({ label: 'Allow camera' + (has('camera') || has('noise') ? ' and microphone' : ''), action: 'Allow camera', run: enableCamera });
     if (needsFace) steps.push({ label: 'Verify your face', action: 'Capture my face', run: enrolFace });
+    if (has('idcheck')) steps.push({ label: 'Show your photo ID', action: 'Capture my ID', run: idCheck });
+    if (has('roomscan')) steps.push({ label: 'Scan your room and desk', action: 'Start the 20-second scan', run: roomScan });
     if (has('screen')) steps.push({ label: 'Share your entire screen', action: 'Share entire screen', run: shareScreen });
     if (has('monitors')) steps.push({ label: 'Use a single monitor', action: 'Check monitors', run: checkMonitors });
     if (practice) {
@@ -161,10 +185,12 @@
         if (++i < steps.length) show(); else dlg.close();
       }).catch(function (err) {
         S.say(err && err.message ? err.message : String(err));
+        next.textContent = steps[i].action;
         next.disabled = false;
       });
     });
     dlg.querySelector('[data-cancel]').addEventListener('click', function () {
+      if (S.stopRoomScan) S.stopRoomScan();
       stopTracks();
       dlg.close();
     });
@@ -255,20 +281,84 @@
         debug: false, warmup: 'none', cacheSensitivity: 0,
         face: {
           enabled: true,
-          detector: { rotation: false, maxDetected: 4, minConfidence: 0.5, return: false },
+          // low on purpose: a photo ID's face scores ~0.25-0.35; faces() decides what counts
+          detector: { rotation: false, maxDetected: 4, minConfidence: 0.2, return: false },
           mesh: { enabled: true }, iris: { enabled: false }, emotion: { enabled: false },
           description: { enabled: true }, antispoof: { enabled: true }, liveness: { enabled: true }
         },
-        body: { enabled: false }, hand: { enabled: false }, object: { enabled: false },
+        body: { enabled: false }, hand: { enabled: false },
+        object: { enabled: false },
         gesture: { enabled: false }, segmentation: { enabled: false }
       });
       return human.load().then(function () { S.human = human; return human; });
     });
   }
 
-  function faces() {
+  /** Faces whose detection confidence is at least minBox (0.5 for people in front of the camera). */
+  function faces(minBox) {
     return S.human.detect(S.preview).then(function (res) {
-      return (res.face || []).filter(function (f) { return f.faceScore >= 0.5; });
+      return (res.face || []).filter(function (f) { return f.boxScore >= (minBox || 0.5) && f.faceScore >= 0.5; });
+    });
+  }
+
+  /**
+   * The learner holds the photo ID on its own close to the camera, so the stored image is large enough
+   * for the reviewer to read. Its photo must match the face enrolled in the previous step; the name on
+   * the ID and that it is a real ID document are checked by the reviewer.
+   */
+  function idCheck() {
+    S.say('Hold your photo ID close to the camera so it fills the picture, photo side towards the camera, and keep still…');
+    // the ID photo is not found in every frame: look at up to 8 frames
+    var tries = 0;
+    var look = function () {
+      return faces(0.2).then(function (found) {
+        if (found.length >= 1 || ++tries >= 8) return found;
+        return sleep(600).then(look);
+      });
+    };
+    return sleep(1000).then(look).then(function (found) {
+      if (!found.length) throw new Error('No photo was found on your ID. Hold it closer, flat and in good light, then try again.');
+      // if the learner is also in view, the ID is the face that looks least like a live person
+      var realness = function (f) { return typeof f.real === 'number' ? f.real : 0; };
+      var idFace = found.slice().sort(function (a, b) { return realness(a) - realness(b); })[0];
+      if (!idFace.embedding || !idFace.embedding.length) throw new Error('The photo on your ID could not be read. Hold it closer and in good light.');
+      var similarity = S.human.match.similarity(S.reference, idFace.embedding);
+      if (similarity < Math.max(0.3, C.faceMatchThreshold - 0.15)) {
+        throw new Error('The photo on your ID does not match your face. Use your own government photo ID.');
+      }
+      S.idSimilarity = Math.round(similarity * 100) / 100;
+      S.idImage = snapshot(S.preview.videoWidth || 640, 0.9); // full camera resolution, so the ID is readable
+      S.say('ID photo checked.');
+    });
+  }
+
+  /** A 20-second camera recording of the room, desk and floor, uploaded once the session starts. */
+  function roomScan() {
+    return new Promise(function (resolve, reject) {
+      var mime = ['video/webm;codecs=vp8,opus', 'video/webm'].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
+      var rec = new MediaRecorder(S.camera, { mimeType: mime, videoBitsPerSecond: 600000 });
+      var parts = [];
+      var left = ROOM_SCAN_MS / 1000;
+      rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
+      rec.onstop = function () {
+        clearInterval(timer);
+        if (left > 0) { reject(new Error('The room scan was interrupted. Start it again.')); return; }
+        S.roomScan = new Blob(parts, { type: 'video/webm' });
+        S.say('Room scan recorded.');
+        resolve();
+      };
+      var button = document.querySelector('.proctorpro-wizard [data-next]');
+      var say = function () {
+        S.say('Recording: slowly turn your camera around the whole room, then show your desk and the floor under it. ' + left + ' s left.');
+        if (button) button.textContent = 'Scanning… ' + left + ' s';
+      };
+      var timer = setInterval(function () {
+        left -= 1;
+        if (left > 0) say(); else rec.stop();
+      }, 1000);
+      say();
+      rec.start();
+      S.stopRoomScan = function () { if (rec.state !== 'inactive') rec.stop(); };
     });
   }
 
@@ -319,7 +409,10 @@
 
   function start(submitter) {
     S.say('Starting…');
-    return api('start', { idTrack: C.idTrack, embedding: S.reference, reference: S.referenceJpeg }).then(function (res) {
+    return api('start', {
+      idTrack: C.idTrack, embedding: S.reference, reference: S.referenceJpeg,
+      id_image: S.idImage, id_similarity: S.idSimilarity, room_scan: !!S.roomScan
+    }).then(function (res) {
       S.sessionId = res.session_id;
       S.token = res.token;
       S.startedAt = Date.now();
@@ -328,6 +421,10 @@
       buildRoom();
       if (has('screen') && S.screen) record('screen', S.screen);
       if (has('camera') && S.camera) record('camera', S.camera);
+      if (S.roomScan) {
+        S.queue.push({ kind: 'roomscan', segment: 1, index: 0, offset: 0, blob: S.roomScan });
+        pump();
+      }
       startDetectors();
       var misses = 0;
       S.timers.push(setInterval(function () {
@@ -374,7 +471,8 @@
       '<iframe name="' + FRAME + '" title="Exam"></iframe>' +
       '<aside class="proctorpro-hud" aria-label="Proctoring status">' +
       (S.camera ? '<video muted playsinline aria-hidden="true"></video>' : '') +
-      '<div><strong></strong><span class="proctorpro-rec">Recording</span><span class="proctorpro-count">Violations: 0</span></div></aside>' +
+      '<div><strong></strong><span class="proctorpro-rec">Recording</span><span class="proctorpro-count">Violations: 0</span>' +
+      (S.breakLeftMs > 0 ? '<button type="button" class="proctorpro-break-btn"></button>' : '') + '</div></aside>' +
       '<div class="proctorpro-toast" role="status" aria-live="polite"></div>' +
       '<div class="proctorpro-block" role="alertdialog" aria-modal="true" aria-labelledby="proctorpro-block-msg" hidden>' +
       '<div><p id="proctorpro-block-msg"></p><button type="button" class="forma-button"></button></div></div>';
@@ -390,6 +488,11 @@
     S.room = room;
     S.frame = room.querySelector('iframe');
     S.frame.addEventListener('load', onFrameLoad);
+    var breakBtn = room.querySelector('.proctorpro-break-btn');
+    if (breakBtn) {
+      breakBtn.addEventListener('click', startBreak);
+      breakLabel();
+    }
   }
 
   function onFrameLoad() {
@@ -415,13 +518,14 @@
   function block(message, label, fix, key) {
     var el = S.room.querySelector('.proctorpro-block');
     el.dataset.key = key || '';
+    var seq = S.blockSeq = (S.blockSeq || 0) + 1; // a fix may open another cover: only this one is closed after it
     var btn = el.querySelector('button');
     el.querySelector('p').textContent = message;
     btn.hidden = !label;
     btn.textContent = label || '';
     btn.onclick = function () {
       btn.disabled = true;
-      Promise.resolve().then(fix).then(function () { el.hidden = true; }, function (err) {
+      Promise.resolve().then(fix).then(function () { if (S.blockSeq === seq) el.hidden = true; }, function (err) {
         el.querySelector('p').textContent = message + ' ' + (err && err.message ? err.message : '');
       }).then(function () { btn.disabled = false; });
     };
@@ -429,10 +533,80 @@
     if (label) btn.focus();
   }
 
+  /**
+   * Runs one of our own recovery prompts (the screen picker, the camera permission). Chrome takes the
+   * page out of fullscreen and moves focus for these, so nothing is reported until they are done (plus a
+   * short grace period); fullscreen is then asked back without counting a violation.
+   */
+  function recover(prompt) {
+    S.recovering = true;
+    var done = function () {
+      setTimeout(function () { S.recovering = false; }, 2000);
+      if (has('fullscreen') && !document.fullscreenElement) {
+        block('Return to fullscreen to continue the exam.', 'Return to fullscreen', function () {
+          return document.documentElement.requestFullscreen();
+        });
+      }
+    };
+    return Promise.resolve().then(prompt).then(done, function (err) {
+      S.recovering = false;
+      throw err; // the cover stays, with the error, so the learner can try again
+    });
+  }
+
   /** Remove the cover only if it is still the one shown for `key`. */
   function unblock(key) {
     var el = S.room.querySelector('.proctorpro-block');
     if (el.dataset.key === key) el.hidden = true;
+  }
+
+  // ------------------------------------------------------------------- breaks
+
+  function mmss(ms) {
+    var sec = Math.max(0, Math.ceil(ms / 1000));
+    return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2);
+  }
+
+  function breakLabel() {
+    var btn = S.room.querySelector('.proctorpro-break-btn');
+    if (!btn) return;
+    btn.textContent = S.breakLeftMs > 0 ? 'Take a break (' + mmss(S.breakLeftMs) + ' left)' : 'No break time left';
+    btn.disabled = S.breakLeftMs <= 0;
+  }
+
+  /**
+   * The checks pause and the exam is covered; recording continues and the test timer keeps running.
+   * The break ends when the learner resumes or the allowed time is used up.
+   */
+  function startBreak() {
+    if (!S.active || S.onBreak || S.breakLeftMs <= 0) return;
+    S.onBreak = true;
+    var startedAt = Date.now();
+    var offset = startedAt - S.startedAt;
+    var update = function () {
+      var left = S.breakLeftMs - (Date.now() - startedAt);
+      if (left <= 0) { end(true); return; }
+      S.room.querySelector('.proctorpro-block p').textContent =
+        'You are on a break. Proctoring checks are paused, but recording continues and your test time keeps running. Break time left: ' + mmss(left) + '.';
+    };
+    var timer = setInterval(update, 1000);
+    var end = function (timeUp) {
+      if (!S.onBreak) return;
+      clearInterval(timer);
+      var used = Date.now() - startedAt;
+      S.breakLeftMs = Math.max(0, S.breakLeftMs - used);
+      S.onBreak = false;
+      unblock('break');
+      breakLabel();
+      // logged for the reviewer as a break, not a violation
+      api('violation', { session_id: S.sessionId, type: 'BREAK', detail: mmss(used) + (timeUp ? ' (all break time used)' : ''), offset_ms: offset }).catch(function () {});
+      if (timeUp) toast('Your break time is over.');
+      if (has('fullscreen') && !document.fullscreenElement) {
+        block('Return to fullscreen to continue the exam.', 'Return to fullscreen', function () { return document.documentElement.requestFullscreen(); });
+      }
+    };
+    block('', 'Resume the exam', function () { end(false); }, 'break');
+    update();
   }
 
   // --------------------------------------------------------------- recording
@@ -502,7 +676,8 @@
   // --------------------------------------------------------------- detectors
 
   function report(type, detail, withSnapshot) {
-    if (!S.active) return;
+    // paused during a break, and while one of our own prompts (screen picker, camera) has the page
+    if (!S.active || S.onBreak || S.recovering) return;
     var now = Date.now();
     if (now - (S.last[type] || 0) < COOLDOWN_MS) return;
     S.last[type] = now;
@@ -530,7 +705,7 @@
 
     if (has('fullscreen')) {
       document.addEventListener('fullscreenchange', function () {
-        if (!document.fullscreenElement && S.active) {
+        if (!document.fullscreenElement && S.active && !S.onBreak && !S.recovering) {
           report('FULLSCREEN_EXIT');
           block('You left fullscreen. Return to fullscreen to continue the exam.', 'Return to fullscreen', function () {
             return document.documentElement.requestFullscreen();
@@ -555,9 +730,11 @@
         if (!S.active) return;
         report('SCREEN_SHARE_STOPPED');
         block('Screen sharing stopped. Share your entire screen again to continue.', 'Share entire screen', function () {
-          return shareScreen().then(function () {
-            if (has('screen')) record('screen', S.screen);
-            S.screen.getVideoTracks()[0].addEventListener('ended', onEnded);
+          return recover(function () {
+            return shareScreen().then(function () {
+              if (has('screen')) record('screen', S.screen);
+              S.screen.getVideoTracks()[0].addEventListener('ended', onEnded);
+            });
           });
         });
       });
@@ -570,9 +747,11 @@
           report('CAMERA_LOST');
           block('The camera or microphone was disconnected. Reconnect it to continue.', 'Reconnect camera', function () {
             S.preview = S.room.querySelector('.proctorpro-hud video');
-            return enableCamera().then(function () {
-              if (has('camera')) record('camera', S.camera);
-              if (has('noise')) listenNoise();
+            return recover(function () {
+              return enableCamera().then(function () {
+                if (has('camera')) record('camera', S.camera);
+                if (has('noise') || has('talking')) listenNoise();
+              });
             });
           });
         });
@@ -580,19 +759,19 @@
     }
 
     if (needsFace && S.human) watchFace();
-    if (has('noise')) listenNoise();
+    if (has('noise') || has('talking')) listenNoise();
   }
 
   /** Each problem must persist over consecutive checks before it is reported, to avoid false alarms. */
   function watchFace() {
-    var streak = { none: 0, many: 0, other: 0, spoof: 0 };
+    var streak = { none: 0, many: 0, other: 0, spoof: 0, look: 0 };
     var lastSeen = Date.now();
     var warned = false;
     var maxAway = (C.maxAwaySeconds || 0) * 1000;
     (function check() {
       if (!S.active) return;
       faces().then(function (found) {
-        if (found.length) { lastSeen = Date.now(); warned = false; }
+        if (found.length || S.onBreak) { lastSeen = Date.now(); warned = false; } // a break does not count as away
         var away = Date.now() - lastSeen;
         if (maxAway && away > maxAway) {
           report('NO_FACE', 'away ' + Math.round(away / 1000) + ' s', true);
@@ -606,14 +785,25 @@
         streak.none = found.length === 0 ? streak.none + 1 : 0;
         streak.many = found.length > 1 ? streak.many + 1 : 0;
         var one = found.length === 1 ? found[0] : null;
+        // a turned head scores lower against the enrolled (frontal) face: compare identity only when facing the camera
+        var pose = one && one.rotation && one.rotation.angle;
+        var frontal = !pose || (Math.abs(pose.yaw) < 0.3 && Math.abs(pose.pitch) < 0.3);
         var similarity = one && one.embedding && S.reference ? S.human.match.similarity(S.reference, one.embedding) : 1;
-        streak.other = has('identity') && one && similarity < C.faceMatchThreshold ? streak.other + 1 : 0;
+        if (frontal) streak.other = has('identity') && one && similarity < C.faceMatchThreshold ? streak.other + 1 : 0;
         streak.spoof = has('face') && one && typeof one.real === 'number' && one.real < 0.4 ? streak.spoof + 1 : 0;
 
         if (has('face') && streak.none === 3) report('NO_FACE', '', true);
         if ((has('face') || has('identity')) && streak.many === 2) report('MULTIPLE_FACES', found.length + ' faces', true);
         if (streak.other === 2) report('FACE_MISMATCH', 'similarity ' + similarity.toFixed(2), true);
         if (streak.spoof === 3) report('FACE_SPOOF', 'real ' + one.real.toFixed(2), true);
+
+        // looking away: the head turned or tilted for 3 checks in a row (about 6 s)
+        var angle = one && one.rotation && one.rotation.angle;
+        var turned = angle && (Math.abs(angle.yaw) > GAZE_YAW || Math.abs(angle.pitch) > GAZE_PITCH);
+        streak.look = has('gaze') && turned ? streak.look + 1 : 0;
+        if (streak.look === 3) {
+          report('LOOKING_AWAY', 'head turned ' + Math.round(Math.abs(angle.yaw) * 57.3) + '°, tilted ' + Math.round(Math.abs(angle.pitch) * 57.3) + '°', true);
+        }
       }).catch(function () {}).then(function () { setTimeout(check, FACE_EVERY_MS); });
     })();
   }
@@ -639,7 +829,11 @@
     S.noiseSource = ctx.createMediaStreamSource(new MediaStream([track]));
     S.noiseSource.connect(analyser);
     var samples = new Float32Array(analyser.fftSize);
+    var spectrum = new Float32Array(analyser.frequencyBinCount);
+    var binHz = ctx.sampleRate / analyser.fftSize;
     var recent = [];
+    var voiced = [];
+    var bandLevels = []; // last 10 s of speech-band levels, for the room's own background level
     clearInterval(S.noiseTimer);
     S.noiseTimer = setInterval(function () {
       if (ctx.state === 'closed') { clearInterval(S.noiseTimer); return; }
@@ -650,22 +844,45 @@
       recent.push(20 * Math.log10(Math.sqrt(sum / samples.length) || 1e-8));
       if (recent.length > NOISE_WINDOW) recent.shift();
       var loud = recent.filter(function (db) { return db > C.noiseThresholdDb; }).length;
-      if (loud >= NOISE_LOUD) {
+
+      // voice: most of the sound energy in the speech band (300-3400 Hz), clearly above the room's background
+      analyser.getFloatFrequencyData(spectrum);
+      var band = 0;
+      var all = 0;
+      for (var b = 1; b < spectrum.length; b++) {
+        var hz = b * binHz;
+        if (hz < 80 || hz > 8000) continue;
+        var power = Math.pow(10, spectrum[b] / 10);
+        all += power;
+        if (hz >= 300 && hz <= 3400) band += power;
+      }
+      var bandDb = 10 * Math.log10(band || 1e-12);
+      bandLevels.push(bandDb);
+      if (bandLevels.length > 50) bandLevels.shift();
+      var floor = bandLevels.slice().sort(function (x, y) { return x - y; })[Math.floor(bandLevels.length * 0.2)];
+      voiced.push(all > 0 && band / all > 0.6 && bandDb > floor + 10);
+      if (voiced.length > NOISE_WINDOW) voiced.shift();
+
+      if (has('noise') && loud >= NOISE_LOUD) {
         report('NOISE', 'peak ' + Math.round(Math.max.apply(null, recent)) + ' dBFS');
         recent = [];
+        voiced = []; // loud speech is already reported as noise
+      } else if (has('talking') && bandLevels.length >= 15 && voiced.filter(Boolean).length >= NOISE_LOUD) {
+        report('TALKING', 'voice for about 2 s');
+        voiced = [];
       }
     }, 200);
     S.timers.push(S.noiseTimer);
   }
 
-  function snapshot() {
+  function snapshot(width, quality) {
     var video = S.preview;
     if (!video || !video.videoWidth) return null;
     var canvas = document.createElement('canvas');
-    canvas.width = 320;
-    canvas.height = Math.round(320 * video.videoHeight / video.videoWidth);
+    canvas.width = width || 320;
+    canvas.height = Math.round(canvas.width * video.videoHeight / video.videoWidth);
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.7);
+    return canvas.toDataURL('image/jpeg', quality || 0.7);
   }
 
   function autoSubmit(message) {

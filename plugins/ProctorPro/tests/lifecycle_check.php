@@ -15,26 +15,29 @@ Boot::init(BOOT_HOOKS);
 require_once _plugins_ . '/ProctorPro/Features/lib/lib.proctorpro.php';
 use Plugin\ProctorPro\ProctorPro;
 function ok($c, $m) { echo ($c ? 'PASS ' : 'FAIL ') . $m . "\n"; if (!$c) $GLOBALS['fail'] = 1; }
+// (no $cfg here: this runs at global scope, and the app keeps its configuration in $cfg)
 // any existing attempt to hang the session on
 [$idTrack, $idUser, $idTest] = sql_fetch_row(sql_query('SELECT idTrack, idUser, idTest FROM %lms_testtrack ORDER BY idTrack DESC LIMIT 1')) ?: [0, 0, 0];
 if (!$idTrack) { echo "no testtrack rows to test with\n"; exit; }
 $hadConfig = sql_num_rows(sql_query("SELECT 1 FROM proctorpro_test WHERE id_test = $idTest")) > 0;
 $hadRow = ProctorPro::testRow($idTest);
 ok(ProctorPro::saveTestConfig($idTest, true, true, ['clipboard'], 9), 'save test config (global mode)');
-$cfg = ProctorPro::testConfig($idTest);
-ok($cfg['use_defaults'] && $cfg['detectors'] === ProctorPro::globalDefaults()['detectors'], 'global mode uses the global defaults, not the stored custom values');
+$testCfg = ProctorPro::testConfig($idTest);
+ok($testCfg['use_defaults'] && $testCfg['detectors'] === ProctorPro::globalDefaults()['detectors'], 'global mode uses the global defaults, not the stored custom values');
 $norm = ProctorPro::normaliseGlobalSettings(['default_detectors' => ['tab', 'evil'], 'face_match_threshold' => '5', 'noise_threshold_db' => 'x', 'ffmpeg_path' => '/usr/bin/ffmpeg; rm -rf /', 'default_auto_submit_after' => '-4']);
 ok($norm['ProctorPro_default_detectors'] === 'tab' && $norm['ProctorPro_face_match_threshold'] === '0.9' && $norm['ProctorPro_noise_threshold_db'] === '-35'
     && $norm['ProctorPro_ffmpeg_path'] === '' && $norm['ProctorPro_default_auto_submit_after'] === '0', 'global settings validated and clamped');
 $norm = ProctorPro::normaliseGlobalSettings(['retention_days' => '99999', 'max_away_seconds' => '3']);
 ok($norm['ProctorPro_retention_days'] === '3650' && $norm['ProctorPro_max_away_seconds'] === '10', 'retention and away limits clamped');
 ok(ProctorPro::saveTestConfig($idTest, true, false, ['screen', 'camera', 'bogus', 'noise'], 2), 'save test config (custom mode)');
-$cfg = ProctorPro::testConfig($idTest);
-ok(!$cfg['use_defaults'] && $cfg['detectors'] === ['screen', 'camera', 'noise'] && $cfg['auto_submit_after'] === 2, 'custom mode: detectors whitelisted, threshold stored');
+$norm = ProctorPro::normaliseGlobalSettings(['break_minutes' => '500']);
+ok($norm['ProctorPro_break_minutes'] === '120', 'break minutes clamped');
+$testCfg = ProctorPro::testConfig($idTest);
+ok(!$testCfg['use_defaults'] && $testCfg['detectors'] === ['screen', 'camera', 'noise'] && $testCfg['auto_submit_after'] === 2, 'custom mode: detectors whitelisted, threshold stored');
 
 $emb = array_fill(0, 128, 0.1);
 $jpeg = 'data:image/jpeg;base64,' . base64_encode("\xFF\xD8\xFF\xE0" . str_repeat('x', 100));
-$s = ProctorPro::startSession($idTrack, $idUser, $idTest, $cfg['detectors'], $emb, $jpeg);
+$s = ProctorPro::startSession($idTrack, $idUser, $idTest, $testCfg['detectors'], $emb, $jpeg);
 ok($s && $s['status'] === 'active' && strlen($s['token']) === 64, 'session started');
 ok(is_file(ProctorPro::dir($s) . '/reference.jpg'), 'reference photo stored');
 ok(ProctorPro::firstEmbedding($idTrack) !== null, 'identity embedding stored for resume');
@@ -87,14 +90,14 @@ ok(filesize(ProctorPro::dir($s) . '/screen-001.webm') === 3 * strlen($webm) + 3,
 ok(!is_dir(ProctorPro::dir($s) . '/chunks'), 'chunks cleaned up');
 
 // stale session -> abandoned
-$s2 = ProctorPro::startSession($idTrack, $idUser, $idTest, $cfg['detectors'], null, null);
+$s2 = ProctorPro::startSession($idTrack, $idUser, $idTest, $testCfg['detectors'], null, null);
 sql_query("UPDATE proctorpro_session SET last_heartbeat_at = '2000-01-01 00:00:00' WHERE id = " . (int) $s2['id']);
 $s2 = ProctorPro::closeIfStale(ProctorPro::findSession((int) $s2['id']));
 ok($s2['status'] === 'abandoned' && $s2['end_reason'] === 'connection_lost', 'silent session abandoned');
 ok(ProctorPro::finalize($s2)['status'] === 'ready', 'empty session finalizes');
 
 // retention: an old finished session and its files are deleted, a recent one is kept
-$old = ProctorPro::startSession($idTrack, $idUser, $idTest, $cfg['detectors'], null, $jpeg);
+$old = ProctorPro::startSession($idTrack, $idUser, $idTest, $testCfg['detectors'], null, $jpeg);
 ProctorPro::endSession($old, 'submitted');
 sql_query("UPDATE proctorpro_session SET started_at = '2000-01-01 00:00:00' WHERE id = " . (int) $old['id']);
 ProctorPro::recordViolation(ProctorPro::findSession((int) $old['id']), 'NOISE', '', 0, null);
@@ -103,8 +106,45 @@ ok(ProctorPro::findSession((int) $old['id']) === null && !is_dir(ProctorPro::dir
 ok(ProctorPro::findSession((int) $s2['id']) !== null, 'retention keeps recent sessions');
 ok(ProctorPro::purgeExpired(0)['message'] === 'retention off', 'retention 0 keeps everything');
 
+// ID photo and pre-exam checks
+$s3 = ProctorPro::startSession($idTrack, $idUser, $idTest, $testCfg['detectors'], $emb, $jpeg, $jpeg, ['id_similarity' => 0.71, 'room_scan' => true]);
+ok(is_file(ProctorPro::dir($s3) . '/id.jpg') && (json_decode($s3['checks'], true)['id_similarity'] ?? null) == 0.71, 'ID photo and check results stored');
+// breaks: logged for the reviewer, never counted
+$b = ProctorPro::recordViolation($s3, 'BREAK', '2:30', 500, null);
+ok($b['recorded'] && $b['total'] === 0 && $b['count'] === 0 && (int) ProctorPro::findSession((int) $s3['id'])['risk_score'] === 0, 'a break is logged but not counted');
+// the new violation types count (this test's limit is 2)
+$last = ProctorPro::recordViolation($s3, 'LOOKING_AWAY', 'head turned 31°', 1000, null);
+ok($last['count'] === 1 && !$last['auto_submit'], 'looking away counts');
+$last = ProctorPro::recordViolation($s3, 'TALKING', 'voice for about 2 s', 2000, null);
+ok($last['count'] === 2 && $last['auto_submit'] && $last['total'] === 2, 'talking counts; limit reached');
+try { ProctorPro::recordViolation($s3, 'PHONE_IN_VIEW', '', 3000, null); ok(false, 'removed object type accepted'); } catch (Throwable $e) { ok(true, 'object types are no longer accepted'); }
+ok(count(ProctorPro::violations((int) $s3['id'])) === 3 && !in_array('objects', ProctorPro::cleanDetectors(['objects', 'gaze']), true), 'objects check removed');
+
+// room scan clip
+$tmp = tempnam(sys_get_temp_dir(), 'pp'); file_put_contents($tmp, $webm . 'scan');
+ProctorPro::storeChunk($s3, 'roomscan', 1, 0, 0, $tmp, hash('sha256', $webm . 'scan'));
+ProctorPro::endSession($s3, 'submitted');
+$s3 = ProctorPro::finalize(ProctorPro::findSession((int) $s3['id']));
+ok(in_array('roomscan-001.webm', array_column(json_decode($s3['media'], true), 'file'), true), 'room scan assembled as its own clip');
+
+// decisions and appeals
+try { ProctorPro::submitAppeal($s3, $idUser, 'Please look at this again.'); ok(false, 'appeal before any decision accepted'); } catch (Throwable $e) { ok(true, 'no appeal before a decision'); }
+ok(!ProctorPro::decide($s3, 'bogus', '', $idUser), 'unknown decision refused');
+ok(ProctorPro::decide($s3, 'warning', 'Looked away a lot', $idUser) && ProctorPro::decide($s3, 'cleared', 'Explained by the learner', $idUser), 'decisions recorded');
+ok(ProctorPro::latestDecisions([(int) $s3['id']])[(int) $s3['id']]['decision'] === 'cleared' && count(ProctorPro::decisions((int) $s3['id'])) === 2, 'latest decision wins, history kept');
+try { ProctorPro::submitAppeal($s3, $idUser + 1, 'Please look at this again.'); ok(false, 'appeal by someone else accepted'); } catch (DomainException $e) { ok(true, 'only the learner can appeal'); }
+try { ProctorPro::submitAppeal($s3, $idUser, 'short'); ok(false, 'too short appeal accepted'); } catch (InvalidArgumentException $e) { ok(true, 'appeal needs at least 10 characters'); }
+ProctorPro::submitAppeal($s3, $idUser, "I was reading the question aloud, it's how I concentrate.");
+try { ProctorPro::submitAppeal($s3, $idUser, 'A second appeal for the same session.'); ok(false, 'second appeal accepted'); } catch (InvalidArgumentException $e) { ok(true, 'one appeal per session'); }
+ok((ProctorPro::openAppeals([(int) $s3['id']])[(int) $s3['id']] ?? 0) === 1, 'appeal open');
+$appealId = (int) ProctorPro::appeals((int) $s3['id'])[0]['id'];
+ok(ProctorPro::answerAppeal($appealId, 'upheld', 'Accepted, thank you.', $idUser) !== null && ProctorPro::appeals((int) $s3['id'])[0]['status'] === 'upheld'
+    && empty(ProctorPro::openAppeals([(int) $s3['id']])), 'appeal answered');
+
 // clean up test data
-foreach ([$s, $s2] as $x) {
+foreach ([$s, $s2, $s3] as $x) {
+    sql_query('DELETE FROM proctorpro_decision WHERE session_id = ' . (int) $x['id']);
+    sql_query('DELETE FROM proctorpro_appeal WHERE session_id = ' . (int) $x['id']);
     array_map('unlink', glob(ProctorPro::dir($x) . '/*') ?: []); @rmdir(ProctorPro::dir($x));
     sql_query('DELETE FROM proctorpro_violation WHERE session_id = ' . (int) $x['id']);
     sql_query('DELETE FROM proctorpro_session WHERE id = ' . (int) $x['id']);

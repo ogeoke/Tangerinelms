@@ -52,6 +52,7 @@ class ProctorproAlmsController extends AlmsController
             'privacyNotice' => (string) ProctorPro::setting('privacy_notice', ProctorPro::DEFAULT_PRIVACY_NOTICE),
             'retentionDays' => (int) ProctorPro::setting('retention_days', 0),
             'maxAwaySeconds' => (int) ProctorPro::setting('max_away_seconds', 0),
+            'breakMinutes' => (int) ProctorPro::setting('break_minutes', 0),
             'canEdit' => $this->can('mod'),
             'stats' => ['tests' => (int) $tests, 'custom' => (int) $custom, 'sessions' => (int) $sessions, 'flagged' => (int) $flagged],
         ]);

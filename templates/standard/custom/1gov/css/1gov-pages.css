@@ -188,6 +188,11 @@ body.theme-1gov .table-container-below {
   font-size: var(--og-text-sm);
 }
 
+/* The bottom pager does the same job as the top one, so only the bottom one shows */
+body.theme-1gov .table-container-over > [id$="_pag_over"] {
+  display: none;
+}
+
 body.theme-1gov .table-actions {
   display: flex;
   flex-wrap: wrap;
@@ -5848,6 +5853,31 @@ body.theme-1gov .panel-treeview [class*="TreeViewOpCollapse"] {
    chevron points down. The name, not the class, since the class is drawn once by the server. */
 body.theme-1gov .panel-treeview [class*="TreeViewOp"][name*="docompress"] { transform: rotate(90deg); }
 body.theme-1gov .panel-treeview [class*="TreeViewOp"]:hover { background-color: var(--og-muted) !important; }
+/* A tree click is waiting on the server (1gov-theme.js sets aria-busy on the form): dim the tree, show a spinner,
+   and ignore further clicks until the new tree is in. */
+body.theme-1gov form[aria-busy="true"] .panel-treeview {
+  position: relative;
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: progress;
+  transition: opacity 0.15s ease;
+}
+body.theme-1gov form[aria-busy="true"] .panel-treeview::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem 0 0 -0.75rem;
+  border: 2px solid var(--og-border);
+  border-top-color: var(--og-primary);
+  border-radius: 50%;
+  animation: og-tree-spin 0.8s linear infinite;
+}
+@keyframes og-tree-spin {
+  to { transform: rotate(360deg); }
+}
 /* the selected node: a soft highlight, not the legacy solid pill */
 body.theme-1gov .panel-treeview .TreeItemSelected {
   height: auto !important; min-height: 2rem; padding: .25rem .5rem !important; border: 0 !important; border-radius: var(--og-radius-md, .5rem) !important; box-shadow: none !important;
@@ -5855,15 +5885,83 @@ body.theme-1gov .panel-treeview .TreeItemSelected {
   font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-semibold) !important; text-align: left;
 }
 /* course selector search (lib.course.php loadCourseSelector): "children too" option, name box and the legacy 16px image button as one row */
-body.theme-1gov .quick_search_form:has(#c_filter_name) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: .75rem 0 1rem !important; }
-body.theme-1gov .quick_search_form:has(#c_filter_name) > div { display: flex; align-items: center; gap: .5rem; margin: 0; }
+body.theme-1gov .quick_search_form:has(#c_filter_name), body.theme-1gov .quick_search_form:has(#coursepath_filter_name) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: .75rem 0 1rem !important; }
+body.theme-1gov .quick_search_form:has(#c_filter_name) > div, body.theme-1gov .quick_search_form:has(#coursepath_filter_name) > div { display: flex; align-items: center; gap: .5rem; margin: 0; }
 body.theme-1gov .quick_search_form:has(#c_filter_name) label { margin: 0; font-size: var(--og-text-sm); font-weight: var(--og-weight-normal, 400); color: var(--og-foreground); }
-body.theme-1gov .quick_search_form #c_filter_name { width: 18rem; max-width: 100%; height: 2.25rem; margin: 0; padding: 0 .625rem; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--og-card); font-size: var(--og-text-sm); }
-body.theme-1gov .quick_search_form #c_filter_set {
-  width: auto !important; height: 2.25rem !important; margin: 0 !important; padding: 0 .875rem !important; text-indent: 0 !important; overflow: visible;
+body.theme-1gov .quick_search_form :is(#c_filter_name, #coursepath_filter_name) { width: 18rem; max-width: 100%; height: 2.25rem; margin: 0; padding: 0 .625rem; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--og-card); font-size: var(--og-text-sm); }
+body.theme-1gov .quick_search_form :is(#c_filter_set, #coursepath_filter) {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 2.25rem !important; height: 2.25rem !important; min-width: 2.25rem; margin: 0 !important; padding: 0 !important; text-indent: 0 !important; overflow: visible;
   border: 1px solid var(--og-primary) !important; border-radius: var(--og-radius) !important; background: var(--og-primary) none !important;
-  color: #fff !important; font-size: var(--og-text-sm) !important; font-weight: var(--og-weight-medium) !important; box-shadow: none !important;
+  color: #fff !important; box-shadow: none !important; cursor: pointer;
 }
+body.theme-1gov .quick_search_form :is(#c_filter_set, #coursepath_filter) svg { width: 1rem; height: 1rem; }
+/* Company roles search (widget/userselector _fncrole_selector.php): the same square icon button, on the field's line */
+body.theme-1gov [id^="fncrole_filter_set_"] {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle;
+  width: 1.875rem !important; height: 1.875rem !important; min-width: 1.875rem; margin: 0 0 0 .5rem !important; padding: 0 !important; text-indent: 0 !important; overflow: visible;
+  border: 1px solid var(--og-primary) !important; border-radius: var(--og-radius) !important; background: var(--og-primary) none !important;
+  color: #fff !important; box-shadow: none !important; cursor: pointer;
+}
+body.theme-1gov [id^="fncrole_filter_set_"] svg { width: 1rem; height: 1rem; }
+
+/* Classroom calendar (YUI CalendarGroup, appLms/admin/views/location/show_calendar.php): three month cards on the
+   1Gov tokens, a nav pill with chevrons, rounded days; classroom dates in the primary tint, today ringed. */
+body.theme-1gov #classroom_calendar {
+  display: flex; flex-wrap: wrap; gap: 1rem; width: 100%; margin: 0 0 1rem; float: none;
+}
+body.theme-1gov #classroom_calendar .yui-calcontainer {
+  flex: 1 1 17rem; min-width: 0; float: none; width: auto; margin: 0; padding: 1rem;
+  border: 1px solid var(--og-border); border-radius: var(--og-radius-xl); background: var(--og-card); box-shadow: none;
+}
+body.theme-1gov #classroom_calendar .yui-calendar {
+  width: 100%; margin: 0; border: 0; border-collapse: separate; border-spacing: 2px; background: transparent;
+  font-family: var(--og-font-sans); font-size: var(--og-text-sm); color: var(--og-foreground);
+}
+body.theme-1gov #classroom_calendar .yui-calendar th,
+body.theme-1gov #classroom_calendar .yui-calendar td { border: 0 !important; background: transparent; }
+body.theme-1gov #classroom_calendar .yui-calendar a { color: inherit; text-decoration: none; }
+body.theme-1gov #classroom_calendar .calheader {
+  /* The month label is a bare text node between the arrows. Flex centers it on the full width, and the arrows pin to the card edges. */
+  position: relative; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap;
+  min-height: 2rem; margin-bottom: .5rem; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); color: var(--og-foreground);
+}
+body.theme-1gov #classroom_calendar .calnavleft,
+body.theme-1gov #classroom_calendar .calnavright {
+  position: absolute; top: 50%; bottom: auto; margin: 0; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 2rem; height: 2rem; border: 1px solid var(--og-input); border-radius: var(--og-radius); background-color: transparent;
+  background-position: center; background-repeat: no-repeat; background-size: 1rem;
+  text-indent: -9999px; overflow: hidden; white-space: nowrap; cursor: pointer;
+}
+body.theme-1gov #classroom_calendar .calnavleft {
+  left: 0; right: auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23404040' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") !important;
+}
+body.theme-1gov #classroom_calendar .calnavright {
+  left: auto; right: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23404040' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") !important;
+}
+body.theme-1gov #classroom_calendar .calnavleft:hover,
+body.theme-1gov #classroom_calendar .calnavright:hover { background-color: var(--og-accent); }
+body.theme-1gov #classroom_calendar .calweekdaycell {
+  padding: .25rem 0; font-size: var(--og-text-xs); font-weight: var(--og-weight-medium); color: var(--og-muted-foreground); text-align: center;
+}
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell {
+  height: 2.25rem; padding: 0; text-align: center; vertical-align: middle; border-radius: var(--og-radius-md);
+  color: var(--og-foreground); transition: background-color 0.15s ease;
+}
+/* YUI also paints the day's <a> (blue hover, blue selected, white today), so the <a> stays transparent and each state sets its own colors */
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell a { background: transparent; }
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell:hover,
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.calcellhover { background-color: var(--og-accent); color: var(--og-accent-foreground); cursor: pointer; }
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.oom { color: var(--og-muted-foreground); opacity: 0.5; }
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.today { box-shadow: inset 0 0 0 1px var(--og-primary); color: var(--og-primary-text); font-weight: var(--og-weight-semibold); }
+/* classroom dates: YUI adds the class highlight1 (not calcellhighlight1) */
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.highlight1 { background-color: var(--og-primary-soft); color: var(--og-primary-text); font-weight: var(--og-weight-semibold); }
+/* active (selected) day: primary on the cell and its <a> */
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.selected,
+body.theme-1gov #classroom_calendar .yui-calendar td.calcell.selected a { background-color: var(--og-primary); color: var(--og-primary-foreground); }
 
 /* tables (Table helper) */
 body.theme-1gov .og-loedit .table-responsive { margin: 0; border: 0; }
@@ -5954,6 +6052,11 @@ body.theme-1gov #multiuserselector_tab table.dataTable thead th { font-size: var
 body.theme-1gov #multiuserselector_tab .modal-footer .form_elem_button { width: 100%; }
 /* room for the sort arrows (th::before/::after, 10px from the edge) so they don't sit inside the column search box */
 body.theme-1gov #multiuserselector_tab table.dataTable thead th[class*="sorting"] { padding-right: 1.75rem !important; }
+/* getInputSearchField puts a <br> before each search box, which drops the box under the column title. Keep the title and box on one line. */
+body.theme-1gov #multiuserselector_tab table.dataTable thead th > br { display: none; }
+body.theme-1gov #multiuserselector_tab table.dataTable thead th > input.searchbar { display: inline-block; vertical-align: middle; width: 6.5rem; margin-left: .5rem; }
+/* Fields visibility (DataTables Buttons colvis) adds a dim layer behind the menu. Hide it: the menu still closes on an outside click. */
+body.theme-1gov .dt-button-background { display: none !important; }
 /* selected rows: DataTables paints the text white for its dark highlight; on the light green tint it vanished */
 body.theme-1gov #multiuserselector_tab table.dataTable tbody tr.selected > * { color: var(--og-foreground) !important; }
 

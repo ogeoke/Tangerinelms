@@ -216,7 +216,8 @@ class KbLmsController extends LmsController
         if ($kb_model->checkResourcePerm($res_id)) {
             $kbres->playResource($res_id, $back_url);
         } else {
-            echo "You can't access";
+            UIFeedback::error("This content is unavailable or you don't have permission to view it.");
+            Util::jump_to($back_url, '', false, true);
         }
     }
 }

@@ -8,15 +8,6 @@ use Plugin\ProctorPro\ProctorPro;
 /** @var string $learner */
 /** @var string $testTitle */
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-$outcomes = [
-    'submitted' => ['Submitted', 'success'],
-    'auto_submitted' => ['Auto submitted', 'danger'],
-    'saved_for_later' => ['Saved for later', 'secondary'],
-    'left_exam' => ['Left the exam', 'warning'],
-    'restarted' => ['Restarted', 'secondary'],
-    'connection_lost' => ['Connection lost', 'warning'],
-    'error' => ['Error', 'danger'],
-];
 $duration = static function (array $s): string {
     if (empty($s['ended_at'])) {
         return '–';
@@ -48,7 +39,7 @@ $duration = static function (array $s): string {
             <tbody>
             <?php foreach ($sessions as $index => $s):
                 $number = count($sessions) - $index;
-                [$label, $tone] = $s['status'] === 'active' ? ['In progress', 'primary'] : ($outcomes[$s['end_reason']] ?? [ucfirst(str_replace('_', ' ', (string) $s['end_reason'])), 'secondary']);
+                [$label, $tone] = ProctorPro::outcome($s);
                 $risk = (int) $s['risk_score'];
                 $riskTone = $risk >= 9 ? 'danger' : ($risk >= 4 ? 'warning' : 'success');
                 $hasReference = is_file(ProctorPro::dir($s) . '/reference.jpg'); ?>

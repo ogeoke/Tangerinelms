@@ -51,6 +51,17 @@ final class ProctorPro
         'CAMERA_LOST' => 3,
     ];
 
+    /** end_reason => [label, Bootstrap tone] for the review pages */
+    public const OUTCOMES = [
+        'submitted' => ['Submitted', 'success'],
+        'auto_submitted' => ['Auto submitted', 'danger'],
+        'saved_for_later' => ['Saved for later', 'secondary'],
+        'left_exam' => ['Left the exam', 'warning'],
+        'restarted' => ['Restarted', 'secondary'],
+        'connection_lost' => ['Connection lost', 'warning'],
+        'error' => ['Error', 'danger'],
+    ];
+
     public const MEDIA_KINDS = ['screen', 'camera'];
     public const MAX_CHUNK_BYTES = 30 * 1024 * 1024;
     public const MAX_JPEG_BYTES = 600 * 1024;
@@ -495,6 +506,16 @@ final class ProctorPro
         }
 
         return $html;
+    }
+
+    /** [label, tone] of a session's outcome */
+    public static function outcome(array $session): array
+    {
+        if ($session['status'] === 'active') {
+            return ['In progress', 'primary'];
+        }
+
+        return self::OUTCOMES[$session['end_reason']] ?? [ucfirst(str_replace('_', ' ', (string) $session['end_reason'])), 'secondary'];
     }
 
     public static function describe(array $config): string

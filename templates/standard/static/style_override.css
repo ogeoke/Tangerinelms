@@ -10081,6 +10081,64 @@ body.light-skin .dataTables_scrollBody table {
   width: 100% !important;
 }
 
+body.light-skin .dashboard__add {
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+  margin: 12px 0 24px;
+}
+
+body.light-skin .dashboard__add label {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  text-align: left;
+}
+
+body.light-skin .dashboard__add .form-group {
+  margin: 0 0 14px;
+}
+
+body.light-skin .dashboard__add .form-control {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  box-shadow: none;
+}
+
+body.light-skin .dashboard__add input.form-control,
+body.light-skin .dashboard__add select.form-control {
+  height: 40px;
+}
+
+body.light-skin .dashboard__add .dashboard__select {
+  display: block;
+  text-align: left;
+  margin-bottom: 18px;
+}
+
+body.light-skin .dashboard__add .btn-block {
+  height: 44px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+body.light-skin .dashboard__actions.is-block {
+  margin: 0 0 8px;
+}
+
+@media (min-width: 1024px) {
+  body.light-skin .dashboard__actions.is-block {
+    width: 100%;
+    max-width: 520px;
+  }
+}
+
 body.light-skin .dataTables_scrollBody thead th,
 body.light-skin .dataTables_scrollBody thead td {
   padding: 0 !important;

@@ -41,6 +41,9 @@ class Plugin extends \Tangerine365Plugin
         parent::addSetting('ProctorPro_retention_days', 'int', 5, '0', 8);
         parent::addSetting('ProctorPro_max_away_seconds', 'int', 4, '0', 9);
         parent::addSetting('ProctorPro_break_minutes', 'int', 4, '0', 10);
+        parent::addSetting('ProctorPro_notify_email', 'int', 1, '0', 11);
+        parent::addSetting('ProctorPro_notify_app', 'int', 1, '0', 12);
+        parent::addSetting('ProctorPro_notify_min_violations', 'int', 4, '1', 13);
 
         $task = sql_query("SELECT 1 FROM core_scheduler_tasks WHERE task_name = '" . self::RETENTION_TASK . "'");
         if ($task && !sql_num_rows($task)) { // the table is missing on installs without the scheduler: $task is false
@@ -90,6 +93,11 @@ class Plugin extends \Tangerine365Plugin
         $add = $driver === 'mssql' ? 'ADD' : 'ADD COLUMN';
         if (!sql_column_exists('proctorpro_test', 'use_defaults')) {
             sql_query("ALTER TABLE proctorpro_test $add use_defaults TINYINT NOT NULL DEFAULT 0");
+        }
+        foreach (['notify_email', 'notify_app'] as $column) {
+            if (!sql_column_exists('proctorpro_test', $column)) {
+                sql_query("ALTER TABLE proctorpro_test $add $column TINYINT NOT NULL DEFAULT 0");
+            }
         }
         if (!sql_column_exists('proctorpro_session', 'checks')) {
             sql_query("ALTER TABLE proctorpro_session $add checks " . ($driver === 'mssql' ? 'NVARCHAR(MAX)' : 'TEXT') . ' NULL');

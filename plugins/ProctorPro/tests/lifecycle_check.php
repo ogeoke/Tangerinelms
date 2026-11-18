@@ -120,6 +120,28 @@ ok($last['count'] === 2 && $last['auto_submit'] && $last['total'] === 2, 'talkin
 try { ProctorPro::recordViolation($s3, 'PHONE_IN_VIEW', '', 3000, null); ok(false, 'removed object type accepted'); } catch (Throwable $e) { ok(true, 'object types are no longer accepted'); }
 ok(count(ProctorPro::violations((int) $s3['id'])) === 3 && !in_array('objects', ProctorPro::cleanDetectors(['objects', 'gaze']), true), 'objects check removed');
 
+// alerts for flagged attempts (no email here: only the in-app channel is exercised)
+$flag = ProctorPro::flagSummary(ProctorPro::findSession((int) $s3['id']));
+ok($flag['count'] === 2 && $flag['flagged'], 'two medium/high violations: flagged (default minimum 1)');
+ok(ProctorPro::notifyIfFlagged(ProctorPro::findSession((int) $s3['id'])) === [], 'no alerts while the test has them switched off');
+ok(ProctorPro::saveTestConfig($idTest, true, false, ['screen', 'camera', 'noise'], 2, false, true), 'in-app alerts switched on for the test');
+ok(ProctorPro::testConfig($idTest)['notify_app'] && !ProctorPro::testConfig($idTest)['notify_email'], 'per-test alert switches stored');
+$staff = ProctorPro::courseStaff($idTest, $idUser);
+$sent = ProctorPro::notifyIfFlagged(ProctorPro::findSession((int) $s3['id']));
+[$rowsN] = sql_fetch_row(sql_query('SELECT COUNT(*) FROM proctorpro_notification WHERE session_id = ' . (int) $s3['id'])) ?: [0];
+ok(count($sent) === count($staff) && (int) $rowsN === count($staff), 'one notification per course teacher/admin (' . count($staff) . ')');
+if ($staff) {
+    $who = (int) $staff[0]['idst'];
+    ok(count(array_filter(ProctorPro::unreadNotifications($who), static fn ($n) => (int) $n['session_id'] === (int) $s3['id'])) === 1, 'shown unread in the bell');
+    ProctorPro::markNotificationsRead($who, (int) $s3['id']);
+    ok(!array_filter(ProctorPro::unreadNotifications($who), static fn ($n) => (int) $n['session_id'] === (int) $s3['id']), 'marked read when the review is opened');
+}
+ProctorPro::saveTestConfig($idTest, true, true, ['screen'], 2, false, false);
+ok(ProctorPro::testConfig($idTest)['notify_app'] === ProctorPro::globalDefaults()['notify_app'], 'global mode uses the global alert settings');
+ProctorPro::saveTestConfig($idTest, true, false, ['screen', 'camera', 'noise'], 2);
+$norm = ProctorPro::normaliseGlobalSettings(['notify_email' => '1', 'notify_min_violations' => '0']);
+ok($norm['ProctorPro_notify_email'] === '1' && $norm['ProctorPro_notify_app'] === '0' && $norm['ProctorPro_notify_min_violations'] === '1', 'alert settings validated');
+
 // room scan clip
 $tmp = tempnam(sys_get_temp_dir(), 'pp'); file_put_contents($tmp, $webm . 'scan');
 ProctorPro::storeChunk($s3, 'roomscan', 1, 0, 0, $tmp, hash('sha256', $webm . 'scan'));
@@ -145,6 +167,7 @@ ok(ProctorPro::answerAppeal($appealId, 'upheld', 'Accepted, thank you.', $idUser
 foreach ([$s, $s2, $s3] as $x) {
     sql_query('DELETE FROM proctorpro_decision WHERE session_id = ' . (int) $x['id']);
     sql_query('DELETE FROM proctorpro_appeal WHERE session_id = ' . (int) $x['id']);
+    sql_query('DELETE FROM proctorpro_notification WHERE session_id = ' . (int) $x['id']);
     array_map('unlink', glob(ProctorPro::dir($x) . '/*') ?: []); @rmdir(ProctorPro::dir($x));
     sql_query('DELETE FROM proctorpro_violation WHERE session_id = ' . (int) $x['id']);
     sql_query('DELETE FROM proctorpro_session WHERE id = ' . (int) $x['id']);

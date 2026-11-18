@@ -12,6 +12,7 @@ use Plugin\ProctorPro\ProctorPro;
 /** @var int $retentionDays */
 /** @var int $maxAwaySeconds */
 /** @var int $breakMinutes */
+/** @var int $notifyMin */
 /** @var bool $canEdit */
 /** @var array $stats */
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
@@ -78,6 +79,20 @@ echo getContentHeader(
             <label class="form-label mt-3" for="pp_break">Break time allowed per exam (minutes in total, 0 = no breaks)</label>
             <input class="form-control proctorpro-narrow" type="number" min="0" max="120" id="pp_break" name="pp[break_minutes]" value="<?php echo $breakMinutes; ?>" aria-describedby="pp_break_help">
             <p class="form-text" id="pp_break_help">Learners get a <em>Take a break</em> button. During a break the proctoring checks pause and the exam is covered, but recording continues and the test timer keeps running. Breaks are shown on the review timeline.</p>
+        </section>
+
+        <section class="proctorpro-card" aria-labelledby="pp-alerts-title">
+            <h2 id="pp-alerts-title">Alerts for flagged attempts</h2>
+            <p class="text-muted">When a proctored attempt ends with enough violations, or was submitted automatically, the course teachers and course administrators are alerted. Tests with custom settings choose their own alerts.</p>
+            <fieldset class="mb-3"><legend class="fs-6">Default alerts</legend>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="pp_notify_email" name="pp[notify_email]" value="1"<?php echo $defaults['notify_email'] ? ' checked' : ''; ?>>
+                    <label class="form-check-label" for="pp_notify_email">By email</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="pp_notify_app" name="pp[notify_app]" value="1"<?php echo $defaults['notify_app'] ? ' checked' : ''; ?>>
+                    <label class="form-check-label" for="pp_notify_app">In the notification bell</label></div>
+            </fieldset>
+            <label class="form-label" for="pp_notify_min">An attempt is flagged from this many medium or high violations</label>
+            <input class="form-control proctorpro-narrow" type="number" min="1" max="999" id="pp_notify_min" name="pp[notify_min_violations]" value="<?php echo $notifyMin; ?>" aria-describedby="pp_notify_min_help">
+            <p class="form-text" id="pp_notify_min_help">Applies to every test. An attempt submitted automatically is always flagged.</p>
         </section>
 
         <section class="proctorpro-card" aria-labelledby="pp-key-title">

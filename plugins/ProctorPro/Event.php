@@ -28,7 +28,9 @@ Events::listen('lms.defmodality.updated', static function ($event): void {
             !empty($_POST['proctorpro_enabled']),
             ($_POST['proctorpro_mode'] ?? 'global') !== 'custom',
             (array) ($_POST['proctorpro_detectors'] ?? []),
-            (int) ($_POST['proctorpro_auto_submit_after'] ?? 0)
+            (int) ($_POST['proctorpro_auto_submit_after'] ?? 0),
+            !empty($_POST['proctorpro_notify_email']),
+            !empty($_POST['proctorpro_notify_app'])
         );
     }
 });
@@ -65,4 +67,23 @@ Events::listen('lms.coursereport.test.cell', static function ($event): void {
             . ' <a class="gb-camera" href="index.php?r=lms/proctorpro/review&amp;id_track=' . $idTrack . '" target="_blank" rel="noopener"'
             . ' title="ProctorPro: recordings and violations of this attempt" aria-label="ProctorPro review of this attempt"><i data-lucide="scan-face" aria-hidden="true"></i></a>');
     }
+});
+
+Events::listen('core.notifications.collect', static function ($event): void {
+    $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+    if ($user->isAnonymous()) {
+        return;
+    }
+    $items = ProctorPro::unreadNotifications((int) $user->getIdSt());
+    if (!$items) {
+        return;
+    }
+    $html = '<li class="px-3 py-2 bg-light text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Flagged proctored attempts</li>';
+    foreach ($items as $n) {
+        $url = \Tangerine365\lib\Get::abs_path('lms') . 'index.php?r=lms/proctorpro/review&id_track=' . (int) $n['id_track'] . '&id_session=' . (int) $n['session_id'];
+        $html .= '<li><a href="' . htmlspecialchars($url, ENT_QUOTES) . '"><i data-lucide="shield-alert" class="text-danger" aria-hidden="true"></i> '
+            . htmlspecialchars($n['title'], ENT_QUOTES) . '</a></li>';
+    }
+    $event->setArgument('html', $event->getArgument('html') . $html);
+    $event->setArgument('count', (int) $event->getArgument('count') + count($items));
 });

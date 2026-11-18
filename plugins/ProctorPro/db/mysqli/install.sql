@@ -2,6 +2,8 @@ CREATE TABLE IF NOT EXISTS proctorpro_test (
     id_test INT NOT NULL PRIMARY KEY,
     enabled TINYINT NOT NULL DEFAULT 0,
     use_defaults TINYINT NOT NULL DEFAULT 0,
+    notify_email TINYINT NOT NULL DEFAULT 0,
+    notify_app TINYINT NOT NULL DEFAULT 0,
     detectors VARCHAR(255) NOT NULL DEFAULT '',
     auto_submit_after INT NOT NULL DEFAULT 0
 );
@@ -66,3 +68,13 @@ CREATE TABLE IF NOT EXISTS proctorpro_appeal (
     INDEX idx_proctorpro_appeal_session (session_id)
 );
 
+
+CREATE TABLE IF NOT EXISTS proctorpro_notification (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_user INT NOT NULL,
+    session_id INT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    created_at DATETIME NOT NULL,
+    read_at DATETIME NULL,
+    INDEX idx_proctorpro_notification_user (id_user, read_at)
+);

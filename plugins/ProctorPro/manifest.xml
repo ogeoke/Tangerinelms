@@ -3,7 +3,7 @@
     <title>ProctorPro</title>
     <author>Zercom Systems</author>
     <name>ProctorPro</name>
-    <version>1.3.0</version>
+    <version>1.4.0</version>
     <description>Exam proctoring: screen and camera recording, identity-locked face checks, noise, focus, fullscreen, monitor and clipboard detection, with a review timeline.</description>
     <category>proctoring</category>
     <icon>scan-face</icon>

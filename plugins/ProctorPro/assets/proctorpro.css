@@ -233,3 +233,8 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 .proctorpro-break-btn { pointer-events: auto; margin-top: .35rem; padding: .2rem .65rem; border: 1px solid rgb(255 255 255 / .45); border-radius: 999px; background: transparent; color: #fff; font-size: .8rem; }
 .proctorpro-break-btn:hover:not(:disabled), .proctorpro-break-btn:focus-visible { background: rgb(255 255 255 / .15); }
 .proctorpro-break-btn:disabled { opacity: .55; }
+.proctorpro-monitored ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+.proctorpro-monitored li { margin: .2rem 0; }
+.proctorpro-level { display: inline-block; margin-left: .35rem; padding: 0 .45rem; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.5; background: #e9ecef; color: #495057; }
+.proctorpro-level--2 { background: #fff3cd; color: #664d03; }
+.proctorpro-level--3 { background: #f8d7da; color: #842029; }

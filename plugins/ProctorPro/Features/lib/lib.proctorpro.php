@@ -845,6 +845,50 @@ final class ProctorPro
             . ' document.getElementById(\'proctorpro-custom\').hidden = document.getElementById(\'proctorpro_mode_global\').checked; }); });</script>';
     }
 
+    /** check => [what the learner is told, violation type whose severity is shown] */
+    public const MONITORED = [
+        'idcheck' => ['Before you start, you show a photo ID to the camera', null],
+        'roomscan' => ['Before you start, you film your room and desk with the camera', null],
+        'face' => ['Another person in camera view', 'MULTIPLE_FACES'],
+        'camera' => ['Your camera stops or is blocked', 'CAMERA_LOST'],
+        'identity' => ['A different person taking the test', 'FACE_MISMATCH'],
+        'screen' => ['Stopping screen sharing', 'SCREEN_SHARE_STOPPED'],
+        'monitors' => ['Using a second monitor', 'MULTIPLE_MONITORS'],
+        'tab' => ['Switching to another tab, window or application', 'TAB_HIDDEN'],
+        'fullscreen' => ['Leaving fullscreen', 'FULLSCREEN_EXIT'],
+        'gaze' => ['Looking away from the screen for several seconds', 'LOOKING_AWAY'],
+        'talking' => ['Talking', 'TALKING'],
+        'noise' => ['Loud noise in the room', 'NOISE'],
+        'clipboard' => ['Copying or pasting', 'CLIPBOARD'],
+    ];
+
+    /** What this test watches for and how serious each flag is, built from its enabled checks. */
+    public static function monitoredHtml(array $testConfig): string
+    {
+        $level = [0 => 'Logged only', 1 => 'Logged only', 2 => 'Medium', 3 => 'High'];
+        $items = '';
+        foreach (self::MONITORED as $check => [$text, $type]) {
+            if (!in_array($check, $testConfig['detectors'], true)) {
+                continue;
+            }
+            $items .= '<li>' . $text . ($type ? ' <span class="proctorpro-level proctorpro-level--' . self::VIOLATIONS[$type] . '">' . $level[self::VIOLATIONS[$type]] . '</span>' : '') . '</li>';
+            if ($check === 'face') { // the face check also covers leaving the view
+                $items .= '<li>Leaving the camera view <span class="proctorpro-level proctorpro-level--2">Medium</span></li>';
+            }
+        }
+        if ($items === '') {
+            return '';
+        }
+        $auto = (int) ($testConfig['auto_submit_after'] ?? 0);
+        $away = (int) self::setting('max_away_seconds', 0);
+        $breaks = (int) self::setting('break_minutes', 0) > 0 ? '<li>Breaks taken with the <em>Take a break</em> button <span class="proctorpro-level proctorpro-level--0">Logged only</span></li>' : '';
+
+        return '<details class="proctorpro-privacy proctorpro-monitored"><summary>What is monitored during this test</summary><ul>' . $items . $breaks . '</ul>'
+            . '<p>' . ($auto > 0 ? "After $auto medium or high flags your test is submitted automatically." : 'Your test is never submitted automatically; a reviewer looks at every flag.')
+            . ($away > 0 && in_array('face', $testConfig['detectors'], true) ? " Being out of camera view for $away seconds also submits it." : '')
+            . ' A flag is not a decision: a reviewer checks the recording first, and you can appeal the result.</p></details>';
+    }
+
     /** Rules, consent and the browser runtime on the test intro page. */
     public static function introHtml(int $idTest, int $idTrack, array $testConfig): string
     {
@@ -869,6 +913,7 @@ final class ProctorPro
             . '<div class="proctorpro-rules">' . self::setting('rules', '') . '</div>'
             . '<div class="form-check"><input class="form-check-input" type="checkbox" id="proctorpro-consent">'
             . '<label class="form-check-label" for="proctorpro-consent">I have read the rules and agree that my camera, microphone and screen are recorded and reviewed for this test.</label></div>'
+            . self::monitoredHtml($testConfig)
             . '<details class="proctorpro-privacy"><summary>How your data is handled</summary>' . self::privacyHtml() . '</details>'
             . ((int) self::setting('break_minutes', 0) > 0 ? '<p class="proctorpro-note"><strong>Breaks:</strong> you may take breaks of up to ' . (int) self::setting('break_minutes', 0) . ((int) self::setting('break_minutes', 0) === 1 ? ' minute' : ' minutes') . ' in total with the <em>Take a break</em> button. Your test time keeps running during a break.</p>' : '')
             . '<p class="proctorpro-note"><strong>You need:</strong> a computer with one monitor, a webcam, a microphone, a stable internet connection and a recent Chrome, Edge or Firefox, in a quiet, well-lit room. Your browser asks for camera, microphone and screen access when you start.</p>'

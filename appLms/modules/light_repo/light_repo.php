@@ -41,7 +41,7 @@ function repoList(&$url)
 
         return repoMyDetails($url, $repo[LR_ID]);
     }
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogRepoList($url, $file_man, $repositories, $mod_perm, $lang);
 
         return;
@@ -128,7 +128,7 @@ function modRepo(&$url)
         $repo[LR_TEACHER_ALERT] = false;
     }
 
-    if (!use1GovBranding()) {
+    if (!useNewUi()) {
     cout(
         getTitleArea([$url->getUrl() => $lang->def('_TITLE_LIGHT_REPO'),
             ($id_repo == 0 ? $lang->def('_NEW_REPOSITORY') : $lang->def('_MOD') . ' ' . $repo[LR_TITLE]),
@@ -163,7 +163,7 @@ function modRepo(&$url)
         }
     }
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogRepoForm($url, $id_repo, $repo, $lang);
 
         return;
@@ -206,7 +206,7 @@ function delRepo(&$url)
     require_once _lms_ . '/lib/lib.light_repo.php';
     $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $re = false;
-    if (!isset($_GET['confirm']) && use1GovBranding()) {
+    if (!isset($_GET['confirm']) && useNewUi()) {
         // reached without the JavaScript dialog (which adds confirm=1): ask here instead of silently reporting an error
         $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0);
         $repo = (new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse))->getRepoDetails($id_repo);
@@ -260,7 +260,7 @@ function repoMyDetails(&$url, $passed_repo = 0)
 
     $file_list = $file_man->getRepoFileListOfAuthor($id_repo, $of_user);
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogRepoFiles($url, $file_man, $id_repo, $repo, $file_list, false, $lang);
 
         return;
@@ -436,7 +436,7 @@ function modFile(&$url)
         $page_title[] = implode('_', array_slice(explode('_', $file[LR_FILE_NAME]), 3));
     }
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogRepoFileForm($url, $id_repo, $id_file, $repo, $file, $mod_perm, $lang);
 
         return;
@@ -481,7 +481,7 @@ function delFile(&$url)
     $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $re = false;
     $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0); // read before the branch: the final redirect needs it either way
-    if (!isset($_GET['confirm']) && use1GovBranding()) {
+    if (!isset($_GET['confirm']) && useNewUi()) {
         // reached without the JavaScript dialog (which adds confirm=1): ask here instead of reporting "file error"
         $id_file = Tangerine365\lib\Get::req('id_file', DOTY_INT, 0);
         $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
@@ -535,7 +535,7 @@ function repoManagerDetails(&$url)
 
     $file_man->setUserLastEnterInRepo($id_repo);
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         $last_enter = $file_man->getUserLastEnterInRepo($id_repo);
         ogRepoManager($url, $id_repo, $repo, $file_man->getRepoUserListWithFileCount($id_repo, $last_enter), $lang);
 
@@ -610,7 +610,7 @@ function repoUserDetails(&$url, $passed_repo = 0)
     }
     $file_list = $file_man->getRepoFileListOfAuthor($id_repo, $of_user);
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogRepoFiles($url, $file_man, $id_repo, $repo, $file_list, checkPerm('mod', true) ? (int) $of_user : false, $lang);
 
         return;

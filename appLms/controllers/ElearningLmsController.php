@@ -250,7 +250,7 @@ class ElearningLmsController extends LmsController
             $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
             $courselist[$k] = $course;
         }
-        if (is1Gov() && $courselist) {
+        if (useNewUi() && $courselist) {
             $courselist = $this->withOneGovListData($courselist, $params[':id_user']);
         }
         switch ($filter_type) {
@@ -268,7 +268,7 @@ class ElearningLmsController extends LmsController
         }
 
         $recentlyViewedCourses = $this->getRecentlyViewedCourses();
-        if (is1Gov() && $recentlyViewedCourses) {
+        if (useNewUi() && $recentlyViewedCourses) {
             // 1Gov Recently Viewed cards show the course category as a chip
             require_once _lms_ . '/lib/lib.onegov_learner.php';
             $categories = OneGovLearner::categoryNames(array_column($recentlyViewedCourses, 'idCategory'));

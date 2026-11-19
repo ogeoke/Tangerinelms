@@ -98,7 +98,7 @@
 }
 
 .csi-card--highlight h2 {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .csi-subtitle {
@@ -137,7 +137,7 @@
 
 .csi-btn--primary {
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
 }
 
 .csi-btn--primary:hover {
@@ -153,12 +153,12 @@
 
 .csi-btn--outline {
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .csi-btn--outline:hover {
     background: color-mix(in srgb, var(--color-primary) 8%, #fff);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .csi-btn--secondary {
@@ -233,7 +233,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 600;
 }
 
@@ -271,7 +271,7 @@
 .csi-drop-icon svg {
     width: 44px;
     height: 44px;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .csi-drop-title {
@@ -310,7 +310,7 @@
 }
 
 .csi-selected > svg {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .csi-selected-name {
@@ -753,7 +753,7 @@
 .csi-pager-nav button[aria-current="page"] {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     font-weight: 600;
 }
 

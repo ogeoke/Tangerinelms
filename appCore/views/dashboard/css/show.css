@@ -58,7 +58,7 @@ html[data-theme="dark"] .dashboard-welcome {
 .dashboard-page-header svg {
     width: 17px;
     height: 17px;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .dashboard-quick-actions {
@@ -106,7 +106,7 @@ html[data-theme="dark"] .dashboard-welcome {
     place-items: center;
     flex: 0 0 auto;
     border-radius: 10px;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     background: color-mix(in srgb, var(--color-primary) 10%, white);
 }
 
@@ -188,7 +188,7 @@ html[data-theme="dark"] .dashboard-welcome {
 .dashboard-panel__header > a {
     white-space: nowrap;
     font-size: .82rem;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 600;
 }
 
@@ -384,7 +384,7 @@ html[data-theme="dark"] .dashboard-welcome {
     padding: 7px 10px;
     border-radius: 6px;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     font-size: .7rem;
     font-weight: 500;
     line-height: 1.35;
@@ -409,7 +409,7 @@ html[data-theme="dark"] .dashboard-welcome {
 }
 
 .top-courses__metric strong {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-size: .8rem;
     line-height: 1.2;
 }
@@ -444,7 +444,7 @@ html[data-theme="dark"] .dashboard-welcome {
     place-items: center;
     border-radius: 8px;
     background: color-mix(in srgb, var(--color-primary) 9%, white);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .top-courses__icon svg {
@@ -458,7 +458,7 @@ html[data-theme="dark"] .dashboard-welcome {
 }
 
 .top-courses__name strong {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-size: .78rem;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -485,7 +485,7 @@ html[data-theme="dark"] .dashboard-welcome {
 }
 
 .top-courses__percentage {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-size: .8rem;
     font-weight: 700;
     line-height: 1;
@@ -617,7 +617,7 @@ html[data-theme="dark"] .dashboard-welcome {
 
 .reports-form .forma-button-v1 {
     background: #fff;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     border: 1px solid var(--color-primary);
 }
 
@@ -660,14 +660,14 @@ html[data-theme="dark"] .dashboard-welcome {
 .quick-actions a:hover {
     background: color-mix(in srgb, var(--color-primary) 8%, white);
     border-color: color-mix(in srgb, var(--color-primary) 25%, #dbe2ec);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     transform: translateY(-1px);
 }
 
 .quick-actions svg {
     width: 23px;
     height: 23px;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .dashboard-empty {

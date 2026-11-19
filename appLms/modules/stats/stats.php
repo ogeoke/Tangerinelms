@@ -273,7 +273,7 @@ function statuserfilter()
 
     $GLOBALS['module_assigned_name'][$GLOBALS['modname']] = $lang->def('_STATFORUSER');
 
-    $og = use1GovBranding();
+    $og = useNewUi();
     $out->add($og
         ? getContentHeader('User stats', [], 'Progress of each learner on this course\'s learning objects.')
         : getTitleArea($lang->def('_STATFORUSER'), 'stats'));
@@ -635,7 +635,7 @@ function statoneuser()
     $idCourse = $session->get('idCourse');
 
     $out->setWorkingZone('content');
-    $og = use1GovBranding();
+    $og = useNewUi();
     if (!$og) {
         $out->add(getTitleArea($lang->def('_STATFORUSER'), 'stats', false, true));
         $out->add('<div class="std_block">');
@@ -741,7 +741,7 @@ function statcourse()
     }
 
     $out->setWorkingZone('content');
-    $og = use1GovBranding();
+    $og = useNewUi();
     $out->add($og
         ? getContentHeader('Learning object stats', [], 'Open a learning object to see how learners did on it.')
         : getTitleArea(lang::t('_STATCOURSE', 'menu_course')));
@@ -920,7 +920,7 @@ function statitem()
     }
 
     $out->setWorkingZone('content');
-    $og = use1GovBranding();
+    $og = useNewUi();
     if ($og) {
         $out->add(getContentHeader(strip_tags((string) $titleLO), [], 'How the learners of this course did on this learning object (' . htmlspecialchars((string) $objectType, ENT_QUOTES) . ').',
                 [['label' => 'Learning object stats', 'class' => 'btn btn-default', 'url' => 'index.php?modname=stats&amp;op=statcourse', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])

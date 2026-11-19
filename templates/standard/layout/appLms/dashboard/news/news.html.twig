@@ -4,7 +4,7 @@
 
     {% import "helper/helper.html.twig" as helper %}
 
-    {% if Util_use1GovBranding() %}
+    {% if Util_useNewUi() %}
     {# 1Gov: one panel; the same 4 latest items (block.news), "Important" said in words, titles as plain text #}
     {% set og_title = block.data.title is empty ? Lang_translate('_DASHBOARDBLOCKNEWSLMS','dashboard') : block.data.title %}
     <div class="{{ helper.column_class(block.type)|trim }}">

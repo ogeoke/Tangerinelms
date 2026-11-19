@@ -2,7 +2,7 @@
 
 {% block content %}
 	{% import "helper/helper.html.twig" as helper %}
-	{% if Util_use1GovBranding() %}
+	{% if Util_useNewUi() %}
 	{# 1Gov: one panel like My Courses; the same certificates, permission, download and generate actions #}
 	{% set og_title = block.data.title is empty ? Lang_translate('_DASHBOARDBLOCKCERTIFICATELMS','dashboard') : block.data.title %}
 	<div class="{{ helper.column_class(block.type)|trim }}" id="certificates-block">

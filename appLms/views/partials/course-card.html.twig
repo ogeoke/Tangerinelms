@@ -139,7 +139,7 @@
                 {% endif %}
                 {% endset %}
                 {# 1Gov catalogue: the enrol rules render nothing once enrolment has closed (end date passed); say so #}
-                {% if og_card_cta|trim or card_type != 'catalog' or not Util_use1GovBranding() %}{{ og_card_cta }}{% else %}<span class="og-ctab__closed"><i data-lucide="lock" aria-hidden="true"></i> Enrolment closed</span>{% endif %}
+                {% if og_card_cta|trim or card_type != 'catalog' or not Util_useNewUi() %}{{ og_card_cta }}{% else %}<span class="og-ctab__closed"><i data-lucide="lock" aria-hidden="true"></i> Enrolment closed</span>{% endif %}
             </div>
         {% endblock %}
         </div>

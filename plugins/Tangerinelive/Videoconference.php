@@ -42,7 +42,7 @@ if (!class_exists('Plugin\Tangerinelive\Videoconference')) {
          */
         private function show_meetings(&$url)
         {
-            if (!function_exists('use1GovBranding') || !use1GovBranding()) {
+            if (!function_exists('useNewUi') || !useNewUi()) {
                 return;
             }
             $idCourse = (int) SessionManager::getInstance()->getSession()->get('idCourse');

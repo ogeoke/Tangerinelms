@@ -89,7 +89,7 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 
 <link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}">
 
-{% if Util_use1GovBranding() %}
+{% if Util_useNewUi() %}
 {# 1Gov My Courses (Gov Knowledge learner design, page 2): the same data and course cards, in panels #}
 <div id='container' class="og-mycourses">
 	{% if recentlyViewedCourses is not empty %}

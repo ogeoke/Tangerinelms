@@ -254,7 +254,7 @@ class Learning_Pdf extends Learning_Object
                 . '</p></div>';
         }
 
-        if (use1GovBranding()) {
+        if (useNewUi()) {
             require_once _lms_ . '/lib/lib.lo_ui.php';
             $out = ogLoOpen('PDF', 'file-text', (string) ($row['title'] ?? ''), $back) . $viewer . ogLoClose();
         } else {

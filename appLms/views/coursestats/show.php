@@ -3,7 +3,7 @@
 include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/views/coursestats/coursestats.js', true, true);
 
-$og = use1GovBranding();
+$og = useNewUi();
 if ($og) {
     // 1Gov: header with the export, summary tiles and per-object completion from the controller's own data
     // (total_users, lo_list, lo_totals); the grid below is unchanged (same table id, AJAX source and handlers)

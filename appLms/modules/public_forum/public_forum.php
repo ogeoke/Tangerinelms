@@ -181,7 +181,7 @@ function forum()
 
     // 1Gov: live thread / post counts (the stored forum.num_thread / num_post counters can be NULL or stale)
     $og_counts = [];
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         $re_count = sql_query('SELECT t.idForum, COUNT(DISTINCT t.idThread), COUNT(m.idMessage)
             FROM %lms_forumthread AS t JOIN %lms_forum AS f ON f.idForum = t.idForum
             LEFT JOIN %lms_forummessage AS m ON m.idThread = t.idThread
@@ -225,7 +225,7 @@ function forum()
 
         while (list($idF, $title, $descr, $num_thread, $num_post, $locked, $emoticons) = sql_fetch_row($re_forum)) {
             if (checkPublicForumPerm('view', $idF) || checkPerm('mod', true)) {
-                if (use1GovBranding()) {
+                if (useNewUi()) {
                     [$num_thread, $num_post] = $og_counts[(int) $idF] ?? [0, 0];
                 }
                 $shown_forums = ($shown_forums ?? 0) + 1;
@@ -274,7 +274,7 @@ function forum()
                             : $authors_names[$author][ACL_INFO_LASTNAME] . ' ' . $authors_names[$author][ACL_INFO_FIRSTNAME])
                         : $lang->def('_UNKNOWN_AUTHOR');
                 }
-                if (use1GovBranding()) {
+                if (useNewUi()) {
                     // Gov Knowledge design, page 4: count pills, last message title over "date · by author"
                     $content[1] = '<span class="og-count og-count--threads">' . (int) $num_thread . '</span>'
                         . ($thread_notread ? '<span class="og-count__new">' . $thread_notread . ' new</span>' : '');
@@ -300,7 +300,7 @@ function forum()
                     $content[] = $lang->def('_NONE');
                 }
                 // NOTES: mod and perm
-                if ($mod_perm && use1GovBranding()) {
+                if ($mod_perm && useNewUi()) {
                     // same links as below, as labelled square buttons (design page 4)
                     $og_act = function ($href, $icon, $label, $extra = '') {
                         $label = htmlspecialchars($label, ENT_QUOTES, 'UTF-8', false);
@@ -348,7 +348,7 @@ function forum()
                 ++$i;
             }
         }
-        if ($mod_perm && !use1GovBranding()) { // on 1Gov "Add new forum" is in the page head
+        if ($mod_perm && !useNewUi()) { // on 1Gov "Add new forum" is in the page head
             $tb->addActionAdd(
                 '<div>
                     <a href="index.php?modname=public_forum&amp;op=addforum" class="forma-button forma-button-v1">
@@ -362,7 +362,7 @@ function forum()
         //         . $lang->def('_ADDFORUM')
         //         . '</span></a>');
         // }
-        if (use1GovBranding()) {
+        if (useNewUi()) {
             // 1Gov Community Forum (Gov Knowledge learner design, page 4): same table and actions; the search
             // box posts to forumsearch() like the non-table view does
             $summary = sprintf('%d %s · %d %s · %d %s',
@@ -684,7 +684,7 @@ function addforum()
 
     require_once _base_ . '/lib/lib.form.php';
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form id, action and fields (title, description, all_threads_private, insforum/undo)
         $GLOBALS['page']->add(ogForumFormPage([
             'title' => 'Add a forum',
@@ -1104,7 +1104,7 @@ function delforum()
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_FORUM'), 'forum', $lang->def('_FORUM'))
             . '<div class="std_block">'
-            . (use1GovBranding()
+            . (useNewUi()
                 ? ogForumConfirmUi('Delete this forum?', '<p class="og-confirm__subject">' . $title . '</p>' . ($text !== '' ? '<div class="og-confirm__excerpt">' . $text . '</div>' : ''), true,
                     'index.php?modname=public_forum&amp;op=delforum&amp;idForum=' . (int) $_GET['idForum'] . '&amp;confirm=1', 'index.php?modname=public_forum&amp;op=forum',
                     'Delete forum', 'All its discussions and messages are deleted too. This cannot be undone.')
@@ -1470,7 +1470,7 @@ function thread()
 	SELECT title, num_thread, locked, description
 	FROM ' . $GLOBALS['prefix_lms'] . "_forum
 	WHERE idCourse = '" . (int) PUBLIC_FORUM_COURSE_ID . "' AND idForum = '$id_forum'"));
-    $og = use1GovBranding();
+    $og = useNewUi();
     $forum_title = $title;
     if ($og) {
         // forum.num_thread can be NULL or stale: count the threads (drives the summary and the pager)
@@ -1999,7 +1999,7 @@ function addthread()
         Lang::t('_NEW_THREAD'),
     ];
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (form_forum -> insthread), fields and permission checks as below
         $og_crumbs = [['label' => 'Community', 'url' => 'index.php?modname=public_forum&amp;op=forum'],
             ['label' => $title, 'url' => 'index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idForum], ['label' => 'New discussion']];
@@ -2307,7 +2307,7 @@ function modthread()
         $lang->def('_MOD'),
     ];
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (form_forum -> upthread) and hidden search/ini/idThread fields as below
         $og_options = [];
         if (checkPublicForumPerm('moderate', $id_forum) || checkPerm('mod', true)) {
@@ -2577,7 +2577,7 @@ function delthread()
             . Form::getHidden('idThread', 'idThread', $id_thread)
             . Form::getHidden('search', 'search', (isset($_GET['search']) ? '1' : '0'))
             . Form::getHidden('ini', 'ini', importVar('ini'))
-            . (use1GovBranding()
+            . (useNewUi()
                 ? ogForumConfirmUi('Delete this discussion?', '<p class="og-confirm__subject">' . $thread_title . '</p>', false, 'confirm', 'undo',
                     'Delete discussion', 'All its messages and attachments are deleted too. This cannot be undone.')
                 : getDeleteUi(
@@ -2703,7 +2703,7 @@ function message()
 	WHERE idForum = '" . $id_forum . "'";
     list($forum_title, $locked_f) = sql_fetch_row(sql_query($forum_query));
     ++$tot_message;
-    $og = use1GovBranding();
+    $og = useNewUi();
     if ($og) {
         // forumthread.num_post can be stale: count the messages (drives the summary and the pager)
         list($tot_message) = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_forummessage WHERE idThread = ' . (int) $id_thread));
@@ -3459,7 +3459,7 @@ function addmessage()
     $og_crumbs = [['label' => 'Community', 'url' => 'index.php?modname=public_forum&amp;op=forum'],
         ['label' => $forum_title, 'url' => 'index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $id_forum],
         ['label' => $thread_title, 'url' => 'index.php?modname=public_forum&amp;op=message&amp;idThread=' . $id_thread . '&amp;ini=' . (int) $ini]];
-    if (($erased_t || $locked_t) && !$mod_perm && !$moderate && use1GovBranding()) {
+    if (($erased_t || $locked_t) && !$mod_perm && !$moderate && useNewUi()) {
         $GLOBALS['page']->add(getContentHeader('Reply', array_merge($og_crumbs, [['label' => 'Reply']]))
             . '<div class="og-empty" role="status"><span class="og-empty__icon"><i data-lucide="lock" aria-hidden="true"></i></span>'
             . '<p class="og-empty__title">This discussion is closed</p><p class="og-empty__text">' . $lang->def('_CANNOTENTER') . '</p>'
@@ -3493,7 +3493,7 @@ function addmessage()
     }else{
         $writtenby = '';
     }
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (form_forum -> insmessage), hidden idThread/idMessage/ini and quote prefill as below
         $og_quote = !empty($id_message);
         $GLOBALS['page']->add(ogForumFormPage([
@@ -3752,7 +3752,7 @@ function modmessage()
         'index.php?modname=public_forum&amp;op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini => $thread_title,
         $lang->def('_MOD_MESSAGE'),
     ];
-    if (use1GovBranding() && !($erased_t && !$mod_perm && !$moderate)) {
+    if (useNewUi() && !($erased_t && !$mod_perm && !$moderate)) {
         // 1Gov: same form (form_forum -> upmessage) and hidden idMessage/ini as below
         $GLOBALS['page']->add(ogForumFormPage([
             'title' => 'Edit message',
@@ -4005,7 +4005,7 @@ function delmessage()
             . Form::openForm('del_thread', 'index.php?modname=public_forum&amp;op=delmessage')
             . Form::getHidden('idMessage', 'idMessage', $id_message)
             . Form::getHidden('ini', 'ini', $ini)
-            . (use1GovBranding()
+            . (useNewUi()
                 ? ogForumConfirmUi('Delete this message?', '<p class="og-confirm__subject">' . $title . '</p>' . (trim(strip_tags((string) $textof)) !== '' ? '<div class="og-confirm__excerpt">' . $textof . '</div>' : ''), false, 'confirm', 'undo',
                     'Delete message', 'Its attachment is deleted too; replies to it are kept. If it is the only message, the discussion is deleted. This cannot be undone.')
                 : getDeleteUi(
@@ -4054,7 +4054,7 @@ function viewprofile()
 
     $profile = new LmsUserProfile($idst_user);
     $profile->init('profile', 'framework', 'modname=public_forum&op=viewprofile&idMessage=' . $id_message . '&ini=' . $ini, 'ap');
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: the breadcrumb leads back to the discussion (the profile page used Settings / User Management crumbs,
         // the latter an admin link) and replaces the "<< Back" link
         $og_thread = (int) $id_thread;
@@ -4072,7 +4072,7 @@ function viewprofile()
 
         . $profile->performAction()
 
-        . (use1GovBranding() ? '' : forumBackUrl())
+        . (useNewUi() ? '' : forumBackUrl())
         . $profile->getFooter(), 'content');
 }
 
@@ -4145,7 +4145,7 @@ function forumsearch()
             $forums[] = $id_f;
         }
     }
-    if (empty($forums) && use1GovBranding()) {
+    if (empty($forums) && useNewUi()) {
         // No forum the user can open: say so instead of running the search with an empty IN ().
         $GLOBALS['page']->add(
             getContentHeader('Search results', [['label' => 'Community', 'url' => 'index.php?modname=public_forum&amp;op=forum'], ['label' => 'Search']])
@@ -4236,7 +4236,7 @@ function forumsearch()
         $authors_names = &$acl_man->getUsers($last_authors);
     }
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same query, ordering, paging and permissions as below; rows use the discussion-list markup.
         // The legacy title highlight called preg_replace($search_arg, …) with the raw search text as the
         // pattern, which fails (no delimiters) and blanks every title; this escapes it and ignores case.
@@ -5013,7 +5013,7 @@ function moveThread($id_thread, $id_forum)
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_MOVE_TITLE'), 'forum')
             . '<div class="std_block">'
-            . (use1GovBranding()
+            . (useNewUi()
                 ? ogForumConfirmUi('Move this discussion?', '<p class="og-confirm__subject">' . $title . '</p><p class="og-confirm__move"><span>' . $from_forum . '</span> <i data-lucide="arrow-right" aria-hidden="true"></i> <span>' . $to_forum . '</span></p>', true,
                     'index.php?modname=public_forum&amp;op=movethread&amp;new_forum=' . $id_new_forum . '&amp;id_thread=' . $id_thread . '&amp;id_forum=' . $id_forum . '&amp;confirm=1',
                     'index.php?modname=public_forum&amp;op=movethread&amp;id_forum=' . $id_forum . '&amp;confirm=0',

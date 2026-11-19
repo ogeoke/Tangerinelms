@@ -1,4 +1,4 @@
-<?php if (use1GovBranding()) {
+<?php if (useNewUi()) {
     // 1Gov: page header with breadcrumb (sidebar group Courses)
     echo getContentHeader('Curricula', [['label' => 'Courses'], ['label' => 'Curricula']], 'The learning paths you are enrolled on.');
 } ?>
@@ -26,7 +26,7 @@
                 $inline_filters = $html;
 
 
-                if (use1GovBranding()) {
+                if (useNewUi()) {
                     // 1Gov: search + the status filter the backend already supports (filter_status), wired to the
                     // same callbacks and element ids as the tablefilter widget below
                     ?>

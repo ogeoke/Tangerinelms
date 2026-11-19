@@ -123,7 +123,7 @@
         $("select#typeCourse").val(getCurrentTypeCourse())
 
         {# 1Gov: custom/1gov/js/1gov-catalog.js binds the type select and search instead. #}
-        {% if not Util_use1GovBranding() %}
+        {% if not Util_useNewUi() %}
         $('#typeCourse').change(function () {
             setCookie('catalog[' + current_catalogue + '].type_course', this.value, 60);
             callAjaxCatalog(getCookie('id_current_category'))
@@ -176,7 +176,7 @@
 
 <div class="middlearea_container middlearea_container--margintop-small">
 
-{% if Util_use1GovBranding() %}
+{% if Util_useNewUi() %}
     {# 1Gov (Gov Knowledge learner design, page 3): page header with shortcuts, then one
        filter card holding the catalogue tabs (only with two or more catalogues) and the
        filter row. Control IDs are unchanged, so getCurrentTypeCourse() and

@@ -23,7 +23,7 @@
 }
 
 .test-question__show-more-icon {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     position: absolute;
     left: 0;
     top: 50%;

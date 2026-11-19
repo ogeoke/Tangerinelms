@@ -1,9 +1,12 @@
-{# 1Gov theme layer: loaded last so it wins the cascade over theme.css without !important. #}
-{% if Util_use1GovBranding() %}
+{# Redesigned UI layer (custom/1gov/, first built for 1Gov), on every instance: loaded last so it wins the cascade over
+   theme.css without !important. Geist is only fetched on 1Gov; other instances use Inter (static/fonts/google). #}
+{% if Util_useNewUi() %}
     {% set onegov_theme_path = Layout_getPath() ~ 'custom/1gov/' %}
+    {% if Util_use1GovBranding() %}
     <link rel="preload" href="{{ onegov_theme_path }}fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    {% endif %}
     {% for sheet in ['tokens', 'layout', 'components', 'pages', 'learner', 'responsive'] %}
         <link rel="stylesheet" type="text/css" href="{{ onegov_theme_path }}css/1gov-{{ sheet }}.css?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/css/1gov-' ~ sheet ~ '.css') }}">
     {% endfor %}
-    <script type="text/javascript" src="{{ onegov_theme_path }}js/1gov-theme.js?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/js/1gov-theme.js') }}"></script>
+    <script type="text/javascript" src="{{ onegov_theme_path }}js/1gov-theme.js?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/js/1gov-theme.js') }}" data-onegov="{{ Util_use1GovBranding() ? '1' : '0' }}"></script>
 {% endif %}

@@ -2,7 +2,7 @@
 
 <div class="row">
     <div class="col-sm-3 {% if data.total_category == 0 %}hidden{% endif %}">
-        {% if Util_use1GovBranding() %}
+        {% if Util_useNewUi() %}
             {# 1Gov: titled card around the tree; the mobile drawer (1gov-theme.js) attaches to this wrapper #}
             <div class="og-catalog-cats">
                 <h2 class="og-catalog-cats__title">Categories</h2>
@@ -18,7 +18,7 @@
     <div>
         {% if not data.show_empty_catalogue_tab %}
 
-            {% if Util_use1GovBranding() %}
+            {% if Util_useNewUi() %}
                 {# 1Gov: paged catalogue with one request path for category, type, search and page #}
                 <script type="text/javascript" src="{{ Layout_getPath() }}custom/1gov/js/1gov-catalog.js?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/js/1gov-catalog.js') }}"></script>
                 <script type="text/javascript">
@@ -34,7 +34,7 @@
                 var $treeview = $("#treeview1");
                 window.catalog.selectedCategory = null;
 
-                {% if Util_use1GovBranding() %}
+                {% if Util_useNewUi() %}
                 function callAjaxCatalog(id_category) {
                     window.OneGovCatalog.selectCategory(id_category);
                 }

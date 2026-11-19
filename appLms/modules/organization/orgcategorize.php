@@ -151,7 +151,7 @@ function organization_select_sco()
     $idItem = Tangerine365\lib\Get::req('idItem', DOTY_INT, 0);
     $scormorg_title = Tangerine365\lib\Get::req('scormorg_title', DOTY_STRING, '');
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: the Teacher Area's link does not send scormorg_title, which left the header empty: the package is
         // named from the course's own tree, in a bar with the way back
         if ($scormorg_title === '') {

@@ -1,6 +1,6 @@
 <?php
 // 1Gov: the same breadcrumb header as the other admin pages
-if (use1GovBranding()) {
+if (useNewUi()) {
     echo getContentHeader(Lang::t('_CALENDAR', 'classroom'), [
         ['label' => Lang::t('_LOCATION', 'classroom'), 'url' => 'index.php?r=alms/location/show'],
         ['label' => Lang::t('_CLASSROOM', 'classroom'), 'url' => 'index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id],

@@ -30,7 +30,7 @@
                 </ul>
             </nav>
         </aside>
-        {% set og_main_tag = Util_use1GovBranding() ? 'div' : 'main' %}{# 1Gov: the layout already provides the main landmark #}<{{ og_main_tag }} class="folderViewContent folderViewContent--two-third">
+        {% set og_main_tag = Util_useNewUi() ? 'div' : 'main' %}{# 1Gov: the layout already provides the main landmark #}<{{ og_main_tag }} class="folderViewContent folderViewContent--two-third">
             {% if tab.edit %}
                 <div class="folderTree__actions">
                     {% include 'create_new_item.html.twig' with { tab: tab, lo_types: lo_types } %}

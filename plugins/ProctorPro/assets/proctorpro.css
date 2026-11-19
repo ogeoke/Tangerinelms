@@ -190,7 +190,7 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 .pp-identity__row .pp-note { margin: 0; }
 .pp-violations th, .pp-violations td { text-align: left; border-left: 0; border-right: 0; }
 /* page title icon, as on the other admin plugin pages */
-.pp-title-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: 10px; border-radius: 10px; vertical-align: middle; background: color-mix(in srgb, var(--color-primary, #0b5cad) 12%, transparent); color: var(--color-primary, #0b5cad); }
+.pp-title-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: 10px; border-radius: 10px; vertical-align: middle; background: color-mix(in srgb, var(--color-primary, #0b5cad) 12%, transparent); color: var(--theme-primary-text, var(--color-primary, #0b5cad)); }
 .pp-title-icon svg { width: 20px; height: 20px; }
 
 /* intro: privacy notice, setup check */

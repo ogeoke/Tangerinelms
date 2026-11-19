@@ -74,7 +74,7 @@ class LoLmsController extends LmsController
                 'data' => $this->getFolders($this->idCourse, false),
                 'type' => 'organization',
             ],
-            'og_lo' => use1GovBranding() ? $this->oneGovLoMap() : null,
+            'og_lo' => useNewUi() ? $this->oneGovLoMap() : null,
         ]);
     }
 

@@ -1,4 +1,4 @@
-{% if Util_use1GovBranding() %}
+{% if Util_useNewUi() %}
 {# 1Gov: a workspace header; tabs, panes, the bundle's folder view and every action below are unchanged #}
 <header class="og-lom__head">
     <div>
@@ -13,7 +13,7 @@
 </div>
 {% endif %}
 
-<div class="std_block fv-is-teacher-area{{ Util_use1GovBranding() ? ' og-lom' : '' }}">
+<div class="std_block fv-is-teacher-area{{ Util_useNewUi() ? ' og-lom' : '' }}">
     {% if new_objects_prompt %}
         <form class="alert alert-primary" method="post" action="index.php?r=lms/lomanager/requireNewObjects">
             <input type="hidden" name="authentic_request" value="{{ Util_getSignature() }}"/>
@@ -62,7 +62,7 @@ if (tabs) {
     new window.frontend.modules.TeacherLearningObject(controllers);
 }
 </script>
-{% if Util_use1GovBranding() %}
+{% if Util_useNewUi() %}
 {# 1Gov: toolbar, rows, folder panel and drawer around the bundle's own tree and list (no change to its behaviour) #}
 <script src="{{ Layout_getPath() }}custom/1gov/js/1gov-lom.js?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/js/1gov-lom.js') }}"></script>
 {% endif %}

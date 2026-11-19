@@ -31,7 +31,7 @@ function showhtml()
     $re_htmlfront = sql_query($query);
     list($textof) = sql_fetch_row($re_htmlfront);
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov (Gov Knowledge learner design, page 9): the introduction in a panel, or an empty state
         $canEdit = checkPerm('mod', true);
         $editLink = '<a class="btn btn-' . (trim(strip_tags((string) $textof)) === '' ? 'primary' : 'default') . '" href="index.php?modname=htmlfront&amp;op=edithtml"><i data-lucide="pencil" aria-hidden="true"></i> Edit introduction</a>';
@@ -118,7 +118,7 @@ function edithtml()
 
     list($textof) = sql_fetch_row($re_htmlfront);
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov (Gov Knowledge learner design, page 9): same form, fields and buttons (save / undo)
         $GLOBALS['page']->add(
             '<div class="std_block og-panel og-intro og-intro--edit">'

@@ -227,7 +227,7 @@ class Learning_Htmlpage extends Learning_Object
             }
         }
 
-        if (use1GovBranding()) {
+        if (useNewUi()) {
             // 1Gov: the same page, attachments and completion step (htmlpage.js relies on #scrollableContent,
             // #agreeCheckbox and #markAsCompleted, kept as they are), without the "<< Back" links and bare title
             require_once _lms_ . '/lib/lib.lo_ui.php';

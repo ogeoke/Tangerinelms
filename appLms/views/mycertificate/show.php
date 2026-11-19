@@ -5,7 +5,7 @@ include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 $certIcon = static function (string $name): string {
     return '<i data-lucide="' . $name . '" aria-hidden="true"></i>';
 };
-$onegov = use1GovBranding();
+$onegov = useNewUi();
 if ($onegov) {
     // 1Gov My Certificates (Gov Knowledge learner design, page 7)
     echo getContentHeader('My Certificates', [['label' => 'Achievements'], ['label' => 'Certificates']], 'View your certificates and download a copy.',

@@ -60,7 +60,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 	FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat 
 	WHERE idCategory = '" . (int) $idCategory . "'"));
 
-        if (use1GovBranding()) {
+        if (useNewUi()) {
             // 1Gov: the same FAQ (questions in sequence, or browsed by keyword), search and links, in the course's
             // visual language (lib.lo_ui.php). Tracking above is unchanged.
             require_once _lms_ . '/lib/lib.lo_ui.php';

@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: learning-path cards (same data and rules, see _onegov_coursepath.php)
         include __DIR__ . '/_onegov_coursepath.php';
 

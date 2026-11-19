@@ -1,5 +1,5 @@
 <?php
-if (use1GovBranding()) {
+if (useNewUi()) {
     // 1Gov news list: the same items (getAllNews: language, audience and "important first" ordering), as article
     // cards with a search box and an "Important" filter over the loaded items; no backend search exists.
     $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8', false);

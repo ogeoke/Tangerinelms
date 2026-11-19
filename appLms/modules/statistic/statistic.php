@@ -143,7 +143,7 @@ function outPageView($link)
 
         $chartData[$row['from_time']]['y_axis'] = $number;
     }
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogUsageChart($link, $for, $times, $chartData, $lang);
 
         return;
@@ -239,7 +239,7 @@ function statistic()
     }
 
     $users_list = $acl_man->getUsers($course_user);
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogUsageStatsPage($users_list, $lang, $acl_man);
 
         return;
@@ -399,7 +399,7 @@ function userdetails()
     }
     //$query_track .= " LIMIT " . $ini . ", " . Tangerine365\lib\Get::sett('visuItem');
     $re_tracks = sql_query($query_track);
-    $og = use1GovBranding();
+    $og = useNewUi();
     if ($og) {
         $og_name = strip_tags((string) end($page_title));
         $GLOBALS['page']->add(getContentHeader('Usage details', [], 'Sessions of ' . $og_name . ' in this course.',
@@ -569,7 +569,7 @@ function sessiondetails()
             : $acl_man->relativeId($user_info[ACL_INFO_USERID])),
         $lang->def('_VIEW_SESSION_DETAILS'),
     ];
-    $og = use1GovBranding();
+    $og = useNewUi();
     if ($og) {
         $GLOBALS['page']->add(getContentHeader('Session details', [], 'Pages opened by ' . strip_tags((string) $page_title['index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini]) . ' during one session.',
                 [['label' => 'Usage details', 'class' => 'btn btn-default', 'url' => 'index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini, 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])

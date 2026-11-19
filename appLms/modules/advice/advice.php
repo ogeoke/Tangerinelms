@@ -89,7 +89,7 @@ function adviceList()
     $ini = $nav_bar->getSelectedElement();
 
     $advice_all = unreadAdviceIds();
-    $onegov = use1GovBranding();
+    $onegov = useNewUi();
 
     if (isset($_GET['result'])) {
         switch ($_GET['result']) {
@@ -267,7 +267,7 @@ function archiveList()
         }
     }
 
-    if (use1GovBranding() && empty($advice_arch)) {
+    if (useNewUi() && empty($advice_arch)) {
         $out->add(adviceEmptyState('No announcements in History', 'Announcements you have read and archived appear here.', false));
     }
     $form = new Form();
@@ -290,7 +290,7 @@ function advice()
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov (Gov Knowledge learner design, page 10): one panel, segmented Not read / History tabs
         $unread = unreadAdviceCount();
         cout('<div class="std_block og-panel og-advice">'

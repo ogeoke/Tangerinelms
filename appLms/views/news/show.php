@@ -1,5 +1,5 @@
 <?php
-if (use1GovBranding()) {
+if (useNewUi()) {
     // 1Gov news article: the same news (getNews checks the audience) and the same "latest news" list as below
     $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8', false);
     $title = strip_tags((string) $news['title']);

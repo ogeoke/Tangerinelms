@@ -19,7 +19,7 @@ function mycompetences(&$url)
     checkPerm('view');
 
     $html = '';
-    $html .= use1GovBranding()
+    $html .= useNewUi()
         ? getContentHeader(Lang::t('_MYCOMPETENCES', 'menu_over'), [['label' => 'Achievements'], ['label' => Lang::t('_MYCOMPETENCES', 'menu_over')]], 'Skills you have gained by completing courses.')
         : getTitleArea(is1Gov() ? Lang::t('_MYCOMPETENCES', 'menu_over') : Lang::t('_COMPETENCES'), 'competences');
     $html .= '<div class="std_block">';
@@ -38,7 +38,7 @@ function mycompetences(&$url)
     $icon_actv = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_COMPETENCE_OBTAINED', 'competences') . '</span></span>';
     $icon_req = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MANDATORY', 'competences') . '</span></span>';
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: skills dashboard (summary, filters, cards with details) from the same records
         require_once _lms_ . '/lib/lib.onegov_learner.php';
         $og = OneGovLearner::skills((int) $id_user, (array) $ucomps, (array) $ucomps_info, (array) $rcomps);

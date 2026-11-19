@@ -1276,6 +1276,18 @@ if (!function_exists('use1GovBranding')) {
     }
 }
 
+if (!function_exists('useNewUi')) {
+    /**
+     * The redesigned learner and admin screens (first built for 1Gov), on every instance. The 1Gov shell, menu, logo,
+     * palette and Geist font stay behind use1GovBranding(); everyone else keeps their own menu and gets Inter.
+     * One switch so the old markup (still in each else branch) can be brought back in one place.
+     */
+    function useNewUi(): bool
+    {
+        return true;
+    }
+}
+
 if (!function_exists('ogLoEditPage')) {
     /**
      * 1Gov: which learning-object editing page of the Teacher Area this request shows, for the page class that the
@@ -1285,7 +1297,7 @@ if (!function_exists('ogLoEditPage')) {
      */
     function ogLoEditPage(): string
     {
-        if (!use1GovBranding()) {
+        if (!useNewUi()) {
             return '';
         }
         $route = strtolower((string) ($_GET['r'] ?? ''));

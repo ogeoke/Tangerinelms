@@ -164,7 +164,7 @@
 
 .tl-manage-tab:hover {
     background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-    color: var(--color-primary, #0d6efd);
+    color: var(--theme-primary-text, var(--color-primary, #0d6efd));
     text-decoration: none;
 }
 
@@ -180,7 +180,7 @@
     height: 36px;
     border-radius: 0.6rem;
     background: color-mix(in srgb, var(--color-primary) 8%, transparent);
-    color: var(--color-primary, #0d6efd);
+    color: var(--theme-primary-text, var(--color-primary, #0d6efd));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -331,7 +331,7 @@
 .tl-action-icon:hover {
     background: var(--color-primary-lighter, rgba(13, 110, 253, 0.08));
     border-color: var(--color-primary, #0d6efd);
-    color: var(--color-primary, #0d6efd);
+    color: var(--theme-primary-text, var(--color-primary, #0d6efd));
 }
 
 .tl-action-icon:focus-visible {
@@ -415,7 +415,7 @@
 .tl-floating-menu .tl-menu-item:focus,
 .tl-floating-menu .tl-menu-item:active {
     background: var(--color-primary-lighter, rgba(13, 110, 253, 0.08));
-    color: var(--color-primary, #0d6efd);
+    color: var(--theme-primary-text, var(--color-primary, #0d6efd));
 }
 
 .tl-floating-menu .tl-menu-item--danger {
@@ -490,7 +490,7 @@
 .tl-pagination a.tl-pagination__item:hover {
     border-color: var(--color-primary, #0d6efd);
     background: var(--color-primary-lighter, rgba(13, 110, 253, 0.07));
-    color: var(--color-primary, #0d6efd);
+    color: var(--theme-primary-text, var(--color-primary, #0d6efd));
     text-decoration: none;
 }
 

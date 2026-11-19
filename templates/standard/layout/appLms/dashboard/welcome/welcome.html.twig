@@ -4,7 +4,7 @@
 
 	{% import "helper/helper.html.twig" as helper %}
 
-	{% if Util_use1GovBranding() and block.overview is defined %}
+	{% if Util_useNewUi() and block.overview is defined %}
         {# 1Gov overview (Gov Knowledge learner design, page 1): greeting, shortcuts and the learner's own figures #}
         {% set o = block.overview %}
         <div class="col-12">

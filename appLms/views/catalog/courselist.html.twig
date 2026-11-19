@@ -94,7 +94,7 @@
             type: 'question',
             title: dialog_title,
             message: 'Do you wish to subscribe to ' + dialog_body + '?',
-            confirmText: '{{ Util_use1GovBranding() ? 'Subscribe' : Lang_translate('_CONFIRM','standard') }}', {# 1Gov: name the action instead of "Submit" #}
+            confirmText: '{{ Util_useNewUi() ? 'Subscribe' : Lang_translate('_CONFIRM','standard') }}', {# 1Gov: name the action instead of "Submit" #}
             cancelText: '{{ Lang_translate('_UNDO','standard') }}',
             onConfirm: function () {
                 showLoadingModal('Processing... Please wait.');

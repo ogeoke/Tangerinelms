@@ -8593,7 +8593,7 @@ html[data-theme="dark"] {
 
 /* the table itself: the card */
 body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
-  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not([id="table-overview"]), table.ka-table, table.support-table, table.support-categories-table,
   table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
   table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
   table.mt-table, table.el-table, table.audit-table, table.test-questions-table) {
@@ -8603,19 +8603,19 @@ body :is(.yui-dt table, table.table, table.table-view, table.table-striped, tabl
 
 /* the header row */
 body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
-  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not([id="table-overview"]), table.ka-table, table.support-table, table.support-categories-table,
   table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
   table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
-  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > thead > tr > :is(th, td) {
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b):not(.og-cert-cards) > thead > tr > :is(th, td) {
   background: var(--tbl-head) !important; color: var(--tbl-text) !important; font-size: var(--tbl-font) !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: normal !important;
   text-align: left; vertical-align: middle; padding: 8px 12px !important; box-shadow: none !important; box-sizing: border-box;
   border: 0 !important; border-bottom: 1px solid var(--tbl-line) !important; border-right: 1px solid var(--tbl-line) !important;
 }
 body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
-  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not([id="table-overview"]), table.ka-table, table.support-table, table.support-categories-table,
   table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
   table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
-  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > thead > tr > :is(th, td):last-child {
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b):not(.og-cert-cards) > thead > tr > :is(th, td):last-child {
     border-right: 0 !important;
   }
 /* one padding per cell: the th or td carries it, the YUI inner box adds none */
@@ -8633,32 +8633,32 @@ body .yui-dt table thead th.yui-dt-asc, body .yui-dt table thead th.yui-dt-desc,
 
 /* the body: even white rows, thin lines, the sorted column is not shaded */
 body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
-  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not([id="table-overview"]), table.ka-table, table.support-table, table.support-categories-table,
   table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
   table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
-  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > tbody > tr > :is(td, th) {
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b):not(.og-cert-cards) > tbody > tr > :is(td, th) {
   background: var(--tbl-card) !important; color: var(--tbl-text); font-size: var(--tbl-font); font-weight: 400; vertical-align: middle; padding: 8px 12px !important; box-shadow: none !important; box-sizing: border-box;
   border: 0 !important; border-bottom: 1px solid var(--tbl-line) !important; border-right: 1px solid var(--tbl-line) !important;
 }
 body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
-  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not([id="table-overview"]), table.ka-table, table.support-table, table.support-categories-table,
   table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
   table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
-  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > tbody > tr > :is(td, th):last-child {
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b):not(.og-cert-cards) > tbody > tr > :is(td, th):last-child {
     border-right: 0 !important;
   }
 body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
-  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not([id="table-overview"]), table.ka-table, table.support-table, table.support-categories-table,
   table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
   table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
-  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > tbody > tr:last-child > :is(td, th) {
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b):not(.og-cert-cards) > tbody > tr:last-child > :is(td, th) {
     border-bottom: 0 !important;
   }
 body :is(.yui-dt table, table.table, table.table-view, table.table-striped, table.table-hover, table.table-bordered, table.dataTable, table.cert-table,
-  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not(#table-overview), table.ka-table, table.support-table, table.support-categories-table,
+  table.gmf-table, table.gmf-lp-table, table.tm-table, table.aiu-table, table.gb-table:not([id="table-overview"]), table.ka-table, table.support-table, table.support-categories-table,
   table.reminder-table, table.gquiz-table, table.g-leaderboard-table, table.cs-table, table.sa-table, table.proc-table, table.lms-table, table.kr-category-table, table.kr-table, table.mod_policy_table, table.table-sm, table.table-condensed,
   table.jitsimeet-table, table.jitsimeet-history-table, table.csi-table, table.banner-table, table.violations-table, table.report-table, table.newboj-table,
-  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b) > tbody > tr:hover > :is(td, th) {
+  table.mt-table, table.el-table, table.audit-table, table.test-questions-table):not(.tbl-a):not(.tbl-b):not(.og-cert-cards) > tbody > tr:hover > :is(td, th) {
     background: var(--tbl-hover) !important;
   }
 /* the YUI inner box adds no padding of its own (the td carries it) */
@@ -8845,7 +8845,7 @@ body :is(nav.audit-pagination, nav.el-pagination, nav.knr-pagination, nav.tl-pag
 
 /* DataTables with scrolling build the table twice: the header is a table of its own and the body table carries a hidden copy of the header. The hidden copy stays hidden, and
    the two halves join into one card. */
-html body .dataTables_scrollBody table.dataTable:not(.tbl-a):not(.tbl-b) > thead > tr > :is(th, td) {
+html body .dataTables_scrollBody table.dataTable:not(.tbl-a):not(.tbl-b):not(.og-cert-cards) > thead > tr > :is(th, td) {
   padding: 0 !important; height: 0 !important; line-height: 0 !important; font-size: 0 !important; border: 0 !important; background: transparent !important; color: transparent !important; box-shadow: none !important;
 }
 html body .dataTables_scrollBody table.dataTable {

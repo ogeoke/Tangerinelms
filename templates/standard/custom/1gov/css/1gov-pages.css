@@ -4952,17 +4952,69 @@ body.og-ui .og-cstats__tree input.OrgPlay {
 /* getContentHeader(): let several header actions wrap on narrow screens instead of running off the edge */
 body.og-ui .content-header > .d-flex > .d-flex { flex-wrap: wrap; }
 
-/* My Certificates (views/mycertificate/show.php, 1Gov): the DataTables rows as cards. Data, paging, search and
-   sorting are unchanged; labels come from the column headers (ogCertCards()). */
-body.og-ui table.og-cert-cards { display: block; width: 100% !important; margin: .5rem 0 0 !important; border: 0 !important; }
+/* My Certificates (views/mycertificate/show.php): the DataTables rows as cards. Data, paging, search and sorting are
+   unchanged; labels come from the column headers and the PNG and sharing actions are gathered in a "More" menu
+   (ogCertCards()). The card tables are left out of the shared table look in style_override.css (:not(.og-cert-cards)). */
+
+/* one surface: the page itself. The block, the tab content and the table draw no boxes of their own. */
+body.og-ui .std_block.cert-page,
+body.og-ui .cert-page > .tab-content,
+body.og-ui .cert-page .cert-card {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+/* theme.css (dark): body.dark-skin .std_block:not(.fv-is-teacher-area):not(.fv-is-student-area) { background: … !important } */
+html[data-theme="dark"] body.og-ui .std_block.cert-page,
+body.og-ui.dark-skin .std_block.cert-page:not(.fv-is-teacher-area),
+html[data-theme="dark"] body.og-ui .cert-page .cert-card :is(.dataTables_wrapper, .dt-container),
+body.og-ui.dark-skin .cert-page .cert-card :is(.dataTables_wrapper, .dt-container) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+body.og-ui .cert-page > .og-cert-tabs { margin-bottom: 1rem; }
+
+/* list head: title and count on the left, search on the right, on one line */
+body.og-ui .og-cert-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-bottom: 1rem;
+}
+body.og-ui .og-cert-head .cert-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: var(--og-text-base);
+    font-weight: var(--og-weight-semibold);
+    line-height: var(--og-control-h);
+}
+body.og-ui .og-cert-head :is(.dataTables_filter, .dt-search) { position: static; flex: 0 1 20rem; float: none; margin: 0; padding: 0; text-align: left; } /* style_override.css pins it to the old card corner */
+body.og-ui .og-cert-head :is(.dataTables_filter, .dt-search) label { display: block; margin: 0; font-size: 0; } /* the label text is read out, not shown: the placeholder says it */
+body.og-ui .og-cert-head :is(.dataTables_filter, .dt-search) label > input,
+body.og-ui .og-cert-head .dt-search input {
+    width: 100% !important;
+    height: var(--og-control-h);
+    margin: 0 !important;
+    font-size: var(--og-text-sm);
+}
+
+/* the cards: two per row on wide screens */
+body.og-ui table.og-cert-cards { display: block; width: 100% !important; margin: 0 !important; border: 0 !important; background: transparent !important; }
 body.og-ui table.og-cert-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-body.og-ui table.og-cert-cards tbody { display: flex; flex-direction: column; gap: .75rem; }
+body.og-ui table.og-cert-cards tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 1rem; }
 body.og-ui table.og-cert-cards tbody tr {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .75rem 1.25rem;
-    padding: 1rem 1.125rem;
-    border: 1px solid var(--og-border);
+    align-content: start;
+    gap: .875rem 1rem;
+    padding: 1.125rem 1.25rem 1rem;
+    border: 1px solid var(--og-border) !important; /* main.min.css: tr { border-style: none !important } */
     border-radius: var(--og-radius-xl);
     background: var(--og-card) !important;
     box-shadow: none !important;
@@ -4975,6 +5027,7 @@ body.og-ui table.og-cert-cards tbody td {
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
+    box-shadow: none !important;
     font-size: var(--og-text-sm);
     color: var(--og-foreground);
     overflow-wrap: anywhere;
@@ -4986,22 +5039,23 @@ body.og-ui table.og-cert-cards tbody td[data-label]::before {
     color: var(--og-muted-foreground);
 }
 body.og-ui table.og-cert-cards tbody td.is-muted { color: var(--og-muted-foreground); font-style: italic; }
-/* title: the course (certificates) or the certificate name (meta-certificates) */
-body.og-ui table.og-cert-cards tbody td:nth-child(3) { grid-column: 1 / -1; order: -2; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); }
+/* title: the course (certificates) or the certificate name (meta-certificates); the certificate type under it */
+body.og-ui table.og-cert-cards tbody td:nth-child(3) { grid-column: 1 / -1; order: -2; font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); line-height: 1.35; }
 body.og-ui table.og-cert-cards tbody td:nth-child(3)::before { display: none; }
-body.og-ui #mycertificates tbody td:nth-child(4) { grid-column: 1 / -1; order: -1; margin-top: -.625rem; color: var(--og-muted-foreground); }
+body.og-ui #mycertificates tbody td:nth-child(4) { grid-column: 1 / -1; order: -1; margin-top: -.75rem; font-size: var(--og-text-xs); color: var(--og-muted-foreground); }
 body.og-ui #mycertificates tbody td:nth-child(4)::before { display: none; }
+
+/* actions: the download, then everything else in one menu */
 body.og-ui table.og-cert-cards tbody td.og-cert-cards__actions {
     grid-column: 1 / -1;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem;
-    padding-top: .75rem !important;
+    padding-top: .875rem !important;
     border-top: 1px solid var(--og-border) !important;
 }
 body.og-ui table.og-cert-cards tbody td.og-cert-cards__actions::before { display: none; }
-/* download and share groups join the cell's single row: same gap, same line, no stacked-group margin */
 body.og-ui table.og-cert-cards .cert-actions { display: contents; }
 body.og-ui table.og-cert-cards .cert-btn {
     display: inline-flex;
@@ -5018,26 +5072,58 @@ body.og-ui table.og-cert-cards .cert-btn {
     font-weight: var(--og-weight-medium);
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
 }
-body.og-ui table.og-cert-cards .cert-btn svg { width: .875rem; height: .875rem; }
-body.og-ui table.og-cert-cards .cert-actions .cert-btn:first-child { border-color: var(--og-primary); background: var(--og-primary); color: var(--color-primary-text, #fff); }
+body.og-ui table.og-cert-cards .cert-btn svg { width: .875rem; height: .875rem; flex: none; }
 body.og-ui table.og-cert-cards .cert-btn:hover,
 body.og-ui table.og-cert-cards .cert-btn:focus-visible { border-color: var(--og-primary); color: var(--og-primary-text); }
-body.og-ui table.og-cert-cards .cert-actions .cert-btn:first-child:hover,
-body.og-ui table.og-cert-cards .cert-actions .cert-btn:first-child:focus-visible { color: #fff; filter: brightness(.95); }
-body.og-ui table.og-cert-cards .cert-btn--share { color: var(--og-muted-foreground); }
+body.og-ui table.og-cert-cards .cert-btn.og-cert-primary { border-color: var(--og-primary); background: var(--og-primary); color: var(--color-primary-text, #fff); }
+body.og-ui table.og-cert-cards .cert-btn.og-cert-primary:hover,
+body.og-ui table.og-cert-cards .cert-btn.og-cert-primary:focus-visible { color: var(--color-primary-text, #fff); filter: brightness(.95); }
+
+body.og-ui .og-cert-more { position: relative; }
+body.og-ui .og-cert-more > summary { list-style: none; }
+body.og-ui .og-cert-more > summary::-webkit-details-marker { display: none; }
+body.og-ui .og-cert-more[open] > summary { border-color: var(--og-primary); color: var(--og-primary-text); }
+body.og-ui .og-cert-more__menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + .25rem);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 13rem;
+    padding: .25rem;
+    border: 1px solid var(--og-border);
+    border-radius: var(--og-radius);
+    background: var(--og-popover);
+    box-shadow: var(--og-shadow-popover);
+}
+body.og-ui .og-cert-more__menu hr { margin: .25rem 0; border: 0; border-top: 1px solid var(--og-border); opacity: 1; }
+/* menu items: the same buttons and links, laid out as menu rows */
+body.og-ui table.og-cert-cards .og-cert-more__menu .cert-btn {
+    justify-content: flex-start;
+    width: 100%;
+    height: 2rem;
+    padding: 0 .5rem;
+    border: 0 !important;
+    border-radius: var(--og-radius-md);
+    background: transparent !important;
+    color: var(--og-foreground) !important;
+    font-weight: var(--og-weight-normal);
+    text-align: left;
+}
+body.og-ui table.og-cert-cards .og-cert-more__menu .cert-btn:hover,
+body.og-ui table.og-cert-cards .og-cert-more__menu .cert-btn:focus-visible { background: var(--og-accent) !important; color: var(--og-accent-foreground) !important; }
+body.og-ui table.og-cert-cards .og-cert-more__menu .cert-btn svg { color: var(--og-muted-foreground); }
+
 body.og-ui table.og-cert-cards td.dataTables_empty { display: block; grid-column: 1 / -1; }
+body.og-ui .cert-page :is(.dataTables_info, .dt-info) { padding-top: 1rem; font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
 /* the meta-certificate note under the table: body copy size, not the base theme's 16px */
-body.og-ui .cert-page .cert-note { font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
+body.og-ui .cert-page .cert-note { margin-top: 1rem; font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
 @media (max-width: 575.98px) {
     body.og-ui table.og-cert-cards tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* DataTables 2 paints striping and the sorted column with an inset box-shadow on each cell */
-body.og-ui table.og-cert-cards tbody tr > *, body.og-ui table.og-cert-cards tbody tr { box-shadow: none !important; }
-/* sharing actions are secondary to the download: neutral, whatever their network colour */
-body.og-ui table.og-cert-cards .cert-btn--share { border-color: var(--og-border) !important; background: var(--og-card) !important; color: var(--og-muted-foreground) !important; }
-body.og-ui table.og-cert-cards .cert-btn--share:hover,
-body.og-ui table.og-cert-cards .cert-btn--share:focus-visible { border-color: var(--og-primary) !important; color: var(--og-primary-text) !important; }
 
 /* Recommendations (views/home/home-content.html.twig, 1Gov): one titled section per source, cards in a grid */
 body.og-ui .og-reco__section .og-panel__title { display: inline-flex; align-items: center; gap: .5rem; }

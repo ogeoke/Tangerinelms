@@ -11,8 +11,13 @@
    static/main.min.css has a bare `.treeview { top: 160px }` (meant for another tree widget)
    that pushes the sidebar's collapsible groups down; the sidebar's own items sit in flow.
    Override of a shared !important rule: static/main.min.css `.treeview { top: 160px !important }`. */
-body.theme-1gov .sidebar-menu > li.treeview {
+body.og-ui .sidebar-menu > li.treeview {
   top: auto !important;
+}
+
+/* The grouped menu opens with Dashboard, not the old "Main Menu" heading that spaced it from the logo. */
+body.og-ui:not(.theme-1gov) #lms-menu .sidebar-menu {
+  padding-top: 0.5rem !important;
 }
 
 /* ---------- Page head: title, subtitle, actions ---------- */

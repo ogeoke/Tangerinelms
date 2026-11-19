@@ -5,11 +5,11 @@ $gmfSubtitle = $gmfSubtitle ?? '';
 ?>
 <div id="gmf-app">
     <div class="gmf-page">
-        <?php if (function_exists('use1GovBranding') && use1GovBranding()): ?>
+        <?php if (function_exists('useNewUi') && useNewUi()): ?>
             <?php // 1Gov: breadcrumb follows the learner sidebar (Achievements > Gamification), like the other learner pages ?>
             <nav aria-label="breadcrumb" class="gmf-page__crumbs">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="index.php">Overview</a></li>
+                    <li class="breadcrumb-item"><a href="index.php"><?php echo use1GovBranding() ? 'Overview' : 'Dashboard'; ?></a></li>
                     <li class="breadcrumb-item">Achievements</li>
                     <?php if ($gmfTitle === 'Hub'): ?>
                         <li class="breadcrumb-item active" aria-current="page">Gamification</li>

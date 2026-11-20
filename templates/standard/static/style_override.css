@@ -10050,7 +10050,10 @@ body.light-skin table.dataTable tbody td a {
 
 body.light-skin table.dataTable tbody td a.forma-button,
 body.light-skin table.dataTable tbody td a.forma-button:hover,
-body.light-skin table.dataTable tbody td a.forma-button:focus {
+body.light-skin table.dataTable tbody td a.forma-button:focus,
+body.light-skin table.dataTable tbody td a.btn-primary,
+body.light-skin table.dataTable tbody td a.btn-primary:hover,
+body.light-skin table.dataTable tbody td a.btn-primary:focus {
   color: var(--color-primary-text, #fff);
 }
 

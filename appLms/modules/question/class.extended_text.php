@@ -31,6 +31,23 @@ class ExtendedText_Question extends Question
     }
 
     /**
+     * The question of an import file (GIFT): the question is written by the base import; an extended text question also needs its answer row,
+     * which holds the maximum score, as the question screen writes it.
+     */
+    public function importFromRaw($raw_quest, $id_test = false)
+    {
+        $id = parent::importFromRaw($raw_quest, $id_test);
+        if ($id) {
+            $score = 1;
+            if (!sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . '_testquestanswer (idQuest, score_correct, is_correct) VALUES (' . (int) $id . ', ' . (int) $score . ', 1)')) {
+                return false;
+            }
+        }
+
+        return $id;
+    }
+
+    /**
      * function create().
      *
      * @param $back_url    the url where the function retutn at the end of the operation

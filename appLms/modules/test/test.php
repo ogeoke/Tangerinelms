@@ -1526,12 +1526,27 @@ function importquest()
 
     $header_data = getTestHeaderData($idTest, $back_url, 'importquest');
 
+    require_once _lms_ . '/lib/lib.question_sheet_import.php';
+    $question_types = [];
+    foreach (QuestionSheetImport::types() as $key => $def) {
+        $question_types[] = [
+            'key' => $key,
+            'label' => $def['label'],
+            'help' => $def['help'],
+            'columns' => implode(', ', array_map(static function ($c) {
+                return preg_replace('/\s*\(Optional\)/i', '', $c);
+            }, $def['columns'])),
+            'template_url' => 'index.php?modname=test&op=download_questiontemplate&type=' . $key . '&idTest=' . $idTest . '&back_url=' . $back_coded,
+        ];
+    }
+
     $template_data = array_merge($header_data, [
         'idTest' => $idTest,
         'back_url' => $back_url,
         'back_url_encoded' => $back_coded,
         'test_return_url' => 'index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded,
-        'sample_template_url' => 'index.php?modname=test&op=download_csvtemplate&idTest=' . $idTest . '&back_url=' . $back_coded,
+        'question_types' => $question_types,
+        'selected_type' => in_array(importVar('type', false, ''), array_column($question_types, 'key'), true) ? importVar('type', false, '') : 'single',
         'authentic_request' => Util::getSignature(),
     ]);
 
@@ -1552,52 +1567,67 @@ function doimportquest()
     $idTest = importVar('idTest', true, 0);
     $back_url = urldecode(importVar('back_url'));
     $back_coded = htmlentities(urlencode($back_url));
+    $type = importVar('question_type', false, '');
+    $again = 'index.php?modname=test&op=importquest&type=' . urlencode($type) . '&idTest=' . $idTest . '&back_url=' . $back_coded;
 
-    require_once _lms_ . '/lib/lib.quest_bank.php';
+    require_once _lms_ . '/lib/lib.question_sheet_import.php';
 
-    $qb_man = new QuestBankMan();
-
-    $file_format = Tangerine365\lib\Get::req('file_format', DOTY_INT, 0);
-    $file_encode = Tangerine365\lib\Get::req('file_encode', DOTY_ALPHANUM, 'utf-8');
-    $autocreate_categories = Tangerine365\lib\Get::req('autocreate_categories', DOTY_BOOL, false);
-    $import_file = !empty($_FILES['import_file']['tmp_name']) ? $_FILES['import_file']['tmp_name'] : null;
-
-    if (!isset($_FILES['import_file']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
+    if (!isset($_FILES['import_file']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($_FILES['import_file']['tmp_name'])) {
         \Tangerine365\lib\Tangerine365::addError('Please select a valid file to upload.');
-        Util::jump_to('index.php?modname=test&op=importquest&idTest=' . $idTest . '&back_url=' . $back_coded);
+        Util::jump_to($again);
     }
-
     $extension = strtolower(pathinfo($_FILES['import_file']['name'], PATHINFO_EXTENSION));
-    if ($extension === 'csv') {
-        $file_format = 1;
-    } elseif ($extension === 'gift') {
-        $file_format = 0;
-    } elseif ($extension === 'zip') {
-        $file_format = 1;
+    if (!in_array($extension, ['csv', 'xlsx'], true)) {
+        \Tangerine365\lib\Tangerine365::addError('Upload a CSV file or an Excel (.xlsx) file, made from the template of the question type.');
+        Util::jump_to($again);
+    }
+    if (!array_key_exists($type, QuestionSheetImport::types())) {
+        \Tangerine365\lib\Tangerine365::addError('Choose the type of the questions in the file.');
+        Util::jump_to($again);
     }
 
-    $import_result = $qb_man->import_quest($import_file, $file_format, $idTest, null, $autocreate_categories);
-    fixQuestSequence();
+    $autocreate_categories = Tangerine365\lib\Get::req('autocreate_categories', DOTY_BOOL, false);
+    $result = (new QuestionSheetImport())->import($_FILES['import_file']['tmp_name'], $extension, $type, (int)$idTest, (bool)$autocreate_categories);
 
-    if (isset($import_result['error']) && $import_result['error'] === true) {
-        \Tangerine365\lib\Tangerine365::addError(htmlspecialchars($import_result['message']));
-        Util::jump_to('index.php?modname=test&op=importquest&idTest=' . $idTest . '&back_url=' . $back_coded);
-    } else {
-        $total_success = 0;
-        if (is_array($import_result)) {
-            foreach ($import_result as $i_result) {
-                if (isset($i_result['success'])) {
-                    $total_success += (int)$i_result['success'];
-                }
-            }
-        }
-        if ($total_success > 0) {
-            Notification::success('Successfully imported ' . $total_success . ' questions.');
-        } else {
-            Notification::success('Questions imported successfully.');
-        }
-        Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
+    if (isset($result['error'])) {
+        \Tangerine365\lib\Tangerine365::addError(htmlspecialchars($result['error']));
+        Util::jump_to($again);
     }
+
+    // the questions were added at the end of the test: put the numbers in order
+    fixQuestSequence(false);
+
+    $added = (int)$result['added'];
+    $failed = $result['failed'];
+    if ($added > 0 || $failed) {
+        $event = [
+            'result' => $added === 0 ? 'failed' : ($failed ? 'partial' : 'success'),
+            'context' => ['Format' => strtoupper($extension), 'Question type' => $type, 'Imported Questions' => $added, 'Questions Not Imported' => count($failed) ?: null],
+        ];
+        list($testTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int)$idTest));
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Question Import', 'Questions imported into test', 'learning_object.question_created', 'test', (int)$idTest, $testTitle, $event);
+    }
+
+    $lines = [];
+    foreach (array_slice($failed, 0, 10) as $f) {
+        $lines[] = 'Row ' . (int)$f['row'] . ': ' . $f['reason'];
+    }
+    if (count($failed) > 10) {
+        $lines[] = '... and ' . (count($failed) - 10) . ' more.';
+    }
+    $examples = (int)$result['examples'];
+
+    if ($added === 0) {
+        $msg = 'No question was added.' . ($lines ? ' ' . implode(' ', $lines) : ($examples ? ' The file only holds the example row of the template: replace it with your questions.' : ' The file has no questions.'));
+        \Tangerine365\lib\Tangerine365::addError(htmlspecialchars($msg));
+        Util::jump_to($again);
+    }
+
+    Notification::success($added . ($added === 1 ? ' question was' : ' questions were') . ' added.' . ($examples ? ' (The example row of the template was skipped.)' : ''));
+    if ($lines) {
+        Notification::warning(count($failed) . ' row(s) were not added. ' . implode(' ', $lines), 'Some rows were not added');
+    }
+    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
 function exportquest()
@@ -2100,22 +2130,19 @@ function deleteAllQuestions()
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
-function downloadCSV()
+function downloadQuestionTemplate()
 {
+    checkPerm('view', false, 'storage');
+    require_once _lms_ . '/lib/lib.question_sheet_import.php';
+    require_once _base_ . '/lib/lib.download.php';
 
-    $idTest = importVar('idTest', true, 0);
-    $back_url = urldecode(importVar('back_url'));
-    $back_coded = htmlentities(urlencode($back_url));
-    $file = Tangerine365\lib\Get::rel_path('files_lms') . "/templates/test_question_template.csv";
-    if (file_exists($file)) {
-        require_once _base_ . '/lib/lib.download.php';
-        $csv = file_get_contents($file);
-        if ($csv !== false) {
-            sendStrAsFile($csv, basename($file), 'UTF-8');
-        }
+    $type = importVar('type', false, '');
+    $csv = QuestionSheetImport::template($type);
+    if ($csv === '') {
+        http_response_code(404);
+        exit('Template not found.');
     }
-
-    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
+    sendStrAsFile($csv, 'test_questions_' . $type . '.csv', 'UTF-8');
 }
 
 // XXX: switch
@@ -2306,8 +2333,8 @@ switch ($GLOBALS['op']) {
         deleteSelectedQuestions();
         break;
 
-    case 'download_csvtemplate':
-        downloadCSV();
+    case 'download_questiontemplate':
+        downloadQuestionTemplate();
         break;
 
 

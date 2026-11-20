@@ -140,7 +140,7 @@ $shareButton = static function (array $b, string $extra = '') use ($shareEnabled
                     </td>
                     <td class="gmf-gallery-table__date"><?= $b['earned'] ? '<time datetime="' . gmf_e($b['earned_at']) . '">' . gmf_e($b['earned_short']) . '</time>' : '<span aria-label="Not earned">&mdash;</span>' ?></td>
                     <td class="gmf-gallery-table__xp"><?= gmf_e($b['xp_label']) ?></td>
-                    <td class="gmf-gallery-table__actions"><?= $shareButton($b) ?><button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-badge-details aria-label="View details: <?= gmf_e($b['name']) ?>">View Details</button></td>
+                    <td class="gmf-gallery-table__actions"><div class="gmf-gallery-table__buttons"><?= $shareButton($b) ?><button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-badge-details aria-label="View details: <?= gmf_e($b['name']) ?>">View Details</button></div></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

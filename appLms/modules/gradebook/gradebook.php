@@ -200,6 +200,17 @@ function showgrade($return=false)
                         'not attempted' => 'Not started',
                     ];
                     $comment = $query ? ($scormStatus[strtolower((string) $query['lesson_status'])] ?? '') : '';
+                    if ($query) {
+                        // passed, as the grade book of the teacher counts it: by the status the package saved now (a learner who pressed Restart in the package is not passed)
+                        if (!class_exists('ScormLms')) {
+                            require_once _lms_ . '/models/ScormLms.php';
+                        }
+                        [$mastery] = sql_fetch_row(sql_query('SELECT adlcp_masteryscore FROM ' . $GLOBALS['prefix_lms'] . "_scorm_items WHERE idscorm_item = '" . (int) $report_info['id_source'] . "'")) ?: [null];
+                        $needed = $report_info['required_score'] > 0 ? $report_info['required_score'] : (is_numeric($mastery) ? $mastery : 0);
+                        if (ScormLms::isPassed($query['lesson_status'], $query['score_raw'], $needed)) {
+                            $comment = 'Passed';
+                        }
+                    }
              break;
             case 'test':
                 $title = $tests_info[$id_source]['title'];

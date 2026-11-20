@@ -424,7 +424,7 @@ class CoursereportLmsController extends LmsController
                                 // a SCORM item follows the SCORM object of the course (it is added and removed with it), so it is not deleted here: to leave it out of the final score or hide it from the learners, edit it
                                 $trashLinkVisible = false;
 
-                                $scormItem = new ScormLms($info_report->getIdSource());
+                                $scormItem = new ScormLms($info_report->getIdSource(), false, $info_report->getRequiredScore());
 
                                 $results_activity[] = ['id' => $info_report->getSourceOf() . '_' . $scormItem->getIdSource(), 'name' => $name];
 

@@ -68,39 +68,10 @@
 
 /* -------------------------------------------------------------------- Shell */
 
+/* the page header is the shared getContentHeader() above this block, so the content lines up with it */
 .gmf-page {
-    padding: 24px 28px 64px;
+    padding: 0 0 64px;
     margin: 0 auto;
-}
-
-.gmf-page__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-}
-
-.gmf-page__title {
-    font-size: 24px;
-    font-weight: 700;
-    margin: 0 0 4px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.gmf-page__title i {
-    color: var(--gmf-primary);
-    width: 24px;
-    height: 24px;
-}
-
-.gmf-page__subtitle {
-    color: var(--gmf-ink-soft);
-    margin: 0;
-    font-size: 14px;
 }
 
 .gmf-tabs {

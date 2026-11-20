@@ -532,6 +532,16 @@ class Layout
         return $retArray;
     }
 
+    /** Whether request route $r ("lms/lo/show") is the menu item's mvc path, written with or without the "lms/" prefix. */
+    private static function sameRoute(string $r, string $mvcPath): bool
+    {
+        $strip = static function (string $route): string {
+            return preg_replace('#^lms/#', '', strtolower(trim($route, '/')));
+        };
+
+        return $r !== '' && $strip($r) === $strip($mvcPath);
+    }
+
     public static function courseMenu()
     {
         $sessionIdCourse = SessionManager::getInstance()->getSession()->get('idCourse');
@@ -584,6 +594,11 @@ class Layout
                             'id_submenu' => $obj->id,
                             'name' => $GLOBALS['module_assigned_name'][$obj->module_name],
                             'selected' => ($obj->id === '' . SessionManager::getInstance()->getSession()->get('sel_module_id') ? true : false),
+                            // the page shown is this item's module: 'selected' alone stays on the last item clicked, also
+                            // on pages outside the menu (course info, tracking), so the breadcrumb only names a current item
+                            'current' => $obj->mvc_path != ''
+                                ? self::sameRoute((string) \Tangerine365\lib\Get::req('r', DOTY_STRING, ''), (string) $obj->mvc_path)
+                                : \Tangerine365\lib\Get::req('modname', DOTY_STRING, '') === $obj->module_name,
                             'link' => ($obj->mvc_path != ''
                                 ? 'index.php?r=' . $obj->mvc_path . '&id_module_sel=' . $obj->id . '&id_main_sel=' . $obj->id_main
                                 : 'index.php?modname=' . $obj->module_name . '&op=' . $obj->default_op . '&id_module_sel=' . $obj->id . '&id_main_sel=' . $obj->id_main),

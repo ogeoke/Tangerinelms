@@ -71,6 +71,77 @@ class RequestHandler
         }
     }
 
+    /**
+     * Record ids the admin screens take, by controller, or by controller/task where a parameter names other records in
+     * that task. A comma separated list (the bulk user actions) is checked id by id.
+     */
+    private const TENANT_ID_PARAMS = [
+        'usermanagement' => ['users' => 'user', 'id_user' => 'user', 'idst' => 'user'],
+        'groupmanagement' => ['id' => 'group', 'id_group' => 'group', 'id_user' => 'user'],
+        'course' => ['node_id' => 'category'],
+        'label' => ['id_common_label' => 'label'],
+        'competences' => ['id' => 'competence', 'id_competence' => 'competence', 'id_category' => 'competence_category', 'node_id' => 'competence_category', 'id_user' => 'user'],
+        'competences/add_category' => ['id' => 'competence_category'],
+        'competences/add_competence' => ['id' => 'competence_category'],
+        'competences/mod_category' => ['id' => 'competence_category'],
+        'competences/renamecategory' => ['id' => 'competence_category'],
+    ];
+
+    /**
+     * Admin actions on users, groups, categories, labels and skills only work on records of the current tenant (or of
+     * the main site on the main site), the same rule as the lists: an id of another tenant's record typed into the
+     * request is refused before the controller runs.
+     */
+    private function guardTenantIds(): void
+    {
+        if (!in_array(strtolower($this->mvc_app), ['adm', 'alms'], true) || !isCloudInstance()) {
+            return;
+        }
+        $name = strtolower($this->mvc_name);
+        $task = preg_replace('/task$/', '', strtolower($this->task));
+        $params = array_merge(self::TENANT_ID_PARAMS[$name] ?? [], self::TENANT_ID_PARAMS[$name . '/' . $task] ?? []);
+
+        foreach ($params as $param => $kind) {
+            $value = \Tangerine365\lib\Get::req($param, DOTY_MIXED, '');
+            $ids = array_filter(array_map('intval', is_array($value) ? $value : explode(',', (string) $value)));
+            foreach ($ids as $id) {
+                if (!$this->idInTenant($kind, $id)) {
+                    http_response_code(403);
+                    exit("You can't access");
+                }
+            }
+        }
+    }
+
+    private function idInTenant(string $kind, int $id): bool
+    {
+        switch ($kind) {
+            case 'user': // an active, pending or deleted user
+                return isTenantAccessible('%adm_user', 'idst', $id)
+                    && isTenantAccessible('%adm_user_temp', 'idst', $id)
+                    && isTenantAccessible('%adm_deleted_user', 'idst', $id);
+            case 'group': // groups have no tenant_id: a tenant's groups are the ones its admins manage
+                $query = 'SELECT 1 FROM %adm_group AS g WHERE g.idst = ' . $id;
+                $exists = sql_query($query);
+                if (!$exists || !sql_num_rows($exists)) {
+                    return true;
+                }
+                $visible = sql_query($query . \Tangerine365\lib\Tangerine365::getAclManager()->tenantGroupScope('g'));
+
+                return $visible && (bool) sql_num_rows($visible);
+            case 'category':
+                return isTenantAccessible('%lms_category', 'idCategory', $id);
+            case 'label':
+                return isTenantAccessible('%lms_label', 'id_common_label', $id);
+            case 'competence':
+                return isTenantAccessible('%lms_competence', 'id_competence', $id);
+            case 'competence_category':
+                return isTenantAccessible('%lms_competence_category', 'id_category', $id);
+        }
+
+        return true;
+    }
+
     private function valid()
     {
         if (isset($this->mvc_app) && isset($this->mvc_name) && isset($this->task)) {
@@ -94,6 +165,7 @@ class RequestHandler
                 }
 
                 $this->guardTenantCourse();
+                $this->guardTenantIds();
 
                 $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                 if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($task, ['check_inactivity', 'network_status'])) {

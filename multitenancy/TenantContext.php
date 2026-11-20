@@ -13,12 +13,10 @@ class TenantContext
             }
         }
 
-        if (isset($_COOKIE['tenant_data'])) {
-            $cookieData = json_decode($_COOKIE['tenant_data'], true);
-            if (is_array($cookieData) && !empty($cookieData['tenant_id'])) {
-                if ($session) $session->set('tenant', $cookieData);
-                return array_merge($cookieData, ['source' => 'cookie']);
-            }
+        $cookieData = self::tenantFromCookie();
+        if ($cookieData) {
+            if ($session) $session->set('tenant', $cookieData);
+            return array_merge($cookieData, ['source' => 'cookie']);
         }
 
         $token = \Tangerine365\lib\Get::req('token', DOTY_MIXED, null);
@@ -178,15 +176,41 @@ class TenantContext
             $session->set('tenant', $tenantData);
         }
 
-        setcookie(
-            'tenant_data',
-            json_encode($tenantData),
-            time() + 86400,
-            '/',
-            '',
-            true,
-            true
-        );
+        self::setTenantCookie($tenantData);
+    }
+
+    /**
+     * The tenant_data cookie remembers the tenant between requests. It holds only the tenant id with an HMAC, so a
+     * browser cannot pick another tenant by writing the cookie itself; the tenant is then loaded from the database.
+     */
+    public static function setTenantCookie(array $tenantData): void
+    {
+        $tenantId = (int) ($tenantData['tenant_id'] ?? $tenantData['orgId'] ?? 0);
+        if ($tenantId <= 0) {
+            return;
+        }
+
+        setcookie('tenant_data', $tenantId . '.' . self::cookieMac($tenantId), time() + 86400, '/', '', true, true);
+    }
+
+    /** The tenant named by a signed tenant_data cookie; an unsigned, old-format or altered cookie is ignored. */
+    public static function tenantFromCookie(): ?array
+    {
+        [$tenantId, $mac] = array_pad(explode('.', (string) ($_COOKIE['tenant_data'] ?? ''), 2), 2, '');
+        if (!ctype_digit($tenantId) || !hash_equals(self::cookieMac((int) $tenantId), $mac)) {
+            return null;
+        }
+
+        return self::getTenantByOrgId((int) $tenantId);
+    }
+
+    private static function cookieMac(int $tenantId): string
+    {
+        // server-side only: the config encryption key when set, else the database settings from config.php
+        $key = (string) (\EnvUtil::getEnv('CONFIG_ENCRYPTION_KEY')
+            ?: \Tangerine365\lib\Get::cfg('db_pass') . '|' . \Tangerine365\lib\Get::cfg('db_user') . '|' . \Tangerine365\lib\Get::cfg('db_name'));
+
+        return hash_hmac('sha256', 'tenant_data|' . $tenantId, $key);
     }
 
     /*

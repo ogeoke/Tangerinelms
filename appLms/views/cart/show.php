@@ -1,4 +1,4 @@
-<?php Tangerine365\lib\Get::title([Lang::t('_CART', 'cart')]); ?>
+<?php echo getContentHeader(Lang::t('_CART', 'cart'), [['label' => 'Courses'], ['label' => Lang::t('_CATALOGUE', 'catalogue'), 'url' => 'index.php?r=lms/catalog/show'], ['label' => Lang::t('_CART', 'cart')]]); ?>
 
 <div class="std_block">
 

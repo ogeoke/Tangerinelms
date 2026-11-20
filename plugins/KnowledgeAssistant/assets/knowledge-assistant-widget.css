@@ -41,7 +41,7 @@
     right: 0;
     bottom: 68px;
     width: 400px;
-    height: min(620px, calc(100vh - 116px));
+    height: min(620px, calc(100vh - 220px)); /* the LMS top bar (about 100px) stays free, so the title and the close button stay visible */
     display: none;
     grid-template-rows:auto minmax(0, 1fr);
     background: #fff;
@@ -694,7 +694,7 @@
 @media (min-width: 768px) and (max-width: 1024px) {
     .ka-widget__panel {
         width: 390px;
-        height: min(600px, calc(100vh - 100px))
+        height: min(600px, calc(100vh - 220px))
     }
 }
 

@@ -13,8 +13,8 @@
                 <i data-lucide="file-up" class="icon-lg text-primary-var"></i>
             </div>
             <div>
-                <h1 class="test-import-title mb-1">Import Test</h1>
-                <p class="test-import-subtitle mb-0">Upload a formatted test file or question bank to import into this course.</p>
+                <h1 class="test-import-title mb-1">Import questions</h1>
+                <p class="test-import-subtitle mb-0">Add many questions of one type at once from a spreadsheet (CSV or Excel).</p>
             </div>
         </div>
         <div class="test-import-header-deco d-none d-md-block">
@@ -41,26 +41,21 @@
                         <h2 class="step-title mb-0">Select file</h2>
                     </div>
 
-                    <!-- File Type Selection Toggle -->
+                    <!-- Question type -->
                     <div class="file-type-selection-wrapper mb-3">
-                        <label class="form-label setting-label d-block mb-2">File type</label>
-                        <div class="file-type-toggle-bar d-inline-flex align-items-center p-1" role="radiogroup" aria-label="File format selection">
-                            <label class="file-type-toggle-option active" id="toggle_format_csv">
-                                <input type="radio" name="file_format" id="radio_format_csv" value="1" checked class="visually-hidden">
-                                <i data-lucide="file-spreadsheet" class="icon-sm"></i>
-                                <span>.CSV</span>
-                            </label>
-                            <label class="file-type-toggle-option" id="toggle_format_gift">
-                                <input type="radio" name="file_format" id="radio_format_gift" value="0" class="visually-hidden">
-                                <i data-lucide="file-code" class="icon-sm"></i>
-                                <span>GIFT</span>
-                            </label>
-                        </div>
+                        <label class="form-label setting-label d-block mb-2" for="question_type">Question type</label>
+                        <select name="question_type" id="question_type" class="test-input-control" style="max-width: 460px;">
+                            {% for qt in question_types %}
+                                <option value="{{ qt.key }}"{% if qt.key == selected_type %} selected{% endif %}>{{ qt.label }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text text-muted small mt-2" id="question_type_help"></div>
+                        <div class="form-text text-muted small mt-1">Columns: <span id="question_type_columns"></span></div>
                     </div>
 
                     <!-- Dropzone -->
                     <div class="file-dropzone mb-3 d-flex flex-column align-items-center justify-content-center text-center w-p100" id="dropzone_container" tabindex="0" role="button" aria-label="Upload test file">
-                        <input type="file" id="import_file" name="import_file" class="d-none" accept=".csv" required>
+                        <input type="file" id="import_file" name="import_file" class="d-none" accept=".csv,.xlsx" required>
                         <div class="dropzone-content d-flex flex-column align-items-center justify-content-center text-center w-p100">
                             <div class="dropzone-icon d-flex align-items-center justify-content-center w-p100 mb-2">
                                 <i data-lucide="upload-cloud" class="icon-xl"></i>
@@ -68,7 +63,7 @@
                             <p class="dropzone-primary-text text-center w-p100 mb-1">
                                 Drag and drop test file here, or <span class="browse-link text-primary-var">browse from computer</span>
                             </p>
-                            <span class="dropzone-hint text-muted d-block text-center w-p100" id="dropzone_hint_text">.CSV format (Max. 2048 Mb)</span>
+                            <span class="dropzone-hint text-muted d-block text-center w-p100" id="dropzone_hint_text">.CSV or .XLSX file made from the template</span>
                         </div>
                     </div>
 
@@ -88,18 +83,12 @@
 
                     <!-- Additional Options: Autocreate Categories & Charset -->
                     <div class="import-options-row row g-3 align-items-center pt-2">
-                        <div class="col-md-7">
+                        <div class="col-12">
                             <label class="d-flex align-items-center gap-2 cursor-pointer mb-0">
                                 <input type="checkbox" name="autocreate_categories" id="autocreate_categories" value="1" class="form-check-input" checked>
                                 <span class="setting-label mb-0">Autocreate categories</span>
                             </label>
                             <div class="form-text text-muted small ms-4">Automatically create question categories if they do not exist</div>
-                        </div>
-                        <div class="col-md-5">
-                            <div class="d-flex align-items-center gap-2 justify-content-md-end">
-                                <label class="setting-label mb-0 text-nowrap" for="file_encode">Charset:</label>
-                                <input type="text" name="file_encode" id="file_encode" value="utf-8" class="test-input-control" style="max-width: 140px;" placeholder="utf-8">
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -109,7 +98,7 @@
                     <a href="{{ test_return_url }}" class="forma-button forma-button-v1 btn-sm">Cancel</a>
                     <button type="submit" class="forma-button btn-sm" id="btn_submit_import">
                         <i data-lucide="upload" class="icon-sm"></i>
-                        <span>Import test</span>
+                        <span>Import questions</span>
                     </button>
                 </div>
             </div>
@@ -121,12 +110,15 @@
                         <i data-lucide="help-circle" class="icon-md text-primary-var"></i>
                         <h3 class="instructions-title mb-0">Instructions</h3>
                     </div>
-                    <p class="instructions-body text-muted mb-4">
-                        Your test file should be formatted in accordance with our standard template. Ensure all question types and answer keys are valid.
-                    </p>
-                    <a href="{{ sample_template_url }}" class="forma-button forma-button-v1 btn-sm w-p100 justify-content-center">
+                    <ol class="instructions-body text-muted mb-4 ps-3">
+                        <li>Choose the question type.</li>
+                        <li>Download the template of that type and open it in Excel.</li>
+                        <li>Fill in one question per row. Replace the example row (a row that starts with "Example:" is skipped).</li>
+                        <li>Save it as CSV (or as an Excel file) and upload it here.</li>
+                    </ol>
+                    <a href="#" id="template_link" class="forma-button forma-button-v1 btn-sm w-p100 justify-content-center">
                         <i data-lucide="download" class="icon-sm"></i>
-                        <span>Download sample template</span>
+                        <span>Download the template</span>
                     </a>
                 </div>
             </div>
@@ -145,38 +137,26 @@ document.addEventListener("DOMContentLoaded", function () {
     var fileNameSpan = document.getElementById("selected_file_name");
     var btnClear = document.getElementById("btn_clear_file");
     var previewBox = document.getElementById("file_preview_box");
-    var toggleCsv = document.getElementById("toggle_format_csv");
-    var toggleGift = document.getElementById("toggle_format_gift");
-    var dropzoneHint = document.getElementById("dropzone_hint_text");
-    var radioCsv = document.getElementById("radio_format_csv");
-    var radioGift = document.getElementById("radio_format_gift");
+    var typeSelect = document.getElementById("question_type");
+    var typeHelp = document.getElementById("question_type_help");
+    var typeColumns = document.getElementById("question_type_columns");
+    var templateLink = document.getElementById("template_link");
+    var questionTypes = {{ question_types|json_encode|raw }};
+
+    function showType() {
+        var chosen = null;
+        questionTypes.forEach(function (qt) { if (qt.key === typeSelect.value) { chosen = qt; } });
+        if (!chosen) { return; }
+        typeHelp.textContent = chosen.help;
+        typeColumns.textContent = chosen.columns;
+        templateLink.setAttribute("href", chosen.template_url);
+    }
+    if (typeSelect) {
+        typeSelect.addEventListener("change", showType);
+        showType();
+    }
 
     var MAX_FILE_SIZE_BYTES = 2048 * 1024 * 1024; // 2048 MB
-
-    function setFormat(format) {
-        if (format === '1' || format === 1) {
-            toggleCsv.classList.add("active");
-            toggleGift.classList.remove("active");
-            if (radioCsv) radioCsv.checked = true;
-            if (fileInput) fileInput.accept = ".csv";
-            if (dropzoneHint) dropzoneHint.textContent = ".CSV format (Max. 2048 Mb)";
-        } else {
-            toggleGift.classList.add("active");
-            toggleCsv.classList.remove("active");
-            if (radioGift) radioGift.checked = true;
-            if (fileInput) fileInput.accept = ".gift";
-            if (dropzoneHint) dropzoneHint.textContent = "GIFT format (Max. 2048 Mb)";
-        }
-    }
-
-    if (toggleCsv && toggleGift) {
-        toggleCsv.addEventListener("click", function () {
-            setFormat('1');
-        });
-        toggleGift.addEventListener("click", function () {
-            setFormat('0');
-        });
-    }
 
     if (!dropzone || !fileInput) return;
 
@@ -194,10 +174,13 @@ document.addEventListener("DOMContentLoaded", function () {
         if (previewBox) previewBox.classList.add("has-file");
 
         var ext = file.name.split('.').pop().toLowerCase();
-        if (ext === 'gift') {
-            setFormat('0');
-        } else if (ext === 'csv') {
-            setFormat('1');
+        if (ext !== 'csv' && ext !== 'xlsx') {
+            alert("Upload a CSV file or an Excel (.xlsx) file.");
+            fileInput.value = "";
+            fileNameSpan.textContent = "No file selected";
+            btnClear.classList.add("d-none");
+            if (previewBox) previewBox.classList.remove("has-file");
+            return;
         }
 
         if (typeof lucide !== 'undefined' && lucide.createIcons) {

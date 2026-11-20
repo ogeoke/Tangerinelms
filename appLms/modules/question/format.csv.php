@@ -24,6 +24,10 @@ class qformat_csv
             fgetcsv($handle); // Skip the header row
 
             while (($data = fgetcsv($handle, 10000, ",")) !== false) {
+                $data = array_pad($data, 8, '');   // a row with fewer cells than the template has
+                if (trim((string) $data[1]) === '') {
+                    continue;   // an empty row, or a row without a question
+                }
                 list($category, $question, $correct, $wrong1, $wrong2, $wrong3, $wrong4, $shuffleAnswer) = $data;
                 $output = array_merge($output, $this->formatQuestion($category, $question, $correct, [$wrong1, $wrong2, $wrong3, $wrong4], $shuffleAnswer));
             }
@@ -42,43 +46,40 @@ class qformat_csv
     }
 
 
+    /** a text of a cell as GIFT holds it: the characters GIFT reads as its own (\ ~ = # { } :) written with a backslash, a line break as \n */
+    private function gift($text)
+    {
+        $text = trim((string) $text);
+        $text = str_replace(['\\', '~', '=', '#', '{', '}', ':'], ['\\\\', '\\~', '\\=', '\\#', '\\{', '\\}', '\\:'], $text);
+
+        return preg_replace('/\r\n|\r|\n/', '\\n', $text);
+    }
+
     private function formatQuestion($category, $question, $correct, $wrongAnswers, $shuffleAnswer)
     {
         $gift = [];
 
-        if (!empty($category)) {
-            $gift[] = "\$CATEGORY:$category\n";
+        if (trim((string) $category) !== '') {
+            $gift[] = "\$CATEGORY:" . trim($category) . "\n";
         }
 
-        $gift[] = "::" . trim($question, "\"'") . "::" . trim($question, "\"'") . "{\n";
+        $title = $this->gift($question);
+        $gift[] = "::" . $title . "::" . $title . "{\n";
 
-        if (strtolower($shuffleAnswer) === 'y') {
-            $answers = [["answer" => $correct, "correct" => true]];
-            foreach ($wrongAnswers as $wrong) {
-                if (!empty($wrong)) {
-                    $answers[] = ["answer" => $wrong, "correct" => false];
-                }
+        $answers = [["answer" => $correct, "correct" => true]];
+        foreach ($wrongAnswers as $wrong) {
+            if (trim((string) $wrong) !== '') {
+                $answers[] = ["answer" => $wrong, "correct" => false];
             }
-
+        }
+        if (strtolower(trim((string) $shuffleAnswer)) === 'y') {
             shuffle($answers);
-
-            foreach ($answers as $ans) {
-                $prefix = $ans["correct"] ? "=" : "~";
-                $gift[] = "\t" . $prefix . trim($ans["answer"], "\"'") . "\n";
-            }
-        } else {
-            $gift[] = "\t=" . trim($correct) . "\n";
-
-            foreach ($wrongAnswers as $wrong) {
-                if (!empty(trim($wrong))) {
-                    $gift[] = "\t~" . trim($wrong, "\"'") . "\n";
-                }
-            }
         }
-
+        foreach ($answers as $ans) {
+            $gift[] = "\t" . ($ans["correct"] ? "=" : "~") . $this->gift($ans["answer"]) . "\n";
+        }
 
         $gift[] = "}\n";
-
         $gift[] = "\n";
 
         return $gift;
@@ -93,6 +94,10 @@ class qformat_csv
             fgetcsv($handle);
 
             while (($data = fgetcsv($handle, 10000, ",")) !== false) {
+                $data = array_pad($data, 8, '');
+                if (trim((string) $data[1]) === '') {
+                    continue;
+                }
                 list($category, $question, $correct, $wrong1, $wrong2, $wrong3, $wrong4, $shuffleAnswer) = $data;
                 $output .= $this->formatGIFT($category, $question, $correct, [$wrong1, $wrong2, $wrong3, $wrong4], $shuffleAnswer);
             }
@@ -104,44 +109,7 @@ class qformat_csv
 
     private function formatGIFT($category, $question, $correct, $wrongAnswers, $shuffleAnswer)
     {
-        $gift = "";
-
-        if (!empty($category)) {
-            $gift .= "\$CATEGORY:$category\n";
-        }
-
-        $gift .= "::" . $question . "::" . $question . "{\n";
-
-        if (strtolower($shuffleAnswer) === 'y') {
-            $answers = [["answer" => $correct, "correct" => true]];
-            foreach ($wrongAnswers as $wrong) {
-                if (!empty($wrong)) {
-                    $answers[] = ["answer" => $wrong, "correct" => false];
-                }
-            }
-
-            shuffle($answers);
-
-            foreach ($answers as $ans) {
-                $prefix = $ans["correct"] ? "=" : "~";
-                $gift .= "\t" . $prefix . $ans["answer"] . "\n";
-            }
-        } else {
-            $gift .= "\t=" . trim($correct) . "\n";
-
-            foreach ($wrongAnswers as $wrong) {
-                if (!empty(trim($wrong))) {
-                    $gift .= "\t~" . trim($wrong) . "\n";
-                }
-            }
-        }
-
-
-        $gift .= "}\n";
-
-        $gift .= "\n";
-
-        return $gift;
+        return implode('', $this->formatQuestion($category, $question, $correct, $wrongAnswers, $shuffleAnswer));
     }
 
     public function writeQuestions($questions)

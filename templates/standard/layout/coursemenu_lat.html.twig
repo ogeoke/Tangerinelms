@@ -22,7 +22,8 @@
     #}
     {% set og_items = [] %}
     {% for dm in dropdown %}{% for sm in dm.slider_menu %}{% set og_items = og_items|merge([sm]) %}{% endfor %}{% endfor %}
-    {% set og_current = og_items|filter(i => i.selected)|first %}
+    {# the item of the page shown: the last item clicked stays selected on pages outside the menu #}
+    {% set og_current = og_items|filter(i => i.selected and i.current)|first %}
     {% set og_continue = og_items|filter(i => 'modname=organization' in i.link or 'lo/show' in i.link)|first ?: og_items|first %}
     {% set og_report = og_items|filter(i => 'gradebook' in i.link)|first %}
     {# pages 9-11: on the other tabs the header is compact (thumbnail, title, progress) #}

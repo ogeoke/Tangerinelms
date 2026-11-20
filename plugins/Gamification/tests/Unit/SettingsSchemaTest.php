@@ -38,8 +38,10 @@ final class SettingsSchemaTest extends TestCase
 
     public function testDefaultsCoverEverySettingOnThePage(): void
     {
-        $this->assertCount(27, SettingsSchema::keys());
+        $this->assertCount(29, SettingsSchema::keys());
         $this->assertSame(SettingsSchema::keys(), array_keys(SettingsSchema::defaults()));
+        $this->assertFalse(SettingsSchema::defaults()['badge_sharing'], 'badge sharing is off until a tenant turns it on');
+        $this->assertFalse(SettingsSchema::defaults()['open_badges'], 'Open Badges are off until a tenant turns them on');
     }
 
     public function testTypedValidation(): void
@@ -97,6 +99,6 @@ final class SettingsSchemaTest extends TestCase
         foreach (SettingsSchema::keys() as $key) {
             $this->assertFalse(SettingsSchema::isInternal($key), "$key is a public setting");
         }
-        $this->assertCount(27, SettingsSchema::keys());
+        $this->assertCount(29, SettingsSchema::keys());
     }
 }

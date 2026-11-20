@@ -633,6 +633,63 @@ BEGIN
     CREATE INDEX gmf_streak_log_tenant ON learning_gamification_streak_log (tenant_id)
 END;
 
+-- learning_gamification_badge_shares: Public share links of earned badges (Badge sharing). token is the unguessable id of the public page (share-badge.php); user_badge_id is the grant shown, and a revoked grant shows as revoked. stopped_at is set when the learner stops sharing: the link stops working, and sharing again makes a new token. Rows are kept.
+IF OBJECT_ID('learning_gamification_badge_shares', 'U') IS NULL
+BEGIN
+    CREATE TABLE learning_gamification_badge_shares (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NULL,
+        user_id INT NOT NULL,
+        badge_id INT NOT NULL,
+        user_badge_id INT NOT NULL,
+        token NVARCHAR(64) NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        stopped_at DATETIME NULL,
+        CONSTRAINT gmf_fk_badge_shares_grant FOREIGN KEY (user_badge_id) REFERENCES learning_gamification_user_badges (id)
+    )
+    CREATE UNIQUE INDEX gmf_badge_shares_token ON learning_gamification_badge_shares (token)
+    CREATE INDEX gmf_badge_shares_user ON learning_gamification_badge_shares (tenant_id, user_id, badge_id)
+    CREATE INDEX gmf_badge_shares_tenant ON learning_gamification_badge_shares (tenant_id)
+END;
+
+-- learning_gamification_ob_keys: Open Badges 3.0 signing keys of a tenant (OpenBadges\KeyStore). One active key (retired_at IS NULL) signs new credentials; retired keys stay published so older credentials keep verifying. private_key is encrypted (sodium secretbox), never stored in clear.
+IF OBJECT_ID('learning_gamification_ob_keys', 'U') IS NULL
+BEGIN
+    CREATE TABLE learning_gamification_ob_keys (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NULL,
+        kid NVARCHAR(64) NOT NULL,
+        algorithm NVARCHAR(16) NOT NULL DEFAULT 'RS256',
+        public_jwk NVARCHAR(MAX) NOT NULL,
+        private_key NVARCHAR(MAX) NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        retired_at DATETIME NULL
+    )
+    CREATE UNIQUE INDEX gmf_ob_keys_kid ON learning_gamification_ob_keys (kid)
+    CREATE INDEX gmf_ob_keys_tenant ON learning_gamification_ob_keys (tenant_id)
+END;
+
+-- learning_gamification_ob_credentials: Open Badges 3.0 credentials (OpenBadgeCredential, signed as a VC-JWT) issued for a learner's badge grant. credential_uuid is the public id of the credential; a revoked grant puts the credential on the tenant's revocation list. Rows are kept.
+IF OBJECT_ID('learning_gamification_ob_credentials', 'U') IS NULL
+BEGIN
+    CREATE TABLE learning_gamification_ob_credentials (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NULL,
+        credential_uuid NVARCHAR(64) NOT NULL,
+        user_id INT NOT NULL,
+        badge_id INT NOT NULL,
+        user_badge_id INT NOT NULL,
+        key_id INT NOT NULL,
+        issued_at DATETIME NOT NULL DEFAULT GETDATE(),
+        jwt NVARCHAR(MAX) NOT NULL,
+        CONSTRAINT gmf_fk_ob_cred_grant FOREIGN KEY (user_badge_id) REFERENCES learning_gamification_user_badges (id),
+        CONSTRAINT gmf_fk_ob_cred_key FOREIGN KEY (key_id) REFERENCES learning_gamification_ob_keys (id)
+    )
+    CREATE UNIQUE INDEX gmf_ob_cred_uuid ON learning_gamification_ob_credentials (credential_uuid)
+    CREATE INDEX gmf_ob_cred_user ON learning_gamification_ob_credentials (tenant_id, user_id, badge_id)
+    CREATE INDEX gmf_ob_credentials_tenant ON learning_gamification_ob_credentials (tenant_id)
+END;
+
 -- learning_gamification_leaderboard_cache: Optional materialised standings. scope_id = 0 for the global scope.
 IF OBJECT_ID('learning_gamification_leaderboard_cache', 'U') IS NULL
 BEGIN

@@ -597,6 +597,11 @@ class SettingAdmController extends AdmController
         }
 
         $template = $templates[$templateKey];
+        if (isset($template['generator'])) {
+            require_once _base_ . '/lib/lib.download.php';
+            sendStrAsFile(QuestionSheetImport::template($template['generator']), $template['filename'], 'UTF-8');
+            exit;
+        }
         $filePath = _files_lms_ . '/templates/' . $template['filename'];
 
         if (!is_file($filePath) || !is_readable($filePath)) {
@@ -645,28 +650,28 @@ class SettingAdmController extends AdmController
                 'content_type' => 'text/csv; charset=utf-8',
                 'description' => "Use this CSV template to enroll multiple existing users into a course. Enter each user's username in the userid column, with one user per row.",
             ],
-            'testquestions' => [
-                'name' => 'Test Question Upload Template (CSV)',
-                'filename' => 'test_question_template.csv',
-                'content_type' => 'text/csv; charset=utf-8',
-                'description' => 'Use this CSV template to upload multiple-choice test questions. Provide the question, correct answer, up to four incorrect answers, and whether to shuffle answers (Y/N). You can also assign questions to categories.',
-            ],
-            'questionsfeedback' => [
-                'name' => 'Bulk Question Upload Template (With Feedback Option)',
-                'filename' => 'bulk_question_gift_maker_feedback.xlsx',
-                'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'description' => 'Use this Excel template to prepare multiple-choice questions with feedback. Enter the question title, correct answer, incorrect answers, and feedback for each answer. Copy the generated GIFT output into a UTF-8 text file for import.',
-            ],
-            'questionsnofeedback' => [
-                'name' => 'Bulk Question Upload Template (Without Feedback Option)',
-                'filename' => 'bulk_question_gift_maker_no_feedback.xlsx',
-                'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'description' => 'Use this Excel template to prepare multiple-choice questions without individual answer feedback. Enter the question title, correct answer, and incorrect answers. Copy the generated GIFT output into a UTF-8 text file for import.',
-            ],
-        ];
+        ] + $this->getQuestionTemplates();
         // 1Gov accounts come from 1Gov SSO, never created in the LMS: no user creation template there
         if (is1Gov()) {
             unset($templates['users']);
+        }
+
+        return $templates;
+    }
+
+    /** one CSV template for every type of test question (made by QuestionSheetImport, so it is always the one the import reads) */
+    private function getQuestionTemplates(): array
+    {
+        require_once _lms_ . '/lib/lib.question_sheet_import.php';
+        $templates = [];
+        foreach (QuestionSheetImport::types() as $key => $def) {
+            $templates['questions_' . $key] = [
+                'name' => 'Test Questions: ' . $def['label'],
+                'filename' => 'test_questions_' . $key . '.csv',
+                'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this template to upload many questions of this type into a test (open it in Excel, fill it in, upload it as CSV or .xlsx on the test\'s Import screen). ' . $def['help'],
+                'generator' => $key,
+            ];
         }
 
         return $templates;

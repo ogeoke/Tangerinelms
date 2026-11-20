@@ -66,9 +66,17 @@ $lvl = $levels;
     <?php if (!$lvl['ladder']): ?>
         <div class="gmf-gd-empty"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><div><strong>No levels are set up yet</strong><span>Levels appear here once your administrator defines them.</span></div></div>
     <?php else: ?>
+    <?php
+    // the line from the current level to the next fills with the progress to it: the current step's right half first,
+    // then the next step's left half (--gmf-gd-fill, % of that half)
+    $toNext = $lvl['next'] ? max(0, min(100, (int)$lvl['percent'])) : 0;
+    $afterCurrent = false;
+    ?>
     <ol class="gmf-gd-ladder" aria-label="Level ladder">
-        <?php foreach ($lvl['ladder'] as $l): ?>
-            <li class="gmf-gd-step gmf-gd-step--<?= gmf_e($l['state']) ?>"<?= $l['current'] ? ' aria-current="step"' : '' ?>>
+        <?php foreach ($lvl['ladder'] as $l):
+            $fill = $l['current'] ? min(100, 2 * $toNext) : ($afterCurrent ? max(0, 2 * $toNext - 100) : null);
+            $afterCurrent = $l['current']; ?>
+            <li class="gmf-gd-step gmf-gd-step--<?= gmf_e($l['state']) ?>"<?= $l['current'] ? ' aria-current="step"' : '' ?><?= $fill !== null ? ' style="--gmf-gd-fill: ' . $fill . '%"' : '' ?>>
                 <span class="gmf-gd-step__dot" aria-hidden="true"><i data-lucide="<?= $l['state'] === 'completed' ? 'check' : 'star' ?>"></i></span>
                 <strong>Level <?= (int)$l['number'] ?></strong>
                 <span><?= gmf_e($l['name']) ?></span>

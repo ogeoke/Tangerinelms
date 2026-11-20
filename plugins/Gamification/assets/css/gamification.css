@@ -68,39 +68,10 @@
 
 /* -------------------------------------------------------------------- Shell */
 
+/* the page header is the shared getContentHeader() above this block, so the content lines up with it */
 .gmf-page {
-    padding: 24px 28px 64px;
+    padding: 0 0 64px;
     margin: 0 auto;
-}
-
-.gmf-page__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-}
-
-.gmf-page__title {
-    font-size: 24px;
-    font-weight: 700;
-    margin: 0 0 4px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.gmf-page__title i {
-    color: var(--gmf-primary);
-    width: 24px;
-    height: 24px;
-}
-
-.gmf-page__subtitle {
-    color: var(--gmf-ink-soft);
-    margin: 0;
-    font-size: 14px;
 }
 
 .gmf-tabs {
@@ -1211,6 +1182,12 @@
     padding: 8px;
 }
 
+/* A link styled as a button keeps its own text colour on hover and focus: Bootstrap's a:hover would otherwise turn the
+   label link-green, invisible on the green button */
+a.gmf-btn:hover, a.gmf-btn:focus { color: #fff; text-decoration: none; }
+a.gmf-btn--outline:hover, a.gmf-btn--outline:focus { color: var(--gmf-primary); }
+a.gmf-btn--ghost:hover, a.gmf-btn--ghost:focus { color: var(--gmf-ink-soft); }
+
 /* -------------------------------------------------------------------- Forms */
 
 .gmf-field {
@@ -1562,7 +1539,18 @@
     container: gmf-achievements / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 28px;
+}
+
+/* Tabbed learner pages (Achievements, Challenges): the tab pills above, one panel shown, with a line about it */
+.gmf-achievements__hint,
+.gmf-chl-section__hint {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-chl-section__head .gmf-chl-section__hint {
+    margin: 0; /* the head row has the spacing, beside the sort control */
 }
 
 .gmf-section-head {
@@ -2134,9 +2122,89 @@
 
 .gmf-gallery-table__actions {
     width: 1%;
-    text-align: right;
     white-space: nowrap;
 }
+
+/* the row's buttons on one centred line, right-aligned, so View Details lines up down the column */
+.gmf-gallery-table__buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* the same height with or without an icon */
+.gmf-gallery-table__buttons .gmf-btn {
+    height: 32px;
+}
+
+.gmf-gallery-table__buttons .gmf-btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* Badge sharing: the Share button of an earned badge, and the share dialog */
+.gmf-gallery-card__share {
+    align-self: flex-start;
+    margin-top: 12px;
+}
+
+/* one width for Share / Shared / Download, so the buttons do not shift between rows */
+.gmf-gallery-table__actions .gmf-badge-share-btn {
+    min-width: 96px;
+}
+
+.gmf-badge-share .gmf-badge-detail__head strong { margin-bottom: 2px; }
+.gmf-badge-share__earned { font-size: 13px; color: var(--gmf-ink-soft); }
+.gmf-badge-share__intro { margin: 0 0 16px; font-size: 14px; color: var(--gmf-ink-soft); }
+.gmf-badge-share__label { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--gmf-ink); }
+
+.gmf-badge-share__link {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.gmf-badge-share__link input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink);
+    font-size: 13px;
+}
+
+.gmf-badge-share__networks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.gmf-badge-share__net { justify-content: flex-start; }
+.gmf-badge-share__net svg { flex: none; width: 16px; height: 16px; }
+
+.gmf-badge-share__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-bottom: 14px;
+}
+
+.gmf-badge-share__note { margin: 0 0 12px; font-size: 12.5px; color: var(--gmf-ink-soft); }
+
+/* Open Badges 3.0 downloads, below the sharing part (or alone when only Open Badges are on) */
+.gmf-badge-share__ob { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--gmf-border); }
+.gmf-badge-share .gmf-badge-detail__head + .gmf-badge-share__ob { margin-top: 0; padding-top: 0; border-top: 0; }
+.gmf-badge-share__ob h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 14px; color: var(--gmf-ink); }
+.gmf-badge-share__ob h4 svg { width: 16px; height: 16px; color: var(--gmf-primary); }
+.gmf-badge-share__ob p { margin: 0 0 12px; font-size: 13px; color: var(--gmf-ink-soft); }
+.gmf-badge-share__downloads { display: flex; flex-wrap: wrap; gap: 8px; }
+.gmf-badge-share__stop { color: var(--gmf-danger); }
+a.gmf-badge-share__stop:hover, .gmf-badge-share__stop:hover { color: var(--gmf-danger); }
 
 .gmf-gallery-table tr.is-locked .gmf-gallery-table__badge strong {
     color: var(--gmf-ink);
@@ -2335,11 +2403,10 @@
 
     .gmf-gallery-table tbody .gmf-gallery-table__actions {
         grid-column: 1 / -1;
-        text-align: left;
     }
 
     .gmf-gallery-table tbody .gmf-gallery-table__actions .gmf-btn {
-        width: 100%;
+        flex: 1 1 0;
     }
 }
 
@@ -2358,31 +2425,15 @@
     container: gmf-challenges / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 32px;
 }
 
 .gmf-chl-section__head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 10px 16px;
     margin-bottom: 14px;
-}
-
-.gmf-chl-section__head .gmf-section-head {
-    margin-bottom: 0;
-}
-
-.gmf-chl-section__more {
-    padding: 4px 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-}
-
-.gmf-chl-section__more.is-expanded svg {
-    transform: rotate(-90deg);
 }
 
 .gmf-chl-grid {
@@ -13228,6 +13279,10 @@
     gap: 20px;
 }
 
+.gmf-rwl > .gmf-filter-pills {
+    margin-bottom: 0; /* the page grid spaces the tabs from the panel */
+}
+
 .gmf-rwl .gmf-notice {
     padding: 11px 14px;
     border-radius: var(--gmf-radius-sm);
@@ -13854,7 +13909,7 @@
 .gmf-gd-current__badge svg { width: 24px; height: 24px; }
 .gmf-gd-current small { display: block; font-size: 11px; color: var(--gmf-ink-soft); }
 .gmf-gd-current strong { display: block; font-size: 17px; color: var(--gmf-ink); }
-.gmf-gd-current span { font-size: 13px; color: var(--gmf-ink-soft); }
+.gmf-gd-current > div > span { font-size: 13px; color: var(--gmf-ink-soft); } /* the level name and XP to go, not the badge */
 .gmf-gd-current__progress strong { font-size: 18px; }
 .gmf-gd-current__progress .gmf-meter { margin-top: 6px; }
 
@@ -13892,9 +13947,14 @@
 
 .gmf-gd-step--completed::before,
 .gmf-gd-step--current::before { background: var(--gmf-primary); }
-.gmf-gd-step--current:not(:first-child)::before { background: linear-gradient(90deg, var(--gmf-primary), var(--gmf-primary) 50%, var(--gmf-border) 50%); }
+/* the current step's right half and the next step's left half fill with the progress to the next level (--gmf-gd-fill) */
+.gmf-gd-step--current::before { background: linear-gradient(90deg, var(--gmf-primary) calc(50% + var(--gmf-gd-fill, 0%) / 2), var(--gmf-border) 0); }
+.gmf-gd-step--current + .gmf-gd-step::before { background: linear-gradient(90deg, var(--gmf-primary) calc(var(--gmf-gd-fill, 0%) / 2), var(--gmf-border) 0); }
 .gmf-gd-step:first-child::before { left: 50%; }
 .gmf-gd-step:last-child::before { right: 50%; }
+/* a first step's line is only its right half, a last step's only its left half */
+.gmf-gd-step--current:first-child::before { background: linear-gradient(90deg, var(--gmf-primary) var(--gmf-gd-fill, 0%), var(--gmf-border) 0); }
+.gmf-gd-step--current + .gmf-gd-step:last-child::before { background: linear-gradient(90deg, var(--gmf-primary) var(--gmf-gd-fill, 0%), var(--gmf-border) 0); }
 
 .gmf-gd-step__dot {
     position: relative;

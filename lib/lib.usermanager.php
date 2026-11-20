@@ -1786,8 +1786,14 @@ class UserManagerRenderer
 
         // subscribe to groups -----------------------------------------
         if (isset($_POST['group_sel_implode'])) {
-            $groups = explode(',', $_POST['group_sel_implode']);
+            // only the open groups the form offers (this tenant's), never an id posted by hand such as an admin level group
+            $openGroups = $acl_man->getAllGroupsId(['free', 'moderate']);
+            $groups = array_intersect(array_map('intval', explode(',', $_POST['group_sel_implode'])), array_keys($openGroups));
             foreach ($groups as $idst) {
+                if ($openGroups[$idst]['type'] === 'moderate') {
+                    $acl_man->addToWaitingGroup($idst, $iduser);
+                    continue;
+                }
                 $acl_man->addToGroup($idst, $iduser);
                 // FORMA: added the inscription policy
                 $enrollrules = new EnrollrulesAlms();

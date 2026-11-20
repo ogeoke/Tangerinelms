@@ -383,9 +383,10 @@
 
 .ka-settings {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    max-width: 900px
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1rem 1.5rem;
+    max-width: none;
+    width: 100%
 }
 
 .ka-settings label {
@@ -396,6 +397,8 @@
 }
 
 .ka-settings input, .ka-settings select {
+    min-width: 0;
+    width: 100%;
     min-height: 42px;
     border: 1px solid #cfd4dc;
     border-radius: 6px;
@@ -407,8 +410,17 @@
     color: #667085
 }
 
-.ka-settings button {
-    justify-self: start
+.ka-settings > button[type="submit"] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    align-self: start;
+    margin: .5rem 0 0
+}
+
+@media (max-width: 720px) {
+    .ka-settings {
+        grid-template-columns: minmax(0, 1fr)
+    }
 }
 
 .ka-notice {
@@ -599,17 +611,33 @@
     white-space: nowrap
 }
 
-.ka-admin-actions button, .ka-admin-actions a {
-    padding: .35rem .5rem;
-    border: 1px solid #d0d5dd;
-    border-radius: 6px;
-    background: #fff;
-    color: #344054;
-    text-decoration: none;
-    cursor: pointer
+.ka-admin-actions .forma-button {
+    margin: 0;
+    padding: .35rem .8rem;
+    min-height: 0;
+    font-size: .85rem;
+    line-height: 1.4;
+    text-decoration: none
 }
 
-.ka-admin-actions .is-destructive, .ka-admin-confirm .is-destructive {
+.ka-admin-actions a.forma-button--border {
+    background-color: transparent;
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary)
+}
+
+.ka-admin-actions a.forma-button--border:hover, .ka-admin-actions a.forma-button--border:focus-visible {
+    background-color: var(--color-primary);
+    color: var(--color-white, #fff)
+}
+
+.ka-admin-actions .forma-button.is-destructive {
+    border-color: #d92d20;
+    color: #d92d20;
+    background: #fff
+}
+
+.ka-admin-confirm .forma-button.is-destructive {
     border-color: #d92d20;
     background: #d92d20;
     color: #fff
@@ -648,12 +676,8 @@
     gap: .5rem
 }
 
-.ka-admin-confirm button {
-    padding: .55rem .75rem;
-    border: 1px solid #d0d5dd;
-    border-radius: 6px;
-    background: #fff;
-    cursor: pointer
+.ka-admin-confirm .forma-button {
+    margin: 0
 }
 
 .ka-admin-message-list article {
@@ -1346,7 +1370,8 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     padding: 1.4rem 1.6rem;
     overflow-x: hidden;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    /* the page must still scroll when the mouse is over the chat (contain stopped the wheel there, so the bottom of the page could not be reached) */
+    overscroll-behavior: auto;
     background: #fcfcfd;
     scrollbar-gutter: stable;
 }
@@ -1883,7 +1908,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 
 @media (max-width: 768px) {
     .ka-settings {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .ka-app {

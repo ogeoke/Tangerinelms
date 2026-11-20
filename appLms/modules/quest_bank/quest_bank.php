@@ -178,13 +178,13 @@ function doimportquest(&$url)
     $file_format = Tangerine365\lib\Get::pReq('file_format', DOTY_INT, 0);
     $file_encode = Tangerine365\lib\Get::pReq('file_encode', DOTY_ALPHANUM, 'utf-8');
 
-    $file_readed = [];
+    $file_readed = null;
     if (
         isset($_FILES['import_file']) &&
         is_uploaded_file($_FILES['import_file']['tmp_name']) &&
         $_FILES['import_file']['error'] === UPLOAD_ERR_OK
     ) {
-        $file_readed = file($_FILES['import_file']['tmp_name'], FILE_IGNORE_NEW_LINES);
+        $file_readed = $_FILES['import_file']['tmp_name'];   // the import reads the file itself
     }
 
     $quest_category = Tangerine365\lib\Get::req('quest_category', DOTY_INT, 0);
@@ -196,7 +196,14 @@ function doimportquest(&$url)
         . '<div class="std_block">'
         . getBackUi($url->getUrl(), $lang_t->def('_BACK')), 'content');
 
-    $import_result = $qb_man->import_quest($file_readed, $file_format, 0, $quest_category);
+    $import_result = $file_readed === null
+        ? ['error' => true, 'message' => 'Please select a valid file to upload.']
+        : $qb_man->import_quest($file_readed, $file_format, 0, $quest_category);
+    if (!empty($import_result['error'])) {
+        cout('<p class="font_red">' . htmlspecialchars($import_result['message'] ?? 'The import failed.') . '</p></div>', 'content');
+
+        return;
+    }
 
     cout('<table clasS="type-one" id="import_result">'
         . '<caption>' . $lang_t->def('_IMPORT') . '</caption>', 'content');

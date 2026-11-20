@@ -6,9 +6,11 @@ use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\SqlValue;
 
 /**
- * A tenant's Open Badges signing keys (table ob_keys): RSA 2048, used with RS256, the algorithm every Open Badges 3.0
- * verifier supports for VC-JWT. The first credential creates the tenant's key; it signs until it is retired, and
- * retired keys stay published (OpenBadgesService::jwks) so credentials they signed keep verifying.
+ * A tenant's Open Badges signing keys (table ob_keys), one active key per algorithm:
+ *   RS256  RSA 2048 for the VC-JWT, the algorithm every Open Badges 3.0 verifier supports for it
+ *   EdDSA  Ed25519 for the Data Integrity proof (eddsa-rdfc-2022), published as a Multikey
+ * A key is created on first use and signs until it is retired; retired keys stay published (OpenBadgesService::jwks)
+ * so credentials they signed keep verifying.
  *
  * The private key is stored encrypted with sodium secretbox under a key that is not in the database: the config
  * encryption key (CONFIG_ENCRYPTION_KEY) when set, else one derived from the database settings in config.php - so a
@@ -25,19 +27,30 @@ final class KeyStore
         $this->db = $db;
     }
 
+    public const RS256 = 'RS256';
+    public const EDDSA = 'EdDSA';
+
     /**
-     * The key new credentials are signed with, created on first use.
+     * The key of this algorithm new credentials are signed with, created on first use.
      *
      * @return array{id: int, kid: string, jwk: array<string, string>}
      */
-    public function active(): array
+    public function active(string $algorithm = self::RS256): array
     {
-        $row = $this->db->selectOne('SELECT id, kid, public_jwk FROM {ob_keys} WHERE {tenant} AND retired_at IS NULL ORDER BY id DESC');
+        $sql = 'SELECT id, kid, public_jwk FROM {ob_keys} WHERE {tenant} AND algorithm = :a AND retired_at IS NULL ORDER BY id DESC';
+        $row = $this->db->selectOne($sql, ['a' => $algorithm]);
         if ($row === null) {
-            $this->create();
-            $row = $this->db->selectOne('SELECT id, kid, public_jwk FROM {ob_keys} WHERE {tenant} AND retired_at IS NULL ORDER BY id DESC');
+            $this->create($algorithm);
+            $row = $this->db->selectOne($sql, ['a' => $algorithm]);
         }
         return ['id' => (int)$row['id'], 'kid' => (string)$row['kid'], 'jwk' => json_decode((string)$row['public_jwk'], true)];
+    }
+
+    /** @return list<array<string, string>> the published keys of one algorithm (active and retired), as JWKs */
+    public function publicKeysOf(string $algorithm): array
+    {
+        return array_map(static fn($r) => json_decode((string)$r['public_jwk'], true),
+            $this->db->select('SELECT public_jwk FROM {ob_keys} WHERE {tenant} AND algorithm = :a ORDER BY id', ['a' => $algorithm]));
     }
 
     /** @return list<array<string, string>> every published key of the tenant (active and retired), as JWKs */
@@ -54,8 +67,8 @@ final class KeyStore
         return $row === null ? null : json_decode((string)$row['public_jwk'], true);
     }
 
-    /** The private key (PEM) of one of the tenant's keys, to sign with. */
-    public function privatePem(int $keyId): string
+    /** The private key of one of the tenant's keys, to sign with: a PEM (RS256) or a sodium secret key (EdDSA). */
+    public function privateKey(int $keyId): string
     {
         $row = $this->db->selectOne('SELECT private_key FROM {ob_keys} WHERE {tenant} AND id = :id', ['id' => $keyId]);
         if ($row === null) {
@@ -64,20 +77,28 @@ final class KeyStore
         return self::decrypt((string)$row['private_key']);
     }
 
-    private function create(): void
+    private function create(string $algorithm): void
     {
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        if ($key === false || !openssl_pkey_export($key, $pem)) {
-            throw new \RuntimeException('Could not create a signing key (OpenSSL).');
-        }
-        $rsa = openssl_pkey_get_details($key)['rsa'];
         $kid = bin2hex(random_bytes(8));
-        $jwk = ['kty' => 'RSA', 'use' => 'sig', 'alg' => 'RS256', 'kid' => $kid, 'n' => self::b64url($rsa['n']), 'e' => self::b64url($rsa['e'])];
+        if ($algorithm === self::EDDSA) {
+            $pair = sodium_crypto_sign_keypair();
+            $private = sodium_crypto_sign_secretkey($pair);
+            $jwk = ['kty' => 'OKP', 'crv' => 'Ed25519', 'use' => 'sig', 'alg' => 'EdDSA', 'kid' => $kid, 'x' => self::b64url(sodium_crypto_sign_publickey($pair))];
+        } elseif ($algorithm === self::RS256) {
+            $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+            if ($key === false || !openssl_pkey_export($key, $private)) {
+                throw new \RuntimeException('Could not create a signing key (OpenSSL).');
+            }
+            $rsa = openssl_pkey_get_details($key)['rsa'];
+            $jwk = ['kty' => 'RSA', 'use' => 'sig', 'alg' => 'RS256', 'kid' => $kid, 'n' => self::b64url($rsa['n']), 'e' => self::b64url($rsa['e'])];
+        } else {
+            throw new \InvalidArgumentException('Unknown key algorithm.');
+        }
         $this->db->insert('ob_keys', [
             'kid' => SqlValue::string($kid, 64),
-            'algorithm' => SqlValue::string('RS256', 16),
+            'algorithm' => SqlValue::string($algorithm, 16),
             'public_jwk' => SqlValue::string(json_encode($jwk, JSON_UNESCAPED_SLASHES)),
-            'private_key' => SqlValue::string(self::encrypt($pem)),
+            'private_key' => SqlValue::string(self::encrypt($private)),
             'created_at' => SqlValue::dateTime(new \DateTimeImmutable('now', new \DateTimeZone('UTC'))),
         ]);
     }

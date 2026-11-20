@@ -16,10 +16,13 @@ use Plugin\Gamification\Sharing\BadgeShareImage;
  *
  *   Issuer      the tenant, as a Profile at openbadges.php?ob=issuer
  *   Achievement the badge, at openbadges.php?ob=achievement&id=<badge id>, with a generated square image
- *   Credential  an OpenBadgeCredential for the learner's latest grant of the badge, signed as a VC-JWT (RS256, the
- *               tenant's KeyStore key; the header names the key - kid, dereferenceable at openbadges.php?ob=key - and
- *               carries it as a JWK). Its id is openbadges.php?ob=credential&id=<uuid>. The learner is identified
- *               only by a salted SHA-256 hash of their e-mail (IdentityObject), never by name or address.
+ *   Credential  an OpenBadgeCredential for the learner's latest grant of the badge, with two proofs (a verifier may
+ *               use either): a VC-JWT (RS256; the header names the key - kid, dereferenceable at
+ *               openbadges.php?ob=key - and carries it as a JWK), baked into the badge PNG; and the JSON form with an
+ *               embedded Data Integrity proof (eddsa-rdfc-2022, DataIntegrity) by the tenant's Ed25519 key, whose
+ *               Multikey is at openbadges.php?ob=key and listed under assertionMethod of the issuer Profile.
+ *               Its id is openbadges.php?ob=credential&id=<uuid>. The learner is identified only by a salted
+ *               SHA-256 hash of their e-mail (IdentityObject), never by name or address.
  *   Status      1EdTechRevocationList at openbadges.php?ob=revocations: a credential whose grant is revoked is listed
  *               there, and its public view says so.
  *
@@ -28,7 +31,16 @@ use Plugin\Gamification\Sharing\BadgeShareImage;
  */
 final class OpenBadgesService
 {
-    public const CONTEXT = ['https://www.w3.org/ns/credentials/v2', 'https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json'];
+    /**
+     * The 1EdTech revocation list status type. Neither context defines it, and verifiers that process JSON-LD strictly
+     * (all Data Integrity ones) refuse an undefined type, so the credential's context defines it (the third entry).
+     */
+    public const REVOCATION_LIST_TYPE = 'https://purl.imsglobal.org/spec/vcrl/v1p0/1EdTechRevocationList';
+    public const CONTEXT = [
+        'https://www.w3.org/ns/credentials/v2',
+        'https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json',
+        ['1EdTechRevocationList' => self::REVOCATION_LIST_TYPE],
+    ];
     public const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
 
     private Db $db;
@@ -75,13 +87,22 @@ final class OpenBadgesService
 
     // ------------------------------------------------------------------ documents
 
-    /** The issuer Profile (embedded in credentials, and served at its id). */
-    public function issuerProfile(bool $withContext = false): array
+    /**
+     * The issuer Profile: embedded in credentials, and served at its id - then also the controller document of the
+     * Data Integrity keys (assertionMethod), which verifiers check the proof's key against.
+     */
+    public function issuerProfile(bool $served = false): array
     {
         $tenantId = $this->db->scope()->tenantId();
         $site = rtrim(function_exists('getCurrentSiteUrl') ? getCurrentSiteUrl($tenantId) : \Tangerine365\lib\Get::site_url(), '/');
-        return ($withContext ? ['@context' => self::CONTEXT] : [])
-            + ['id' => $this->url(['ob' => 'issuer']), 'type' => ['Profile'], 'name' => $this->issuerName(), 'url' => $site];
+        $profile = ['id' => $this->url(['ob' => 'issuer']), 'type' => ['Profile'], 'name' => $this->issuerName(), 'url' => $site];
+        if (!$served) {
+            return $profile;
+        }
+        $context = self::CONTEXT;
+        $context[2]['assertionMethod'] = ['@id' => 'https://w3id.org/security#assertionMethod', '@type' => '@id', '@container' => '@set'];
+        $methods = array_map(fn(array $jwk): string => $this->keyUrl((string)$jwk['kid']), $this->keys->publicKeysOf(KeyStore::EDDSA));
+        return ['@context' => $context] + $profile + ($methods ? ['assertionMethod' => $methods] : []);
     }
 
     /** The Achievement of a badge of this tenant, or null. */
@@ -124,6 +145,18 @@ final class OpenBadgesService
         return preg_match('/^[0-9a-f]{16}$/', $kid) ? $this->keys->publicKey($kid) : null;
     }
 
+    /** An Ed25519 key as the Multikey document a Data Integrity verifier dereferences (its verificationMethod). */
+    public function multikeyDocument(array $jwk): array
+    {
+        return [
+            '@context' => 'https://w3id.org/security/multikey/v1',
+            'id' => $this->keyUrl((string)$jwk['kid']),
+            'type' => 'Multikey',
+            'controller' => $this->url(['ob' => 'issuer']),
+            'publicKeyMultibase' => DataIntegrity::multikey(JWT::urlsafeB64Decode((string)$jwk['x'])),
+        ];
+    }
+
     /** The 1EdTech revocation list: every credential of the tenant whose badge grant was revoked. */
     public function revocationList(): array
     {
@@ -139,8 +172,8 @@ final class OpenBadgesService
     }
 
     /**
-     * A credential's public view: its JSON (the signed payload's credential), the compact JWT and whether it is
-     * revoked; null when unknown here.
+     * A credential's public view: its JSON (with its Data Integrity proof), the compact JWT and whether it is revoked;
+     * null when unknown here.
      *
      * @return array{credential: array, jwt: string, revoked: bool}|null
      */
@@ -155,7 +188,22 @@ final class OpenBadgesService
             return null;
         }
         $jwt = (string)$r['jwt'];
-        return ['credential' => self::payload($jwt)['vc'] ?? [], 'jwt' => $jwt, 'revoked' => $r['revoked_at'] !== null];
+        return ['credential' => $this->signedCredential($jwt), 'jwt' => $jwt, 'revoked' => $r['revoked_at'] !== null];
+    }
+
+    /**
+     * The credential of a VC-JWT as JSON with a Data Integrity proof by the tenant's active Ed25519 key, dated when the
+     * credential was issued. Ed25519 signatures are deterministic, so it is the same document every time (until the
+     * key is retired) and nothing needs storing. Credentials issued before the context defined the revocation type get
+     * the current context: this form is signed on its own.
+     */
+    public function signedCredential(string $jwt): array
+    {
+        $payload = self::payload($jwt);
+        $credential = ['@context' => self::CONTEXT] + ($payload['vc'] ?? []);
+        $key = $this->keys->active(KeyStore::EDDSA);
+        $created = gmdate('Y-m-d\TH:i:s\Z', (int)($payload['iat'] ?? time()));
+        return DataIntegrity::sign($credential, $this->keys->privateKey($key['id']), $this->keyUrl($key['kid']), $created);
     }
 
     // ------------------------------------------------------------------ issuing
@@ -212,7 +260,7 @@ final class OpenBadgesService
         $kidUrl = $this->url(['ob' => 'key', 'kid' => $key['kid']]);
         $jwt = JWT::encode(
             ['iss' => $credential['issuer']['id'], 'jti' => $credential['id'], 'nbf' => $issued->getTimestamp(), 'iat' => $now->getTimestamp(), 'vc' => $credential],
-            $this->keys->privatePem($key['id']), 'RS256', $kidUrl, ['typ' => 'JWT', 'jwk' => $key['jwk']]
+            $this->keys->privateKey($key['id']), 'RS256', $kidUrl, ['typ' => 'JWT', 'jwk' => $key['jwk']]
         );
         $this->db->insert('ob_credentials', [
             'credential_uuid' => SqlValue::string($uuid, 64),
@@ -256,6 +304,11 @@ final class OpenBadgesService
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private function keyUrl(string $kid): string
+    {
+        return $this->url(['ob' => 'key', 'kid' => $kid]);
+    }
 
     private function emblemUrl(int $badgeId, string $name, string $rarity, string $icon, ?string $imagePath): ?string
     {

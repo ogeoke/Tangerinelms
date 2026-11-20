@@ -169,16 +169,7 @@ $sso =
     Tangerine365\lib\Get::req("token", DOTY_MIXED, false);
 
 // get required action - default: homepage if not logged in, no action if logged in
-$instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
 $clientName = strtolower(\EnvUtil::getEnv('CLIENT_NAME') ?: '');
-
-$excludedInstances = [
-    'humanmanager',
-    '1gov'
-];
-
-$defaultUrl = (isCloudInstance() && empty(TenantContext::getSubdomain())
-    && !in_array($instance, $excludedInstances, true)) ? _landingpage_ : _homepage_;
 
 $req = Tangerine365\lib\Get::req(
     "r",
@@ -186,7 +177,7 @@ $req = Tangerine365\lib\Get::req(
     $sso
         ? _sso_
         : (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()
-            ? $defaultUrl
+            ? _homepage_
             : false)
 );
 

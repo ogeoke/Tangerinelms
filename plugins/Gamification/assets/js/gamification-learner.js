@@ -584,32 +584,12 @@
             });
         }
 
-        // View All / Show less (sections with more cards than the preview).
-        function setExpanded(section, expanded) {
-            var toggle = section.querySelector('[data-gmf-challenge-more]');
-            if (!toggle) return;
-            var limit = parseInt(section.getAttribute('data-limit'), 10) || 0;
-            var cards = section.querySelectorAll('[data-gmf-challenge-item]');
-            cards.forEach(function (card, i) { card.hidden = !expanded && i >= limit; });
-            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-            toggle.classList.toggle('is-expanded', expanded);
-            toggle.querySelector('[data-gmf-more-label]').textContent = expanded ? 'Show less' : 'View All (' + cards.length + ')';
-        }
-        page.querySelectorAll('[data-gmf-challenge-section]').forEach(function (section) {
-            var toggle = section.querySelector('[data-gmf-challenge-more]');
-            if (!toggle) return;
-            var all = [].slice.call(section.querySelectorAll('[data-gmf-challenge-item]'));
-            var firstHidden = section.querySelector('[data-gmf-challenge-item][hidden]');
-            section.setAttribute('data-limit', String(firstHidden ? all.indexOf(firstHidden) : all.length));
-            toggle.addEventListener('click', function () {
-                setExpanded(section, toggle.getAttribute('aria-expanded') !== 'true');
-            });
-        });
-
-        // A link to a card beyond the preview (e.g. from the Hub) expands its section.
+        // A link to a card (e.g. from the Hub) opens the tab that holds it.
         var target = window.location.hash && document.getElementById(window.location.hash.slice(1));
-        if (target && target.hasAttribute('data-gmf-challenge-item') && target.hidden) {
-            setExpanded(target.closest('[data-gmf-challenge-section]'), true);
+        var panel = target && target.hasAttribute('data-gmf-challenge-item') && target.closest('[data-gmf-panel]');
+        if (panel && panel.hidden) {
+            var tab = page.querySelector('[data-gmf-tab="' + panel.getAttribute('data-gmf-panel') + '"]');
+            if (tab) tab.click();
             target.scrollIntoView();
         }
 
@@ -879,6 +859,131 @@
                 '<dl class="gmf-badge-detail__facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl>';
             window.Gamification.openModal('gmf-modal-badge-details');
         });
+
+        // Share (when the tenant allows badge sharing): the share dialog makes the public link on request, then offers
+        // it to copy and to each network; Stop sharing ends the link. The badge's live link is kept in its data.
+        var shareEndpoint = gallery.getAttribute('data-gmf-share-endpoint');
+        // Open Badges 3.0: the same dialog offers the signed credential (baked PNG or JSON) as a download
+        var obEndpoint = gallery.getAttribute('data-gmf-ob-endpoint');
+        var shareBody = document.querySelector('[data-gmf-share-body]');
+        if ((shareEndpoint || obEndpoint) && shareBody) {
+            var shareToken = gallery.getAttribute('data-gmf-csrf') || '';
+            var current = null;
+            // the networks' own marks (the icon set has no brand icons); WhatsApp uses the chat icon
+            var mark = function (d) { return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="' + d + '"/></svg>'; };
+            var NETWORKS = [
+                ['linkedin', 'LinkedIn', mark('M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z')],
+                ['x', 'X', mark('M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z')],
+                ['facebook', 'Facebook', mark('M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07')],
+                ['whatsapp', 'WhatsApp', '<i data-lucide="message-circle" aria-hidden="true"></i>']
+            ];
+            var postShare = function (op, id) {
+                var body = new FormData();
+                body.append('op', op);
+                body.append('id', String(id));
+                body.append('authentic_request', shareToken);
+                return window.fetch(shareEndpoint, {
+                    method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-Signature': shareToken, 'Accept': 'application/json' }
+                }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); }, function () {
+                    return { ok: false, error: 'Check your connection and try again.' };
+                });
+            };
+            var setLabel = function (b) {
+                if (!shareEndpoint) return; // "Download" only: nothing to reflect
+                gallery.querySelectorAll('[data-gmf-badge-item][data-id="' + b.id + '"] [data-gmf-badge-share]').forEach(function (btn) {
+                    btn.querySelector('[data-gmf-share-label]').textContent = b.share ? 'Shared' : 'Share';
+                    var icon = btn.querySelector('i, svg');
+                    if (icon) {
+                        var fresh = document.createElement('i');
+                        fresh.setAttribute('data-lucide', b.share ? 'check' : 'share-2');
+                        fresh.setAttribute('aria-hidden', 'true');
+                        icon.replaceWith(fresh);
+                    }
+                });
+            };
+            var renderShare = function () {
+                var b = current;
+                var head = '<div class="gmf-badge-detail__head">' +
+                    (b.artwork_url
+                        ? '<span class="gmf-gallery-icon gmf-has-artwork" aria-hidden="true"><img src="' + esc(b.artwork_url) + '" alt=""></span>'
+                        : '<span class="gmf-gallery-icon gmf-pastel-' + esc(b.tone) + '" aria-hidden="true"><i data-lucide="' + esc(b.icon) + '"></i></span>') +
+                    '<div><strong>' + esc(b.name) + '</strong><span class="gmf-badge-share__earned">Earned ' + esc(b.earned_long || '') + '</span></div></div>';
+                var download = function (format) { return obEndpoint + '&id=' + encodeURIComponent(b.id) + '&format=' + format; };
+                var ob = !obEndpoint ? '' :
+                    '<section class="gmf-badge-share__ob" aria-labelledby="gmf-share-ob-title">' +
+                    '<h4 id="gmf-share-ob-title"><i data-lucide="badge-check" aria-hidden="true"></i> Open Badges 3.0</h4>' +
+                    '<p>Download this badge as a signed, verifiable credential to keep in a digital wallet or import into another learning platform. It identifies you only by a hashed e-mail address.</p>' +
+                    '<div class="gmf-badge-share__downloads">' +
+                    '<a class="gmf-btn gmf-btn--outline gmf-btn--sm" href="' + esc(download('png')) + '" download><i data-lucide="image-down" aria-hidden="true"></i> Badge image (.png)</a>' +
+                    '<a class="gmf-btn gmf-btn--outline gmf-btn--sm" href="' + esc(download('json')) + '" download><i data-lucide="file-json" aria-hidden="true"></i> Credential (.json)</a>' +
+                    '</div></section>';
+                if (!shareEndpoint) {
+                    shareBody.innerHTML = head + ob;
+                } else if (!b.share) {
+                    shareBody.innerHTML = head +
+                        '<p class="gmf-badge-share__intro">Share this badge on LinkedIn, X, Facebook or WhatsApp. Sharing creates a public page that shows <strong>your name</strong>, the badge and the date you earned it. You can stop sharing at any time, and the page then stops working.</p>' +
+                        '<button type="button" class="gmf-btn" data-gmf-share-create><i data-lucide="link" aria-hidden="true"></i> Create share link</button>' + ob;
+                } else {
+                    var t = b.share.targets;
+                    shareBody.innerHTML = head +
+                        '<label class="gmf-badge-share__label" for="gmf-share-url">Public link</label>' +
+                        '<div class="gmf-badge-share__link"><input id="gmf-share-url" type="text" readonly value="' + esc(b.share.url) + '">' +
+                        '<button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm" data-gmf-share-copy><i data-lucide="copy" aria-hidden="true"></i> Copy</button></div>' +
+                        '<div class="gmf-badge-share__networks">' + NETWORKS.map(function (n) {
+                            return '<a class="gmf-btn gmf-btn--outline gmf-badge-share__net gmf-badge-share__net--' + n[0] + '" href="' + esc(t[n[0]]) + '" target="_blank" rel="noopener noreferrer">' + n[2] + ' ' + esc(n[1]) + '</a>';
+                        }).join('') + '</div>' +
+                        '<div class="gmf-badge-share__more">' +
+                        '<a class="gmf-hub-link" href="' + esc(t.linkedin_profile) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="badge-plus" aria-hidden="true"></i> Add to LinkedIn profile</a>' +
+                        '<a class="gmf-hub-link" href="' + esc(b.share.url) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link" aria-hidden="true"></i> Open public page</a>' +
+                        '</div>' +
+                        '<p class="gmf-badge-share__note">Anyone with the link can see your name, this badge and the date you earned it.</p>' +
+                        '<button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-badge-share__stop" data-gmf-share-stop><i data-lucide="link-2-off" aria-hidden="true"></i> Stop sharing</button>' + ob;
+                }
+                if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+            };
+            var act = function (op, button) {
+                button.disabled = true;
+                postShare(op, current.id).then(function (res) {
+                    button.disabled = false;
+                    if (!res || !res.ok) {
+                        window.Gamification.toast({ type: 'error', title: op === 'share' ? 'Link not created' : 'Sharing not stopped', message: (res && res.error) || 'Please try again.' });
+                        return;
+                    }
+                    current.share = res.share;
+                    badges.forEach(function (x) { if (x.data.id === current.id) x.data.share = res.share; });
+                    setLabel(current);
+                    renderShare();
+                    window.Gamification.toast({ type: 'success', title: op === 'share' ? 'Share link ready' : 'Sharing stopped', message: op === 'share' ? 'Copy the link or pick where to share it.' : 'The public page no longer works.' });
+                    var focus = shareBody.querySelector(op === 'share' ? '[data-gmf-share-copy]' : '[data-gmf-share-create]');
+                    if (focus) focus.focus();
+                });
+            };
+            gallery.addEventListener('click', function (event) {
+                var btn = event.target.closest('[data-gmf-badge-share]');
+                if (!btn) return;
+                var id = btn.closest('[data-gmf-badge-item]').getAttribute('data-id');
+                current = badges.filter(function (x) { return String(x.data.id) === id; })[0].data;
+                renderShare();
+                window.Gamification.openModal('gmf-modal-badge-share');
+            });
+            shareBody.addEventListener('click', function (event) {
+                var create = event.target.closest('[data-gmf-share-create]');
+                var stop = event.target.closest('[data-gmf-share-stop]');
+                var copy = event.target.closest('[data-gmf-share-copy]');
+                if (create) act('share', create);
+                if (stop) act('stop', stop);
+                if (copy) {
+                    var input = shareBody.querySelector('#gmf-share-url');
+                    var done = function () { window.Gamification.toast({ type: 'success', title: 'Link copied' }); };
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
+                    } else {
+                        input.select();
+                        try { document.execCommand('copy'); done(); } catch (e) { /* the link stays selected to copy by hand */ }
+                    }
+                }
+            });
+        }
 
         var saved = null;
         try { saved = window.localStorage.getItem(VIEW_KEY); } catch (e) { /* storage unavailable */ }

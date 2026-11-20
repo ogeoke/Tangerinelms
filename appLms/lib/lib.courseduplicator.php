@@ -68,6 +68,57 @@ class CourseDuplicator
     }
 
     /**
+     * The tenant's category matching a source category: same path (e.g. /root/General/Gen Cat1), owned by the tenant.
+     * Each missing level of the path is created for the tenant, parent first. 0 (no category) stays 0.
+     */
+    private function tenantCategoryId(int $sourceCategoryId, int $tenantId): int
+    {
+        if ($sourceCategoryId <= 0) {
+            return 0;
+        }
+
+        // the source category and its ancestors, root side first
+        $chain = [];
+        for ($id = $sourceCategoryId; $id > 0 && count($chain) < 50; $id = (int) $row['idParent']) {
+            $row = sql_fetch_assoc(sql_query('SELECT idCategory, idParent, path, tenant_id FROM %lms_category WHERE idCategory = ' . $id));
+            if (!$row) {
+                return 0;
+            }
+            array_unshift($chain, $row);
+        }
+
+        if ((int) end($chain)['tenant_id'] === $tenantId) {
+            return $sourceCategoryId;
+        }
+
+        require_once _lms_ . '/lib/category/class.categorytree.php';
+        $tree = new CategoryTree();
+
+        $parentId = 0;
+        $parentPath = '/root';
+        foreach ($chain as $category) {
+            $name = substr((string) $category['path'], strrpos((string) $category['path'], '/') + 1);
+            $path = $parentPath . '/' . $name;
+
+            $existing = sql_fetch_row(sql_query('SELECT idCategory FROM %lms_category WHERE tenant_id = ' . $tenantId
+                . ' AND idParent = ' . $parentId . " AND path = '" . sql_escape_string($path) . "'"));
+            if ($existing) {
+                $parentId = (int) $existing[0];
+            } else {
+                $parentId = (int) $tree->addFolderById($parentId, sql_escape_string($name));
+                if ($parentId <= 0) {
+                    return 0;
+                }
+                // addFolder stamps the tenant of the request (none for the super admin), so set the target tenant here
+                sql_query('UPDATE %lms_category SET tenant_id = ' . $tenantId . ' WHERE idCategory = ' . $parentId);
+            }
+            $parentPath = $path;
+        }
+
+        return $parentId;
+    }
+
+    /**
      * Handles the duplication process for one course.
      */
     private function duplicateCourse(int $idCourseToDuplicate, ?int $tenantId = null, array $overrides = []): ?int
@@ -145,6 +196,11 @@ class CourseDuplicator
                 $newCourseFileData[4]['new'] = $filename;
                 $courseData['course_demo'] = $filename;
             }
+        }
+
+        // a copy for a tenant goes in the tenant's own category with the same path, created when it is missing
+        if ($tenantId) {
+            $courseData['idCategory'] = $this->tenantCategoryId((int) ($courseData['idCategory'] ?? 0), $tenantId);
         }
 
         // duplicate the entry of learning_course

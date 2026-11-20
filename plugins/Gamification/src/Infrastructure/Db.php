@@ -43,6 +43,7 @@ final class Db
         'poll_response_options', 'quizzes', 'quiz_questions', 'quiz_options', 'quiz_attempts', 'quiz_answers',
         'event_outbox', 'challenge_progress',
         'rewards', 'reward_redemptions', 'challenge_gift_awards', 'reward_events', 'reward_operations',
+        'badge_shares', 'ob_keys', 'ob_credentials',
     ];
     public const TABLE_PREFIX = 'learning_gamification_';
 

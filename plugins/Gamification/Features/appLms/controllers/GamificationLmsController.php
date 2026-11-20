@@ -138,7 +138,109 @@ class GamificationLmsController extends LmsController
 
     public function badges()
     {
-        $this->render('badges', $this->learnerContext('badges') + $this->learnerCatalog()->badgeGallery($this->userId(), TerminologyService::current()));
+        $gallery = $this->learnerCatalog()->badgeGallery($this->userId(), TerminologyService::current());
+        $sharing = new \Plugin\Gamification\Sharing\BadgeShareService(Db::current());
+        $enabled = $sharing->enabled();
+        $shares = [];
+        if ($enabled) {
+            $issuer = $sharing->issuer();
+            $earned = array_column(array_filter($gallery['badges'], static fn($b) => $b['earned']), null, 'id');
+            foreach ($sharing->liveTokens($this->userId()) as $badgeId => $token) {
+                if (isset($earned[$badgeId])) {
+                    $shares[$badgeId] = self::shareLinks($sharing, $token, $earned[$badgeId], $issuer);
+                }
+            }
+        }
+        $this->render('badges', $this->learnerContext('badges') + $gallery + [
+            'shareEnabled' => $enabled, 'shares' => $shares, 'csrfToken' => (string)\Util::getSignature(),
+            'openBadgesEnabled' => (new \Plugin\Gamification\OpenBadges\OpenBadgesService(Db::current()))->enabled(),
+        ]);
+    }
+
+    /**
+     * Open Badges 3.0 download of an earned badge (the learner's own): format=png the badge image with the VC-JWT
+     * baked in, json the credential with its Data Integrity proof, jwt the VC-JWT. Issued on first request.
+     */
+    public function openbadge()
+    {
+        $badgeId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+        $format = (string)\Tangerine365\lib\Get::req('format', DOTY_ALPHANUM, 'png');
+        $fail = static function (int $status, string $message): void {
+            http_response_code($status);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo $message;
+            exit;
+        };
+        if (!in_array($format, ['png', 'json', 'jwt'], true) || $badgeId <= 0) {
+            $fail(400, 'Unknown download.');
+        }
+        try {
+            $ob = new \Plugin\Gamification\OpenBadges\OpenBadgesService(Db::current());
+            $c = $ob->credentialFor($this->userId(), $badgeId);
+            $name = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($c['badge'])), '-') ?: 'badge';
+            if ($format === 'png') {
+                $body = $ob->bakedPng($badgeId, $c['jwt']);
+                if ($body === null) {
+                    $fail(500, 'The badge image could not be made. Download the credential (JSON) instead.');
+                }
+                $type = 'image/png';
+            } elseif ($format === 'json') {
+                $body = json_encode($ob->signedCredential($c['jwt'], $c['id']), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+                $type = 'application/vc+ld+json';
+            } else {
+                $body = $c['jwt'];
+                $type = 'application/vc+jwt';
+            }
+            header('Content-Type: ' . $type);
+            header('Content-Disposition: attachment; filename="' . $name . '-open-badge.' . $format . '"');
+            header('Cache-Control: no-store');
+            header('X-Content-Type-Options: nosniff');
+            echo $body;
+            exit;
+        } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+            $fail($e->status(), $e->getMessage());
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Open Badge download failed: ' . $e->getMessage());
+            $fail(500, 'The Open Badge could not be made right now. Please try again.');
+        }
+    }
+
+    /**
+     * Badge sharing (POST, JSON): op=share makes (or returns) the learner's public link for an earned badge, with
+     * each network's share address; op=stop stops it.
+     */
+    public function badgeshare()
+    {
+        try {
+            $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+            $op = $input->enum('op', ['share', 'stop']);
+            $badgeId = $input->int('id', 1);
+            $sharing = new \Plugin\Gamification\Sharing\BadgeShareService(Db::current());
+            if ($op === 'stop') {
+                $sharing->stop($this->userId(), $badgeId);
+                $this->json(200, ['ok' => true, 'share' => null]);
+            }
+            $token = $sharing->share($this->userId(), $badgeId);
+            $badge = ['name' => '', 'earned_at' => null];
+            foreach ($this->learnerCatalog()->badgeGallery($this->userId(), TerminologyService::current())['badges'] as $b) {
+                if ((int)$b['id'] === $badgeId) {
+                    $badge = $b;
+                }
+            }
+            $this->json(200, ['ok' => true, 'share' => self::shareLinks($sharing, $token, $badge, $sharing->issuer())]);
+        } catch (\Plugin\Gamification\Infrastructure\GuardException | \Plugin\Gamification\Catalog\CatalogException $e) {
+            $this->json($e->status(), $e->toArray());
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Badge sharing failed: ' . $e->getMessage());
+            $this->json(500, ['ok' => false, 'error' => 'That could not be done right now. Please try again.']);
+        }
+    }
+
+    /** A live link of a badge for the learner page: its public address and each network's share address. */
+    private static function shareLinks(\Plugin\Gamification\Sharing\BadgeShareService $sharing, string $token, array $badge, string $issuer): array
+    {
+        $url = $sharing->url($token);
+        return ['url' => $url, 'targets' => \Plugin\Gamification\Sharing\BadgeShareService::targets($url, (string)$badge['name'], $issuer, (string)($badge['earned_at'] ?? ''))];
     }
 
     private function learnerCatalog(): LearnerCatalogService
@@ -188,13 +290,16 @@ class GamificationLmsController extends LmsController
         $userId = $this->userId();
         $service = new \Plugin\Gamification\Services\RedemptionService(Db::current());
         if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            $tab = 'catalogue'; // the tab the page reopens on: My requests once a request was sent or cancelled
             try {
                 $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
                 $op = $input->enum('op', ['redeem', 'cancel']);
                 if ($op === 'redeem') {
                     $r = $service->submit($userId, $input->int('id', 1), $input->string('request', 36), $input->optionalString('note', 255));
                     $this->flash('success', $r['created'] ? 'Your request was sent. The points are reserved until it is decided.' : 'That request was already sent.');
+                    $tab = 'requests';
                 } else {
+                    $tab = 'requests';
                     $service->cancelOwn($userId, $input->int('id', 1));
                     $this->flash('success', 'Your request was cancelled and the points were released.');
                 }
@@ -204,11 +309,13 @@ class GamificationLmsController extends LmsController
                 error_log('[Gamification] Reward request failed: ' . $e->getMessage());
                 $this->flash('error', 'That could not be done right now. Please try again.');
             }
-            \Util::jump_to('index.php?r=lms/gamification/rewards');
+            \Util::jump_to('index.php?r=lms/gamification/rewards&tab=' . $tab);
         }
+        $tab = (string)\Tangerine365\lib\Get::req('tab', DOTY_ALPHANUM, '');
         $rewards = $this->rewardService();
         $this->render('rewards', $this->learnerContext('rewards') + $rewards->catalogue($userId) + [
             'summary' => $rewards->summary($userId), 'history' => $rewards->history($userId), 'gifts' => $rewards->gifts($userId), 'flash' => $this->takeFlash(), 'csrfToken' => (string)\Util::getSignature(),
+            'tab' => in_array($tab, ['catalogue', 'requests', 'gifts'], true) ? $tab : 'catalogue',
         ]);
     }
 

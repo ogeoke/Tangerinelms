@@ -13194,6 +13194,10 @@
     gap: 20px;
 }
 
+.gmf-rwl > .gmf-filter-pills {
+    margin-bottom: 0; /* the page grid spaces the tabs from the panel */
+}
+
 .gmf-rwl .gmf-notice {
     padding: 11px 14px;
     border-radius: var(--gmf-radius-sm);

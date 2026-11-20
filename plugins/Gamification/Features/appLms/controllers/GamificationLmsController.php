@@ -188,13 +188,16 @@ class GamificationLmsController extends LmsController
         $userId = $this->userId();
         $service = new \Plugin\Gamification\Services\RedemptionService(Db::current());
         if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            $tab = 'catalogue'; // the tab the page reopens on: My requests once a request was sent or cancelled
             try {
                 $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
                 $op = $input->enum('op', ['redeem', 'cancel']);
                 if ($op === 'redeem') {
                     $r = $service->submit($userId, $input->int('id', 1), $input->string('request', 36), $input->optionalString('note', 255));
                     $this->flash('success', $r['created'] ? 'Your request was sent. The points are reserved until it is decided.' : 'That request was already sent.');
+                    $tab = 'requests';
                 } else {
+                    $tab = 'requests';
                     $service->cancelOwn($userId, $input->int('id', 1));
                     $this->flash('success', 'Your request was cancelled and the points were released.');
                 }
@@ -204,11 +207,13 @@ class GamificationLmsController extends LmsController
                 error_log('[Gamification] Reward request failed: ' . $e->getMessage());
                 $this->flash('error', 'That could not be done right now. Please try again.');
             }
-            \Util::jump_to('index.php?r=lms/gamification/rewards');
+            \Util::jump_to('index.php?r=lms/gamification/rewards&tab=' . $tab);
         }
+        $tab = (string)\Tangerine365\lib\Get::req('tab', DOTY_ALPHANUM, '');
         $rewards = $this->rewardService();
         $this->render('rewards', $this->learnerContext('rewards') + $rewards->catalogue($userId) + [
             'summary' => $rewards->summary($userId), 'history' => $rewards->history($userId), 'gifts' => $rewards->gifts($userId), 'flash' => $this->takeFlash(), 'csrfToken' => (string)\Util::getSignature(),
+            'tab' => in_array($tab, ['catalogue', 'requests', 'gifts'], true) ? $tab : 'catalogue',
         ]);
     }
 

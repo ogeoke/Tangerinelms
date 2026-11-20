@@ -486,7 +486,7 @@ class ElearningLmsController extends LmsController
                 ? $course_array['date_first_access']
                 : (!empty($course_array['date_inscr']) && $course_array['date_inscr'] !== '0000-00-00 00:00:00' ? $course_array['date_inscr'] : null);
             if (!empty($last_access) && strtotime($last_access) > 0) {
-                $course['last_viewed'] = Format::dateDistance($last_access) . ' ago';
+                $course['last_viewed'] = Format::dateDistance($last_access, true);
             } else {
                 $course['last_viewed'] = '';
             }

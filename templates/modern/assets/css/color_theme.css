@@ -517,7 +517,7 @@ Theme Primary Color
     color: var(--color-primary); }
   .theme-primary.light-skin .sidebar-menu > li.active.treeview > a > svg {
     color: var(--color-primary);
-    fill: rgba(1, 104, 250, 0.2); }
+    fill: var(--color-primary-light); }
   .theme-primary.light-skin .sidebar-menu > li.active.treeview > a:after {
     border-color: transparent #fafafa transparent transparent !important; }
 .theme-primary.light-skin .sidebar-menu > li.treeview .treeview-menu li a {
@@ -548,7 +548,7 @@ Theme Primary Color
       background-color: rgba(0, 82, 204, 0); }
     .theme-primary.light-skin .sidebar-menu > li:hover a > svg, .theme-primary.light-skin .sidebar-menu > li:active a > svg, .theme-primary.light-skin .sidebar-menu > li.active a > svg {
       color: var(--color-primary);
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-primary.light-skin .sidebar-menu > li:hover a img.svg-icon, .theme-primary.light-skin .sidebar-menu > li:active a img.svg-icon, .theme-primary.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
 .theme-primary.light-skin .sidebar-menu > li.active {
@@ -563,7 +563,7 @@ Theme Primary Color
       background-color: rgba(0, 82, 204, 0); }
     .theme-primary.light-skin .sidebar-menu > li.active a > svg {
       color: var(--color-primary);
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-primary.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-primary.light-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -612,7 +612,7 @@ Theme Primary Color
       color: white; }
     .theme-primary.dark-skin .sidebar-menu > li.active a > svg {
       color: #ffffff;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-primary.dark-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-primary.dark-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -2241,7 +2241,7 @@ Theme Secondary Color
     color: #b7c1d1; }
   .theme-secondary.light-skin .sidebar-menu > li.active.treeview > a > svg {
     color: #b7c1d1;
-    fill: rgba(1, 104, 250, 0.2); }
+    fill: var(--color-primary-light); }
   .theme-secondary.light-skin .sidebar-menu > li.active.treeview > a:after {
     border-color: transparent #fafafa transparent transparent !important; }
 .theme-secondary.light-skin .sidebar-menu > li.treeview .treeview-menu li a {
@@ -2272,7 +2272,7 @@ Theme Secondary Color
       background-color: rgba(183, 193, 209, 0); }
     .theme-secondary.light-skin .sidebar-menu > li:hover a > svg, .theme-secondary.light-skin .sidebar-menu > li:active a > svg, .theme-secondary.light-skin .sidebar-menu > li.active a > svg {
       color: #b7c1d1;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-secondary.light-skin .sidebar-menu > li:hover a img.svg-icon, .theme-secondary.light-skin .sidebar-menu > li:active a img.svg-icon, .theme-secondary.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
 .theme-secondary.light-skin .sidebar-menu > li.active {
@@ -2287,7 +2287,7 @@ Theme Secondary Color
       background-color: rgba(183, 193, 209, 0); }
     .theme-secondary.light-skin .sidebar-menu > li.active a > svg {
       color: #b7c1d1;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-secondary.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-secondary.light-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -2336,7 +2336,7 @@ Theme Secondary Color
       color: white; }
     .theme-secondary.dark-skin .sidebar-menu > li.active a > svg {
       color: #ffffff;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-secondary.dark-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-secondary.dark-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -3958,7 +3958,7 @@ Theme Info Color
     color: #00baff; }
   .theme-info.light-skin .sidebar-menu > li.active.treeview > a > svg {
     color: #00baff;
-    fill: rgba(1, 104, 250, 0.2); }
+    fill: var(--color-primary-light); }
   .theme-info.light-skin .sidebar-menu > li.active.treeview > a:after {
     border-color: transparent #fafafa transparent transparent !important; }
 .theme-info.light-skin .sidebar-menu > li.treeview .treeview-menu li a {
@@ -3989,7 +3989,7 @@ Theme Info Color
       background-color: rgba(0, 186, 255, 0); }
     .theme-info.light-skin .sidebar-menu > li:hover a > svg, .theme-info.light-skin .sidebar-menu > li:active a > svg, .theme-info.light-skin .sidebar-menu > li.active a > svg {
       color: #00baff;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-info.light-skin .sidebar-menu > li:hover a img.svg-icon, .theme-info.light-skin .sidebar-menu > li:active a img.svg-icon, .theme-info.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
 .theme-info.light-skin .sidebar-menu > li.active {
@@ -4004,7 +4004,7 @@ Theme Info Color
       background-color: rgba(0, 186, 255, 0); }
     .theme-info.light-skin .sidebar-menu > li.active a > svg {
       color: #00baff;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-info.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-info.light-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -4053,7 +4053,7 @@ Theme Info Color
       color: white; }
     .theme-info.dark-skin .sidebar-menu > li.active a > svg {
       color: #ffffff;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-info.dark-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-info.dark-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -5675,7 +5675,7 @@ Theme Success Color
     color: #04a08b; }
   .theme-success.light-skin .sidebar-menu > li.active.treeview > a > svg {
     color: #04a08b;
-    fill: rgba(1, 104, 250, 0.2); }
+    fill: var(--color-primary-light); }
   .theme-success.light-skin .sidebar-menu > li.active.treeview > a:after {
     border-color: transparent #fafafa transparent transparent !important; }
 .theme-success.light-skin .sidebar-menu > li.treeview .treeview-menu li a {
@@ -5706,7 +5706,7 @@ Theme Success Color
       background-color: rgba(4, 160, 139, 0); }
     .theme-success.light-skin .sidebar-menu > li:hover a > svg, .theme-success.light-skin .sidebar-menu > li:active a > svg, .theme-success.light-skin .sidebar-menu > li.active a > svg {
       color: #04a08b;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-success.light-skin .sidebar-menu > li:hover a img.svg-icon, .theme-success.light-skin .sidebar-menu > li:active a img.svg-icon, .theme-success.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
 .theme-success.light-skin .sidebar-menu > li.active {
@@ -5721,7 +5721,7 @@ Theme Success Color
       background-color: rgba(4, 160, 139, 0); }
     .theme-success.light-skin .sidebar-menu > li.active a > svg {
       color: #04a08b;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-success.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-success.light-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -5770,7 +5770,7 @@ Theme Success Color
       color: white; }
     .theme-success.dark-skin .sidebar-menu > li.active a > svg {
       color: #ffffff;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-success.dark-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-success.dark-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -7392,7 +7392,7 @@ Theme Danger Color
     color: #ff562f; }
   .theme-danger.light-skin .sidebar-menu > li.active.treeview > a > svg {
     color: #ff562f;
-    fill: rgba(1, 104, 250, 0.2); }
+    fill: var(--color-primary-light); }
   .theme-danger.light-skin .sidebar-menu > li.active.treeview > a:after {
     border-color: transparent #fafafa transparent transparent !important; }
 .theme-danger.light-skin .sidebar-menu > li.treeview .treeview-menu li a {
@@ -7423,7 +7423,7 @@ Theme Danger Color
       background-color: rgba(255, 86, 47, 0); }
     .theme-danger.light-skin .sidebar-menu > li:hover a > svg, .theme-danger.light-skin .sidebar-menu > li:active a > svg, .theme-danger.light-skin .sidebar-menu > li.active a > svg {
       color: #ff562f;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-danger.light-skin .sidebar-menu > li:hover a img.svg-icon, .theme-danger.light-skin .sidebar-menu > li:active a img.svg-icon, .theme-danger.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
 .theme-danger.light-skin .sidebar-menu > li.active {
@@ -7438,7 +7438,7 @@ Theme Danger Color
       background-color: rgba(255, 86, 47, 0); }
     .theme-danger.light-skin .sidebar-menu > li.active a > svg {
       color: #ff562f;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-danger.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-danger.light-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -7487,7 +7487,7 @@ Theme Danger Color
       color: white; }
     .theme-danger.dark-skin .sidebar-menu > li.active a > svg {
       color: #ffffff;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-danger.dark-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-danger.dark-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -9109,7 +9109,7 @@ Theme Warning Color
     color: #ff9920; }
   .theme-warning.light-skin .sidebar-menu > li.active.treeview > a > svg {
     color: #ff9920;
-    fill: rgba(1, 104, 250, 0.2); }
+    fill: var(--color-primary-light); }
   .theme-warning.light-skin .sidebar-menu > li.active.treeview > a:after {
     border-color: transparent #fafafa transparent transparent !important; }
 .theme-warning.light-skin .sidebar-menu > li.treeview .treeview-menu li a {
@@ -9140,7 +9140,7 @@ Theme Warning Color
       background-color: rgba(255, 153, 32, 0); }
     .theme-warning.light-skin .sidebar-menu > li:hover a > svg, .theme-warning.light-skin .sidebar-menu > li:active a > svg, .theme-warning.light-skin .sidebar-menu > li.active a > svg {
       color: #ff9920;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-warning.light-skin .sidebar-menu > li:hover a img.svg-icon, .theme-warning.light-skin .sidebar-menu > li:active a img.svg-icon, .theme-warning.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
 .theme-warning.light-skin .sidebar-menu > li.active {
@@ -9155,7 +9155,7 @@ Theme Warning Color
       background-color: rgba(255, 153, 32, 0); }
     .theme-warning.light-skin .sidebar-menu > li.active a > svg {
       color: #ff9920;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-warning.light-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-warning.light-skin .sidebar-menu > li.active .treeview-menu li.active {
@@ -9204,7 +9204,7 @@ Theme Warning Color
       color: white; }
     .theme-warning.dark-skin .sidebar-menu > li.active a > svg {
       color: #ffffff;
-      fill: rgba(1, 104, 250, 0.2); }
+      fill: var(--color-primary-light); }
     .theme-warning.dark-skin .sidebar-menu > li.active a img.svg-icon {
       filter: invert(0.7) sepia(1) saturate(14) hue-rotate(195deg); }
   .theme-warning.dark-skin .sidebar-menu > li.active .treeview-menu li.active {

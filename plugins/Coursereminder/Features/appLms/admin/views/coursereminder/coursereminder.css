@@ -13,7 +13,7 @@
 }
 .cr-badge.on {
   background: #e6f4ec;
-  color: var(--color-primary, #0a7b4f);
+  color: var(--theme-primary-text, var(--color-primary, #0a7b4f));
 }
 .cr-chip {
   display: inline-block;
@@ -99,7 +99,7 @@ html[data-theme="dark"] .cr-warn, body.dark-skin .cr-warn { color: #fdb022; }
   margin-left: 6px;
   border-radius: 999px;
   background: #e6f4ec;
-  color: var(--color-primary, #0a7b4f);
+  color: var(--theme-primary-text, var(--color-primary, #0a7b4f));
   font-size: .8rem;
   text-align: center;
 }

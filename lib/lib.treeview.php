@@ -531,6 +531,22 @@ class TreeView
     }
 
     /**
+     * 1Gov: removes the folders the state lists but the query did not return (for example another tenant's),
+     * so that the state and the rows stay paired by position once a node is expanded.
+     */
+    public function _pruneTreeToRows(&$tree, $rows)
+    {
+        foreach (array_keys($tree) as $key) {
+            if (!isset($rows[$key])) {
+                unset($tree[$key]);
+            } elseif (is_array($tree[$key])) {
+                $this->_pruneTreeToRows($tree[$key], $rows);
+            }
+        }
+        reset($tree);
+    }
+
+    /**
      * Set treeview obj datas.
      *
      * retrieve data from array of elements
@@ -785,8 +801,18 @@ class TreeView
     public function load()
     {
         $isFirst = true;
-        $tree = $this->printState();
         $coll = $this->_retrieveData();
+        // the folders the query returned, by id
+        $rows = [];
+        if ($coll !== false) {
+            while ($row = $coll->getNext()) {
+                $rows[$row->id] = $row;
+            }
+        }
+        if (useNewUi() && is_array($this->posTree[0])) {
+            $this->_pruneTreeToRows($this->posTree[0], $rows);
+        }
+        $tree = $this->printState();
         $stack = [];
         $level = 0;
         $count = 0;
@@ -810,7 +836,17 @@ class TreeView
         ++$level;
 
         if ($coll !== false) {
-            while ($folder = $coll->getNext()) {
+            // rows are paired with the tree state by position, so in 1Gov they come in the state's order (posFlat)
+            $ordered = $rows;
+            if (useNewUi()) {
+                $ordered = [];
+                foreach ($this->posFlat as $id) {
+                    if (isset($rows[$id])) {
+                        $ordered[] = $rows[$id];
+                    }
+                }
+            }
+            foreach ($ordered as $folder) {
                 ++$count;
                 $key = key($stack[$level - 1]['childs']);
                 $val = current($stack[$level - 1]['childs']);

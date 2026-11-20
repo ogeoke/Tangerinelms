@@ -4,11 +4,13 @@
  * Values are taken from the live Gov ECMS stylesheet (shadcn/ui on Tailwind,
  * root font size 15px) and cross-checked against Gov Mail. See ../README.md.
  *
- * Everything is scoped to body.theme-1gov, which base.html.twig only renders
- * when Util_use1GovBranding() is true. The second half of this file re-points
- * the LMS's existing variables (--color-*, --theme-*, --bs-*, --onegov-*) at
- * these tokens, so shared stylesheets pick up the 1Gov palette without any
- * selector of theirs being overridden.
+ * Everything is scoped to body.og-ui, which base.html.twig renders on every
+ * instance (Util_useNewUi()). Other instances get Inter and their own brand
+ * colour as --og-primary; body.theme-1gov (Util_use1GovBranding()) adds Geist,
+ * the ECMS green and the 15px root. The second half of this file re-points
+ * the LMS's existing variables (--theme-*, --bs-*, --onegov-*, and on 1Gov
+ * --color-primary*) at these tokens, so shared stylesheets follow them without
+ * any selector of theirs being overridden.
  */
 
 @font-face {
@@ -27,15 +29,15 @@
   font-display: swap;
 }
 
-/* The rem scale of every 1Gov app: ECMS sets html { font-size: 15px }. */
+/* The rem scale of every 1Gov app: ECMS sets html { font-size: 15px }. Other instances keep the browser's 16px. */
 html:has(> body.theme-1gov) {
   font-size: 15px;
 }
 
-body.theme-1gov {
+body.og-ui {
   /* ---- Typography ---- */
-  --og-font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --og-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --og-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --og-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --og-text-xs: 0.75rem;      /* 11.25px  badges, captions, sidebar group labels */
   --og-text-sm: 0.875rem;     /* 13.125px controls, tables, body copy */
   --og-text-base: 1rem;       /* 15px     card and dialog titles, page titles */
@@ -67,7 +69,7 @@ body.theme-1gov {
   --og-nav-gap: 0.5rem;       /* icon to label (gap-2) */
   --og-nav-sub-indent: 0.875rem; /* submenu guide line (mx-3.5) */
   --og-nav-sub-item-h: 1.75rem;  /* submenu items (h-7) */
-  --og-header-h: 3.25rem;     /* ~49px, rendered at 52px with its border */
+  --og-header-h: var(--onegov-header-height, 60px); /* the instance header; 1Gov: 3.25rem below */
   --og-rail-w: 62px;          /* app switcher rail */
   --og-sidebar-w: 232px;      /* module sidebar */
   --og-sidebar-w-mobile: 18rem; /* 270px off-canvas drawer below 992px (shadcn SIDEBAR_WIDTH_MOBILE) */
@@ -81,11 +83,12 @@ body.theme-1gov {
   --og-foreground: #171717;
   --og-card: #fafafa;
   --og-popover: #fafafa;
-  --og-primary: #177248;
-  --og-primary-hover: #135f3c;
-  --og-primary-foreground: #fafafa;
-  --og-primary-soft: rgb(23 114 72 / 0.1);
-  --og-primary-text: #177248; /* primary used as text on neutral surfaces */
+  /* The instance's own brand colour (Settings > branding, Layout::cssvariables); 1Gov sets its green below. */
+  --og-primary: var(--color-primary, #177248);
+  --og-primary-hover: color-mix(in srgb, var(--og-primary) 85%, #000);
+  --og-primary-foreground: var(--color-primary-text, #fafafa);
+  --og-primary-soft: color-mix(in srgb, var(--og-primary) 10%, transparent);
+  --og-primary-text: var(--og-primary); /* primary used as text on neutral surfaces */
   --og-secondary: #ededed;
   --og-secondary-foreground: #333333;
   --og-muted: #ededed;
@@ -110,7 +113,7 @@ body.theme-1gov {
   --og-overlay: rgb(0 0 0 / 0.1);
   --og-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --og-shadow-popover: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --og-chart-1: #177248;
+  --og-chart-1: var(--og-primary);
   --og-chart-2: #26bf79;
   --og-chart-3: #ec9c13;
   --og-chart-4: #e05269;
@@ -125,18 +128,16 @@ body.theme-1gov {
 }
 
 /* ---- Dark palette (ECMS .dark), set by script/theme.js on <html> and <body> ---- */
-html[data-theme="dark"] body.theme-1gov,
-body.theme-1gov.dark-skin {
+html[data-theme="dark"] body.og-ui,
+body.og-ui.dark-skin {
   --og-background: #171717;
   --og-foreground: #f5f5f5;
   --og-card: #1f1f1f;
   --og-popover: #1f1f1f;
-  --og-primary: #168853;
-  --og-primary-hover: #1a9d60;
-  --og-primary-foreground: #fafafa;
-  --og-primary-soft: rgb(22 136 83 / 0.18);
-  /* #168853 on the dark sidebar is 3.9:1; emerald-400 keeps active text legible. */
-  --og-primary-text: #34d399;
+  --og-primary-hover: color-mix(in srgb, var(--og-primary) 85%, #fff);
+  --og-primary-soft: color-mix(in srgb, var(--og-primary) 18%, transparent);
+  /* a brand colour on a dark surface is often under 4.5:1; lift it towards white for text */
+  --og-primary-text: color-mix(in srgb, var(--og-primary) 55%, #fff);
   --og-secondary: #2e2e2e;
   --og-secondary-foreground: #e6e6e6;
   --og-muted: #2e2e2e;
@@ -159,9 +160,49 @@ body.theme-1gov.dark-skin {
   --og-info: #5593f7;
   --og-info-soft: rgb(85 147 247 / 0.16);
   --og-overlay: rgb(0 0 0 / 0.5);
-  --og-chart-1: #168853;
   --og-chart-2: #91edc3;
   --og-focus-ring: 0 0 0 3px rgb(115 115 115 / 0.5);
+}
+
+/* ---- Any brand colour stays readable ----
+ * Instances pick their own primary (Settings > branding), including light ones (yellow, orange) where white text
+ * and primary-coloured text on white both fail contrast. Where the browser supports relative colours:
+ * - text on a primary background is white or near-black by the primary's lightness (oklch L 0.65 split);
+ * - primary used as text is held at L <= 0.5 on light surfaces and >= 0.75 on dark ones, keeping its hue.
+ * --color-primary-text is bridged too, so the shared stylesheets' primary buttons follow. 1Gov sets fixed values
+ * below. Older browsers keep the plain values above. */
+@supports (color: oklch(from red l c h)) {
+  body.og-ui {
+    --og-primary-foreground: oklch(from var(--og-primary) clamp(0.15, (0.65 - l) * 1000, 1) 0 0);
+    --og-primary-text: oklch(from var(--og-primary) min(l, 0.5) c h);
+    --color-primary-text: var(--og-primary-foreground);
+  }
+
+  html[data-theme="dark"] body.og-ui,
+  body.og-ui.dark-skin {
+    --og-primary-text: oklch(from var(--og-primary) max(l, 0.75) c h);
+  }
+}
+
+/* ---- 1Gov: Geist and the ECMS green ---- */
+body.theme-1gov {
+  --og-header-h: 3.25rem;     /* ~49px, rendered at 52px with its border */
+  --og-font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --og-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --og-primary: #177248;
+  --og-primary-hover: #135f3c;
+  --og-primary-foreground: #fafafa;
+  --og-primary-soft: rgb(23 114 72 / 0.1);
+  --og-primary-text: #177248;
+}
+
+html[data-theme="dark"] body.theme-1gov,
+body.theme-1gov.dark-skin {
+  --og-primary: #168853;
+  --og-primary-hover: #1a9d60;
+  --og-primary-soft: rgb(22 136 83 / 0.18);
+  /* #168853 on the dark sidebar is 3.9:1; emerald-400 keeps active text legible. */
+  --og-primary-text: #34d399;
 }
 
 /*
@@ -170,20 +211,10 @@ body.theme-1gov.dark-skin {
  * inside <body>, and the two-class selectors outrank theme.css's
  * body.light-skin / body.dark-skin blocks.
  */
-body.theme-1gov,
-html[data-theme="dark"] body.theme-1gov,
-body.theme-1gov.light-skin,
-body.theme-1gov.dark-skin {
-  --color-primary: var(--og-primary);
-  --color-primary-hover: var(--og-primary-hover);
-  --color-primary-dark: var(--og-primary-hover);
-  --color-primary-text: var(--og-primary-foreground);
-  --color-primary-light: var(--og-primary-soft);
-  --color-primary-lighter: var(--og-primary-soft);
-  --color-primary-selected: var(--og-primary-soft);
-  --color-primary-color-light: var(--og-primary-soft);
-  --color-secondary: var(--og-primary);
-  --color-secondary-light: var(--og-muted);
+body.og-ui,
+html[data-theme="dark"] body.og-ui,
+body.og-ui.light-skin,
+body.og-ui.dark-skin {
   --color-positive: var(--og-success);
   --color-success: var(--og-success);
   --color-negative: var(--og-destructive);
@@ -199,14 +230,6 @@ body.theme-1gov.dark-skin {
   --color-wolf-grey: var(--og-muted-foreground);
   --color-grey: var(--og-muted);
 
-  --onegov-header-height: var(--og-header-h);
-  --onegov-govapps-width: var(--og-rail-w);
-  --onegov-lmsmenu-width: var(--og-sidebar-w);
-  --onegov-sidebar-width: calc(var(--og-rail-w) + var(--og-sidebar-w));
-  --onegov-border-color: var(--og-border);
-  --onegov-sidebar-bg: var(--og-sidebar);
-  --onegov-sidebar-bg2: var(--og-sidebar);
-
   --theme-background: var(--og-background);
   --theme-surface: var(--og-card);
   --theme-surface-raised: var(--og-popover);
@@ -221,7 +244,7 @@ body.theme-1gov.dark-skin {
   --theme-header-control: transparent;
   --theme-sidebar: var(--og-sidebar);
   --theme-sidebar-surface: var(--og-sidebar);
-  --theme-primary-contrast: var(--og-primary);
+  --theme-primary-contrast: var(--og-primary-text); /* dark-mode links: the readable primary, not the raw one */
   --theme-primary-text: var(--og-primary-text);
   --theme-primary-soft: var(--og-primary-soft);
   --theme-danger: var(--og-destructive);
@@ -243,7 +266,6 @@ body.theme-1gov.dark-skin {
   --bs-link-color: var(--og-primary);
   --bs-link-hover-color: var(--og-primary-hover);
   --bs-primary: var(--og-primary);
-  --bs-primary-rgb: 23, 114, 72;
   --bs-success: var(--og-success);
   --bs-danger: var(--og-destructive);
   --bs-warning: var(--og-warning);
@@ -254,6 +276,33 @@ body.theme-1gov.dark-skin {
   --bs-table-striped-bg: transparent;
   --bs-table-hover-bg: var(--og-muted);
   --bs-table-hover-color: var(--og-foreground);
+}
+
+/* 1Gov only: the LMS's primary variables follow the ECMS green. Other instances keep their own (--og-primary
+ * reads them, so bridging them back here would be circular). */
+body.theme-1gov,
+html[data-theme="dark"] body.theme-1gov,
+body.theme-1gov.light-skin,
+body.theme-1gov.dark-skin {
+  --color-primary: var(--og-primary);
+  --color-primary-hover: var(--og-primary-hover);
+  --color-primary-dark: var(--og-primary-hover);
+  --color-primary-text: var(--og-primary-foreground);
+  --color-primary-light: var(--og-primary-soft);
+  --color-primary-lighter: var(--og-primary-soft);
+  --color-primary-selected: var(--og-primary-soft);
+  --color-primary-color-light: var(--og-primary-soft);
+  --color-secondary: var(--og-primary);
+  --color-secondary-light: var(--og-muted);
+  --bs-primary-rgb: 23, 114, 72;
+  /* the 1Gov shell's sizes; other instances keep their own header and sidebar */
+  --onegov-header-height: var(--og-header-h);
+  --onegov-govapps-width: var(--og-rail-w);
+  --onegov-lmsmenu-width: var(--og-sidebar-w);
+  --onegov-sidebar-width: calc(var(--og-rail-w) + var(--og-sidebar-w));
+  --onegov-border-color: var(--og-border);
+  --onegov-sidebar-bg: var(--og-sidebar);
+  --onegov-sidebar-bg2: var(--og-sidebar);
 }
 
 html[data-theme="dark"] body.theme-1gov,

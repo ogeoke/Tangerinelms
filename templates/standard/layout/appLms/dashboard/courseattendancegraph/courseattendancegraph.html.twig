@@ -7,9 +7,9 @@
         <div class="col-xl-5 col-12 mb-15">
             <div class="box h-p100">
                 <div class="box-body">
-                    {% if Util_use1GovBranding() %}
+                    {% if Util_useNewUi() %}
                     {# 1Gov: a titled panel head; the chart also gets its numbers as text for screen readers #}
-                    <div class="og-panel__head og-dash-chart__head"><div><h2 class="og-panel__title">Course status</h2><p class="og-panel__sub">{{ block.coursesInfo.total }} {{ block.coursesInfo.total == 1 ? 'course' : 'courses' }}</p></div></div>
+                    <div class="og-panel__head og-dash-chart__head"><div><h2 class="og-panel__title">Course status</h2><p class="og-panel__sub">{{ block.coursesInfo.total }} {{ block.coursesInfo.total == 1 ? 'course' : 'courses' }}{% if block.coursesInfo.waiting %}, {{ block.coursesInfo.waiting }} waiting for approval{% endif %}</p></div></div>
                     <ul class="visually-hidden">{% for label in block.coursesInfo.labels %}<li>{{ label }}: {{ block.coursesInfo.data[loop.index0] ?? 0 }}</li>{% endfor %}</ul>
                     {% else %}
                     <p class="text-fade d-flex align-items-center">Total Courses:<span class="fs-3 fw-bold ms-3">{{ block.coursesInfo.total }} </span> </p>
@@ -21,7 +21,7 @@
         <div class="col-xl-7 col-12 mb-15">
         <div class="box h-p100">
             <div class="box-body">
-            {% if Util_use1GovBranding() %}
+            {% if Util_useNewUi() %}
             <div class="og-panel__head og-dash-chart__head"><div><h2 class="og-panel__title">Hours spent</h2><p class="og-panel__sub og-dash-chart__total">{{ block.coursesInfo.time_spent_data.total_time }}</p></div></div>
             {% else %}
             <p class="text-fade">Hours spent</p>
@@ -97,6 +97,7 @@
         courseChart.render();
 
 
+      const hoursTick = function (val) { return val.toFixed(0); };
       var timeSpentChartOptions = {
           series: {{ block.coursesInfo.time_spent_data.series|json_encode|raw }},
           chart: {
@@ -229,10 +230,14 @@
                   }
               },
               yaxis: {
+                  min: 0,
+                  max: 24,
+                  tickAmount: 5,
                   labels: {
                       style: {
                           colors: [chartTheme.textColor]
-                      }
+                      },
+                      formatter: hoursTick,
                   }
               },
               tooltip: {

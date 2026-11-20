@@ -122,7 +122,7 @@ function forum()
     // Find and set unreaded message
     loadUnreaded();
 
-    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), '', $lang->def('_ELEFORUM'), use1GovBranding() ? 'table-hover align-middle' : '');
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), '', $lang->def('_ELEFORUM'), useNewUi() ? 'table-hover align-middle' : '');
     $tb->initNavBar('ini', 'link');
     $tb->setLink($base_link);
 
@@ -182,7 +182,7 @@ function forum()
         $authors_names = &$acl_man->getUsers($last_authors);
     }
     // switch to one of the 2 visualization method
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogCourseForumList($re_forum, (int) $tot_forum, (int) $ini, $last_post ?? [], $authors_names ?? [], (int) $idCourse, $mod_perm, $tb, $lang, $acl_man);
 
         return;
@@ -484,7 +484,7 @@ function addforum()
     require_once _base_ . '/lib/lib.form.php';
     $lang = Tangerine365Language::createInstance('forum');
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (addforumform -> insforum) and field names as below
         $GLOBALS['page']->add(ogForumFormPage([
             'title' => 'Add a forum',
@@ -662,7 +662,7 @@ function modforum()
     ")
     );
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (addforumform -> upforum), hidden idForum and field names as below
         $GLOBALS['page']->add(ogForumFormPage([
             'title' => 'Edit forum',
@@ -914,7 +914,7 @@ function delforum()
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_FORUM'), 'forum', $lang->def('_FORUM'))
             . '<div class="std_block">'
-            . (use1GovBranding()
+            . (useNewUi()
                 ? ogForumConfirmUi('Delete this forum?', '<p class="og-confirm__subject">' . $title . '</p>' . ($text !== '' ? '<div class="og-confirm__excerpt">' . $text . '</div>' : ''), true,
                     'index.php?modname=forum&amp;op=delforum&amp;idForum=' . (int) $_GET['idForum'] . '&amp;confirm=1', 'index.php?modname=forum&amp;op=forum',
                     'Delete forum', 'All its discussions and messages are deleted too. This cannot be undone.')
@@ -1043,7 +1043,7 @@ function thread()
     $id_forum = importVar('idForum', true, 0);
     $ord = importVar('ord');
     $jump_url = 'index.php?modname=forum&amp;op=thread&amp;idForum=' . $id_forum;
-    $og = use1GovBranding();
+    $og = useNewUi();
     $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $all_read = importVar('allread', true, 0);
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
@@ -1604,7 +1604,7 @@ function addthread()
         }
     }
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (form_forum -> insthread), field and button names as below
         $og_notice = (false === $moderate && (int) $maxThreads > 0 && isset($remainingThreadsString))
             ? '<p class="og-forum-form__notice' . ($canInsert ? '' : ' is-blocked') . '"><i data-lucide="info" aria-hidden="true"></i>' . ogForumE($remainingThreadsString) . '</p>' : '';
@@ -1923,7 +1923,7 @@ function modthread()
 	WHERE idForum = '" . $id_forum . "'";
     [$forum_title, $locked_f] = sql_fetch_row(sql_query($forum_query));
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (form_forum -> upthread) and hidden search/ini/idThread fields as below
         $GLOBALS['page']->add(ogForumFormPage([
             'title' => 'Edit discussion',
@@ -2198,7 +2198,7 @@ function delthread()
             . Form::getHidden('idThread', 'idThread', $id_thread)
             . Form::getHidden('search', 'search', (isset($_GET['search']) ? '1' : '0'))
             . Form::getHidden('ini', 'ini', importVar('ini'))
-            . (use1GovBranding()
+            . (useNewUi()
                 ? ogForumConfirmUi('Delete this discussion?', '<p class="og-confirm__subject">' . $thread_title . '</p>', false, 'confirm', 'undo',
                     'Delete discussion', 'All its messages and attachments are deleted too. This cannot be undone.')
                 : getDeleteUi(
@@ -2269,7 +2269,7 @@ function message()
 
     $lang = Tangerine365Language::createInstance('forum', 'lms');
     $id_thread = importVar('idThread', true, 0);
-    $og = use1GovBranding();
+    $og = useNewUi();
 
     $sema_perm = checkPerm('sema', true);
     $moderate = checkPerm('moderate', true);
@@ -3096,7 +3096,7 @@ function addmessage()
         'index.php?modname=forum&amp;op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini => $thread_title,
         $lang->def('_REPLY'),
     ];
-    if (($erased_t || $locked_t) && !$mod_perm && !$moderate && use1GovBranding()) {
+    if (($erased_t || $locked_t) && !$mod_perm && !$moderate && useNewUi()) {
         $GLOBALS['page']->add(getContentHeader('Reply', [], strip_tags((string) $thread_title))
             . '<div class="std_block og-forum">' . ogForumEmpty('lock', 'This discussion is closed', $lang->def('_CANNOTENTER'),
                 '<a class="btn btn-default" href="index.php?modname=forum&amp;op=message&amp;idThread=' . $id_thread . '&amp;ini=' . (int) $ini . '">Back to the discussion</a>') . '</div>', 'content');
@@ -3133,7 +3133,7 @@ function addmessage()
         $writtenby = '';
     }
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (form_forum -> insmessage), hidden idThread/idMessage/ini and quote prefill as below
         $og_quote = !empty($id_message);
         $GLOBALS['page']->add(ogForumFormPage([
@@ -3393,7 +3393,7 @@ function modmessage()
         return;
     }
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same form (form_forum -> upmessage) and hidden idMessage/ini as below
         $GLOBALS['page']->add(ogForumFormPage([
             'title' => 'Edit message',
@@ -3645,7 +3645,7 @@ function delmessage()
             . Form::openForm('del_thread', 'index.php?modname=forum&amp;op=delmessage')
             . Form::getHidden('idMessage', 'idMessage', $id_message)
             . Form::getHidden('ini', 'ini', $ini)
-            . (use1GovBranding()
+            . (useNewUi()
                 ? ogForumConfirmUi('Delete this message?', '<p class="og-confirm__subject">' . $title . '</p>' . (trim(strip_tags((string) $textof)) !== '' ? '<div class="og-confirm__excerpt">' . $textof . '</div>' : ''), false, 'confirm', 'undo',
                     'Delete message', 'Its attachment is deleted too; replies to it are kept. If it is the only message, the discussion is deleted. This cannot be undone.')
                 : getDeleteUi(
@@ -3684,7 +3684,7 @@ function viewprofile()
 
     $profile = new LmsUserProfile($idst_user);
     $profile->init('profile', 'framework', 'modname=forum&op=viewprofile&idMessage=' . $id_message . '&ini=' . $ini, 'ap');
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: the breadcrumb leads back to the discussion (the profile page used Settings / User Management crumbs,
         // the latter an admin link) and replaces the "<< Back" link
         $og_thread = (int) $id_thread;
@@ -3700,7 +3700,7 @@ function viewprofile()
 
         . $profile->getHead()
 
-        . (use1GovBranding() ? '' : forumBackUrl())
+        . (useNewUi() ? '' : forumBackUrl())
 
         . $profile->performAction()
         . $profile->getFooter(), 'content');
@@ -3774,7 +3774,7 @@ function forumsearch()
     while (list($id_f) = sql_fetch_row($re_forum)) {
         $forums[] = $id_f;
     }
-    if (empty($forums) && use1GovBranding()) {
+    if (empty($forums) && useNewUi()) {
         // no forum the user can open: say so instead of running the search with an empty IN ()
         $GLOBALS['page']->add(getContentHeader('Search results', [], 'Course forum')
             . '<div class="std_block og-forum">' . ogForumEmpty('search-x', 'There are no forums to search', $lang->def('_NO_PLACEFORSEARCH'),
@@ -3859,7 +3859,7 @@ function forumsearch()
         $authors_names = &$acl_man->getUsers($last_authors);
     }
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: same query, ordering, paging and permissions; discussion-list rows; safe highlight
         $og_arg = stripslashes((string) $search_arg); // request input arrives slash-escaped (kept for the SQL above)
         $og_forum_names = [];
@@ -4145,7 +4145,7 @@ function forumsearchmessage()
     while (list($id_u, $level_u, $num_post_a) = sql_fetch_row($re_num_post)) {
         $authors_info[$id_u] = ['num_post' => $num_post_a, 'level' => $level_name[$level_u]];
     }
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: the matching discussion as message cards. Same links and conditions as the legacy actions
         // below; the title highlight is escaped (the legacy preg_replace($search_arg, …) blanked titles and text).
         $og_arg = stripslashes((string) $search_arg);
@@ -4667,7 +4667,7 @@ function moveThread($id_thread, $id_forum)
         $GLOBALS['page']->add(
             getTitleArea($lang->def('_MOVE'), 'forum')
             . '<div class="std_block">'
-            . (use1GovBranding()
+            . (useNewUi()
                 ? ogForumConfirmUi('Move this discussion?', '<p class="og-confirm__subject">' . $title . '</p><p class="og-confirm__move"><span>' . $from_forum . '</span> <i data-lucide="arrow-right" aria-hidden="true"></i> <span>' . $to_forum . '</span></p>', true,
                     'index.php?modname=forum&amp;op=movethread&amp;new_forum=' . $id_new_forum . '&amp;id_thread=' . $id_thread . '&amp;id_forum=' . $id_forum . '&amp;confirm=1',
                     'index.php?modname=forum&amp;op=movethread&amp;id_forum=' . $id_forum . '&amp;confirm=0',

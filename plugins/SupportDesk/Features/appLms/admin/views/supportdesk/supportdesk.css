@@ -420,13 +420,13 @@
 
 .supportdesk-actions a:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary) !important;
+    color: var(--theme-primary-text, var(--color-primary)) !important;
     background: color-mix(in srgb, var(--color-primary) 8%, white);
 }
 
 .supportdesk-actions a:hover svg,
 .supportdesk-actions a:hover i {
-    color: var(--color-primary) !important;
+    color: var(--theme-primary-text, var(--color-primary)) !important;
     stroke: var(--color-primary) !important;
 }
 
@@ -437,7 +437,7 @@
             color-mix(in srgb, var(--color-primary) 82%, black)
     );
     border-color: color-mix(in srgb, var(--color-primary) 82%, black);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
@@ -453,7 +453,7 @@
             color-mix(in srgb, var(--color-primary) 96%, white),
             color-mix(in srgb, var(--color-primary) 88%, black)
     );
-    color: #fff;
+    color: var(--color-primary-text, #fff);
 }
 
 .supportdesk-ticket-list {
@@ -616,7 +616,7 @@
             color-mix(in srgb, var(--color-primary) 82%, black)
     );
     border: 0;
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .04em;

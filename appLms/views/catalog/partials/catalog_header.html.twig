@@ -52,14 +52,6 @@
         display: block;
     }
 
-    #toTop {
-        position: fixed;
-        bottom: 60px;
-        right: 30px;
-        cursor: pointer;
-        display: none;
-
-    }
     #courseTypeLabel{
         color:white;
     }
@@ -103,27 +95,12 @@
 
 
     $(document).ready(function () {
-        $('body').append('<div id="toTop" class="forma-button"><i data-lucide="chevron-up"></i>{{ Lang_translate('_BACKTOTOP', 'faq') }}</div>');
-        if (window.lucide) {
-            window.lucide.createIcons({root: document.getElementById('toTop')});
-        }
-        $(window).scroll(function () {
-            if ($(this).scrollTop() != 0) {
-                $('#toTop').fadeIn();
-            } else {
-                $('#toTop').fadeOut();
-            }
-        });
-        $('#toTop').click(function () {
-            $("html, body").animate({scrollTop: 0}, 1000);
-            return false;
-        });
 
 
         $("select#typeCourse").val(getCurrentTypeCourse())
 
         {# 1Gov: custom/1gov/js/1gov-catalog.js binds the type select and search instead. #}
-        {% if not Util_use1GovBranding() %}
+        {% if not Util_useNewUi() %}
         $('#typeCourse').change(function () {
             setCookie('catalog[' + current_catalogue + '].type_course', this.value, 60);
             callAjaxCatalog(getCookie('id_current_category'))
@@ -176,7 +153,7 @@
 
 <div class="middlearea_container middlearea_container--margintop-small">
 
-{% if Util_use1GovBranding() %}
+{% if Util_useNewUi() %}
     {# 1Gov (Gov Knowledge learner design, page 3): page header with shortcuts, then one
        filter card holding the catalogue tabs (only with two or more catalogues) and the
        filter row. Control IDs are unchanged, so getCurrentTypeCourse() and

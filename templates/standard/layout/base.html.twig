@@ -38,7 +38,7 @@
     {% if Util_getTourDriver() == 'enjoyhint' %}
         <script type="text/javascript" src="{{ Layout_getPath() }}script/enjoyhint-enhancements.js?v={{ Template_getVersion() }}"></script>
     {% endif %}
-    <script type="text/javascript" src="{{ Layout_getPath() }}script/tours.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/tours.js?v={{ Template_getFileVersion('script/tours.js') }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/lucide.min.js?v={{ Template_getVersion() }}" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -143,12 +143,12 @@
         <style>:root { --onegov-header-height: 3.25rem; }</style>
     {% endif %}
 
-    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/theme.css?v={{ Template_getVersion() }}"/>
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/theme.css?v={{ Template_getFileVersion('static/theme.css') }}"/>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/theme.js?v={{ Template_getVersion() }}"></script>
     {% include 'partials/onegov_theme_assets.html.twig' %}
 
 </head>
-<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}{% if Util_use1GovBranding() %} theme-1gov{% endif %}">
+<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}{% if Util_useNewUi() %} og-ui{% endif %}{% if Util_use1GovBranding() %} theme-1gov{% endif %}">
 <script>
     if (window.FormaTheme && (
         document.body.classList.contains('light-skin') ||

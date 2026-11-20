@@ -155,7 +155,7 @@ overflow-x: auto;
 }*/
 
 .g-dashboard__section .item .item-value {
-  color: var(--color-primary);
+  color: var(--theme-primary-text, var(--color-primary));
     font-size: 30px;
     font-weight: 700;
 }
@@ -186,7 +186,7 @@ overflow-x: auto;
 }
 
 .g-dashboard__header .g-dashboard__date span {
-  color: #ffffff;
+  color: var(--color-primary-text, #ffffff);
   font-size: 36px;
   font-weight: 300;
   background-color: var(--color-primary);
@@ -228,13 +228,13 @@ overflow-x: auto;
   width: 100% !important;
   border: 0 !important;
   border-bottom: 4px solid var(--color-primary) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   background-color: unset !important;
   text-decoration:none !important;
 }
 
 .nav.nav-tabs.g-nav-tabs li a:focus {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 .nav.nav-tabs.g-nav-tabs li.active > a:hover {
   background-color: unset !important;
@@ -242,7 +242,7 @@ overflow-x: auto;
 
 .nav.nav-tabs.g-nav-tabs li a:hover {
   background-color: unset !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 .tab-content.g-tab-content {
@@ -363,7 +363,7 @@ overflow-x: auto;
 .insert-label{
   padding: 3px 10px !important;
   text-decoration: none !important;
-  color: white !important;
+  color: var(--color-primary-text, white) !important;
   background-color: var(--color-primary) !important;
 }
 
@@ -400,7 +400,7 @@ overflow-x: auto;
   border: none;
   border-radius: 50%;
   background-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-text, #fff);
   font-size: 20px;
   text-align: center;
   line-height: 50px;
@@ -441,7 +441,7 @@ overflow-x: auto;
   padding: 10px 20px;
   margin: 0;
   background-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-primary-text, #fff);
 }
 
 .notificationHeader h2 {
@@ -498,7 +498,7 @@ overflow-x: auto;
 .tiga-title,
 .tiga-dialog .tiga-title{
   font-size: 2.5rem;
-  color: var(--color-primary);
+  color: var(--theme-primary-text, var(--color-primary));
 }
 
 .options-label {
@@ -539,7 +539,7 @@ a.tiga-quick-link{
 
 .tiga-quick-link:hover,
 a.tiga-quick-link:hover{
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     text-decoration: none !important;
 }
 
@@ -841,11 +841,11 @@ a.tiga-quick-link:hover{
   font-size: 12pt;
   font-weight: 900;
   margin-bottom: 10px;
-  color: var(--color-primary);
+  color: var(--theme-primary-text, var(--color-primary));
 }
 .tiga-popup-title{
   flex-grow: 1;
-  color: var(--color-primary);
+  color: var(--theme-primary-text, var(--color-primary));
   font-size: 12pt;
   font-weight: 900;
   margin-top: 0 !important;
@@ -858,7 +858,7 @@ a.tiga-quick-link:hover{
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  color: var(--color-primary);
+  color: var(--theme-primary-text, var(--color-primary));
   margin-left: auto;
 }
 

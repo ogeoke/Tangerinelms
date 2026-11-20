@@ -70,7 +70,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
         $data['courses'] = $this->getCourses();
         $data['isAdmin'] = isadmin();
 
-        if (is1Gov() && $data['courses']) {
+        if (useNewUi() && $data['courses']) {
             // progress and time per card for the 1Gov course cards; bounded by the block's course count
             require_once _lms_ . '/lib/lib.onegov_learner.php';
             // ponytail: progress costs a few queries per course, so the cards stop at 12; "View All" opens My Courses

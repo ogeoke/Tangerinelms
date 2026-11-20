@@ -23,23 +23,23 @@ $this->widget('table', [
             'label' => Lang::t('_CLASSROOM', 'lms'),
             'sortable' => true, ],
         ['key' => 'classroom_schedule',
-            'label' => '<span class="ico-sprite subs_wait"><span>' . Lang::t('_SCHEDULE', 'standard') . '</span></span>',
+            'label' => '<span title="' . Lang::t('_SCHEDULE', 'standard') . '"><i data-lucide="alarm-clock"></i><span class="screenreader">' . Lang::t('_SCHEDULE', 'standard') . '</span></span>',
             'formatter' => 'Schedule.SchedFormatter',
             'className' => 'img-cell', ],
         ['key' => 'classroom_mod',
-            'label' => '<span class="ico-sprite subs_mod"><span>' . Lang::t('_MOD', 'standard') . '</span></span>',
+            'label' => '<span title="' . Lang::t('_MOD', 'standard') . '"><i data-lucide="pencil"></i><span class="screenreader">' . Lang::t('_MOD', 'standard') . '</span></span>',
             'formatter' => 'Classroom.modFormatter',
             'className' => 'img-cell', ],
         ['key' => 'classroom_del',
-            'label' => '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>',
+            'label' => '<span title="' . Lang::t('_DEL', 'standard') . '"><i data-lucide="trash-2"></i><span class="screenreader">' . Lang::t('_DEL', 'standard') . '</span></span>',
             'formatter' => 'stdDelete',
             'className' => 'img-cell', ],
     ],
     'fields' => ['id_classroom', 'classroom', 'classroom_mod', 'classroom_del'],
     'delDisplayField' => 'classroom',
     'rel_actions' => [
-        '<a id="addclassroom_top" href="' . $_add_url . '" class="ico-wt-sprite subs_add" title="' . Lang::t('_ADD', 'standard') . '"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
-        '<a id="addclassroom_bottom" href="' . $_add_url . '" class="ico-wt-sprite subs_add" title="' . Lang::t('_ADD', 'standard') . '"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+        '<a id="addclassroom_top" href="' . $_add_url . '" title="' . Lang::t('_ADD', 'standard') . '"><i data-lucide="file-plus-2"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+        '<a id="addclassroom_bottom" href="' . $_add_url . '" title="' . Lang::t('_ADD', 'standard') . '"><i data-lucide="file-plus-2"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
     ],
 ]);
 
@@ -49,19 +49,19 @@ echo getBackUi('index.php?r=alms/location/show', Lang::t('_BACK'));
 <script type="text/javascript">
 
 var Classroom = {
-	modFormatter: function(elLiner, oRecord, oColumn, oData) {
-		var id = oRecord.getData("id_classroom");
-		elLiner.innerHTML = '<a href="index.php?r=alms/location/updateClassroom&amp;id_classroom='+id+'" '
-			+'class="ico-sprite subs_mod" title="<?php echo Lang::t('_MOD', 'standard'); ?>">'
-			+'<span><?php echo Lang::t('_MOD', 'standard'); ?></span></a>';}
-};	
+    modFormatter: function(elLiner, oRecord, oColumn, oData) {
+        var id = oRecord.getData("id_classroom");
+        elLiner.innerHTML = '<a href="index.php?r=alms/location/updateClassroom&amp;id_classroom='+id+'" '
+            +'title="<?php echo Lang::t('_MOD', 'standard'); ?>">'
+            +'<i data-lucide="pencil"></i><span class="screenreader"><?php echo Lang::t('_MOD', 'standard'); ?></span></a>';}
+};
 
 var Schedule = {
-	SchedFormatter: function(elLiner, oRecord, oColumn, oData) {
-		var id = oRecord.getData("id_classroom");
-		elLiner.innerHTML = '<a href="index.php?r=alms/location/show_calendar&amp;id_classroom='+id+'" '
-			+'class="ico-sprite subs_wait" title="<?php echo Lang::t('_SCHEDULE', 'standard'); ?>">'
-			+'<span><?php echo Lang::t('_SCHEDULE', 'standard'); ?></span></a>';}
+    SchedFormatter: function(elLiner, oRecord, oColumn, oData) {
+        var id = oRecord.getData("id_classroom");
+        elLiner.innerHTML = '<a href="index.php?r=alms/location/show_calendar&amp;id_classroom='+id+'" '
+            +'title="<?php echo Lang::t('_SCHEDULE', 'standard'); ?>">'
+            +'<i data-lucide="alarm-clock"></i><span class="screenreader"><?php echo Lang::t('_SCHEDULE', 'standard'); ?></span></a>';}
 
 };
 

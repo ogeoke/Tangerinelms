@@ -33,7 +33,7 @@ function organization_property(&$treeView, $idItem)
     require_once _base_ . '/lib/lib.form.php';
     $form = new Form();
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: which object these properties belong to, and the way back (the form below is unchanged)
         $ogFolder = $treeView->tdb->getFolderById($idItem);
         if ($ogFolder) {
@@ -101,7 +101,7 @@ function organization_property_prereqisites(&$treeView, $idItem, &$form, &$lang)
     $treeView->selector_mode = true;
     $treeView->simple_selector = true;
     $treeView->itemDisabled = [$idItem];
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: every folder's contents are sent so 1gov-theme.js opens and closes folders in the page (no submit,
         // ticks untouched); without the script the toggles still submit and work as before.
         $openAll = function ($id) use (&$openAll, $treeView) {

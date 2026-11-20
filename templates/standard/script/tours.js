@@ -91,6 +91,12 @@
     const menuEntry = (selector) => () => {
         const el = document.querySelector(selector);
         if (!el) return null;
+        // grouped menus (Courses, Achievements): open the closed group so the item can be shown
+        for (let group = el.closest('li.treeview:not(.menu-open)'); group; group = group.parentElement.closest('li.treeview:not(.menu-open)')) {
+            group.classList.add('menu-open');
+            const sub = group.querySelector(':scope > .treeview-menu');
+            if (sub) sub.style.display = 'block';
+        }
         const li = el.closest('li');
         return li && getComputedStyle(li).display === 'none' ? null : el;
     };

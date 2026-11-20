@@ -89,7 +89,7 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 
 <link rel="shortcut icon" href="{{ Layout_getAppLogo('favicon') }}">
 
-{% if Util_use1GovBranding() %}
+{% if Util_useNewUi() %}
 {# 1Gov My Courses (Gov Knowledge learner design, page 2): the same data and course cards, in panels #}
 <div id='container' class="og-mycourses">
 	{% if recentlyViewedCourses is not empty %}
@@ -107,14 +107,12 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 					{% set courseUrl = 'index.php?modname=course&op=aula&idCourse=' ~ course.idCourse %}
 					{% set progress = course.stats.perc_completed|default(0) %}
 					{% set summary = (course.box_description|striptags|trim) ?: (course.description|striptags|trim) ?: 'Learn key processes, requirements, and best practices for this course.' %}{# same fallback as partials/course-card.html.twig #}
-					{# Format::dateDistance returns a plain date for older visits; the controller still appends " ago" #}
-					{% set lastViewed = course.last_viewed matches '/\\d{2}[-\\/.]\\d{2}[-\\/.]\\d{4}/' ? course.last_viewed|replace({' ago': ''}) : course.last_viewed %}
 					<article class="og-recent__card" data-course-id="{{ course.idCourse }}">
 						<div class="og-recent__inner">{# laid out by the card's own width (1gov-learner.css) #}
 						<div class="og-recent__thumb og-recent__thumb--{{ loop.index0 % 4 }}">
 							{# course logo, or the platform's default course image (CourseLms::getCourseParsedData), as on the course cards #}
 							{% if course.img_course %}<img src="{{ course.img_course }}" alt="" loading="lazy">{% else %}<i data-lucide="book-open" aria-hidden="true"></i>{% endif %}
-							{% if lastViewed %}<p class="og-recent__when" title="Last viewed {{ lastViewed }}"><i data-lucide="clock" aria-hidden="true"></i><span>Last viewed {{ lastViewed }}</span></p>{% endif %}
+							{% if course.last_viewed %}<p class="og-recent__when" title="Last viewed {{ course.last_viewed }}"><i data-lucide="clock" aria-hidden="true"></i><span>Last viewed {{ course.last_viewed }}</span></p>{% endif %}
 						</div>
 						<div class="og-recent__info">
 							<h3 class="og-recent__title" title="{{ course.name }}">

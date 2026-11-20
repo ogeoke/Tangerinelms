@@ -116,7 +116,7 @@ class CatalogLmsController extends LmsController
         ]);
 
         // 1Gov catalogue tabs: course count on the active tab (same query as the paged list, unfiltered)
-        if (count($user_catalogue) > 1 && function_exists('is1Gov') && is1Gov()) {
+        if (count($user_catalogue) > 1 && useNewUi()) {
             $data['og_catalogue_total'] = $this->model->getCatalogCoursePage('', $starting_catalogue, 0, '', 1, 1)['total'];
         }
 
@@ -136,7 +136,7 @@ class CatalogLmsController extends LmsController
         // 1Gov: the catalogue asks for one page at a time (custom/1gov/js/1gov-catalog.js
         // sends `page`); everyone else, and any request without `page`, keeps the full list.
         $page = Tangerine365\lib\Get::req('page', DOTY_INT, 0);
-        if ($page > 0 && function_exists('is1Gov') && is1Gov()) {
+        if ($page > 0 && useNewUi()) {
             $result = $this->model->getCatalogCoursePage($typeCourse, $id_catalogue, $id_category, $filter_text, $page, self::ONEGOV_PAGE_SIZE);
 
             $data = array_merge($this->getBaseData(), [

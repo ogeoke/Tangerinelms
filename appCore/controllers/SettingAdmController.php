@@ -569,6 +569,9 @@ class SettingAdmController extends AdmController
     public function bulkimport()
     {
         $templateArr = $this->getBulkImportTemplates();
+        if (is1Gov()) {
+            unset($templateArr['questionsfeedback'], $templateArr['questionsnofeedback']);
+        }
 
         foreach ($templateArr as $key => &$template) {
             $template['download_url'] = 'index.php?r=adm/setting/downloadbulkimporttemplate&template=' . rawurlencode($key);

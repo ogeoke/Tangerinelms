@@ -83,7 +83,7 @@ class MessageModule implements Accessible
 
     private function isOneGovMailbox(): bool
     {
-        return $this->mvc_urls && class_exists('Layout') && Layout::use1GovBranding();
+        return $this->mvc_urls && class_exists('Layout') && Layout::useNewUi();
     }
 
     private function isMessageAdmin(): bool

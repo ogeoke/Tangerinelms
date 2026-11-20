@@ -445,6 +445,9 @@ class Course_Manager
 
                 default:
             }
+        } elseif (useNewUi() && $active_tab === 'tab_course' && $old_tab === 'tab_course') {
+            // 1Gov: an expand, collapse or category click keeps the Courses tab, so the tree state has to be read here too
+            $this->course_selector->parseForState($_POST);
         }
 
         switch ($active_tab) {

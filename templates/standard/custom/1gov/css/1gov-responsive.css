@@ -1,64 +1,64 @@
 /*
  * 1Gov responsive rules. Breakpoints follow the shell's existing 992px drawer
  * switch (base.html.twig syncSidebarState) and Tailwind's 768/640px steps.
- * All selectors are scoped to .theme-1gov.
+ * All selectors are scoped to .og-ui.
  */
 
 /* Below 992px the module sidebar becomes an off-canvas drawer. The legacy
  * shell sizes that drawer at 270px, so the width tokens it translates by
  * must match or part of the closed drawer stays on screen. */
 @media (max-width: 991.98px) {
-  body.theme-1gov {
+  body.og-ui {
     --og-sidebar-w: var(--og-sidebar-w-mobile);
   }
 
-  body.theme-1gov .content-header {
+  body.og-ui .content-header {
     margin-bottom: 0.75rem;
   }
 }
 
 @media (max-width: 767.98px) {
-  body.theme-1gov section.content,
-  body.theme-1gov .content-wrapper > .container-full > .content {
+  body.og-ui section.content,
+  body.og-ui .content-wrapper > .container-full > .content {
     padding: 0.75rem;
   }
 
-  body.theme-1gov .dashboard-welcome h2 {
+  body.og-ui .dashboard-welcome h2 {
     font-size: var(--og-text-lg);
   }
 
   /* Tables scroll inside their panel instead of widening the page. */
-  body.theme-1gov :is(.table-responsive, .yui-dt, .dataTables_wrapper) {
+  body.og-ui :is(.table-responsive, .yui-dt, .dataTables_wrapper) {
     overflow-x: auto;
   }
 
-  body.theme-1gov .table-container-over,
-  body.theme-1gov .table-container-below {
+  body.og-ui .table-container-over,
+  body.og-ui .table-container-below {
     align-items: flex-start;
   }
 
-  body.theme-1gov .slider-menu-static {
+  body.og-ui .slider-menu-static {
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  body.theme-1gov .section-coourse__nav-bar {
+  body.og-ui .section-coourse__nav-bar {
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 }
 
 @media (max-width: 639.98px) {
-  body.theme-1gov .modal-dialog {
+  body.og-ui .modal-dialog {
     margin: 0.5rem;
   }
 
-  body.theme-1gov .modal-footer {
+  body.og-ui .modal-footer {
     flex-direction: column-reverse;
     align-items: stretch;
   }
 
-  body.theme-1gov .modal-footer > .btn {
+  body.og-ui .modal-footer > .btn {
     width: 100%;
   }
 }

@@ -87,7 +87,7 @@ final class OpenBadgesService
     /** The Achievement of a badge of this tenant, or null. */
     public function achievement(int $badgeId, bool $withContext = false): ?array
     {
-        $b = $this->db->selectOne('SELECT id, name, description, rarity, image_path, criteria_type FROM {badges} WHERE {tenant} AND id = :id', ['id' => $badgeId]);
+        $b = $this->db->selectOne('SELECT id, name, description, rarity, icon, image_path, criteria_type FROM {badges} WHERE {tenant} AND id = :id', ['id' => $badgeId]);
         if ($b === null) {
             return null;
         }
@@ -106,7 +106,7 @@ final class OpenBadgesService
             'criteria' => ['narrative' => $narrative],
             'creator' => $this->issuerProfile(),
         ];
-        $image = $this->emblemUrl((int)$b['id'], (string)$b['name'], (string)($b['rarity'] ?? ''), $b['image_path'] ?? null);
+        $image = $this->emblemUrl((int)$b['id'], (string)$b['name'], (string)($b['rarity'] ?? ''), (string)($b['icon'] ?? ''), $b['image_path'] ?? null);
         if ($image !== null) {
             $out['image'] = ['id' => $image, 'type' => 'Image', 'caption' => (string)$b['name']];
         }
@@ -229,11 +229,11 @@ final class OpenBadgesService
     /** The badge's square image with the credential baked in (PNG), or null when the image cannot be made. */
     public function bakedPng(int $badgeId, string $jwt): ?string
     {
-        $b = $this->db->selectOne('SELECT name, rarity, image_path FROM {badges} WHERE {tenant} AND id = :id', ['id' => $badgeId]);
+        $b = $this->db->selectOne('SELECT name, rarity, icon, image_path FROM {badges} WHERE {tenant} AND id = :id', ['id' => $badgeId]);
         if ($b === null) {
             return null;
         }
-        $path = BadgeShareImage::forTenant($this->db->scope()->tenantId())->ensureEmblem($badgeId, (string)$b['name'], BadgeOptions::tone($b['rarity'] ?? null), $b['image_path'] ?? null);
+        $path = BadgeShareImage::forTenant($this->db->scope()->tenantId())->ensureEmblem($badgeId, (string)$b['name'], BadgeOptions::tone($b['rarity'] ?? null), (string)($b['icon'] ?? ''), $b['image_path'] ?? null);
         $png = $path === null ? false : @file_get_contents(_files_ . $path);
         return $png === false ? null : PngBaker::bake($png, $jwt);
     }
@@ -257,10 +257,10 @@ final class OpenBadgesService
 
     // ------------------------------------------------------------------ helpers
 
-    private function emblemUrl(int $badgeId, string $name, string $rarity, ?string $imagePath): ?string
+    private function emblemUrl(int $badgeId, string $name, string $rarity, string $icon, ?string $imagePath): ?string
     {
         $tenantId = $this->db->scope()->tenantId();
-        $path = BadgeShareImage::forTenant($tenantId)->ensureEmblem($badgeId, $name, BadgeOptions::tone($rarity !== '' ? $rarity : null), $imagePath);
+        $path = BadgeShareImage::forTenant($tenantId)->ensureEmblem($badgeId, $name, BadgeOptions::tone($rarity !== '' ? $rarity : null), $icon, $imagePath);
         if ($path === null) {
             return null;
         }

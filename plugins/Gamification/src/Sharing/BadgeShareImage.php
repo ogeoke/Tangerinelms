@@ -6,7 +6,7 @@ use Plugin\Gamification\Services\BadgeArtworkStorage;
 
 /**
  * The picture a shared badge link shows on LinkedIn, X, Facebook and WhatsApp: a 1200x630 PNG (the size they all
- * expect) with the badge's emblem - its artwork when it has one, else a star on its rarity colour - "Badge earned",
+ * expect) with the badge's emblem - its artwork when it has one, else its icon on its rarity colour - "Badge earned",
  * the badge's name and the issuer. It never shows the learner: the post itself comes from them.
  *
  * Made once per link with GD and kept as a static file next to the badge artwork
@@ -50,7 +50,7 @@ final class BadgeShareImage
      * Makes the picture for a link when it does not exist yet. False when GD or its fonts are missing; the page then
      * simply has no picture.
      *
-     * @param array{token: string, badge: string, tone: string, image_path: ?string} $view BadgeShareService::publicView()
+     * @param array{token: string, badge: string, tone: string, icon: string, image_path: ?string} $view BadgeShareService::publicView()
      */
     public function ensure(array $view, string $issuer): bool
     {
@@ -79,14 +79,14 @@ final class BadgeShareImage
         imagefilledrectangle($img, 0, 0, 470, self::HEIGHT, $tint);
         imagefilledrectangle($img, 0, self::HEIGHT - 14, self::WIDTH, self::HEIGHT, $tone);
 
-        // the emblem: a ring in the badge's colour holding its artwork, or a white star
+        // the emblem: a ring in the badge's colour holding its artwork, or its icon in white
         $cx = 235;
         $cy = 300;
         imagefilledellipse($img, $cx, $cy, 330, 330, $tone);
         imagefilledellipse($img, $cx, $cy, 290, 290, $white);
         imagefilledellipse($img, $cx, $cy, 270, 270, $tone);
         if (!$this->pasteArtwork($img, $view['image_path'] ?? null, $cx, $cy, 200)) {
-            imagefilledpolygon($img, self::star($cx, $cy, 92, 38), $white);
+            $this->drawIcon($img, (string)($view['icon'] ?? ''), $cx, $cy, 170, $white);
         }
 
         // the text: what it is, the badge, who issued it
@@ -114,12 +114,13 @@ final class BadgeShareImage
 
     /**
      * The badge itself as a square 600x600 PNG - the emblem and its name - for Open Badges (the Achievement's image,
-     * and the image a credential is baked into). Kept per badge and per look (name, colour, artwork), so a changed
+     * and the image a credential is baked into). Kept per badge and per look (name, colour, icon, artwork), so a changed
      * badge gets a new picture. Returns its path under the files folder, or null when GD or the fonts are missing.
      */
-    public function ensureEmblem(int $badgeId, string $name, string $tone, ?string $imagePath): ?string
+    public function ensureEmblem(int $badgeId, string $name, string $tone, string $icon, ?string $imagePath): ?string
     {
-        $relative = '/appLms/gamification/badges/' . $this->tenantDir . '/ob/badge-' . $badgeId . '-' . substr(sha1($name . '|' . $tone . '|' . $imagePath), 0, 10) . '.png';
+        $look = sha1($name . '|' . $tone . '|' . $icon . '|' . $imagePath);
+        $relative = '/appLms/gamification/badges/' . $this->tenantDir . '/ob/badge-' . $badgeId . '-' . substr($look, 0, 10) . '.png';
         $file = $this->filesRoot . $relative;
         if (is_file($file)) {
             return $relative;
@@ -139,7 +140,7 @@ final class BadgeShareImage
         imagefilledellipse($img, 300, 240, 316, 316, $white);
         imagefilledellipse($img, 300, 240, 294, 294, $color);
         if (!$this->pasteArtwork($img, $imagePath, 300, 240, 220)) {
-            imagefilledpolygon($img, self::star(300, 240, 100, 41), $white);
+            $this->drawIcon($img, $icon, 300, 240, 190, $white);
         }
         $y = 485;
         foreach (array_slice(self::wrap($name, $bold, 34, 540), 0, 2) as $line) {
@@ -184,6 +185,14 @@ final class BadgeShareImage
         imagecopyresampled($img, $src, $cx - intdiv($dw, 2), $cy - intdiv($dh, 2), 0, 0, $dw, $dh, $w, $h);
         imagedestroy($src);
         return true;
+    }
+
+    /** The badge's Lucide icon in white, or a star when the icon is unknown (or its shapes file is missing). */
+    private function drawIcon($img, string $icon, int $cx, int $cy, int $size, int $white): void
+    {
+        if (!IconRenderer::draw($img, $icon, $cx, $cy, $size, [255, 255, 255])) {
+            imagefilledpolygon($img, self::star($cx, $cy, (int)($size * .54), (int)($size * .22)), $white);
+        }
     }
 
     /** The points of a five-pointed star, for imagefilledpolygon. */

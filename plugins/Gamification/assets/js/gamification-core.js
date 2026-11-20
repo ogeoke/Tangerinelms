@@ -276,7 +276,80 @@
         el.addEventListener('focusout', function (event) { if (!el.contains(event.relatedTarget) && !el.matches(':hover')) start(); });
         if (dismissible) el.querySelector('.gmf-toast__close').addEventListener('click', dismiss);
         start();
+        // An earned badge also gets confetti - only in the full (standard) celebration style
+        if (type === 'badge' && style === 'standard') confetti(el);
         return el;
+    }
+
+    // ------------------------------------------------------------- Confetti
+    // A short burst from an element (the badge toast), drawn on a canvas over
+    // the page that ignores the pointer and removes itself after ~2.5 s. Off
+    // when the learner prefers reduced motion.
+    var CONFETTI_COLORS = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#facc15'];
+    function confetti(from) {
+        if (!window.requestAnimationFrame || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext && canvas.getContext('2d');
+        if (!ctx) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.className = 'gmf-confetti';
+        canvas.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(canvas);
+        ctx.scale(dpr, dpr);
+
+        var box = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
+        var ox = box ? box.left + box.width / 2 : w / 2;
+        var oy = box ? box.top + box.height / 2 : h / 3;
+        var accent = window.getComputedStyle(from || document.documentElement).getPropertyValue('--gmf-primary').trim(); // the tenant colour, where the toast sees it
+        var colors = accent ? CONFETTI_COLORS.concat([accent, accent]) : CONFETTI_COLORS;
+        var pieces = [];
+        for (var i = 0; i < 140; i++) {
+            var angle = Math.random() * Math.PI * 2;
+            var speed = 4 + Math.random() * 9;
+            pieces.push({
+                x: ox, y: oy,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 6, // biased upwards, then falls
+                size: 5 + Math.random() * 6,
+                rot: Math.random() * Math.PI,
+                spin: (Math.random() - 0.5) * 0.4,
+                color: colors[i % colors.length],
+                round: Math.random() < 0.3
+            });
+        }
+        var LIFE = 2500;
+        var t0 = null;
+        function frame(now) {
+            if (t0 === null) t0 = now;
+            var age = now - t0;
+            ctx.clearRect(0, 0, w, h);
+            ctx.globalAlpha = age > LIFE - 700 ? Math.max(0, (LIFE - age) / 700) : 1; // fade out at the end
+            pieces.forEach(function (p) {
+                p.vx *= 0.985;
+                p.vy = p.vy * 0.985 + 0.32; // drag and gravity
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.spin;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                if (p.round) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size / 2.4, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                }
+                ctx.restore();
+            });
+            if (age < LIFE) window.requestAnimationFrame(frame); else canvas.remove();
+        }
+        window.requestAnimationFrame(frame);
     }
 
     // Point terminology of the tenant (TerminologyService on the server,
@@ -536,6 +609,7 @@
     window.Gamification.openModal = openModal;
     window.Gamification.closeModal = closeModal;
     window.Gamification.toast = pushToast;
+    window.Gamification.confetti = confetti;
     window.Gamification.setToastPosition = setToastPosition;
     window.Gamification.setCelebrationLevel = setCelebrationLevel;
     window.Gamification.getCelebrationLevel = getCelebrationLevel;

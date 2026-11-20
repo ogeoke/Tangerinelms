@@ -1,4 +1,4 @@
-<?php Tangerine365\lib\Get::title([Lang::t('_WIRE_INFO', 'cart')]); ?>
+<?php echo getContentHeader(Lang::t('_WIRE_INFO', 'cart'), [['label' => 'Courses'], ['label' => Lang::t('_CATALOGUE', 'catalogue'), 'url' => 'index.php?r=lms/catalog/show'], ['label' => Lang::t('_CART', 'cart'), 'url' => 'index.php?r=cart/show'], ['label' => Lang::t('_WIRE_INFO', 'cart')]]); ?>
 
 <div class="std_block">
 	<h3><?php echo Lang::t('_ORDER_NUMBER', 'cart') . ' ' . $transaction_info['id_trans']; ?></h3>

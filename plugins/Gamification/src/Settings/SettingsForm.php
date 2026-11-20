@@ -20,6 +20,8 @@ final class SettingsForm
         'xp_symbol' => 'xp_symbol',
         'show_on_dashboard' => 'show_on_dashboard',
         'show_popups' => 'show_popups',
+        'badge_sharing' => 'badge_sharing',
+        'open_badges' => 'open_badges',
         'modules[leaderboards]' => 'module_leaderboards',
         'modules[challenges]' => 'module_challenges',
         'modules[achievements]' => 'module_achievements',
@@ -122,6 +124,8 @@ final class SettingsForm
             'terminology_presets' => SettingsSchema::TERMINOLOGY_PRESETS,
             'show_on_dashboard' => $s['show_on_dashboard'],
             'show_popups' => $s['show_popups'],
+            'badge_sharing' => $s['badge_sharing'],
+            'open_badges' => $s['open_badges'],
             'modules' => [
                 'leaderboards' => $s['module_leaderboards'], 'challenges' => $s['module_challenges'], 'achievements' => $s['module_achievements'],
                 'streaks' => $s['module_streaks'], 'polls' => $s['module_polls'], 'quizzes' => $s['module_quizzes'], 'notifications' => $s['module_notifications'],

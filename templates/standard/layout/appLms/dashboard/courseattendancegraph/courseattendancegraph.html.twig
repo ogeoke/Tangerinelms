@@ -97,6 +97,7 @@
         courseChart.render();
 
 
+      const hoursTick = function (val) { return val.toFixed(0); };
       var timeSpentChartOptions = {
           series: {{ block.coursesInfo.time_spent_data.series|json_encode|raw }},
           chart: {
@@ -229,10 +230,14 @@
                   }
               },
               yaxis: {
+                  min: 0,
+                  max: 24,
+                  tickAmount: 5,
                   labels: {
                       style: {
                           colors: [chartTheme.textColor]
-                      }
+                      },
+                      formatter: hoursTick,
                   }
               },
               tooltip: {

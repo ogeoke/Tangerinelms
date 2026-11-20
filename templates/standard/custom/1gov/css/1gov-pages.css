@@ -5083,6 +5083,13 @@ body.og-ui table.og-cert-cards .cert-btn.og-cert-primary { border-color: var(--o
 body.og-ui table.og-cert-cards .cert-btn.og-cert-primary:hover,
 body.og-ui table.og-cert-cards .cert-btn.og-cert-primary:focus-visible { color: var(--color-primary-text, #fff); filter: brightness(.95); }
 
+/* the More menu is a popover: nothing between it and the page may clip it. style_override.css sets overflow: hidden on the
+   card table (body.light-skin table.table.display, specificity 0,3,2), and responsive.css makes the DataTables wrapper scroll. */
+body.og-ui table.og-cert-cards.cert-table.display { overflow: visible; }
+body.og-ui .cert-page .cert-card .dataTables_wrapper { overflow: visible; }
+/* the page layout clips at the bottom of its content; the page itself scrolls through html and body */
+body.og-ui .content-wrapper:has(.cert-page),
+body.og-ui .wrapper.lms-layout:has(.cert-page) { overflow: visible; }
 body.og-ui .og-cert-more { position: relative; }
 body.og-ui .og-cert-more > summary { list-style: none; }
 body.og-ui .og-cert-more > summary::-webkit-details-marker { display: none; }

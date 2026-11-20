@@ -34,7 +34,7 @@ function _fncroleSelectorInitEvent() {
 			<?php
             echo Form::getInputGroup(
                  Form::getInputTextfield('search_t', 'fncrole_filter_text_' . $id, 'filter_text', $filter_text, '', 255, 'placeholder="Search Company Roles" ').
-                 (use1GovBranding()
+                 (useNewUi()
                     // 1Gov: the Lucide search icon, same name and value so the search request is unchanged
                     ? '<button type="submit" class="search_b" id="fncrole_filter_set_' . $id . '" name="filter_set" value="' . Lang::t('_SEARCH', 'standard') . '" title="' . Lang::t('_SEARCH', 'standard') . '" aria-label="' . Lang::t('_SEARCH', 'standard') . '"><i data-lucide="search" aria-hidden="true"></i></button>'
                     : Form::getButton('fncrole_filter_set_' . $id, 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b')),

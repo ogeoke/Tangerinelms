@@ -137,7 +137,7 @@ class UserselectorAdmController extends AdmController
 
         // 1Gov: a learning object's access list says which object it is and how to get back to the course's list
         $ogHeader = '';
-        if (use1GovBranding() && $instanceId && in_array($instanceValue, ['organization', 'pubrepo', 'homerepo'], true)) {
+        if (useNewUi() && $instanceId && in_array($instanceValue, ['organization', 'pubrepo', 'homerepo'], true)) {
             $tables = ['organization' => ['%lms_organization', 'idOrg'], 'pubrepo' => ['%lms_repo', 'idRepo'], 'homerepo' => ['%lms_homerepo', 'idRepo']];
             [$table, $key] = $tables[$instanceValue];
             $row = sql_fetch_row(sql_query('SELECT title, objectType FROM ' . $table . ' WHERE ' . $key . ' = ' . (int) $instanceId));
@@ -147,7 +147,7 @@ class UserselectorAdmController extends AdmController
             }
         }
         // 1Gov: the selector's breadcrumb leads back through the pages that opened it, named as those pages name themselves
-        if (use1GovBranding() && $ogHeader === '') {
+        if (useNewUi() && $ogHeader === '') {
             $title = Lang::t('_MULTIUSERSELECTOR_TITLE', 'standard');
             $trail = [
                 'group' => [[Lang::t('_GROUPS', 'admin_directory'), 'index.php?r=adm/groupmanagement/show']],

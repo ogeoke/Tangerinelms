@@ -8,10 +8,14 @@
 (function (window) {
     'use strict';
 
-    var FONT = 'Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    // 1Gov uses Geist and the ECMS green; other instances Inter and their own brand colour (:root --color-primary,
+    // readable here because the stylesheets above this script have loaded).
+    var oneGov = !!(document.currentScript && document.currentScript.getAttribute('data-onegov') === '1');
+    var FONT = (oneGov ? 'Geist' : 'Inter') + ', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    var brand = oneGov ? '' : getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
 
     // ECMS chart palette (--chart-1..5), plus the muted text and border colours.
-    var PALETTE = ['#177248', '#26bf79', '#ec9c13', '#e05269', '#8c4dcb'];
+    var PALETTE = [brand || '#177248', '#26bf79', '#ec9c13', '#e05269', '#8c4dcb'];
 
     // ApexCharts writes font-family inline on every SVG text node, so CSS cannot
     // reach it. Its documented global, window.Apex, supplies defaults that a
@@ -235,7 +239,7 @@
     // and shrink it back once a question is sent.
     function autoGrowWidgetQuestion() {
         var input = document.getElementById('ka-widget-question');
-        if (!input || !document.body.classList.contains('theme-1gov')) {
+        if (!input || !document.body.classList.contains('og-ui')) {
             return;
         }
         var resize = function () {
@@ -1028,7 +1032,11 @@
                     if (!fresh) {
                         throw new Error('tree form missing from response');
                     }
-                    form.innerHTML = fresh.innerHTML;
+                    // move the parsed nodes across rather than re-parsing an HTML string
+                    form.textContent = '';
+                    while (fresh.firstChild) {
+                        form.appendChild(document.adoptNode(fresh.firstChild));
+                    }
                     // scripts inserted with innerHTML do not run, so run them again (the course checkboxes need them)
                     form.querySelectorAll('script').forEach(function (old) {
                         var script = document.createElement('script');
@@ -1054,7 +1062,7 @@
     }
 
     function initLists() {
-        if (!document.body.classList.contains('theme-1gov')) {
+        if (!document.body.classList.contains('og-ui')) {
             return;
         }
         initLoEditPages();

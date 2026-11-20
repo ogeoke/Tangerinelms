@@ -98,7 +98,9 @@ function certificate()
 
     $tb->setColsStyle($type_h);
     $tb->addHead($cont_h);
+    $hasRows = false;
     while (list($id_certificate, $code, $name, $descr) = sql_fetch_row($re_certificate)) {
+        $hasRows = true;
         $title = strip_tags($name);
         $cont = [
             $code,
@@ -139,6 +141,9 @@ function certificate()
         $tb->addBody($cont);
     }
 
+    if (!$hasRows) {
+        $tb->addBodyCustom('<tr><td colspan="' . count($cont_h) . '" class="text-center py-4"><p class="text-muted">' . $lang->def('_NO_CERT_AVAILABLE') . '</p></td></tr>');
+    }
     require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.dialog.php');
     setupHrefDialogBox('a[href*=delcertificate]');
 

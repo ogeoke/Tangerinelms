@@ -280,7 +280,7 @@ function showgrade($return=false)
         ];
         return $output;
     }
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov (Gov Knowledge learner design, page 11): same table and export links, in a panel
         $exports = '';
         foreach (['csv' => 'Export CSV', 'xls' => 'Export XLS', 'pdf' => 'Export PDF'] as $type => $label) {

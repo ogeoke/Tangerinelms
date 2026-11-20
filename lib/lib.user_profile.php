@@ -1509,7 +1509,7 @@ class UserProfileViewer
   
   private function getNewProfileView()
   {
-      if (function_exists('use1GovBranding') && use1GovBranding()) {
+      if (function_exists('useNewUi') && useNewUi()) {
           // 1Gov: complete profile page (lib/lib.onegov_profile.php), same data and edit actions
           require_once _base_ . '/lib/lib.onegov_profile.php';
           // the account may no longer exist (e.g. the author of an old forum post): say so instead of rendering a profile
@@ -1539,7 +1539,7 @@ class UserProfileViewer
       $stats = $this->renderStats();
       $tabs = $this->renderTabs();
       // 1Gov: breadcrumb follows the sidebar group (Settings)
-      $og_up = function_exists('use1GovBranding') && use1GovBranding();
+      $og_up = function_exists('useNewUi') && useNewUi();
       $contentHeader = getContentHeader('User Profile',
         array_merge($og_up ? [['label' => 'Settings']] : [], [['label' => 'User Profile']]));
   
@@ -2942,7 +2942,7 @@ class UserProfileViewer
    */
   public function getUserInfoModUi()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -2957,7 +2957,7 @@ class UserProfileViewer
     $preference = new UserPreferences($this->_user_profile->getIdUser());
 
     $getContentHeader= getContentHeader('Edit Profile', array_merge(
-      function_exists('use1GovBranding') && use1GovBranding() ? [['label' => 'Settings']] : [], [
+      function_exists('useNewUi') && useNewUi() ? [['label' => 'Settings']] : [], [
       ['label' => 'User Profile', 'url' => 'index.php?r=lms/profile/show'],
       ['label' => 'Edit Profile'],
     ]));
@@ -3086,7 +3086,7 @@ class UserProfileViewer
 
   public function getProfileDetailGui()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -3332,7 +3332,7 @@ class UserProfileViewer
    */
   public function getUserPwdModUi()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -3467,7 +3467,7 @@ class UserProfileViewer
 
   public function modAvatarGui()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -3560,7 +3560,7 @@ class UserProfileViewer
 
   public function modUserPolicyGui()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 

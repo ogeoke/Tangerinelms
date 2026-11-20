@@ -14,7 +14,7 @@
 }
 
 .ka-tabs a.is-active {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     border-bottom: 3px solid var(--color-primary);
     font-weight: 700
 }
@@ -128,7 +128,7 @@
 }
 
 .ka-admin-panel header a {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-size: .75rem;
     font-weight: 600;
     text-decoration: none;
@@ -507,7 +507,7 @@
 }
 
 .ka-provider-badge.is-testing {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     background: color-mix(in srgb, var(--color-primary) 10%, white)
 }
 
@@ -851,7 +851,7 @@
     border-color: var(--color-primary);
     border-radius: 12px 4px 12px 12px;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     box-shadow: 0 3px 10px color-mix(in srgb, var(--color-primary) 16%, transparent)
 }
 
@@ -872,7 +872,7 @@
 
 .ka-admin-transcript-sources h3 i {
     margin-right: .25rem;
-    color: var(--color-primary)
+    color: var(--theme-primary-text, var(--color-primary))
 }
 
 .ka-admin-source-card {
@@ -890,7 +890,7 @@
 
 a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     text-decoration: none
 }
 
@@ -1058,7 +1058,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 .ka-conversation-menu:hover, .ka-conversation-menu:focus-visible,
 .ka-restore-action:hover, .ka-restore-action:focus-visible {
     background: #fff;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     outline: 2px solid color-mix(in srgb, var(--color-primary) 20%, transparent)
 }
 
@@ -1133,7 +1133,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 .ka-sidebar nav a.is-active, .ka-sidebar nav a:hover {
     background: color-mix(in srgb, var(--color-primary) 10%, white);
     border-color: color-mix(in srgb, var(--color-primary) 18%, white);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .ka-sidebar nav a > i {
@@ -1163,7 +1163,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     gap: .5rem;
     border-radius: 9px;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     box-shadow: 0 5px 14px color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
@@ -1340,7 +1340,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     height: 40px;
     border: 1px solid color-mix(in srgb, var(--color-primary) 24%, white);
     border-radius: 50%;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     background: color-mix(in srgb, var(--color-primary) 10%, white);
     font-size: 1rem;
 }
@@ -1354,7 +1354,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: .45rem;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -1409,7 +1409,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     place-items: center;
     border-radius: 50%;
     font-size: 1.4rem;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     background: color-mix(in srgb, var(--color-primary) 11%, white);
     border: 1px solid color-mix(in srgb, var(--color-primary) 20%, white);
 }
@@ -1438,7 +1438,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 .ka-starter:hover, .ka-starter:focus-visible {
     border-color: color-mix(in srgb, var(--color-primary) 30%, white);
     background: color-mix(in srgb, var(--color-primary) 6%, white);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     outline: none;
 }
 
@@ -1554,7 +1554,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 .ka-message--user .ka-bubble {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     border-radius: 12px 4px 12px 12px;
     box-shadow: 0 3px 10px color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
@@ -1738,7 +1738,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 
 .ka-sources h4 i {
     margin-right: .25rem;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .ka-source {
@@ -1759,7 +1759,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 .ka-source:hover, .ka-source:focus-visible {
     border-color: color-mix(in srgb, var(--color-primary) 35%, white);
     box-shadow: 0 3px 10px rgba(16, 24, 40, .06);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     text-decoration: none;
     transform: translateY(-1px);
     outline: none;
@@ -1772,7 +1772,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     width: 32px;
     height: 32px;
     border-radius: 7px;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     background: color-mix(in srgb, var(--color-primary) 10%, white);
 }
 
@@ -1871,7 +1871,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 .ka-composer button {
     border: 0;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     cursor: pointer;
     flex: 0 0 40px;
     width: 40px;

@@ -1,4 +1,4 @@
-<?php $kaOneGov = function_exists('use1GovBranding') && use1GovBranding(); ?>
+<?php $kaOneGov = function_exists('useNewUi') && useNewUi(); ?>
 <?php if ($kaOneGov): // 1Gov (Gov Knowledge learner design, page 6) ?>
 <?php echo getContentHeader('Knowledge AI Assistant', [['label' => 'Knowledge AI Assistant']], 'Ask questions grounded in your organization’s Knowledge Repository.', [['label' => 'Browse Knowledge', 'url' => 'index.php?r=lms/knowledgerepo/show', 'class' => 'btn btn-default', 'icon' => '<i data-lucide="database" aria-hidden="true"></i>']]); ?>
 <?php else: ?>

@@ -305,7 +305,7 @@ class Module_Organization extends LmsModule
             if (!$lo) {
                 // an unknown or removed learning object used to end in a fatal error ("... on false", HTTP 500)
                 $back = (isset($_GET['edit']) && $_GET['edit']) ? 'index.php?r=lms/lomanager/show' : 'index.php?r=lms/lo/show';
-                $GLOBALS['page']->add(use1GovBranding()
+                $GLOBALS['page']->add(useNewUi()
                     ? '<div class="og-empty" role="status"><span class="og-empty__icon"><i data-lucide="file-x" aria-hidden="true"></i></span>'
                         . '<p class="og-empty__title">This material is not available</p>'
                         . '<p class="og-empty__text">It may have been removed from the course.</p>'
@@ -332,7 +332,7 @@ class Module_Organization extends LmsModule
                     $back_url
                 );
             } else {
-                if (use1GovBranding()) {
+                if (useNewUi()) {
                     // 1Gov: the prerequisites of this material are not met yet; say so inside the course page (with the
                     // way back) instead of a bare text page. The rule itself is unchanged.
                     $GLOBALS['page']->add('<div class="og-empty" role="status"><span class="og-empty__icon"><i data-lucide="lock" aria-hidden="true"></i></span>'
@@ -464,7 +464,7 @@ class Module_Organization extends LmsModule
             if (!$lo) {
                 // an unknown or removed learning object used to end in a fatal error ("... on false", HTTP 500)
                 $back = (isset($_GET['edit']) && $_GET['edit']) ? 'index.php?r=lms/lomanager/show' : 'index.php?r=lms/lo/show';
-                $GLOBALS['page']->add(use1GovBranding()
+                $GLOBALS['page']->add(useNewUi()
                     ? '<div class="og-empty" role="status"><span class="og-empty__icon"><i data-lucide="file-x" aria-hidden="true"></i></span>'
                         . '<p class="og-empty__title">This material is not available</p>'
                         . '<p class="og-empty__text">It may have been removed from the course.</p>'

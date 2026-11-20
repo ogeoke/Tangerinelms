@@ -809,7 +809,7 @@ class TreeView
                 $rows[$row->id] = $row;
             }
         }
-        if (use1GovBranding() && is_array($this->posTree[0])) {
+        if (useNewUi() && is_array($this->posTree[0])) {
             $this->_pruneTreeToRows($this->posTree[0], $rows);
         }
         $tree = $this->printState();
@@ -838,7 +838,7 @@ class TreeView
         if ($coll !== false) {
             // rows are paired with the tree state by position, so in 1Gov they come in the state's order (posFlat)
             $ordered = $rows;
-            if (use1GovBranding()) {
+            if (useNewUi()) {
                 $ordered = [];
                 foreach ($this->posFlat as $id) {
                     if (isset($rows[$id])) {

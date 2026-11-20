@@ -5,11 +5,11 @@ include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 $certIcon = static function (string $name): string {
     return '<i data-lucide="' . $name . '" aria-hidden="true"></i>';
 };
-$onegov = use1GovBranding();
+$onegov = useNewUi();
 if ($onegov) {
     // 1Gov My Certificates (Gov Knowledge learner design, page 7)
     echo getContentHeader('My Certificates', [['label' => 'Achievements'], ['label' => 'Certificates']], 'View your certificates and download a copy.',
-        [['label' => 'My Skills', 'url' => 'index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse', 'class' => 'btn og-btn-link', 'icon' => $certIcon('badge-check')]]);
+        [['label' => is1Gov() ? 'My Skills' : 'Competences', 'url' => 'index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse', 'class' => 'btn og-btn-link', 'icon' => $certIcon('badge-check')]]);
 } else {
     echo '<div class="cert-head"><h1 class="cert-heading">' . Lang::t('_MY_CERTIFICATE', 'certificate') . '</h1><p class="cert-subtitle">' . Lang::t('_CERT_PAGE_SUBTITLE', 'certificate') . '</p></div>';
 }
@@ -64,13 +64,47 @@ $tabs_header = '<ul class="' . ($onegov ? 'nav og-cert-tabs' : 'nav nav-tabs cer
 
 <script>
 
-// 1Gov: each certificate row is shown as a card (1gov-pages.css .og-cert-cards). Cells get their column name as a
-// label; an empty issue date reads "Not issued yet" and a missing certificate name "Certificate". Data, paging,
-// search and sorting stay with the DataTables feed.
+// New UI: each certificate row is shown as a card (1gov-pages.css .og-cert-cards). Cells get their column name as a
+// label; an empty issue date reads "Not issued yet" and a missing certificate name "Certificate"; dates read
+// "7 Aug 2024" (the stored value, with its time, stays in the title). The download stays a button and the PNG and
+// sharing actions go into one "More" menu. Data, paging, search and sorting stay with the DataTables feed.
+var OG_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2})?)?$/;
+function ogCertDate(td) {
+    var raw = td.textContent.trim(), m = OG_DATE.exec(raw);
+    if (!m) { return; }
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    td.textContent = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    td.title = raw;
+}
+function ogCertMenu(td) {
+    var buttons = td.querySelectorAll('.cert-actions:not(.cert-share) .cert-btn'), share = td.querySelector('.cert-share');
+    if (buttons[0]) { buttons[0].classList.add('og-cert-primary'); }
+    if (buttons.length < 2 && !share) { return; }
+    var more = document.createElement('details');
+    more.className = 'og-cert-more';
+    more.innerHTML = '<summary class="cert-btn" aria-label="More actions"><i data-lucide="ellipsis" aria-hidden="true"></i> More <i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="og-cert-more__menu"></div>';
+    var menu = more.lastChild;
+    [].slice.call(buttons, 1).forEach(function (b) { b.insertAdjacentText('beforeend', ' image'); menu.appendChild(b); }); // "PNG image"
+    if (share) {
+        if (menu.children.length) { menu.appendChild(document.createElement('hr')); }
+        [].slice.call(share.children).forEach(function (b) { menu.appendChild(b); });
+        share.remove();
+    }
+    td.appendChild(more);
+}
 function ogCertCards(tableSel, nameCol) {
     if (!<?php echo $onegov ? 'true' : 'false'; ?>) { return; }
     var table = document.querySelector(tableSel);
     if (!table) { return; }
+    // title and count on one line with the search (moved once; DataTables keeps its handlers)
+    var card = table.closest('.cert-card'), title = card && card.querySelector(':scope > .cert-card-title');
+    var search = card && card.querySelector('.dataTables_filter, .dt-search');
+    if (title && search && !title.parentElement.classList.contains('og-cert-head')) {
+        var head = document.createElement('div');
+        head.className = 'og-cert-head';
+        title.replaceWith(head);
+        head.append(title, search);
+    }
     var labels = [].map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
     table.querySelectorAll('tbody tr').forEach(function (tr) {
         var cells = tr.querySelectorAll('td');
@@ -80,8 +114,27 @@ function ogCertCards(tableSel, nameCol) {
             if (i === 0 && td.textContent.trim() === '') { td.textContent = 'Not issued yet'; td.classList.add('is-muted'); }
             if (i === nameCol && td.textContent.trim() === '') { td.textContent = 'Certificate'; }
             else if (i > 0 && i < cells.length - 1 && td.textContent.trim() === '') { td.textContent = '\u2014'; td.classList.add('is-muted'); }
-            if (i === cells.length - 1) { td.classList.add('og-cert-cards__actions'); }
+            if (i < cells.length - 1 && !td.classList.contains('is-muted')) { ogCertDate(td); }
+            if (i === cells.length - 1) { td.classList.add('og-cert-cards__actions'); ogCertMenu(td); }
         });
+    });
+}
+if (<?php echo $onegov ? 'true' : 'false'; ?>) {
+    // one "More" menu open at a time; a click elsewhere or Escape closes it
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('.og-cert-more[open]').forEach(function (d) { if (!d.contains(e.target)) { d.open = false; } });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') { return; }
+        document.querySelectorAll('.og-cert-more[open]').forEach(function (d) { d.open = false; d.querySelector('summary').focus(); });
+    });
+    // "Copy link" says it worked, then closes the menu
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.og-cert-more [data-copy]');
+        if (!btn) { return; }
+        var label = btn.lastChild, text = label.textContent;
+        label.textContent = ' Link copied';
+        setTimeout(function () { label.textContent = text; var d = btn.closest('details'); if (d) { d.open = false; } }, 1200);
     });
 }
 $("body").on("click", "#pdf_download", function () {
@@ -138,7 +191,7 @@ $(function() {
            if (data && !/^0{4}[-\/]0{2}[-\/]0{2}/.test(data)) {
                var d = new Date(data);
                if (!isNaN(d.getTime()) && d.getFullYear() > 1970) {
-                   return d.toLocaleDateString();
+                   return <?php echo $onegov ? "d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })" : 'd.toLocaleDateString()'; ?>;
                }
            }
            return '';

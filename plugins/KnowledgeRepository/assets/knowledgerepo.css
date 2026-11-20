@@ -749,7 +749,7 @@ a.kr-stat-card:hover {
 
 .kr-category-folder {
     margin-right: 13px;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-size: 16px;
 }
 
@@ -882,7 +882,7 @@ a.kr-stat-card:hover {
 .kr-category-pagination .nav-pages .nav-current {
     border-color: var(--kr-primary, var(--color-primary, #247317));
     background: var(--kr-primary, var(--color-primary, #247317));
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
 }
 
@@ -1135,7 +1135,7 @@ a.kr-stat-card:hover {
     background: #e5f2e4;
     color: #2f7625;
     background: color-mix(in srgb, var(--color-primary) 12%, white);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-size: 13px;
 }
 
@@ -1472,7 +1472,7 @@ a.kr-stat-card:hover {
 .knr-pagination__item--active {
     border-color: var(--kr-primary, var(--color-primary, #247317));
     background: var(--kr-primary, var(--color-primary, #247317));
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
 }
 
@@ -1843,14 +1843,14 @@ a.kr-stat-card:hover {
     margin-top: 12px;
     padding: 8px 14px;
     border-color: var(--color-primary, #247317) !important;
-    color: var(--color-primary, #247317) !important;
+    color: var(--theme-primary-text, var(--color-primary, #247317)) !important;
 }
 
 .knr-related-add:hover,
 .knr-related-add:focus-visible {
     border-color: var(--color-primary, #247317) !important;
     background: var(--color-primary, #247317) !important;
-    color: #fff !important;
+    color: var(--color-primary-text, #fff) !important;
 }
 
 .kr-related-results {
@@ -2110,7 +2110,7 @@ a.kr-stat-card:hover {
     height: 25px;
     border-radius: 50%;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     font-size: .75rem;
     flex: 0 0 25px;
 }
@@ -2221,7 +2221,7 @@ a.kr-stat-card:hover {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 600;
     text-decoration: none;
 }
@@ -2373,7 +2373,7 @@ a.kr-stat-card:hover {
 }
 
 .kr-faq-entry[open] summary {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     border-bottom: 1px solid #e7edf2;
 }
 
@@ -2403,7 +2403,7 @@ a.kr-stat-card:hover {
 .kr-link-url-row .kr-open-link {
     width: auto;
     flex-shrink: 0;
-    color: var(--color-primary, #247317);
+    color: var(--theme-primary-text, var(--color-primary, #247317));
     border-color: color-mix(in srgb, var(--color-primary, #247317) 35%, white);
 }
 
@@ -2549,7 +2549,7 @@ a.kr-stat-card:hover {
     justify-content: center;
     flex: 0 0 42px;
     border-radius: 8px;
-    color: var(--color-primary, #247317);
+    color: var(--theme-primary-text, var(--color-primary, #247317));
     background: color-mix(in srgb, var(--color-primary, #247317) 7%, white);
     font-size: 1.1rem;
 }
@@ -3679,7 +3679,7 @@ a.kr-stat-card:hover {
 }
 
 .kr-card__title a:hover {
-    color: var(--color-primary, #0d6efd);
+    color: var(--theme-primary-text, var(--color-primary, #0d6efd));
 }
 
 .kr-card__summary {
@@ -4229,7 +4229,7 @@ mark.kr-highlight {
     margin-bottom: 16px;
     border-radius: 12px;
     background: color-mix(in srgb, var(--color-primary, #247317) 8%, white);
-    color: var(--color-primary, #247317);
+    color: var(--theme-primary-text, var(--color-primary, #247317));
 }
 
 .kr-empty-state .kr-content-empty-state__icon > i {
@@ -4264,7 +4264,7 @@ mark.kr-highlight {
     padding: 8px 14px;
     border-radius: 7px;
     border-color: var(--color-primary, #247317) !important;
-    color: var(--color-primary, #247317) !important;
+    color: var(--theme-primary-text, var(--color-primary, #247317)) !important;
     font-size: 13px;
     line-height: 1.2;
 }
@@ -4282,7 +4282,7 @@ mark.kr-highlight {
 .kr-content-empty-state__cta:focus-visible {
     border-color: var(--color-primary, #247317) !important;
     background: var(--color-primary, #247317) !important;
-    color: #fff !important;
+    color: var(--color-primary-text, #fff) !important;
 }
 
 .kr-block-header {

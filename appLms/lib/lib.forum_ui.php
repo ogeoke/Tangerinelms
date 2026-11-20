@@ -14,7 +14,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  * Shared forum renderers for the Community forum (modules/public_forum) and the course forum
  * (modules/forum). Both modules read the same tables (learning_forum*); only the module name in the
  * links and the permission checks differ, and those stay in the modules. The og* functions are the
- * 1Gov (Gov Knowledge) presentation and are only called when use1GovBranding(); formatForumMessage()
+ * 1Gov (Gov Knowledge) presentation and are only called when useNewUi(); formatForumMessage()
  * is used by both modules for every instance.
  */
 
@@ -23,7 +23,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  * Keeps the legacy form id, action, field names (title, textof/description, attach, important, private,
  * all_threads_private) and button names (post_thread / insforum, undo) so insthread, insmessage, upthread,
  * upmessage and insforum handle the post exactly as before. Layout: the og-pform styles of the profile
- * edit pages (1gov-pages.css). Called only when use1GovBranding().
+ * edit pages (1gov-pages.css). Called only when useNewUi().
  *
  * $o: title, subtitle, crumbs, formId, action, hidden (html), notice (html), subject [label, value, hint],
  *     text [label, id, value, hint], upload (bool), options [[name, label, hint, checked]], submit [name, label],

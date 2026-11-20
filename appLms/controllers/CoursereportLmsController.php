@@ -421,6 +421,8 @@ class CoursereportLmsController extends LmsController
 
                                     $trashLink = 'index.php?r=lms/coursereport/delactivity&type_filter=' . $type_filter . '&id_report=' . $info_report->getIdReport();
                                 }
+                                // a SCORM item follows the SCORM object of the course (it is added and removed with it), so it is not deleted here: to leave it out of the final score or hide it from the learners, edit it
+                                $trashLinkVisible = false;
 
                                 $scormItem = new ScormLms($info_report->getIdSource());
 
@@ -465,7 +467,7 @@ class CoursereportLmsController extends LmsController
                         'id' => $id,
                         'idReport' => $info_report->getIdReport(),
                         'name' => $name,
-                        'typeString' => ucfirst($type),
+                        'typeString' => $type === CoursereportLms::SOURCE_OF_SCOITEM ? 'SCORM' : ucfirst($type),
                         'type' => $type,
                         'max' => $info_report->getMaxScore(),
                         'required' => $info_report->getRequiredScore(),
@@ -534,6 +536,33 @@ class CoursereportLmsController extends LmsController
         Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
 
         $this->render('coursereport', $ajaxResponse);
+    }
+
+    /**
+     * What one SCORM item adds to the final score of a learner, read from the tracking of the learner: the score the package wrote, brought to the
+     * scale of the row of the grade book (the package may score from 0 to 10 while the row says 100), times the weight. An item with no score yet adds 0
+     * and still counts in the highest possible final score, as a test the learner did not take does.
+     * An item saved with a maximum of 0 (the way "Add SCORM results" used to save it) has no maximum of its own: the maximum the package reports is used
+     * for the learner instead, as it always was.
+     *
+     * @return array [score, extra_max] extra_max is only used for an item whose row has no maximum
+     */
+    protected function scormShareOfFinal($info_report, $idUser): array
+    {
+        $weight = $info_report->getWeight();
+        $rowMax = (float) $info_report->getMaxScore();
+        $query = sql_query('SELECT score_raw, score_max FROM %lms_scorm_tracking WHERE idscorm_item = ' . (int) $info_report->getIdSource() . ' AND idUser = ' . (int) $idUser);
+        $row = $query ? sql_fetch_object($query) : null;
+        $raw = ($row && $row->score_raw !== null && $row->score_raw !== '') ? (float) $row->score_raw : null;
+        $trackMax = $row ? (float) $row->score_max : 0.0;
+
+        if ($rowMax > 0) {
+            $score = $raw === null ? 0.0 : (($trackMax > 0 ? $raw / $trackMax * $rowMax : $raw) * $weight);
+
+            return [$score, 0.0];
+        }
+
+        return [$raw === null ? 0.0 : $raw * $weight, $trackMax * $weight];
     }
 
     public function getDetailCourseReport() //ajax json
@@ -1138,12 +1167,9 @@ class CoursereportLmsController extends LmsController
 
                         break;
                     case CoursereportLms::SOURCE_OF_SCOITEM:
-                            $idscorm_item = $info_report->getIdSource();
-                            $query = sql_query("SELECT score_raw, score_max FROM %lms_scorm_tracking WHERE idscorm_item = $idscorm_item AND idUser = $id_user");
-                            if ($result = sql_fetch_object($query)) {
-                                $sum_max_score_scorm += $result->score_max * $info_report->getWeight();
-                                $user_score += $result->score_raw * $info_report->getWeight();
-                            }
+                            [$scormScore, $scormExtraMax] = $this->scormShareOfFinal($info_report, $id_user);
+                            $user_score += $scormScore;
+                            $sum_max_score_scorm += $scormExtraMax;
 
                         break;
                 }
@@ -2378,6 +2404,7 @@ class CoursereportLmsController extends LmsController
         $final_score = [];
         foreach ($id_students as $id_user) {
             $user_score = 0;
+            $sum_max_score_scorm = 0;
             foreach ($reports as $info_report) {
                 switch ($info_report->getSourceOf()) {
                     case CoursereportLms::SOURCE_OF_ACTIVITY:
@@ -2396,14 +2423,20 @@ class CoursereportLmsController extends LmsController
                             }
 
                         break;
+                    case CoursereportLms::SOURCE_OF_SCOITEM:
+                            [$scormScore, $scormExtraMax] = $this->scormShareOfFinal($info_report, $id_user);
+                            $user_score += $scormScore;
+                            $sum_max_score_scorm += $scormExtraMax;
+
+                        break;
                     default:
                         break;
                 }
             }
 
             // user final score
-            if ($sum_max_score != 0) {
-                $final_score[$id_user] = round(($user_score / $sum_max_score) * $info_final[0]->getMaxScore(), 2);
+            if (($sum_max_score + $sum_max_score_scorm) != 0) {
+                $final_score[$id_user] = round(($user_score / ($sum_max_score + $sum_max_score_scorm)) * $info_final[0]->getMaxScore(), 2);
             } else {
                 $final_score[$id_user] = 0;
             }

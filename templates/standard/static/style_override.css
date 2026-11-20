@@ -7398,7 +7398,6 @@ input[type="text"].test-search-input::placeholder {
 
 /* Import Test UI */
 .test-import-container {
-    max-width: 1200px;
     margin: 0 auto;
 }
 

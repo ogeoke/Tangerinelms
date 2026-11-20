@@ -5014,6 +5014,11 @@ body.og-ui table.og-cert-cards tbody tr {
     background: var(--og-card) !important;
     box-shadow: none !important;
 }
+/* the empty state is one grid item of the auto-fill tbody, so it stayed one 26rem column wide; span the whole grid */
+body.og-ui table.og-cert-cards tbody tr:has(> td.dataTables_empty) {
+    display: block;
+    grid-column: 1 / -1;
+}
 body.og-ui table.og-cert-cards tbody td {
     display: flex;
     flex-direction: column;

@@ -153,7 +153,56 @@ class GamificationLmsController extends LmsController
         }
         $this->render('badges', $this->learnerContext('badges') + $gallery + [
             'shareEnabled' => $enabled, 'shares' => $shares, 'csrfToken' => (string)\Util::getSignature(),
+            'openBadgesEnabled' => (new \Plugin\Gamification\OpenBadges\OpenBadgesService(Db::current()))->enabled(),
         ]);
+    }
+
+    /**
+     * Open Badges 3.0 download of an earned badge (the learner's own): format=png the badge image with the signed
+     * credential baked in, json the credential, jwt the signed VC-JWT. The credential is signed on first request.
+     */
+    public function openbadge()
+    {
+        $badgeId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+        $format = (string)\Tangerine365\lib\Get::req('format', DOTY_ALPHANUM, 'png');
+        $fail = static function (int $status, string $message): void {
+            http_response_code($status);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo $message;
+            exit;
+        };
+        if (!in_array($format, ['png', 'json', 'jwt'], true) || $badgeId <= 0) {
+            $fail(400, 'Unknown download.');
+        }
+        try {
+            $ob = new \Plugin\Gamification\OpenBadges\OpenBadgesService(Db::current());
+            $c = $ob->credentialFor($this->userId(), $badgeId);
+            $name = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($c['badge'])), '-') ?: 'badge';
+            if ($format === 'png') {
+                $body = $ob->bakedPng($badgeId, $c['jwt']);
+                if ($body === null) {
+                    $fail(500, 'The badge image could not be made. Download the credential (JSON) instead.');
+                }
+                $type = 'image/png';
+            } elseif ($format === 'json') {
+                $body = json_encode(\Plugin\Gamification\OpenBadges\OpenBadgesService::payload($c['jwt'])['vc'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+                $type = 'application/json';
+            } else {
+                $body = $c['jwt'];
+                $type = 'application/vc+jwt';
+            }
+            header('Content-Type: ' . $type);
+            header('Content-Disposition: attachment; filename="' . $name . '-open-badge.' . $format . '"');
+            header('Cache-Control: no-store');
+            header('X-Content-Type-Options: nosniff');
+            echo $body;
+            exit;
+        } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+            $fail($e->status(), $e->getMessage());
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Open Badge download failed: ' . $e->getMessage());
+            $fail(500, 'The Open Badge could not be made right now. Please try again.');
+        }
     }
 
     /**

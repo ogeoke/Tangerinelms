@@ -42,6 +42,9 @@ final class SettingsSchema
         // Learners may share earned badges on a public page (share-badge.php) and social media. Off: the page shows a
         // learner's name, so a tenant turns it on explicitly.
         'badge_sharing' => [self::BOOL, false],
+        // Learners may download an earned badge as an Open Badges 3.0 credential (signed, verifiable, portable to other
+        // platforms and wallets). Off: a credential carries the learner's (hashed) e-mail and leaves the platform.
+        'open_badges' => [self::BOOL, false],
         // Modules
         'module_leaderboards' => [self::BOOL, true],
         'module_challenges' => [self::BOOL, true],

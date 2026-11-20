@@ -863,8 +863,10 @@
         // Share (when the tenant allows badge sharing): the share dialog makes the public link on request, then offers
         // it to copy and to each network; Stop sharing ends the link. The badge's live link is kept in its data.
         var shareEndpoint = gallery.getAttribute('data-gmf-share-endpoint');
+        // Open Badges 3.0: the same dialog offers the signed credential (baked PNG or JSON) as a download
+        var obEndpoint = gallery.getAttribute('data-gmf-ob-endpoint');
         var shareBody = document.querySelector('[data-gmf-share-body]');
-        if (shareEndpoint && shareBody) {
+        if ((shareEndpoint || obEndpoint) && shareBody) {
             var shareToken = gallery.getAttribute('data-gmf-csrf') || '';
             var current = null;
             // the networks' own marks (the icon set has no brand icons); WhatsApp uses the chat icon
@@ -887,6 +889,7 @@
                 });
             };
             var setLabel = function (b) {
+                if (!shareEndpoint) return; // "Download" only: nothing to reflect
                 gallery.querySelectorAll('[data-gmf-badge-item][data-id="' + b.id + '"] [data-gmf-badge-share]').forEach(function (btn) {
                     btn.querySelector('[data-gmf-share-label]').textContent = b.share ? 'Shared' : 'Share';
                     var icon = btn.querySelector('i, svg');
@@ -905,10 +908,21 @@
                         ? '<span class="gmf-gallery-icon gmf-has-artwork" aria-hidden="true"><img src="' + esc(b.artwork_url) + '" alt=""></span>'
                         : '<span class="gmf-gallery-icon gmf-pastel-' + esc(b.tone) + '" aria-hidden="true"><i data-lucide="' + esc(b.icon) + '"></i></span>') +
                     '<div><strong>' + esc(b.name) + '</strong><span class="gmf-badge-share__earned">Earned ' + esc(b.earned_long || '') + '</span></div></div>';
-                if (!b.share) {
+                var download = function (format) { return obEndpoint + '&id=' + encodeURIComponent(b.id) + '&format=' + format; };
+                var ob = !obEndpoint ? '' :
+                    '<section class="gmf-badge-share__ob" aria-labelledby="gmf-share-ob-title">' +
+                    '<h4 id="gmf-share-ob-title"><i data-lucide="badge-check" aria-hidden="true"></i> Open Badges 3.0</h4>' +
+                    '<p>Download this badge as a signed, verifiable credential to keep in a digital wallet or import into another learning platform. It identifies you only by a hashed e-mail address.</p>' +
+                    '<div class="gmf-badge-share__downloads">' +
+                    '<a class="gmf-btn gmf-btn--outline gmf-btn--sm" href="' + esc(download('png')) + '" download><i data-lucide="image-down" aria-hidden="true"></i> Badge image (.png)</a>' +
+                    '<a class="gmf-btn gmf-btn--outline gmf-btn--sm" href="' + esc(download('json')) + '" download><i data-lucide="file-json" aria-hidden="true"></i> Credential (.json)</a>' +
+                    '</div></section>';
+                if (!shareEndpoint) {
+                    shareBody.innerHTML = head + ob;
+                } else if (!b.share) {
                     shareBody.innerHTML = head +
                         '<p class="gmf-badge-share__intro">Share this badge on LinkedIn, X, Facebook or WhatsApp. Sharing creates a public page that shows <strong>your name</strong>, the badge and the date you earned it. You can stop sharing at any time, and the page then stops working.</p>' +
-                        '<button type="button" class="gmf-btn" data-gmf-share-create><i data-lucide="link" aria-hidden="true"></i> Create share link</button>';
+                        '<button type="button" class="gmf-btn" data-gmf-share-create><i data-lucide="link" aria-hidden="true"></i> Create share link</button>' + ob;
                 } else {
                     var t = b.share.targets;
                     shareBody.innerHTML = head +
@@ -923,7 +937,7 @@
                         '<a class="gmf-hub-link" href="' + esc(b.share.url) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link" aria-hidden="true"></i> Open public page</a>' +
                         '</div>' +
                         '<p class="gmf-badge-share__note">Anyone with the link can see your name, this badge and the date you earned it.</p>' +
-                        '<button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-badge-share__stop" data-gmf-share-stop><i data-lucide="link-2-off" aria-hidden="true"></i> Stop sharing</button>';
+                        '<button type="button" class="gmf-btn gmf-btn--ghost gmf-btn--sm gmf-badge-share__stop" data-gmf-share-stop><i data-lucide="link-2-off" aria-hidden="true"></i> Stop sharing</button>' + ob;
                 }
                 if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
             };

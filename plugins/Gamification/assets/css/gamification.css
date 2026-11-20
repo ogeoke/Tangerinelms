@@ -2176,6 +2176,14 @@ a.gmf-btn--ghost:hover, a.gmf-btn--ghost:focus { color: var(--gmf-ink-soft); }
 }
 
 .gmf-badge-share__note { margin: 0 0 12px; font-size: 12.5px; color: var(--gmf-ink-soft); }
+
+/* Open Badges 3.0 downloads, below the sharing part (or alone when only Open Badges are on) */
+.gmf-badge-share__ob { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--gmf-border); }
+.gmf-badge-share .gmf-badge-detail__head + .gmf-badge-share__ob { margin-top: 0; padding-top: 0; border-top: 0; }
+.gmf-badge-share__ob h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 14px; color: var(--gmf-ink); }
+.gmf-badge-share__ob h4 svg { width: 16px; height: 16px; color: var(--gmf-primary); }
+.gmf-badge-share__ob p { margin: 0 0 12px; font-size: 13px; color: var(--gmf-ink-soft); }
+.gmf-badge-share__downloads { display: flex; flex-wrap: wrap; gap: 8px; }
 .gmf-badge-share__stop { color: var(--gmf-danger); }
 a.gmf-badge-share__stop:hover, .gmf-badge-share__stop:hover { color: var(--gmf-danger); }
 

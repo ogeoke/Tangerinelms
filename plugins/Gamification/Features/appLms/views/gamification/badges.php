@@ -9,6 +9,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // to both, and fills the View Details dialog from the badge's data.
 // Badge sharing (when the tenant allows it, $shareEnabled): earned badges get a Share button that opens the share
 // dialog; $shares holds the learner's live links (public address + each network's share address) by badge id.
+// Open Badges 3.0 ($openBadgesEnabled): the same dialog offers the badge as a signed credential to download.
 $gmfTitle = 'Badges';
 $gmfSubtitle = 'Explore and track your badge collection.';
 include __DIR__ . '/partials/_page-open.php';
@@ -33,18 +34,21 @@ $badgeIcon = static function (array $b, string $extra = ''): string {
 ?>
 <?php
 $shareEnabled = !empty($shareEnabled);
+$openBadgesEnabled = !empty($openBadgesEnabled);
 $shares = $shares ?? [];
 // the Share button of an earned badge ("Shared" while its link is live)
-$shareButton = static function (array $b, string $extra = '') use ($shareEnabled, $shares): string {
-    if (!$shareEnabled || !$b['earned']) {
+// (with only Open Badges on, "Download")
+$shareButton = static function (array $b, string $extra = '') use ($shareEnabled, $openBadgesEnabled, $shares): string {
+    if (!($shareEnabled || $openBadgesEnabled) || !$b['earned']) {
         return '';
     }
     $live = isset($shares[$b['id']]);
-    return '<button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-badge-share-btn' . $extra . '" data-gmf-badge-share aria-label="Share: ' . gmf_e($b['name']) . '">'
-        . '<i data-lucide="' . ($live ? 'check' : 'share-2') . '" aria-hidden="true"></i> <span data-gmf-share-label>' . ($live ? 'Shared' : 'Share') . '</span></button>';
+    [$icon, $label] = !$shareEnabled ? ['download', 'Download'] : ($live ? ['check', 'Shared'] : ['share-2', 'Share']);
+    return '<button type="button" class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-badge-share-btn' . $extra . '" data-gmf-badge-share aria-label="' . gmf_e($label . ': ' . $b['name']) . '">'
+        . '<i data-lucide="' . $icon . '" aria-hidden="true"></i> <span data-gmf-share-label>' . $label . '</span></button>';
 };
 ?>
-<div class="gmf-badge-gallery" data-gmf-badge-gallery data-empty="<?= gmf_e(json_encode($emptyStates)) ?>"<?php if ($shareEnabled): ?> data-gmf-share-endpoint="index.php?r=lms/gamification/badgeshare" data-gmf-csrf="<?= gmf_e($csrfToken ?? '') ?>"<?php endif; ?>>
+<div class="gmf-badge-gallery" data-gmf-badge-gallery data-empty="<?= gmf_e(json_encode($emptyStates)) ?>"<?php if ($shareEnabled): ?> data-gmf-share-endpoint="index.php?r=lms/gamification/badgeshare" data-gmf-csrf="<?= gmf_e($csrfToken ?? '') ?>"<?php endif; ?><?php if ($openBadgesEnabled): ?> data-gmf-ob-endpoint="index.php?r=lms/gamification/openbadge"<?php endif; ?>>
     <div class="gmf-gallery-head">
         <div class="gmf-section-head">
             <h2>Badge gallery</h2>
@@ -154,8 +158,8 @@ $shareButton = static function (array $b, string $extra = '') use ($shareEnabled
 <?php gmf_modal_open('gmf-modal-badge-details', 'Badge details'); ?>
 <div class="gmf-badge-detail" data-gmf-badge-detail></div>
 <?php gmf_modal_close('<button type="button" class="gmf-btn gmf-btn--outline" data-gmf-close-modal>Close</button>'); ?>
-<?php if ($shareEnabled): ?>
-<?php gmf_modal_open('gmf-modal-badge-share', 'Share badge'); ?>
+<?php if ($shareEnabled || $openBadgesEnabled): ?>
+<?php gmf_modal_open('gmf-modal-badge-share', $shareEnabled ? 'Share badge' : 'Download badge'); ?>
 <div class="gmf-badge-share" data-gmf-share-body></div>
 <?php gmf_modal_close('<button type="button" class="gmf-btn gmf-btn--outline" data-gmf-close-modal>Close</button>'); ?>
 <?php endif; ?>

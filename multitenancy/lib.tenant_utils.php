@@ -801,7 +801,7 @@ if (!function_exists('isTenantAccessible')) {
 
         $query = 'SELECT 1 FROM ' . $table . ' WHERE ' . $idColumn . ' = ' . $id;
         $exists = sql_query($query);
-        if (!$exists || sql_num_rows($exists) === 0) {
+        if (!$exists || !sql_num_rows($exists)) { // the MySQL driver gives false, not 0, for no rows
             return true;
         }
 

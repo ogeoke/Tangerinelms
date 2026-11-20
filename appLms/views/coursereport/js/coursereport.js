@@ -319,138 +319,10 @@ window.CourseReport = (function ($) {
     _student +=
       '<td class="student__total-result">' + student.total_result + "</td>";
 
-    if (student.proctoring_video) {
-      var id = 'vid_' + Math.random().toString(36).substring(2) + student.userid;
-      createVideoModal(id);
-      _student +=
-        `<td id="proctoringRow" class="student__total-result">
-        <button type="button" class="forma-button" title="View Proctoring Video" data-bs-toggle="modal" data-bs-target=#${id}><i data-lucide="eye" aria-hidden="true"></i></button>
-        </td>`;
-
-      document.getElementById("proctoringTH").removeAttribute("hidden");
-      var video = document.getElementById("proctoringVideo" + id);
-      video.src = student.proctoring_video;
-
-      var videoCloseButton = document.getElementById("videoCloseButton" + id);
-      videoCloseButton.addEventListener("click", () => {
-        video.pause();
-      });
-    }
     _student += "</tr>";
-    if(student.proctoring_summary_modal){
-      var proctoringSummaryDiv = document.createElement("div");
-      proctoringSummaryDiv.id = 'proctoringSummaryDiv';
-      proctoringSummaryDiv.innerHTML = student.proctoring_summary_modal;
-      document.body.appendChild(proctoringSummaryDiv);
-      var table = null;
-
-      setTimeout(function () {
-        if ($.fn.DataTable.isDataTable("#violations-table")) {
-          $("#violations-table").DataTable().destroy();
-        }
-
-        table = $("#violations-table").DataTable({
-          dom: 'lft<"custom-table-footer"ip>',
-          autoWidth: true,
-          lengthChange: true,
-        });
-        table.columns.adjust();
-      }, 2000);
-
-      $('body').on('click', '.btn-proctoring-summary', function(event) {
-        showLoadingModal('Loading proctoring violations.... please wait...');
-        const modal = $("#proctoringViolationSummaryModal");
-        var test_track = this.getAttribute('data-idtrack');
-        const tableBody = modal.find("#violationsBody");
-        //tableBody.empty();
-
-        table.clear().draw();
-
-        modal.find(".stat-box:contains('TAB SWITCHED') h4").text(0);
-        modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(0);
-        modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(0);
-        //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(0);
-        modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text("No");
-
-        fetch('ajax.server.php?r=lms/proctoring/getViolations', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ idTrack: test_track }),
-        })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    const violations = data.data?.violations || [];
-                    modal.find(".stat-box:contains('TAB SWITCHED') h4").text(data.data.tabSwitched || 0);
-                    modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(data.data.noFaceDetected || 0);
-                    modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(data.data.multipleFaces || 0);
-                    //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(data.data.exitedFullScreen || 0);
-                    modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text(data.data.multipleMonitors === 1 ? "Yes" : "No");
-
-                    if (violations.length > 0) {
-                        violations.forEach(violation => {
-                            table.row.add([violation.description,violation.occurredAt,]).draw(false);
-                        });
-                    }
-                }
-                // Hide loading modal and show the modal
-                hideLoadingModal();
-                modal.modal('show');
-            })
-            .catch(error => {
-                // Hide loading modal even if there's an error
-                hideLoadingModal();
-                modal.modal('show');
-            });
-    });
-
-
-    }
 
     return _student;
   };
-
-  function createVideoModal(id) {
-    var modalDiv = document.createElement("div");
-    modalDiv.className = "modal fade proctoring-video";
-    modalDiv.id = id;
-    modalDiv.setAttribute("tabindex", "-1");
-    modalDiv.setAttribute("role", "dialog");
-    modalDiv.setAttribute("aria-labelledby", "myLargeModalLabel");
-    modalDiv.setAttribute("aria-hidden", "true");
-
-    var modalDialogDiv = document.createElement("div");
-    modalDialogDiv.className = "modal-dialog modal-lg modal-dialog-centered";
-
-    var modalContentDiv = document.createElement("div");
-    modalContentDiv.className = "modal-content";
-    modalContentDiv.style.padding = "20px";
-
-    var videoElement = document.createElement("video");
-    videoElement.id = "proctoringVideo" + id;
-    videoElement.setAttribute("controls", "");
-    videoElement.setAttribute("width", "100%");
-
-    var modalFooterDiv = document.createElement("div");
-    modalFooterDiv.className = "modal-footer";
-
-    var closeButton = document.createElement("button");
-    closeButton.id = "videoCloseButton" + id;
-    closeButton.setAttribute("type", "button");
-    closeButton.className = "btn forma-login-button text-white";
-    closeButton.setAttribute("data-dismiss", "modal");
-    closeButton.textContent = "Close";
-
-    modalFooterDiv.appendChild(closeButton);
-    modalContentDiv.appendChild(videoElement);
-    modalContentDiv.appendChild(modalFooterDiv);
-    modalDialogDiv.appendChild(modalContentDiv);
-    modalDiv.appendChild(modalDialogDiv);
-
-    document.body.appendChild(modalDiv);
-  }
 
   var fillTable = function (data) {
     var _students = data.details["students"];
@@ -468,7 +340,8 @@ window.CourseReport = (function ($) {
       $table.append(buildStudentRow(elem));
     });
 
-    if (_editions) {
+    // an empty list of editions is still "true" in JavaScript: the edition filter showed up empty on every course
+    if (_editions && Object.keys(_editions).length > 0) {
       if (!$("select.js-editions-filter option").length) {
         $.each(_editions, function (i, elem) {
           $("select.js-editions-filter").append(
@@ -476,10 +349,14 @@ window.CourseReport = (function ($) {
           );
         });
       }
+      $(".js-editions-field").show();
       $("select.js-editions-filter").show();
     }
 
     // initDataTables();
+    if (window.lucide && lucide.createIcons) {
+      lucide.createIcons();
+    }
   };
 
   var initDataTables = function () {
@@ -593,6 +470,7 @@ window.CourseReport = (function ($) {
     clearPagination();
     clearDetailTable();
 
+    // the filter ("a" + id: round, "r" + id: recalculate) goes in the sixth place of loadUserData; it used to be sent as the edition filter, so nothing happened
     loadUserData(
       function (data) {
         userData = data;
@@ -600,6 +478,8 @@ window.CourseReport = (function ($) {
       },
       testData,
       false,
+      null,
+      null,
       filter,
     );
   };
@@ -649,11 +529,21 @@ window.CourseReport = (function ($) {
       beforeSend: function () {
         el.addClass("is-disabled");
       },
-      success: function () {
+      success: function (answer) {
         el.removeClass("is-disabled");
+        var _answer = {};
+        try {
+          _answer = typeof answer === "string" ? JSON.parse(answer) : answer;
+        } catch (e) {}
+        if (_answer.status && _answer.status !== 200) {
+          showGradebookMessage("This could not be saved.", true);
+          $('.js-set-detail-visibility[data-value="' + id + '"]').prop("checked", !state);
+        }
       },
       error: function (e) {
-        console.log(e);
+        el.removeClass("is-disabled");
+        showGradebookMessage("This could not be saved.", true);
+        $('.js-set-detail-visibility[data-value="' + id + '"]').prop("checked", !state);
       },
     });
   };
@@ -668,6 +558,20 @@ window.CourseReport = (function ($) {
     });
   };
 
+  /**
+   * a short message at the top of the grade book (it goes away by itself)
+   */
+  var showGradebookMessage = function (text, isError) {
+    $(".gb-message").remove();
+    var box = $('<div class="gb-message' + (isError ? " is-error" : "") + '" role="status"></div>').text(text);
+    $("body").append(box);
+    setTimeout(function () {
+      box.fadeOut(300, function () {
+        box.remove();
+      });
+    }, 3500);
+  };
+
   var setInteractions = function () {
     var fixHelper = function (e, ui) {
       ui.children().each(function () {
@@ -680,6 +584,29 @@ window.CourseReport = (function ($) {
       .sortable({
         handle: ".handle",
         helper: fixHelper,
+        // the new order is kept (it was only changed on the screen before)
+        update: function () {
+          var _order = $(".course-sortable tr[data-report]")
+            .map(function () {
+              return $(this).attr("data-report");
+            })
+            .get();
+          $.ajax({
+            type: "post",
+            url: "ajax.adm_server.php?r=lms/coursereport/saveOrder",
+            data: { order: _order },
+            success: function (answer) {
+              var _answer = {};
+              try {
+                _answer = typeof answer === "string" ? JSON.parse(answer) : answer;
+              } catch (e) {}
+              showGradebookMessage(_answer.status === 200 ? "The new order is saved." : "The order could not be saved.", _answer.status !== 200);
+            },
+            error: function () {
+              showGradebookMessage("The order could not be saved.", true);
+            },
+          });
+        },
       })
       .disableSelection();
 
@@ -722,8 +649,15 @@ window.CourseReport = (function ($) {
       fillActivitiesFilter();
     });
 
-    $(".js-finals-filter").on("click", function () {
+    $(".js-finals-filter").on("click", function (event) {
       var _selectedFilter;
+      var _question = $(this).hasClass("round-report")
+        ? "Round the final scores to whole numbers? The saved final scores are changed."
+        : "Calculate the final scores again from the scores and the weights of the activities? The saved final scores, also the ones typed by hand, are replaced.";
+      event.preventDefault();
+      if (!window.confirm(_question)) {
+        return;
+      }
 
       if ($(this).hasClass("round-report")) {
         _selectedFilter = "a" + $(this).attr("data-reportid");

@@ -49,17 +49,17 @@ include __DIR__ . '/_tabs.php'; ?>
                 <td class="ka-gap-question"><?= htmlspecialchars($question['sample_question'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td class="ka-gap-count"><?= (int)$question['occurrence_count'] ?></td>
                 <?php $confidence = strtolower((string)($question['last_confidence_level'] ?? 'none')); ?><td><span class="ka-gap-confidence-badge <?= $confidenceBadgeClasses[$confidence] ?? 'is-none' ?>"><?= htmlspecialchars(ucfirst($confidence), ENT_QUOTES, 'UTF-8') ?></span></td>
-                <td><?php if (!empty($question['resolved_knowledge_item_id']) && !empty($question['resolved_knowledge_title'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>"><?= htmlspecialchars($question['resolved_knowledge_title'], ENT_QUOTES, 'UTF-8') ?> <span aria-hidden="true">↗</span></a><?php else : ?><?= htmlspecialchars((string)($question['best_match_title'] ?: '—'), ENT_QUOTES, 'UTF-8') ?><?php endif; ?></td>
+                <td><?php if (!empty($question['resolved_knowledge_item_id']) && !empty($question['resolved_knowledge_title'])) : ?><a class="forma-button forma-button--border" href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>"><?= htmlspecialchars($question['resolved_knowledge_title'], ENT_QUOTES, 'UTF-8') ?> <span aria-hidden="true">↗</span></a><?php else : ?><?= htmlspecialchars((string)($question['best_match_title'] ?: '—'), ENT_QUOTES, 'UTF-8') ?><?php endif; ?></td>
                 <td><?= htmlspecialchars($question['first_seen_display'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= htmlspecialchars($question['last_seen_display'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td class="ka-gap-status"><span
                             class="ka-gap-status-badge <?= htmlspecialchars($gapStatusClass, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(ucfirst($gapStatus), ENT_QUOTES, 'UTF-8') ?></span>
                 </td>
                 <td class="ka-actions-cell"><div class="ka-admin-actions ka-actions">
-                    <?php if (in_array($gapStatus, ['open', 'reviewing'], true)) : ?><button type="button" data-status="reviewing">Reviewing</button>
-                    <button type="button" data-status="resolved">Resolved</button>
-                    <button type="button" data-status="ignored">Ignore</button>
-                    <a href="index.php?r=adm/knowledgerepo/create&amp;unanswered_id=<?= (int)$question['id'] ?>">Create Knowledge</a><?php elseif ($gapStatus === 'resolved' && !empty($question['resolved_knowledge_item_id']) && !empty($question['resolved_knowledge_title'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>">View Knowledge</a><?php endif; ?></div></td>
+                    <?php if (in_array($gapStatus, ['open', 'reviewing'], true)) : ?><button type="button" class="forma-button forma-button--border" data-status="reviewing">Reviewing</button>
+                    <button type="button" class="forma-button forma-button--border" data-status="resolved">Resolved</button>
+                    <button type="button" class="forma-button forma-button--border" data-status="ignored">Ignore</button>
+                    <a class="forma-button forma-button--border" href="index.php?r=adm/knowledgerepo/create&amp;unanswered_id=<?= (int)$question['id'] ?>">Create Knowledge</a><?php elseif ($gapStatus === 'resolved' && !empty($question['resolved_knowledge_item_id']) && !empty($question['resolved_knowledge_title'])) : ?><a href="index.php?r=adm/knowledgerepo/view&amp;id=<?= (int)$question['resolved_knowledge_item_id'] ?>">View Knowledge</a><?php endif; ?></div></td>
                 </tr><?php endforeach; ?><?php if (!$questions): ?>
                 <tr>
                     <td colspan="8" class="ka-gap-empty">No unanswered questions found for the selected filters.</td>

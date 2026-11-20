@@ -52,6 +52,14 @@ class AdmController extends Controller
         }
     }
 
+    protected function requireBaseSuperAdmin(): void
+    {
+        $this->requireLogin();
+        if (!isBaseSuperAdmin()) {
+            $this->denyAccess();
+        }
+    }
+
     private function denyAccess(): void
     {
         http_response_code(403);

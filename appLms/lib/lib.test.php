@@ -123,16 +123,8 @@ class GroupTestManagement
             $id_students = false;
         }
 
-        $pg = new PluginManager('Proctoring');
-
         $queryBase = '
-            SELECT idTest, idTrack, idUser, date_attempt, date_attempt_mod, score, score_status, comment';
-
-        if ($pg::is_plugin_active("Proctoring")) {
-            $queryBase .= ', proctoring_video_path';
-        }
-
-        $queryBase .= ', bonus_score';
+            SELECT idTest, idTrack, idUser, date_attempt, date_attempt_mod, score, score_status, comment, bonus_score';
         $query_scores = $queryBase . '
             FROM %lms_testtrack
             WHERE idTest IN (' . implode(',', $id_tests) . ')';

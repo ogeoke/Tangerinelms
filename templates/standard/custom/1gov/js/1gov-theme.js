@@ -377,6 +377,8 @@
     var LO_STATUS = {
         'not-attempted': ['Not started', 'muted', 'Start'], 'ab-initio': ['Not started', 'muted', 'Start'],
         'attempted': ['In progress', 'warning', 'Resume'], 'incomplete': ['In progress', 'warning', 'Resume'],
+        // HTML pages and some other types report these (main.css .fv-is-in-progress / .fv-is-started)
+        'in-progress': ['In progress', 'warning', 'Resume'], 'started': ['In progress', 'warning', 'Resume'],
         'completed': ['Completed', 'success', 'Review'], 'passed': ['Passed', 'success', 'Review'],
         'failed': ['Failed', 'danger', 'Retake']
     };

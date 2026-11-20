@@ -11,7 +11,7 @@
  * A plugin describes each notification in an array (see PluginEventNotifier::register) and sends it with PluginEventNotifier::fire.
  */
 
-defined('IN_TANGERINE365') or defined('PROCTORING_TEST') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 final class PluginEventNotifier
 {

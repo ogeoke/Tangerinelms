@@ -622,14 +622,16 @@ var UserManagement = {
                     }
                 });
 
-                items.push({
-                    id: "reset_pass",
-                    text: L.get('_RESET_PASSWORD'),
-                    handler: function (e) {
-                        e.preventDefault();
-                        multiModifyEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/modmultiuser&reset_pwd=1");
-                    }
-                });
+                if (U.perms.reset_pwd) { // off on 1Gov: passwords live in 1Gov SSO
+                    items.push({
+                        id: "reset_pass",
+                        text: L.get('_RESET_PASSWORD'),
+                        handler: function (e) {
+                            e.preventDefault();
+                            multiModifyEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/modmultiuser&reset_pwd=1");
+                        }
+                    });
+                }
             }
 
             if (U.perms.del_user) {

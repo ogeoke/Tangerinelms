@@ -700,24 +700,6 @@ class CoursereportLmsController extends LmsController
                 $student = [];
                 $student['name'] = $user_name;
 
-                // Get appropriate proctoring video
-                $userTest = reset($tests_score);
-                $proctoring_video_path = $userTest[$idst_user]['proctoring_video_path'] ?? false;
-                if($proctoring_video_path){
-                    $enterprise_path = ($_SERVER['HTTP_HOST'] == 'localhost') ? '/enterprise/' : '/';
-                    $student['proctoring_video'] = $enterprise_path . $proctoring_video_path;
-                }
-
-                //get proctoring summary popup
-                $student['proctoring_summary_modal'] = '';
-                $pg = new PluginManager('Proctoring');
-                $proctoringPlugin = false;
-                if($pg::is_plugin_active("Proctoring")){
-                    $proctoringPlugin  = $pg->get_plugin("Proctoring");
-                    $student['proctoring_summary_modal'] = $proctoringPlugin->getProctoringSummaryModal();
-                }
-
-
                 $student['data'] = $tests_score;
 
                 $fman = new FieldList();
@@ -919,10 +901,17 @@ class CoursereportLmsController extends LmsController
 
                                         $courseReportDetailValues[] = $value;
                                     }
+                                    // plugins add their own per-attempt actions (e.g. a proctoring review link) to this cell
+                                    $testCellEvent = Events::trigger('lms.coursereport.test.cell', [
+                                        'id_test' => (int) $info_report->getIdSource(),
+                                        'id_user' => (int) $idst_user,
+                                        'id_track' => (int) ($tests_score[$info_report->getIdSource()][$idst_user]['idTrack'] ?? 0),
+                                        'html' => '',
+                                    ]);
                                     $value = [
                                         'icon' => 'proctoring-button',
                                         'showIcon' => false,
-                                        'value' => '<button type="button" class="forma-button forma-button-v1 btn-proctoring-summary mt-3" title="Show Proctoring Violations" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i data-lucide="camera" aria-hidden="true"></i></button>',
+                                        'value' => $testCellEvent['html'] ?? '', // empty unless a plugin adds an action
                                         'link' => 'javascript:void(0)',
                                         'active' => false,
                                     ];
@@ -1254,6 +1243,43 @@ class CoursereportLmsController extends LmsController
         }
 
         echo $this->json->encode($response);
+    }
+
+    /**
+     * The order of the lines of the grade book, as the teacher dragged them: the places (sequence) the lines had are given again in the new order, so
+     * the lines that are not in the list (the final score) keep theirs.
+     */
+    public function saveOrder()
+    {
+        checkPerm('mod', true, $this->_mvc_name);
+        $ids = [];
+        foreach ((array) ($_POST['order'] ?? []) as $id) {
+            if (is_scalar($id) && ctype_digit((string) $id)) {
+                $ids[(int) $id] = (int) $id;
+            }
+        }
+        $ids = array_values($ids);
+        $ok = false;
+        if ($ids) {
+            $places = [];
+            $result = sql_query('SELECT id_report, sequence FROM %lms_coursereport WHERE id_course = ' . (int) $this->idCourse . ' AND id_report IN (' . implode(',', $ids) . ')');
+            while ($result && ($row = sql_fetch_assoc($result))) {
+                $places[(int) $row['id_report']] = (int) $row['sequence'];
+            }
+            if (count($places) === count($ids)) {
+                $sequences = array_values($places);
+                sort($sequences);
+                $ok = true;
+                foreach ($ids as $i => $id) {
+                    $ok = sql_query('UPDATE %lms_coursereport SET sequence = ' . $sequences[$i] . ' WHERE id_report = ' . $id . ' AND id_course = ' . (int) $this->idCourse) && $ok;
+                }
+            }
+        }
+        $this->_auditGradebook('Gradebook Column Moved', $ok ? 'Gradebook lines reordered' : 'Gradebook lines reorder failed', 'gradebook.reordered', [
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Lines' => count($ids)],
+        ]);
+        echo $this->json->encode(['status' => $ok ? 200 : 500]);
     }
 
     /**
@@ -3563,6 +3589,7 @@ class CoursereportLmsController extends LmsController
 
         Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/testquestion.js', true, true);
         Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/testquestion.css', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css', true, true);
 
         $lang = Tangerine365Language::createInstance('coursereport', 'lms');
 

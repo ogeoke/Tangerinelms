@@ -1335,11 +1335,11 @@ if (!function_exists('ogLoEditContext')) {
 if (!function_exists('is1GovDisabledModule')) {
     /**
      * Modules switched off on 1Gov: Inbox (message) and Calendar are covered by Gov email / Gov Calendar,
-     * Communications is not needed.
+     * Communications and Contests (games) are not needed.
      */
     function is1GovDisabledModule($module): bool
     {
-        return is1Gov() && in_array(strtolower((string) $module), ['message', 'calendar', 'communication'], true);
+        return is1Gov() && in_array(strtolower((string) $module), ['message', 'calendar', 'communication', 'games'], true);
     }
 }
 

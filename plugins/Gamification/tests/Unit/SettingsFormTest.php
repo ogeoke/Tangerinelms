@@ -29,11 +29,13 @@ final class SettingsFormTest extends TestCase
         $parsed = SettingsForm::fromRequest($this->body());
         $this->assertSame([], $parsed['errors']);
         $v = $parsed['values'];
-        $this->assertCount(25, $v);
+        $this->assertCount(27, $v);
         $this->assertSame(72, $v['notification_expiry_hours'], 'a number field is typed');
         $this->assertTrue($v['enabled']);
         $this->assertSame('Points', $v['xp_plural']);
         $this->assertFalse($v['show_popups'], 'unchecked box = off');
+        $this->assertFalse($v['badge_sharing'], 'badge sharing stays off unless ticked');
+        $this->assertFalse($v['open_badges'], 'Open Badges stay off unless ticked');
         $this->assertFalse($v['module_streaks']);
         $this->assertFalse($v['notify_achievement']);
         $this->assertFalse($v['leaderboard_anonymize']);
@@ -72,7 +74,7 @@ final class SettingsFormTest extends TestCase
         $this->assertSame(true, $state['enable_gamification']);
         $this->assertSame('XP', $state['xp_plural']);
         $this->assertSame('all-time', $state['leaderboard[default_period]']);
-        $this->assertCount(25, $state);
+        $this->assertCount(27, $state);
         $this->assertSame('48', $state['notifications[expiry_hours]']);
         $view = SettingsForm::viewModel($defaults);
         $this->assertSame(['singular' => 'XP', 'plural' => 'XP', 'symbol' => ''], $view['terminology']);

@@ -491,14 +491,12 @@ if (!function_exists('getCurrentTenantId')) {
             }
         }
 
-        if (isset($_COOKIE['tenant_data'])) {
-            $cookieData = json_decode($_COOKIE['tenant_data'], true);
-            if (!empty($cookieData['orgId'])) {
-                if ($session) {
-                    $session->set('tenant', $cookieData);
-                }
-                return (int)$cookieData['orgId'];
+        $cookieData = TenantContext::tenantFromCookie();
+        if (!empty($cookieData['orgId'])) {
+            if ($session) {
+                $session->set('tenant', $cookieData);
             }
+            return (int)$cookieData['orgId'];
         }
 
         $persistTenant = function (array $tenantData) use ($session) {
@@ -507,15 +505,7 @@ if (!function_exists('getCurrentTenantId')) {
                 $session->set('tenant', $tenantData);
             }
 
-            setcookie(
-                'tenant_data',
-                json_encode($tenantData),
-                time() + 86400,
-                '/',
-                '',
-                true,
-                true
-            );
+            TenantContext::setTenantCookie($tenantData);
         };
 
         $token = \Tangerine365\lib\Get::req('token', DOTY_MIXED, null);
@@ -558,17 +548,13 @@ if (!function_exists('getCurrentTenantData')) {
                 }
             }
 
-            if (isset($_COOKIE['tenant_data'])) {
-                $cookieData = json_decode($_COOKIE['tenant_data'], true);
-
-                if (!empty($cookieData['orgId'])) {
-
-                    if ($session) {
-                        $session->set('tenant', $cookieData);
-                    }
-
-                    return $cookieData;
+            $cookieData = TenantContext::tenantFromCookie();
+            if (!empty($cookieData['orgId'])) {
+                if ($session) {
+                    $session->set('tenant', $cookieData);
                 }
+
+                return $cookieData;
             }
 
             $subdomain = TenantContext::getSubdomain();
@@ -815,7 +801,7 @@ if (!function_exists('isTenantAccessible')) {
 
         $query = 'SELECT 1 FROM ' . $table . ' WHERE ' . $idColumn . ' = ' . $id;
         $exists = sql_query($query);
-        if (!$exists || sql_num_rows($exists) === 0) {
+        if (!$exists || !sql_num_rows($exists)) { // the MySQL driver gives false, not 0, for no rows
             return true;
         }
 

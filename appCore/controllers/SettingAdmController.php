@@ -50,6 +50,9 @@ class SettingAdmController extends AdmController
         $regroup = $model->getRegroupUnit();
 
         $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        if (!isset($regroup[$active_tab]) && !empty($regroup)) {
+            $active_tab = array_key_first($regroup); // the requested tab is hidden (e.g. an empty Main Options)
+        }
         $this->render('show', [
                 'model' => $model,
                 'regroup' => $regroup,
@@ -625,7 +628,7 @@ class SettingAdmController extends AdmController
 
     private function getBulkImportTemplates(): array
     {
-        return [
+        $templates = [
             'users' => [
                 'name' => 'User Creation Template',
                 'filename' => 'users_import.csv',
@@ -645,6 +648,12 @@ class SettingAdmController extends AdmController
                 'description' => "Use this CSV template to enroll multiple existing users into a course. Enter each user's username in the userid column, with one user per row.",
             ],
         ] + $this->getQuestionTemplates();
+        // 1Gov accounts come from 1Gov SSO, never created in the LMS: no user creation template there
+        if (is1Gov()) {
+            unset($templates['users']);
+        }
+
+        return $templates;
     }
 
     /** one CSV template for every type of test question (made by QuestionSheetImport, so it is always the one the import reads) */

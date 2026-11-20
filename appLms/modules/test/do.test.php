@@ -200,13 +200,15 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
         . Form::getHidden('back_url', 'back_url', $url_coded)
         . Form::getHidden('next_step', 'next_step', 'play'), 'content');
 
-    //Handle proctoring plugin for individual test
-    $pg = new PluginManager('Proctoring');
-    $proctoringPlugin = $pg->get_plugin("Proctoring");
-    if($proctoringPlugin !== false){
-        $GLOBALS['page']->add($proctoringPlugin->getProcturingRuleGui($id_test), 'content');
-        //$GLOBALS['page']->add($proctoringPlugin->launchDeviceTestModal(), 'content');
-    }
+    // plugins add their own intro content (rules, consent, pre-checks) for this attempt
+    $introEvent = Events::trigger('lms.test.intro.render', [
+        'object_test' => $object_test,
+        'id_test' => (int) $id_test,
+        'id_track' => (int) $id_track,
+        'id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(),
+        'html' => '',
+    ]);
+    $GLOBALS['page']->add($introEvent['html'] ?? '', 'content');
 
     if ($test_info['max_attempt'] > 0) {
         if ($test_info['max_attempt'] - $track_info['number_of_attempt'] <= 0) {
@@ -602,15 +604,6 @@ function play($object_test, $id_param)
     $lang = Tangerine365Language::createInstance('test');
     $id_test = $object_test->getId();
 
-    //Handle proctoring plugin for individual test
-    $pg = new PluginManager('Proctoring');
-    $proctoringPlugin = false;
-    $testProctoringActive = false;
-    if($pg::is_plugin_active("Proctoring")){
-        $proctoringPlugin  = $pg->get_plugin("Proctoring");
-        $testProctoringActive = $proctoringPlugin->isProctoringEnabledForTest($id_test);
-    }
-
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
     $id_track = retriveTrack($id_reference, $id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
@@ -619,6 +612,24 @@ function play($object_test, $id_param)
         $GLOBALS['page']->add(getErrorUi($lang->def('_TEST_TRACK_FAILURE')
             . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK'))), 'content');
     }
+    // plugins may refuse a test page (e.g. a proctored test opened outside its proctoring session)
+    // and add their own page content; nothing has been tracked for this page yet
+    $playEvent = Events::trigger('lms.test.play.starting', [
+        'object_test' => $object_test,
+        'id_test' => (int) $id_test,
+        'id_track' => (int) $id_track,
+        'id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(),
+        'allow' => true,
+        'message' => '',
+        'html' => '',
+    ]);
+    if (empty($playEvent['allow'])) {
+        $GLOBALS['page']->add(getErrorUi($playEvent['message'] ?: $lang->def('_OPERATION_FAILURE'))
+            . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK')), 'content');
+
+        return;
+    }
+
     $test_man = new TestManagement($id_test);
     $play_man = new PlayTestManagement($id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $id_track, $test_man);
     $test_info = $test_man->getTestAllInfo();
@@ -724,7 +735,7 @@ function play($object_test, $id_param)
                             </div>
                          </div>';
 
-        $submitAction = ($proctoringPlugin && $testProctoringActive) ? "stopTestandEndRecording();" : "submit_to_end.submit();";
+        $submitAction = 'submit_to_end.submit();';
 
         // Js for time counter
         $time_string .=
@@ -786,10 +797,7 @@ function play($object_test, $id_param)
 				id_timeout 		= window.setTimeout(\"whenTimeElapsed()\", (start_count_from - 1) * 1000);
 			}";
 
-        if(!$proctoringPlugin || !$testProctoringActive){
-            $time_string .= "activateCounter();";
-        }
-        $time_string .="
+        $time_string .= "activateCounter();
 			</script>";
         $time_string .= Form::getHidden('time_elapsed', 'time_elapsed', '0')
             . '<br />';
@@ -846,7 +854,8 @@ function play($object_test, $id_param)
 						}
 
                         (function($) {
-							$(document).on('ready', function() {
+							// jQuery 3 no longer fires $(document).on('ready'): this block never ran, so answers saved earlier were not drawn as ticked when the page opened
+							$(function() {
                                 //LRZ
                                 if(mandatory == true) {
                                     num_answer_radio = $('.answer_question input[type=\"radio\"]:checked').length;
@@ -913,9 +922,7 @@ function play($object_test, $id_param)
 					</script>";
 
 
-    if($proctoringPlugin !== false){
-        $GLOBALS['page']->add($proctoringPlugin->startProctoring($id_test), 'content');
-    }
+    $GLOBALS['page']->add($playEvent['html'] ?? '', 'content');
 
     $GLOBALS['page']->add(
         getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))

@@ -122,8 +122,8 @@ include __DIR__ . '/_tabs.php'; ?>
             <div><h3 id="ka-conversation-delete-title">Permanently delete this conversation?</h3>
                 <p id="ka-conversation-delete-description">This action cannot be undone. The conversation and
                     all of its messages will be permanently removed.</p><span><button type="button"
-                                                                                      class="is-destructive"
+                                                                                      class="forma-button is-destructive"
                                                                                       data-confirm-delete>Permanently Delete</button><button
-                            type="button" data-cancel-delete>Cancel</button></span></div>
+                            type="button" class="forma-button forma-button--border" data-cancel-delete>Cancel</button></span></div>
         </div><?php endif; ?>
 </main>

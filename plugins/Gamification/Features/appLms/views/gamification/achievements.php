@@ -3,7 +3,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\Gamification\Support\GamificationMockData;
 
-// Learner Achievements: "Still to unlock" and "Unlocked" sections of compact
+// Learner Achievements: "Still to unlock" and "Unlocked" tabs of compact
 // achievement cards (two per row on a normal width, one when narrow - see
 // .gmf-achievements), from LearnerCatalogService::achievements(). Rewards use
 // the configured point terminology. The card state (locked / in_progress /
@@ -19,13 +19,21 @@ $unlocked = array_values(array_filter($achievements, static fn($a) => $a['state'
 $tones = ['green', 'blue', 'orange', 'purple', 'cyan', 'pink', 'amber'];
 $tone = static fn(array $a): string => $tones[$a['id'] % count($tones)];
 $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((int)$a['xp_reward']);
+// opens on "Still to unlock", or on "Unlocked" when everything is unlocked; initTabs (gamification-core.js) switches
+$activeTab = $inProgress || !$unlocked ? 'progress' : 'unlocked';
+$tabs = ['progress' => ['Still to unlock', count($inProgress)], 'unlocked' => ['Unlocked', count($unlocked)]];
 ?>
 <div class="gmf-achievements">
-    <section class="gmf-achievements__section" aria-labelledby="gmf-ach-progress-title">
-        <div class="gmf-section-head">
-            <h2 id="gmf-ach-progress-title">Still to unlock</h2>
-            <p>Achievements you haven't unlocked yet.</p>
-        </div>
+    <div class="gmf-filter-pills" role="tablist" aria-label="Achievements" data-gmf-tabs="achievements">
+        <?php foreach ($tabs as $key => [$label, $count]): $on = $key === $activeTab; ?>
+            <button type="button" role="tab" id="gmf-ach-tab-<?= $key ?>" class="gmf-filter-pill<?= $on ? ' is-active' : '' ?>" aria-selected="<?= $on ? 'true' : 'false' ?>" aria-controls="gmf-ach-panel-<?= $key ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-gmf-tab="<?= $key ?>">
+                <?= gmf_e($label) ?> <span class="gmf-filter-pill__count"><?= (int)$count ?></span>
+            </button>
+        <?php endforeach; ?>
+    </div>
+
+    <section role="tabpanel" id="gmf-ach-panel-progress" aria-labelledby="gmf-ach-tab-progress" class="gmf-achievements__section<?= $activeTab === 'progress' ? ' is-active' : '' ?>" data-gmf-tab-panel="achievements" data-gmf-panel="progress"<?= $activeTab === 'progress' ? '' : ' hidden' ?>>
+        <p class="gmf-achievements__hint">Achievements you haven't unlocked yet.</p>
         <?php if ($inProgress): ?>
             <ul class="gmf-ach-grid">
                 <?php foreach ($inProgress as $a): $pct = (int)min(100, round(($a['current'] / max(1, $a['target'])) * 100)); ?>
@@ -54,11 +62,8 @@ $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((i
         <?php endif; ?>
     </section>
 
-    <section class="gmf-achievements__section" aria-labelledby="gmf-ach-unlocked-title">
-        <div class="gmf-section-head">
-            <h2 id="gmf-ach-unlocked-title">Unlocked</h2>
-            <p>Achievements you've earned. Keep going!</p>
-        </div>
+    <section role="tabpanel" id="gmf-ach-panel-unlocked" aria-labelledby="gmf-ach-tab-unlocked" class="gmf-achievements__section<?= $activeTab === 'unlocked' ? ' is-active' : '' ?>" data-gmf-tab-panel="achievements" data-gmf-panel="unlocked"<?= $activeTab === 'unlocked' ? '' : ' hidden' ?>>
+        <p class="gmf-achievements__hint">Achievements you've earned. Keep going!</p>
         <?php if ($unlocked): ?>
             <ul class="gmf-ach-grid">
                 <?php foreach ($unlocked as $a): $earnedAt = !empty($a['unlocked_at']) ? strtotime($a['unlocked_at']) : null; ?>

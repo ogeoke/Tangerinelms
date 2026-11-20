@@ -17,20 +17,42 @@
     // ---------------------------------------------------------------- Tabs
     function initTabs(root) {
         root.querySelectorAll('[data-gmf-tabs]').forEach(function (nav) {
-            nav.addEventListener('click', function (event) {
-                var trigger = event.target.closest('[data-gmf-tab]');
-                if (!trigger || !nav.contains(trigger)) return;
-                event.preventDefault();
+            var tabs = function () { return Array.prototype.slice.call(nav.querySelectorAll('[data-gmf-tab]')); };
+            var select = function (trigger) {
                 var group = nav.getAttribute('data-gmf-tabs');
                 var target = trigger.getAttribute('data-gmf-tab');
-                nav.querySelectorAll('[data-gmf-tab]').forEach(function (btn) {
-                    btn.classList.toggle('is-active', btn === trigger);
+                tabs().forEach(function (btn) {
+                    var on = btn === trigger;
+                    btn.classList.toggle('is-active', on);
+                    if (btn.getAttribute('role') === 'tab') {
+                        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+                        btn.tabIndex = on ? 0 : -1;
+                    }
                 });
                 document.querySelectorAll('[data-gmf-tab-panel="' + group + '"]').forEach(function (panel) {
                     panel.classList.toggle('is-active', panel.getAttribute('data-gmf-panel') === target);
                     panel.hidden = panel.getAttribute('data-gmf-panel') !== target;
                 });
+            };
+            nav.addEventListener('click', function (event) {
+                var trigger = event.target.closest('[data-gmf-tab]');
+                if (!trigger || !nav.contains(trigger)) return;
+                event.preventDefault();
+                select(trigger);
             });
+            // a role="tablist": Left / Right move between the tabs, as the ARIA tabs pattern expects
+            if (nav.getAttribute('role') === 'tablist') {
+                nav.addEventListener('keydown', function (event) {
+                    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                    var list = tabs();
+                    var i = list.indexOf(document.activeElement);
+                    if (i < 0) return;
+                    event.preventDefault();
+                    var next = list[(i + (event.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length];
+                    select(next);
+                    next.focus();
+                });
+            }
         });
     }
 

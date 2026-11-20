@@ -5019,7 +5019,9 @@ body.og-ui table.og-cert-cards tbody tr:has(> td.dataTables_empty) {
     display: block;
     grid-column: 1 / -1;
 }
-body.og-ui table.og-cert-cards tbody td {
+/* the cells draw no boxes of their own: the card is the only surface. style_override.css sets white cells with borders on
+   body.light-skin table.table.display tbody td (!important, 0,3,4), so this selector needs more specificity */
+html body.og-ui table.og-cert-cards.cert-table.display tbody td {
     display: flex;
     flex-direction: column;
     gap: .125rem;
@@ -5046,7 +5048,7 @@ body.og-ui #mycertificates tbody td:nth-child(4) { grid-column: 1 / -1; order: -
 body.og-ui #mycertificates tbody td:nth-child(4)::before { display: none; }
 
 /* actions: the download, then everything else in one menu */
-body.og-ui table.og-cert-cards tbody td.og-cert-cards__actions {
+html body.og-ui table.og-cert-cards.cert-table.display tbody td.og-cert-cards__actions {
     grid-column: 1 / -1;
     flex-direction: row;
     flex-wrap: wrap;

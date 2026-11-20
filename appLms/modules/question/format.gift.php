@@ -222,6 +222,7 @@ class qformat_gift
         $fman = new CustomFieldList();
         $fman->setFieldArea('LO_TEST');
         $arrCustomField = $fman->playFieldsFlat();
+        $arrValueCustomField = [];
 
         foreach ($arrCustomField as $field) {
             // $field['code']
@@ -594,7 +595,7 @@ class qformat_gift
                         $ans = trim($answer);
                     }
 
-                    if (!(is_numeric($ans) || $ans = '*') || !is_numeric($tol)) {
+                    if (!(is_numeric($ans) || $ans === '*') || !is_numeric($tol)) {
                         return false;
                     }
 

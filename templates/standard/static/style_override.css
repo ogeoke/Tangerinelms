@@ -10232,6 +10232,168 @@ body.light-skin .dataTables_scrollBody table.dataTable thead th .dataTables_sizi
   }
 }
 
+/* test page: the tick boxes and round options are drawn clearly. 24px (was 20px with a pale 1px border that was hard to see), a firm border, green and ticked when chosen,
+   a ring on hover and on keyboard focus, and dimmed with a grey label when they cannot be chosen (for example when the number of right answers is reached).
+   The invisible input is the same size and place as the drawn box, so a click anywhere on the box counts. */
+.test_answer_space .answer_question .input-wrapper::before {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  top: -5px;
+  border: 2px solid #64748b;
+  border-radius: 6px;
+  background-color: #fff;
+  transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.test_answer_space .answer_question .input-wrapper-radio::before { border-radius: 50%; }
+.test_answer_space .answer_question .input-wrapper input[type="checkbox"],
+.test_answer_space .answer_question .input-wrapper input[type="radio"] {
+  top: -5px;
+  width: 24px !important;
+  height: 24px !important;
+}
+.test_answer_space .answer_question .input-wrapper:hover::before {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+.test_answer_space .answer_question .input-wrapper:has(input:focus-visible)::before {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.test_answer_space .answer_question .input-wrapper.checked::before,
+.test_answer_space .answer_question .input-wrapper:has(input:checked)::before {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+/* the drawn tick follows the real state of the input, so an answer that was saved earlier (page revisited with Previous/Next, or the test continued) is drawn ticked as soon as the page opens, and a click can never seem to tick a different box than the one clicked */
+.test_answer_space .answer_question .input-wrapper-checkbox:has(input:checked) > .lucide { display: block; }
+.test_answer_space .answer_question .input-wrapper-radio:has(input:checked)::after {
+  display: block;
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 37px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #fff;
+}
+/* room for the 24px box before the answer text (the width of 7% was too narrow on a small window and the box covered the first letters) */
+.test_answer_space .answer_question .answer-item .input-wrapper { min-width: 66px; }
+.test_answer_space .answer_question .input-wrapper-checkbox > .lucide {
+  top: -1px;
+  left: 34px;
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+.test_answer_space .answer_question .input-wrapper-radio.checked::after {
+  top: 2px;
+  left: 37px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.test_answer_space .answer_question .input-wrapper:has(input:disabled)::before {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  box-shadow: none;
+}
+.test_answer_space .answer_question .input-wrapper:has(input:checked:disabled)::before {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  opacity: .6;
+}
+/* a row is clipped at its own height (overflow: hidden), so it must be tall enough for the 24px box or the bottom of the box is cut off */
+.test_answer_space .answer_question .answer-item { min-height: 30px; }
+.test_answer_space .answer_question .input-wrapper input:disabled { cursor: not-allowed; }
+.test_answer_space .answer_question .answer-item:has(input:disabled:not(:checked)) .text_answer { color: #94a3b8; }
+
+/* test page: the drop-down lists of the inline choice and association questions, in the same look as the boxes: a white field with a firm border, rounded corners, our own arrow, a ring on hover and focus */
+.test_answer_space .answer_question select.test_inline_select,
+.test_answer_space .answer_question select.test_as_select {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 170px;
+  max-width: 100%;
+  height: 40px;
+  margin: 2px 6px;
+  padding: 0 40px 0 14px;
+  vertical-align: middle;
+  font: inherit;
+  font-weight: 500;
+  line-height: 36px;
+  color: #1f2937;
+  cursor: pointer;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+  border: 2px solid #64748b;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.test_answer_space .answer_question select.test_inline_select:hover,
+.test_answer_space .answer_question select.test_as_select:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+.test_answer_space .answer_question select.test_inline_select:focus,
+.test_answer_space .answer_question select.test_as_select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 28%, transparent);
+}
+.test_answer_space .answer_question select.test_inline_select:disabled,
+.test_answer_space .answer_question select.test_as_select:disabled {
+  cursor: not-allowed;
+  color: #94a3b8;
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  box-shadow: none;
+}
+.test_answer_space .answer_question select.test_inline_select option,
+.test_answer_space .answer_question select.test_as_select option { color: #1f2937; background: #fff; }
+
+/* test page: the box to type in for a text entry question, in the same look */
+.test_answer_space .answer_question input.test_te_input {
+  box-sizing: border-box;
+  display: inline-block;
+  min-width: 220px;
+  max-width: 100%;
+  height: 40px;
+  margin: 2px 6px;
+  padding: 0 14px;
+  vertical-align: middle;
+  font: inherit;
+  font-weight: 500;
+  color: #1f2937;
+  background-color: #fff;
+  border: 2px solid #64748b;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.test_answer_space .answer_question input.test_te_input::placeholder { color: #94a3b8; letter-spacing: .15em; }
+.test_answer_space .answer_question input.test_te_input:hover { border-color: var(--color-primary); }
+.test_answer_space .answer_question input.test_te_input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 28%, transparent);
+}
+.test_answer_space .answer_question input.test_te_input:disabled { cursor: not-allowed; color: #94a3b8; background-color: #f1f5f9; border-color: #cbd5e1; box-shadow: none; }
+
+@media screen and (max-width: 600px) {
+  .test_answer_space .answer_question .input-wrapper-checkbox > .lucide { left: 4px; }
+  .test_answer_space .answer_question .input-wrapper-radio.checked::after,
+  .test_answer_space .answer_question .input-wrapper-radio:has(input:checked)::after { left: 7px; }
+  .test_answer_space .answer_question .answer-item .input-wrapper { min-width: 36px; }
+}
+
 /* result page at the end of a test: status, score tiles */
 .tr-page .tr-final { padding: 22px; }
 .tr-page .tr-final .tr-pill { font-size: 15px; padding: 5px 16px; margin: 0 0 16px; }

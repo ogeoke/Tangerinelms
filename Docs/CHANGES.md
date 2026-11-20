@@ -7,6 +7,34 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-20 — Test page: tick boxes drawn clearly, and saved answers drawn ticked when the page opens
+
+**What.** (1) *Wrong box seems ticked.* When a test page opens with an answer that was saved earlier (Previous/Next, or the attempt was opened again), the real tick box was ticked but the drawn box stayed empty. The start-up code of the page (`$(document).on('ready', …)` in `do.test.php`) does not run with jQuery 3.7.1, which the site uses. A click on such a box then **unticked** it, and the code that redraws the boxes showed the other, hidden tick instead: "I clicked the 3rd box and the 4th was ticked". Now the start-up code runs (`$(function () …)`: it also enables the Next button at once when a required answer is already there), and the drawn state follows the real state of the input in CSS (`:has(input:checked)`), so the two cannot differ. (2) *Clearer boxes.* The tick boxes and round options are 24px (were 20px, with a pale 1px border), with a firm grey border and rounded corners (round for single choice), green with a white tick or dot when chosen, a ring on hover and on keyboard focus, and dimmed with a grey answer text when they cannot be chosen (for example when the number of right answers is reached in a test that requires an answer). Each row has a minimum height of 30px (a row clips its content) and each box a width of at least 66px before the text, so the bigger box does not cover the first letters of the answer on a small window.
+
+(3) *Drop-down lists and the box to type in.* The lists of inline choice and association questions (`select.test_inline_select`, `select.test_as_select`) and the box of a text entry question (`input.test_te_input`) have the same look as the boxes: white, a firm 2px border, rounded corners, our own arrow on the lists, a ring on hover and focus, dimmed when disabled.
+
+**Not changed, on purpose.** The click area of the box was already fixed on 25 Oct (`style_override.css`, block "the invisible checkbox/radio must sit exactly over the box"). A first attempt in `lms-to-review.css` was withdrawn: `style_override.css` loads later with `!important`, so it had no effect.
+
+**Where.** `appLms/modules/test/do.test.php` (the start-up block of `$checkState`), `templates/standard/static/style_override.css` (new block after the one named above).
+
+**Database.** None. **Audit log.** None. **Texts.** None.
+
+**Go-live.** The address of `style_override.css` carries the date, so it reloads by itself the next day; press Ctrl+F5 once to see it at once.
+
+**Tested.** In the browser on the real test page (tangerinelms.test, test 1354, attempt opened again): before the fix two saved answers were ticked but drawn empty; after the fix they are drawn ticked as the page opens, the Next button is enabled, the boxes are clear and clear of the text, and a click on a box ticks that box and draws it ticked. **Not tested:** phone width, the dark skin, round options on the real page (checked on a copy only), Previous/Next through the whole test.
+
+## 2026-11-20 — Test questions upload: text entry questions get their box to type in
+
+**What.** A text entry question uploaded from a CSV or Excel file showed no place to type the answer when the test was taken. The test (`class.text_entry.php`, `play()`) draws the box only where `[answer]` stands in the question text, and the upload did not put it there. Now the upload puts ` [answer]` at the end of the question when the file has none, keeps it where the file puts it, and refuses a question with two `[answer]`. The template example and its help text say so.
+
+**Where.** `appLms/lib/lib.question_sheet_import.php` (`parseRow()` case `text`, the `text` example and help), `tests/question_sheet_import.php` (two new checks).
+
+**Database.** None. **Audit log.** None. **Texts.** None.
+
+**Go-live.** Text entry questions that were **uploaded before this fix** have no `[answer]` in their text and still show no box: open each in the test and add `[answer]` where the box should be (or upload them again after deleting them). On the local copy the five questions of test 1354 (idQuest 2188 to 2192) were updated in the database on 2026-11-20 with ` [answer]` added at the end (`UPDATE learning_testquest SET title_quest = CONCAT(TRIM(title_quest), ' [answer]') WHERE type_quest = 'text_entry' AND title_quest NOT LIKE '%[answer]%'`, limited to that test); no other text entry question was without the marker.
+
+**Tested.** The row checker on four cases (no marker: added at the end; one marker: kept; marker inside a sentence: kept; two markers: refused). **Not tested:** `tests/question_sheet_import.php` needs the MySQL driver, so the two new database checks did not run; no test was taken in a browser.
+
 ## 2026-11-15 — Test questions: repairs in the older question import (GIFT and the single-choice CSV)
 
 **What.** Found while reviewing the question types, fixed together: (1) **Security:** a category name in an import file was written into the SQL as it stood (an apostrophe broke the import and a crafted name could change the query); it is now escaped. (2) **Multiple choice with several correct answers (GIFT):** the shared import looped over the wrong thing, so its answers were not written and junk rows could be; it now writes the real answers. (3) **Extended text (GIFT):** the question now gets its score row, as the question screen writes it. (4) **Numerical (GIFT):** an answer that is not a number is refused (it was silently turned into "*"). (5) **Single-choice CSV (question bank import):** an apostrophe or quotation mark at the end of a text is kept, the characters GIFT reads as its own (`= ~ # { } :` and `\`) and line breaks in a cell no longer break the question, "0" counts as an answer, short rows and empty rows are skipped instead of failing. (6) **Question bank import:** the screen passed the lines of the file where the import expects the file, so the import failed; it now passes the file and shows the error message when the import fails. (7) A PHP warning ("undefined variable") on every GIFT question is gone. Not changed: the "Shuffle Y" of the old CSV still shuffles the order in the file (GIFT cannot carry the test's shuffle setting); the numerical type still cannot be created on the test screens.

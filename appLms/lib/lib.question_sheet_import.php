@@ -52,8 +52,8 @@ class QuestionSheetImport
                 'label' => 'Text entry (the learner types the answer)', 'quest' => 'text_entry',
                 'columns' => ['Category (Optional)', 'Question', 'Correct Answer', 'Points', 'Feedback', 'Difficulty (1-5)'],
                 'required' => ['question', 'correct answer'],
-                'example' => ['', 'Example: What is 2 + 2 (in words)?', 'four', '1', '', '3'],
-                'help' => 'One short correct answer. Capital letters do not matter. Points are whole numbers.',
+                'example' => ['', 'Example: What is 2 + 2 (in words)? [answer]', 'four', '1', '', '3'],
+                'help' => 'One short correct answer. Write [answer] once in the question, where the box to type in should appear; if you leave it out, the box is put at the end of the question. Capital letters do not matter. Points are whole numbers.',
             ],
             'extended' => [
                 'label' => 'Extended text (a long written answer, marked by hand)', 'quest' => 'extended_text',
@@ -432,6 +432,14 @@ class QuestionSheetImport
             case 'text':
                 if ($get('correct answer') === '') {
                     throw new \InvalidArgumentException('The correct answer is empty.');
+                }
+                // the test shows the box to type in only where [answer] stands in the question: once, and put at the end when the file has none
+                $places = substr_count($get('question'), '[answer]');
+                if ($places > 1) {
+                    throw new \InvalidArgumentException('The question must contain [answer] only once, where the learner types.');
+                }
+                if ($places === 0) {
+                    $one['text'] = rtrim($one['text']) . ' [answer]';
                 }
                 $one['correct'] = $get('correct answer');
                 $one['points'] = $this->number($get('points'), 1.0, 'Points');

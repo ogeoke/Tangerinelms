@@ -922,7 +922,8 @@ function play($object_test, $id_param)
 						}
 
                         (function($) {
-							$(document).on('ready', function() {
+							// jQuery 3 no longer fires $(document).on('ready'): this block never ran, so answers saved earlier were not drawn as ticked when the page opened
+							$(function() {
                                 //LRZ
                                 if(mandatory == true) {
                                     num_answer_radio = $('.answer_question input[type=\"radio\"]:checked').length;

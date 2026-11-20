@@ -1108,32 +1108,6 @@ body.og-ui #div_course {
   padding-right: 1rem;
 }
 
-/* "Back to top" (added by catalog_header.html.twig, inline style bottom 60px /
- * right 30px) sat on the Knowledge Assistant launcher. Put it to the
- * launcher's left, centred on it, as a quiet outline button. */
-body.og-ui #toTop.forma-button {
-  right: 5.5rem;
-  bottom: 1.75rem;
-  z-index: 1030;
-  min-height: var(--og-control-h);
-  padding: 0 0.625rem;
-  color: var(--og-foreground);
-  background: var(--og-popover);
-  border: 1px solid var(--og-input);
-  box-shadow: var(--og-shadow-popover);
-}
-
-body.og-ui #toTop.forma-button:hover {
-  color: var(--og-foreground);
-  background: var(--og-accent);
-  border-color: var(--og-input);
-}
-
-body.og-ui #toTop svg {
-  width: var(--og-icon);
-  height: var(--og-icon);
-}
-
 body.og-ui #div_course .mycourses-list.catalog_courselist {
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 1rem;
@@ -1395,15 +1369,6 @@ body.og-ui :is(.og-catalog-empty__text, .og-catalog-error__text) {
     height: 1px;
     overflow: hidden;
     clip: rect(0 0 0 0);
-  }
-}
-
-/* Phones: "Back to top" is a 30px icon button so it does not cover the pager. */
-@media (max-width: 575.98px) {
-  body.og-ui #toTop.forma-button {
-    width: var(--og-control-h);
-    padding: 0;
-    font-size: 0;
   }
 }
 

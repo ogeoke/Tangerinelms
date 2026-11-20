@@ -772,7 +772,7 @@ class Question
         }
 
         reset($raw_quest->answers);
-        foreach ($raw_quest as $raw_answer) {
+        foreach ($raw_quest->answers as $raw_answer) {
             $answer_text = sql_encodeStringForDB($raw_answer->text);
             $comment = sql_encodeStringForDB($raw_answer->comment);
             //insert answer
@@ -948,11 +948,11 @@ class QuestionRaw
     {
         $qtxt = 'SELECT idCategory '
             . 'FROM %lms_quest_category '
-            . "WHERE name = '" . $category_name . "' AND ( author = 0 OR author = " . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' ) ';
+            . "WHERE name = '" . sql_escape_string($category_name) . "' AND ( author = 0 OR author = " . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' ) ';
         $re = sql_query($qtxt);
         if (!$re || !sql_num_rows($re)) {
             if ($autocreate_categories && $category_name) {
-                $qins = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_quest_category (name, author) VALUES ('$category_name', 0)";
+                $qins = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_quest_category (name, author) VALUES ('" . sql_escape_string($category_name) . "', 0)";
                 if (sql_query($qins)) {
                     $this->id_category = sql_insert_id();
                 }

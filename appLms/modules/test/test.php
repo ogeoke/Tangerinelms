@@ -1543,7 +1543,6 @@ function importquest()
     $header_data = getTestHeaderData($idTest, $back_url, 'importquest');
 
     require_once _lms_ . '/lib/lib.question_sheet_import.php';
-    require_once _lms_ . '/lib/lib.question_docx_convert.php';
     $question_types = [];
     foreach (QuestionSheetImport::types() as $key => $def) {
         $question_types[] = [
@@ -1563,8 +1562,6 @@ function importquest()
         'back_url_encoded' => $back_coded,
         'test_return_url' => 'index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded,
         'question_types' => $question_types,
-        'docx_rules' => QuestionDocxConverter::rules(),
-        'docx_convert_url' => 'index.php?modname=test&op=convertdocx',
         'selected_type' => in_array(importVar('type', false, ''), array_column($question_types, 'key'), true) ? importVar('type', false, '') : 'single',
         'authentic_request' => Util::getSignature(),
     ]);
@@ -2149,81 +2146,6 @@ function deleteAllQuestions()
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
-function convertDocx()
-{
-    checkPerm('view', false, 'storage');
-    require_once _lms_ . '/lib/lib.question_docx_convert.php';
-
-    $idTest = importVar('idTest', true, 0);
-    $back_url = urldecode(importVar('back_url'));
-    $back_coded = htmlentities(urlencode($back_url));
-    $again = 'index.php?modname=test&op=importquest&idTest=' . $idTest . '&back_url=' . $back_coded;
-
-    if (!isset($_FILES['docx_file']) || $_FILES['docx_file']['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($_FILES['docx_file']['tmp_name'])) {
-        \Tangerine365\lib\Tangerine365::addError('Please select a Word (.docx) file to convert.');
-        Util::jump_to($again);
-    }
-    if (strtolower(pathinfo($_FILES['docx_file']['name'], PATHINFO_EXTENSION)) !== 'docx') {
-        \Tangerine365\lib\Tangerine365::addError('Only Word files saved as .docx can be converted.');
-        Util::jump_to($again);
-    }
-    try {
-        $result = (new QuestionDocxConverter())->convert($_FILES['docx_file']['tmp_name']);
-    } catch (\Throwable $e) {
-        \Tangerine365\lib\Tangerine365::addError(htmlspecialchars($e->getMessage()));
-        Util::jump_to($again);
-    }
-
-    // the CSV files wait in the session until they are downloaded (nothing is stored on the server)
-    $token = bin2hex(random_bytes(8));
-    $files = [];
-    $downloads = [];
-    $types = QuestionDocxConverter::types();
-    foreach ($types as $type => $def) {
-        if ($result['counts'][$type] > 0) {
-            $files[$type] = QuestionDocxConverter::csv($type, $result['questions']);
-            $downloads[] = [
-                'label' => $def['label'],
-                'count' => $result['counts'][$type],
-                'url' => 'index.php?modname=test&op=download_converted&type=' . $type . '&token=' . $token . '&idTest=' . $idTest . '&back_url=' . $back_coded,
-            ];
-        }
-    }
-    $_SESSION['question_docx'] = ['token' => $token, 'files' => $files, 'name' => preg_replace('/[^A-Za-z0-9_-]+/', '_', pathinfo($_FILES['docx_file']['name'], PATHINFO_FILENAME))];
-
-    $header_data = getTestHeaderData($idTest, $back_url, 'importquest');
-    $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
-        'test_import_docx.html.twig',
-        array_merge($header_data, [
-            'file_name' => $_FILES['docx_file']['name'],
-            'found' => count($result['questions']),
-            'problems' => $result['problems'],
-            'notes' => $result['notes'],
-            'downloads' => $downloads,
-            'import_url' => $again,
-        ]),
-        _templates_ . '/standard/layout/appLms/test'
-    );
-
-    $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
-}
-
-function downloadConverted()
-{
-    checkPerm('view', false, 'storage');
-    require_once _lms_ . '/lib/lib.question_docx_convert.php';
-    require_once _base_ . '/lib/lib.download.php';
-
-    $type = importVar('type', false, '');
-    $token = importVar('token', false, '');
-    $saved = $_SESSION['question_docx'] ?? null;
-    if (!is_array($saved) || !hash_equals((string)($saved['token'] ?? ''), (string)$token) || !isset($saved['files'][$type])) {
-        http_response_code(404);
-        exit('The converted file is no longer available. Convert the document again.');
-    }
-    sendStrAsFile($saved['files'][$type], 'from_word_' . $type . '_' . $saved['name'] . '.csv', 'UTF-8');
-}
-
 function downloadQuestionTemplate()
 {
     checkPerm('view', false, 'storage');
@@ -2429,14 +2351,6 @@ switch ($GLOBALS['op']) {
 
     case 'download_questiontemplate':
         downloadQuestionTemplate();
-        break;
-
-    case 'convertdocx':
-        convertDocx();
-        break;
-
-    case 'download_converted':
-        downloadConverted();
         break;
 
 

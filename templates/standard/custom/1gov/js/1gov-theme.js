@@ -1032,7 +1032,11 @@
                     if (!fresh) {
                         throw new Error('tree form missing from response');
                     }
-                    form.innerHTML = fresh.innerHTML;
+                    // move the parsed nodes across rather than re-parsing an HTML string
+                    form.textContent = '';
+                    while (fresh.firstChild) {
+                        form.appendChild(document.adoptNode(fresh.firstChild));
+                    }
                     // scripts inserted with innerHTML do not run, so run them again (the course checkboxes need them)
                     form.querySelectorAll('script').forEach(function (old) {
                         var script = document.createElement('script');

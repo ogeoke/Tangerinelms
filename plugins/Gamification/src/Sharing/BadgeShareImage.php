@@ -112,6 +112,51 @@ final class BadgeShareImage
         return $ok;
     }
 
+    /**
+     * The badge itself as a square 600x600 PNG - the emblem and its name - for Open Badges (the Achievement's image,
+     * and the image a credential is baked into). Kept per badge and per look (name, colour, artwork), so a changed
+     * badge gets a new picture. Returns its path under the files folder, or null when GD or the fonts are missing.
+     */
+    public function ensureEmblem(int $badgeId, string $name, string $tone, ?string $imagePath): ?string
+    {
+        $relative = '/appLms/gamification/badges/' . $this->tenantDir . '/ob/badge-' . $badgeId . '-' . substr(sha1($name . '|' . $tone . '|' . $imagePath), 0, 10) . '.png';
+        $file = $this->filesRoot . $relative;
+        if (is_file($file)) {
+            return $relative;
+        }
+        $bold = _base_ . '/templates/standard/static/fonts/OpenSans-ExtraBold.ttf';
+        if (!function_exists('imagecreatetruecolor') || !function_exists('imagettftext') || !is_file($bold)) {
+            return null;
+        }
+        $img = imagecreatetruecolor(600, 600);
+        imageantialias($img, true);
+        [$r, $g, $b] = self::TONES[$tone] ?? self::TONES['blue'];
+        $color = imagecolorallocate($img, $r, $g, $b);
+        $white = imagecolorallocate($img, 255, 255, 255);
+        $ink = imagecolorallocate($img, 17, 24, 39);
+        imagefilledrectangle($img, 0, 0, 600, 600, $white);
+        imagefilledellipse($img, 300, 240, 360, 360, $color);
+        imagefilledellipse($img, 300, 240, 316, 316, $white);
+        imagefilledellipse($img, 300, 240, 294, 294, $color);
+        if (!$this->pasteArtwork($img, $imagePath, 300, 240, 220)) {
+            imagefilledpolygon($img, self::star(300, 240, 100, 41), $white);
+        }
+        $y = 485;
+        foreach (array_slice(self::wrap($name, $bold, 34, 540), 0, 2) as $line) {
+            $box = imagettfbbox(34, 0, $bold, $line);
+            imagettftext($img, 34, 0, (int)(300 - ($box[2] - $box[0]) / 2), $y, $ink, $bold, $line);
+            $y += 48;
+        }
+        $dir = dirname($file);
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            imagedestroy($img);
+            return null;
+        }
+        $ok = imagepng($img, $file, 6);
+        imagedestroy($img);
+        return $ok ? $relative : null;
+    }
+
     public function remove(string $token): void
     {
         if (preg_match(BadgeShareService::TOKEN_PATTERN, $token)) {

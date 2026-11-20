@@ -55,8 +55,11 @@ final class BadgeSharePage
         exit;
     }
 
-    /** The tenant of the address: its subdomain; on a single-domain install, o= when it names a provisioned tenant. */
-    private static function tenantOfRequest(int $orgId): ?int
+    /**
+     * The tenant of the address: its subdomain; on a single-domain install, o= when it names a provisioned tenant.
+     * Also used by the Open Badges endpoints (openbadges.php).
+     */
+    public static function tenantOfRequest(int $orgId): ?int
     {
         if (!function_exists('isCloudInstance') || !isCloudInstance()) {
             return null;

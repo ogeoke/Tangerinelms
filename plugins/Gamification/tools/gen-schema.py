@@ -241,6 +241,18 @@ table('badge_shares', 'Public share links of earned badges (Badge sharing). toke
          ('gmf_badge_shares_user', ['tenant_id', 'user_id', 'badge_id'], False, None)],
     fks=[('gmf_fk_badge_shares_grant', 'user_badge_id', 'user_badges')])
 
+table('ob_keys', 'Open Badges 3.0 signing keys of a tenant (OpenBadges\\KeyStore). One active key (retired_at IS NULL) signs new credentials; retired keys stay published so older credentials keep verifying. private_key is encrypted (sodium secretbox), never stored in clear.', [
+    col('id', 'pk'), T(), col('kid', 'str64', False), col('algorithm', 'str16', False, "'RS256'"),
+    col('public_jwk', 'text', False), col('private_key', 'text', False), created(), col('retired_at', 'datetime')],
+    idx=[('gmf_ob_keys_kid', ['kid'], True, None)])
+
+table('ob_credentials', 'Open Badges 3.0 credentials (OpenBadgeCredential, signed as a VC-JWT) issued for a learner\'s badge grant. credential_uuid is the public id of the credential; a revoked grant puts the credential on the tenant\'s revocation list. Rows are kept.', [
+    col('id', 'pk'), T(), col('credential_uuid', 'str64', False), col('user_id', 'int', False), col('badge_id', 'int', False),
+    col('user_badge_id', 'int', False), col('key_id', 'int', False), col('issued_at', 'datetime', False, NOW), col('jwt', 'text', False)],
+    idx=[('gmf_ob_cred_uuid', ['credential_uuid'], True, None),
+         ('gmf_ob_cred_user', ['tenant_id', 'user_id', 'badge_id'], False, None)],
+    fks=[('gmf_fk_ob_cred_grant', 'user_badge_id', 'user_badges'), ('gmf_fk_ob_cred_key', 'key_id', 'ob_keys')])
+
 table('leaderboard_cache', 'Optional materialised standings. scope_id = 0 for the global scope.', [
     col('id', 'bigpk'), T(), col('period_type', 'str16', False), col('period_key', 'str16', False),
     col('scope_type', 'str16', False, "'global'"), col('scope_id', 'int', False, 0), col('user_id', 'int', False),

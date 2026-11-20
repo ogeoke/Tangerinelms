@@ -672,6 +672,18 @@ body.og-ui :is(.swal2-confirm, .sweet-alert button.confirm) {
   background-color: var(--og-primary);
 }
 
+/* Destructive confirms (confirmAction's delete / uninstall) are solid red, not primary with
+   .forma-delete's red outline text. !important: style_override.css sets that text colour with it. */
+body.og-ui .swal2-actions .swal2-confirm.forma-delete {
+  color: #fff !important;
+  background-color: var(--og-destructive);
+  border: 1px solid var(--og-destructive);
+}
+
+body.og-ui .swal2-actions .swal2-confirm.forma-delete:hover {
+  background-color: color-mix(in srgb, var(--og-destructive) 88%, #000) !important;
+}
+
 body.og-ui :is(.swal2-cancel, .sweet-alert button.cancel) {
   color: var(--og-foreground);
   background-color: transparent;
@@ -974,8 +986,23 @@ body.og-ui .jq-toast-single :is(.close-jq-toast-single) {
   color: var(--og-muted-foreground);
 }
 
+/* Status colour: a tint, a left accent and the progress bar. The plugins' own status icons are white
+   PNGs that vanish on the light popover, so they are dropped. */
+body.og-ui :is(.jq-toast-single, #toast-container > div) {
+  --og-toast-status: var(--og-primary);
+  --og-toast-soft: transparent;
+  background-image: linear-gradient(var(--og-toast-soft), var(--og-toast-soft));
+  background-position: 0 0; /* .jq-has-icon offsets its icon by 10px */
+  border-left: 4px solid var(--og-toast-status);
+}
+body.og-ui :is(.jq-icon-success, #toast-container > .toast-success) { --og-toast-status: var(--og-success); --og-toast-soft: var(--og-success-soft); }
+body.og-ui :is(.jq-icon-error, #toast-container > .toast-error) { --og-toast-status: var(--og-destructive); --og-toast-soft: var(--og-destructive-soft); }
+body.og-ui :is(.jq-icon-warning, #toast-container > .toast-warning) { --og-toast-status: var(--og-warning); --og-toast-soft: var(--og-warning-soft); }
+body.og-ui :is(.jq-icon-info, #toast-container > .toast-info) { --og-toast-status: var(--og-info); --og-toast-soft: var(--og-info-soft); }
+
+/* !important: the toast plugin writes its loaderBg (#ff6849 by default) inline */
 body.og-ui .jq-toast-loader {
-  background-color: var(--og-primary);
+  background-color: var(--og-toast-status, var(--og-primary)) !important;
 }
 
 /* ======================================================================
@@ -1030,6 +1057,15 @@ body.og-ui :is(.border-top, .border-bottom, .border-start, .border-end, .b-1) {
    itself. The shared rule is quoted so the exception can be removed once
    that rule is scoped.
    ====================================================================== */
+
+/* style_override.css: .theme-primary .jq-icon-info { background-color: var(--color-primary) !important;
+   border-color: var(--color-primary) !important } */
+body.og-ui .jq-icon-info {
+  color: var(--og-foreground);
+  background-color: var(--og-popover) !important;
+  border-color: var(--og-border) !important;
+  border-left-color: var(--og-toast-status) !important;
+}
 
 /* style_override.css: .form-control { border-color: rgb(183 183 183) !important } */
 body.og-ui .form-control {

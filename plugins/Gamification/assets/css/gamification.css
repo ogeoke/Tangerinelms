@@ -2122,8 +2122,26 @@ a.gmf-btn--ghost:hover, a.gmf-btn--ghost:focus { color: var(--gmf-ink-soft); }
 
 .gmf-gallery-table__actions {
     width: 1%;
-    text-align: right;
     white-space: nowrap;
+}
+
+/* the row's buttons on one centred line, right-aligned, so View Details lines up down the column */
+.gmf-gallery-table__buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* the same height with or without an icon */
+.gmf-gallery-table__buttons .gmf-btn {
+    height: 32px;
+}
+
+.gmf-gallery-table__buttons .gmf-btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
 }
 
 /* Badge sharing: the Share button of an earned badge, and the share dialog */
@@ -2132,8 +2150,9 @@ a.gmf-btn--ghost:hover, a.gmf-btn--ghost:focus { color: var(--gmf-ink-soft); }
     margin-top: 12px;
 }
 
+/* one width for Share / Shared / Download, so the buttons do not shift between rows */
 .gmf-gallery-table__actions .gmf-badge-share-btn {
-    margin-right: 6px;
+    min-width: 96px;
 }
 
 .gmf-badge-share .gmf-badge-detail__head strong { margin-bottom: 2px; }
@@ -2384,11 +2403,10 @@ a.gmf-badge-share__stop:hover, .gmf-badge-share__stop:hover { color: var(--gmf-d
 
     .gmf-gallery-table tbody .gmf-gallery-table__actions {
         grid-column: 1 / -1;
-        text-align: left;
     }
 
     .gmf-gallery-table tbody .gmf-gallery-table__actions .gmf-btn {
-        width: 100%;
+        flex: 1 1 0;
     }
 }
 

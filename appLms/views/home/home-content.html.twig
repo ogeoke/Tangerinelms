@@ -5,7 +5,7 @@
     or (recommended_based_on_subscribed_users is not empty and recommended_based_on_subscribed_users.courselist is not empty)
     or (recommended_by_supervisors is not empty and recommended_by_supervisors.courselist is not empty)
 %}
-{% if Util_use1GovBranding() %}
+{% if Util_useNewUi() %}
 {#
   1Gov Recommendations: the same five sources, cards (partials/course-card via the existing course boxes) and
   subscribe flow (confirmDialog below); each source is a titled section that says why the courses are suggested.
@@ -193,7 +193,7 @@
             type: 'question',
             title: dialog_title,
             message: 'Do you wish to subscribe to ' + dialog_body + '?',
-            confirmText: '{{ Util_use1GovBranding() ? 'Subscribe' : Lang_translate('_CONFIRM','standard') }}', {# 1Gov: name the action instead of "Submit" #}
+            confirmText: '{{ Util_useNewUi() ? 'Subscribe' : Lang_translate('_CONFIRM','standard') }}', {# 1Gov: name the action instead of "Submit" #}
             cancelText: '{{ Lang_translate('_UNDO','standard') }}',
             onConfirm: function () {
                 showLoadingModal('Processing... Please wait.');

@@ -51,7 +51,7 @@
 
 .audit-btn:hover, .audit-btn:focus-visible {
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     text-decoration: none;
     outline: 3px solid color-mix(in srgb, var(--color-primary) 14%, transparent)
 }
@@ -64,12 +64,12 @@
 .audit-btn--primary {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: #fff
+    color: var(--color-primary-text, #fff)
 }
 
 .audit-btn--primary:hover {
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     filter: brightness(.94)
 }
 
@@ -105,7 +105,7 @@
     height: 48px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--color-primary) 13%, white);
-    color: var(--color-primary)
+    color: var(--theme-primary-text, var(--color-primary))
 }
 
 .audit-stat__icon svg {
@@ -161,7 +161,7 @@
 
 .audit-tabs a.is-active {
     background: var(--color-primary);
-    color: #fff
+    color: var(--color-primary-text, #fff)
 }
 
 .audit-tabs span {
@@ -203,7 +203,7 @@
 
 .audit-search .audit-btn b {
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     border-radius: 999px;
     padding: 1px 6px
 }
@@ -246,7 +246,7 @@
 .audit-quick-dates button {
     border: 0;
     background: none;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 600;
     cursor: pointer
 }
@@ -258,7 +258,7 @@
 
 .audit-filter-actions a {
     padding: 9px;
-    color: var(--color-primary)
+    color: var(--theme-primary-text, var(--color-primary))
 }
 
 .audit-chips {
@@ -278,7 +278,7 @@
 
 .audit-chips .audit-chips__clear {
     background: none;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     text-decoration: underline
 }
 
@@ -358,7 +358,7 @@
     height: 32px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--color-primary) 17%, white);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 700
 }
 
@@ -413,7 +413,7 @@
 
 .audit-icon-btn:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary)
+    color: var(--theme-primary-text, var(--color-primary))
 }
 
 .audit-pagination {
@@ -438,7 +438,7 @@
 .audit-pagination a.is-active {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: #fff
+    color: var(--color-primary-text, #fff)
 }
 
 .audit-pagination .is-disabled {
@@ -505,7 +505,7 @@
 }
 
 .audit-breadcrumb a {
-    color: var(--color-primary)
+    color: var(--theme-primary-text, var(--color-primary))
 }
 
 .audit-detail {
@@ -580,7 +580,7 @@
     height: 34px;
     border-radius: 7px;
     background: color-mix(in srgb, var(--color-primary) 10%, white);
-    color: var(--color-primary)
+    color: var(--theme-primary-text, var(--color-primary))
 }
 
 .audit-detail__cards article div {

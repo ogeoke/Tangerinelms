@@ -1,10 +1,10 @@
 /*
  * 1Gov layout: base typography and the application shell.
- * All selectors are scoped to .theme-1gov (see ../README.md, "Isolation").
+ * All selectors are scoped to .og-ui (shell: .theme-1gov) (see ../README.md, "Isolation").
  */
 
 /* ---------- Base ---------- */
-body.theme-1gov {
+body.og-ui {
   font-family: var(--og-font-sans);
   font-size: var(--og-text-sm);
   line-height: var(--og-leading);
@@ -19,26 +19,26 @@ body.theme-1gov {
  * :not() list skips the icon fonts the LMS uses (FontAwesome, themify, MDI,
  * glyphicons, icon-*, ionicons, flag icons, and <i>), and pseudo-elements are
  * never targeted, so icon glyphs keep their own font. */
-body.theme-1gov *:where(:not(i, .fa, [class*="fa-"], [class^="ti-"], [class*=" ti-"], [class^="mdi"], [class*=" mdi"],
+body.og-ui *:where(:not(i, .fa, [class*="fa-"], [class^="ti-"], [class*=" ti-"], [class^="mdi"], [class*=" mdi"],
   .glyphicon, [class^="icon-"], [class*=" icon-"], [class*="ion-"], [class^="flag-icon"], .material-icons, code, kbd, pre, samp)) {
   font-family: var(--og-font-sans);
 }
 
-.theme-1gov :is(code, kbd, pre, samp) {
+.og-ui :is(code, kbd, pre, samp) {
   font-family: var(--og-font-mono);
 }
 
 /* ECMS headings are compact: page titles are 15-19px, not display sizes.
  * :where() keeps these at element specificity, so they replace the plain
  * h1-h6 defaults but never a component's own heading styles. */
-:where(.theme-1gov) :is(h1, :where(.h1)) { font-size: var(--og-text-xl); font-weight: 700; }
-:where(.theme-1gov) :is(h2, :where(.h2)) { font-size: var(--og-text-lg); font-weight: 600; }
-:where(.theme-1gov) :is(h3, :where(.h3)) { font-size: var(--og-text-base); font-weight: 600; }
-:where(.theme-1gov) :is(h4, :where(.h4)) { font-size: var(--og-text-base); font-weight: 500; }
-:where(.theme-1gov) :is(h5, :where(.h5)) { font-size: var(--og-text-sm); font-weight: 500; }
-:where(.theme-1gov) :is(h6, :where(.h6)) { font-size: var(--og-text-sm); font-weight: 500; }
+:where(.og-ui) :is(h1, :where(.h1)) { font-size: var(--og-text-xl); font-weight: 700; }
+:where(.og-ui) :is(h2, :where(.h2)) { font-size: var(--og-text-lg); font-weight: 600; }
+:where(.og-ui) :is(h3, :where(.h3)) { font-size: var(--og-text-base); font-weight: 600; }
+:where(.og-ui) :is(h4, :where(.h4)) { font-size: var(--og-text-base); font-weight: 500; }
+:where(.og-ui) :is(h5, :where(.h5)) { font-size: var(--og-text-sm); font-weight: 500; }
+:where(.og-ui) :is(h6, :where(.h6)) { font-size: var(--og-text-sm); font-weight: 500; }
 
-:where(.theme-1gov) :is(h1, h2, h3, h4, h5, h6, :where(.h1, .h2, .h3, .h4, .h5, .h6)) {
+:where(.og-ui) :is(h1, h2, h3, h4, h5, h6, :where(.h1, .h2, .h3, .h4, .h5, .h6)) {
   color: var(--og-foreground);
   letter-spacing: -0.01em;
   line-height: 1.3;
@@ -46,23 +46,23 @@ body.theme-1gov *:where(:not(i, .fa, [class*="fa-"], [class^="ti-"], [class*=" t
 
 /* Element-level specificity on purpose: buttons and components rendered as
  * links (a.forma-button, a.btn, ...) must keep their own colours. */
-:where(.theme-1gov) a {
+:where(.og-ui) a {
   color: var(--og-primary-text);
 }
 
-.theme-1gov ::selection {
+.og-ui ::selection {
   background: var(--og-primary-soft);
 }
 
-.theme-1gov :focus-visible {
+.og-ui :focus-visible {
   outline: none;
   box-shadow: var(--og-focus-ring);
 }
 
 /* ---------- Shell: page surfaces ---------- */
-body.theme-1gov,
-body.theme-1gov .wrapper,
-body.theme-1gov .content-wrapper {
+body.og-ui,
+body.og-ui .wrapper,
+body.og-ui .content-wrapper {
   background-color: var(--og-background);
 }
 

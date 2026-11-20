@@ -66,6 +66,9 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_getTourDriver', function () {
                 return \EnvUtil::getTourDriver();
             }),
+            new TwigFunction('Util_useNewUi', function () {
+                return useNewUi();
+            }),
             new TwigFunction('Util_use1GovBranding', function () {
                 return use1GovBranding();
             }),

@@ -726,7 +726,7 @@ class Layout
                 ],
                 'modal_stats' => $stats,
                 // 1Gov course header: the learner's status on the course (courseuser.status)
-                'user_status' => use1GovBranding() ? self::courseUserStatus((int) $sessionIdCourse) : null,
+                'user_status' => useNewUi() ? self::courseUserStatus((int) $sessionIdCourse) : null,
             ];
         }
     }
@@ -1194,7 +1194,7 @@ class Layout
 
         // 1Gov: with nothing to show the menu used to open as a tall empty panel; say so instead
         $emptyNotification = '';
-        if ($totalNotifications === 0 && function_exists('use1GovBranding') && use1GovBranding()) {
+        if ($totalNotifications === 0 && useNewUi()) {
             $emptyNotification = '<li class="og-notify-empty"><span class="og-notify-empty__icon"><i data-lucide="bell-off" aria-hidden="true"></i></span>'
                 . '<strong>You are all caught up</strong><span>Certificates ready to download and course approvals will appear here.</span></li>';
         }
@@ -1268,7 +1268,7 @@ class Layout
 
     public static function getTabClass()
     {
-        return self::use1GovBranding() ? 'nav nav-underline' : 'nav nav-pills';
+        return self::useNewUi() ? 'nav nav-underline' : 'nav nav-pills';
     }
 
     /**
@@ -1277,6 +1277,12 @@ class Layout
      * true when the instance is 1Gov AND the request either originates from
      * the 1Gov portal, or we're in a local/dev environment (no gateway header).
      */
+    /** Redesigned screens on every instance: see useNewUi() in lib/lib.utils_ext.php. */
+    public static function useNewUi(): bool
+    {
+        return useNewUi();
+    }
+
     public static function use1GovBranding(): bool
     {
         return \Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()

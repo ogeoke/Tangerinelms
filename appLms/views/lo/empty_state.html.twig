@@ -11,12 +11,12 @@
 .folderTreeView:has(.ft-is-root.ft-is-selected) #lo-not-found { display: none; }
 /* Non-1Gov: style_override.css lays the content out as a row-reverse flex row and forces .folderView to grow,
    squeezing this block beside Create new. Wrap it onto its own full-width row instead. */
-body:not(.theme-1gov) .folderViewContent:has(> .lo-empty) { flex-wrap: wrap !important; }
-body:not(.theme-1gov) .folderTreeView:has(.ft-is-root.ft-is-selected) .folderView:has(#lo-not-found) ~ .lo-empty { flex: 1 1 100%; }
-body:not(.theme-1gov) .lo-empty__text { text-align: center !important; max-width: 560px; font-size: 15px !important; }
-body:not(.theme-1gov) .lo-empty__art { max-width: 300px; margin-bottom: 12px; }
-body:not(.theme-1gov) .lo-empty__title { font-size: 24px; margin-bottom: 8px; }
-body:not(.theme-1gov) .lo-empty__hint { margin-top: 16px; font-size: 14px !important; }
+body:not(.og-ui) .folderViewContent:has(> .lo-empty) { flex-wrap: wrap !important; }
+body:not(.og-ui) .folderTreeView:has(.ft-is-root.ft-is-selected) .folderView:has(#lo-not-found) ~ .lo-empty { flex: 1 1 100%; }
+body:not(.og-ui) .lo-empty__text { text-align: center !important; max-width: 560px; font-size: 15px !important; }
+body:not(.og-ui) .lo-empty__art { max-width: 300px; margin-bottom: 12px; }
+body:not(.og-ui) .lo-empty__title { font-size: 24px; margin-bottom: 8px; }
+body:not(.og-ui) .lo-empty__hint { margin-top: 16px; font-size: 14px !important; }
 .lo-empty__art { width: 100%; max-width: 480px; height: auto; margin-bottom: 20px; }
 .lo-empty__title { margin: 0 0 12px; font-size: 32px; font-weight: 700; line-height: 1.2; color: color-mix(in srgb, var(--color-primary, #087747) 85%, black 15%); }
 /* !important: the theme forces p { font-size: .875rem !important } */
@@ -36,7 +36,7 @@ html[data-theme="dark"] .lo-empty__title, html[data-theme="dark"] .lo-empty__hin
 </style>
 <div class="lo-empty" role="status">
     <img class="lo-empty__art" src="{{ Layout_getPath() }}static/images/folderView/empty-{{ variant }}.svg" alt="" width="480" height="300">
-    {% if variant == 'teacher' and Util_use1GovBranding() and og_tab is defined and og_tab in ['homerepo', 'pubrepo'] %}
+    {% if variant == 'teacher' and Util_useNewUi() and og_tab is defined and og_tab in ['homerepo', 'pubrepo'] %}
         {# 1Gov Learning Object Management: the personal and shared repositories are not "this course" #}
         {% if og_tab == 'homerepo' %}
             <h2 class="lo-empty__title">No personal objects yet</h2>

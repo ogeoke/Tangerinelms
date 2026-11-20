@@ -153,7 +153,7 @@ tfoot.empty td {
     border-radius: 3px;
 
     text-transform: uppercase;
-    color: #FFF;
+    color: var(--color-primary-text, #FFF);
 }
 
 .button--add span {
@@ -344,7 +344,7 @@ tfoot.empty td {
     padding: 6px 12px;
     margin-left: -1px;
     line-height: 1.42857143;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     text-decoration: none;
     background-color: #fff;
     border: 1px solid #ddd;
@@ -358,7 +358,7 @@ tfoot.empty td {
 .pagination>.active>span:focus,
 .pagination>.active>span:hover{
     z-index: 3;
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     cursor: default;
     background-color: var(--color-primary);
     border-color: var(--color-primary);
@@ -396,7 +396,7 @@ ul.nav.navbar--coursereport > li.active > a,
 ul.nav.navbar--coursereport > li.active > a:hover,
 ul.nav.navbar--coursereport > li.active > a:focus {
     background-color: var(--color-primary, #41652f) !important;
-    color: #fff !important;
+    color: var(--color-primary-text, #fff) !important;
 }
 
 ul.nav.navbar--coursereport + .tab-content {
@@ -536,7 +536,7 @@ table.table-bordered.dataTable tbody td {
 }
 
 .gb-table .handle:hover {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .gb-table .handle .lucide,
@@ -595,13 +595,13 @@ table.table-bordered.dataTable tbody td {
 }
 
 .gb-table td > a {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 600;
     text-decoration: underline;
 }
 
 .gb-table td > a:hover {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 600;
 }
 
@@ -621,7 +621,7 @@ table.table-bordered.dataTable tbody td {
 
 .gb-table td > a.gb-icon:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     background: #f3f8f0;
 }
 
@@ -712,7 +712,7 @@ table.table-bordered.dataTable tbody td {
 
 .gb-card .button--add .dropdown li a:hover {
     background: #eef4ea;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 @media (max-width: 767px) {
@@ -785,7 +785,7 @@ table.table-bordered.dataTable tbody td {
     padding: 9px 16px;
     border-radius: 8px;
     background: var(--color-primary);
-    color: #fff !important;
+    color: var(--color-primary-text, #fff) !important;
     font-weight: 600;
     text-decoration: none !important;
     margin-left: auto;
@@ -863,7 +863,7 @@ table.table-bordered.dataTable tbody td {
 
 .final-buttons-container a.gb-icon:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     background: #f3f8f0;
 }
 
@@ -897,7 +897,7 @@ table.table-bordered.dataTable tbody td {
 }
 
 .gb-crumb a {
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     font-weight: 600;
     text-decoration: none;
 }
@@ -907,7 +907,7 @@ table.table-bordered.dataTable tbody td {
     font-size: 32px;
     line-height: 1.15;
     font-weight: 600;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
 }
 
 .gb-sub .gb-lead {
@@ -1071,7 +1071,7 @@ table.table-bordered.dataTable tbody td {
     border: 1px solid #d5d9de;
     border-radius: 8px;
     background: #fff;
-    color: var(--color-primary);
+    color: var(--theme-primary-text, var(--color-primary));
     cursor: pointer;
 }
 

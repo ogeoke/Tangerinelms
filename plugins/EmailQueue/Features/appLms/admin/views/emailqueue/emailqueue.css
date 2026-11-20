@@ -28,13 +28,13 @@
   width: 100% !important;
   border: 0 !important;
   border-bottom: 4px solid var(--color-primary) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   background-color: unset !important;
   text-decoration:none !important;
 }
 
 .nav.nav-tabs.g-nav-tabs li a:focus {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 .nav.nav-tabs.g-nav-tabs li.active > a:hover {
   background-color: unset !important;
@@ -42,7 +42,7 @@
 
 .nav.nav-tabs.g-nav-tabs li a:hover {
   background-color: unset !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 .tab-content.g-tab-content {

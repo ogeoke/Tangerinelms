@@ -995,7 +995,7 @@ html[data-theme="dark"] .treeview-menu > li:not(.active):hover > a > svg {
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--color-primary) !important;
-  color: var(--color-white) !important;
+  color: var(--color-primary-text, var(--color-white)) !important;
   border-radius: 6px !important;
   position: relative !important;
 }
@@ -1006,7 +1006,7 @@ body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > i,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > span,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
-  color: var(--color-white) !important;
+  color: var(--color-primary-text, var(--color-white)) !important;
   stroke: var(--color-white) !important;
 }
 
@@ -1206,7 +1206,7 @@ html[data-theme="dark"].sidebar-open .main-sidebar .sidebar-menu > li.active:not
 body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"].sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--color-primary) !important;
-  color: var(--color-white) !important;
+  color: var(--color-primary-text, var(--color-white)) !important;
   border-radius: 6px !important;
   width: 100% !important;
   min-height: 40px !important;
@@ -1230,7 +1230,7 @@ body.dark-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treevie
 body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a > i,
 body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a svg,
 body.dark-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.treeview) > a > span {
-  color: var(--color-white) !important;
+  color: var(--color-primary-text, var(--color-white)) !important;
   stroke: var(--color-white) !important;
   background: transparent !important;
   background-color: transparent !important;
@@ -1245,7 +1245,7 @@ body.light-skin.sidebar-collapse.sidebar-open .sidebar-menu > li.active:not(.tre
 body.sidebar-collapse.theme-primary.light-skin.sidebar-open .sidebar-menu > li.active:not(.treeview) > a {
   /* Colours only: the active item keeps the size of the other items (and of dark mode). */
   background-color: rgba(0, 0, 0, 0.06) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   border-radius: 6px !important;
   width: 100% !important;
   display: flex !important;
@@ -1263,7 +1263,7 @@ body.light-skin.sidebar-open .main-sidebar .sidebar-menu > li.active:not(.treevi
 .theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > i,
 .theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a svg,
 .theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a > span {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   stroke: var(--color-primary) !important;
   background: transparent !important;
   background-color: transparent !important;
@@ -1314,7 +1314,7 @@ html[data-theme="light"] .sidebar-menu li.active.treeview > a,
 html[data-theme="light"] .sidebar-menu li.menu-open.treeview > a {
   background: transparent !important;
   background-color: transparent !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.light-skin .sidebar-menu li.active.treeview > a > span,
@@ -1341,7 +1341,7 @@ html[data-theme="light"] .sidebar-menu li.menu-open.treeview > a > svg,
 html[data-theme="light"] .sidebar-menu li.menu-open.treeview > a .pull-right-container,
 html[data-theme="light"] .sidebar-menu li.menu-open.treeview > a .pull-right-container i,
 html[data-theme="light"] .sidebar-menu li.menu-open.treeview > a .pull-right-container svg {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   stroke: var(--color-primary) !important;
 }
 
@@ -1358,7 +1358,7 @@ body.light-skin .treeview-menu > li:not(.active):hover > a,
 html[data-theme="light"] .treeview-menu > li:not(.active):hover > a,
 .theme-primary.light-skin .treeview-menu > li:not(.active):hover > a {
   background-color: rgba(0, 0, 0, 0.05) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   opacity: 1 !important;
 }
 
@@ -1366,7 +1366,7 @@ body.light-skin .treeview-menu > li.active > a,
 html[data-theme="light"] .treeview-menu > li.active > a,
 .theme-primary.light-skin .treeview-menu > li.active > a {
   background-color: var(--theme-primary-soft, rgba(46, 90, 39, 0.12)) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   font-weight: 500 !important;
   opacity: 1 !important;
 }
@@ -2944,7 +2944,7 @@ html[data-theme="dark"] .alert-secondary {
 .alert.alert-info.bg-theme.dashboard-empty-state {
   background-color: rgba(0, 109, 67, 0.08) !important;
   border-color: rgba(0, 109, 67, 0.18) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   font-weight: 500;
 }
 
@@ -2958,7 +2958,7 @@ html[data-theme="dark"] .alert-secondary {
 body.dark-skin .alert.alert-info.bg-theme.dashboard-empty-state {
   background-color: rgba(255, 255, 255, 0.06) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 @supports (color: color-mix(in srgb, red 10%, transparent)) {
@@ -3400,7 +3400,7 @@ html[data-theme="dark"] .content-wrapper .quick_search_form.filterBar .filterBar
 html[data-theme="dark"] .filterBar__button.selected .filterBar__buttonLink {
   background-color: var(--color-primary) !important;
   border: 2px solid #ffffff !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__button.selected .filterBar__buttonLink:hover,
@@ -3408,7 +3408,7 @@ body.dark-skin .filterBar__button.selected .filterBar__buttonLink:hover,
 html[data-theme="dark"] .content-wrapper .quick_search_form.filterBar .filterBar__button.selected .filterBar__buttonLink:hover,
 html[data-theme="dark"] .filterBar__button.selected .filterBar__buttonLink:hover {
   background-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .content-wrapper .quick_search_form.filterBar .filterBar__button.selected .filterBar__buttonLink::before,
@@ -3449,7 +3449,7 @@ html[data-theme="dark"] .filterBar__search,
 html[data-theme="dark"] [id$="_filter_set1"] {
   background-color: var(--color-primary) !important;
   border-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .filterBar .bootstrap-select > .dropdown-toggle,
@@ -5568,7 +5568,7 @@ body.dark-skin .course-calendar-header__subtitle {
 body.dark-skin .course-calendar-header__icon {
   background: var(--theme-surface-raised) !important;
   border-color: var(--color-primary) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .course-calendar-nav-pill {
@@ -5640,12 +5640,12 @@ body.dark-skin #calendar .fc-other-month .fc-day-number {
 body.dark-skin .course-calendar-table tbody td.today .day-number,
 body.dark-skin .course-calendar-fullcal .fc-today .fc-day-number,
 body.dark-skin #calendar .fc-today .fc-day-number {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .day-cell-top .addEventLink {
   background: var(--theme-surface-raised) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .day-cell-top .addEventLink:hover {
@@ -5726,7 +5726,7 @@ body.dark-skin .notifications-menu .dropdown-menu .text-dark {
 }
 
 body.dark-skin .notifications-menu .dropdown-menu .text-primary {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .notifications-menu .dropdown-menu a:hover {
@@ -5758,7 +5758,7 @@ html[data-theme="dark"] .treeview-menu > li > a {
 body.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--color-primary) !important;
-  color: var(--color-white) !important;
+  color: var(--color-primary-text, var(--color-white)) !important;
   position: relative !important;
   border-radius: 6px !important;
 }
@@ -5769,7 +5769,7 @@ body.dark-skin .sidebar-menu > li.active:not(.treeview) > a > svg,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > i,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > span,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a > svg {
-  color: var(--color-white) !important;
+  color: var(--color-primary-text, var(--color-white)) !important;
   stroke: var(--color-white) !important;
 }
 
@@ -5876,7 +5876,7 @@ html[data-theme="dark"] .dashboard-kpi__arrow {
 body.dark-skin .dashboard-icon,
 html[data-theme="dark"] .dashboard-icon {
   background: var(--theme-primary-soft) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .dashboard-title-group h2,
@@ -5945,7 +5945,7 @@ html[data-theme="dark"] .top-courses__rank {
 body.dark-skin .top-courses__icon,
 html[data-theme="dark"] .top-courses__icon {
   background: var(--theme-primary-soft) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .top-courses__name strong,
@@ -5983,7 +5983,7 @@ html[data-theme="dark"] .top-courses__bar {
 
 body.dark-skin .top-courses__percentage,
 html[data-theme="dark"] .top-courses__percentage {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .dashboard-table,
@@ -6049,7 +6049,7 @@ html[data-theme="dark"] .reports-form .forma-button-v1 {
 body.dark-skin .reports-form #export_report_created,
 html[data-theme="dark"] .reports-form #export_report_created {
   background: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
   border-color: var(--color-primary) !important;
 }
 
@@ -6092,7 +6092,7 @@ body.dark-skin .audit-btn--primary,
 html[data-theme="dark"] .audit-btn--primary {
   background: var(--color-primary) !important;
   border-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .audit-btn--danger,
@@ -6125,7 +6125,7 @@ html[data-theme="dark"] .audit-stat strong {
 body.dark-skin .audit-stat__icon,
 html[data-theme="dark"] .audit-stat__icon {
   background: var(--theme-primary-soft) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .audit-stat--issues .audit-stat__icon,
@@ -6161,7 +6161,7 @@ html[data-theme="dark"] .audit-tabs a {
 body.dark-skin .audit-tabs a.is-active,
 html[data-theme="dark"] .audit-tabs a.is-active {
   background: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .audit-tabs span,
@@ -6226,7 +6226,7 @@ html[data-theme="dark"] .audit-table td strong {
 body.dark-skin .audit-user span,
 html[data-theme="dark"] .audit-user span {
   background: var(--theme-primary-soft) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .audit-status--success,
@@ -6268,7 +6268,7 @@ body.dark-skin .audit-pagination a.is-active,
 html[data-theme="dark"] .audit-pagination a.is-active {
   background: var(--color-primary) !important;
   border-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .audit-modal > div,
@@ -6325,7 +6325,7 @@ body.dark-skin .audit-detail__cards article > svg,
 html[data-theme="dark"] .audit-drawer .audit-detail__cards article > svg,
 html[data-theme="dark"] .audit-detail__cards article > svg {
   background: var(--theme-primary-soft) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .audit-drawer .audit-detail__section dl div,
@@ -6408,7 +6408,7 @@ body.dark-skin .version-icon,
 html[data-theme="dark"] .upgrade-brand-icon,
 html[data-theme="dark"] .version-icon {
   background: var(--theme-primary-soft) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .upgrade-step small,
@@ -6435,7 +6435,7 @@ html[data-theme="dark"] .upgrade-step.is-active {
 body.dark-skin .upgrade-step.is-active .upgrade-step-number,
 html[data-theme="dark"] .upgrade-step.is-active .upgrade-step-number {
   background: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .upgrade-step.is-complete .upgrade-step-number,
@@ -6583,14 +6583,14 @@ html[data-theme="dark"] .upgrade-description {
 body.dark-skin .upgrade-btn.is-primary,
 html[data-theme="dark"] .upgrade-btn.is-primary {
   background: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
   border-color: var(--color-primary) !important;
 }
 
 body.dark-skin .upgrade-btn.is-secondary,
 html[data-theme="dark"] .upgrade-btn.is-secondary {
   background: transparent !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   border-color: var(--color-primary) !important;
 }
 
@@ -6639,7 +6639,7 @@ html[data-theme="dark"] .supportdesk-actions a:not(.is-active):hover,
 html[data-theme="dark"] .supportdesk-actions a:not(.is-active):focus {
   background: color-mix(in srgb, var(--color-primary) 8%, white) !important;
   border-color: var(--color-primary) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .supportdesk-actions a:not(.is-active):hover svg,
@@ -6650,7 +6650,7 @@ html[data-theme="dark"] .supportdesk-actions a:not(.is-active):hover svg,
 html[data-theme="dark"] .supportdesk-actions a:not(.is-active):hover i,
 html[data-theme="dark"] .supportdesk-actions a:not(.is-active):focus svg,
 html[data-theme="dark"] .supportdesk-actions a:not(.is-active):focus i {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   stroke: var(--color-primary) !important;
 }
 
@@ -6666,7 +6666,7 @@ html[data-theme="dark"] .supportdesk-actions a.is-active:focus {
     color-mix(in srgb, var(--color-primary) 82%, black)
   ) !important;
   border-color: color-mix(in srgb, var(--color-primary) 82%, black) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 25%, transparent) !important;
 }
 
@@ -6716,7 +6716,7 @@ html[data-theme="dark"] a.btn-white:focus,
 html[data-theme="dark"] button.btn-white:hover,
 html[data-theme="dark"] button.btn-white:focus {
   background-color: #f3f4f6 !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   border-color: var(--color-primary) !important;
 }
 
@@ -6730,7 +6730,7 @@ body.dark-skin .btn-white:hover svg,
 body.dark-skin .btn-white:hover i,
 html[data-theme="dark"] .btn-white:hover svg,
 html[data-theme="dark"] .btn-white:hover i {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   stroke: var(--color-primary) !important;
 }
 
@@ -6796,14 +6796,14 @@ body.dark-skin .sd-btn:not(.sd-btn--primary):not(.sd-btn--danger):focus,
 html[data-theme="dark"] .sd-btn:not(.sd-btn--primary):not(.sd-btn--danger):hover,
 html[data-theme="dark"] .sd-btn:not(.sd-btn--primary):not(.sd-btn--danger):focus {
   background: #f3f4f6 !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   border-color: var(--color-primary) !important;
 }
 
 body.dark-skin .sd-btn--outline,
 html[data-theme="dark"] .sd-btn--outline {
   background: #ffffff !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   border-color: var(--color-primary) !important;
 }
 
@@ -6812,7 +6812,7 @@ body.dark-skin .sd-btn--outline:focus,
 html[data-theme="dark"] .sd-btn--outline:hover,
 html[data-theme="dark"] .sd-btn--outline:focus {
   background: color-mix(in srgb, var(--color-primary) 10%, white) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
   border-color: var(--color-primary) !important;
 }
 
@@ -6959,7 +6959,7 @@ body.dark-skin .file-dropzone:focus {
 }
 
 body.dark-skin .file-dropzone:hover .dropzone-icon {
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 body.dark-skin .file-selected-box.has-file {
@@ -6974,7 +6974,7 @@ body.dark-skin .file-type-toggle-option:hover {
 
 body.dark-skin .file-type-toggle-option.active {
   background: var(--theme-surface-raised) !important;
-  color: var(--color-primary) !important;
+  color: var(--theme-primary-text, var(--color-primary)) !important;
 }
 
 /* Dark radio card selected: color-mix */
@@ -7021,7 +7021,7 @@ html[data-theme="dark"] .btn-primary-light,
 html[data-theme="dark"] .forma-button:not(.forma-button-v1),
 html[data-theme="dark"] a.forma-button:not(.forma-button-v1),
 html[data-theme="dark"] button.forma-button:not(.forma-button-v1) {
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .btn-primary *,
@@ -7040,8 +7040,8 @@ body.dark-skin .ka-message--user .ka-bubble *,
 html[data-theme="dark"] .btn-primary *,
 html[data-theme="dark"] .btn-primary-light *,
 html[data-theme="dark"] .forma-button:not(.forma-button-v1) * {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
+  stroke: var(--color-primary-text, #ffffff) !important;
 }
 
 /* Search and input icons */
@@ -7095,7 +7095,7 @@ html[data-theme="dark"] .ka-sidebar nav a:hover,
 html[data-theme="dark"] .ka-sidebar nav a.is-active {
   background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
   border-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .ka-sidebar nav a:hover *,
@@ -7169,7 +7169,7 @@ body.dark-skin .ka-assistant-mark,
 html[data-theme="dark"] .ka-assistant-mark {
   background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
   border-color: color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .ka-assistant-mark i,
@@ -7199,7 +7199,7 @@ body.dark-skin .ka-empty-icon,
 html[data-theme="dark"] .ka-empty-icon {
   background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
   border-color: color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .ka-empty-icon i,
@@ -7223,7 +7223,7 @@ html[data-theme="dark"] .ka-starter:hover,
 html[data-theme="dark"] .ka-starter:focus-visible {
   background: color-mix(in srgb, var(--color-primary) 16%, var(--theme-surface)) !important;
   border-color: var(--color-primary) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .ka-bubble,
@@ -7323,7 +7323,7 @@ html[data-theme="dark"] .ka-widget__identity small {
 body.dark-skin .ka-widget__mark,
 html[data-theme="dark"] .ka-widget__mark {
   background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .ka-widget__actions button,
@@ -7475,7 +7475,7 @@ body.dark-skin .tl-floating-menu .tl-menu-item:focus,
 html[data-theme="dark"] .tl-floating-menu .tl-menu-item:hover,
 html[data-theme="dark"] .tl-floating-menu .tl-menu-item:focus {
   background: color-mix(in srgb, var(--color-primary) 18%, var(--theme-surface)) !important;
-  color: #ffffff !important;
+  color: var(--color-primary-text, #ffffff) !important;
 }
 
 body.dark-skin .tl-manage-tab,

@@ -98,7 +98,7 @@ class MycertificateLms extends Model
                 $date_complete = CertificateDate::format($cert['date_complete']);
                 $data[] = [
                     // not issued yet: 1Gov shows no date ("Not issued yet") instead of today's date; other instances unchanged
-                    'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : (use1GovBranding() ? '' : date('Y-m-d')),
+                    'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : (useNewUi() ? '' : date('Y-m-d')),
                     'code' => $cert['code'],
                     'course_name' => $cert['course_name'],
                     'cert_name' => $cert['cert_name'],

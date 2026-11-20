@@ -23,13 +23,8 @@ class MycoursesLms extends Model
 
     public function getDefaultTab()
     {
-        $query = ' SELECT ma.obj_index'
-                . ' FROM %lms_middlearea ma'
-                . ' WHERE ma.is_home = 1';
-
-        list($tab) = sql_fetch_row(sql_query($query));
-
-        return $tab;
+        // My Courses always lists courses. is_home marks the learner home page, so it does not apply here.
+        return 'tb_elearning';
     }
 
     public function getTabReq($tab)

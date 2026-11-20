@@ -1,8 +1,19 @@
-<?php Tangerine365\lib\Get::title([
-    'index.php?r=alms/location/show' => Lang::t('_LOCATION', 'classroom'),
-    'index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id => Lang::t('_CLASSROOM', 'classroom'),
-    Lang::t('_CALENDAR', 'classroom'),
-]); ?>
+<?php
+// 1Gov: the same breadcrumb header as the other admin pages
+if (useNewUi()) {
+    echo getContentHeader(Lang::t('_CALENDAR', 'classroom'), [
+        ['label' => Lang::t('_LOCATION', 'classroom'), 'url' => 'index.php?r=alms/location/show'],
+        ['label' => Lang::t('_CLASSROOM', 'classroom'), 'url' => 'index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id],
+        ['label' => Lang::t('_CALENDAR', 'classroom')],
+    ]);
+} else {
+    Tangerine365\lib\Get::title([
+        'index.php?r=alms/location/show' => Lang::t('_LOCATION', 'classroom'),
+        'index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id => Lang::t('_CLASSROOM', 'classroom'),
+        Lang::t('_CALENDAR', 'classroom'),
+    ]);
+}
+?>
 <div class="std_block">
     <b><?php echo $classroomName; ?></b>
 	<?php echo getBackUi('index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id, Lang::t('_BACK')); ?>

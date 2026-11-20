@@ -672,6 +672,18 @@ body.og-ui :is(.swal2-confirm, .sweet-alert button.confirm) {
   background-color: var(--og-primary);
 }
 
+/* Destructive confirms (confirmAction's delete / uninstall) are solid red, not primary with
+   .forma-delete's red outline text. !important: style_override.css sets that text colour with it. */
+body.og-ui .swal2-actions .swal2-confirm.forma-delete {
+  color: #fff !important;
+  background-color: var(--og-destructive);
+  border: 1px solid var(--og-destructive);
+}
+
+body.og-ui .swal2-actions .swal2-confirm.forma-delete:hover {
+  background-color: color-mix(in srgb, var(--og-destructive) 88%, #000) !important;
+}
+
 body.og-ui :is(.swal2-cancel, .sweet-alert button.cancel) {
   color: var(--og-foreground);
   background-color: transparent;

@@ -12,7 +12,8 @@ use Plugin\Gamification\Sharing\BadgeSharePage;
  *   ?ob=issuer                     the issuer Profile
  *   ?ob=achievement&id=<badge id>  an Achievement
  *   ?ob=credential&id=<uuid>       a credential (JSON; &format=jwt for the signed VC-JWT)
- *   ?ob=revocations                the 1EdTech revocation list
+ *   ?ob=status                     the Bitstring Status List credential (revocation)
+ *   ?ob=revocations                the older 1EdTech-style revocation list (VC-JWTs issued before the status list)
  *   ?ob=jwks / ?ob=key&kid=<kid>   the signing keys (JWK set / one key: a JWK, or for the Ed25519 key of the
  *                                  Data Integrity proofs the Multikey document)
  *
@@ -61,6 +62,9 @@ final class OpenBadgesEndpoint
                         exit;
                     }
                     self::send(200, $c['credential'], 'application/vc+ld+json');
+                    // no break
+                case 'status':
+                    self::send(200, $service->statusList(), 'application/vc+ld+json');
                     // no break
                 case 'revocations':
                     self::send(200, $service->revocationList());

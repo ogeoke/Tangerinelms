@@ -20,6 +20,7 @@ final class DataIntegrity
     private const CRED = 'https://www.w3.org/2018/credentials#';
     private const SCHEMA = 'https://schema.org/';
     private const SEC = 'https://w3id.org/security#';
+    private const STATUS = 'https://www.w3.org/ns/credentials/status#';
     private const XSD = 'http://www.w3.org/2001/XMLSchema#';
     /** the Open Badges context types some values with an https XSD namespace; verifiers compute the same */
     private const XSD_OB = 'https://www.w3.org/2001/XMLSchema#';
@@ -48,6 +49,11 @@ final class DataIntegrity
         'narrative' => [self::OB . 'narrative', 'string'],
         'creator' => [self::OB . 'creator', 'id'],
         'image' => [self::OB . 'image', 'id'],
+        // Bitstring Status List: a credential's entry, and the list credential's subject
+        'statusPurpose' => [self::STATUS . 'statusPurpose', 'string'],
+        'statusListIndex' => [self::STATUS . 'statusListIndex', 'string'],
+        'statusListCredential' => [self::STATUS . 'statusListCredential', 'id'],
+        'encodedList' => [self::STATUS . 'encodedList', self::SEC . 'multibase'],
         // proof options
         'cryptosuite' => [self::SEC . 'cryptosuite', self::SEC . 'cryptosuiteString'],
         'created' => ['http://purl.org/dc/terms/created', self::XSD . 'dateTime'],
@@ -62,7 +68,9 @@ final class DataIntegrity
         'AchievementSubject' => self::OB . 'AchievementSubject',
         'IdentityObject' => self::OB . 'IdentityObject',
         'Image' => self::OB . 'Image',
-        '1EdTechRevocationList' => OpenBadgesService::REVOCATION_LIST_TYPE,
+        'BitstringStatusListEntry' => self::STATUS . 'BitstringStatusListEntry',
+        'BitstringStatusListCredential' => self::STATUS . 'BitstringStatusListCredential',
+        'BitstringStatusList' => self::STATUS . 'BitstringStatusList',
         'DataIntegrityProof' => self::SEC . 'DataIntegrityProof',
     ];
 

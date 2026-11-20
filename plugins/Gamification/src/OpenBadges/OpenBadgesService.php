@@ -23,24 +23,20 @@ use Plugin\Gamification\Sharing\BadgeShareImage;
  *               Multikey is at openbadges.php?ob=key and listed under assertionMethod of the issuer Profile.
  *               Its id is openbadges.php?ob=credential&id=<uuid>. The learner is identified only by a salted
  *               SHA-256 hash of their e-mail (IdentityObject), never by name or address.
- *   Status      1EdTechRevocationList at openbadges.php?ob=revocations: a credential whose grant is revoked is listed
- *               there, and its public view says so.
+ *   Status      W3C Bitstring Status List (the status method Open Badges 3.0 verification checks): each credential
+ *               has a BitstringStatusListEntry whose index is its ob_credentials id, in the tenant's
+ *               BitstringStatusListCredential at openbadges.php?ob=status - signed with a Data Integrity proof, its bit
+ *               set when the badge grant is revoked. (VC-JWTs issued before carry the older 1EdTechRevocationList
+ *               entry, still served at openbadges.php?ob=revocations.)
  *
  * Every read and write is scoped to the Db's tenant; the public endpoints use the tenant of the address (see
  * BadgeSharePage::tenantOfRequest). Off unless the tenant turns it on (setting open_badges).
  */
 final class OpenBadgesService
 {
-    /**
-     * The 1EdTech revocation list status type. Neither context defines it, and verifiers that process JSON-LD strictly
-     * (all Data Integrity ones) refuse an undefined type, so the credential's context defines it (the third entry).
-     */
-    public const REVOCATION_LIST_TYPE = 'https://purl.imsglobal.org/spec/vcrl/v1p0/1EdTechRevocationList';
-    public const CONTEXT = [
-        'https://www.w3.org/ns/credentials/v2',
-        'https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json',
-        ['1EdTechRevocationList' => self::REVOCATION_LIST_TYPE],
-    ];
+    public const CONTEXT = ['https://www.w3.org/ns/credentials/v2', 'https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json'];
+    /** the smallest status list the Bitstring Status List spec allows (16 KB), for herd privacy */
+    private const STATUS_LIST_BITS = 131072;
     public const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
 
     private Db $db;
@@ -100,7 +96,7 @@ final class OpenBadgesService
             return $profile;
         }
         $context = self::CONTEXT;
-        $context[2]['assertionMethod'] = ['@id' => 'https://w3id.org/security#assertionMethod', '@type' => '@id', '@container' => '@set'];
+        $context[] = ['assertionMethod' => ['@id' => 'https://w3id.org/security#assertionMethod', '@type' => '@id', '@container' => '@set']];
         $methods = array_map(fn(array $jwk): string => $this->keyUrl((string)$jwk['kid']), $this->keys->publicKeysOf(KeyStore::EDDSA));
         return ['@context' => $context] + $profile + ($methods ? ['assertionMethod' => $methods] : []);
     }
@@ -157,13 +153,53 @@ final class OpenBadgesService
         ];
     }
 
-    /** The 1EdTech revocation list: every credential of the tenant whose badge grant was revoked. */
+    /**
+     * The tenant's Bitstring Status List credential (statusPurpose revocation): bit i is set when the credential with
+     * ob_credentials id i was revoked. Signed with a Data Integrity proof by the tenant's Ed25519 key, dated now.
+     */
+    public function statusList(): array
+    {
+        $revoked = array_map(static fn($r) => (int)$r['id'], $this->db->select('SELECT c.id FROM {ob_credentials} c'
+            . ' JOIN {user_badges} g ON g.id = c.user_badge_id AND {tenant:g} WHERE {tenant:c} AND g.revoked_at IS NOT NULL'));
+        $max = (int)($this->db->selectOne('SELECT MAX(id) AS m FROM {ob_credentials} WHERE {tenant}')['m'] ?? 0);
+        // ponytail: indexes are the global row ids, so a list shows issue order; random indexes need a column
+        $bits = str_repeat("\0", max(self::STATUS_LIST_BITS, $max + 1 + 7) >> 3);
+        foreach ($revoked as $i) {
+            $bits[$i >> 3] = chr(ord($bits[$i >> 3]) | (0x80 >> ($i & 7))); // index 0 is the left-most bit
+        }
+        $now = gmdate('Y-m-d\TH:i:s\Z');
+        $list = [
+            '@context' => self::CONTEXT,
+            'id' => $this->url(['ob' => 'status']),
+            'type' => ['VerifiableCredential', 'BitstringStatusListCredential'],
+            'issuer' => $this->issuerProfile(),
+            'validFrom' => $now,
+            'credentialSubject' => [
+                'id' => $this->url(['ob' => 'status']) . '#list',
+                'type' => 'BitstringStatusList',
+                'statusPurpose' => 'revocation',
+                'encodedList' => 'u' . KeyStore::b64url(gzencode($bits, 9)),
+            ],
+        ];
+        $key = $this->keys->active(KeyStore::EDDSA);
+        return DataIntegrity::sign($list, $this->keys->privateKey($key['id']), $this->keyUrl($key['kid']), $now);
+    }
+
+    /**
+     * The older 1EdTech-style revocation list, which VC-JWTs issued before the Bitstring Status List point to: every
+     * credential of the tenant whose badge grant was revoked. Its terms are defined inline, as no published context
+     * defines them.
+     */
     public function revocationList(): array
     {
         $rows = $this->db->select('SELECT c.credential_uuid, g.revoke_reason FROM {ob_credentials} c JOIN {user_badges} g ON g.id = c.user_badge_id AND {tenant:g}'
             . ' WHERE {tenant:c} AND g.revoked_at IS NOT NULL ORDER BY c.id');
         return [
-            '@context' => ['https://purl.imsglobal.org/spec/vcrl/v1p0/context.json'],
+            '@context' => [[
+                '@vocab' => 'https://purl.imsglobal.org/spec/vcrl/v1p0/vocab#',
+                'id' => '@id',
+                'issuer' => ['@type' => '@id'],
+            ]],
             'id' => $this->url(['ob' => 'revocations']),
             'issuer' => $this->url(['ob' => 'issuer']),
             'revokedCredentials' => array_map(fn($r) => ['id' => $this->url(['ob' => 'credential', 'id' => (string)$r['credential_uuid']]),
@@ -182,25 +218,26 @@ final class OpenBadgesService
         if (!preg_match(self::UUID_PATTERN, $uuid)) {
             return null;
         }
-        $r = $this->db->selectOne('SELECT c.jwt, g.revoked_at FROM {ob_credentials} c JOIN {user_badges} g ON g.id = c.user_badge_id AND {tenant:g}'
+        $r = $this->db->selectOne('SELECT c.id, c.jwt, g.revoked_at FROM {ob_credentials} c JOIN {user_badges} g ON g.id = c.user_badge_id AND {tenant:g}'
             . ' WHERE {tenant:c} AND c.credential_uuid = :u', ['u' => $uuid]);
         if ($r === null) {
             return null;
         }
         $jwt = (string)$r['jwt'];
-        return ['credential' => $this->signedCredential($jwt), 'jwt' => $jwt, 'revoked' => $r['revoked_at'] !== null];
+        return ['credential' => $this->signedCredential($jwt, (int)$r['id']), 'jwt' => $jwt, 'revoked' => $r['revoked_at'] !== null];
     }
 
     /**
      * The credential of a VC-JWT as JSON with a Data Integrity proof by the tenant's active Ed25519 key, dated when the
      * credential was issued. Ed25519 signatures are deterministic, so it is the same document every time (until the
-     * key is retired) and nothing needs storing. Credentials issued before the context defined the revocation type get
-     * the current context: this form is signed on its own.
+     * key is retired) and nothing needs storing. As this form is signed on its own, credentials issued before the
+     * Bitstring Status List get its status entry here too (their VC-JWT keeps the older one).
      */
-    public function signedCredential(string $jwt): array
+    public function signedCredential(string $jwt, int $credentialId): array
     {
         $payload = self::payload($jwt);
         $credential = ['@context' => self::CONTEXT] + ($payload['vc'] ?? []);
+        $credential['credentialStatus'] = $this->statusEntry($credentialId);
         $key = $this->keys->active(KeyStore::EDDSA);
         $created = gmdate('Y-m-d\TH:i:s\Z', (int)($payload['iat'] ?? time()));
         return DataIntegrity::sign($credential, $this->keys->privateKey($key['id']), $this->keyUrl($key['kid']), $created);
@@ -212,7 +249,7 @@ final class OpenBadgesService
      * The learner's credential for a badge they hold - their latest non-revoked grant - signed on first request and
      * kept; a newer grant of the badge gets a new credential.
      *
-     * @return array{uuid: string, jwt: string, badge: string}
+     * @return array{id: int, uuid: string, jwt: string, badge: string}
      * @throws CatalogException conflict when Open Badges are off, not found when the learner does not hold the badge
      */
     public function credentialFor(int $userId, int $badgeId): array
@@ -225,9 +262,9 @@ final class OpenBadgesService
         if ($grant === null) {
             throw CatalogException::notFound('badge');
         }
-        $existing = $this->db->selectOne('SELECT credential_uuid, jwt FROM {ob_credentials} WHERE {tenant} AND user_badge_id = :g', ['g' => (int)$grant['id']]);
+        $existing = $this->db->selectOne('SELECT id, credential_uuid, jwt FROM {ob_credentials} WHERE {tenant} AND user_badge_id = :g', ['g' => (int)$grant['id']]);
         if ($existing !== null) {
-            return ['uuid' => (string)$existing['credential_uuid'], 'jwt' => (string)$existing['jwt'], 'badge' => (string)$grant['name']];
+            return ['id' => (int)$existing['id'], 'uuid' => (string)$existing['credential_uuid'], 'jwt' => (string)$existing['jwt'], 'badge' => (string)$grant['name']];
         }
         $user = $this->db->selectOne('SELECT email FROM {core_user} WHERE {tenant} AND idst = :u', ['u' => $userId]);
         $email = strtolower(trim((string)($user['email'] ?? '')));
@@ -255,23 +292,26 @@ final class OpenBadgesService
                 ]],
                 'achievement' => $achievement,
             ],
-            'credentialStatus' => ['id' => $this->url(['ob' => 'revocations']), 'type' => '1EdTechRevocationList'],
         ];
-        $kidUrl = $this->url(['ob' => 'key', 'kid' => $key['kid']]);
-        $jwt = JWT::encode(
-            ['iss' => $credential['issuer']['id'], 'jti' => $credential['id'], 'nbf' => $issued->getTimestamp(), 'iat' => $now->getTimestamp(), 'vc' => $credential],
-            $this->keys->privateKey($key['id']), 'RS256', $kidUrl, ['typ' => 'JWT', 'jwk' => $key['jwk']]
-        );
-        $this->db->insert('ob_credentials', [
-            'credential_uuid' => SqlValue::string($uuid, 64),
-            'user_id' => SqlValue::int($userId),
-            'badge_id' => SqlValue::int($badgeId),
-            'user_badge_id' => SqlValue::int((int)$grant['id']),
-            'key_id' => SqlValue::int($key['id']),
-            'issued_at' => SqlValue::dateTime($now),
-            'jwt' => SqlValue::string($jwt),
-        ]);
-        return ['uuid' => $uuid, 'jwt' => $jwt, 'badge' => (string)$grant['name']];
+        // the row first: its id is the credential's index in the status list, which the signature covers
+        return $this->db->transaction(function () use ($credential, $uuid, $userId, $badgeId, $grant, $key, $issued, $now): array {
+            $id = $this->db->insert('ob_credentials', [
+                'credential_uuid' => SqlValue::string($uuid, 64),
+                'user_id' => SqlValue::int($userId),
+                'badge_id' => SqlValue::int($badgeId),
+                'user_badge_id' => SqlValue::int((int)$grant['id']),
+                'key_id' => SqlValue::int($key['id']),
+                'issued_at' => SqlValue::dateTime($now),
+                'jwt' => SqlValue::string(''),
+            ]);
+            $credential['credentialStatus'] = $this->statusEntry($id);
+            $jwt = JWT::encode(
+                ['iss' => $credential['issuer']['id'], 'jti' => $credential['id'], 'nbf' => $issued->getTimestamp(), 'iat' => $now->getTimestamp(), 'vc' => $credential],
+                $this->keys->privateKey($key['id']), 'RS256', $this->keyUrl($key['kid']), ['typ' => 'JWT', 'jwk' => $key['jwk']]
+            );
+            $this->db->update('ob_credentials', ['jwt' => SqlValue::string($jwt)], 'id = :id', ['id' => $id]);
+            return ['id' => $id, 'uuid' => $uuid, 'jwt' => $jwt, 'badge' => (string)$grant['name']];
+        });
     }
 
     /** The badge's square image with the credential baked in (PNG), or null when the image cannot be made. */
@@ -308,6 +348,14 @@ final class OpenBadgesService
     private function keyUrl(string $kid): string
     {
         return $this->url(['ob' => 'key', 'kid' => $kid]);
+    }
+
+    /** A credential's entry in the tenant's revocation status list (BitstringStatusListEntry). */
+    private function statusEntry(int $credentialId): array
+    {
+        $list = $this->url(['ob' => 'status']);
+        return ['id' => $list . '#' . $credentialId, 'type' => 'BitstringStatusListEntry', 'statusPurpose' => 'revocation',
+            'statusListIndex' => (string)$credentialId, 'statusListCredential' => $list];
     }
 
     private function emblemUrl(int $badgeId, string $name, string $rarity, string $icon, ?string $imagePath): ?string

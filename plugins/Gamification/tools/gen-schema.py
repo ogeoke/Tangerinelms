@@ -234,6 +234,13 @@ table('streak_log', 'Authoritative qualifying learning days (Streak Tracking): o
     col('qualifying_event', 'str64'), col('categories', 'int', False, 0), created()],
     idx=[('gmf_streak_tenant', ['tenant_id', 'activity_date'], False, None)])
 
+table('badge_shares', 'Public share links of earned badges (Badge sharing). token is the unguessable id of the public page (share-badge.php); user_badge_id is the grant shown, and a revoked grant shows as revoked. stopped_at is set when the learner stops sharing: the link stops working, and sharing again makes a new token. Rows are kept.', [
+    col('id', 'pk'), T(), col('user_id', 'int', False), col('badge_id', 'int', False), col('user_badge_id', 'int', False),
+    col('token', 'hash64', False), created(), col('stopped_at', 'datetime')],
+    idx=[('gmf_badge_shares_token', ['token'], True, None),
+         ('gmf_badge_shares_user', ['tenant_id', 'user_id', 'badge_id'], False, None)],
+    fks=[('gmf_fk_badge_shares_grant', 'user_badge_id', 'user_badges')])
+
 table('leaderboard_cache', 'Optional materialised standings. scope_id = 0 for the global scope.', [
     col('id', 'bigpk'), T(), col('period_type', 'str16', False), col('period_key', 'str16', False),
     col('scope_type', 'str16', False, "'global'"), col('scope_id', 'int', False, 0), col('user_id', 'int', False),

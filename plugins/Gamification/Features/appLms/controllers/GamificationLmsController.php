@@ -138,7 +138,60 @@ class GamificationLmsController extends LmsController
 
     public function badges()
     {
-        $this->render('badges', $this->learnerContext('badges') + $this->learnerCatalog()->badgeGallery($this->userId(), TerminologyService::current()));
+        $gallery = $this->learnerCatalog()->badgeGallery($this->userId(), TerminologyService::current());
+        $sharing = new \Plugin\Gamification\Sharing\BadgeShareService(Db::current());
+        $enabled = $sharing->enabled();
+        $shares = [];
+        if ($enabled) {
+            $issuer = $sharing->issuer();
+            $earned = array_column(array_filter($gallery['badges'], static fn($b) => $b['earned']), null, 'id');
+            foreach ($sharing->liveTokens($this->userId()) as $badgeId => $token) {
+                if (isset($earned[$badgeId])) {
+                    $shares[$badgeId] = self::shareLinks($sharing, $token, $earned[$badgeId], $issuer);
+                }
+            }
+        }
+        $this->render('badges', $this->learnerContext('badges') + $gallery + [
+            'shareEnabled' => $enabled, 'shares' => $shares, 'csrfToken' => (string)\Util::getSignature(),
+        ]);
+    }
+
+    /**
+     * Badge sharing (POST, JSON): op=share makes (or returns) the learner's public link for an earned badge, with
+     * each network's share address; op=stop stops it.
+     */
+    public function badgeshare()
+    {
+        try {
+            $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+            $op = $input->enum('op', ['share', 'stop']);
+            $badgeId = $input->int('id', 1);
+            $sharing = new \Plugin\Gamification\Sharing\BadgeShareService(Db::current());
+            if ($op === 'stop') {
+                $sharing->stop($this->userId(), $badgeId);
+                $this->json(200, ['ok' => true, 'share' => null]);
+            }
+            $token = $sharing->share($this->userId(), $badgeId);
+            $badge = ['name' => '', 'earned_at' => null];
+            foreach ($this->learnerCatalog()->badgeGallery($this->userId(), TerminologyService::current())['badges'] as $b) {
+                if ((int)$b['id'] === $badgeId) {
+                    $badge = $b;
+                }
+            }
+            $this->json(200, ['ok' => true, 'share' => self::shareLinks($sharing, $token, $badge, $sharing->issuer())]);
+        } catch (\Plugin\Gamification\Infrastructure\GuardException | \Plugin\Gamification\Catalog\CatalogException $e) {
+            $this->json($e->status(), $e->toArray());
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Badge sharing failed: ' . $e->getMessage());
+            $this->json(500, ['ok' => false, 'error' => 'That could not be done right now. Please try again.']);
+        }
+    }
+
+    /** A live link of a badge for the learner page: its public address and each network's share address. */
+    private static function shareLinks(\Plugin\Gamification\Sharing\BadgeShareService $sharing, string $token, array $badge, string $issuer): array
+    {
+        $url = $sharing->url($token);
+        return ['url' => $url, 'targets' => \Plugin\Gamification\Sharing\BadgeShareService::targets($url, (string)$badge['name'], $issuer, (string)($badge['earned_at'] ?? ''))];
     }
 
     private function learnerCatalog(): LearnerCatalogService

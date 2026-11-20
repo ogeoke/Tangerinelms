@@ -633,6 +633,25 @@ BEGIN
     CREATE INDEX gmf_streak_log_tenant ON learning_gamification_streak_log (tenant_id)
 END;
 
+-- learning_gamification_badge_shares: Public share links of earned badges (Badge sharing). token is the unguessable id of the public page (share-badge.php); user_badge_id is the grant shown, and a revoked grant shows as revoked. stopped_at is set when the learner stops sharing: the link stops working, and sharing again makes a new token. Rows are kept.
+IF OBJECT_ID('learning_gamification_badge_shares', 'U') IS NULL
+BEGIN
+    CREATE TABLE learning_gamification_badge_shares (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NULL,
+        user_id INT NOT NULL,
+        badge_id INT NOT NULL,
+        user_badge_id INT NOT NULL,
+        token NVARCHAR(64) NOT NULL,
+        created_at DATETIME NOT NULL DEFAULT GETDATE(),
+        stopped_at DATETIME NULL,
+        CONSTRAINT gmf_fk_badge_shares_grant FOREIGN KEY (user_badge_id) REFERENCES learning_gamification_user_badges (id)
+    )
+    CREATE UNIQUE INDEX gmf_badge_shares_token ON learning_gamification_badge_shares (token)
+    CREATE INDEX gmf_badge_shares_user ON learning_gamification_badge_shares (tenant_id, user_id, badge_id)
+    CREATE INDEX gmf_badge_shares_tenant ON learning_gamification_badge_shares (tenant_id)
+END;
+
 -- learning_gamification_leaderboard_cache: Optional materialised standings. scope_id = 0 for the global scope.
 IF OBJECT_ID('learning_gamification_leaderboard_cache', 'U') IS NULL
 BEGIN

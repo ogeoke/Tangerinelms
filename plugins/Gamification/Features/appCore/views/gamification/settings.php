@@ -102,6 +102,7 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
             <div class="gmf-setting-list">
                 <?php $row('gmf-set-dashboard', 'show_on_dashboard', (bool)$settings['show_on_dashboard'], 'Show on learner dashboard', 'Display a compact gamification summary widget.', 'layout-dashboard'); ?>
                 <?php $row('gmf-set-popups', 'show_popups', (bool)$settings['show_popups'], 'Show achievement popups', 'Show celebration toasts when learners earn rewards.', 'party-popper'); ?>
+                <?php $row('gmf-set-badge-sharing', 'badge_sharing', (bool)$settings['badge_sharing'], 'Let learners share badges', 'Learners can share an earned badge on LinkedIn, X, Facebook or WhatsApp. Sharing makes a public page with the learner\'s name and the badge; they can stop sharing at any time.', 'share-2'); ?>
             </div>
         </section>
 

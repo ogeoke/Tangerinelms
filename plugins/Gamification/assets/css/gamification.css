@@ -2126,6 +2126,59 @@ a.gmf-btn--ghost:hover, a.gmf-btn--ghost:focus { color: var(--gmf-ink-soft); }
     white-space: nowrap;
 }
 
+/* Badge sharing: the Share button of an earned badge, and the share dialog */
+.gmf-gallery-card__share {
+    align-self: flex-start;
+    margin-top: 12px;
+}
+
+.gmf-gallery-table__actions .gmf-badge-share-btn {
+    margin-right: 6px;
+}
+
+.gmf-badge-share .gmf-badge-detail__head strong { margin-bottom: 2px; }
+.gmf-badge-share__earned { font-size: 13px; color: var(--gmf-ink-soft); }
+.gmf-badge-share__intro { margin: 0 0 16px; font-size: 14px; color: var(--gmf-ink-soft); }
+.gmf-badge-share__label { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--gmf-ink); }
+
+.gmf-badge-share__link {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.gmf-badge-share__link input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface-muted);
+    color: var(--gmf-ink);
+    font-size: 13px;
+}
+
+.gmf-badge-share__networks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.gmf-badge-share__net { justify-content: flex-start; }
+.gmf-badge-share__net svg { flex: none; width: 16px; height: 16px; }
+
+.gmf-badge-share__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-bottom: 14px;
+}
+
+.gmf-badge-share__note { margin: 0 0 12px; font-size: 12.5px; color: var(--gmf-ink-soft); }
+.gmf-badge-share__stop { color: var(--gmf-danger); }
+a.gmf-badge-share__stop:hover, .gmf-badge-share__stop:hover { color: var(--gmf-danger); }
+
 .gmf-gallery-table tr.is-locked .gmf-gallery-table__badge strong {
     color: var(--gmf-ink);
 }

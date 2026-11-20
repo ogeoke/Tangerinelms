@@ -13,7 +13,8 @@ use Plugin\Gamification\Sharing\BadgeSharePage;
  *   ?ob=achievement&id=<badge id>  an Achievement
  *   ?ob=credential&id=<uuid>       a credential (JSON; &format=jwt for the signed VC-JWT)
  *   ?ob=revocations                the 1EdTech revocation list
- *   ?ob=jwks / ?ob=key&kid=<kid>   the signing keys (JWK set / one JWK)
+ *   ?ob=jwks / ?ob=key&kid=<kid>   the signing keys (JWK set / one key: a JWK, or for the Ed25519 key of the
+ *                                  Data Integrity proofs the Multikey document)
  *
  * No sign-in; readable from any origin (CORS), as verifiers run in browsers. The tenant comes only from the address
  * (BadgeSharePage::tenantOfRequest), and everything is 404 when the tenant has Open Badges off.
@@ -69,6 +70,9 @@ final class OpenBadgesEndpoint
                     // no break
                 case 'key':
                     $jwk = $service->publicKey($get('kid'));
+                    if ($jwk !== null && ($jwk['kty'] ?? '') === 'OKP') {
+                        self::send(200, $service->multikeyDocument($jwk), 'application/ld+json');
+                    }
                     self::send($jwk ? 200 : 404, $jwk ?? ['error' => 'Not found'], 'application/jwk+json');
                     // no break
                 default:

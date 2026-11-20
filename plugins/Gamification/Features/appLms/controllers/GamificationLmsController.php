@@ -158,8 +158,8 @@ class GamificationLmsController extends LmsController
     }
 
     /**
-     * Open Badges 3.0 download of an earned badge (the learner's own): format=png the badge image with the signed
-     * credential baked in, json the credential, jwt the signed VC-JWT. The credential is signed on first request.
+     * Open Badges 3.0 download of an earned badge (the learner's own): format=png the badge image with the VC-JWT
+     * baked in, json the credential with its Data Integrity proof, jwt the VC-JWT. Issued on first request.
      */
     public function openbadge()
     {
@@ -185,8 +185,8 @@ class GamificationLmsController extends LmsController
                 }
                 $type = 'image/png';
             } elseif ($format === 'json') {
-                $body = json_encode(\Plugin\Gamification\OpenBadges\OpenBadgesService::payload($c['jwt'])['vc'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-                $type = 'application/json';
+                $body = json_encode($ob->signedCredential($c['jwt']), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+                $type = 'application/vc+ld+json';
             } else {
                 $body = $c['jwt'];
                 $type = 'application/vc+jwt';

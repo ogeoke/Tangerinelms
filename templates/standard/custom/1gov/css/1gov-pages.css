@@ -1274,12 +1274,42 @@ body.og-ui #div_course.og-catalog-is-loading #cbp-vm {
   transition: opacity 0.15s ease;
 }
 
-body.og-ui .og-catalog-skeleton {
+/* Card skeletons (OneGovTheme.skeleton): course lists, curricula and certificates while they load */
+body.og-ui .og-skeleton {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: 1rem;
   margin-top: 2.25rem;
 }
+
+/* columns follow the My Courses grid (style_override.css .mycourses-list.e-learning_courselist) */
+body.og-ui .og-skeleton--courses { grid-template-columns: 1fr; gap: 24px; }
+@media (min-width: 576px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1600px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(4, 1fr); } }
+body.og-ui .og-skeleton--panels { grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); margin-top: 0; }
+body.og-ui .og-skeleton--list { grid-template-columns: 1fr; margin-top: 1rem; }
+body.og-ui :is(.og-skeleton--panels, .og-skeleton--list) .og-skeleton-card { padding-top: 1rem; }
+body.og-ui .og-skeleton--list .og-skeleton-card { min-height: 12rem; }
+
+/* YUI tables (the "table" widget, e.g. Communications): skeleton rows instead of "Loading...". The text is only
+   hidden visually (font-size), so screen readers still announce it; the mask cuts the shimmer into rows. */
+body.og-ui .yui-dt-message td.yui-dt-loading .yui-dt-liner {
+  height: 9rem;
+  font-size: 0;
+  background: linear-gradient(90deg, var(--og-muted) 0%, var(--og-accent) 50%, var(--og-muted) 100%) content-box;
+  background-size: 200% 100%;
+  -webkit-mask: repeating-linear-gradient(to bottom, #000 0 0.875rem, transparent 0.875rem 2.25rem) content-box;
+  mask: repeating-linear-gradient(to bottom, #000 0 0.875rem, transparent 0.875rem 2.25rem) content-box;
+  animation: og-skeleton 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.og-ui .yui-dt-message td.yui-dt-loading .yui-dt-liner { animation: none; }
+}
+
+/* the old loadbar.gif shows until 1gov-theme.js swaps it for the skeleton */
+body.og-ui #div_course img[src*="loadbar.gif"] { visibility: hidden; }
 
 body.og-ui .og-skeleton-card {
   padding-bottom: 1rem;

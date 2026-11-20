@@ -61,16 +61,7 @@
     }
 
     function skeleton() {
-        var cards = '';
-        for (var i = 0; i < 8; i++) {
-            cards += '<div class="og-skeleton-card" aria-hidden="true">' +
-                '<div class="og-skeleton-card__media"></div>' +
-                '<div class="og-skeleton-card__line og-skeleton-card__line--title"></div>' +
-                '<div class="og-skeleton-card__line"></div>' +
-                '<div class="og-skeleton-card__line og-skeleton-card__line--short"></div>' +
-                '</div>';
-        }
-        return '<div class="og-catalog-skeleton" role="status" aria-label="Loading courses">' + cards + '</div>';
+        return window.OneGovTheme.skeleton('cards', 8, 'Loading courses');
     }
 
     function showLoading() {

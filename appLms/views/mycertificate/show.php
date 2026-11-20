@@ -164,6 +164,9 @@ $(function() {
                  });
 
 
+  // New UI: certificate card skeletons until the first page arrives
+  var certSkeleton = <?php echo $onegov ? "$(OneGovTheme.skeleton('panels', 3, 'Loading certificates')).insertAfter(tableId)" : '$()'; ?>;
+
   $(tableId).FormaTable({
     processing: true,
     serverSide: true,
@@ -175,7 +178,7 @@ $(function() {
       type: "POST",
       complete: function(json) {},
     },
-    drawCallback: function () { try { var n = $('#mycertificates').DataTable().page.info().recordsTotal; $('#cert-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} ogCertCards('#mycertificates', 3); if (window.lucide) { lucide.createIcons(); } },
+    drawCallback: function () { certSkeleton.remove(); try { var n = $('#mycertificates').DataTable().page.info().recordsTotal; $('#cert-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} ogCertCards('#mycertificates', 3); if (window.lucide) { lucide.createIcons(); } },
     language:languageObj
   });
 

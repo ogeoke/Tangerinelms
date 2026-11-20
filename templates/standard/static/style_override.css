@@ -284,6 +284,11 @@ table.dataTable.display tbody > tr > .selected {
     padding: 0 !important;
 }
 
+/* Default header: keep the icons and the avatar on one row. At 1024 px the list gets about 276 px and the avatar wrapped below. */
+.main-header:not(.onegov-main-header) .navbar-custom-menu .navbar-nav {
+    flex-wrap: nowrap !important;
+}
+
 .main-header .navbar-custom-menu .navbar-nav > li {
     display: inline-flex !important;
     align-items: center !important;

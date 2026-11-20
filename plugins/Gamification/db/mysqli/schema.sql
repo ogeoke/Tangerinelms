@@ -577,6 +577,22 @@ CREATE TABLE IF NOT EXISTS learning_gamification_streak_log (
     KEY gmf_streak_log_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- learning_gamification_badge_shares: Public share links of earned badges (Badge sharing). token is the unguessable id of the public page (share-badge.php); user_badge_id is the grant shown, and a revoked grant shows as revoked. stopped_at is set when the learner stops sharing: the link stops working, and sharing again makes a new token. Rows are kept.
+CREATE TABLE IF NOT EXISTS learning_gamification_badge_shares (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    user_id INT NOT NULL,
+    badge_id INT NOT NULL,
+    user_badge_id INT NOT NULL,
+    token CHAR(64) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    stopped_at DATETIME NULL,
+    UNIQUE KEY gmf_badge_shares_token (token),
+    KEY gmf_badge_shares_user (tenant_id, user_id, badge_id),
+    KEY gmf_badge_shares_tenant (tenant_id),
+    CONSTRAINT gmf_fk_badge_shares_grant FOREIGN KEY (user_badge_id) REFERENCES learning_gamification_user_badges (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- learning_gamification_leaderboard_cache: Optional materialised standings. scope_id = 0 for the global scope.
 CREATE TABLE IF NOT EXISTS learning_gamification_leaderboard_cache (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

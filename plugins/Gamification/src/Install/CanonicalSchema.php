@@ -283,6 +283,17 @@ final class CanonicalSchema
             'unique_keys' => ['gmf_streak_tenant_day' => [['user_id', 'activity_date', 'tenant_uq'], ['user_id', 'activity_date', 'tenant_id']]],
             'retired_indexes' => ['gmf_streak_day'],
         ],
+        'badge_shares' => [
+            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'badge_id' => ['int', 'int'], 'user_badge_id' => ['int', 'int'], 'token' => ['char', 'nvarchar'], 'created_at' => ['datetime', 'datetime'], 'stopped_at' => ['datetime', 'datetime']],
+            'added' => [],
+            'retyped' => [],
+            'tenant_uq' => false,
+            'tenant_uq_added' => false,
+            'foreign_keys' => ['gmf_fk_badge_shares_grant' => ['user_badge_id', 'user_badges']],
+            'indexes' => ['gmf_badge_shares_token', 'gmf_badge_shares_user', 'gmf_badge_shares_tenant'],
+            'unique_keys' => [],
+            'retired_indexes' => [],
+        ],
         'leaderboard_cache' => [
             'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'period_type' => ['varchar', 'nvarchar'], 'period_key' => ['varchar', 'nvarchar'], 'scope_type' => ['varchar', 'nvarchar'], 'scope_id' => ['int', 'int'], 'user_id' => ['int', 'int'], 'xp' => ['int', 'int'], 'rank_position' => ['int', 'int'], 'computed_at' => ['datetime', 'datetime']],
             'added' => [],

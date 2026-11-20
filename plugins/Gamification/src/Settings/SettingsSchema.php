@@ -39,6 +39,9 @@ final class SettingsSchema
         // Learner experience
         'show_on_dashboard' => [self::BOOL, true],
         'show_popups' => [self::BOOL, true],
+        // Learners may share earned badges on a public page (share-badge.php) and social media. Off: the page shows a
+        // learner's name, so a tenant turns it on explicitly.
+        'badge_sharing' => [self::BOOL, false],
         // Modules
         'module_leaderboards' => [self::BOOL, true],
         'module_challenges' => [self::BOOL, true],

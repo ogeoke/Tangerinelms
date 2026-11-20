@@ -124,6 +124,60 @@
             </div>
         </div>
     </form>
+
+    <!-- Word document -> CSV -->
+    <div class="import-section mt-4 p-4" style="border: 1px solid var(--bs-border-color, #e2e8f0); border-radius: 12px;">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <i data-lucide="file-text" class="icon-md text-primary-var"></i>
+            <h2 class="step-title mb-0">Have your questions in a Word document?</h2>
+        </div>
+        <p class="text-muted mb-3">Convert it to CSV files here, check them in Excel, then upload them above. This works for <strong>single choice, multiple choice and text entry</strong> questions only, and follows the rules below exactly (no guessing).</p>
+
+        <form method="post" action="{{ docx_convert_url }}" enctype="multipart/form-data" class="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <input type="hidden" name="authentic_request" value="{{ authentic_request }}">
+            <input type="hidden" name="idTest" value="{{ idTest }}">
+            <input type="hidden" name="back_url" value="{{ back_url_encoded }}">
+            <input type="file" name="docx_file" id="docx_file" accept=".docx" required class="form-control" style="max-width: 420px;">
+            <button type="submit" class="forma-button btn-sm">
+                <i data-lucide="wand-2" class="icon-sm"></i>
+                <span>Convert to CSV</span>
+            </button>
+        </form>
+
+        <h3 class="instructions-title mb-3">Rules for the Word document</h3>
+        <div class="row g-4">
+            {% for section in docx_rules %}
+                <div class="col-lg-6">
+                    <h4 class="h6 fw-bold mb-2">{{ section[0] }}</h4>
+                    <ul class="text-muted small ps-3 mb-0">
+                        {% for rule in section[1] %}
+                            <li class="mb-1">{{ rule }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h4 class="h6 fw-bold mt-4 mb-2">Example</h4>
+        <pre class="small mb-0 p-3" style="background: #f8fafc; border-radius: 8px; white-space: pre-wrap;">Category: Geography
+
+1. What is the capital of France?
+A. London
+B. Paris
+C. Rome
+Answer: B
+Feedback: Paris is the capital of France.
+
+2. Which of these are fruits?
+A. Apple
+B. Carrot
+C. Banana
+Answer: A, C
+Points: 2
+
+3. What is 2 + 2, in words?
+Answer: four</pre>
+    </div>
 </div>
 
 <script>

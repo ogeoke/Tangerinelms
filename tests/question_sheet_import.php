@@ -234,6 +234,10 @@ $f = csvFile('text.csv', [header_of('text'), row_of('text', ['Question' => 'Two 
 $r = $import->import($f, 'csv', 'text', 5, true);
 $a = rows("SELECT a.* FROM lms_testquestanswer a JOIN lms_testquest q ON q.idQuest = a.idQuest WHERE q.type_quest = 'text_entry'");
 check('text entry: the answer is kept in lower case with its points', $r['added'] === 1 && count($a) === 1 && $a[0]['answer'] === 'four' && (float)$a[0]['score_correct'] === 3.0 && $a[0]['is_correct'] === '1', $a);
+check('text entry: [answer] is put at the end when the file has none, so the learner gets a box to type in', count(rows("SELECT * FROM lms_testquest WHERE type_quest = 'text_entry' AND title_quest = 'Two plus two in words? [answer]'")) === 1);
+$f = csvFile('text2.csv', [header_of('text'), row_of('text', ['Question' => 'A [answer] and another [answer]', 'Correct Answer' => 'x'])]);
+$r = $import->import($f, 'csv', 'text', 5, true);
+check('text entry: two [answer] in one question are refused', $r['added'] === 0 && count($r['failed']) === 1, $r);
 foreach (['extended' => 'extended_text', 'upload' => 'upload'] as $key => $quest) {
     $f = csvFile($key . '.csv', [header_of($key), row_of($key, ['Question' => 'Do it', 'Points' => '5'])]);
     $r = $import->import($f, 'csv', $key, 5, true);

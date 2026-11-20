@@ -2173,8 +2173,10 @@ class Tangerine365ACLManager
             $query .= ' ) ';
         }
         if ($find_text != false) {
+            $find_text = sql_escape_string((string) $find_text);
             $query .= " AND ( g.groupid LIKE '%" . $find_text . "%' OR g.description LIKE '%" . $find_text . "%'  ) ";
         }
+        $query .= $this->tenantGroupScope('g');
         $query .= ' ORDER BY g.groupid ';
         $rs = $this->_executeQuery($query);
         $arrGroups = [];
@@ -2190,6 +2192,32 @@ class Tangerine365ACLManager
         }
 
         return $arrGroups;
+    }
+
+    /**
+     * On a cloud instance, limits a group query to the groups of the current tenant: the groups its admins manage
+     * (core_admin_tree), since a tenant admin's new group is added to their tree. On the main site, tenants' groups are
+     * left out. Groups carry no tenant_id of their own.
+     */
+    public function tenantGroupScope($alias = 'g')
+    {
+        if (!function_exists('isCloudInstance') || !isCloudInstance()) {
+            return '';
+        }
+
+        $tenantId = null;
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        if ($user && !$user->isAnonymous()) {
+            $tenantId = TenantContext::getTenantIdForUser((int) $user->getIdSt());
+        } elseif (function_exists('getCurrentTenantId')) {
+            $tenantId = getCurrentTenantId();
+        }
+
+        $tenantGroups = 'SELECT at.idst FROM %adm_admin_tree AS at JOIN %adm_user AS u ON u.idst = at.idstAdmin WHERE u.tenant_id ';
+
+        return $tenantId
+            ? " AND {$alias}.idst IN ({$tenantGroups}= " . (int) $tenantId . ') '
+            : " AND {$alias}.idst NOT IN ({$tenantGroups}IS NOT NULL) ";
     }
 
     /**

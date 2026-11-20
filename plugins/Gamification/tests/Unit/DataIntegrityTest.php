@@ -16,10 +16,7 @@ final class DataIntegrityTest extends TestCase
 {
     "@context": [
         "https://www.w3.org/ns/credentials/v2",
-        "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json",
-        {
-            "1EdTechRevocationList": "https://purl.imsglobal.org/spec/vcrl/v1p0/1EdTechRevocationList"
-        }
+        "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
     ],
     "id": "https://lms.example.org/openbadges.php?ob=credential&id=1",
     "type": [
@@ -76,8 +73,11 @@ final class DataIntegrityTest extends TestCase
         }
     },
     "credentialStatus": {
-        "id": "https://lms.example.org/openbadges.php?ob=revocations",
-        "type": "1EdTechRevocationList"
+        "id": "https://lms.example.org/openbadges.php?ob=status#42",
+        "type": "BitstringStatusListEntry",
+        "statusPurpose": "revocation",
+        "statusListIndex": "42",
+        "statusListCredential": "https://lms.example.org/openbadges.php?ob=status"
     }
 }
 JSON;
@@ -91,7 +91,39 @@ JSON;
 
     public function testCanonicalFormMatchesJsonLdJs(): void
     {
-        $this->assertSame('8fbfc50a4080a999cceddcb77c0d03ccac622f8bb06689c119fab8b7cb475680', hash('sha256', DataIntegrity::canonicalize(self::sample())));
+        $this->assertSame('0be8f0227d66ba58bf63177e81e02272dc1a11741595a94479d8396b949468d9', hash('sha256', DataIntegrity::canonicalize(self::sample())));
+    }
+
+    public function testStatusListCredentialCanonicalFormMatchesJsonLdJs(): void
+    {
+        $list = json_decode(<<<'JSON'
+{
+    "@context": [
+        "https://www.w3.org/ns/credentials/v2",
+        "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+    ],
+    "id": "https://lms.example.org/openbadges.php?ob=status",
+    "type": [
+        "VerifiableCredential",
+        "BitstringStatusListCredential"
+    ],
+    "issuer": {
+        "id": "https://lms.example.org/openbadges.php?ob=issuer",
+        "type": [
+            "Profile"
+        ],
+        "name": "X"
+    },
+    "validFrom": "2026-01-02T03:04:05Z",
+    "credentialSubject": {
+        "id": "https://lms.example.org/openbadges.php?ob=status#list",
+        "type": "BitstringStatusList",
+        "statusPurpose": "revocation",
+        "encodedList": "uH4sI"
+    }
+}
+JSON, true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('176522cf8a8deb6633b29d862024434426bc7da5c6dcc572bb7c8b6c0c266e9d', hash('sha256', DataIntegrity::canonicalize($list)));
     }
 
     public function testSignatureMatchesTheOneAnIndependentVerifierAccepted(): void
@@ -101,7 +133,7 @@ JSON;
         $this->assertSame([
             'type' => 'DataIntegrityProof', 'cryptosuite' => 'eddsa-rdfc-2022', 'created' => '2026-01-02T03:04:05Z',
             'verificationMethod' => self::VM, 'proofPurpose' => 'assertionMethod',
-            'proofValue' => 'z47Hnd55Ez15PegrCUKUPvX4h1roexbD8YpJurEM51YsA4fNSnmBjUFdZwUAX8JvQXecgaeTMdLgL5pDod9fdRtAQ',
+            'proofValue' => 'z4gJ3xSUv7rVzCKuaWZ5RC1YinvomU1atuUuWAaPn2YqsNZ1bAgKUHcHz5TcGJPPuyL5VzSsLkxiS9k31NoMGSTmB',
         ], $signed['proof']);
         $this->assertSame('z6MkvDqGT54cXesYGvABpF1UapVNwjCqRcafi4Px6Thv5T3Z', DataIntegrity::multikey(sodium_crypto_sign_publickey($pair)));
         $this->assertTrue(DataIntegrity::verify($signed, sodium_crypto_sign_publickey($pair)));

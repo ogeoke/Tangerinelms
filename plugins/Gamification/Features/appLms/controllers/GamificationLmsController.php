@@ -185,7 +185,7 @@ class GamificationLmsController extends LmsController
                 }
                 $type = 'image/png';
             } elseif ($format === 'json') {
-                $body = json_encode($ob->signedCredential($c['jwt']), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+                $body = json_encode($ob->signedCredential($c['jwt'], $c['id']), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
                 $type = 'application/vc+ld+json';
             } else {
                 $body = $c['jwt'];

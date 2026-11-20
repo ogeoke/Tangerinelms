@@ -1533,7 +1533,18 @@
     container: gmf-achievements / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 28px;
+}
+
+/* Tabbed learner pages (Achievements, Challenges): the tab pills above, one panel shown, with a line about it */
+.gmf-achievements__hint,
+.gmf-chl-section__hint {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-chl-section__head .gmf-chl-section__hint {
+    margin: 0; /* the head row has the spacing, beside the sort control */
 }
 
 .gmf-section-head {
@@ -2329,31 +2340,15 @@
     container: gmf-challenges / inline-size;
     display: flex;
     flex-direction: column;
-    gap: 32px;
 }
 
 .gmf-chl-section__head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 10px 16px;
     margin-bottom: 14px;
-}
-
-.gmf-chl-section__head .gmf-section-head {
-    margin-bottom: 0;
-}
-
-.gmf-chl-section__more {
-    padding: 4px 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-}
-
-.gmf-chl-section__more.is-expanded svg {
-    transform: rotate(-90deg);
 }
 
 .gmf-chl-grid {

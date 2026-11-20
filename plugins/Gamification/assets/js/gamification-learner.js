@@ -584,32 +584,12 @@
             });
         }
 
-        // View All / Show less (sections with more cards than the preview).
-        function setExpanded(section, expanded) {
-            var toggle = section.querySelector('[data-gmf-challenge-more]');
-            if (!toggle) return;
-            var limit = parseInt(section.getAttribute('data-limit'), 10) || 0;
-            var cards = section.querySelectorAll('[data-gmf-challenge-item]');
-            cards.forEach(function (card, i) { card.hidden = !expanded && i >= limit; });
-            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-            toggle.classList.toggle('is-expanded', expanded);
-            toggle.querySelector('[data-gmf-more-label]').textContent = expanded ? 'Show less' : 'View All (' + cards.length + ')';
-        }
-        page.querySelectorAll('[data-gmf-challenge-section]').forEach(function (section) {
-            var toggle = section.querySelector('[data-gmf-challenge-more]');
-            if (!toggle) return;
-            var all = [].slice.call(section.querySelectorAll('[data-gmf-challenge-item]'));
-            var firstHidden = section.querySelector('[data-gmf-challenge-item][hidden]');
-            section.setAttribute('data-limit', String(firstHidden ? all.indexOf(firstHidden) : all.length));
-            toggle.addEventListener('click', function () {
-                setExpanded(section, toggle.getAttribute('aria-expanded') !== 'true');
-            });
-        });
-
-        // A link to a card beyond the preview (e.g. from the Hub) expands its section.
+        // A link to a card (e.g. from the Hub) opens the tab that holds it.
         var target = window.location.hash && document.getElementById(window.location.hash.slice(1));
-        if (target && target.hasAttribute('data-gmf-challenge-item') && target.hidden) {
-            setExpanded(target.closest('[data-gmf-challenge-section]'), true);
+        var panel = target && target.hasAttribute('data-gmf-challenge-item') && target.closest('[data-gmf-panel]');
+        if (panel && panel.hidden) {
+            var tab = page.querySelector('[data-gmf-tab="' + panel.getAttribute('data-gmf-panel') + '"]');
+            if (tab) tab.click();
             target.scrollIntoView();
         }
 

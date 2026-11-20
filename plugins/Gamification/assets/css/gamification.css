@@ -1182,6 +1182,12 @@
     padding: 8px;
 }
 
+/* A link styled as a button keeps its own text colour on hover and focus: Bootstrap's a:hover would otherwise turn the
+   label link-green, invisible on the green button */
+a.gmf-btn:hover, a.gmf-btn:focus { color: #fff; text-decoration: none; }
+a.gmf-btn--outline:hover, a.gmf-btn--outline:focus { color: var(--gmf-primary); }
+a.gmf-btn--ghost:hover, a.gmf-btn--ghost:focus { color: var(--gmf-ink-soft); }
+
 /* -------------------------------------------------------------------- Forms */
 
 .gmf-field {
@@ -13824,7 +13830,7 @@
 .gmf-gd-current__badge svg { width: 24px; height: 24px; }
 .gmf-gd-current small { display: block; font-size: 11px; color: var(--gmf-ink-soft); }
 .gmf-gd-current strong { display: block; font-size: 17px; color: var(--gmf-ink); }
-.gmf-gd-current span { font-size: 13px; color: var(--gmf-ink-soft); }
+.gmf-gd-current > div > span { font-size: 13px; color: var(--gmf-ink-soft); } /* the level name and XP to go, not the badge */
 .gmf-gd-current__progress strong { font-size: 18px; }
 .gmf-gd-current__progress .gmf-meter { margin-top: 6px; }
 
@@ -13862,9 +13868,14 @@
 
 .gmf-gd-step--completed::before,
 .gmf-gd-step--current::before { background: var(--gmf-primary); }
-.gmf-gd-step--current:not(:first-child)::before { background: linear-gradient(90deg, var(--gmf-primary), var(--gmf-primary) 50%, var(--gmf-border) 50%); }
+/* the current step's right half and the next step's left half fill with the progress to the next level (--gmf-gd-fill) */
+.gmf-gd-step--current::before { background: linear-gradient(90deg, var(--gmf-primary) calc(50% + var(--gmf-gd-fill, 0%) / 2), var(--gmf-border) 0); }
+.gmf-gd-step--current + .gmf-gd-step::before { background: linear-gradient(90deg, var(--gmf-primary) calc(var(--gmf-gd-fill, 0%) / 2), var(--gmf-border) 0); }
 .gmf-gd-step:first-child::before { left: 50%; }
 .gmf-gd-step:last-child::before { right: 50%; }
+/* a first step's line is only its right half, a last step's only its left half */
+.gmf-gd-step--current:first-child::before { background: linear-gradient(90deg, var(--gmf-primary) var(--gmf-gd-fill, 0%), var(--gmf-border) 0); }
+.gmf-gd-step--current + .gmf-gd-step:last-child::before { background: linear-gradient(90deg, var(--gmf-primary) var(--gmf-gd-fill, 0%), var(--gmf-border) 0); }
 
 .gmf-gd-step__dot {
     position: relative;

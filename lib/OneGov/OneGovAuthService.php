@@ -727,6 +727,10 @@ class OneGovAuthService
         $lastName = $userData['lastname'] ?? '';
         $tenantId = $userData['tenantId'] ?? '';
 
+        if (self::isPlatformSuperAdmin($userData)) {
+            return $this->importPlatformSuperAdmin($userData);
+        }
+
         // A 1Gov user must belong to an organization already configured in LMS.
         // Validate this before registering anything so an invalid tenant cannot
         // leave behind an unassigned user account.
@@ -851,6 +855,61 @@ class OneGovAuthService
     }
 
     /**
+     * Import a platform Super Administrator (see isPlatformSuperAdmin()): a base-site account with a plain
+     * "/username", no tenant and no tenant org chart node, so it manages the LMS global settings.
+     *
+     * @return int|false The new user's idst on success, false on failure
+     */
+    private function importPlatformSuperAdmin(array $userData)
+    {
+        $aclManager = $this->getAclManager();
+        $email = strtolower(trim($userData['email'] ?? ''));
+        $username = $this->ensureUniqueUsername($this->generateUsername($email, $userData['firstname'] ?? '', $userData['lastname'] ?? ''));
+
+        $idst = $aclManager->registerUser(
+            $username, $userData['firstname'] ?? '', $userData['lastname'] ?? '', '1Gov', $email,
+            '', '', true, false, '', '', false, false, false, false,
+            null, // no tenant: the duplicate-email check looks in the base site
+            1
+        );
+        if (!$idst) {
+            self::logSsoError('Failed to register 1Gov platform Super Administrator', ['username' => $username, 'email' => $email]);
+
+            return false;
+        }
+
+        $this->associateOneGovId((int) $idst, (string) ($userData['token'] ?? ''));
+        $this->rememberPermission((int) $idst, (string) ($userData['permissions'] ?? ''));
+        $aclManager->updateUser($idst, false, false, false, false, false, false, false, date('Y-m-d H:i:s'));
+        // level group and root org chart only: the tenantId is dropped so no tenant node is joined
+        $this->addToGroups((int) $idst, 'godadmin', ['tenantId' => '']);
+        $this->promoteToPlatformSuperAdmin((int) $idst);
+        $this->acceptPrivacyPolicy((int) $idst);
+
+        try {
+            \Tangerine365\lib\Audit\AuditLog::record('User Created', [
+                'summary' => 'Platform Super Administrator imported via 1Gov SSO',
+                'event_type' => 'user.created',
+                'category' => 'user',
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', $idst, $username),
+                'context' => [
+                    'Authentication Method' => '1Gov SSO',
+                    'Email' => $email,
+                    'Permissions' => $userData['permissions'] ?? '',
+                    'Level' => 'godadmin (platform)',
+                    'Tenant' => $userData['tenantId'] ?? '',
+                ],
+                'userid' => $username,
+            ]);
+        } catch (\Throwable $e) {
+            self::logSsoError('Failed to write 1Gov super admin import audit entry', ['error' => $e->getMessage()]);
+        }
+
+        return $idst;
+    }
+
+    /**
      * Map the 1Gov permission string to an internal permission level.
      *
      * @param string $permission The permission string from the 1Gov API
@@ -859,6 +918,41 @@ class OneGovAuthService
     private function mapPermissionLevel(string $permission): string
     {
         return self::PERMISSION_MAP[$permission] ?? 'user';
+    }
+
+    /**
+     * Whether this 1Gov user is a platform Super Administrator: everyone from a 1Gov tenant listed in
+     * ONEGOV_SUPERADMIN_TENANTS, or an email listed in ONEGOV_SUPERADMIN_EMAILS (both comma-separated).
+     * They get an account with no tenant (base Super Administrator), whatever permission 1Gov reports.
+     */
+    public static function isPlatformSuperAdmin(array $userData): bool
+    {
+        $inList = static function (string $env, string $value): bool {
+            $value = strtolower(trim($value));
+            $list = array_filter(array_map('trim', explode(',', strtolower((string) \EnvUtil::getEnv($env)))));
+
+            return $value !== '' && in_array($value, $list, true);
+        };
+
+        return $inList('ONEGOV_SUPERADMIN_TENANTS', (string) ($userData['tenantId'] ?? ''))
+            || $inList('ONEGOV_SUPERADMIN_EMAILS', (string) ($userData['email'] ?? ''));
+    }
+
+    /** Make an account a base Super Administrator: no tenant, only the godadmin level group. */
+    private function promoteToPlatformSuperAdmin(int $idst): void
+    {
+        if (sql_column_exists('core_user', 'tenant_id')) {
+            sql_query('UPDATE core_user SET tenant_id = NULL WHERE idst = ' . $idst);
+        }
+
+        $aclManager = $this->getAclManager();
+        foreach ([ADMIN_GROUP_ADMIN, ADMIN_GROUP_USER] as $levelPath) {
+            $group = $aclManager->getGroupST($levelPath);
+            if (!empty($group)) {
+                $aclManager->removeFromGroup($group, $idst);
+            }
+        }
+        $aclManager->addToGroup($aclManager->getGroupST(ADMIN_GROUP_GODADMIN), $idst);
     }
 
     /**
@@ -1123,7 +1217,8 @@ class OneGovAuthService
        // Set tenant context for multi-tenant functionality
        $tenantId = $userData['tenantId'] ?? '';
 
-       if (!empty($tenantId)) {
+       // a platform Super Administrator works on the base site, never inside their MDA's tenant
+       if (!empty($tenantId) && !self::isPlatformSuperAdmin($userData)) {
            $orgId = $this->getOrgIdByTenantId($tenantId);
            if ($orgId !== false) {
                \TenantContext::setTenantData((int) $orgId);
@@ -1223,6 +1318,9 @@ return false;
 
                 return false;
             }
+        } elseif (self::isPlatformSuperAdmin($userData)) {
+            // designated in .env: always the base Super Administrator, whatever 1Gov reports
+            $this->promoteToPlatformSuperAdmin((int) $userInfo[ACL_INFO_IDST]);
         } else {
             // User exists — update permission level if it changed
             $this->syncPermissionLevel($userInfo, $userData);

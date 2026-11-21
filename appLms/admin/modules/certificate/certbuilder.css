@@ -734,7 +734,8 @@ a.tangerine-back-link {
     border-color: #adb5bd;
 }
 
-.layout-selector.selected {
+/* .card is in the selector so this beats the 1Gov rule `body.og-ui :is(.card, ...)`, which sets the card to --og-card */
+.card.layout-selector.selected {
     border-color: var(--color-primary);
     background-color: var(--color-primary);
 }

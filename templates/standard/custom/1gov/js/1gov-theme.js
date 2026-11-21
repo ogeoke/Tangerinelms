@@ -1061,10 +1061,39 @@
         });
     }
 
+    // Card skeletons (1gov-pages.css .og-skeleton): 'cards' (catalogue) and 'courses' (wider, My Courses) have an image,
+    // 'panels' do not, 'list' is one panel per row.
+    function skeleton(kind, count, label) {
+        var media = kind === 'cards' || kind === 'courses';
+        var card = '<div class="og-skeleton-card">' + (media ? '<div class="og-skeleton-card__media"></div>' : '')
+            + '<div class="og-skeleton-card__line og-skeleton-card__line--title"></div><div class="og-skeleton-card__line"></div>'
+            + '<div class="og-skeleton-card__line og-skeleton-card__line--short"></div></div>';
+        return '<div class="og-skeleton og-skeleton--' + kind + '" role="status" aria-label="' + label + '">'
+            + new Array(count + 1).join(card) + '</div>';
+    }
+
+    // My Courses and Curricula put the old loadbar.gif into #div_course while their list loads (first load and every
+    // filter change); swap it for card skeletons shaped like the list.
+    function initCourseListSkeleton() {
+        var box = document.getElementById('div_course');
+        if (!box || !window.MutationObserver) {
+            return;
+        }
+        var list = /[?&]r=lms\/coursepath\//.test(window.location.search);
+        var swap = function () {
+            if (box.querySelector('img[src*="loadbar.gif"]')) {
+                box.innerHTML = list ? skeleton('list', 2, 'Loading curricula') : skeleton('courses', 8, 'Loading courses');
+            }
+        };
+        swap();
+        new MutationObserver(swap).observe(box, { childList: true });
+    }
+
     function initLists() {
         if (!document.body.classList.contains('og-ui')) {
             return;
         }
+        initCourseListSkeleton();
         initLoEditPages();
         initCourseDocuments();
         initFormTrees();
@@ -1082,6 +1111,7 @@
         initLists: pageLists,
         loType: loType,
         listLoading: listLoading,
+        skeleton: skeleton,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

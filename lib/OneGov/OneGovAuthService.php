@@ -70,6 +70,12 @@ class OneGovAuthService
      */
     private const SESSION_KEY_ONEGOV_TENANT_ID = 'onegov_tenant_id';
 
+    /** Session key storing the 1Gov email of the signed-in user (designation check for the platform scope) */
+    private const SESSION_KEY_ONEGOV_EMAIL = 'onegov_email';
+
+    /** Session key: a designated Super Administrator is working on the base site, not their tenant */
+    private const SESSION_KEY_PLATFORM_SCOPE = 'onegov_platform_scope';
+
     /**
      * Get singleton instance
      */
@@ -727,10 +733,6 @@ class OneGovAuthService
         $lastName = $userData['lastname'] ?? '';
         $tenantId = $userData['tenantId'] ?? '';
 
-        if (self::isPlatformSuperAdmin($userData)) {
-            return $this->importPlatformSuperAdmin($userData);
-        }
-
         // A 1Gov user must belong to an organization already configured in LMS.
         // Validate this before registering anything so an invalid tenant cannot
         // leave behind an unassigned user account.
@@ -747,8 +749,8 @@ class OneGovAuthService
 
         $username = $this->generateUsername($email, $firstName, $lastName, $tenantId);
 
-        // Determine the internal permission level from the 1Gov permissions string
-        $level = $this->mapPermissionLevel($userData['permissions'] ?? '');
+        // Determine the internal permission level from the 1Gov permissions string (designated Super Administrators: always godadmin)
+        $level = self::isPlatformSuperAdmin($userData) ? 'godadmin' : $this->mapPermissionLevel($userData['permissions'] ?? '');
 
         // Generate an unusable random password (SSO-only accounts)
         $password = '1Gov';
@@ -855,61 +857,6 @@ class OneGovAuthService
     }
 
     /**
-     * Import a platform Super Administrator (see isPlatformSuperAdmin()): a base-site account with a plain
-     * "/username", no tenant and no tenant org chart node, so it manages the LMS global settings.
-     *
-     * @return int|false The new user's idst on success, false on failure
-     */
-    private function importPlatformSuperAdmin(array $userData)
-    {
-        $aclManager = $this->getAclManager();
-        $email = strtolower(trim($userData['email'] ?? ''));
-        $username = $this->ensureUniqueUsername($this->generateUsername($email, $userData['firstname'] ?? '', $userData['lastname'] ?? ''));
-
-        $idst = $aclManager->registerUser(
-            $username, $userData['firstname'] ?? '', $userData['lastname'] ?? '', '1Gov', $email,
-            '', '', true, false, '', '', false, false, false, false,
-            null, // no tenant: the duplicate-email check looks in the base site
-            1
-        );
-        if (!$idst) {
-            self::logSsoError('Failed to register 1Gov platform Super Administrator', ['username' => $username, 'email' => $email]);
-
-            return false;
-        }
-
-        $this->associateOneGovId((int) $idst, (string) ($userData['token'] ?? ''));
-        $this->rememberPermission((int) $idst, (string) ($userData['permissions'] ?? ''));
-        $aclManager->updateUser($idst, false, false, false, false, false, false, false, date('Y-m-d H:i:s'));
-        // level group and root org chart only: the tenantId is dropped so no tenant node is joined
-        $this->addToGroups((int) $idst, 'godadmin', ['tenantId' => '']);
-        $this->promoteToPlatformSuperAdmin((int) $idst);
-        $this->acceptPrivacyPolicy((int) $idst);
-
-        try {
-            \Tangerine365\lib\Audit\AuditLog::record('User Created', [
-                'summary' => 'Platform Super Administrator imported via 1Gov SSO',
-                'event_type' => 'user.created',
-                'category' => 'user',
-                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
-                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', $idst, $username),
-                'context' => [
-                    'Authentication Method' => '1Gov SSO',
-                    'Email' => $email,
-                    'Permissions' => $userData['permissions'] ?? '',
-                    'Level' => 'godadmin (platform)',
-                    'Tenant' => $userData['tenantId'] ?? '',
-                ],
-                'userid' => $username,
-            ]);
-        } catch (\Throwable $e) {
-            self::logSsoError('Failed to write 1Gov super admin import audit entry', ['error' => $e->getMessage()]);
-        }
-
-        return $idst;
-    }
-
-    /**
      * Map the 1Gov permission string to an internal permission level.
      *
      * @param string $permission The permission string from the 1Gov API
@@ -923,7 +870,8 @@ class OneGovAuthService
     /**
      * Whether this 1Gov user is a platform Super Administrator: everyone from a 1Gov tenant listed in
      * ONEGOV_SUPERADMIN_TENANTS, or an email listed in ONEGOV_SUPERADMIN_EMAILS (both comma-separated).
-     * They get an account with no tenant (base Super Administrator), whatever permission 1Gov reports.
+     * They keep their tenant account and are its Super Administrator (tenant admin) whatever permission 1Gov
+     * reports, and can switch the session to the platform scope to work as the base Super Administrator.
      */
     public static function isPlatformSuperAdmin(array $userData): bool
     {
@@ -938,13 +886,75 @@ class OneGovAuthService
             || $inList('ONEGOV_SUPERADMIN_EMAILS', (string) ($userData['email'] ?? ''));
     }
 
-    /** Make an account a base Super Administrator: no tenant, only the godadmin level group. */
-    private function promoteToPlatformSuperAdmin(int $idst): void
+    /** The signed-in 1Gov user is a designated platform Super Administrator (checked against .env on every call). */
+    public static function canUsePlatformScope(): bool
     {
-        if (sql_column_exists('core_user', 'tenant_id')) {
-            sql_query('UPDATE core_user SET tenant_id = NULL WHERE idst = ' . $idst);
+        if (!self::is1Gov() || !self::is1GovLogin()) {
+            return false;
+        }
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+
+        return self::isPlatformSuperAdmin([
+            'tenantId' => (string) $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, ''),
+            'email' => (string) $session->get(self::SESSION_KEY_ONEGOV_EMAIL, ''),
+        ]);
+    }
+
+    /**
+     * The session works on the base site (global settings, all tenants) instead of the user's tenant. Read by
+     * TenantContext and Tangerine365User, so it must stay cheap: the session flag is checked first.
+     */
+    public static function isPlatformScope(): bool
+    {
+        $manager = \Tangerine365\lib\Session\SessionManager::getInstance();
+        $session = $manager ? $manager->getSession() : null;
+        if (!$session || !$session->get(self::SESSION_KEY_PLATFORM_SCOPE, false)) {
+            return false;
         }
 
+        return self::canUsePlatformScope();
+    }
+
+    /**
+     * Switch a designated Super Administrator between their tenant ("tenant") and the platform ("platform"), then
+     * reload the admin home. The link carries the session signature so another site cannot switch it.
+     */
+    public static function switchScope(string $scope, string $signature): void
+    {
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        if (!self::canUsePlatformScope() || !hash_equals((string) $session->get('mdsign', ''), $signature)) {
+            return;
+        }
+
+        $toPlatform = $scope === 'platform';
+        $session->set(self::SESSION_KEY_PLATFORM_SCOPE, $toPlatform);
+        $session->save();
+        if ($toPlatform) {
+            \TenantContext::clearTenantData();
+        } else {
+            $orgId = self::getInstance()->getOrgIdByTenantId((string) $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, ''));
+            if ($orgId !== false) {
+                \TenantContext::setTenantData((int) $orgId);
+            }
+        }
+
+        try {
+            \Tangerine365\lib\Audit\AuditLog::record('Administration Scope Switched', [
+                'summary' => $toPlatform ? 'Switched to platform administration' : 'Switched to tenant administration',
+                'event_type' => 'auth.scope_switched',
+                'category' => 'security',
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+            ]);
+        } catch (\Throwable $e) {
+            self::logSsoError('Failed to write scope switch audit entry', ['error' => $e->getMessage()]);
+        }
+
+        \Util::jump_to('index.php?r=' . _homepage_);
+    }
+
+    /** Keep a designated Super Administrator at godadmin, whatever permission 1Gov reports. */
+    private function ensureSuperAdminLevel(int $idst): void
+    {
         $aclManager = $this->getAclManager();
         foreach ([ADMIN_GROUP_ADMIN, ADMIN_GROUP_USER] as $levelPath) {
             $group = $aclManager->getGroupST($levelPath);
@@ -1212,13 +1222,14 @@ class OneGovAuthService
        $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
        $session->set(self::SESSION_KEY_ONEGOV_LOGIN, true);
        $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $userData['tenantId'] ?? '');
+       $session->set(self::SESSION_KEY_ONEGOV_EMAIL, strtolower(trim((string) ($userData['email'] ?? ''))));
+       $session->set(self::SESSION_KEY_PLATFORM_SCOPE, false); // every sign-in starts in the user's tenant
        $session->save();
 
        // Set tenant context for multi-tenant functionality
        $tenantId = $userData['tenantId'] ?? '';
 
-       // a platform Super Administrator works on the base site, never inside their MDA's tenant
-       if (!empty($tenantId) && !self::isPlatformSuperAdmin($userData)) {
+       if (!empty($tenantId)) {
            $orgId = $this->getOrgIdByTenantId($tenantId);
            if ($orgId !== false) {
                \TenantContext::setTenantData((int) $orgId);
@@ -1318,12 +1329,13 @@ return false;
 
                 return false;
             }
-        } elseif (self::isPlatformSuperAdmin($userData)) {
-            // designated in .env: always the base Super Administrator, whatever 1Gov reports
-            $this->promoteToPlatformSuperAdmin((int) $userInfo[ACL_INFO_IDST]);
         } else {
-            // User exists — update permission level if it changed
-            $this->syncPermissionLevel($userInfo, $userData);
+            // User exists — update permission level if it changed (designated Super Administrators stay godadmin)
+            if (self::isPlatformSuperAdmin($userData)) {
+                $this->ensureSuperAdminLevel((int) $userInfo[ACL_INFO_IDST]);
+            } else {
+                $this->syncPermissionLevel($userInfo, $userData);
+            }
 
             // Ensure user is in the correct tenant org chart
             $this->syncTenantOrgGroup($userInfo, $userData);

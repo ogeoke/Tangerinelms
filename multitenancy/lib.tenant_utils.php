@@ -38,7 +38,8 @@ function subdomainMiddleware(): void
         exit;
     }
 
-    if (useSingleDomain()) {
+    // on its tenant address, a Super Administrator in the platform scope still works on the base site
+    if (useSingleDomain() || TenantContext::isPlatformScope()) {
         return;
     }
 
@@ -481,6 +482,10 @@ if (!function_exists('getOrgCodeFromCurrentUrl')) {
 if (!function_exists('getCurrentTenantId')) {
     function getCurrentTenantId(): ?int
     {
+        if (TenantContext::isPlatformScope()) {
+            return null;
+        }
+
         $sessionManager = \Tangerine365\lib\Session\SessionManager::getInstance();
         $session = $sessionManager->getSession();
 

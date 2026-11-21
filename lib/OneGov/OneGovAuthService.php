@@ -911,8 +911,20 @@ class OneGovAuthService
         if (!$session || !$session->get(self::SESSION_KEY_PLATFORM_SCOPE, false)) {
             return false;
         }
+        if (self::canUsePlatformScope()) {
+            return true;
+        }
 
-        return self::canUsePlatformScope();
+        // no longer designated (removed from .env): back to the user's own tenant, never left without one.
+        // The flag is cleared first, so the TenantContext calls below see no platform scope.
+        $session->set(self::SESSION_KEY_PLATFORM_SCOPE, false);
+        $session->save();
+        $orgId = self::getInstance()->getOrgIdByTenantId((string) $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, ''));
+        if ($orgId !== false) {
+            \TenantContext::setTenantData((int) $orgId);
+        }
+
+        return false;
     }
 
     /**

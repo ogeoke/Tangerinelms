@@ -70,9 +70,9 @@ SQL;
         $_menu = [];
         foreach ($menu as &$item) {
             if ((int)$item->idParent === $parent) {
-                // pages whose controllers refuse everyone else: Plugin Manager (God Admin), Privacy Policies and
+                // pages whose controllers refuse everyone else: Plugin Manager, Privacy Policies and
                 // I/O Task (base Super Administrator only, never tenant admins)
-                if ((($item->mvc_path ?? '') === 'adm/pluginmanager/show' && !isSuperAdmin())
+                if ((($item->mvc_path ?? '') === 'adm/pluginmanager/show' && !isBaseSuperAdmin())
                     || ((($item->mvc_path ?? '') === 'adm/privacypolicy/show' || ($item->module_name ?? '') === 'iotask') && !isBaseSuperAdmin())) {
                     continue;
                 }

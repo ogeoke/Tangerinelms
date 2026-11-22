@@ -417,13 +417,74 @@ class JitsimeetLms extends Model implements Accessible
         return $app_name . $timestamp . $CurId;
     }
 
-    public function isModerator($createdby)
+    /** A meeting has no tenant column: it belongs to its creator's tenant (null for a main-site creator). */
+    public function meetingTenantId(array $meeting): ?int
     {
-        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
-        if (isSuperAdmin() || $currentUser->getIdst() == $createdby) {
+        return \TenantContext::getTenantIdForUser((int) ($meeting['created_by'] ?? 0));
+    }
+
+    /** The current user and the meeting belong to the same tenant (always true outside the cloud). */
+    public function inMeetingTenant(array $meeting): bool
+    {
+        if (!isCloudInstance()) {
             return true;
         }
-        return false;
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        if (isSuperAdmin() && !$user->isTenantUser()) {
+            return true; // the base Super Administrator (or a designated one in the platform scope) reaches every tenant
+        }
+
+        return (int) \TenantContext::getTenantIdForUser((int) $user->getIdSt()) === (int) $this->meetingTenantId($meeting);
+    }
+
+    /** Edit, delete and moderate: the creator, or a Super Administrator of the meeting's tenant (any tenant for the base one). */
+    public function canManageMeeting(array $meeting): bool
+    {
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        if ((int) $user->getIdSt() === (int) ($meeting['created_by'] ?? 0)) {
+            return true;
+        }
+
+        return isSuperAdmin() && $this->inMeetingTenant($meeting);
+    }
+
+    /** Open, join and read: managers, the invited participants and the learners of the meeting's course, in its tenant. */
+    public function canAccessMeeting(array $meeting): bool
+    {
+        if ($this->canManageMeeting($meeting)) {
+            return true;
+        }
+        if (!$this->inMeetingTenant($meeting)) {
+            return false;
+        }
+
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $courseId = (int) ($meeting['course_id'] ?? 0);
+        if ($courseId > 0) {
+            require_once _lms_ . '/lib/lib.course_managment.php';
+            $userCourses = (new Man_Course())->getUserCourses((int) $user->getIdSt());
+            if (is_array($userCourses) && isset($userCourses[$courseId])) {
+                return true;
+            }
+        }
+
+        $arrst = array_map('intval', $user->getArrSt() ?: []);
+
+        return !empty($arrst) && !empty(array_intersect($arrst, array_map('intval', $this->accessList($meeting['meeting_id']))));
+    }
+
+    /** The meeting by its public meeting id, or null. */
+    public function getMeetingByMeetingId($meetingId): ?array
+    {
+        $res = sql_query("SELECT id, meeting_id, course_id, created_by FROM learning_jitsimeet WHERE meeting_id = '" . sql_escape_string((string) $meetingId) . "'");
+        $row = $res ? sql_fetch_assoc($res) : null;
+
+        return $row ?: null;
+    }
+
+    public function isModerator($createdby)
+    {
+        return $this->canManageMeeting(['created_by' => $createdby]);
     }
 
     public function getMeetingUserInfo()

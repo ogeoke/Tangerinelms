@@ -56,6 +56,12 @@ class OneGovAuthService
     private const DEFAULT_LANGUAGE = 'eng';
 
     /**
+     * Stored as the last-seen 1Gov permission while the level comes from the .env designation, not from 1Gov:
+     * once the user is no longer designated it differs from what 1Gov reports, so the level follows 1Gov again.
+     */
+    private const DESIGNATED_PERMISSION = 'Designated Super Administrator';
+
+    /**
      * Session key used to persist the 1Gov token after successful login
      */
     private const SESSION_KEY_ONEGOV_TOKEN = 'onegov_token';
@@ -790,7 +796,7 @@ class OneGovAuthService
 
         // Store onegov_id (token from 1Gov API)
         $this->associateOneGovId($idst, $onegovId);
-        $this->rememberPermission((int) $idst, (string) ($userData['permissions'] ?? ''));
+        $this->rememberPermission((int) $idst, self::isPlatformSuperAdmin($userData) ? self::DESIGNATED_PERMISSION : (string) ($userData['permissions'] ?? ''));
 
         // Set tenant_id to the orgId from core_domain_configs
         $this->setTenantId($idst, $orgId);
@@ -975,6 +981,7 @@ class OneGovAuthService
             }
         }
         $aclManager->addToGroup($aclManager->getGroupST(ADMIN_GROUP_GODADMIN), $idst);
+        $this->rememberPermission($idst, self::DESIGNATED_PERMISSION);
     }
 
     /**

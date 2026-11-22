@@ -72,7 +72,7 @@ class ContentapprovalAlms extends Model
         $query = "SELECT * FROM core_content_approvals WHERE 1=1 ";
 
          $userFilterQuery = '';
-         if(!isSuperAdmin()){
+         if(!isBaseSuperAdmin()){
             $userFilterQuery = " AND " . sql_concatedata(["','", "admin_ids", "','"]) . " LIKE '%," . $this->curUserIdst . ",%' OR reviewed_by = " . $this->curUserIdst;
          }
 
@@ -386,7 +386,7 @@ class ContentapprovalAlms extends Model
         $query = "SELECT DISTINCT(ca.idCourse) as idCourse, c.name as courseName FROM core_content_approvals ca JOIN learning_course c ON ca.idCourse = c.idCourse  WHERE 1=1 ";
         //check if the current user is a super admin, if super admin then dont filter by user
         $userFilterQuery = " AND ',' + ca.admin_ids + ',' LIKE '%," . $this->curUserIdst . ",%' OR ca.reviewed_by = " . $this->curUserIdst;
-         if(isSuperAdmin()){
+         if(isBaseSuperAdmin()){
              $userFilterQuery = '';
          }
 

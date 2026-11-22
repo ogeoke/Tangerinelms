@@ -21,7 +21,7 @@ class PluginmanagerAdmController extends AdmController
 
     public function init()
     {
-        $this->requireGodAdmin();
+        $this->requireBaseSuperAdmin(); // plugins are installed for every tenant
         $this->model = new PluginmanagerAdm();
         $this->json = new Services_JSON();
     }

@@ -939,6 +939,12 @@ class OneGovAuthService
         }
 
         $toPlatform = $scope === 'platform';
+        // the platform scope is for godadmins only: a user designated after this session signed in still holds the
+        // level they signed in with (a tenant Administrator sees only their profile's users and courses), so promote
+        // them now and rebuild the session user, as the SSO sign-in does
+        if ($toPlatform && !self::getInstance()->ensureSessionSuperAdmin()) {
+            return;
+        }
         $session->set(self::SESSION_KEY_PLATFORM_SCOPE, $toPlatform);
         $session->save();
         if ($toPlatform) {
@@ -962,6 +968,25 @@ class OneGovAuthService
         }
 
         \Util::jump_to('index.php?r=' . _homepage_);
+    }
+
+    /** Make the signed-in user godadmin in the database and in the session; false when that could not be done. */
+    private function ensureSessionSuperAdmin(): bool
+    {
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        if ($user->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
+            return true;
+        }
+
+        $idst = (int) $user->getIdSt();
+        $this->ensureSuperAdminLevel($idst);
+        $userInfo = $this->getAclManager()->getUser($idst, false);
+        if (empty($userInfo)) {
+            return false;
+        }
+        $this->loginUser($userInfo); // rebuilds the session user: level and permissions are read again from the database
+
+        return \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN;
     }
 
     /** Keep a designated Super Administrator at godadmin, whatever permission 1Gov reports. */

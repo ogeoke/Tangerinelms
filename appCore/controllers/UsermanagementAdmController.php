@@ -287,7 +287,7 @@ class UsermanagementAdmController extends AdmController
         $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
         $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
         $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $includeTenantName = isCloudInstance() && isSuperAdmin();
+        $includeTenantName = isCloudInstance() && isBaseSuperAdmin();
 
         $var_fields = Tangerine365\lib\Get::req('_dyn_field', DOTY_MIXED, []);
 
@@ -598,7 +598,7 @@ class UsermanagementAdmController extends AdmController
 
             $userid = TenantContext::formatUserId($rawUserId, $selectedOrgId);
 
-            if (isSuperAdmin()) {
+            if (isBaseSuperAdmin()) {
                 $userOrgId = $selectedOrgId;
             } else {
                 $tenantData = $this->session->get('tenant', null);
@@ -4201,7 +4201,7 @@ class UsermanagementAdmController extends AdmController
 
     public function reset_ldap_passwords()
     {
-        if (isSuperAdmin()) {
+        if (isBaseSuperAdmin()) {
             $sql = "UPDATE core_user SET pass = 'ldap' WHERE is_ldap = 1 AND pass <> 'ldap'";
             $query = sql_query($sql);
             \Tangerine365\lib\Audit\AuditLog::record('LDAP Passwords Reset', [

@@ -335,7 +335,7 @@ function getAdminSidebar()
 function multitenancyMenu()
 {
     $currentUrl = $_SERVER['REQUEST_URI'] ?: '';
-    if (isSuperAdmin()) {
+    if (isBaseSuperAdmin()) {
         $subscriptionUrls = [
             'adm/multitenancy/packages' => 'Subscription Packages',
             'adm/multitenancy/subscriptions' => 'Tenant Subscriptions',
@@ -356,7 +356,7 @@ function multitenancyMenu()
 
     $tenantmenu_active = (str_contains($currentUrl, 'adm/multitenancy/tenants') || str_contains($currentUrl, 'adm/multitenancy/details')) ? ' class="active"' : '';
     $tenantManagementMenu='';
-    if(isSuperAdmin()) {
+    if(isBaseSuperAdmin()) {
         $tenantManagementMenu = '<li' . $tenantmenu_active . '>
         <a href="index.php?r=adm/multitenancy/tenants">
             <i data-lucide="building-2" aria-hidden="true"></i>

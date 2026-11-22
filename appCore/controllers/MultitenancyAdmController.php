@@ -55,7 +55,7 @@ class MultitenancyAdmController extends AdmController
         $courseLibrary = $this->model->getCourseLibrary();
 
         $viewfile = 'packages';
-        if(isSuperAdmin()){
+        if(isBaseSuperAdmin()){
             $viewfile = 'show';
         }
 
@@ -150,7 +150,7 @@ class MultitenancyAdmController extends AdmController
 
     private function checkUserAccess($redirect='index.php?r=adm/multitenancy/packages',$isAjax=false)
     {
-        if(!isSuperAdmin()){
+        if(!isBaseSuperAdmin()){
             if($isAjax){
                 echo json_encode(['success' => false, 'message' => "You don't have permission to perform this operation."]);
                 exit;
@@ -374,7 +374,7 @@ class MultitenancyAdmController extends AdmController
         }
 
         $tenantId = null;
-        if(!isSuperAdmin()){
+        if(!isBaseSuperAdmin()){
             $tenantId = getCurrentTenantId();
         }
 

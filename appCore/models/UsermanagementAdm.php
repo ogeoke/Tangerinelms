@@ -408,7 +408,7 @@ class UsermanagementAdm extends Model implements Accessible
                 }
                 $query .= ' WHERE (1 = 1'
                     //." WHERE u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN ( ".implode(",", $id_groups)." )  "// )
-                    . (isSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false))
+                    . (isBaseSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false))
                     . $queryUserFilter_1
                     . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
@@ -899,7 +899,7 @@ class UsermanagementAdm extends Model implements Accessible
                 )";
             }
         }
-        $filtered_query .= (isSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false));
+        $filtered_query .= (isBaseSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false));
         $filtered_query .= $userStatusFilter ;
         $res = sql_query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
@@ -1025,7 +1025,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         // same tenant scope as getUsersList(), so "all pages" never selects users the list does not show
-        $query .= (isSuperAdmin() ? '' : getTenantQuery('%adm_user', 'u', 'tenant_id', false));
+        $query .= (isBaseSuperAdmin() ? '' : getTenantQuery('%adm_user', 'u', 'tenant_id', false));
 
         switch ($learning_filter) {
             case 'course':

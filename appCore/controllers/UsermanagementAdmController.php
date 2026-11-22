@@ -1699,14 +1699,22 @@ class UsermanagementAdmController extends AdmController
             ];
         }
 
-        //rename action
+        //rename action (cloud: a tenant's base node keeps the code and name the tenant was created with)
         if ($this->permissions['mod_org']) {
-            $actions[] = [
-                'id' => 'mod_' . $id_action,
-                'command' => 'modify',
-                'icon' => 'lucide-pencil',
-                'alt' => Lang::t('_MOD', 'standard'),
-            ];
+            if ($is_root || !$this->tenantNodeInfo((int)$id_action)[0]) {
+                $actions[] = [
+                    'id' => 'mod_' . $id_action,
+                    'command' => 'modify',
+                    'icon' => 'lucide-pencil',
+                    'alt' => Lang::t('_MOD', 'standard'),
+                ];
+            } else {
+                $actions[] = [
+                    'id' => 'mod_' . $id_action,
+                    'command' => false,
+                    'icon' => '',
+                ];
+            }
         }
 
         //delete action
@@ -1941,6 +1949,14 @@ class UsermanagementAdmController extends AdmController
 
         $output = [];
         $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
+
+        // cloud: a tenant's base node keeps the code and name the tenant was created with (users and settings rely on them)
+        if ($id > 0 && $this->tenantNodeInfo($id)[0]) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+
         $code = Tangerine365\lib\Get::req('org_code', DOTY_STRING, '');
         $template_id = Tangerine365\lib\Get::req('associated_template', DOTY_STRING, '0');
         $template_arr = getTemplateList(true);

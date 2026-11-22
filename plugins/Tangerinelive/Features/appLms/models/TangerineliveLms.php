@@ -1303,7 +1303,7 @@ class TangerineliveLms extends Model implements Accessible
             return true;
         }
 
-        if ($allowSuperAdmin && $currentUser && $currentUser->isSuperAdmin()) {
+        if ($allowSuperAdmin && $currentUser && $this->superAdminReachesMeeting($meeting, $currentUser, $userId)) {
             return true;
         }
 
@@ -1365,7 +1365,16 @@ class TangerineliveLms extends Model implements Accessible
             return true;
         }
 
-        return isSuperAdmin();
+        return $this->superAdminReachesMeeting($meeting, \Tangerine365\lib\Tangerine365User::getCurrentUser(), $userId);
+    }
+
+    /**
+     * A Super Administrator may open and manage the meetings of their own tenant; only the base Super Administrator
+     * (no tenant, or a designated 1Gov Super Administrator in the platform scope) reaches every tenant's meetings.
+     */
+    protected function superAdminReachesMeeting(array $meeting, \Tangerine365\lib\Tangerine365User $user, int $userId): bool
+    {
+        return $user->isSuperAdmin() && (!$user->isTenantUser() || $this->isMeetingTenantAccessible($meeting, $userId));
     }
 
     protected function userIsEnrolledInCourse(int $userId, int $courseId): bool

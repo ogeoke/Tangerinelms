@@ -48,6 +48,22 @@ class JitsimeetLmsController extends LmsController
         return _plugins_ . '/Jitsimeet/Features/appLms/views';
     }
 
+    /**
+     * The meeting when the current user may open it ($manage: edit, delete, moderate); otherwise answers 403 and stops.
+     * Meetings are only reachable within their tenant (see JitsimeetLms::canAccessMeeting()).
+     */
+    private function allowedMeeting($meetingId, bool $manage = false): array
+    {
+        $meeting = $this->model->getMeetingByMeetingId($meetingId);
+        if ($meeting === null || !($manage ? $this->model->canManageMeeting($meeting) : $this->model->canAccessMeeting($meeting))) {
+            http_response_code(403);
+            echo $this->json->encode(['error' => "You don't have access to this meeting"]);
+            exit;
+        }
+
+        return $meeting;
+    }
+
     public function getinfo(){
         $meeting_id = $this->queryString['meetingid'];
 
@@ -56,6 +72,7 @@ class JitsimeetLmsController extends LmsController
             exit;
         }
 
+        $this->allowedMeeting($meeting_id);
         $meeting_info = $this->model->getMeetings($meeting_id);
         echo $this->json->encode($meeting_info);
         exit;
@@ -71,6 +88,7 @@ class JitsimeetLmsController extends LmsController
             exit;
         }
 
+        $this->allowedMeeting($meeting_id);
         $participants = $this->model->getParticipants($meeting_id);
         echo $this->json->encode($participants);
         exit;
@@ -85,7 +103,8 @@ class JitsimeetLmsController extends LmsController
         $meetingId = $this->queryString['id'];
         $meetingData = $this->model->getMeetings($meetingId);
 
-        if(empty($meetingId) || empty($meetingData)){
+        $meeting = empty($meetingId) ? null : $this->model->getMeetingByMeetingId($meetingId);
+        if(empty($meetingId) || empty($meetingData) || $meeting === null || !$this->model->canAccessMeeting($meeting)){
             Util::jump_to("index.php?r=lms/mycourses/show");
             return;
         }
@@ -116,6 +135,7 @@ class JitsimeetLmsController extends LmsController
             exit;
         }
 
+        $this->allowedMeeting($meeting_id);
         $res = $this->model->saveMeetingUser($meeting_id, $user_id,$participant_id);
         echo $this->json->encode($res);
         exit;
@@ -131,6 +151,7 @@ class JitsimeetLmsController extends LmsController
             exit;
         }
 
+        $this->allowedMeeting($meeting_id);
         $res = $this->model->updateUserLeft($meeting_id, $user_id,$participant_id);
         echo $this->json->encode($res);
         exit;
@@ -249,6 +270,9 @@ class JitsimeetLmsController extends LmsController
                 'meeting_id' => $this->requestObj['meeting_id'] ?? '',
             ];
 
+            if (!empty($meetingData['meeting_id']) && $this->model->getMeetingByMeetingId($meetingData['meeting_id']) !== null) {
+                $this->allowedMeeting($meetingData['meeting_id'], true);
+            }
             $res = $this->model->saveMeeting($meetingData);
 
             $redirectUrl = 'index.php?r=lms/jitsimeet/show';
@@ -272,7 +296,10 @@ class JitsimeetLmsController extends LmsController
     public function delete_meeting(&$url){
         $idMeeting = \Tangerine365\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
-        if (checkPerm('mod', true) & !empty($idMeeting)) {
+        $meeting = empty($idMeeting) ? null : $this->model->getMeetingByMeetingId($idMeeting);
+        $mayDelete = $meeting !== null && ($this->model->canManageMeeting($meeting)
+            || (checkPerm('mod', true) && $this->model->inMeetingTenant($meeting)));
+        if ($mayDelete) {
             $res = $this->model->deleteMeeting($idMeeting);
 
             if ($res) {
@@ -286,7 +313,10 @@ class JitsimeetLmsController extends LmsController
     public function deleteTask(){
         $idMeeting = \Tangerine365\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
-        if (checkPerm('mod', true) & !empty($idMeeting)) {
+        $meeting = empty($idMeeting) ? null : $this->model->getMeetingByMeetingId($idMeeting);
+        $mayDelete = $meeting !== null && ($this->model->canManageMeeting($meeting)
+            || (checkPerm('mod', true) && $this->model->inMeetingTenant($meeting)));
+        if ($mayDelete) {
             $res = $this->model->deleteMeeting($idMeeting);
 
             if ($res) {

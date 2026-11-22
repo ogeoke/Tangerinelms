@@ -393,7 +393,8 @@ class Tangerine365User
         $baseUrl  = \Tangerine365\lib\Get::sett('url');
         $basePath = \Tangerine365\lib\Get::rel_path('base');
         $photoPath = \Tangerine365\lib\Get::sett('pathphoto');
-        $defaultAvatar = $baseUrl . '/templates/standard/images/standard/default-avatar.png';
+        // served by this installation itself: the 'url' setting can name another host (and ends in '/')
+        $defaultAvatar = rtrim($basePath, '/') . '/templates/standard/images/standard/default-avatar.png';
         if (empty($this->avatar)) {
             return $defaultAvatar;
         }

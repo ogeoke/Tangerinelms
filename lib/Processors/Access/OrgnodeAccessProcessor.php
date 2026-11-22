@@ -26,7 +26,34 @@ class OrgnodeAccessProcessor extends AccessProcessor
 
     public function setAccessList($resourceId, array $selection) : self {
 
-        $res = $this->accessModel->setAccessList($resourceId, $selection);
+        $idOrg = (int) $resourceId;
+        // the Super Administrator's answer on the move confirmation page: 'confirm' moves the users, 'keep' leaves them out
+        $choice = (string) ($this->requestParams['move_users'] ?? '');
+        $check = $this->accessModel->checkNodeAssignment($idOrg, $selection);
+
+        if (!$check['allowed']) {
+            $this->setRedirect('index.php?r=adm/usermanagement/show&res=err_assignuser_tenant');
+
+            return $this;
+        }
+
+        if (!empty($check['moves']) && !in_array($choice, ['confirm', 'keep'], true)) {
+            $this->setReturnType('render');
+            $this->setSubFolderView('usermanagement');
+            $this->setReturnView('confirm_move_users');
+            $this->setAdditionalPaths([]);
+            $this->setParams([
+                'idOrg' => $idOrg,
+                'selection' => $check['users'],
+                'moves' => $this->accessModel->describeMoves($idOrg, $check['moves']),
+                'staying' => count($check['users']) - count($check['moves']),
+            ]);
+
+            return $this;
+        }
+
+        $res = $this->accessModel->assignUsers($idOrg, $selection, $choice === 'confirm');
+        $skipped = $this->accessModel->lastSkippedUsers;
         $userIdsts=$userIds=[];
         foreach ($selection as $idst) {
             $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($idst, false);
@@ -50,7 +77,8 @@ class OrgnodeAccessProcessor extends AccessProcessor
             ]);
         }
 
-        $this->setRedirect('index.php?r=adm/usermanagement/show&'. ($res ? '&res=ok_assignuser' : '&res=err_assignuser'));
+        $result = !$res ? 'err_assignuser' : ($skipped > 0 ? 'ok_assignuser_skipped&skipped=' . $skipped : 'ok_assignuser');
+        $this->setRedirect('index.php?r=adm/usermanagement/show&res=' . $result);
 
         return $this;
 

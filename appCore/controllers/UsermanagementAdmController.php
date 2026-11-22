@@ -172,6 +172,14 @@ class UsermanagementAdmController extends AdmController
             case 'err_assignuser':
                 $message = getErrorUi(Lang::t('_GROUP_USERASSIGN_ERROR', 'admin_directory'));
                 break;
+            case 'err_assignuser_tenant':
+                $message = getErrorUi('You can only assign users to the nodes of your own organization.');
+                break;
+            case 'ok_assignuser_skipped':
+                $skipped = Tangerine365\lib\Get::req('skipped', DOTY_INT, 0);
+                $message = getResultUi(Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ' '
+                    . $skipped . ($skipped === 1 ? ' user belongs' : ' users belong') . ' to another organization and ' . ($skipped === 1 ? 'was' : 'were') . ' not assigned.');
+                break;
             case 'no_file':
                 $message = getErrorUi(Lang::t('_NO_FILE', 'user_managment'));
                 break;

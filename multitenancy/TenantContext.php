@@ -4,6 +4,10 @@ class TenantContext
 {
     public static function resolve(): ?array
     {
+        if (self::isPlatformScope()) {
+            return null;
+        }
+
         $session = self::getSession();
 
         if ($session && $session->has('tenant')) {
@@ -42,6 +46,13 @@ class TenantContext
         }
 
         return null;
+    }
+
+    /** A designated 1Gov Super Administrator switched this session to the base site: no tenant applies. */
+    public static function isPlatformScope(): bool
+    {
+        return class_exists(\Tangerine365\lib\OneGov\OneGovAuthService::class)
+            && \Tangerine365\lib\OneGov\OneGovAuthService::isPlatformScope();
     }
 
     public static function setTenantData(int $tenantId): void

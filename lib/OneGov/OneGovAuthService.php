@@ -70,6 +70,12 @@ class OneGovAuthService
      */
     private const SESSION_KEY_ONEGOV_TENANT_ID = 'onegov_tenant_id';
 
+    /** Session key storing the 1Gov email of the signed-in user (designation check for the platform scope) */
+    private const SESSION_KEY_ONEGOV_EMAIL = 'onegov_email';
+
+    /** Session key: a designated Super Administrator is working on the base site, not their tenant */
+    private const SESSION_KEY_PLATFORM_SCOPE = 'onegov_platform_scope';
+
     /**
      * Get singleton instance
      */
@@ -743,8 +749,8 @@ class OneGovAuthService
 
         $username = $this->generateUsername($email, $firstName, $lastName, $tenantId);
 
-        // Determine the internal permission level from the 1Gov permissions string
-        $level = $this->mapPermissionLevel($userData['permissions'] ?? '');
+        // Determine the internal permission level from the 1Gov permissions string (designated Super Administrators: always godadmin)
+        $level = self::isPlatformSuperAdmin($userData) ? 'godadmin' : $this->mapPermissionLevel($userData['permissions'] ?? '');
 
         // Generate an unusable random password (SSO-only accounts)
         $password = '1Gov';
@@ -859,6 +865,116 @@ class OneGovAuthService
     private function mapPermissionLevel(string $permission): string
     {
         return self::PERMISSION_MAP[$permission] ?? 'user';
+    }
+
+    /**
+     * Whether this 1Gov user is a platform Super Administrator: everyone from a 1Gov tenant listed in
+     * ONEGOV_SUPERADMIN_TENANTS, or an email listed in ONEGOV_SUPERADMIN_EMAILS (both comma-separated).
+     * They keep their tenant account and are its Super Administrator (tenant admin) whatever permission 1Gov
+     * reports, and can switch the session to the platform scope to work as the base Super Administrator.
+     */
+    public static function isPlatformSuperAdmin(array $userData): bool
+    {
+        $inList = static function (string $env, string $value): bool {
+            $value = strtolower(trim($value));
+            $list = array_filter(array_map('trim', explode(',', strtolower((string) \EnvUtil::getEnv($env)))));
+
+            return $value !== '' && in_array($value, $list, true);
+        };
+
+        return $inList('ONEGOV_SUPERADMIN_TENANTS', (string) ($userData['tenantId'] ?? ''))
+            || $inList('ONEGOV_SUPERADMIN_EMAILS', (string) ($userData['email'] ?? ''));
+    }
+
+    /** The signed-in 1Gov user is a designated platform Super Administrator (checked against .env on every call). */
+    public static function canUsePlatformScope(): bool
+    {
+        if (!self::is1Gov() || !self::is1GovLogin()) {
+            return false;
+        }
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+
+        return self::isPlatformSuperAdmin([
+            'tenantId' => (string) $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, ''),
+            'email' => (string) $session->get(self::SESSION_KEY_ONEGOV_EMAIL, ''),
+        ]);
+    }
+
+    /**
+     * The session works on the base site (global settings, all tenants) instead of the user's tenant. Read by
+     * TenantContext and Tangerine365User, so it must stay cheap: the session flag is checked first.
+     */
+    public static function isPlatformScope(): bool
+    {
+        $manager = \Tangerine365\lib\Session\SessionManager::getInstance();
+        $session = $manager ? $manager->getSession() : null;
+        if (!$session || !$session->get(self::SESSION_KEY_PLATFORM_SCOPE, false)) {
+            return false;
+        }
+        if (self::canUsePlatformScope()) {
+            return true;
+        }
+
+        // no longer designated (removed from .env): back to the user's own tenant, never left without one.
+        // The flag is cleared first, so the TenantContext calls below see no platform scope.
+        $session->set(self::SESSION_KEY_PLATFORM_SCOPE, false);
+        $session->save();
+        $orgId = self::getInstance()->getOrgIdByTenantId((string) $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, ''));
+        if ($orgId !== false) {
+            \TenantContext::setTenantData((int) $orgId);
+        }
+
+        return false;
+    }
+
+    /**
+     * Switch a designated Super Administrator between their tenant ("tenant") and the platform ("platform"), then
+     * reload the admin home. The link carries the session signature so another site cannot switch it.
+     */
+    public static function switchScope(string $scope, string $signature): void
+    {
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        if (!self::canUsePlatformScope() || !hash_equals((string) $session->get('mdsign', ''), $signature)) {
+            return;
+        }
+
+        $toPlatform = $scope === 'platform';
+        $session->set(self::SESSION_KEY_PLATFORM_SCOPE, $toPlatform);
+        $session->save();
+        if ($toPlatform) {
+            \TenantContext::clearTenantData();
+        } else {
+            $orgId = self::getInstance()->getOrgIdByTenantId((string) $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, ''));
+            if ($orgId !== false) {
+                \TenantContext::setTenantData((int) $orgId);
+            }
+        }
+
+        try {
+            \Tangerine365\lib\Audit\AuditLog::record('Administration Scope Switched', [
+                'summary' => $toPlatform ? 'Switched to platform administration' : 'Switched to tenant administration',
+                'event_type' => 'auth.scope_switched',
+                'category' => 'security',
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+            ]);
+        } catch (\Throwable $e) {
+            self::logSsoError('Failed to write scope switch audit entry', ['error' => $e->getMessage()]);
+        }
+
+        \Util::jump_to('index.php?r=' . _homepage_);
+    }
+
+    /** Keep a designated Super Administrator at godadmin, whatever permission 1Gov reports. */
+    private function ensureSuperAdminLevel(int $idst): void
+    {
+        $aclManager = $this->getAclManager();
+        foreach ([ADMIN_GROUP_ADMIN, ADMIN_GROUP_USER] as $levelPath) {
+            $group = $aclManager->getGroupST($levelPath);
+            if (!empty($group)) {
+                $aclManager->removeFromGroup($group, $idst);
+            }
+        }
+        $aclManager->addToGroup($aclManager->getGroupST(ADMIN_GROUP_GODADMIN), $idst);
     }
 
     /**
@@ -1118,6 +1234,8 @@ class OneGovAuthService
        $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
        $session->set(self::SESSION_KEY_ONEGOV_LOGIN, true);
        $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $userData['tenantId'] ?? '');
+       $session->set(self::SESSION_KEY_ONEGOV_EMAIL, strtolower(trim((string) ($userData['email'] ?? ''))));
+       $session->set(self::SESSION_KEY_PLATFORM_SCOPE, false); // every sign-in starts in the user's tenant
        $session->save();
 
        // Set tenant context for multi-tenant functionality
@@ -1224,8 +1342,12 @@ return false;
                 return false;
             }
         } else {
-            // User exists — update permission level if it changed
-            $this->syncPermissionLevel($userInfo, $userData);
+            // User exists — update permission level if it changed (designated Super Administrators stay godadmin)
+            if (self::isPlatformSuperAdmin($userData)) {
+                $this->ensureSuperAdminLevel((int) $userInfo[ACL_INFO_IDST]);
+            } else {
+                $this->syncPermissionLevel($userInfo, $userData);
+            }
 
             // Ensure user is in the correct tenant org chart
             $this->syncTenantOrgGroup($userInfo, $userData);

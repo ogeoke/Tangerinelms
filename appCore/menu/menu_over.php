@@ -469,6 +469,14 @@ function getAdminProfile()
       $switchItem = '<a class="dropdown-item" href="' . htmlspecialchars($viewSwitch['url'], ENT_QUOTES, 'UTF-8') . '"' . $switchTarget . '><i data-lucide="' . $viewSwitch['menuIcon'] . '" class="text-muted me-2" aria-hidden="true"></i> ' . $viewSwitch['menu'] . '</a>';
   }
 
+  // 1Gov designated Super Administrators: switch between their tenant and the platform (global settings)
+  if (class_exists(\Tangerine365\lib\OneGov\OneGovAuthService::class) && \Tangerine365\lib\OneGov\OneGovAuthService::canUsePlatformScope()) {
+      $toPlatform = !\Tangerine365\lib\OneGov\OneGovAuthService::isPlatformScope();
+      $scopeUrl = 'index.php?onegov_scope=' . ($toPlatform ? 'platform' : 'tenant') . '&' . \Util::getSignature(true);
+      $scopeLabel = $toPlatform ? 'Switch to Platform Administration' : 'Switch to My Organisation';
+      $switchItem .= '<a class="dropdown-item" href="' . htmlspecialchars($scopeUrl, ENT_QUOTES, 'UTF-8') . '"><i data-lucide="' . ($toPlatform ? 'globe' : 'building-2') . '" class="text-muted me-2" aria-hidden="true"></i> ' . $scopeLabel . '</a>';
+  }
+
   $carreticon = '<i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>';
   return <<<HTML
           <li class="dropdown user user-menu">

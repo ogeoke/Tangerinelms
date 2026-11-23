@@ -392,10 +392,101 @@ final class ProctorPro
         return $staff;
     }
 
+    /**
+     * Bell row and/or email (the test's alert settings, like the flag alerts) to some people about a session.
+     * $people: rows with idst and email.
+     */
+    private static function sendNotice(array $session, array $people, string $title, string $subject, string $bodyHtml): void
+    {
+        $config = self::testConfig((int) $session['id_test']);
+        if (!$config || !$people) {
+            return;
+        }
+        if (!empty($config['notify_app'])) {
+            $titleSql = sql_escape_string(mb_substr($title, 0, 255));
+            $now = self::now();
+            foreach ($people as $person) {
+                sql_query('INSERT INTO proctorpro_notification (id_user, session_id, title, created_at) VALUES (' . (int) $person['idst'] . ', ' . (int) $session['id'] . ", '$titleSql', '$now')");
+            }
+        }
+        if (!empty($config['notify_email'])) {
+            foreach ($people as $person) {
+                if (filter_var($person['email'] ?? '', FILTER_VALIDATE_EMAIL)) {
+                    \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$person['email']], $subject, $bodyHtml);
+                }
+            }
+        }
+    }
+
+    private static function testTitle(array $session): string
+    {
+        [$test] = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int) $session['id_test'])) ?: [''];
+        $test = (string) $test;
+
+        return mb_strtoupper(mb_substr($test, 0, 1)) . mb_substr($test, 1);
+    }
+
+    /** Where the learner sees the review: the test's introduction page (its learning object in the course). */
+    public static function learnerUrl(int $idTrack): string
+    {
+        [$idOrg] = sql_fetch_row(sql_query('SELECT idReference FROM %lms_testtrack WHERE idTrack = ' . $idTrack)) ?: [0];
+
+        return rtrim(Get::site_url(), '/') . '/' . trim(_folder_lms_, '/') . '/index.php?modname=organization&op=custom_playitem&id_item=' . (int) $idOrg;
+    }
+
+    private static function reviewUrl(array $session): string
+    {
+        return rtrim(Get::site_url(), '/') . '/' . trim(_folder_lms_, '/') . '/index.php?r=lms/proctorpro/review&id_track=' . (int) $session['id_track'] . '&id_session=' . (int) $session['id'];
+    }
+
+    private static function noticeEmail(string $intro, string $quoteLabel, string $quote, string $button, string $url): string
+    {
+        $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+
+        return '<p>' . $intro . '</p>'
+            . (trim($quote) !== '' ? '<p style="margin:0 0 4px;color:#6b7280;">' . $e($quoteLabel) . '</p><blockquote style="margin:0 0 16px;padding:8px 12px;border-left:3px solid #d1d5db;color:#374151;">' . nl2br($e(trim($quote))) . '</blockquote>' : '')
+            . '<p><a href="' . $e($url) . '" style="display:inline-block;padding:10px 16px;border-radius:6px;background:#15803d;color:#ffffff;font-weight:600;text-decoration:none;">' . $e($button) . '</a></p>';
+    }
+
+    /** The learner of a session: a reviewer decided, or answered their appeal. */
+    private static function notifyLearner(array $session, string $headline, string $introHtml, string $note): void
+    {
+        $learner = sql_fetch_assoc(sql_query('SELECT idst, email FROM %adm_user WHERE idst = ' . (int) $session['id_user']));
+        if (!$learner) {
+            return;
+        }
+        $test = self::testTitle($session);
+        self::sendNotice($session, [$learner], "$test: $headline", "$headline · $test",
+            self::noticeEmail($introHtml . ' Test: <strong>' . htmlspecialchars($test, ENT_QUOTES, 'UTF-8') . '</strong>.', "Reviewer's note", $note, 'See the review', self::learnerUrl((int) $session['id_track'])));
+    }
+
+    /** Course teachers and administrators, and whoever decided the session, when its learner files an appeal. */
+    private static function notifyReviewersOfAppeal(array $session, string $message): void
+    {
+        $people = [];
+        foreach (self::courseStaff((int) $session['id_test'], (int) $session['id_user']) as $person) {
+            $people[(int) $person['idst']] = $person;
+        }
+        foreach (self::decisions((int) $session['id']) as $decision) {
+            $by = (int) $decision['decided_by'];
+            if ($by && $by !== (int) $session['id_user'] && !isset($people[$by])) {
+                $row = sql_fetch_assoc(sql_query('SELECT idst, email FROM %adm_user WHERE idst = ' . $by));
+                if ($row) {
+                    $people[$by] = $row;
+                }
+            }
+        }
+        $learner = self::personName(sql_fetch_assoc(sql_query('SELECT firstname, lastname, userid FROM %adm_user WHERE idst = ' . (int) $session['id_user'])) ?: []);
+        $test = self::testTitle($session);
+        $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        self::sendNotice($session, array_values($people), "$learner · $test: appeal filed", "Proctoring appeal: $learner · $test",
+            self::noticeEmail($e($learner) . ' appealed the review decision on their proctored test <strong>' . $e($test) . '</strong>.', 'Their appeal', $message, 'Answer the appeal', self::reviewUrl($session)));
+    }
+
     /** Unread flag notifications of a user, newest first, for the header bell. */
     public static function unreadNotifications(int $idUser): array
     {
-        return self::rows("SELECT n.*, s.id_track FROM proctorpro_notification n JOIN proctorpro_session s ON s.id = n.session_id
+        return self::rows("SELECT n.*, s.id_track, s.id_user AS learner_id FROM proctorpro_notification n JOIN proctorpro_session s ON s.id = n.session_id
             WHERE n.id_user = $idUser AND n.read_at IS NULL ORDER BY n.id DESC LIMIT 10");
     }
 
@@ -852,6 +943,8 @@ final class ProctorPro
         $notesSql = sql_escape_string(mb_substr(trim($notes), 0, 5000));
         $ok = (bool) sql_query("INSERT INTO proctorpro_decision (session_id, decision, notes, decided_by, decided_at) VALUES ($id, '$decision', '$notesSql', $byUser, '" . self::now() . "')");
         if ($ok) {
+            self::notifyLearner($session, 'Your proctoring review: ' . self::DECISIONS[$decision][0],
+                'A reviewer checked the recording of your proctored test and marked it <strong>' . self::DECISIONS[$decision][0] . '</strong>.', $notes);
             \Events::trigger('proctorpro.session.decided', ['session' => self::publicSession($session), 'decision' => $decision, 'notes' => $notes, 'decided_by' => $byUser]);
         }
 
@@ -912,6 +1005,7 @@ final class ProctorPro
         }
         $msg = sql_escape_string($message);
         sql_query("INSERT INTO proctorpro_appeal (session_id, id_user, message, status, created_at) VALUES ($id, $idUser, '$msg', 'open', '" . self::now() . "')");
+        self::notifyReviewersOfAppeal($session, $message);
         \Events::trigger('proctorpro.appeal.submitted', ['session' => self::publicSession($session), 'appeal' => ['message' => $message]]);
     }
 
@@ -924,6 +1018,10 @@ final class ProctorPro
         $resp = sql_escape_string(mb_substr(trim($response), 0, 5000));
         sql_query("UPDATE proctorpro_appeal SET status = '$status', response = '$resp', responded_by = $byUser, responded_at = '" . self::now() . "' WHERE id = $appealId");
         $session = self::findSession((int) $appeal['session_id']);
+        if ($session) {
+            self::notifyLearner($session, 'Your appeal was ' . $status,
+                'A reviewer answered your appeal about your proctored test: it was <strong>' . $status . '</strong>' . ($status === 'upheld' ? '. If the decision changes as a result, the new decision is shown with the review' : ', so the review decision stands') . '.', $response);
+        }
         \Events::trigger('proctorpro.appeal.answered', ['session' => self::publicSession($session), 'appeal' => ['status' => $status, 'response' => $response]]);
 
         return $session;
@@ -1184,6 +1282,13 @@ final class ProctorPro
         $latest = self::latestDecisions(array_column($sessions, 'id'));
         if (!$latest) {
             return '';
+        }
+        // the learner is looking at their results: the bell's review notices for them are read
+        $me = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        foreach ($sessions as $session) {
+            if ((int) $session['id_user'] === $me) {
+                self::markNotificationsRead($me, (int) $session['id']);
+            }
         }
         $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         $html = '<div class="proctorpro-outcomes"><h4>Proctoring review results</h4><ul>';

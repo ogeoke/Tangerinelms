@@ -16,7 +16,7 @@ if (!defined('IN_TANGERINE365') && !defined('IN_AJAX')) {
     exit('You can\'t access directly');
 }
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit('You can\'t access');
+    accessDenied();
 }
 
 $sortable = ['type_quest', 'title_quest', 'difficult', 'sequence'];

@@ -107,7 +107,7 @@ class RequestHandler
             foreach ($ids as $id) {
                 if (!$this->idInTenant($kind, $id)) {
                     http_response_code(403);
-                    exit("You can't access");
+                    accessDenied();
                 }
             }
         }
@@ -165,7 +165,7 @@ class RequestHandler
 
                 if ($this->isBlockedAnonymous() || is1GovDisabledModule($mvc_name)) {
                     http_response_code(403);
-                    exit("You can't access");
+                    accessDenied();
                 }
 
                 $this->guardTenantCourse();

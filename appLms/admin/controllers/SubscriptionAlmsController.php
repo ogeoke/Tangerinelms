@@ -4069,7 +4069,7 @@ class SubscriptionAlmsController extends AlmsController
   public function waitinguser()
   {
     if (!$this->permissions['moderate']) {
-      exit("You can't access");
+      accessDenied();
     }
 
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
@@ -4330,7 +4330,7 @@ class SubscriptionAlmsController extends AlmsController
   public function approveusers()
   {
     if (!$this->permissions['moderate']) {
-      exit("You can't access");
+      accessDenied();
     }
 
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');

@@ -1254,7 +1254,7 @@ class CoreWikiPublic
         if ($return_res) {
             return $res;
         } elseif (!$res) {
-            exit("You can't access!");
+            accessDenied();
         }
     }
 

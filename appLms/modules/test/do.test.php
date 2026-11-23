@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 function retriveTrack($id_reference, $id_test, $id_user, $do_not_create = false)
@@ -59,7 +59,7 @@ function retriveTrack($id_reference, $id_test, $id_user, $do_not_create = false)
 function intro($object_test, $id_param, $deleteLastTrack = false)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-        exit("You can't access");
+        accessDenied();
     }
 
     require_once _base_ . '/lib/lib.form.php';
@@ -449,7 +449,7 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
 function resetTrack($testObj, $id_track)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-        exit("You can't access");
+        accessDenied();
     }
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.test.php');
     require_once _base_ . '/lib/lib.upload.php';
@@ -496,7 +496,7 @@ function resetTrack($testObj, $id_track)
 function playTestDispatch($object_test, $id_param)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-        exit("You can't access");
+        accessDenied();
     }
 
     require_once _base_ . '/lib/lib.form.php';
@@ -581,7 +581,7 @@ function playTestDispatch($object_test, $id_param)
 function play($object_test, $id_param)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-        exit("You can't access");
+        accessDenied();
     }
 
     if(isMobileAppRequest()){
@@ -1107,7 +1107,7 @@ function play($object_test, $id_param)
 function saveAndExit($object_test, $id_param)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-        exit("You can't access");
+        accessDenied();
     }
 
     require_once _base_ . '/lib/lib.form.php';
@@ -1206,7 +1206,7 @@ function saveAndExit($object_test, $id_param)
 function showResult($object_test, $id_param)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-        exit("You can't access");
+        accessDenied();
     }
 
     if(isMobileAppRequest()){
@@ -1823,7 +1823,7 @@ function review($object_test, $id_param)
 function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mvc = false)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-        exit("You can't access");
+        accessDenied();
     }
     $lang = Tangerine365Language::createInstance('test');
 

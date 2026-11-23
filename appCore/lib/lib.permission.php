@@ -75,7 +75,7 @@ function checkPerm($token, $return_value = false, $use_custom_name = false, $use
         } elseif ($return_value) {
             return false;
         } else {
-            exit("You can't access");
+            accessDenied();
         }
     }
 
@@ -88,7 +88,7 @@ function checkPerm($token, $return_value = false, $use_custom_name = false, $use
         if ($return_value) {
             return false;
         } else {
-            exit("You can't access");
+            accessDenied();
         }
     }
 }
@@ -101,6 +101,6 @@ function checkRole($roleid, $return_value = true)
     if ($return_value) {
         return false;
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }

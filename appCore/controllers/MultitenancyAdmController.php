@@ -31,7 +31,7 @@ class MultitenancyAdmController extends AdmController
         if (is1Gov() && (!isBaseSuperAdmin() || !in_array($task, self::ONEGOV_TASKS, true))) {
             $this->auditDenied($task);
             http_response_code(403);
-            exit("You can't access");
+            accessDenied();
         }
         $this->model = new MultitenancyAdm();
         $this->json = new Services_JSON();

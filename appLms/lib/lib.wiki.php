@@ -232,7 +232,7 @@ class LmsWikiAdmin extends CoreWikiAdmin
         $is_owner = ($wiki_list['data'][$wiki_id]['is_owner'] == 1 ? true : false);
 
         if (!$is_owner) {
-            exit("You can't access!");
+            accessDenied();
         }
     }
 }

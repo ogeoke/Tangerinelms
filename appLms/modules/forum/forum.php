@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 require_once _lms_ . '/lib/lib.levels.php';
@@ -1908,7 +1908,7 @@ function modthread()
     [$id_message, $title, $textof, $author] = sql_fetch_row(sql_query($mess_query));
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     // Some info about forum and thread
@@ -2008,7 +2008,7 @@ function upthread()
     }
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     [$id_forum, $locked_t, $erased_t] = sql_fetch_row(sql_query('
@@ -2097,7 +2097,7 @@ function delthread()
     [$id_forum, $thread_title, $last_post] = sql_fetch_row(sql_query($thread_query));
     // only staff may delete a discussion (the delete link is only shown to them); the URL had no check at all
     if (!checkPerm('mod', true) && !checkPerm('moderate', true)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     if (isset($_POST['undo'])) {
@@ -2861,7 +2861,7 @@ function message()
 function moderatemessage()
 {
     if (!checkPerm('moderate', true) && !checkPerm('mod', true)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $idMessage = sanitizeInt($_GET['idMessage']);
@@ -2887,7 +2887,7 @@ function moderatemessage()
 function modstatusthread()
 {
     if (!checkPerm('moderate', true) && !checkPerm('mod', true)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $id_thread = importVar('idThread', true, 0);
@@ -2915,7 +2915,7 @@ function modstatusthread()
 function changeerase()
 {
     if (!checkPerm('moderate', true) && !checkPerm('mod', true)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $id_thread = importVar('idThread', true, 0);
@@ -3362,7 +3362,7 @@ function modmessage()
     [$id_thread, $title, $textof, $author] = sql_fetch_row(sql_query($mess_query));
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     // Some info about forum and thread
@@ -3463,7 +3463,7 @@ function upmessage()
     }
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     [$id_forum, $locked_t, $erased_t] = sql_fetch_row(sql_query('
@@ -3544,7 +3544,7 @@ function delmessage()
     [$id_thread, $title, $textof, $author, $file, $answer_tree] = sql_fetch_row(sql_query($mess_query));
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $thread_query = '
@@ -4543,12 +4543,12 @@ function moveThread($id_thread, $id_forum)
     // staff only, and only into a forum of the current course: the confirm branch below moved any thread into any forum
     // (including another course's) for anyone who opened the URL
     if (!$mod_perm && !$moderate) {
-        exit("You can't access");
+        accessDenied();
     }
     if (isset($_GET['confirm']) && importVar('confirm', true, 0)) {
         [$dest_course] = sql_fetch_row(sql_query('SELECT idCourse FROM %lms_forum WHERE idForum = ' . (int) importVar('new_forum', true, 0))) ?: [null];
         if ($dest_course === null || (int) $dest_course !== (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse')) {
-            exit("You can't access");
+            accessDenied();
         }
     }
 
@@ -4754,7 +4754,7 @@ function export()
     $idCourse_export = (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     [$forum_course] = sql_fetch_row(sql_query('SELECT idCourse FROM %lms_forum WHERE idForum = ' . (int) $id_forum)) ?: [null];
     if (!checkPerm('mod', true) || $forum_course === null || (int) $forum_course !== $idCourse_export) {
-        exit("You can't access");
+        accessDenied();
     }
     $csv_string = '';
     $file_nme = '';

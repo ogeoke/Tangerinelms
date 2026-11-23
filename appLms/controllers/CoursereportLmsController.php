@@ -530,7 +530,8 @@ class CoursereportLmsController extends LmsController
             'activities' => $results_activity,
         ];
 
-        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/coursereport.js', true, true);
+        // versioned by its modification time, so browsers pick up a changed file
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/coursereport.js?v=' . (int) @filemtime(_lms_ . '/views/coursereport/js/coursereport.js'), true, true);
         Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css', true, true);
 
         $this->render('coursereport', $ajaxResponse);

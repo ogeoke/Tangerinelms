@@ -10,6 +10,9 @@ use Plugin\ProctorPro\ProctorPro;
 /** @var array $decisions session id => latest decision */
 /** @var array $openAppeals session id => open appeals */
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+// opened from the grade book: Back returns to its Detail tab, and the session pages keep the way back
+$fromGradebook = (\Tangerine365\lib\Get::req('from', DOTY_ALPHANUM, '') === 'gradebook');
+$fromParam = $fromGradebook ? '&from=gradebook' : '';
 $duration = static function (array $s): string {
     if (empty($s['ended_at'])) {
         return '–';
@@ -21,6 +24,9 @@ $duration = static function (array $s): string {
 ?>
 <link rel="stylesheet" href="<?php echo $e(ProctorPro::assetUrl('proctorpro.css')); ?>">
 <div class="proctorpro-review std_block">
+    <?php if ($fromGradebook): ?>
+    <a class="proctorpro-back" href="index.php?r=lms/coursereport/coursereport#details"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to the grade book</a>
+    <?php endif; ?>
     <h1 class="h3">Proctoring review</h1>
     <p class="text-muted"><?php echo $e($learner); ?> · <?php echo $e($testTitle); ?> · <?php echo count($sessions); ?> session<?php echo count($sessions) === 1 ? '' : 's'; ?></p>
 
@@ -69,7 +75,7 @@ $duration = static function (array $s): string {
                         <?php if (!empty($openAppeals[(int) $s['id']])): ?><span class="badge text-bg-primary">Appeal open</span><?php endif; ?>
                     </td>
                     <td class="text-end">
-                        <a class="forma-button btn-sm" href="<?php echo $e('index.php?r=lms/proctorpro/review&id_track=' . $idTrack . '&id_session=' . (int) $s['id']); ?>"
+                        <a class="forma-button btn-sm" href="<?php echo $e('index.php?r=lms/proctorpro/review&id_track=' . $idTrack . '&id_session=' . (int) $s['id'] . $fromParam); ?>"
                            aria-label="View session <?php echo $number; ?>">View</a>
                     </td>
                 </tr>

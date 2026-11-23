@@ -649,6 +649,11 @@ window.CourseReport = (function ($) {
       fillActivitiesFilter();
     });
 
+    // back from a proctoring review (index.php?r=lms/coursereport/coursereport#details): reopen the Detail tab
+    if (window.location.hash === "#details") {
+      $(".js-details").first().trigger("click");
+    }
+
     $(".js-finals-filter").on("click", function (event) {
       var _selectedFilter;
       var _question = $(this).hasClass("round-report")

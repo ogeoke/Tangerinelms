@@ -936,6 +936,40 @@ final class ProctorPro
         return self::rows("SELECT * FROM proctorpro_session WHERE id_track = $idTrack ORDER BY id DESC");
     }
 
+    /** high (9+), medium (4-8) or low: the risk score bands of the review page */
+    public static function riskLevel(int $riskScore): string
+    {
+        return $riskScore >= 9 ? 'high' : ($riskScore >= 4 ? 'medium' : 'low');
+    }
+
+    /**
+     * Per attempt of a test, for the grade book: sessions, flags (all violations), the highest risk score, and the
+     * flagged sessions still without a reviewer's decision. One query for the whole test, cached per request.
+     */
+    public static function trackSummaries(int $idTest): array
+    {
+        static $cache = [];
+        if (isset($cache[$idTest])) {
+            return $cache[$idTest];
+        }
+        $sessions = self::rows("SELECT id, id_track, violation_count, risk_score, end_reason FROM proctorpro_session WHERE id_test = $idTest");
+        $decided = self::latestDecisions(array_column($sessions, 'id'));
+        $out = [];
+        foreach ($sessions as $s) {
+            $t = (int) $s['id_track'];
+            $out[$t] = $out[$t] ?? ['sessions' => 0, 'flags' => 0, 'max_risk' => 0, 'to_review' => 0, 'auto_submitted' => false];
+            $out[$t]['sessions']++;
+            $out[$t]['flags'] += (int) $s['violation_count'];
+            $out[$t]['max_risk'] = max($out[$t]['max_risk'], (int) $s['risk_score']);
+            $out[$t]['auto_submitted'] = $out[$t]['auto_submitted'] || $s['end_reason'] === 'auto_submitted';
+            if (((int) $s['violation_count'] > 0 || $s['end_reason'] === 'auto_submitted') && empty($decided[(int) $s['id']])) {
+                $out[$t]['to_review']++;
+            }
+        }
+
+        return $cache[$idTest] = $out;
+    }
+
     /** Attempts of a test that have at least one proctoring session, cached per request. */
     public static function trackIdsWithSessions(int $idTest): array
     {

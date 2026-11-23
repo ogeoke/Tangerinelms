@@ -495,7 +495,7 @@
           if (misses >= 2) unblock('offline');
           misses = 0;
         }, function (err) {
-          if (err.status === 403) { block('The proctoring session was closed. Reload the page to continue.', null); return; }
+          if (err.status === 403) { sessionClosed(); return; }
           // the server refuses test pages after 90 s without a heartbeat: hold the exam before that
           if (++misses === 2) block('The connection to the proctoring server was lost. Reconnecting… Your answers on this page are kept.', null, null, 'offline');
         });
@@ -517,6 +517,19 @@
     input.name = name;
     input.value = value;
     target.appendChild(input);
+  }
+
+  /** The server closed this session (reviewer, stale-session cleanup): stop the room and offer a reload. */
+  function sessionClosed() {
+    if (S.closed) return;
+    S.closed = true;
+    S.active = false; // no more heartbeats or violations, and the reload is not held by the leave-page prompt
+    S.timers.forEach(clearInterval);
+    block('The proctoring session was closed. Reload the page to continue.', 'Reload', function () {
+      window.removeEventListener('beforeunload', guardUnload);
+      window.location.reload();
+      return new Promise(function () {}); // keep the cover until the page goes
+    }, 'closed');
   }
 
   function guardUnload(ev) {

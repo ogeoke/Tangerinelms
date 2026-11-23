@@ -952,7 +952,6 @@ function play($object_test, $id_param)
         . '<div class="std_block">'
 
         . Form::openForm('test_play', 'index.php?modname=test&amp;op=play', 'std_form mb-3 tp', 'post', 'multipart/form-data')
-        . $courseBanner
         // Standard info
         . Form::getHidden('next_step', 'next_step', 'play')
         . Form::getHidden('id_test', 'id_test', $id_test)
@@ -968,13 +967,15 @@ function play($object_test, $id_param)
     }
     $GLOBALS['page']->add(
         '<link rel="stylesheet" href="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/test/test-player.css?v=' . (int) @filemtime(__DIR__ . '/test-player.css') . '">'
+        // the course banner (exam room only) and the header stick to the top together
+        . '<div class="tp-sticky">' . $courseBanner
         . '<div class="tp-head" data-page="' . (int) $page_to_display . '" data-pages="' . (int) $tot_page . '">'
         . '<div class="tp-head__main"><div class="tp-head__row">'
         . '<span class="tp-head__step">' . htmlspecialchars($step, ENT_QUOTES, 'UTF-8') . '</span>'
         . '<span class="tp-head__answered" aria-live="polite"></span></div>'
         . '<div class="tp-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><span></span></div></div>'
         . $time_string
-        . '</div>', 'content');
+        . '</div></div>', 'content');
 
     // Page info
     $GLOBALS['page']->add(

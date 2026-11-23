@@ -542,6 +542,18 @@ class Layout
         return $r !== '' && $strip($r) === $strip($mvcPath);
     }
 
+    /**
+     * Controller of a route ("lms/coursereport/testvote" -> "coursereport"), with the pages a plugin adds to a menu
+     * item's screen counted as that item's: the proctoring review is opened from the grade book.
+     */
+    private static function routeController(string $route): string
+    {
+        $parts = explode('/', preg_replace('#^lms/#', '', strtolower(trim($route, '/'))));
+        $controller = $parts[0] ?? '';
+
+        return ['proctorpro' => 'coursereport'][$controller] ?? $controller;
+    }
+
     public static function courseMenu()
     {
         $sessionIdCourse = SessionManager::getInstance()->getSession()->get('idCourse');
@@ -599,6 +611,12 @@ class Layout
                             'current' => $obj->mvc_path != ''
                                 ? self::sameRoute((string) \Tangerine365\lib\Get::req('r', DOTY_STRING, ''), (string) $obj->mvc_path)
                                 : \Tangerine365\lib\Get::req('modname', DOTY_STRING, '') === $obj->module_name,
+                            // the page shown belongs to this item's screen (another task of its controller, another op of its
+                            // module): its area is the one to show, whatever link led here
+                            'owns' => $obj->mvc_path != ''
+                                ? self::routeController((string) \Tangerine365\lib\Get::req('r', DOTY_STRING, '')) === self::routeController((string) $obj->mvc_path)
+                                    && (string) \Tangerine365\lib\Get::req('r', DOTY_STRING, '') !== ''
+                                : \Tangerine365\lib\Get::req('modname', DOTY_STRING, '') === $obj->module_name,
                             'link' => ($obj->mvc_path != ''
                                 ? 'index.php?r=' . $obj->mvc_path . '&id_module_sel=' . $obj->id . '&id_main_sel=' . $obj->id_main
                                 : 'index.php?modname=' . $obj->module_name . '&op=' . $obj->default_op . '&id_module_sel=' . $obj->id . '&id_main_sel=' . $obj->id_main),
@@ -623,7 +641,31 @@ class Layout
                 }
             }
 
-            if (SessionManager::getInstance()->getSession()->get('current_main_menu') === 0) {
+            // the area follows the page shown: the menu item that is this page (or whose screen it belongs to) selects its
+            // area and itself, also when the link that led here carried no id_main_sel (redirects, the proctoring
+            // review, a report's sub-pages). Pages outside every menu keep the last area chosen.
+            $owner = null;
+            foreach (['current', 'owns'] as $match) {
+                foreach ($dropdown_menu as $m => $main) {
+                    foreach ($main['slider_menu'] as $i => $item) {
+                        if ($owner === null && !empty($item[$match])) {
+                            $owner = [$m, $i];
+                        }
+                    }
+                }
+            }
+            if ($owner !== null) {
+                [$m, $i] = $owner;
+                foreach ($dropdown_menu as $k => $main) {
+                    $dropdown_menu[$k]['selected'] = ($k === $m);
+                    foreach ($main['slider_menu'] as $j => $item) {
+                        $dropdown_menu[$k]['slider_menu'][$j]['selected'] = ($k === $m && $j === $i);
+                    }
+                }
+                SessionManager::getInstance()->getSession()->set('current_main_menu', (int) $dropdown_menu[$m]['id_menu']);
+                SessionManager::getInstance()->getSession()->set('sel_module_id', (int) $dropdown_menu[$m]['slider_menu'][$i]['id_submenu']);
+                SessionManager::getInstance()->getSession()->save();
+            } elseif (SessionManager::getInstance()->getSession()->get('current_main_menu') === 0) {
                 $dropdown_menu[0]['selected'] = true;
             }
             // horizontal menu

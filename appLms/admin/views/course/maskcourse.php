@@ -142,7 +142,7 @@ $htmlData = '';
         . $openCard('settings', Lang::t('_DETAILS', 'course'), 'Configure general course settings and properties.')
         . '<div class="t365-cf-grid">'
         //-where-show-course----------------------------------------------
-        . ($id_course === false ? Form::getDropdown(Lang::t('_COURSE_MENU_TO_ASSIGN', 'course'), 'selected_menu', 'selected_menu', $menu_custom, $sel_custom) : '')
+        . Form::getDropdown(Lang::t('_COURSE_MENU_TO_ASSIGN', 'course'), 'selected_menu', 'selected_menu', $menu_custom, $sel_custom)
         . Form::getDropdown(Lang::t('_COURSE_LANG_METHOD', 'course'), 'course_lang', 'course_lang', $array_lang, array_search($course['lang_code'], $array_lang))
         . Form::getDropdown(Lang::t('_DIFFICULTY', 'course'), 'course_difficult', 'course_difficult', $difficult_lang, $course['difficult'])
         . Form::getTextfield(is1Gov() ? 'Course Points' : Lang::t('_CREDITS', 'course'), 'credits', 'credits', '50', $course['credits']) // 1Gov: Course Points (GET /api/courses course_points)

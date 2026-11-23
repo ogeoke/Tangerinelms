@@ -133,7 +133,7 @@ class Integration_API extends API
         [$total] = sql_fetch_row(sql_query('SELECT COUNT(*)' . $from . $filter));
 
         $courses = [];
-        $res = sql_query('SELECT c.idCourse, c.code, c.name, c.description, c.course_type, c.idCategory, cat.path' . $from . $filter
+        $res = sql_query('SELECT c.idCourse, c.code, c.name, c.description, c.course_type, c.credits, c.idCategory, cat.path' . $from . $filter
             . ' ORDER BY c.name' . sql_get_limit($limit, ($page - 1) * $limit, true));
         while ($res && ($row = sql_fetch_assoc($res))) {
             $courses[] = [
@@ -142,6 +142,8 @@ class Integration_API extends API
                 'course_url' => EcmsTask::courseUrl($tenant, (int) $row['idCourse']),
                 'code' => $row['code'],
                 'course_type' => $row['course_type'],
+                // the course's credits, shown as Course Points on 1Gov: a number, 0 when not set
+                'course_points' => $row['credits'] === null || $row['credits'] === '' ? 0 : 0 + $row['credits'],
                 'description' => trim(strip_tags((string) $row['description'])),
                 'category_id' => $row['path'] !== null ? (string) $row['idCategory'] : null,
                 'category' => $row['path'] !== null ? self::categoryName((string) $row['path']) : null,

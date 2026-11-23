@@ -1102,6 +1102,39 @@ function play($object_test, $id_param)
     $GLOBALS['page']->add('</div>'
         . Form::closeForm()
         . '</div>', 'content');
+
+    // disabled Next / Submit (mandatory answers) read as disabled, and a loading cover between pages instead of a blank page
+    $GLOBALS['page']->add('<style>
+        .test_button_space :is(button, input):disabled { opacity: 1; border: 1px solid var(--og-border, #d4d4d8) !important; background: var(--og-muted, #f4f4f5) !important; color: var(--og-muted-foreground, #71717a) !important; box-shadow: none !important; cursor: not-allowed; }
+        .test-page-loading { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 16px; background: rgb(255 255 255 / .75); backdrop-filter: blur(2px); }
+        .test-page-loading[hidden] { display: none; }
+        .test-page-loading__box { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.5rem; border: 1px solid var(--og-border, #e4e4e7); border-radius: 12px; background: var(--og-card, #fff); box-shadow: 0 10px 30px rgb(0 0 0 / .12); color: var(--og-foreground, #18181b); font-weight: 500; }
+        .test-page-loading__spinner { width: 1.25rem; height: 1.25rem; border: 2px solid var(--og-border, #e4e4e7); border-top-color: var(--og-primary, #177248); border-radius: 50%; animation: test-page-spin .8s linear infinite; }
+        @keyframes test-page-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .test-page-loading__spinner { animation-duration: 2.4s; } }
+        </style>'
+        . '<div class="test-page-loading" id="test_page_loading" role="status" aria-live="polite" hidden><div class="test-page-loading__box"><span class="test-page-loading__spinner" aria-hidden="true"></span><span class="test-page-loading__text"></span></div></div>'
+        . '<script>(function () {
+            var form = document.getElementById("test_play"), cover = document.getElementById("test_page_loading");
+            if (!form || !cover) return;
+            var texts = ' . json_encode([
+                'show_result' => 'Submitting your test…',
+                'prev_page' => 'Loading the previous question…',
+                'test_save_keep' => 'Saving your answers…',
+                'next_page' => 'Loading the next question…',
+            ], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) . ';
+            form.addEventListener("submit", function (e) {
+                var name = e.submitter && e.submitter.name;
+                // after the other submit handlers: a cancelled submit (validation, confirm) shows nothing
+                setTimeout(function () {
+                    if (e.defaultPrevented) return;
+                    cover.querySelector(".test-page-loading__text").textContent = texts[name] || texts.next_page;
+                    cover.hidden = false;
+                }, 0);
+            });
+            // back / forward from the cache: the page is shown again without loading
+            window.addEventListener("pageshow", function () { cover.hidden = true; });
+        })();</script>', 'content');
 }
 
 function saveAndExit($object_test, $id_param)

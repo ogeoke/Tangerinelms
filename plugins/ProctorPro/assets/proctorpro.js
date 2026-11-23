@@ -537,7 +537,8 @@
       (S.breakLeftMs > 0 ? '<button type="button" class="proctorpro-break-btn"></button>' : '') + '</div></aside>' +
       '<div class="proctorpro-toast" role="status" aria-live="polite"></div>' +
       '<div class="proctorpro-block" role="alertdialog" aria-modal="true" aria-labelledby="proctorpro-block-msg" hidden>' +
-      '<div><p id="proctorpro-block-msg"></p><button type="button" class="forma-button"></button></div></div>';
+      '<div><p id="proctorpro-block-msg"></p><div class="proctorpro-block-actions"><button type="button" class="forma-button"></button>' +
+      '<button type="button" class="forma-button forma-button--light proctorpro-block-alt" hidden></button></div></div></div>';
     document.body.appendChild(room);
     document.documentElement.classList.add('proctorpro-in-room');
     room.querySelector('.proctorpro-hud strong').textContent = C.userName;
@@ -585,11 +586,16 @@
   }
 
   /** Cover the exam until the learner fixes the problem (fullscreen, screen share, camera). */
-  function block(message, label, fix, key) {
+  /** `alt` ({ label, run }): a second way out of the cover, e.g. submitting the exam instead of sharing the screen again. */
+  function block(message, label, fix, key, alt) {
     var el = S.room.querySelector('.proctorpro-block');
     el.dataset.key = key || '';
     var seq = S.blockSeq = (S.blockSeq || 0) + 1; // a fix may open another cover: only this one is closed after it
     var btn = el.querySelector('button');
+    var altBtn = el.querySelector('.proctorpro-block-alt');
+    altBtn.hidden = !alt;
+    altBtn.textContent = alt ? alt.label : '';
+    altBtn.onclick = alt ? alt.run : null;
     el.querySelector('p').textContent = message;
     btn.hidden = !label;
     btn.textContent = label || '';
@@ -806,14 +812,14 @@
       S.screen.getVideoTracks()[0].addEventListener('ended', function onEnded() {
         if (!S.active) return;
         report('SCREEN_SHARE_STOPPED');
-        block('Screen sharing stopped. Share your entire screen again to continue.', 'Share entire screen', function () {
+        block('Screen sharing stopped. Share your entire screen again to continue, or submit the exam now.', 'Share entire screen', function () {
           return recover(function () {
             return shareScreen().then(function () {
               if (has('screen')) record('screen', S.screen);
               S.screen.getVideoTracks()[0].addEventListener('ended', onEnded);
             });
           });
-        });
+        }, 'screen', { label: 'Submit exam', run: submitExam });
       });
     }
 
@@ -960,6 +966,15 @@
     canvas.height = Math.round(canvas.width * video.videoHeight / video.videoWidth);
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL('image/jpeg', quality || 0.7);
+  }
+
+  /** The learner ends the exam from a cover (e.g. rather than sharing the screen again): the answers so far are submitted. */
+  function submitExam() {
+    if (S.submitting || S.autoSubmitting || !window.confirm('Submit the exam now? Your answers so far are submitted and you cannot change them afterwards.')) return;
+    S.submitting = true;
+    S.reason = 'submitted'; // the result page that loads next ends the session as submitted, not auto-submitted
+    block('Submitting your exam…', null);
+    try { S.frame.contentWindow.ProctorProBridge.submit(); } catch (e) { finish('submitted'); }
   }
 
   function autoSubmit(message) {

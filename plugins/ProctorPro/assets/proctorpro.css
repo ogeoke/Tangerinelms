@@ -102,7 +102,11 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
   text-align: center;
 }
 .proctorpro-block[hidden] { display: none; }
-.proctorpro-block p { max-width: 32rem; font-size: 1.1rem; }
+.proctorpro-block p { max-width: 32rem; margin: 0 auto 1.25rem; background: none; font-size: 1.1rem; line-height: 1.5; }
+.proctorpro-block-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+.proctorpro-block-actions [hidden] { display: none; }
+.proctorpro-block .proctorpro-block-alt { border: 1px solid rgb(255 255 255 / .55); background: transparent; color: #fff; }
+.proctorpro-block .proctorpro-block-alt:hover, .proctorpro-block .proctorpro-block-alt:focus-visible { background: rgb(255 255 255 / .12); color: #fff; }
 
 html.proctorpro-finished #proctorpro-room { position: fixed; }
 

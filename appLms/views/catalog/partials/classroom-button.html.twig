@@ -10,7 +10,7 @@
             {% else %}
                 {% if course.canEnter %}
                     <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
-                       href="{{ config.url.appLms }}/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
+                       href="{{ Get_currentSiteUrl() }}appLms/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
                        rel="{{ course.rel }}">
                         <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
                     </a>
@@ -62,7 +62,7 @@
     {% else %}
         {% if course.canEnter %}
             <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
-               href="{{ config.url.appLms }}/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
+               href="{{ Get_currentSiteUrl() }}appLms/index.php?modname=course&op=aula&idCourse={{ course.idCourse }}"
                rel="{{ course.rel }}">
                 <span class="forma-button__label">{{ Lang_translate('_USER_STATUS_ENTER', 'catalogue') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
             </a>

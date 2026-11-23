@@ -1466,6 +1466,66 @@ class CourseAlmsController extends AlmsController
         }
     }
 
+    /**
+     * Replace the course's menu with a copy of the custom menu $id_custom: the old menu and its roles are removed
+     * first, so the course never ends up with two menus. Used by Assign menu and by Edit course.
+     */
+    private function replaceCourseMenu(int $id_course, int $id_custom, string $source): bool
+    {
+        require_once _lms_ . '/lib/lib.manmenu.php';
+        require_once _lms_ . '/lib/lib.course.php';
+
+        $menus = getAllCustom();
+        $old_custom = (int) getAssociatedCustom($id_course);
+        $menuLabel = static fn (int $id) => $id > 0 ? ($menus[$id] ?? 'Menu') . ' (#' . $id . ')' : 'No menu recorded';
+
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $course_man = new Man_Course();
+
+        $levels = &$course_man->getCourseIdstGroupLevel($id_course);
+        if (empty($levels) || implode('', $levels) == '') {
+            $levels = Tangerine365Course::createCourseLevel($id_course);
+        }
+
+        $course_man->removeCourseRole($id_course);
+        $course_man->removeCourseMenu($id_course);
+        $course_idst = &$course_man->getCourseIdstGroupLevel($id_course);
+
+        $result = createCourseMenuFromCustom($id_custom, $id_course, $course_idst);
+        \Tangerine365\lib\Audit\AuditLog::record('Course Menu Edit', [
+            'summary' => 'Course menu changed from ' . $menuLabel($old_custom) . ' to ' . $menuLabel($id_custom) . ($result ? '' : ' (operation failed)'),
+            'event_type' => 'course.menu_updated',
+            'category' => 'course',
+            'result' => $result ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, $this->model->getInfo($id_course) ?: []),
+            'changes' => ['id_menucustom' => ['label' => 'Course menu', 'old' => $menuLabel($old_custom), 'new' => $menuLabel($id_custom)]],
+            'context' => ['Changed from' => $source],
+        ]);
+
+        if ($this->session->get('idCourse') == $id_course) {
+            $query = "SELECT module.idModule, main.idMain
+							FROM %lms_menucourse_main AS main
+          JOIN %lms_menucourse_under AS un ON main.idMain = un.idMain
+          JOIN " . $GLOBALS["prefix_lms"] . "_module AS module ON un.idModule = module.idModule
+							WHERE main.idCourse = '" . (int)$id_course . "'
+							AND un.idCourse = '" . (int)$id_course . "'
+							ORDER BY main.sequence, un.sequence
+							LIMIT 1";
+
+            list($id_module, $id_main) = sql_fetch_row(sql_query($query));
+
+            $this->session->set('current_main_menu', $id_main);
+            $this->session->set('sel_module_id', $id_module);
+            $this->session->save();
+
+            //loading related ST
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST('/lms/course/public/');
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
+        }
+
+        return (bool) $result;
+    }
+
     public function menu()
     {
         if (!$this->permissions['mod']) {
@@ -1484,52 +1544,7 @@ class CourseAlmsController extends AlmsController
 
         if (isset($_POST['assign'])) {
             $id_custom = Tangerine365\lib\Get::req('selected_menu', DOTY_INT, 0);
-
-            require_once _lms_ . '/lib/lib.manmenu.php';
-            require_once _lms_ . '/lib/lib.course.php';
-
-            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
-            $course_man = new Man_Course();
-
-            $levels = &$course_man->getCourseIdstGroupLevel($id_course);
-            if (empty($levels) || implode('', $levels) == '') {
-                $levels = Tangerine365Course::createCourseLevel($id_course);
-            }
-
-            $course_man->removeCourseRole($id_course);
-            $course_man->removeCourseMenu($id_course);
-            $course_idst = &$course_man->getCourseIdstGroupLevel($id_course);
-
-            $result = createCourseMenuFromCustom($id_custom, $id_course, $course_idst);
-            \Tangerine365\lib\Audit\AuditLog::record('Course Menu Edit', [
-                'summary' => $result ? 'Course menu replaced with a custom menu' : 'Course menu replaced with a custom menu (operation failed)',
-                'event_type' => 'course.menu_updated',
-                'category' => 'course',
-                'result' => $result ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, $this->model->getInfo($id_course) ?: []),
-                'context' => ['Custom Menu ID' => $id_custom],
-            ]);
-
-            if ($this->session->get('idCourse') == $id_course) {
-                $query = "SELECT module.idModule, main.idMain
-							FROM %lms_menucourse_main AS main
-              JOIN %lms_menucourse_under AS un ON main.idMain = un.idMain
-              JOIN " . $GLOBALS["prefix_lms"] . "_module AS module ON un.idModule = module.idModule
-							WHERE main.idCourse = '" . (int)$id_course . "'
-							AND un.idCourse = '" . (int)$id_course . "'
-							ORDER BY main.sequence, un.sequence
-							LIMIT 1";
-
-                list($id_module, $id_main) = sql_fetch_row(sql_query($query));
-
-                $this->session->set('current_main_menu', $id_main);
-                $this->session->set('sel_module_id', $id_module);
-                $this->session->save();
-
-                //loading related ST
-                \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST('/lms/course/public/');
-                \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
-            }
+            $result = $this->replaceCourseMenu($id_course, $id_custom, 'Assign menu');
 
             if ($result) {
                 Util::jump_to('index.php?r=' . $this->base_link_course . '/show&res=_up_menu_ok');
@@ -1691,6 +1706,15 @@ class CourseAlmsController extends AlmsController
             }
 
             $result = $this->model->upCourse($id_course, $_POST);
+
+            // the menu is replaced only when another one was chosen (0 = keep the current menu), so saving
+            // the course again never adds a second menu or resets one edited for this course
+            require_once _lms_ . '/lib/lib.manmenu.php';
+            $id_custom = (int) ($_POST['selected_menu'] ?? 0);
+            if ($id_custom > 0 && isset(getAllCustom()[$id_custom]) && $id_custom !== (int) getAssociatedCustom($id_course)) {
+                $this->replaceCourseMenu($id_course, $id_custom, 'Edit course');
+            }
+
             $url = 'index.php?r=' . $this->base_link_course . '/show';
             foreach ($result as $key => $value) {
                 $url .= '&' . $key . '=' . $value;
@@ -1800,15 +1824,23 @@ class CourseAlmsController extends AlmsController
             'model' => $this->model,
         ];
 
+        require_once _lms_ . '/lib/lib.manmenu.php';
+        $menu_custom = getAllCustom();
         if ($id_course === false) {
-            require_once _lms_ . '/lib/lib.manmenu.php';
-            $menu_custom = getAllCustom();
             list($sel_custom) = current($menu_custom);
             reset($menu_custom);
+        } else {
+            $sel_custom = (int) getAssociatedCustom($id_course);
+            if (!isset($menu_custom[$sel_custom])) {
+                // the course's menu isn't one of the custom menus (older course): saving keeps it unless another is chosen
+                $menu_custom = [0 => 'Keep the current menu'] + $menu_custom;
+                $sel_custom = 0;
+            }
+        }
+        $params['menu_custom'] = $menu_custom;
+        $params['sel_custom'] = $sel_custom;
 
-            $params['menu_custom'] = $menu_custom;
-            $params['sel_custom'] = $sel_custom;
-
+        if ($id_course === false) {
             $params['name_category'] = $this->model->getCategoryName($this->_getSessionTreeData('id_category', 0));
         }
 

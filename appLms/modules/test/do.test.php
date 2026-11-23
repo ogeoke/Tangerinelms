@@ -435,6 +435,13 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
             $GLOBALS['page']->add('<span class="text_bold">' . $lang->def('_MAX_DAILY_ATTEMPT') . '</span><br /><br />', 'content');
             $GLOBALS['page']->add(Form::getButton('deleteandbegin', 'deleteandbegin', $lang->def('_DELETE_LAST_AND_TEST_BEGIN')), 'content');
         } //--- end check max attempts
+        elseif ($score_status == 'doing' && in_array((int) $test_info['time_dependent'], [1, 2], true) && $play_man->getLastPageSeen()) {
+            // a timed attempt that was left open (tab closed, connection lost, page left): its clock kept running,
+            // so continue it rather than reset it, which handed out the full time again
+            $GLOBALS['page']->add(
+                Form::getHidden('page_continue', 'page_continue', $play_man->getLastPageSeen())
+                . Form::getButton('continue', 'continue', $lang->def('_TEST_CONTINUE')), 'content');
+        }
         else {
             resetTrack($object_test, $id_track);
             $GLOBALS['page']->add(Form::getButton('begin', 'begin', $lang->def('_TEST_BEGIN')), 'content');
@@ -680,14 +687,14 @@ function play($object_test, $id_param)
         if ($test_info['mod_doanswer']) {
             $new_info['last_page_saved'] = $_POST['page_to_save'];
             $play_man->storePage($_POST['page_to_save'], $test_info['mod_doanswer']);
-            $play_man->closeTrackPageSession($_POST['page_to_save']);
         } else {
             if ($_POST['page_to_save'] > $track_info['last_page_saved']) {
                 $new_info['last_page_saved'] = $_POST['page_to_save'];
                 $play_man->storePage($_POST['page_to_save'], $test_info['mod_doanswer']);
-                $play_man->closeTrackPageSession($_POST['page_to_save']);
             }
         }
+        // the learner left this page: stop its clock, whether or not its answers could be saved again
+        $play_man->closeTrackPageSession($_POST['page_to_save']);
     }
     $re_update = Track_Test::updateTrack($id_track, $new_info);
 
@@ -721,84 +728,81 @@ function play($object_test, $id_param)
             }
         }
 
-        $hours = floor($start_time / 3600);
-        $minutes = ($start_time / 60) % 60;
-        $seconds = $start_time % 60;
+        $start_time = (int) $start_time;
+        $shown = max(0, $start_time);
+        $hours = intdiv($shown, 3600);
+        $minutes = intdiv($shown, 60) % 60;
+        $seconds = $shown % 60;
 
         $time_format = $hours > 0 ? sprintf("%02d:%02d:%02d", $hours, $minutes, $seconds) : sprintf("%02d:%02d", $minutes, $seconds);
 
-        $time_string .= '<div class="test_time_left">
-                            <div class="time_label">Time Remaining</div>
-                            <div class="test_time_content">
-                                <i data-lucide="clock"></i>
-                                <span id="time_left">' . $time_format . 's</span>
-                            </div>
-                         </div>';
+        $time_string .= '<div class="tp-timer" id="tp_timer" role="timer" aria-live="off">'
+            . '<i data-lucide="clock" aria-hidden="true"></i>'
+            . '<div class="tp-timer__text"><span class="tp-timer__label">' . ($test_info['time_dependent'] == 2 ? 'Time for this question' : 'Time left') . '</span>'
+            . '<span id="time_left">' . $time_format . '</span></div></div>';
 
         $submitAction = 'submit_to_end.submit();';
+        // time per question: when a question's time is up, go on to the next one; only the last question ends the test
+        $nextOnTimeout = $test_info['time_dependent'] == 2 && $page_to_display < $tot_page;
+        if ($nextOnTimeout) {
+            $submitAction = "time_elapsed.value = 0; var next = document.createElement('input'); next.type = 'hidden'; next.name = 'next_page'; next.value = '1'; submit_to_end.appendChild(next); submit_to_end.submit();";
+        }
 
-        // Js for time counter
-        $time_string .=
-            '<script type="text/javascript">
-			var start_count_from = ' . $start_time . ";
-			var step = 1;
-			var time_elapsed = 0;
+        // countdown against a fixed end time: a ticking interval drifts, and browsers slow timers down in background tabs
+        $time_string .= '<script type="text/javascript">
+        (function () {
+            var total = ' . $start_time . ';
+            var deadline = Date.now() + total * 1000;
+            var done = false, interval = null;
 
-			var id_interval;
-			var id_timeout;
+            function format(sec) {
+                var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+                var pad = function (n) { return String(n).padStart(2, "0"); };
+                return (h > 0 ? pad(h) + ":" : "") + pad(m) + ":" + pad(s);
+            }
 
-			if( window.document.getElementById == null ) {
-				window.document.getElementById = function( id ) {
-					return document.all[id];
-			  }
-			}
-
-			function counter() {
-				time_elapsed += step;
-
-                var display = start_count_from - time_elapsed;
-                var elem = document.getElementById('time_left');
-
-                if (display < 0) return;
-
-                var hours = Math.floor(display / 3600);
-                var minutes = Math.floor((display % 3600) / 60);
-                var seconds = display % 60;
-
-                minutes = minutes.toString().padStart(2, '0');
-                seconds = seconds.toString().padStart(2, '0');
-
-                if (hours > 0) {
-                    hours = hours.toString().padStart(2, '0');
-                    elem.innerHTML = hours + ':' + minutes + ':' + seconds;
-                } else {
-                    elem.innerHTML = minutes + ':' + seconds;
+            function tick() {
+                if (done) return;
+                var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+                var elem = document.getElementById("time_left");
+                if (elem) elem.textContent = format(left);
+                var box = document.getElementById("tp_timer");
+                if (box) {
+                    // amber at half the time (at most 5 min), red at a quarter (at most 1 min)
+                    var critical = left <= Math.min(60, Math.ceil(total / 4));
+                    box.classList.toggle("is-low", !critical && left <= Math.min(300, Math.ceil(total / 2)));
+                    box.classList.toggle("is-critical", critical);
                 }
+                if (left <= 0) timeUp();
+            }
 
-			}
+            function timeUp() {
+                if (done) return;
+                done = true;
+                clearInterval(interval);
+                var submit_to_end = document.getElementById("test_play");
+                var time_elapsed = document.getElementById("time_elapsed");
+                time_elapsed.value = 1;
+                // a cover instead of alert(): alert() blocks the page and drops fullscreen in the proctored exam room
+                var cover = document.getElementById("test_page_loading");
+                if (cover) {
+                    cover.querySelector(".test-page-loading__text").textContent = ' . json_encode(($nextOnTimeout ? 'Time is up for this question. Loading the next question…' : 'Time is up. Submitting your answers…'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_UNESCAPED_UNICODE) . ';
+                    cover.hidden = false;
+                }
+                setTimeout(function () { ' . $submitAction . ' }, 1500);
+            }
+            window.whenTimeElapsed = timeUp; // kept for anything that called the old function
 
-			function whenTimeElapsed() {
-
-				 window.clearInterval(id_interval);
-				 window.clearTimeout(id_timeout);
-
-				var submit_to_end = document.getElementById('test_play');
-				var time_elapsed = document.getElementById('time_elapsed');
-				time_elapsed.value = 1;
-				alert('" . $lang->def('_TIME_ELAPSED') . "');
-				//submit_to_end.submit();
-                ".$submitAction."
-			}
-
-			function activateCounter() {
-
-				counter();
-				id_interval 	= window.setInterval(\"counter()\", step * 1000);
-				id_timeout 		= window.setTimeout(\"whenTimeElapsed()\", (start_count_from - 1) * 1000);
-			}";
-
-        $time_string .= "activateCounter();
-			</script>";
+            function start() {
+                tick();
+                interval = setInterval(tick, 250);
+                // a background tab may have slept past the deadline: check as soon as it is shown again
+                document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+            }
+            // the time_elapsed field and the cover come later in the page
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+        })();
+        </script>';
         $time_string .= Form::getHidden('time_elapsed', 'time_elapsed', '0')
             . '<br />';
     }
@@ -924,24 +928,54 @@ function play($object_test, $id_param)
 
     $GLOBALS['page']->add($playEvent['html'] ?? '', 'content');
 
+    // course banner: the LMS course header is hidden in the proctored exam room (its links would leave the exam),
+    // so the test shows which course it belongs to itself; outside the room the course header already does (CSS)
+    $courseBanner = '';
+    $idCourse = (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    if ($idCourse) {
+        [$courseName, $courseCode, $courseImg] = sql_fetch_row(sql_query('SELECT name, code, img_course FROM %lms_course WHERE idCourse = ' . $idCourse)) ?: ['', '', ''];
+        if ($courseName !== '') {
+            $coursePath = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
+            $imgSrc = (!empty($courseImg) && is_file($coursePath . $courseImg)) ? $coursePath . $courseImg : Tangerine365\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
+            $e = static fn ($v) => htmlspecialchars(stripslashes((string) $v), ENT_QUOTES, 'UTF-8', false);
+            $courseBanner = '<div class="tp-course">'
+                . '<img class="tp-course__img" src="' . $e($imgSrc) . '" alt="">'
+                . '<div class="tp-course__body">'
+                . '<span class="tp-course__name">' . $e($courseName) . ($courseCode !== '' && $courseCode !== null ? ' <span class="tp-course__code">' . $e($courseCode) . '</span>' : '') . '</span>'
+                . '<span class="tp-course__test">' . $e(mb_strtoupper(mb_substr((string) $test_info['title'], 0, 1)) . mb_substr((string) $test_info['title'], 1)) . '</span>'
+                . '</div></div>';
+        }
+    }
+
     $GLOBALS['page']->add(
-        getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
+        '<div class="tp-title">' . getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO')) . '</div>'
         . '<div class="std_block">'
 
-        . Form::openForm('test_play', 'index.php?modname=test&amp;op=play', 'std_form mb-3', 'post', 'multipart/form-data')
+        . Form::openForm('test_play', 'index.php?modname=test&amp;op=play', 'std_form mb-3 tp', 'post', 'multipart/form-data')
         // Standard info
         . Form::getHidden('next_step', 'next_step', 'play')
         . Form::getHidden('id_test', 'id_test', $id_test)
         . Form::getHidden('id_param', 'id_param', $id_param)
         . Form::getHidden('back_url', 'back_url', $url_coded)
         . Form::getHidden('idTrack', 'idTrack', $id_track)
-        . $time_string
         . $checkState, 'content');
 
+    // header: where the learner is (question / page x of y), how much of this page is answered, and the timer
+    $step = '';
     if ($tot_page > 1) {
-        $GLOBALS['page']->add(
-            '<div class="align_center">' . $lang->def('_TEST_PAGES') . ' : ' . $page_to_display . ' / ' . $tot_page . '</div><br />', 'content');
+        $step = ($test_info['display_type'] == 1 ? 'Question ' : 'Page ') . $page_to_display . ' of ' . $tot_page;
     }
+    $GLOBALS['page']->add(
+        '<link rel="stylesheet" href="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/test/test-player.css?v=' . (int) @filemtime(__DIR__ . '/test-player.css') . '">'
+        // the course banner (exam room only) and the header stick to the top together
+        . '<div class="tp-sticky">' . $courseBanner
+        . '<div class="tp-head" data-page="' . (int) $page_to_display . '" data-pages="' . (int) $tot_page . '">'
+        . '<div class="tp-head__main"><div class="tp-head__row">'
+        . '<span class="tp-head__step">' . htmlspecialchars($step, ENT_QUOTES, 'UTF-8') . '</span>'
+        . '<span class="tp-head__answered" aria-live="polite"></span></div>'
+        . '<div class="tp-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><span></span></div></div>'
+        . $time_string
+        . '</div></div>', 'content');
 
     // Page info
     $GLOBALS['page']->add(
@@ -967,12 +1001,17 @@ function play($object_test, $id_param)
         $quest_obj = new $type_class($idQuest);
 
         $GLOBALS['page']->add(
-            $quest_obj->play(
-                $quest_sequence_number,
-                $test_info['shuffle_answer'],
-                $id_track,
-                !$test_info['mod_doanswer'] && !$lock_edit,
-                ($track_info['number_of_save'] + 1)
+            preg_replace(
+                '/(<div class="title_question">(?:<label[^>]*>)?)\s*(\d+)\)\s*/',
+                '$1<span class="tp-num">$2</span>',
+                $quest_obj->play(
+                    $quest_sequence_number,
+                    $test_info['shuffle_answer'],
+                    $id_track,
+                    !$test_info['mod_doanswer'] && !$lock_edit,
+                    ($track_info['number_of_save'] + 1)
+                ),
+                1
             ),
             'content'
         );
@@ -1097,11 +1136,72 @@ function play($object_test, $id_param)
         $GLOBALS['page']->add(Form::getButton('next_page', 'next_page', $lang->def('_TEST_NEXT_PAGE'), false, ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
     } else {
         //button to the result page
-        $GLOBALS['page']->add(Form::getButton('show_result', 'show_result', $lang->def('_TEST_END_PAGE'), false, ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
+        $GLOBALS['page']->add(Form::getButton('show_result', 'show_result', 'Submit test', false, ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
     }
     $GLOBALS['page']->add('</div>'
         . Form::closeForm()
         . '</div>', 'content');
+
+    // loading cover between pages (styles in test-player.css), and the header's live progress
+    $GLOBALS['page']->add(''
+        . '<div class="test-page-loading" id="test_page_loading" role="status" aria-live="polite" hidden><div class="test-page-loading__box"><span class="test-page-loading__spinner" aria-hidden="true"></span><span class="test-page-loading__text"></span></div></div>'
+        . '<script>(function () {
+            var form = document.getElementById("test_play"), cover = document.getElementById("test_page_loading");
+            if (!form || !cover) return;
+            var texts = ' . json_encode([
+                'show_result' => 'Submitting your test…',
+                'prev_page' => 'Loading the previous question…',
+                'test_save_keep' => 'Saving your answers…',
+                'next_page' => 'Loading the next question…',
+            ], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) . ';
+            form.addEventListener("submit", function (e) {
+                var name = e.submitter && e.submitter.name;
+                // after the other submit handlers: a cancelled submit (validation, confirm) shows nothing
+                setTimeout(function () {
+                    if (e.defaultPrevented) return;
+                    cover.querySelector(".test-page-loading__text").textContent = texts[name] || texts.next_page;
+                    cover.hidden = false;
+                }, 0);
+            });
+            // back / forward from the cache: the page is shown again without loading
+            window.addEventListener("pageshow", function () { cover.hidden = true; });
+
+            // header: answered questions on this page and the progress bar
+            var head = document.querySelector(".tp-head");
+            if (!head) return;
+            var page = +head.dataset.page || 1, pages = +head.dataset.pages || 1;
+            var questions = [].filter.call(document.querySelectorAll(".test_answer_space .play_question"), function (q) {
+                return q.querySelector("input:not([type=hidden]), select, textarea");
+            });
+            function answered(q) {
+                if (q.querySelector("input[type=radio]:checked, input[type=checkbox]:checked")) return true;
+                var file = q.querySelector("input[type=file]");
+                if (file && file.files && file.files.length) return true;
+                var fields = q.querySelectorAll("input[type=text], input[type=number], textarea, select");
+                if (!fields.length) return false;
+                // every blank / dropdown of the question filled (a matching question has one per item; "0" is "No answers")
+                return [].every.call(fields, function (f) { return f.value.trim() !== "" && !(f.tagName === "SELECT" && f.value === "0"); });
+            }
+            function update() {
+                var done = questions.filter(answered).length, total = questions.length;
+                head.querySelector(".tp-head__answered").textContent = total > 1 ? done + " of " + total + " answered" + (pages > 1 ? " on this page" : "") : "";
+                if (pages <= 1) head.querySelector(".tp-head__step").textContent = total === 1 ? "1 question" : total + " questions";
+                var pct = pages > 1 ? ((page - 1) + (total ? done / total : 1)) / pages : (total ? done / total : 1);
+                pct = Math.round(pct * 100);
+                var bar = head.querySelector(".tp-progress");
+                bar.firstElementChild.style.width = pct + "%";
+                bar.setAttribute("aria-valuenow", pct);
+            }
+            form.addEventListener("change", update);
+            form.addEventListener("input", update);
+            update();
+
+            // keep the header under the LMS top bar while scrolling
+            var bar = document.querySelector(".main-header");
+            if (bar && getComputedStyle(bar).position === "fixed" && bar.offsetHeight) {
+                form.style.setProperty("--tp-sticky-top", (bar.offsetHeight + 8) + "px");
+            }
+        })();</script>', 'content');
 }
 
 function saveAndExit($object_test, $id_param)
@@ -1146,14 +1246,14 @@ function saveAndExit($object_test, $id_param)
             if ($test_info['mod_doanswer']) {
                 $new_info['last_page_saved'] = $_POST['page_to_save'];
                 $play_man->storePage($_POST['page_to_save'], $test_info['mod_doanswer']);
-                $play_man->closeTrackPageSession($_POST['page_to_save']);
             } else {
                 if ($_POST['page_to_save'] > $track_info['last_page_saved']) {
                     $new_info['last_page_saved'] = $_POST['page_to_save'];
                     $play_man->storePage($_POST['page_to_save'], $test_info['mod_doanswer']);
-                    $play_man->closeTrackPageSession($_POST['page_to_save']);
                 }
             }
+            // saved for later: the clock stops while the learner is away
+            $play_man->closeTrackPageSession($_POST['page_to_save']);
         }
         $re_update = Track_Test::updateTrack($id_track, $new_info);
 
@@ -1201,6 +1301,59 @@ function saveAndExit($object_test, $id_param)
             . Form::closeForm(), 'content');
     }
     $GLOBALS['page']->add('</div>', 'content');
+}
+
+/** Styles of the test result card (showResult), scoped to .test-result; colours follow the 1Gov tokens or the brand colour. */
+function testResultStyles()
+{
+    return '<style>
+.test-result { --tr-primary: var(--og-primary, var(--color-primary, #177248)); --tr-fg: var(--og-foreground, #18181b); --tr-muted: var(--og-muted, #f4f4f5); --tr-muted-fg: var(--og-muted-foreground, #71717a); --tr-border: var(--og-border, #e4e4e7); --tr-card: var(--og-card, #fff); --tr-tone: var(--tr-primary); padding: 1.75rem !important; border: 1px solid var(--tr-border); border-radius: 16px; background: var(--tr-card) !important; box-shadow: 0 1px 2px rgb(0 0 0 / .04); color: var(--tr-fg); }
+.test-result--failed { --tr-tone: var(--og-destructive, #dc2626); }
+.test-result--pending { --tr-tone: var(--og-warning, #d97706); }
+.test-result__head { display: flex; gap: 1rem; align-items: flex-start; }
+.test-result__icon { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: color-mix(in srgb, var(--tr-tone) 12%, transparent); color: var(--tr-tone); }
+.test-result__icon svg { width: 1.75rem; height: 1.75rem; }
+.test-result__eyebrow { margin: 0; color: var(--tr-muted-fg); font-size: .8125rem; }
+.test-result__title { margin: .125rem 0 .25rem; color: var(--tr-tone); font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+.test-result__text { margin: 0; color: var(--tr-muted-fg); font-size: .9375rem; }
+.test-result__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin: 1.5rem 0 0; }
+.test-result__stat { padding: .875rem 1rem; border: 1px solid var(--tr-border); border-radius: 12px; background: var(--tr-muted); }
+.test-result__stat dt { margin: 0 0 .25rem; color: var(--tr-muted-fg); font-size: .75rem; font-weight: 500; }
+.test-result__stat dd { margin: 0; font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
+.test-result__stat small { color: var(--tr-muted-fg); font-size: .8125rem; font-weight: 500; }
+.test-result__table { width: 100%; margin: 1.5rem 0 0; border-collapse: collapse; font-size: .875rem; }
+.test-result__table caption { padding: 0 0 .5rem; caption-side: top; color: var(--tr-fg); font-weight: 600; text-align: left; }
+.test-result__table th { padding: .5rem .75rem; border-bottom: 1px solid var(--tr-border); background: var(--tr-muted); color: var(--tr-muted-fg); font-size: .75rem; font-weight: 500; text-align: left; }
+.test-result__table td { padding: .625rem .75rem; border-bottom: 1px solid var(--tr-border); }
+.test-result__table .number { text-align: right; }
+.test-result__chart { margin-top: 1.5rem; }
+.test-result__feedback { margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1px solid color-mix(in srgb, var(--tr-tone) 25%, var(--tr-border)); border-left: 4px solid var(--tr-tone); border-radius: 12px; background: color-mix(in srgb, var(--tr-tone) 6%, var(--tr-card)); }
+.test-result__feedback h3 { display: flex; gap: .5rem; align-items: center; margin: 0 0 .5rem; color: var(--tr-fg); font-size: .9375rem; font-weight: 600; }
+.test-result__feedback h3 svg { width: 1.125rem; height: 1.125rem; color: var(--tr-tone); }
+.test-result__feedback-body { color: var(--tr-fg); font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
+.test-result__feedback-body > :first-child { margin-top: 0; } .test-result__feedback-body > :last-child { margin-bottom: 0; }
+.test-result__feedback-body p, .test-result__feedback-body ul, .test-result__feedback-body ol { margin: 0 0 .75rem; }
+.test-result__feedback-body img, .test-result__feedback-body video, .test-result__feedback-body iframe { max-width: 100%; height: auto; border-radius: 8px; }
+.test-result__feedback-body table { max-width: 100%; }
+.test-result__feedback-sep { height: 0; margin: .875rem 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--tr-tone) 25%, var(--tr-border)); opacity: 1; }
+.test-result__unlocked { margin-top: 1.5rem; }
+.test-result__unlocked h3 { display: flex; gap: .5rem; align-items: center; margin: 0 0 .75rem; color: var(--tr-fg); font-size: .9375rem; font-weight: 600; }
+.test-result__unlocked h3 svg { width: 1.125rem; height: 1.125rem; color: var(--tr-primary); }
+.test-result__unlocked ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.test-result__unlocked li { display: flex; gap: .75rem; align-items: center; padding: .75rem 1rem; border: 1px solid var(--tr-border); border-radius: 12px; background: var(--tr-card); }
+.test-result__unlocked li > span:last-child { display: grid; min-width: 0; }
+.test-result__unlocked a, .test-result__unlocked strong { overflow-wrap: anywhere; color: var(--tr-fg); font-weight: 600; text-decoration: none; }
+.test-result__unlocked a:hover { color: var(--tr-primary); text-decoration: underline; }
+.test-result__unlocked small { color: var(--tr-muted-fg); font-size: .8125rem; }
+.test-result__unlock-icon { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 10px; background: color-mix(in srgb, var(--tr-primary) 12%, transparent); color: var(--tr-primary); }
+.test-result__unlock-icon svg { width: 1.125rem; height: 1.125rem; }
+.test-result__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--tr-border); }
+.test-result__actions form { margin: 0; }
+.test-result__actions [name="review"] { border: 1px solid var(--tr-border) !important; background: var(--tr-card) !important; color: var(--tr-fg) !important; }
+.test-result__actions [name="review"]:hover { background: var(--tr-muted) !important; }
+html[data-theme="dark"] .test-result, body.dark-skin .test-result { --tr-fg: var(--og-foreground, #f4f4f5); --tr-muted: var(--og-muted, #27272a); --tr-muted-fg: var(--og-muted-foreground, #a1a1aa); --tr-border: var(--og-border, #3f3f46); --tr-card: var(--og-card, #18181b); }
+@media (max-width: 560px) { .test-result { padding: 1.25rem !important; } .test-result__actions { justify-content: stretch; } .test-result__actions form, .test-result__actions button { width: 100%; } }
+</style>';
 }
 
 function showResult($object_test, $id_param)
@@ -1383,14 +1536,28 @@ function showResult($object_test, $id_param)
     $asrule->loadJs();
     // --
 
+    // the outcome card: passed, not passed, or waiting for a teacher to grade some answers
+    $resultTone = $next_status == 'failed' ? 'failed' : ($num_manual != 0 ? 'pending' : 'passed');
+    $resultHeading = ['failed' => $lang->def('_TEST_FAILED'), 'pending' => 'Submitted, awaiting grading', 'passed' => 'Passed'][$resultTone];
+    $resultText = [
+        'failed' => 'You did not reach the pass mark for this test.',
+        'pending' => 'Some of your answers are graded by a teacher. Your final result will appear once they are.',
+        'passed' => 'Well done, you passed this test.',
+    ][$resultTone];
+    $resultIcon = ['failed' => 'circle-x', 'pending' => 'clock', 'passed' => 'circle-check'][$resultTone];
+    // display only: a title typed in lower case ("test") reads better capitalised
+    $resultTitle = (string) $test_info['title'];
+    $resultTitle = mb_strtoupper(mb_substr($resultTitle, 0, 1)) . mb_substr($resultTitle, 1);
     $GLOBALS['page']->add(
-    // getTitleArea($lang->def('_TITLE').' : '.$test_info['title'], 'test', $lang->def('_TEST_INFO'))
-        getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
-        . '<div class="std_block">'
-        . ($next_status == 'failed'
-            ? '<b>' . $lang->def('_TEST_FAILED') . '</b>'
-            : $lang->def('_TEST_COMPLETED'))
-        . '<br />', 'content');
+        getTitleArea($resultTitle, 'test', $lang->def('_TEST_INFO'))
+        . testResultStyles()
+        . '<div class="std_block test-result test-result--' . $resultTone . '">'
+        . '<div class="test-result__head">'
+        . '<span class="test-result__icon" aria-hidden="true"><i data-lucide="' . $resultIcon . '"></i></span>'
+        . '<div><p class="test-result__eyebrow">Test result</p>'
+        . '<h2 class="test-result__title">' . $resultHeading . '</h2>'
+        . '<p class="test-result__text">' . $resultText . '</p></div>'
+        . '</div>', 'content');
 
     if ($next_status != 'failed') {
         $event = [
@@ -1509,24 +1676,30 @@ function showResult($object_test, $id_param)
 	FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 	WHERE idTrack = '" . (int) $id_track . "'"));
 
+    // score tiles (only when the test shows the score): score, pass mark, points still to be graded
+    $resultStats = [];
     if ($test_info['show_score'] && $test_info['point_type'] != '1') {
-        $GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . ($point_do + $bonus_score) . ' / ' . $max_score . '<br />', 'content');
-        //$GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . ($point_do + $bonus_score) . ' / 100<br />', 'content');
-        if ($num_manual != 0 && $score_status != 'valid') {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_MANUAL_SCORE') . '</span> ' . $manual_score . ' ' . $lang->def('_TEST_SCORES') . '<br />', 'content');
-        }
+        $resultStats[] = ['Your score', ($point_do + $bonus_score) . ' <small>/ ' . $max_score . '</small>'];
         if ($test_info['point_required'] != 0) {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_REQUIREDSCORE_RESULT') . '</span> ' . $test_info['point_required'] . '<br />', 'content');
+            $resultStats[] = ['Pass mark', $test_info['point_required']];
+        }
+        if ($num_manual != 0 && $score_status != 'valid') {
+            $resultStats[] = ['Still to be graded', 'up to ' . $manual_score . ' <small>' . $lang->def('_TEST_SCORES') . '</small>'];
         }
     }
     if ($test_info['show_score'] && $test_info['point_type'] == '1') {
-        $GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . $save_score . ' %' . '<br />', 'content');
-        if ($num_manual != 0) {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_MANUAL_SCORE') . '</span> ' . $manual_score . ' ' . $lang->def('_TEST_SCORES') . '<br />', 'content');
+        $resultStats[] = ['Your score', $save_score . '<small>%</small>'];
+        if ($test_info['point_required'] != 0) {
+            $resultStats[] = ['Pass mark', $test_info['point_required'] . '<small>%</small>'];
         }
+        if ($num_manual != 0) {
+            $resultStats[] = ['Still to be graded', 'up to ' . $manual_score . ' <small>' . $lang->def('_TEST_SCORES') . '</small>'];
+        }
+    }
+    if ($resultStats) {
+        $GLOBALS['page']->add('<dl class="test-result__stats">' . implode('', array_map(static function ($stat) {
+            return '<div class="test-result__stat"><dt>' . $stat[0] . '</dt><dd>' . $stat[1] . '</dd></div>';
+        }, $resultStats)) . '</dl>', 'content');
     }
     if ($test_info['show_score_cat']) {
         /*
@@ -1566,13 +1739,12 @@ function showResult($object_test, $id_param)
         }
 
         if (sql_num_rows($re_category)) {
-            $categorytable = '<br />'
-                . '<table summary="' . $lang->def('_TEST_CATEGORY_SCORE') . '" class="category_score">'
+            $categorytable = '<table summary="' . $lang->def('_TEST_CATEGORY_SCORE') . '" class="category_score test-result__table">'
                 . '<caption>' . $lang->def('_TEST_CATEGORY_SCORE') . '</caption>'
                 . '<thead>'
                 . '<tr>'
                 . '<th>' . $lang->def('_TEST_QUEST_CATEGORY') . '</th>'
-                . '<th class="number">' . $lang->def('_TEST_QUEST_NUMBER') . '</th'
+                . '<th class="number">' . $lang->def('_TEST_QUEST_NUMBER') . '</th>'
                 . '<th class="number">' . $lang->def('_TEST_TOTAL_SCORE') . '</th>'
                 . '</tr>'
                 . '</thead>'
@@ -1616,8 +1788,6 @@ function showResult($object_test, $id_param)
             $GLOBALS['page']->add($eventResult['scoreCategoryTable'], 'content');
         }
     }
-    $GLOBALS['page']->add('<br /><br />', 'content');
-
     //--- if chart visualization enabled, then show it ---------------------------
 
     require_once _base_ . '/lib/lib.json.php';
@@ -1642,68 +1812,78 @@ function showResult($object_test, $id_param)
     }
 
     if ($chart_options->use_charts && $chart_options->show_chart == 'course') {
-        cout('<div class="align-center">', 'content');
+        cout('<div class="align-center test-result__chart">', 'content');
         $chart = new Test_Charts($test_info['idTest'], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $chart->render($chart_options->selected_chart, true);
-        cout('</div><br /><br />', 'content');
+        cout('</div>', 'content');
     }
 
     //--- end show chart ---------------------------------------------------------
 
     if ($feedback_txt) {
-        cout('<p>' . $feedback_txt . '</p><br />', 'content');
+        // the test's feedback for this score (assessment rules): rich text from the editor, kept as it is
+        cout('<section class="test-result__feedback" aria-labelledby="test-result-feedback">'
+            . '<h3 id="test-result-feedback"><i data-lucide="message-square-text" aria-hidden="true"></i>Feedback</h3>'
+            . '<div class="test-result__feedback-body">'
+            // one block per matching rule (they used to be glued with blank lines)
+            . implode('<hr class="test-result__feedback-sep">', $asrule->feedbackParts ?: [$feedback_txt])
+            . '</div></section>', 'content');
     }
 
-    $points = $point_do + $bonus_score;
-    if ($test_info['show_solution'] == 2 && $points >= $test_info['point_required']) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
-            . Form::getHidden('next_step', 'next_step', 'test_review')
-            . Form::getHidden('id_test', 'id_test', $id_test)
-            . Form::getHidden('id_param', 'id_param', $id_param)
-            . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getHidden('idTrack', 'idTrack', $id_track)
-            . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
-            . Form::closeForm(), 'content');
-    } elseif ($test_info['show_doanswer'] == 2 && $points >= $test_info['point_required']) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
-            . Form::getHidden('next_step', 'next_step', 'test_review')
-            . Form::getHidden('id_test', 'id_test', $id_test)
-            . Form::getHidden('id_param', 'id_param', $id_param)
-            . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getHidden('idTrack', 'idTrack', $id_track)
-            . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
-            . Form::closeForm(), 'content');
-    } elseif ($test_info['show_doanswer'] == 1) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
-                . Form::getHidden('next_step', 'next_step', 'test_review')
-                . Form::getHidden('id_test', 'id_test', $id_test)
-                . Form::getHidden('id_param', 'id_param', $id_param)
-                . Form::getHidden('back_url', 'back_url', $url_coded)
-                . Form::getHidden('idTrack', 'idTrack', $id_track)
-                . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
-                . Form::closeForm(), 'content');
-    } elseif ($test_info['show_solution'] != 2 && $test_info['show_doanswer'] != 2) {
-        if ($test_info['show_solution'] || $test_info['show_doanswer']) {
-            $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
-                . Form::getHidden('next_step', 'next_step', 'test_review')
-                . Form::getHidden('id_test', 'id_test', $id_test)
-                . Form::getHidden('id_param', 'id_param', $id_param)
-                . Form::getHidden('back_url', 'back_url', $url_coded)
-                . Form::getHidden('idTrack', 'idTrack', $id_track)
-                . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
-                . Form::closeForm(), 'content');
+    // what the test's rules gave for this score: course enrolments and competences (they used to happen silently)
+    $awarded = $asrule->awarded;
+    if (!empty($awarded['courses']) || !empty($awarded['competences'])) {
+        $esc = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $courseNames = [];
+        if ($awarded['courses']) {
+            $res = sql_query('SELECT idCourse, code, name FROM %lms_course WHERE idCourse IN (' . implode(',', array_map('intval', array_keys($awarded['courses']))) . ')');
+            while ($row = sql_fetch_assoc($res)) {
+                $courseNames[(int) $row['idCourse']] = $row['name'];
+            }
         }
+        $items = '';
+        foreach ($awarded['courses'] as $idCourse => $title) {
+            $items .= '<li><span class="test-result__unlock-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>'
+                . '<span><a href="index.php?modname=course&amp;op=aula&amp;idCourse=' . (int) $idCourse . '">' . $esc($courseNames[$idCourse] ?? $title) . '</a>'
+                . '<small>Course · you are enrolled</small></span></li>';
+        }
+        foreach ($awarded['competences'] as [$title, $score]) {
+            $items .= '<li><span class="test-result__unlock-icon" aria-hidden="true"><i data-lucide="award"></i></span>'
+                . '<span><strong>' . $esc($title ?: 'Competence') . '</strong>'
+                . '<small>' . ($score !== null ? 'Competence score +' . $esc(rtrim(rtrim(number_format($score, 2, '.', ''), '0'), '.')) : 'Competence gained') . '</small></span></li>';
+        }
+        cout('<section class="test-result__unlocked" aria-labelledby="test-result-unlocked">'
+            . '<h3 id="test-result-unlocked"><i data-lucide="sparkles" aria-hidden="true"></i>Unlocked by this result</h3>'
+            . '<ul>' . $items . '</ul></section>', 'content');
     }
+
+    // the same rules as before for offering the review of the answers, in one place
+    $points = $point_do + $bonus_score;
+    $passedPoints = $points >= $test_info['point_required'];
+    $canReview = ($test_info['show_solution'] == 2 && $passedPoints)
+        || ($test_info['show_doanswer'] == 2 && $passedPoints)
+        || $test_info['show_doanswer'] == 1
+        || ($test_info['show_solution'] != 2 && $test_info['show_doanswer'] != 2 && ($test_info['show_solution'] || $test_info['show_doanswer']));
 
     if(isMobileAppRequest()){
         $GLOBALS['page']->add('<p class="mobile-test-end">You can now close this window</p>', 'content');
     }
 
-    $GLOBALS['page']->add(Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url),'mb-3')
-        . '<div class="align_right">'
-        . Form::getButton('end_test', 'end_test', $lang->def('_TEST_END_BACKTOLESSON'))
-        . '</div>'
+    $GLOBALS['page']->add('<div class="test-result__actions">', 'content');
+    if ($canReview) {
+        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play')
+            . Form::getHidden('next_step', 'next_step', 'test_review')
+            . Form::getHidden('id_test', 'id_test', $id_test)
+            . Form::getHidden('id_param', 'id_param', $id_param)
+            . Form::getHidden('back_url', 'back_url', $url_coded)
+            . Form::getHidden('idTrack', 'idTrack', $id_track)
+            . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'), 'forma-button forma-button--light')
+            . Form::closeForm(), 'content');
+    }
+    $GLOBALS['page']->add(Form::openForm('test_end', Util::str_replace_once('&', '&amp;', $object_test->back_url))
+        . Form::getButton('end_test', 'end_test', 'Back to the course', 'forma-button')
         . Form::closeForm(), 'content');
+    $GLOBALS['page']->add('</div>', 'content');
 
     $GLOBALS['page']->add('</div>', 'content');
 }

@@ -501,9 +501,10 @@ class CatalogLmsController extends LmsController
 
     private function refuseSubscription(): void
     {
+        // plain text: UIFeedback::error() only queues a notification and returns '', and the catalogue shows this message
         echo $this->json->encode([
             'success' => false,
-            'message' => UIFeedback::error(Lang::t('_SUBSCRIPTION_ERROR', 'catalogue'), true),
+            'message' => 'You cannot enrol yourself in this course. Enrolment may be closed, or only an administrator can enrol you.',
         ]);
         exit;
     }

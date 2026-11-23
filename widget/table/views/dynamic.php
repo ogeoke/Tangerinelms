@@ -1,20 +1,16 @@
 <div id="<?php echo $id; ?>_table_container">
 <?php
-// the actions show once, under the table. When both bars print, the top copy is left out (the same markup) or kept
-// hidden (a separate top version, whose element ids page scripts still update)
-$actions_below = $print_table_below && trim((string) (!is_array($rel_actions) ? $rel_actions : ($rel_actions[1] ?? ''))) !== '';
-// the paginator too shows once, under the table (lib.table.php points it at _pag_below)
+// the paginator shows once, under the table (lib.table.php points it at _pag_below); the actions stay above and below
 $pag_over = $use_paginator && !$print_table_below;
-$actions_over = trim((string) (!is_array($rel_actions) ? $rel_actions : ($rel_actions[0] ?? ''))) !== '';
-$top_actions = !$print_table_below || ($actions_over && (is_array($rel_actions) || !$actions_below));
+$top_select = $useStdSelectFormatter && $use_paginator;
+$top_actions = $top_select || trim((string) (!is_array($rel_actions) ? $rel_actions : ($rel_actions[0] ?? ''))) !== '';
 ?>
 <?php if ($print_table_over && ($pag_over || $top_actions)) { ?>
-<div class="table-container-over"<?php echo ($pag_over || ($top_actions && !$actions_below)) ? '' : ' hidden'; ?>>
-	<?php if ($top_actions) { ?>
-	<div class="table-actions"<?php echo $actions_below ? ' hidden aria-hidden="true"' : ''; ?>>
+<div class="table-container-over">
+	<div class="table-actions">
 		<?php
             echo !is_array($rel_actions) ? $rel_actions : $rel_actions[0];
-            if ($useStdSelectFormatter && $use_paginator) {
+            if ($top_select) {
                 echo '<p class="table_selection">'
                     . Lang::t('_SELECT', 'directory') . ': '
                     . '<a class="" id="' . $id . '_select_all_up" href="#"><span>' . Lang::t('_ALL_PAGES', 'directory') . '</span></a>'
@@ -24,7 +20,6 @@ $top_actions = !$print_table_below || ($actions_over && (is_array($rel_actions) 
             }
         ?>
 	</div>
-	<?php } ?>
 	<?php if ($pag_over) { ?><div id="<?php echo $id; ?>_pag_over"></div><?php }?>
 	<div class="nofloat"></div>
 </div>

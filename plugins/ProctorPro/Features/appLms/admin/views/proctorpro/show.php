@@ -82,8 +82,8 @@ echo getContentHeader(
         </section>
 
         <section class="proctorpro-card" aria-labelledby="pp-alerts-title">
-            <h2 id="pp-alerts-title">Alerts for flagged attempts</h2>
-            <p class="text-muted">When a proctored attempt ends with enough violations, or was submitted automatically, the course teachers and course administrators are alerted. Tests with custom settings choose their own alerts.</p>
+            <h2 id="pp-alerts-title">Alerts</h2>
+            <p class="text-muted">When a proctored attempt ends with enough violations, or was submitted automatically, the course teachers and course administrators are alerted. They are also alerted when a learner appeals a review decision, and the learner is told when a reviewer decides or answers their appeal. Tests with custom settings choose their own alerts.</p>
             <fieldset class="mb-3"><legend class="fs-6">Default alerts</legend>
                 <div class="form-check"><input class="form-check-input" type="checkbox" id="pp_notify_email" name="pp[notify_email]" value="1"<?php echo $defaults['notify_email'] ? ' checked' : ''; ?>>
                     <label class="form-check-label" for="pp_notify_email">By email</label></div>

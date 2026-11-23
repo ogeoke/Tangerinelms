@@ -42,7 +42,7 @@ class UsermanagementAdmController extends AdmController
             'view' => checkPerm('view', true, 'usermanagement'),                    //view the module
             'view_user' => checkPerm('view', true, 'usermanagement'),                    //view the users list
             'view_deleted_user' => true,                    //view the users deleted list - default true per superadmin eventualmente viene resetato sotto
-            'add_user' => checkPerm('add', true, 'usermanagement'),                    //create users
+            'add_user' => checkPerm('add', true, 'usermanagement') && !is1Gov(), //create and import users (not on 1Gov: accounts come from 1Gov SSO)
             'mod_user' => checkPerm('mod', true, 'usermanagement'),                    //edit users
             'del_user' => checkPerm('del', true, 'usermanagement') && (!is1Gov() || isBaseSuperAdmin()), //remove users (on 1Gov only the base Super Administrator: accounts belong to 1Gov SSO)
             'approve_waiting_user' => checkPerm('approve_waiting_user', true, 'usermanagement'),    //approve waiting users
@@ -171,6 +171,17 @@ class UsermanagementAdmController extends AdmController
                 break;
             case 'err_assignuser':
                 $message = getErrorUi(Lang::t('_GROUP_USERASSIGN_ERROR', 'admin_directory'));
+                break;
+            case 'err_assignuser_tenant':
+                $message = getErrorUi('You can only assign users to the nodes of your own organization.');
+                break;
+            case 'err_import_tenant':
+                $message = getErrorUi('You can only import users into the nodes of your own organization.');
+                break;
+            case 'ok_assignuser_skipped':
+                $skipped = Tangerine365\lib\Get::req('skipped', DOTY_INT, 0);
+                $message = getResultUi(Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ' '
+                    . $skipped . ($skipped === 1 ? ' user belongs' : ' users belong') . ' to another organization and ' . ($skipped === 1 ? 'was' : 'were') . ' not assigned.');
                 break;
             case 'no_file':
                 $message = getErrorUi(Lang::t('_NO_FILE', 'user_managment'));
@@ -590,16 +601,28 @@ class UsermanagementAdmController extends AdmController
         $userid = $rawUserId;
         $userOrgId = null;
         if (isCloudInstance()) {
-            $selectedOrgId = null;
-            $selectedArray = Tangerine365\lib\Get::req('sel', DOTY_MIXED, []);
-            if (!empty($selectedArray)) {
-                $selectedOrgId = key($selectedArray);
-            }
+            // the new user's organization comes from the nodes picked for them: an admin's own nodes only, one organization
+            $selectedNodes = array_values(array_filter(array_map('intval', (array)Tangerine365\lib\Get::req('sel', DOTY_MIXED, []))));
+            foreach ($selectedNodes as $node) {
+                if (!$this->model->mayUseNode($node)) {
+                    echo $this->echoResult(['success' => false, 'message' => 'You can only add users to the nodes of your own organization.']);
 
-            $userid = TenantContext::formatUserId($rawUserId, $selectedOrgId);
+                    return;
+                }
+            }
+            $nodeTenants = array_values(array_unique(array_map(fn ($node) => (int)$this->model->nodeTenant($node), $selectedNodes)));
+            if (count($nodeTenants) > 1) {
+                echo $this->echoResult(['success' => false, 'message' => 'A user belongs to one organization: choose nodes of a single organization.']);
+
+                return;
+            }
+            $selectedTenant = !empty($nodeTenants[0]) ? $nodeTenants[0] : null;
+
+            // the tenant of the node, not the node itself: a sub-node's id is no organization
+            $userid = TenantContext::formatUserId($rawUserId, $selectedTenant);
 
             if (isBaseSuperAdmin()) {
-                $userOrgId = $selectedOrgId;
+                $userOrgId = $selectedTenant;
             } else {
                 $tenantData = $this->session->get('tenant', null);
                 $userOrgId = $tenantData['orgId'] ?? null;
@@ -775,7 +798,8 @@ class UsermanagementAdmController extends AdmController
     /** the target user (or pending user) must belong to the current tenant, like the user lists */
     private function userInTenantScope($idst, string $table = '%adm_user'): bool
     {
-        return isTenantAccessible($table, 'idst', $idst);
+        // the base Super Administrator manages every tenant's users (the user list shows them all); others only their tenant's
+        return isBaseSuperAdmin() || isTenantAccessible($table, 'idst', $idst);
     }
 
     public function moduser()
@@ -838,14 +862,10 @@ class UsermanagementAdmController extends AdmController
             $new_password = $new_password_confirm = '';
         }
 
-        //handle user id by tenant admin
+        // the form shows the username without its organization code: put back the code of the user's own organization
+        // (not the editor's, nor a posted node: the base Super Administrator has no tenant, and editing never moves a user)
         if (isCloudInstance()) {
-            $selectedOrgId = null;
-            $selectedArray = Tangerine365\lib\Get::req('sel', DOTY_MIXED, []);
-            if (!empty($selectedArray)) {
-                $selectedOrgId = key($selectedArray);
-            }
-            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
+            $userid = TenantContext::formatUserId($userid, TenantContext::getTenantIdForUser((int)$idst));
         }
 
         $output = [];
@@ -2892,6 +2912,10 @@ class UsermanagementAdmController extends AdmController
         $idOrg = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($idOrg < 0) {
             return false;
+        }
+        // the node decides the organization the users are created and updated in: an admin's own nodes only
+        if (!$this->model->mayUseNode($idOrg)) {
+            Util::jump_to($base_url . '&res=err_import_tenant');
         }
         $step = Tangerine365\lib\Get::req('step', DOTY_INT, 1);
         $params = ['id_org' => $idOrg, 'step' => $step];

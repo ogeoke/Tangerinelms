@@ -75,6 +75,11 @@ var UserManagement = {
             // === Create User Callback ===
             var createUserCallback = function (o) {
                 U.showAlert(o.message || "", o.success);
+                if (o.success) {
+                    // the dialog keeps an earlier refusal under its title: clear it, the new user was created
+                    var dialogMessage = D.get("usertable_createDialog_dialog_message");
+                    if (dialogMessage) dialogMessage.innerHTML = "";
+                }
 
                 if (o.force_page_refresh) {
                     window.location.reload();

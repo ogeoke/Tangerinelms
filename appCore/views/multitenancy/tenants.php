@@ -34,7 +34,7 @@
                         <?php foreach (($tenants ?? []) as $tenant): ?>
                                 <tr id="tenant-row-<?php echo $tenant['orgId']; ?>">
                                 <td><?php echo $tenant['orgId']; ?></td>
-                                <td><?php echo htmlentities($tenant['title']); ?></td>
+                                <td><?php echo htmlentities(UsermanagementAdm::displayName($tenant['title'])); ?></td>
                                 <td>
                                     <a href="<?php echo $tenant['tenant_url']; ?>" target="_blank">
                                         <?php echo htmlentities($tenant['domain']); ?>

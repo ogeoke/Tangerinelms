@@ -1,11 +1,7 @@
 <?php echo $caption ? ' <p class="table-caption">' . $caption . '</p>' : ''; ?>
-<?php
-// the actions show once, under the table (see dynamic.php)
-$actions_below = trim((string) (is_array($rel_actions) ? ($rel_actions[1] ?? '') : $rel_actions)) !== '';
-?>
-<?php if (!empty($rel_actions) && (!$actions_below || is_array($rel_actions))) { ?>
-<div class="table-container-over"<?php echo $actions_below ? ' hidden' : ''; ?>>
-	<div class="table-actions"<?php echo $actions_below ? ' hidden aria-hidden="true"' : ''; ?>>
+<?php if (!empty($rel_actions)) { ?>
+<div class="table-container-over">
+	<div class="table-actions">
 		<?php echo is_array($rel_actions) ? $rel_actions[0] : '' . $rel_actions; ?>
 	</div>
 	<div class="nofloat"></div>

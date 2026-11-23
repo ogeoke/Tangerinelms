@@ -372,15 +372,25 @@ class TenantContext
             return rtrim(getSiteUrl(), '/');
         }
 
+        // 1Gov: a tenant (its 1Gov tenant id is its domain) lives at {domain}.{1Gov host}/lms, the address 1Gov sign-in uses
+        if (function_exists('is1Gov') && is1Gov()) {
+            $oneGovUrl = \Tangerine365\lib\OneGov\OneGovAuthService::getOneGovSiteUrl('lms', $domain);
+            if ($oneGovUrl !== null) {
+                return rtrim($oneGovUrl, '/');
+            }
+        }
+
         $siteUrl = getSiteUrl();
         $parsed = parse_url($siteUrl);
 
         $scheme = $parsed['scheme'] ?? 'http';
         $host = $parsed['host'] ?? 'localhost';
         $port = isset($parsed['port']) ? ':' . $parsed['port'] : '';
+        // keep the folder the LMS is installed in (e.g. /lms): only the host changes per tenant
+        $path = rtrim($parsed['path'] ?? '', '/');
 
         if (in_array($host, ['localhost', '127.0.0.1'])) {
-            return "{$scheme}://{$domain}.{$host}{$port}";
+            return "{$scheme}://{$domain}.{$host}{$port}{$path}";
         }
 
         if (str_starts_with($host, 'www.')) {
@@ -388,10 +398,10 @@ class TenantContext
         }
 
         if (strpos($domain, '.') !== false) {
-            return "{$scheme}://{$domain}{$port}";
+            return "{$scheme}://{$domain}{$port}{$path}";
         }
 
-        return "{$scheme}://{$domain}.{$host}{$port}";
+        return "{$scheme}://{$domain}.{$host}{$port}{$path}";
     }
 
     public static function isCloudInstance(): bool

@@ -52,7 +52,7 @@ $video = static function (array $m, string $label) use ($e, $file, $part): strin
 ?>
 <link rel="stylesheet" href="<?php echo $e(ProctorPro::assetUrl('proctorpro.css')); ?>">
 <div class="proctorpro-review pp-detail std_block">
-    <a class="proctorpro-back" href="<?php echo $e('index.php?r=lms/proctorpro/review&id_track=' . $idTrack); ?>"><i data-lucide="arrow-left" aria-hidden="true"></i> All sessions</a>
+    <a class="proctorpro-back" href="<?php echo $e('index.php?r=lms/proctorpro/review&id_track=' . $idTrack . (\Tangerine365\lib\Get::req('from', DOTY_ALPHANUM, '') === 'gradebook' ? '&from=gradebook' : '')); ?>"><i data-lucide="arrow-left" aria-hidden="true"></i> All sessions</a>
 
     <header class="pp-head">
         <div>

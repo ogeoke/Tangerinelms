@@ -43,8 +43,12 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
 
 .proctorpro-hud {
   position: absolute;
-  right: 16px;
+  left: 50%; /* centred at the bottom; the learner can drag it aside when it covers part of the test */
   bottom: 16px;
+  transform: translateX(-50%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   display: flex;
   align-items: center;
   gap: .75rem;
@@ -54,8 +58,9 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
   color: #fff;
   background: rgba(17, 24, 39, .88);
   font-size: .85rem;
-  pointer-events: none;
 }
+.proctorpro-hud.dragging { cursor: grabbing; }
+.proctorpro-hud:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .proctorpro-hud video { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; transform: scaleX(-1); background: #000; }
 .proctorpro-hud div { display: flex; flex-direction: column; min-width: 0; }
 .proctorpro-hud strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -69,6 +74,11 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
   background: #ef4444;
   animation: proctorpro-pulse 1.2s infinite;
 }
+/* no camera bubble (camera not proctored): a compact card, the name over "Recording" and the violation count */
+.proctorpro-hud:not(:has(video)) { gap: 0; padding: .55rem .9rem; border-radius: 12px; line-height: 1.35; }
+.proctorpro-hud:not(:has(video)) > div { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .85rem; row-gap: .1rem; }
+.proctorpro-hud:not(:has(video)) strong, .proctorpro-hud:not(:has(video)) .proctorpro-break-btn { grid-column: 1 / -1; }
+.proctorpro-hud:not(:has(video)) .proctorpro-count { color: rgb(255 255 255 / .75); }
 @keyframes proctorpro-pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .proctorpro-rec::before { animation: none; } }
 
@@ -76,15 +86,17 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
   position: absolute;
   top: 16px;
   left: 50%;
-  transform: translate(-50%, -150%);
+  /* fully above the top edge, whatever its height (an empty toast left a red sliver showing), and hidden until shown */
+  transform: translate(-50%, calc(-100% - 20px));
+  visibility: hidden;
   max-width: calc(100% - 32px);
   padding: .6rem 1rem;
   border-radius: 8px;
   color: #fff;
   background: #b71c1c;
-  transition: transform .2s;
+  transition: transform .2s, visibility 0s .2s;
 }
-.proctorpro-toast.show { transform: translate(-50%, 0); }
+.proctorpro-toast.show { transform: translate(-50%, 0); visibility: visible; transition: transform .2s, visibility 0s; }
 
 .proctorpro-block {
   position: absolute;
@@ -97,7 +109,11 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
   text-align: center;
 }
 .proctorpro-block[hidden] { display: none; }
-.proctorpro-block p { max-width: 32rem; font-size: 1.1rem; }
+.proctorpro-block p { max-width: 32rem; margin: 0 auto 1.25rem; background: none; font-size: 1.1rem; line-height: 1.5; }
+.proctorpro-block-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+.proctorpro-block-actions [hidden] { display: none; }
+.proctorpro-block .proctorpro-block-alt { border: 1px solid rgb(255 255 255 / .55); background: transparent; color: #fff; }
+.proctorpro-block .proctorpro-block-alt:hover, .proctorpro-block .proctorpro-block-alt:focus-visible { background: rgb(255 255 255 / .12); color: #fff; }
 
 html.proctorpro-finished #proctorpro-room { position: fixed; }
 
@@ -109,8 +125,9 @@ html.proctorpro-embedded #course-info-boot,
 html.proctorpro-embedded .ka-widget, /* AI assistant: not allowed during the exam */
 html.proctorpro-embedded footer { display: none !important; }
 /* the id outranks the theme's !important sidebar offsets */
-html.proctorpro-embedded #content-container.content-wrapper { margin-left: 0 !important; }
+html.proctorpro-embedded #content-container.content-wrapper { margin-left: 0 !important; padding-top: 0 !important; } /* the space was for the hidden top bar */
 html.proctorpro-embedded body { padding-bottom: 96px; }
+.proctorpro-start-error { margin: .75rem 0; padding: .75rem 1rem; border: 1px solid #fca5a5; border-left: 4px solid #dc2626; border-radius: 8px; background: #fef2f2; color: #7f1d1d; }
 .proctorpro-outside-msg { padding: 2rem 16px; text-align: center; font-size: 1.1rem; }
 
 
@@ -238,3 +255,18 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 .proctorpro-level { display: inline-block; margin-left: .35rem; padding: 0 .45rem; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.5; background: #e9ecef; color: #495057; }
 .proctorpro-level--2 { background: #fff3cd; color: #664d03; }
 .proctorpro-level--3 { background: #f8d7da; color: #842029; }
+
+/* rest of the recording still uploading behind the result page */
+.proctorpro-uploading {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: .6rem 1rem;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--og-primary, #1f2937);
+  box-shadow: 0 4px 16px rgb(0 0 0 / .2);
+  font-size: .9rem;
+}

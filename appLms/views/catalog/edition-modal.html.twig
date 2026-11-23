@@ -16,6 +16,11 @@ function enrollClassroom(id_date, overbooking) {
                     }
                 );
                 posting.done(function (responseText) {
+                    var jsonResponse = null;
+                    try { jsonResponse = JSON.parse(responseText); } catch (e) { /* the course list (HTML) */ }
+                    if (window.catalogEnrolRefused && window.catalogEnrolRefused(jsonResponse)) {
+                        return;
+                    }
                     $("#div_course").html(responseText);
                     window.renderLucideIcons($("#div_course")[0]);
                 });

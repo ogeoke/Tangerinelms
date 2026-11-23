@@ -15,6 +15,10 @@
 class AssessmentRuleManager
 {
     public $test_id = 0;
+    /** What setRulesFromScore() gave the learner, for the result page: courses id => title, competences id => [title, score|null] */
+    public $awarded = ['courses' => [], 'competences' => []];
+    /** The feedback of each rule that matched, for showing them one by one (setRulesFromScore() also returns them joined) */
+    public $feedbackParts = [];
     protected $db;
     protected $session;
     public function __construct($test_id)
@@ -269,17 +273,26 @@ class AssessmentRuleManager
             $course_arr = $json->decode($row['courses_list']);
             $competence_arr = $json->decode($row['competences_list']);
 
-            $feedback_txt[] = $row['feedback_txt'];
+            if (trim(strip_tags((string) $row['feedback_txt'], '<img><video><iframe><audio>')) !== '') { // a rule may only enrol or give a competence
+                $feedback_txt[] = $row['feedback_txt'];
+            }
 
             //courses subscriptions - only students are affected
             if (!empty($course_arr) && $this->session->get('levelCourse') <= 3) {
                 $arr_courses = array_keys($course_arr);
                 $csm->multipleUserSubscribe(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $arr_courses, 3);
+                foreach ($course_arr as $c_id => $c) {
+                    $this->awarded['courses'][(int) $c_id] = is_array($c) && !empty($c['title']) ? (string) $c['title'] : '';
+                }
             }
 
             //competences assignment - only students are affected
             if (!empty($competence_arr) && $this->session->get('levelCourse') <= 3) {
                 foreach ($competence_arr as $c_id => $data) {
+                    $this->awarded['competences'][(int) $c_id] = [
+                        (string) ($data['title'] ?? ''),
+                        $data['type'] == 'score' ? (float) ($data['score'] ?? 0) : null,
+                    ];
                     if ($data['type'] == 'score') {
                         $score = (isset($data['score']) ? $data['score'] : 0);
                         if ($score > 0) {
@@ -298,6 +311,7 @@ class AssessmentRuleManager
             }
         }
 
+        $this->feedbackParts = $feedback_txt;
         $output = '';
         if (!empty($feedback_txt)) {
             $output = implode('<br/><br />', $feedback_txt);

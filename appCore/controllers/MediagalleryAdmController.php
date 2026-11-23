@@ -20,7 +20,7 @@ class MediagalleryAdmController extends AdmController
     public function init()
     {
         if (!$this->canAccessPersonalMedia()) {
-            exit("You can't access!");
+            accessDenied();
         }
     }
 
@@ -48,7 +48,7 @@ class MediagalleryAdmController extends AdmController
         }
 
         if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-            exit("You can't access!");
+            accessDenied();
         }
 
         $p_size = iniSizeToMb(ini_get('post_max_size'));
@@ -90,7 +90,7 @@ class MediagalleryAdmController extends AdmController
     public function uploadTask()
     {
         if (!$this->canAccessPersonalMedia()) {
-            exit("You can't access!");
+            accessDenied();
         }
 
         include_once _base_ . '/lib/lib.upload.php';
@@ -208,7 +208,7 @@ class MediagalleryAdmController extends AdmController
         require_once _base_ . '/lib/lib.multimedia.php';
 
         if (!$this->canAccessPersonalMedia()) {
-            exit("You can't access!");
+            accessDenied();
         }
 
         $results = null;
@@ -255,7 +255,7 @@ class MediagalleryAdmController extends AdmController
         require_once _base_ . '/lib/lib.multimedia.php';
 
         if (!$this->canAccessPersonalMedia()) {
-            exit("You can't access!");
+            accessDenied();
         }
 
         $user_id = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();

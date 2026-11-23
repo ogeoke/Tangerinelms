@@ -61,7 +61,7 @@ class CourseLmsController extends LmsController
         } elseif (!$this->session->has('idCourse') || empty($this->session->get('idCourse'))) {
             errorCommunication($lang->def('_FIRSTACOURSE'));
         } else {
-            echo "You can't access";
+            accessDenied();
         }
     }
 

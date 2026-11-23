@@ -1185,7 +1185,7 @@ class MessageModule implements Accessible
         $send_all = true; // checkPerm('send_all', true);
         $send_upper = true; // checkPerm('send_upper', true);
         if (!$send_all && !$send_upper) {
-            exit("You can't access");
+            accessDenied();
         }
 
         require_once _base_ . '/lib/lib.userselector.php';
@@ -1290,7 +1290,7 @@ class MessageModule implements Accessible
         $send_all = true; // checkPerm('send_all', true);
         $send_upper = true; // checkPerm('send_upper', true);
         if (!$send_all && !$send_upper) {
-            exit("You can't access");
+            accessDenied();
         }
 
         require_once _base_ . '/lib/lib.userselector.php';

@@ -821,7 +821,7 @@ if (!function_exists('requireTenantAccess')) {
     function requireTenantAccess(string $table, string $idColumn, $id, string $tenantIdField = 'tenant_id'): void
     {
         if (!isTenantAccessible($table, $idColumn, $id, $tenantIdField)) {
-            exit("You can't access");
+            accessDenied();
         }
     }
 }

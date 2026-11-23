@@ -89,6 +89,21 @@
     {#    ;#}
     {#}#}
 
+    /** True (after telling the learner) when the server refused the enrolment; the course list stays as it is. */
+    window.catalogEnrolRefused = function (jsonResponse) {
+        if (!jsonResponse || jsonResponse.success !== false) {
+            return false;
+        }
+        hideLoadingModal();
+        confirmAction({
+            type: 'error',
+            title: 'Enrolment not possible',
+            message: jsonResponse.message || 'You could not be enrolled in this course.',
+            confirmText: 'OK'
+        });
+        return true;
+    };
+
     function confirmDialog(dialog_title, dialog_body, op, id_course, overbooking) {
         confirmAction({
             type: 'question',
@@ -115,6 +130,11 @@
                         jsonResponse = JSON.parse(responseText);
                     } catch (error) {
                         jsonResponse = null;
+                    }
+
+                    // a refused enrolment answers JSON: say why and keep the course list (it used to replace the list with the raw JSON)
+                    if (window.catalogEnrolRefused(jsonResponse)) {
+                        return;
                     }
 
                     if (jsonResponse && jsonResponse.subscribed && jsonResponse.course_id) {

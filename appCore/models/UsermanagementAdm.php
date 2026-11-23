@@ -2690,7 +2690,8 @@ class UsermanagementAdm extends Model implements Accessible
     /**
      * Who may join a node, on cloud installs. A tenant admin adds only users of their own tenant, and only to their
      * tenant's nodes; the base Super Administrator may also bring users from another tenant (or from the main site)
-     * into a tenant's node, which moves them to that tenant once confirmed (see moveUsersToNodeTenant()).
+     * into a tenant's node, which moves them to that tenant once confirmed (see moveUsersToNodeTenant()). On 1Gov nobody
+     * does: users only join nodes of their own organization (main-site users only main-site nodes), whoever assigns them.
      *
      * @return array{allowed: bool, tenant: ?int, users: int[], moves: int[], skipped: int[]}
      *   users: the whole selection as users; moves: new members the base Super Administrator would move;
@@ -2714,7 +2715,10 @@ class UsermanagementAdm extends Model implements Accessible
 
             return $check;
         }
-        if ($baseSuperAdmin && $tenant === null) {
+        // 1Gov: users never change organization through a node (1Gov SSO decides it), not even by the base Super
+        // Administrator; elsewhere the base Super Administrator may move them, after confirming
+        $mayMove = $baseSuperAdmin && !is1Gov();
+        if ($mayMove && $tenant === null) {
             return $check; // a main-site node: nobody is moved
         }
 
@@ -2728,7 +2732,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $foreign[] = (int)$row[0];
             }
         }
-        $check[$baseSuperAdmin ? 'moves' : 'skipped'] = $foreign;
+        $check[$mayMove ? 'moves' : 'skipped'] = $foreign;
 
         return $check;
     }
@@ -2755,7 +2759,7 @@ class UsermanagementAdm extends Model implements Accessible
         $users = $check['users'];
         $common = array_intersect($users, $old_users); //search common users by intersection
         $users_to_add = array_diff($users, $common, $blocked); //users to add
-        if (isCloudInstance() && isBaseSuperAdmin() && $confirmedMoves) {
+        if (isCloudInstance() && isBaseSuperAdmin() && !is1Gov() && $confirmedMoves) { // never on 1Gov
             // assigning a user to a node of another tenant moves them to that tenant (confirmed by the Super Administrator)
             $users_to_add = $this->moveUsersToNodeTenant((int)$idOrg, $users_to_add);
         }

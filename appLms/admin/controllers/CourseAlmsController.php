@@ -153,13 +153,13 @@ class CourseAlmsController extends AlmsController
             $descendants = (bool)Tangerine365\lib\Get::req('descendants', DOTY_INT, false);
             $waiting = (bool)Tangerine365\lib\Get::req('waiting', DOTY_INT, false);
             $filter_text = Tangerine365\lib\Get::req('text', DOTY_STRING, '');
-            $tenant_id = Tangerine365\lib\Get::req('tenant_id', DOTY_MIXED, null);
+            $tenant_id = self::tenantFilter(Tangerine365\lib\Get::req('tenant_id', DOTY_MIXED, null));
         } else {
             $classroom = $this->session->get('course_filter')['classroom'];
             $descendants = $this->session->get('course_filter')['descendants'];
             $waiting = $this->session->get('course_filter')['waiting'];
             $filter_text = $this->session->get('course_filter')['text'];
-            $tenant_id = $this->session->get('course_filter')['tenant_id'];
+            $tenant_id = self::tenantFilter($this->session->get('course_filter')['tenant_id']);
         }
 
         $filter_open = false;
@@ -201,7 +201,9 @@ class CourseAlmsController extends AlmsController
         $smodel = new SubscriptionAlms();
         $params['unsubscribe_requests'] = $smodel->countPendingUnsubscribeRequests();
 
-        $isSuperAdmin = isSuperAdmin();
+        // the tenant filter and the default courses cross tenants: the base Super Administrator only (a designated one
+        // in the platform scope); a tenant's Super Administrator sees their tenant's courses
+        $isSuperAdmin = isBaseSuperAdmin();
         $isCloudInstance = isCloudInstance();
         $params['isSuperAdmin'] = $isSuperAdmin;
         $params['isCloudInstance'] = $isCloudInstance;
@@ -248,7 +250,7 @@ class CourseAlmsController extends AlmsController
         $courseFilter['descendants'] = Tangerine365\lib\Get::req('descendants', DOTY_MIXED, false);
         $courseFilter['waiting'] = Tangerine365\lib\Get::req('waiting', DOTY_MIXED, false);
         $courseFilter['text'] = Tangerine365\lib\Get::req('text', DOTY_STRING, '');
-        $courseFilter['tenant_id'] = Tangerine365\lib\Get::req('tenant_id', DOTY_MIXED, null);
+        $courseFilter['tenant_id'] = self::tenantFilter(Tangerine365\lib\Get::req('tenant_id', DOTY_MIXED, null));
 
         if ($courseFilter['classroom'] === 'false') {
             $courseFilter['classroom'] = false;
@@ -330,7 +332,7 @@ class CourseAlmsController extends AlmsController
                 $result = [];
                 if ($initial == 1) {
                     $treestatus = $this->_getSessionTreeData('id_category', 0);
-                    $tenant_id = $this->session->get('course_filter')['tenant_id'];
+                    $tenant_id = self::tenantFilter($this->session->get('course_filter')['tenant_id']);
                     $folders = $treecat->getOpenedFolders($treestatus);
                     $result = [];
 
@@ -365,7 +367,7 @@ class CourseAlmsController extends AlmsController
                         }
                     }
                 } else { //not initial selection, just an opened folder
-                    $tenant_id = $this->session->get('course_filter')['tenant_id'];
+                    $tenant_id = self::tenantFilter($this->session->get('course_filter')['tenant_id']);
                     $re = $treecat->getJoinedChildrensById($node_id, $tenant_id);
                     while (list($id_category, $idParent, $path, $lev, $left, $right, $associated_courses, $cat_status) = $db->fetch_row($re)) {
                         $is_leaf = ($right - $left) == 1;
@@ -583,7 +585,7 @@ class CourseAlmsController extends AlmsController
         // Defaults to true when no filter is stored yet (e.g. right after Reset)
         $descendants = $this->session->get('course_filter')['descendants'] ?? true;
         $waiting = $this->session->get('course_filter')['waiting'];
-        $tenant_id = $this->session->get('course_filter')['tenant_id'];
+        $tenant_id = self::tenantFilter($this->session->get('course_filter')['tenant_id']);
         $courseStatus = Tangerine365\lib\Get::req('view', DOTY_STRING, '');
 
         $filter_open = false;
@@ -1897,9 +1899,16 @@ class CourseAlmsController extends AlmsController
         );
     }
 
+    /** The course list's tenant filter: only the base Super Administrator picks a tenant; everyone else stays in their own. */
+    private static function tenantFilter($tenantId)
+    {
+        return isBaseSuperAdmin() ? $tenantId : null;
+    }
+
     public function updateDefaultCourse()
     {
-        if (!$this->permissions['mod'] || !$this->permissions['add']) {
+        // default courses are copied to every new tenant: the base Super Administrator only
+        if (!$this->permissions['mod'] || !$this->permissions['add'] || !isBaseSuperAdmin()) {
             $output = ['success' => false, 'message' => $this->_getMessage('no permission')];
             echo $this->json->encode($output);
             return;

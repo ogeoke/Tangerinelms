@@ -120,7 +120,7 @@ $htmlData = '';
         . Form::getCheckbox(Lang::t('_DIRECT_PLAY', 'course'), 'direct_play', 'direct_play', '1', $course['direct_play'] == 1)
         . Form::getCheckbox('Enable For Course Recommendation', 'enable_recommendation', 'enable_recommendation', '1', $course['enable_recommendation'] == 1);
 
-    if (isSuperAdmin() && isCloudInstance()) {
+    if (isBaseSuperAdmin() && isCloudInstance()) { // default courses: base Super Administrator only
         $htmlData .= Form::getCheckbox('Make a default course for new tenants', 'is_default_course', 'is_default_course', '1', $course['is_default_course'] == 1);
 
         $displayStyle = $course['is_default_course'] == 1 ? '' : 'style="display:none;"';

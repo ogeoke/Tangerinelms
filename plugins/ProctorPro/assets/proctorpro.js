@@ -13,6 +13,7 @@
   var form = document.getElementById('test_intro');
   if (!C || !form) return;
 
+  var FINISH_WAIT_MS = 20000; // longest the learner waits for the recording upload before seeing the result
   var CHUNK_MS = 10000;      // recorder timeslice: at most this much video is lost on a crash
   var HEARTBEAT_MS = 20000;
   var FACE_EVERY_MS = 2000;
@@ -505,6 +506,7 @@
       hidden(form, 'pp_token', S.token);
       if (submitter && submitter.name) hidden(form, submitter.name, submitter.value);
       form.target = FRAME;
+      block('Loading your exam…', null, null, 'loading'); // the frame stays blank until the first test page arrives
       form.submit();
     });
   }
@@ -531,7 +533,7 @@
     room.id = 'proctorpro-room';
     room.innerHTML =
       '<iframe name="' + FRAME + '" title="Exam"></iframe>' +
-      '<aside class="proctorpro-hud" aria-label="Proctoring status">' +
+      '<aside class="proctorpro-hud" tabindex="0" aria-label="Proctoring status. Drag or use the arrow keys to move it.">' +
       (S.camera ? '<video muted playsinline aria-hidden="true"></video>' : '') +
       '<div><strong></strong><span class="proctorpro-rec">Recording</span><span class="proctorpro-count">Violations: 0</span>' +
       (S.breakLeftMs > 0 ? '<button type="button" class="proctorpro-break-btn"></button>' : '') + '</div></aside>' +
@@ -551,11 +553,48 @@
     S.room = room;
     S.frame = room.querySelector('iframe');
     S.frame.addEventListener('load', onFrameLoad);
+    movable(room.querySelector('.proctorpro-hud'));
     var breakBtn = room.querySelector('.proctorpro-break-btn');
     if (breakBtn) {
       breakBtn.addEventListener('click', startBreak);
       breakLabel();
     }
+  }
+
+  /** The badge can be dragged (or moved with the arrow keys) anywhere inside the room, off whatever it covers. */
+  function movable(el) {
+    function moveTo(x, y) {
+      el.style.transform = 'none';
+      el.style.bottom = 'auto';
+      el.style.left = Math.max(0, Math.min(x, S.room.clientWidth - el.offsetWidth)) + 'px';
+      el.style.top = Math.max(0, Math.min(y, S.room.clientHeight - el.offsetHeight)) + 'px';
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      var r = el.getBoundingClientRect(); // the room covers the viewport: client and room coordinates match
+      var dx = e.clientX - r.left, dy = e.clientY - r.top;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add('dragging');
+      var move = function (ev) { moveTo(ev.clientX - dx, ev.clientY - dy); };
+      var up = function () {
+        el.classList.remove('dragging');
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+    el.addEventListener('keydown', function (e) {
+      var step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key];
+      if (!step || e.target !== el) return;
+      e.preventDefault();
+      var r = el.getBoundingClientRect();
+      moveTo(r.left + step[0], r.top + step[1]);
+    });
+    // keep it on screen when the window is resized (e.g. leaving fullscreen)
+    window.addEventListener('resize', function () { if (el.style.top) { var r = el.getBoundingClientRect(); moveTo(r.left, r.top); } });
   }
 
   function onFrameLoad() {
@@ -565,7 +604,7 @@
       if (S.frame.contentWindow.location.href === 'about:blank') return;
       inExam = !!S.frame.contentWindow.ProctorProBridge;
     } catch (e) { /* left the site */ }
-    if (inExam) { S.examSeen = true; return; }
+    if (inExam) { S.examSeen = true; unblock('loading'); return; }
     if (!S.active) return;
     if (!S.examSeen) {
       // the server refused the very first test page: the exam never started. Leave the room and say so on the
@@ -589,6 +628,7 @@
   /** `alt` ({ label, run }): a second way out of the cover, e.g. submitting the exam instead of sharing the screen again. */
   function block(message, label, fix, key, alt) {
     var el = S.room.querySelector('.proctorpro-block');
+    if (key !== 'confirm-submit' && key !== 'loading') S.lastBlock = [message, label, fix, key, alt]; // what Cancel on the submit confirmation returns to
     el.dataset.key = key || '';
     var seq = S.blockSeq = (S.blockSeq || 0) + 1; // a fix may open another cover: only this one is closed after it
     var btn = el.querySelector('button');
@@ -744,8 +784,11 @@
         failures = 0;
         nextChunk();
       }, function (err) {
-        if (err.status === 403 || err.status === 422) { S.queue.shift(); nextChunk(); return; } // will never be accepted
         failures++;
+        // 4xx (refused, too large) will never be accepted; a server error is given a few minutes, then the chunk is
+        // dropped so the upload can't hang forever (the review shows a gap there)
+        var permanent = err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429;
+        if (permanent || (err.status >= 500 && failures > 8)) { S.queue.shift(); failures = 0; nextChunk(); return; }
         if (S.room && failures === 3) toast('Connection problem: the recording will be uploaded when the connection is back.');
         sleep(Math.min(30000, 1000 * Math.pow(2, failures))).then(nextChunk);
       });
@@ -761,6 +804,9 @@
   function report(type, detail, withSnapshot) {
     // paused during a break, and while one of our own prompts (screen picker, camera) has the page
     if (!S.active || S.onBreak || S.recovering) return;
+    // the exam is being handed in (submit from a cover or the test's own button, save for later, auto-submit):
+    // leaving the page, focus and fullscreen changes that follow are part of submitting, not violations
+    if (S.submitting || S.autoSubmitting || S.finishing || S.reason === 'submitted' || S.reason === 'saved_for_later') return;
     var now = Date.now();
     if (now - (S.last[type] || 0) < COOLDOWN_MS) return;
     S.last[type] = now;
@@ -970,7 +1016,17 @@
 
   /** The learner ends the exam from a cover (e.g. rather than sharing the screen again): the answers so far are submitted. */
   function submitExam() {
-    if (S.submitting || S.autoSubmitting || !window.confirm('Submit the exam now? Your answers so far are submitted and you cannot change them afterwards.')) return;
+    if (S.submitting || S.autoSubmitting) return;
+    // asked on the room's own cover (a browser confirm() looks out of place and can drop fullscreen); Cancel goes back
+    var previous = S.lastBlock;
+    block('Submit the exam now? Your answers so far are submitted and you cannot change them afterwards.', 'Submit exam', sendExam, 'confirm-submit', {
+      label: 'Cancel',
+      run: function () { if (previous) block.apply(null, previous); }
+    });
+  }
+
+  function sendExam() {
+    if (S.submitting || S.autoSubmitting) return;
     S.submitting = true;
     S.reason = 'submitted'; // the result page that loads next ends the session as submitted, not auto-submitted
     block('Submitting your exam…', null);
@@ -993,6 +1049,7 @@
   function finish(reason) {
     if (S.finishing) return;
     S.finishing = true;
+    S.finishReason = reason;
     S.active = false;
     S.timers.forEach(clearInterval);
     if (S.audio) S.audio.close();
@@ -1001,26 +1058,49 @@
     var stops = Object.keys(S.recorders).map(function (k) {
       var rec = S.recorders[k];
       if (rec.state !== 'inactive') rec.stop();
-      return rec.done;
+      return Promise.race([rec.done, sleep(3000)]); // a recorder that never fires stop must not hold the exam
     });
-    Promise.all(stops).then(drained).then(function () {
-      return api('end', { session_id: S.sessionId, reason: reason }).catch(function () {});
-    }).then(function () {
-      stopTracks();
+    Promise.all(stops).then(function () {
+      stopTracks(); // the recording is complete: release the camera and the screen share now, not after the upload
       if (navigator.clipboard) navigator.clipboard.writeText('').catch(function () {}); // may need focus; best effort
-      window.removeEventListener('beforeunload', guardUnload);
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-      if (S.startRefused) {
+      if (S.startRefused) return drained().then(endSession).then(function () {
         try { sessionStorage.setItem(START_REFUSED_KEY, '1'); } catch (e) { /* storage blocked: the page still reloads */ }
         window.location.reload(); // the intro page, with the message below
-        return;
-      }
-      S.room.querySelector('.proctorpro-hud').remove();
-      S.room.querySelector('.proctorpro-block').hidden = true;
-      document.documentElement.classList.add('proctorpro-finished');
-      // links and forms of the result page leave the room
-      try { S.frame.contentDocument.head.insertAdjacentHTML('afterbegin', '<base target="_top">'); } catch (e) { /* not same origin */ }
+      });
+      // on a slow connection the rest of the recording uploads behind the result page instead of keeping
+      // the learner on this cover; leaving the page before it is done still asks for confirmation (guardUnload)
+      var total = S.queue.length;
+      var progress = setInterval(function () {
+        var pct = total ? Math.round(100 * (total - S.queue.length) / total) : 100;
+        block('Saving the exam recording (' + pct + '%). Do not close this page…', null);
+      }, 1000);
+      return Promise.race([drained(), sleep(FINISH_WAIT_MS)]).then(function () {
+        clearInterval(progress);
+        showResult();
+        return drained();
+      }).then(endSession);
     });
+  }
+
+  function endSession() {
+    return api('end', { session_id: S.sessionId, reason: S.finishReason }).catch(function () {}).then(function () {
+      window.removeEventListener('beforeunload', guardUnload);
+      var note = S.room.querySelector('.proctorpro-uploading');
+      if (note) note.remove();
+    });
+  }
+
+  function showResult() {
+    var hud = S.room.querySelector('.proctorpro-hud');
+    if (hud) hud.remove();
+    S.room.querySelector('.proctorpro-block').hidden = true;
+    if (S.queue.length || S.uploading) {
+      S.room.insertAdjacentHTML('beforeend', '<div class="proctorpro-uploading" role="status">Uploading the rest of your exam recording. Keep this page open.</div>');
+    }
+    document.documentElement.classList.add('proctorpro-finished');
+    // links and forms of the result page leave the room
+    try { S.frame.contentDocument.head.insertAdjacentHTML('afterbegin', '<base target="_top">'); } catch (e) { /* not same origin */ }
   }
 
   window.ProctorPro = {

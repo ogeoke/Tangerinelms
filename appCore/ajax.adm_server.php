@@ -12,6 +12,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+// same zone as index.php and the other entry points: timestamps written here are compared with ones written there
+date_default_timezone_set('Africa/Lagos');
+
 const CORE = true;
 const IN_TANGERINE365 = true;
 const IS_AJAX = true;

@@ -48,7 +48,7 @@ $titles = [
       . '</a>';
   }
 
-  if(isSuperAdmin()) {
+  if (isSuperAdmin() && !is1Gov()) { // 1Gov: no LDAP accounts, sign-in is 1Gov SSO
       $_other_links .= '<a class="me-20" '
           . 'href="index.php?r=' . $this->link . '/reset_ldap_passwords" '
           . 'title="Reset all LDAP user passwords to \'ldap\'" '

@@ -41,7 +41,7 @@ class UsermanagementAdmController extends AdmController
         $this->permissions = [
             'view' => checkPerm('view', true, 'usermanagement'),                    //view the module
             'view_user' => checkPerm('view', true, 'usermanagement'),                    //view the users list
-            'view_deleted_user' => true,                    //view the users deleted list - default true per superadmin eventualmente viene resetato sotto
+            'view_deleted_user' => !is1Gov(),                    //view the users deleted list (not on 1Gov) - default true per superadmin eventualmente viene resetato sotto
             'add_user' => checkPerm('add', true, 'usermanagement') && !is1Gov(), //create and import users (not on 1Gov: accounts come from 1Gov SSO)
             'mod_user' => checkPerm('mod', true, 'usermanagement'),                    //edit users
             'del_user' => checkPerm('del', true, 'usermanagement') && (!is1Gov() || isBaseSuperAdmin()), //remove users (on 1Gov only the base Super Administrator: accounts belong to 1Gov SSO)
@@ -2553,7 +2553,13 @@ class UsermanagementAdmController extends AdmController
         // a user cannot be removed from their tenant node, only from a sub-node (and then goes back to the tenant node)
         [$isTenantNode, $tenantOrg] = $this->tenantNodeInfo($id_org);
         if ($isTenantNode) {
-            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+            echo $this->json->encode(['success' => false, 'message' => 'Users can only be removed from a sub-node. Everyone stays in their organization\'s main node.']);
+
+            return;
+        }
+        // 1Gov: only a tenant's sub-node, never the root or a main node: everyone stays in their organization's main node
+        if (is1Gov() && empty($tenantOrg)) {
+            echo $this->json->encode(['success' => false, 'message' => 'Users can only be removed from a sub-node. Everyone stays in their organization\'s main node.']);
 
             return;
         }
@@ -2647,7 +2653,13 @@ class UsermanagementAdmController extends AdmController
         // a user cannot be removed from their tenant node, only from a sub-node (and then goes back to the tenant node)
         [$isTenantNode, $tenantOrg] = $this->tenantNodeInfo($id_org);
         if ($isTenantNode) {
-            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+            echo $this->json->encode(['success' => false, 'message' => 'Users can only be removed from a sub-node. Everyone stays in their organization\'s main node.']);
+
+            return;
+        }
+        // 1Gov: only a tenant's sub-node, never the root or a main node: everyone stays in their organization's main node
+        if (is1Gov() && empty($tenantOrg)) {
+            echo $this->json->encode(['success' => false, 'message' => 'Users can only be removed from a sub-node. Everyone stays in their organization\'s main node.']);
 
             return;
         }
@@ -3398,8 +3410,20 @@ class UsermanagementAdmController extends AdmController
         ]);
     }
 
+    /**
+     * 1Gov: accounts come from 1Gov SSO, so the deleted users list, the incomplete profiles list and the LDAP password
+     * reset are not offered there. Back to User Management.
+     */
+    private function closedOn1Gov(): void
+    {
+        if (is1Gov()) {
+            Util::jump_to('index.php?r=' . $this->link . '/show');
+        }
+    }
+
     public function show_deletedTask()
     {
+        $this->closedOn1Gov();
         //check permissions
         if (!$this->permissions['view_deleted_user']) {
             Util::jump_to('index.php?r=' . $this->link . '/show');
@@ -3444,6 +3468,7 @@ class UsermanagementAdmController extends AdmController
 
     public function getdeleteduserstabledataTask()
     {
+        $this->closedOn1Gov();
         //check permissions
         if (!$this->permissions['view_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
@@ -4093,6 +4118,7 @@ class UsermanagementAdmController extends AdmController
 
     public function show_incompleteprofilesTask()
     {
+        $this->closedOn1Gov();
         Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
         Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/incompleteprofiles.js', true, true);
         $list = $this->model->getIncompleteProfileUsersList();
@@ -4104,6 +4130,7 @@ class UsermanagementAdmController extends AdmController
 
     public function getincompleteprofileuserstabledataTask()
     {
+        $this->closedOn1Gov();
         $op = Tangerine365\lib\Get::req('op', DOTY_STRING, '');
         if ($op == 'selectall') {
             $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
@@ -4172,6 +4199,7 @@ class UsermanagementAdmController extends AdmController
 
     public function remind_incompleteuserTask()
     {
+        $this->closedOn1Gov();
         $arr_users = [];
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user > 0) {
@@ -4203,6 +4231,7 @@ class UsermanagementAdmController extends AdmController
 
     public function restore_deletedTask()
     {
+        $this->closedOn1Gov();
         //check permissions
         if (!$this->permissions['del_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
@@ -4241,6 +4270,7 @@ class UsermanagementAdmController extends AdmController
 
     public function reset_ldap_passwords()
     {
+        $this->closedOn1Gov();
         if (isBaseSuperAdmin()) {
             $sql = "UPDATE core_user SET pass = 'ldap' WHERE is_ldap = 1 AND pass <> 'ldap'";
             $query = sql_query($sql);

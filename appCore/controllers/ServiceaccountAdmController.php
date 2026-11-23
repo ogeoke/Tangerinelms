@@ -15,6 +15,10 @@ class ServiceaccountAdmController extends AdmController
     public function init()
     {
         $this->requireGodAdmin();
+        if (is1Gov()) { // 1Gov: sign-in is 1Gov SSO, there are no service accounts
+            http_response_code(403);
+            exit("You can't access");
+        }
         // Operators share the service account, so they must not manage service accounts or operators themselves;
         // only the base account (and other super admins) can.
         if (ServiceOperator::isOperatorSession()) {

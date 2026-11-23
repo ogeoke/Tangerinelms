@@ -371,13 +371,13 @@ $titles = [
       . '<div id="moreActionsContainerTop" class="d-inline-block"></div>'
       . '<span class=" ma_selected_users">'
       . '<b class="" id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
-      . '</span>';
+      . '</span>' . $filter_dropdown;
 
     $rel_action_bottom = ' '
       . '<div id="moreActionsContainerBottom" class="d-inline-block"></div>'
       . '<span class="ma_selected_users">'
       . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
-      . '</span>' . $filter_dropdown; // the actions show under the table only (the top copy is hidden)
+      . '</span>';
 
     $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'suspend_locked', 'mod', 'del'];
     if (isCloudInstance() && isBaseSuperAdmin()) {

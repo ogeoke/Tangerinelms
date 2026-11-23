@@ -223,6 +223,8 @@ $titles = [
     body.dark-skin .um-search .yui-calendar td.calcell.today a.selector { color: color-mix(in srgb, var(--um-primary) 55%, #fff) !important; border-color: color-mix(in srgb, var(--um-primary) 70%, #fff); }
     body.dark-skin .um-search .yui-calendar td.calcell.selected a.selector { background-color: var(--um-primary) !important; color: #fff !important; }
     body.dark-skin .um-search .yui-calendar .calnavleft, body.dark-skin .um-search .yui-calendar .calnavright { background-color: var(--um-card) !important; color: var(--um-fg) !important; }
+    /* the actions and paginator sit under the table now: keep the table off the search options */
+    #usertable_table_container { margin-top: 1rem; }
     @media (max-width: 720px) { .um-search .advanced_search_box { padding: 1rem; } .um-search table#filters_list td { display: block; width: auto !important; border: 1px solid var(--um-border); border-radius: 0 !important; } .um-search table#filters_list td:first-child { border-radius: var(--um-radius) var(--um-radius) 0 0 !important; border-bottom: 0; } .um-search table#filters_list td:last-child { border-radius: 0 0 var(--um-radius) var(--um-radius) !important; border-top: 0; text-align: left; } }
     </style>
     <div class="quick_search_form um-search">

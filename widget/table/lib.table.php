@@ -161,7 +161,8 @@ class TableWidget extends Widget
                     . '{RangeRecords} ' . $lang->def('_OF') . ' <strong>{TotalRecords}</strong>'
                     . ' {RowsPerPageDropdown}',
                 'rowsPerPageOptions' => '[' . Tangerine365\lib\Get::sett('rows_per_page_options', '10, 25, 50, 100') . ']',
-                'containers' => [$this->id . '_pag_over', $this->id . '_pag_below'],
+                // one paginator, under the table (above it only when the table prints nothing below)
+                'containers' => [$this->id . ($this->print_table_below ? '_pag_below' : '_pag_over')],
                 'pageLinks' => 5,
                 'firstPageLinkLabel' => '&laquo; ' . $lang->def('_START'),
                 'previousPageLinkLabel' => '&lsaquo; ' . $lang->def('_PREV'),

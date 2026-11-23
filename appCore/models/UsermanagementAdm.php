@@ -2667,6 +2667,26 @@ class UsermanagementAdm extends Model implements Accessible
     /** Users a tenant admin selected but could not add, at the last assignUsers() call: they belong to another tenant. */
     public int $lastSkippedUsers = 0;
 
+    /** The tenant (orgId) an org chart node belongs to; null for the root and main-site nodes, and outside the cloud. */
+    public function nodeTenant(int $idOrg): ?int
+    {
+        if (!isCloudInstance() || $idOrg <= 0) {
+            return null;
+        }
+        $tenant = (int)TenantContext::getTenantIdFromOrgTree($idOrg);
+
+        return $tenant > 0 && TenantContext::getTenantByOrgId($tenant) ? $tenant : null;
+    }
+
+    /**
+     * The current admin may put users in this node (assign, create, import): the base Super Administrator any node,
+     * anyone else only the nodes of their own tenant (main-site nodes for a main-site admin). Always true outside the cloud.
+     */
+    public function mayUseNode(int $idOrg): bool
+    {
+        return !isCloudInstance() || isBaseSuperAdmin() || $this->nodeTenant($idOrg) === (getCurrentTenantId() ?: null);
+    }
+
     /**
      * Who may join a node, on cloud installs. A tenant admin adds only users of their own tenant, and only to their
      * tenant's nodes; the base Super Administrator may also bring users from another tenant (or from the main site)
@@ -2686,11 +2706,10 @@ class UsermanagementAdm extends Model implements Accessible
             return $check;
         }
 
-        $tenant = $idOrg > 0 ? (int)TenantContext::getTenantIdFromOrgTree($idOrg) : 0;
-        $tenant = $tenant > 0 && TenantContext::getTenantByOrgId($tenant) ? $tenant : null;
+        $tenant = $this->nodeTenant($idOrg);
         $check['tenant'] = $tenant;
         $baseSuperAdmin = isBaseSuperAdmin();
-        if (!$baseSuperAdmin && $tenant !== (getCurrentTenantId() ?: null)) {
+        if (!$this->mayUseNode($idOrg)) {
             $check['allowed'] = false; // a tenant admin never assigns to another tenant's nodes
 
             return $check;

@@ -38,7 +38,7 @@ class DashboardAdmController extends AdmController
         $this->permissions = [
             'view' => checkPerm('view', true, 'dashboard', 'framework'),
             'view_user' => checkPerm('view', true, 'usermanagement', 'framework'),
-            'add_user' => checkPerm('add', true, 'usermanagement', 'framework'),
+            'add_user' => checkPerm('add', true, 'usermanagement', 'framework') && !is1Gov(), // 1Gov: accounts come from 1Gov SSO, never created or imported here
             'mod_user' => checkPerm('mod', true, 'usermanagement', 'framework'),
             'del_user' => checkPerm('del', true, 'usermanagement', 'framework'),
             'view_course' => checkPerm('view', true, 'course', 'lms'),

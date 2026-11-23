@@ -117,6 +117,10 @@ class RequestHandler
     {
         switch ($kind) {
             case 'user': // an active, pending or deleted user
+                if (isBaseSuperAdmin()) {
+                    return true; // User Management lists every tenant's users to the base Super Administrator
+                }
+
                 return isTenantAccessible('%adm_user', 'idst', $id)
                     && isTenantAccessible('%adm_user_temp', 'idst', $id)
                     && isTenantAccessible('%adm_deleted_user', 'idst', $id);

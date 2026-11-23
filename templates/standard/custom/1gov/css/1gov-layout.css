@@ -131,6 +131,11 @@ html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar
   margin-top: var(--og-nav-inset) !important;
 }
 
+/* A menu that opens with a page item (Overview) gets the same gap under the header as a section label. */
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li:not(.header):first-child {
+  margin-top: var(--og-nav-group-gap) !important;
+}
+
 html body.theme-1gov .onegov-lms-menu-sidebar .sidebar .multinav-scroll .sidebar-menu > li:not(.header) {
   margin: 0 var(--og-nav-inset) !important;
   padding: 0 !important;

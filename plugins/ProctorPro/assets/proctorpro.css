@@ -86,15 +86,17 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
   position: absolute;
   top: 16px;
   left: 50%;
-  transform: translate(-50%, -150%);
+  /* fully above the top edge, whatever its height (an empty toast left a red sliver showing), and hidden until shown */
+  transform: translate(-50%, calc(-100% - 20px));
+  visibility: hidden;
   max-width: calc(100% - 32px);
   padding: .6rem 1rem;
   border-radius: 8px;
   color: #fff;
   background: #b71c1c;
-  transition: transform .2s;
+  transition: transform .2s, visibility 0s .2s;
 }
-.proctorpro-toast.show { transform: translate(-50%, 0); }
+.proctorpro-toast.show { transform: translate(-50%, 0); visibility: visible; transition: transform .2s, visibility 0s; }
 
 .proctorpro-block {
   position: absolute;

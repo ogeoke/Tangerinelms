@@ -1,7 +1,13 @@
 <div id="<?php echo $id; ?>_table_container">
+<?php
+// the actions show once, under the table. When both bars print, the top copy is left out (the same markup) or kept
+// hidden (a separate top version, whose element ids page scripts still update)
+$actions_below = $print_table_below && trim((string) (!is_array($rel_actions) ? $rel_actions : ($rel_actions[1] ?? ''))) !== '';
+?>
 <?php if ($print_table_over) { ?>
 <div class="table-container-over">
-	<div class="table-actions">
+	<?php if (!$actions_below || is_array($rel_actions)) { ?>
+	<div class="table-actions"<?php echo $actions_below ? ' hidden aria-hidden="true"' : ''; ?>>
 		<?php
             echo !is_array($rel_actions) ? $rel_actions : $rel_actions[0];
             if ($useStdSelectFormatter && $use_paginator) {
@@ -14,6 +20,7 @@
             }
         ?>
 	</div>
+	<?php } ?>
 	<?php if ($use_paginator) { ?><div id="<?php echo $id; ?>_pag_over"></div><?php }?>
 	<div class="nofloat"></div>
 </div>

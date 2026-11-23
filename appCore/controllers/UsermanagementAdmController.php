@@ -1544,7 +1544,11 @@ class UsermanagementAdmController extends AdmController
                         'message' => Lang::t('_INVALID_INPUT'),
                     ];
                 } else {
-                    if ($id == 0) {
+                    if ($id == 0 && !$this->canRenameRoot()) {
+                        echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                        return;
+                    } elseif ($id == 0) {
                         $root_name = Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'));
                         $body = Form::openForm('modfolder_form', 'ajax.adm_server.php?r=' . $this->link . '/modrootfolder')
                             . '<p id="addfolder_error_message"></p>'
@@ -1721,7 +1725,7 @@ class UsermanagementAdmController extends AdmController
 
         //rename action (cloud: a tenant's base node keeps the code and name the tenant was created with)
         if ($this->permissions['mod_org']) {
-            if ($is_root || !$this->tenantNodeInfo((int)$id_action)[0]) {
+            if ($is_root ? $this->canRenameRoot() : !$this->tenantNodeInfo((int)$id_action)[0]) {
                 $actions[] = [
                     'id' => 'mod_' . $id_action,
                     'command' => 'modify',
@@ -2038,6 +2042,12 @@ class UsermanagementAdmController extends AdmController
         if (!$this->permissions['mod_org']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
             echo $this->json->encode($output);
+
+            return;
+        }
+
+        if (!$this->canRenameRoot()) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
             return;
         }
@@ -2485,6 +2495,12 @@ class UsermanagementAdmController extends AdmController
      *
      * @return array{0:bool,1:?int} [the node is a tenant node, the tenant node the given node belongs to]
      */
+    /** 1Gov: the chart root carries the tenant's name, so only the base Super Admin may rename it. */
+    private function canRenameRoot(): bool
+    {
+        return !is1Gov() || isBaseSuperAdmin();
+    }
+
     private function tenantNodeInfo(int $idOrg): array
     {
         if (!isCloudInstance() || $idOrg <= 0) {

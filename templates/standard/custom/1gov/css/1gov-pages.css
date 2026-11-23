@@ -519,20 +519,19 @@ body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter
   margin: 0;
 }
 
-/* Each select is 12.5rem: wide enough for "All types of course" with its
- * caret; longer multi-category selections end in an ellipsis. (Auto width
- * would follow bootstrap-select's hidden menu, not the label.)
- * bootstrap-select.css fixes them at 220px and style_override.css at 165px. */
+/* Each select is 12rem: "All types of course" (about 124-133px, depending on the root font size)
+ * fits with its caret and padding, and the search box keeps room on the same row.
+ * Longer multi-category selections end in an ellipsis. */
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch .btn-group.bootstrap-select {
-  flex: 1 0 12.5rem; /* grows only when the selects end up on a row of their own */
-  width: 12.5rem;
+  flex: 0 0 12rem;
+  width: 12rem;
   max-width: 100%;
 }
 
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle {
   width: 100%;
   height: var(--og-control-h);
-  padding: 0 1.75rem 0 0.625rem;
+  padding: 0 1.5rem 0 0.625rem;
   font-size: var(--og-text-sm);
   color: var(--og-foreground);
   text-align: left;
@@ -545,6 +544,40 @@ body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter
   background-color: var(--og-background);
   border: 1px solid var(--og-input);
   border-radius: var(--og-radius);
+}
+
+/* The field keeps its bottom border and corners while the menu is open, since the menu
+ * is a separate popover. The background matches the 1gov inputs in every state. */
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle {
+  background-color: var(--og-background) !important;
+}
+
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select.open > .dropdown-toggle {
+  border-bottom-width: 1px !important;
+  border-color: var(--og-input) !important;
+  border-radius: var(--og-radius) !important;
+}
+
+/* Fields keep their border on hover and show no focus effect: no outline, ring or border change
+ * on click or keyboard focus. bootstrap-select sets `outline: auto !important` on focus
+ * (select/bootstrap-select.css), and style/base.css sets `.dropdown-toggle:hover { border-style:
+ * none !important }`. */
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle,
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle:hover,
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle:active,
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select.open > .dropdown-toggle {
+  border-style: solid !important;
+  border-width: 1px !important;
+  border-color: var(--og-input) !important;
+  outline: none !important;
+}
+
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle:focus,
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle:focus-visible,
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control:focus {
+  outline: none !important;
+  border-color: var(--og-input) !important;
+  box-shadow: none !important;
 }
 
 /* The label is a 28px block with a 14px line-height (text sat at the top),
@@ -571,16 +604,119 @@ body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter
   transform: translateY(-50%);
 }
 
-/* Option menus fit their longest option instead of wrapping inside the
- * field's width. */
+/* The caret is a flex item (about 21px with its gap), so it cut the label short. Taking it out of
+ * the flow lets the label use the whole field. */
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select > .dropdown-toggle::after {
+  position: absolute;
+  top: 50%;
+  right: 0.625rem;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+/* Option menu: the popover surface other 1gov dropdowns use. It opens 4px below the
+ * field. bootstrap-select and style_override.css set borders and shadows with
+ * !important, so these rules use the id-level selector with !important too. */
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu.open {
   width: max-content;
   min-width: 100%;
   max-width: min(20rem, calc(100vw - 2rem));
+  margin-top: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--og-border) !important;
+  border-radius: var(--og-radius) !important;
+  background-color: var(--og-popover);
+  box-shadow: var(--og-shadow-popover) !important;
 }
 
+/* Rows stack in a column with a 4px gap, so the hover and active highlights do not touch. */
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu.open > .dropdown-menu.inner {
+  display: flex !important; /* style_override.css sets display: block !important on these menus */
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Rows use the 1gov menu item size, with room on the right for the checkbox. */
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--og-control-h);
+  margin: 0;
+  padding: 0.25rem 2.25rem 0.25rem 0.5rem;
+  border-radius: var(--og-radius-md);
+  background-color: transparent !important;
+  font-family: inherit;
+  font-size: var(--og-text-sm);
+  line-height: 1.3;
   white-space: nowrap;
+}
+
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li a span.text {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Text colour in every state. style/base.css forces `.quick_search_form a:hover` to white
+ * and tangerine.css forces `*` to black, both with !important. */
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li:not(.disabled) > a {
+  color: var(--og-foreground) !important;
+}
+
+/* Hover, keyboard focus and the active row use the 1gov accent. */
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li:not(.disabled) > a:hover,
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li:not(.disabled) > a:focus-visible,
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li.active:not(.disabled) > a {
+  color: var(--og-accent-foreground) !important;
+  background-color: var(--og-accent) !important;
+}
+
+/* Checkbox: a 1gov form-check box, filled with the primary colour and ticked when the row is selected. */
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li a .glyphicon.glyphicon-ok.check-mark {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  margin: 0 !important;
+  padding: 0;
+  border: 1px solid var(--og-input);
+  border-radius: 4px;
+  background-color: var(--og-background);
+  transform: translateY(-50%);
+}
+
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li.selected > a .glyphicon.glyphicon-ok.check-mark {
+  background-color: var(--og-primary);
+  border-color: var(--og-primary);
+}
+
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li a .glyphicon.glyphicon-ok.check-mark:before {
+  content: "";
+  display: block;
+  width: 0.3125rem;
+  height: 0.5625rem;
+  margin-top: -0.125rem;
+  border: solid var(--og-primary-foreground);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu li.selected > a .glyphicon.glyphicon-ok.check-mark:before {
+  opacity: 1;
 }
 
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchAndReset {
@@ -618,13 +754,12 @@ body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter
   background: var(--og-accent) !important;
 }
 
-/* Search takes whatever the row has left (style_override.css caps it at 420px
- * and pushes it right with an auto margin). The submit button sits inside the
- * field as an icon. */
+/* Search takes all the width left after the selects, so the row has no gap at its end.
+ * The submit button sits inside the field as an icon. */
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput {
   position: relative;
   display: flex;
-  flex: 999 1 14rem;
+  flex: 1 1 8rem;
   align-items: center;
   width: auto;
   height: var(--og-control-h);
@@ -648,11 +783,6 @@ body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter
   /* main.min.css: `.filterBar__searchInput input { border: 0 !important }` */
   border: 1px solid var(--og-input) !important;
   border-radius: var(--og-radius) !important;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control:focus {
-  border-color: var(--og-ring) !important;
-  box-shadow: var(--og-focus-ring);
 }
 
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control::placeholder {

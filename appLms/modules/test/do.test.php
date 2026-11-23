@@ -928,11 +928,31 @@ function play($object_test, $id_param)
 
     $GLOBALS['page']->add($playEvent['html'] ?? '', 'content');
 
+    // course banner: the LMS course header is hidden in the proctored exam room (its links would leave the exam),
+    // so the test shows which course it belongs to itself; outside the room the course header already does (CSS)
+    $courseBanner = '';
+    $idCourse = (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    if ($idCourse) {
+        [$courseName, $courseCode, $courseImg] = sql_fetch_row(sql_query('SELECT name, code, img_course FROM %lms_course WHERE idCourse = ' . $idCourse)) ?: ['', '', ''];
+        if ($courseName !== '') {
+            $coursePath = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
+            $imgSrc = (!empty($courseImg) && is_file($coursePath . $courseImg)) ? $coursePath . $courseImg : Tangerine365\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
+            $e = static fn ($v) => htmlspecialchars(stripslashes((string) $v), ENT_QUOTES, 'UTF-8', false);
+            $courseBanner = '<div class="tp-course">'
+                . '<img class="tp-course__img" src="' . $e($imgSrc) . '" alt="">'
+                . '<div class="tp-course__body">'
+                . '<span class="tp-course__name">' . $e($courseName) . ($courseCode !== '' && $courseCode !== null ? ' <span class="tp-course__code">' . $e($courseCode) . '</span>' : '') . '</span>'
+                . '<span class="tp-course__test">' . $e(mb_strtoupper(mb_substr((string) $test_info['title'], 0, 1)) . mb_substr((string) $test_info['title'], 1)) . '</span>'
+                . '</div></div>';
+        }
+    }
+
     $GLOBALS['page']->add(
-        getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
+        '<div class="tp-title">' . getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO')) . '</div>'
         . '<div class="std_block">'
 
         . Form::openForm('test_play', 'index.php?modname=test&amp;op=play', 'std_form mb-3 tp', 'post', 'multipart/form-data')
+        . $courseBanner
         // Standard info
         . Form::getHidden('next_step', 'next_step', 'play')
         . Form::getHidden('id_test', 'id_test', $id_test)
@@ -1115,7 +1135,7 @@ function play($object_test, $id_param)
         $GLOBALS['page']->add(Form::getButton('next_page', 'next_page', $lang->def('_TEST_NEXT_PAGE'), false, ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
     } else {
         //button to the result page
-        $GLOBALS['page']->add(Form::getButton('show_result', 'show_result', $lang->def('_TEST_END_PAGE'), false, ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
+        $GLOBALS['page']->add(Form::getButton('show_result', 'show_result', 'Submit test', false, ($tot_question > 0 && $test_info['mandatory_answer'] == 1 ? ' disabled="disabled"' : '')), 'content');
     }
     $GLOBALS['page']->add('</div>'
         . Form::closeForm()

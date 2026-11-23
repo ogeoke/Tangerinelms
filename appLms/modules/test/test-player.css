@@ -15,6 +15,26 @@
   color: var(--tp-fg);
 }
 
+/* ----------------------------------------------------- course banner (exam room) */
+/* outside the proctored exam room the LMS course header shows the course: the banner is only for the room */
+.tp-course { display: none; }
+html.proctorpro-embedded .tp-title { display: none; }
+html.proctorpro-embedded .tp-course {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--tp-border);
+  border-radius: var(--tp-radius);
+  background: var(--tp-card);
+}
+.tp-course__img { flex: none; width: 4.5rem; height: 3rem; border-radius: 8px; object-fit: cover; background: var(--tp-muted); }
+.tp-course__body { display: flex; flex-direction: column; gap: .125rem; min-width: 0; }
+.tp-course__name { overflow: hidden; color: var(--tp-muted-fg); font-size: .8125rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.tp-course__code { margin-left: .375rem; padding: .0625rem .5rem; border-radius: 999px; background: var(--tp-muted); font-size: .75rem; }
+.tp-course__test { color: var(--tp-fg); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+
 /* ---------------------------------------------------------------- header */
 .tp-head {
   position: sticky;

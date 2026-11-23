@@ -1,101 +1,95 @@
-<div class="content-header">
-    <input type="hidden" id="tenants_authentic_request" value="<?php echo \Util::getSignature(); ?>" />
-</div>
-<?php if (!isset($tenants) || !is_array($tenants)) { $tenants = []; } ?>
-<style>
-/* Actions column: two matching icon buttons, never wrapped */
-.tenant-actions { width: 1%; white-space: nowrap; text-align: right; }
-.tenant-actions__group { display: inline-flex; gap: .375rem; justify-content: flex-end; }
-.tenant-action { display: inline-grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--og-border, #e4e4e7); border-radius: var(--og-radius, 8px); background: var(--og-card, #fff); color: var(--og-foreground, #18181b); line-height: 1; cursor: pointer; text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
-.tenant-action svg, .tenant-action i { width: 1rem; height: 1rem; }
-.tenant-action:hover { border-color: var(--og-primary, #177248); background: color-mix(in srgb, var(--og-primary, #177248) 8%, transparent); color: var(--og-primary, #177248); }
-.tenant-action--danger { color: var(--og-destructive, #dc2626); }
-.tenant-action--danger:hover { border-color: var(--og-destructive, #dc2626); background: color-mix(in srgb, var(--og-destructive, #dc2626) 8%, transparent); color: var(--og-destructive, #dc2626); }
-.tenant-action:focus-visible { outline: 2px solid var(--og-ring, var(--og-primary, #177248)); outline-offset: 2px; }
-</style>
-<div class="row">
-    <div class="col-12">
-        <div class="box">
-            <div class="box-header">
-                <div class="row align-items-center g-2">
-                    <div class="col">
-                        <h3 class="box-title border-0 primary-color fw-bold">All Tenants</h3>
-                        <h6 class="box-subtitle text-muted">View and manage all tenants here.
-                        </h6>
-                    </div>
-                </div>
-            </div>
-            <div class="box-body">
-                <div class="table-responsive">
-                    <table class="table table-striped m-0" id="tenantsTable">
-                        <thead>
-                        <tr style="background-color: #f0f0f0;">
-                            <th>Tenant ID</th>
-                            <th>Company</th>
-                            <th>Domain</th>
-                            <th>Organization Code</th>
-                            <?php if (!is1Gov()) { // 1Gov: no subscriptions or packages ?><th>Package</th><?php } ?>
-                            <th>Total Users</th>
-                            <th>Created</th>
-                            <th>Last Activity</th>
-                            <th class="tenant-actions">Actions</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php foreach (($tenants ?? []) as $tenant): ?>
-                                <tr id="tenant-row-<?php echo $tenant['orgId']; ?>">
-                                <td><?php echo $tenant['orgId']; ?></td>
-                                <td><?php echo htmlentities(UsermanagementAdm::displayName($tenant['title'])); ?></td>
-                                <td>
-                                    <a href="<?php echo $tenant['tenant_url']; ?>" target="_blank">
-                                        <?php echo htmlentities($tenant['domain']); ?>
-                                    </a>
-                                </td>
-                                <td><?php echo $tenant['orgCode']; ?></td>
-                                <?php if (!is1Gov()) { ?>
-                                <td>
-                                    <?php
-                                        if (!empty($tenant['is_unmanaged'])) {
-                                            echo '<span class="badge bg-success">Unmanaged</span>';
-                                        } else {
-                                            echo !empty($tenant['package_name']) ? htmlentities($tenant['package_name']) : 'No active subscription';
-                                        }
-                                    ?>
-                                </td>
-                                <?php } ?>
-                                <td><?php echo $tenant['user_count']; ?></td>
-                                <td><?php echo Format::date($tenant['created_at'], 'datetime'); ?></td>
-                                <td>
-                                    <?php echo $tenant['last_activity'] ? Format::date($tenant['last_activity'], 'datetime') : 'Never'; ?>
-                                </td>
-                                <?php $tenantName = UsermanagementAdm::displayName($tenant['title']); ?>
-                                <td class="tenant-actions">
-                                    <div class="tenant-actions__group">
-                                        <a href="index.php?r=adm/multitenancy/details&amp;orgId=<?php echo (int)$tenant['orgId']; ?>"
-                                           class="tenant-action" title="View details" aria-label="View details of <?php echo htmlspecialchars($tenantName, ENT_QUOTES); ?>">
-                                            <i data-lucide="eye" aria-hidden="true"></i>
-                                        </a>
-                                        <!-- the name travels as data, never inside the onclick JavaScript (a quote in it broke the button) -->
-                                        <button type="button" class="tenant-action tenant-action--danger js-delete-tenant"
-                                                data-org-id="<?php echo (int)$tenant['orgId']; ?>" data-name="<?php echo htmlspecialchars($tenantName, ENT_QUOTES); ?>"
-                                                title="Delete tenant" aria-label="Delete <?php echo htmlspecialchars($tenantName, ENT_QUOTES); ?>">
-                                            <i data-lucide="trash-2" aria-hidden="true"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-
-        </div>
-
+<?php
+include_once __DIR__ . '/_ui.php';
+if (!isset($tenants) || !is_array($tenants)) { $tenants = []; }
+$oneGov = is1Gov(); // 1Gov: no subscriptions or packages
+$e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$since = date('Y-m-d H:i:s', strtotime('-30 days'));
+$totalUsers = array_sum(array_map(static fn ($t) => (int) ($t['user_count'] ?? 0), $tenants));
+$active30 = count(array_filter($tenants, static fn ($t) => !empty($t['last_activity']) && $t['last_activity'] >= $since));
+$subscribed = count(array_filter($tenants, static fn ($t) => !empty($t['package_name']) || !empty($t['is_unmanaged'])));
+?>
+<input type="hidden" id="tenants_authentic_request" value="<?php echo $e(\Util::getSignature()); ?>" />
+<div class="mt">
+  <header class="mt-page">
+    <div class="mt-page__title">
+      <h1>Tenant Management</h1>
+      <p>Every organisation on this platform, its users and activity.</p>
     </div>
+  </header>
+
+  <section class="mt-stats" aria-label="Summary">
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="building-2" aria-hidden="true"></i></span><div><div class="mt-stat__label">Tenants</div><div class="mt-stat__value"><?php echo number_format(count($tenants)); ?></div></div></div>
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="users" aria-hidden="true"></i></span><div><div class="mt-stat__label">Users across tenants</div><div class="mt-stat__value"><?php echo number_format($totalUsers); ?></div></div></div>
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="activity" aria-hidden="true"></i></span><div><div class="mt-stat__label">Active in last 30 days</div><div class="mt-stat__value"><?php echo number_format($active30); ?></div></div></div>
+    <?php if ($oneGov) { ?>
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="moon" aria-hidden="true"></i></span><div><div class="mt-stat__label">Never used</div><div class="mt-stat__value"><?php echo number_format(count(array_filter($tenants, static fn ($t) => empty($t['last_activity'])))); ?></div></div></div>
+    <?php } else { ?>
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="package-check" aria-hidden="true"></i></span><div><div class="mt-stat__label">With a subscription</div><div class="mt-stat__value"><?php echo number_format($subscribed); ?></div></div></div>
+    <?php } ?>
+  </section>
+
+  <section class="mt-card mt-card--flush" aria-labelledby="mt-tenants-title">
+    <div class="mt-toolbar">
+      <h2 id="mt-tenants-title" class="mt-h2" style="margin:0">All tenants</h2>
+      <label class="mt-search"><span class="visually-hidden">Search tenants</span><i data-lucide="search" aria-hidden="true"></i>
+        <input type="search" class="mt-input" id="mtTenantSearch" placeholder="Search by name, domain or code" autocomplete="off"></label>
+    </div>
+    <?php if (!$tenants) { ?>
+    <div class="mt-card__body"><p class="mt-empty mt-empty--lg"><i data-lucide="building-2" aria-hidden="true"></i>No tenants yet.</p></div>
+    <?php } else { ?>
+    <div class="mt-table-wrap">
+      <table class="mt-table" id="tenantsTable">
+        <thead>
+          <tr>
+            <th scope="col">Tenant</th>
+            <th scope="col">Domain</th>
+            <?php if (!$oneGov) { ?><th scope="col">Package</th><?php } ?>
+            <th scope="col" class="mt-num">Users</th>
+            <th scope="col">Created</th>
+            <th scope="col">Last activity</th>
+            <th scope="col" class="mt-col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($tenants as $tenant) { $tenantName = UsermanagementAdm::displayName($tenant['title']); ?>
+          <tr id="tenant-row-<?php echo (int) $tenant['orgId']; ?>" data-search="<?php echo $e(mb_strtolower($tenantName . ' ' . $tenant['domain'] . ' ' . $tenant['orgCode'] . ' ' . $tenant['orgId'])); ?>">
+            <td><a class="mt-strong" href="index.php?r=adm/multitenancy/details&amp;orgId=<?php echo (int) $tenant['orgId']; ?>" style="color:inherit"><?php echo $e($tenantName); ?></a>
+              <div class="mt-muted"><?php echo $e($tenant['orgCode']); ?> · ID <?php echo (int) $tenant['orgId']; ?></div></td>
+            <td><a href="<?php echo $e($tenant['tenant_url']); ?>" target="_blank" rel="noopener"><?php echo $e($tenant['domain']); ?></a></td>
+            <?php if (!$oneGov) { ?>
+            <td><?php if (!empty($tenant['is_unmanaged'])) { ?><span class="mt-badge mt-badge--info">Unmanaged</span><?php } elseif (!empty($tenant['package_name'])) { ?><span class="mt-badge mt-badge--success"><?php echo $e($tenant['package_name']); ?></span><?php } else { ?><span class="mt-badge">No subscription</span><?php } ?></td>
+            <?php } ?>
+            <td class="mt-num"><?php echo number_format((int) $tenant['user_count']); ?></td>
+            <td class="mt-nowrap"><?php echo $e(Format::date($tenant['created_at'], 'date')); ?></td>
+            <td class="mt-nowrap"><?php echo $tenant['last_activity'] ? $e(Format::date($tenant['last_activity'], 'datetime')) : '<span class="mt-muted">Never</span>'; ?></td>
+            <td class="mt-col-actions">
+              <div class="mt-actions">
+                <a href="index.php?r=adm/multitenancy/details&amp;orgId=<?php echo (int) $tenant['orgId']; ?>" class="mt-icon-btn" title="View details" aria-label="View details of <?php echo $e($tenantName); ?>"><i data-lucide="eye" aria-hidden="true"></i></a>
+                <!-- the name travels as data, never inside the onclick JavaScript (a quote in it broke the button) -->
+                <button type="button" class="mt-icon-btn mt-icon-btn--danger js-delete-tenant" data-org-id="<?php echo (int) $tenant['orgId']; ?>" data-name="<?php echo $e($tenantName); ?>" title="Delete tenant" aria-label="Delete <?php echo $e($tenantName); ?>"><i data-lucide="trash-2" aria-hidden="true"></i></button>
+              </div>
+            </td>
+          </tr>
+        <?php } ?>
+          <tr id="mtTenantNoMatch" hidden><td colspan="<?php echo $oneGov ? 6 : 7; ?>"><p class="mt-empty">No tenants match your search.</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <?php } ?>
+  </section>
 </div>
 <script>
+    (function () {
+        var box = document.getElementById('mtTenantSearch');
+        if (!box) { return; }
+        box.addEventListener('input', function () {
+            var q = box.value.trim().toLowerCase(), shown = 0;
+            document.querySelectorAll('#tenantsTable tbody tr[data-search]').forEach(function (tr) {
+                var hit = !q || tr.dataset.search.indexOf(q) !== -1; tr.hidden = !hit; if (hit) { shown++; }
+            });
+            document.getElementById('mtTenantNoMatch').hidden = shown > 0;
+        });
+    })();
     // the tenant name goes into dialog HTML: escape it
     function escTenant(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
     document.addEventListener('click', function (e) {
@@ -120,8 +114,7 @@
                </div>`,
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
+            confirmButtonColor: getComputedStyle(document.querySelector('.mt')).getPropertyValue('--mt-danger').trim() || '#dc2626',
             confirmButtonText: 'Yes, delete it!',
             cancelButtonText: 'Cancel',
             focusCancel: true,
@@ -199,4 +192,5 @@
                 });
             });
     }
+    if (window.lucide) { window.lucide.createIcons(); }
 </script>

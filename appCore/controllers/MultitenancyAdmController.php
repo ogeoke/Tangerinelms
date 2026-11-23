@@ -757,12 +757,12 @@ class MultitenancyAdmController extends AdmController
             Util::jump_to('index.php?r=adm/multitenancy/tenants');
         }
 
-        if (is1Gov()) { // no subscriptions or plugin access there; activity, admins and audit instead
-            $this->render('tenant_details_1gov', ['tenant' => $tenantDetails, 'insights' => $this->model->getTenantInsights($orgId)]);
+        $view = ['tenant' => $tenantDetails, 'insights' => $this->model->getTenantInsights($orgId)];
+        if (is1Gov()) { // no subscriptions or plugin access there
+            $this->render('tenant_details', $view);
             return;
         }
-        $this->render('tenant_details', [
-            'tenant' => $tenantDetails,
+        $this->render('tenant_details', $view + [
             'availablePlugins' => $this->model->getAvailablePlugins([], false, false),
             'tenantPackagePlugins' => $this->model->getTenantPackagePlugins($orgId),
             'tenantExtraPlugins' => $this->model->getTenantExtraPlugins($orgId),

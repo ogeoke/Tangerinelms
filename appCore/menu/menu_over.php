@@ -352,6 +352,13 @@ function multitenancyMenu()
     }
 
 
+    $subscriptionIcons = [
+        'adm/multitenancy/packages' => 'layers',
+        'adm/multitenancy/subscriptions' => 'repeat',
+        'adm/multitenancy/transactions' => 'receipt',
+        'adm/multitenancy/settings' => 'credit-card',
+        'adm/multitenancy/tenant_plugins' => 'plug',
+    ];
     $isMenuActive = false;
     $multitenancyMenuHtml = '';
 
@@ -375,7 +382,7 @@ function multitenancyMenu()
         $multitenancyMenuHtml .= '
       <li' . $activeClass . '>
         <a href="index.php?r=' . $url . '">
-          <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
+          <i data-lucide="' . ($subscriptionIcons[$url] ?? 'circle') . '" aria-hidden="true"></i>
           <span>' . $label . '</span>
         </a>
       </li>';

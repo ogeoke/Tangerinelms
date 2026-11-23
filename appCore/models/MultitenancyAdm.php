@@ -1505,7 +1505,7 @@ class MultitenancyAdm extends Model
     }
 
     /**
-     * 1Gov details page extras: learning activity, admins and sub-nodes, 1Gov sign-ins, and recent audit events.
+     * Tenant details page extras: learning activity, admins and sub-nodes, 1Gov sign-ins, and recent audit events.
      */
     public function getTenantInsights(int $orgId): array
     {
@@ -1521,9 +1521,19 @@ class MultitenancyAdm extends Model
 
         $sso = $one("SELECT COUNT(*) AS sso_users, MAX(lastenter) AS last_sso FROM core_user WHERE tenant_id = " . $orgId . " AND onegov_id IS NOT NULL AND onegov_id <> ''");
 
-        $admins = $all("SELECT idst, userid, firstname, lastname, email, onegov_permission FROM core_user
-            WHERE tenant_id = " . $orgId . " AND onegov_permission IN ('Administrator', 'Super Administrator', 'Designated Super Administrator')
-            ORDER BY onegov_permission DESC, firstname, lastname");
+        if (is1Gov()) { // the role each user last signed in with through 1Gov
+            $admins = $all("SELECT idst, userid, firstname, lastname, email, onegov_permission AS role FROM core_user
+                WHERE tenant_id = " . $orgId . " AND onegov_permission IN ('Administrator', 'Super Administrator', 'Designated Super Administrator')
+                ORDER BY onegov_permission DESC, firstname, lastname");
+        } else { // the platform's admin levels
+            $admins = $all("SELECT u.idst, u.userid, u.firstname, u.lastname, u.email,
+                    CASE WHEN g.groupid = '" . ADMIN_GROUP_GODADMIN . "' THEN 'Super Administrator' ELSE 'Administrator' END AS role
+                FROM core_user u
+                JOIN core_group_members m ON m.idstMember = u.idst
+                JOIN core_group g ON g.idst = m.idst AND g.groupid IN ('" . ADMIN_GROUP_GODADMIN . "', '" . ADMIN_GROUP_ADMIN . "')
+                WHERE u.tenant_id = " . $orgId . "
+                ORDER BY role DESC, u.firstname, u.lastname");
+        }
 
         $base = $one("SELECT path FROM core_org_chart_tree WHERE idOrg = " . $orgId);
         $subNodes = empty($base['path']) ? 0 : (int) ($one("SELECT COUNT(*) AS n FROM core_org_chart_tree WHERE path LIKE '" . sql_escape_string($base['path']) . "/%'")['n'] ?? 0);

@@ -69,6 +69,11 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
   background: #ef4444;
   animation: proctorpro-pulse 1.2s infinite;
 }
+/* no camera bubble (camera not proctored): a compact card, the name over "Recording" and the violation count */
+.proctorpro-hud:not(:has(video)) { gap: 0; padding: .55rem .9rem; border-radius: 12px; line-height: 1.35; }
+.proctorpro-hud:not(:has(video)) > div { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .85rem; row-gap: .1rem; }
+.proctorpro-hud:not(:has(video)) strong, .proctorpro-hud:not(:has(video)) .proctorpro-break-btn { grid-column: 1 / -1; }
+.proctorpro-hud:not(:has(video)) .proctorpro-count { color: rgb(255 255 255 / .75); }
 @keyframes proctorpro-pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .proctorpro-rec::before { animation: none; } }
 
@@ -111,6 +116,7 @@ html.proctorpro-embedded footer { display: none !important; }
 /* the id outranks the theme's !important sidebar offsets */
 html.proctorpro-embedded #content-container.content-wrapper { margin-left: 0 !important; }
 html.proctorpro-embedded body { padding-bottom: 96px; }
+.proctorpro-start-error { margin: .75rem 0; padding: .75rem 1rem; border: 1px solid #fca5a5; border-left: 4px solid #dc2626; border-radius: 8px; background: #fef2f2; color: #7f1d1d; }
 .proctorpro-outside-msg { padding: 2rem 16px; text-align: center; font-size: 1.1rem; }
 
 

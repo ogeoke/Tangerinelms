@@ -220,6 +220,29 @@ final class ProctorPro
         return $session ?: null;
     }
 
+    /** Why activeSessionForTrack() found no session, for the error log (the learner sees one generic message). */
+    public static function gateRefusalReason(int $idTrack, int $idUser, string $token): string
+    {
+        if ($token === '') {
+            return 'no pp_token in the request';
+        }
+        if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+            return 'malformed pp_token';
+        }
+        $s = sql_fetch_assoc(sql_query("SELECT id, id_track, id_user, status, end_reason, last_heartbeat_at FROM proctorpro_session WHERE token = '$token'"));
+        if (!$s) {
+            return 'no session has this token';
+        }
+        if ((int) $s['id_track'] !== $idTrack || (int) $s['id_user'] !== $idUser) {
+            return "session {$s['id']} is for track {$s['id_track']} / user {$s['id_user']}, the page for track $idTrack / user $idUser";
+        }
+        if ($s['status'] !== 'active') {
+            return "session {$s['id']} is {$s['status']} ({$s['end_reason']})";
+        }
+
+        return "session {$s['id']} last heartbeat {$s['last_heartbeat_at']}, now " . self::now() . ' (' . date_default_timezone_get() . '), limit ' . self::GATE_HEARTBEAT_SEC . ' s';
+    }
+
     /** Identity enrolled by the first session of this attempt, so a resumed attempt is locked to the same face. */
     public static function firstEmbedding(int $idTrack): ?array
     {
@@ -246,7 +269,9 @@ final class ProctorPro
 
         sql_query("INSERT INTO proctorpro_session (id_track, id_user, id_test, token, storage_dir, status, detectors, reference_embedding, started_at, last_heartbeat_at, violation_count, risk_score, merge_attempts, checks)
             VALUES ($idTrack, $idUser, $idTest, '$token', '$dir', 'active', '$csv', $embeddingSql, '$now', '$now', 0, 0, 0, $checksSql)");
-        $session = self::findSession((int) sql_insert_id());
+        // by its unique token, not sql_insert_id(): on SQL Server that is @@IDENTITY, the last identity made on the
+        // connection in any table, which can name another session (whose token the test pages would then be refused with)
+        $session = sql_fetch_assoc(sql_query("SELECT * FROM proctorpro_session WHERE token = '$token'")) ?: null;
         if (!$session) {
             throw new \RuntimeException('Could not create the proctoring session');
         }

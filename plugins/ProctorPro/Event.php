@@ -52,6 +52,8 @@ Events::listen('lms.test.play.starting', static function ($event): void {
     }
     $token = strtolower((string) \Tangerine365\lib\Get::req('pp_token', DOTY_ALPHANUM, ''));
     if (ProctorPro::activeSessionForTrack((int) $event->getArgument('id_track'), (int) $event->getArgument('id_user'), $token) === null) {
+        error_log('ProctorPro: test page refused (test ' . (int) $event->getArgument('id_test') . '): '
+            . ProctorPro::gateRefusalReason((int) $event->getArgument('id_track'), (int) $event->getArgument('id_user'), $token));
         $event->setArgument('allow', false);
         $event->setArgument('message', 'This test is proctored. Start it from the test introduction page so the proctoring checks can run.');
 

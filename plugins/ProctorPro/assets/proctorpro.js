@@ -23,6 +23,7 @@
   // common virtual camera / microphone drivers (a renamed device still gets through)
   var VIRTUAL_DEVICE = /virtual|\bobs\b|manycam|snap camera|xsplit|droidcam|epoccam|iriun|camtwist|\bndi\b|vb-audio|voicemeeter|blackhole|loopback|soundflower/i; // whole words: OBSBOT webcams are real
   var FRAME = 'proctorpro-exam';
+  var START_REFUSED_KEY = 'proctorpro-start-refused';
 
   var MESSAGES = {
     TAB_HIDDEN: 'You left the exam tab. Stay on the exam page.',
@@ -80,6 +81,20 @@
   }
 
   // --------------------------------------------------------------- intro gate
+
+  // the room left after the server refused to start the exam (see onFrameLoad)
+  (function () {
+    var refused = false;
+    try { refused = sessionStorage.getItem(START_REFUSED_KEY) === '1'; sessionStorage.removeItem(START_REFUSED_KEY); } catch (e) { /* storage blocked */ }
+    if (!refused) return;
+    var note = document.createElement('p');
+    note.className = 'proctorpro-start-error';
+    note.setAttribute('role', 'alert');
+    note.textContent = 'The exam could not start: the proctoring server did not accept the session. Please try again; if this happens again, contact your administrator.';
+    var intro = document.getElementById('proctorpro-intro');
+    intro.insertBefore(note, intro.querySelector('.proctorpro-rules'));
+    note.scrollIntoView({ block: 'center' });
+  })();
 
   document.getElementById('proctorpro-consent').addEventListener('change', function () {
     this.closest('.form-check').classList.remove('proctorpro-required');
@@ -536,7 +551,15 @@
       if (S.frame.contentWindow.location.href === 'about:blank') return;
       inExam = !!S.frame.contentWindow.ProctorProBridge;
     } catch (e) { /* left the site */ }
-    if (inExam || !S.active) return;
+    if (inExam) { S.examSeen = true; return; }
+    if (!S.active) return;
+    if (!S.examSeen) {
+      // the server refused the very first test page: the exam never started. Leave the room and say so on the
+      // intro page, rather than leaving the learner inside the room's frame on an error page.
+      S.startRefused = true;
+      finish('error');
+      return;
+    }
     finish(S.autoSubmitting ? 'auto_submitted' : (S.reason || 'left_exam'));
   }
 
@@ -959,6 +982,11 @@
       if (navigator.clipboard) navigator.clipboard.writeText('').catch(function () {}); // may need focus; best effort
       window.removeEventListener('beforeunload', guardUnload);
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      if (S.startRefused) {
+        try { sessionStorage.setItem(START_REFUSED_KEY, '1'); } catch (e) { /* storage blocked: the page still reloads */ }
+        window.location.reload(); // the intro page, with the message below
+        return;
+      }
       S.room.querySelector('.proctorpro-hud').remove();
       S.room.querySelector('.proctorpro-block').hidden = true;
       document.documentElement.classList.add('proctorpro-finished');

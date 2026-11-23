@@ -2,7 +2,7 @@
     {% if course.courseBoxEnabled %}
         {% if course.edition_exists %}
             <a class="forma-button course-box__cta__button" style="border-radius: 0" title="{{ course.name }}"
-               href="{{ config.url.base }}"
+               href="{{ Get_currentSiteUrl() }}"
                rel="{{ course.rel }}">
                 <span class="forma-button__label">{{ Lang_translate('_LOGIN', 'login') }} <i data-lucide="arrow-right" style="margin-left: 5px;"></i></span>
             </a>

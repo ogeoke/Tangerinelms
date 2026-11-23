@@ -819,109 +819,71 @@ class PlayTestManagement
     /**
      * @return int return in seconds the time spended in the test by the user
      */
+    /**
+     * Seconds the learner has spent in the test. Each page row keeps the time of its finished visits in
+     * `accumulated`; an open visit (display_to NULL) counts from display_from until now.
+     */
     public function userTimeInTheTest()
     {
-        $time_accumulated = 0;
-
-        $query_time = "
-        SELECT display_from, display_to, COALESCE(accumulated, 0) AS accumulated
-        FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
-        WHERE idTrack = '" . $this->id_track . "'";
-
-        $re_time = sql_query($query_time);
-
-        if (!sql_num_rows($re_time)) {
-            return $time_accumulated;
-        }
-
-         while (list($from, $to, $accumulated) = sql_fetch_row($re_time)) {
-             $from_ts = $from ? strtotime($from) : 0;
-             $to_ts = $to ? strtotime($to) : null;
-
-             if ($to_ts !== null) {
-                 $time_accumulated += abs($to_ts - $from_ts);
-             }
-
-             $time_accumulated += $accumulated;
-         }
-
-        return $time_accumulated;
+        return $this->timeSpent('');
     }
 
+    /** Seconds the learner has spent on one page (time per question), counted like userTimeInTheTest(). */
     public function userTimeInThePage($page)
     {
-        $time_accumulated = 0;
-
-        $query_time = "
-        SELECT display_from, display_to, COALESCE(accumulated, 0) AS accumulated
-        FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
-        WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
-
-        $re_time = sql_query($query_time);
-
-        if (!sql_num_rows($re_time)) {
-            return $time_accumulated;
-        }
-
-        [$from, $to, $accumulated] = sql_fetch_row($re_time);
-
-        $from_ts = $from ? strtotime($from) : 0;
-        $to_ts = $to ? strtotime($to) : null;
-
-        if ($to_ts !== null) {
-            $time_accumulated += abs($to_ts - $from_ts);
-        }
-
-        $time_accumulated += $accumulated;
-
-        return $time_accumulated;
+        return $this->timeSpent(" AND page = '" . (int) $page . "'");
     }
 
+    private function timeSpent(string $pageFilter): int
+    {
+        $re_time = sql_query("
+        SELECT display_from, display_to, COALESCE(accumulated, 0) AS accumulated
+        FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
+        WHERE idTrack = '" . (int) $this->id_track . "'" . $pageFilter);
+
+        $total = 0;
+        while (list($from, $to, $accumulated) = sql_fetch_row($re_time)) {
+            $from_ts = $from ? strtotime($from) : time();
+            $to_ts = $to ? strtotime($to) : time();
+            $total += max(0, $to_ts - $from_ts) + (int) $accumulated;
+        }
+
+        return $total;
+    }
+
+    /**
+     * Start (or keep) the visit of a page. A reload while the page is open changes nothing; coming back to
+     * a page adds its last visit to `accumulated` and starts a new one. (Before, a reload stored the open time
+     * in `accumulated` as well, so it was counted twice once the page was left.)
+     */
     public function updateTrackForPage($page)
     {
         $now = date('Y-m-d H:i:s');
+        $where = "WHERE idTrack = '" . (int) $this->id_track . "' AND page = '" . (int) $page . "'";
 
-        $query_time = "
+        $re_time = sql_query('
         SELECT display_from, display_to, COALESCE(accumulated, 0) AS accumulated
-        FROM " . $GLOBALS['prefix_lms'] . "_testtrack_page
-        WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
-
-        $re_time = sql_query($query_time);
+        FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_page $where");
 
         if (!sql_num_rows($re_time)) {
-            $query_track = '
+            sql_query('
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testtrack_page
-			( idTrack, page, display_from, display_to ) VALUES (
-				'" . $this->id_track . "',
-				'" . $page . "',
-				'" . $now . "',
-				NULL )";
+			( idTrack, page, display_from, display_to, accumulated ) VALUES (
+				'" . (int) $this->id_track . "', '" . (int) $page . "', '" . $now . "', NULL, 0 )");
 
-            sql_query($query_track);
-        } else {
-            $time_accumulated = 0;
-            [$from, $to, $accumulated] = sql_fetch_row($re_time);
-
-            $from_ts = $from ? strtotime($from) : 0;
-            $to_ts = $to ? strtotime($to) : null;
-
-            if ($to == null) {
-                $time_accumulated = time() - $from_ts;
-                $to = null;
-            } else {
-                $time_accumulated = abs($to_ts - $from_ts) + $accumulated;
-                $from = $now;
-                $to = null;
-            }
-
-            $query_track = '
-			UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack_page
-			SET display_from = '" . $from . "',
-				display_to = " . ($to === null ? 'NULL' : "'" . $to . "'") . ",
-				accumulated = '" . $time_accumulated . "'
-			WHERE idTrack = '" . $this->id_track . "' AND page = '" . $page . "'";
-            sql_query($query_track);
+            return;
         }
+
+        [$from, $to, $accumulated] = sql_fetch_row($re_time);
+        if (empty($to)) {
+            return; // still open: the visit continues
+        }
+
+        $accumulated = (int) $accumulated + max(0, strtotime($to) - ($from ? strtotime($from) : strtotime($to)));
+        sql_query('
+		UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack_page
+		SET display_from = '" . $now . "', display_to = NULL, accumulated = '" . $accumulated . "'
+		$where");
     }
 
     public function closeTrackPageSession($page)

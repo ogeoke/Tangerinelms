@@ -118,6 +118,13 @@
     if (supported()) openWizard(null, true);
   });
 
+  // the face models are large and slow on a busy server: fetch them while the learner reads the rules,
+  // so the face step does not wait for the download (later visits load them from the browser's cache)
+  if (needsFace) {
+    var preloadFaces = function () { loadHuman().catch(function () { /* the face step retries and reports it */ }); };
+    if (window.requestIdleCallback) window.requestIdleCallback(preloadFaces, { timeout: 3000 }); else setTimeout(preloadFaces, 1500);
+  }
+
   // appeal against a reviewed session (learner's review results on the intro page)
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-appeal]');
@@ -289,10 +296,12 @@
     })();
   }
 
+  /** Face recognition (~10 MB of models), loaded once per page; Human keeps the models in IndexedDB for later visits. */
   function loadHuman() {
     if (S.human) return Promise.resolve(S.human);
-    S.say('Loading face recognition…');
-    return new Promise(function (resolve, reject) {
+    if (S.say) S.say('Loading face recognition…');
+    if (S.humanLoading) return S.humanLoading; // the intro page may already be fetching it
+    S.humanLoading = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = C.assets + 'vendor/human/human.js';
       s.onload = resolve;
@@ -314,7 +323,11 @@
         gesture: { enabled: false }, segmentation: { enabled: false }
       });
       return human.load().then(function () { S.human = human; return human; });
+    }).catch(function (err) {
+      S.humanLoading = null; // so the face step can try again
+      throw err;
     });
+    return S.humanLoading;
   }
 
   /** Faces whose detection confidence is at least minBox (0.5 for people in front of the camera). */

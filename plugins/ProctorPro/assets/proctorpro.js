@@ -342,6 +342,7 @@
 
   /** A 20-second camera recording of the room, desk and floor, uploaded once the session starts. */
   function roomScan() {
+    if (!live(S.camera)) return enableCamera().then(roomScan);
     return new Promise(function (resolve, reject) {
       var type = recordingType();
       var rec = new MediaRecorder(S.camera, { mimeType: type.mime, videoBitsPerSecond: 600000 });
@@ -416,11 +417,35 @@
 
   // ------------------------------------------------------------------- start
 
+  /** True when the stream exists and none of its tracks has ended. */
+  function live(stream) {
+    return !!stream && stream.getTracks().length > 0 && stream.getTracks().every(function (t) { return t.readyState === 'live'; });
+  }
+
+  /**
+   * The screen share or the camera can end between its setup step and the start (Chrome's "Stop sharing" bar,
+   * a camera taken by another app or unplugged). A recorder cannot start on an ended stream ("There was an error
+   * starting the MediaRecorder"), so get them again first: this still runs inside the Start click, which the
+   * screen-share prompt needs.
+   */
+  function ensureStreams() {
+    var ready = Promise.resolve();
+    if (needsCamera && !live(S.camera)) {
+      ready = ready.then(function () { S.say('The camera stopped. Reconnecting it…'); return enableCamera(); });
+    }
+    if (has('screen') && !live(S.screen)) {
+      ready = ready.then(function () { S.say('Screen sharing stopped. Share your entire screen again.'); return shareScreen(); });
+    }
+    return ready;
+  }
+
   function start(submitter) {
-    S.say('Starting…');
-    return api('start', {
-      idTrack: C.idTrack, embedding: S.reference, reference: S.referenceJpeg,
-      id_image: S.idImage, id_similarity: S.idSimilarity, room_scan: !!S.roomScan
+    return ensureStreams().then(function () {
+      S.say('Starting…');
+      return api('start', {
+        idTrack: C.idTrack, embedding: S.reference, reference: S.referenceJpeg,
+        id_image: S.idImage, id_similarity: S.idSimilarity, room_scan: !!S.roomScan
+      });
     }).then(function (res) {
       S.sessionId = res.session_id;
       S.token = res.token;
@@ -633,7 +658,13 @@
       }
     };
     rec.done = new Promise(function (resolve) { rec.onstop = resolve; });
-    rec.start(CHUNK_MS);
+    try {
+      rec.start(CHUNK_MS);
+    } catch (err) {
+      throw new Error(kind === 'screen'
+        ? 'Screen recording could not start (' + err.name + '). Share your entire screen again, then try again.'
+        : 'Camera recording could not start (' + err.name + '). Reconnect your camera, then try again.');
+    }
     S.recorders[kind] = rec;
   }
 

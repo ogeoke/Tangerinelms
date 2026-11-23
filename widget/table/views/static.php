@@ -4,11 +4,10 @@
 $actions_below = trim((string) (is_array($rel_actions) ? ($rel_actions[1] ?? '') : $rel_actions)) !== '';
 ?>
 <?php if (!empty($rel_actions) && (!$actions_below || is_array($rel_actions))) { ?>
-<div class="table-container-over">
+<div class="table-container-over"<?php echo $actions_below ? ' hidden' : ''; ?>>
 	<div class="table-actions"<?php echo $actions_below ? ' hidden aria-hidden="true"' : ''; ?>>
 		<?php echo is_array($rel_actions) ? $rel_actions[0] : '' . $rel_actions; ?>
 	</div>
-	<div id="<?php echo $id; ?>_pag_over"></div>
 	<div class="nofloat"></div>
 </div>
 <?php } ?>

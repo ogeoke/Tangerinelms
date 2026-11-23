@@ -1203,6 +1203,47 @@ function saveAndExit($object_test, $id_param)
     $GLOBALS['page']->add('</div>', 'content');
 }
 
+/** Styles of the test result card (showResult), scoped to .test-result; colours follow the 1Gov tokens or the brand colour. */
+function testResultStyles()
+{
+    return '<style>
+.test-result { --tr-primary: var(--og-primary, var(--color-primary, #177248)); --tr-fg: var(--og-foreground, #18181b); --tr-muted: var(--og-muted, #f4f4f5); --tr-muted-fg: var(--og-muted-foreground, #71717a); --tr-border: var(--og-border, #e4e4e7); --tr-card: var(--og-card, #fff); --tr-tone: var(--tr-primary); padding: 1.75rem !important; border: 1px solid var(--tr-border); border-radius: 16px; background: var(--tr-card) !important; box-shadow: 0 1px 2px rgb(0 0 0 / .04); color: var(--tr-fg); }
+.test-result--failed { --tr-tone: var(--og-destructive, #dc2626); }
+.test-result--pending { --tr-tone: var(--og-warning, #d97706); }
+.test-result__head { display: flex; gap: 1rem; align-items: flex-start; }
+.test-result__icon { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: color-mix(in srgb, var(--tr-tone) 12%, transparent); color: var(--tr-tone); }
+.test-result__icon svg { width: 1.75rem; height: 1.75rem; }
+.test-result__eyebrow { margin: 0; color: var(--tr-muted-fg); font-size: .8125rem; }
+.test-result__title { margin: .125rem 0 .25rem; color: var(--tr-tone); font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+.test-result__text { margin: 0; color: var(--tr-muted-fg); font-size: .9375rem; }
+.test-result__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin: 1.5rem 0 0; }
+.test-result__stat { padding: .875rem 1rem; border: 1px solid var(--tr-border); border-radius: 12px; background: var(--tr-muted); }
+.test-result__stat dt { margin: 0 0 .25rem; color: var(--tr-muted-fg); font-size: .75rem; font-weight: 500; }
+.test-result__stat dd { margin: 0; font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
+.test-result__stat small { color: var(--tr-muted-fg); font-size: .8125rem; font-weight: 500; }
+.test-result__table { width: 100%; margin: 1.5rem 0 0; border-collapse: collapse; font-size: .875rem; }
+.test-result__table caption { padding: 0 0 .5rem; caption-side: top; color: var(--tr-fg); font-weight: 600; text-align: left; }
+.test-result__table th { padding: .5rem .75rem; border-bottom: 1px solid var(--tr-border); background: var(--tr-muted); color: var(--tr-muted-fg); font-size: .75rem; font-weight: 500; text-align: left; }
+.test-result__table td { padding: .625rem .75rem; border-bottom: 1px solid var(--tr-border); }
+.test-result__table .number { text-align: right; }
+.test-result__chart { margin-top: 1.5rem; }
+.test-result__feedback { margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1px solid color-mix(in srgb, var(--tr-tone) 25%, var(--tr-border)); border-left: 4px solid var(--tr-tone); border-radius: 12px; background: color-mix(in srgb, var(--tr-tone) 6%, var(--tr-card)); }
+.test-result__feedback h3 { display: flex; gap: .5rem; align-items: center; margin: 0 0 .5rem; color: var(--tr-fg); font-size: .9375rem; font-weight: 600; }
+.test-result__feedback h3 svg { width: 1.125rem; height: 1.125rem; color: var(--tr-tone); }
+.test-result__feedback-body { color: var(--tr-fg); font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
+.test-result__feedback-body > :first-child { margin-top: 0; } .test-result__feedback-body > :last-child { margin-bottom: 0; }
+.test-result__feedback-body p, .test-result__feedback-body ul, .test-result__feedback-body ol { margin: 0 0 .75rem; }
+.test-result__feedback-body img, .test-result__feedback-body video, .test-result__feedback-body iframe { max-width: 100%; height: auto; border-radius: 8px; }
+.test-result__feedback-body table { max-width: 100%; }
+.test-result__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--tr-border); }
+.test-result__actions form { margin: 0; }
+.test-result__actions [name="review"] { border: 1px solid var(--tr-border) !important; background: var(--tr-card) !important; color: var(--tr-fg) !important; }
+.test-result__actions [name="review"]:hover { background: var(--tr-muted) !important; }
+html[data-theme="dark"] .test-result, body.dark-skin .test-result { --tr-fg: var(--og-foreground, #f4f4f5); --tr-muted: var(--og-muted, #27272a); --tr-muted-fg: var(--og-muted-foreground, #a1a1aa); --tr-border: var(--og-border, #3f3f46); --tr-card: var(--og-card, #18181b); }
+@media (max-width: 560px) { .test-result { padding: 1.25rem !important; } .test-result__actions { justify-content: stretch; } .test-result__actions form, .test-result__actions button { width: 100%; } }
+</style>';
+}
+
 function showResult($object_test, $id_param)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
@@ -1383,14 +1424,28 @@ function showResult($object_test, $id_param)
     $asrule->loadJs();
     // --
 
+    // the outcome card: passed, not passed, or waiting for a teacher to grade some answers
+    $resultTone = $next_status == 'failed' ? 'failed' : ($num_manual != 0 ? 'pending' : 'passed');
+    $resultHeading = ['failed' => $lang->def('_TEST_FAILED'), 'pending' => 'Submitted, awaiting grading', 'passed' => 'Passed'][$resultTone];
+    $resultText = [
+        'failed' => 'You did not reach the pass mark for this test.',
+        'pending' => 'Some of your answers are graded by a teacher. Your final result will appear once they are.',
+        'passed' => 'Well done, you passed this test.',
+    ][$resultTone];
+    $resultIcon = ['failed' => 'circle-x', 'pending' => 'clock', 'passed' => 'circle-check'][$resultTone];
+    // display only: a title typed in lower case ("test") reads better capitalised
+    $resultTitle = (string) $test_info['title'];
+    $resultTitle = mb_strtoupper(mb_substr($resultTitle, 0, 1)) . mb_substr($resultTitle, 1);
     $GLOBALS['page']->add(
-    // getTitleArea($lang->def('_TITLE').' : '.$test_info['title'], 'test', $lang->def('_TEST_INFO'))
-        getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
-        . '<div class="std_block">'
-        . ($next_status == 'failed'
-            ? '<b>' . $lang->def('_TEST_FAILED') . '</b>'
-            : $lang->def('_TEST_COMPLETED'))
-        . '<br />', 'content');
+        getTitleArea($resultTitle, 'test', $lang->def('_TEST_INFO'))
+        . testResultStyles()
+        . '<div class="std_block test-result test-result--' . $resultTone . '">'
+        . '<div class="test-result__head">'
+        . '<span class="test-result__icon" aria-hidden="true"><i data-lucide="' . $resultIcon . '"></i></span>'
+        . '<div><p class="test-result__eyebrow">Test result</p>'
+        . '<h2 class="test-result__title">' . $resultHeading . '</h2>'
+        . '<p class="test-result__text">' . $resultText . '</p></div>'
+        . '</div>', 'content');
 
     if ($next_status != 'failed') {
         $event = [
@@ -1509,24 +1564,30 @@ function showResult($object_test, $id_param)
 	FROM ' . $GLOBALS['prefix_lms'] . "_testtrack
 	WHERE idTrack = '" . (int) $id_track . "'"));
 
+    // score tiles (only when the test shows the score): score, pass mark, points still to be graded
+    $resultStats = [];
     if ($test_info['show_score'] && $test_info['point_type'] != '1') {
-        $GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . ($point_do + $bonus_score) . ' / ' . $max_score . '<br />', 'content');
-        //$GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . ($point_do + $bonus_score) . ' / 100<br />', 'content');
-        if ($num_manual != 0 && $score_status != 'valid') {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_MANUAL_SCORE') . '</span> ' . $manual_score . ' ' . $lang->def('_TEST_SCORES') . '<br />', 'content');
-        }
+        $resultStats[] = ['Your score', ($point_do + $bonus_score) . ' <small>/ ' . $max_score . '</small>'];
         if ($test_info['point_required'] != 0) {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_REQUIREDSCORE_RESULT') . '</span> ' . $test_info['point_required'] . '<br />', 'content');
+            $resultStats[] = ['Pass mark', $test_info['point_required']];
+        }
+        if ($num_manual != 0 && $score_status != 'valid') {
+            $resultStats[] = ['Still to be graded', 'up to ' . $manual_score . ' <small>' . $lang->def('_TEST_SCORES') . '</small>'];
         }
     }
     if ($test_info['show_score'] && $test_info['point_type'] == '1') {
-        $GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . $save_score . ' %' . '<br />', 'content');
-        if ($num_manual != 0) {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_MANUAL_SCORE') . '</span> ' . $manual_score . ' ' . $lang->def('_TEST_SCORES') . '<br />', 'content');
+        $resultStats[] = ['Your score', $save_score . '<small>%</small>'];
+        if ($test_info['point_required'] != 0) {
+            $resultStats[] = ['Pass mark', $test_info['point_required'] . '<small>%</small>'];
         }
+        if ($num_manual != 0) {
+            $resultStats[] = ['Still to be graded', 'up to ' . $manual_score . ' <small>' . $lang->def('_TEST_SCORES') . '</small>'];
+        }
+    }
+    if ($resultStats) {
+        $GLOBALS['page']->add('<dl class="test-result__stats">' . implode('', array_map(static function ($stat) {
+            return '<div class="test-result__stat"><dt>' . $stat[0] . '</dt><dd>' . $stat[1] . '</dd></div>';
+        }, $resultStats)) . '</dl>', 'content');
     }
     if ($test_info['show_score_cat']) {
         /*
@@ -1566,13 +1627,12 @@ function showResult($object_test, $id_param)
         }
 
         if (sql_num_rows($re_category)) {
-            $categorytable = '<br />'
-                . '<table summary="' . $lang->def('_TEST_CATEGORY_SCORE') . '" class="category_score">'
+            $categorytable = '<table summary="' . $lang->def('_TEST_CATEGORY_SCORE') . '" class="category_score test-result__table">'
                 . '<caption>' . $lang->def('_TEST_CATEGORY_SCORE') . '</caption>'
                 . '<thead>'
                 . '<tr>'
                 . '<th>' . $lang->def('_TEST_QUEST_CATEGORY') . '</th>'
-                . '<th class="number">' . $lang->def('_TEST_QUEST_NUMBER') . '</th'
+                . '<th class="number">' . $lang->def('_TEST_QUEST_NUMBER') . '</th>'
                 . '<th class="number">' . $lang->def('_TEST_TOTAL_SCORE') . '</th>'
                 . '</tr>'
                 . '</thead>'
@@ -1616,8 +1676,6 @@ function showResult($object_test, $id_param)
             $GLOBALS['page']->add($eventResult['scoreCategoryTable'], 'content');
         }
     }
-    $GLOBALS['page']->add('<br /><br />', 'content');
-
     //--- if chart visualization enabled, then show it ---------------------------
 
     require_once _base_ . '/lib/lib.json.php';
@@ -1642,68 +1700,48 @@ function showResult($object_test, $id_param)
     }
 
     if ($chart_options->use_charts && $chart_options->show_chart == 'course') {
-        cout('<div class="align-center">', 'content');
+        cout('<div class="align-center test-result__chart">', 'content');
         $chart = new Test_Charts($test_info['idTest'], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $chart->render($chart_options->selected_chart, true);
-        cout('</div><br /><br />', 'content');
+        cout('</div>', 'content');
     }
 
     //--- end show chart ---------------------------------------------------------
 
     if ($feedback_txt) {
-        cout('<p>' . $feedback_txt . '</p><br />', 'content');
+        // the test's feedback for this score (assessment rules): rich text from the editor, kept as it is
+        cout('<section class="test-result__feedback" aria-labelledby="test-result-feedback">'
+            . '<h3 id="test-result-feedback"><i data-lucide="message-square-text" aria-hidden="true"></i>Feedback</h3>'
+            . '<div class="test-result__feedback-body">' . $feedback_txt . '</div></section>', 'content');
     }
 
+    // the same rules as before for offering the review of the answers, in one place
     $points = $point_do + $bonus_score;
-    if ($test_info['show_solution'] == 2 && $points >= $test_info['point_required']) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
-            . Form::getHidden('next_step', 'next_step', 'test_review')
-            . Form::getHidden('id_test', 'id_test', $id_test)
-            . Form::getHidden('id_param', 'id_param', $id_param)
-            . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getHidden('idTrack', 'idTrack', $id_track)
-            . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
-            . Form::closeForm(), 'content');
-    } elseif ($test_info['show_doanswer'] == 2 && $points >= $test_info['point_required']) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
-            . Form::getHidden('next_step', 'next_step', 'test_review')
-            . Form::getHidden('id_test', 'id_test', $id_test)
-            . Form::getHidden('id_param', 'id_param', $id_param)
-            . Form::getHidden('back_url', 'back_url', $url_coded)
-            . Form::getHidden('idTrack', 'idTrack', $id_track)
-            . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
-            . Form::closeForm(), 'content');
-    } elseif ($test_info['show_doanswer'] == 1) {
-        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
-                . Form::getHidden('next_step', 'next_step', 'test_review')
-                . Form::getHidden('id_test', 'id_test', $id_test)
-                . Form::getHidden('id_param', 'id_param', $id_param)
-                . Form::getHidden('back_url', 'back_url', $url_coded)
-                . Form::getHidden('idTrack', 'idTrack', $id_track)
-                . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
-                . Form::closeForm(), 'content');
-    } elseif ($test_info['show_solution'] != 2 && $test_info['show_doanswer'] != 2) {
-        if ($test_info['show_solution'] || $test_info['show_doanswer']) {
-            $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play','mb-3')
-                . Form::getHidden('next_step', 'next_step', 'test_review')
-                . Form::getHidden('id_test', 'id_test', $id_test)
-                . Form::getHidden('id_param', 'id_param', $id_param)
-                . Form::getHidden('back_url', 'back_url', $url_coded)
-                . Form::getHidden('idTrack', 'idTrack', $id_track)
-                . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'))
-                . Form::closeForm(), 'content');
-        }
-    }
+    $passedPoints = $points >= $test_info['point_required'];
+    $canReview = ($test_info['show_solution'] == 2 && $passedPoints)
+        || ($test_info['show_doanswer'] == 2 && $passedPoints)
+        || $test_info['show_doanswer'] == 1
+        || ($test_info['show_solution'] != 2 && $test_info['show_doanswer'] != 2 && ($test_info['show_solution'] || $test_info['show_doanswer']));
 
     if(isMobileAppRequest()){
         $GLOBALS['page']->add('<p class="mobile-test-end">You can now close this window</p>', 'content');
     }
 
-    $GLOBALS['page']->add(Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url),'mb-3')
-        . '<div class="align_right">'
-        . Form::getButton('end_test', 'end_test', $lang->def('_TEST_END_BACKTOLESSON'))
-        . '</div>'
+    $GLOBALS['page']->add('<div class="test-result__actions">', 'content');
+    if ($canReview) {
+        $GLOBALS['page']->add(Form::openForm('test_show', 'index.php?modname=test&amp;op=play')
+            . Form::getHidden('next_step', 'next_step', 'test_review')
+            . Form::getHidden('id_test', 'id_test', $id_test)
+            . Form::getHidden('id_param', 'id_param', $id_param)
+            . Form::getHidden('back_url', 'back_url', $url_coded)
+            . Form::getHidden('idTrack', 'idTrack', $id_track)
+            . Form::getButton('review', 'review', $lang->def('_TEST_REVIEW_ANSWER'), 'forma-button forma-button--light')
+            . Form::closeForm(), 'content');
+    }
+    $GLOBALS['page']->add(Form::openForm('test_end', Util::str_replace_once('&', '&amp;', $object_test->back_url))
+        . Form::getButton('end_test', 'end_test', 'Back to the course', 'forma-button')
         . Form::closeForm(), 'content');
+    $GLOBALS['page']->add('</div>', 'content');
 
     $GLOBALS['page']->add('</div>', 'content');
 }

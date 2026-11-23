@@ -725,15 +725,44 @@ body.og-ui .onegov-quick-actions {
   margin-left: 0.75rem;
 }
 
+body.og-ui .onegov-quick-actions,
 body.og-ui .onegov-quick-actions > .btn {
-  display: inline-flex;
+  flex: none;
+}
+
+body.og-ui .onegov-quick-actions > .btn {
+  display: inline-flex !important; /* `.show` sets display: block !important when the menu is open */
   align-items: center;
+  justify-content: center;
   gap: 0.375rem;
   height: var(--og-control-h);
+  white-space: nowrap;
 }
 
 body.og-ui .onegov-quick-actions > .btn::after {
   display: none;
+}
+
+/* No focus or pressed effect, and a fixed 1px border so the label does not move on click.
+ * style/base.css sets `.dropdown-toggle:hover { border-style: none !important }`, and bootstrap
+ * adds an outline on :focus and a background on `.btn.show` (open). Hover keeps the 1gov accent. */
+body.og-ui .onegov-quick-actions > .btn,
+body.og-ui .onegov-quick-actions > .btn:hover,
+body.og-ui .onegov-quick-actions > .btn:focus,
+body.og-ui .onegov-quick-actions > .btn:focus-visible,
+body.og-ui .onegov-quick-actions > .btn:active,
+body.og-ui .onegov-quick-actions > .btn.show {
+  border-style: solid !important;
+  border-width: 1px !important;
+  border-color: var(--og-input) !important;
+  background-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+body.og-ui .onegov-quick-actions > .btn:hover {
+  background-color: var(--og-accent) !important;
+  color: var(--og-accent-foreground) !important;
 }
 
 body.og-ui .onegov-quick-actions .dropdown-item {
@@ -741,6 +770,17 @@ body.og-ui .onegov-quick-actions .dropdown-item {
   align-items: center;
   gap: 0.5rem;
   width: 100%;
+}
+
+/* The menu opens 4px below the button. style_override.css moves every open .dropdown-menu down by
+ * translate(0, 42px) !important, so the transform is reset here as well. */
+body.og-ui .onegov-quick-actions > .dropdown-menu {
+  top: 100% !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 0 !important;
+  margin-top: 0.25rem !important;
+  transform: none !important;
 }
 
 body.og-ui .onegov-quick-actions svg {

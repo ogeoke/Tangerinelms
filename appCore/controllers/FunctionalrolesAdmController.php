@@ -70,7 +70,7 @@ class FunctionalrolesAdmController extends AdmController
     public function showTask()
     {
         if (!$this->permissions['view']) {
-            echo 'You can\'t access.';
+            accessDenied();
 
             return;
         }

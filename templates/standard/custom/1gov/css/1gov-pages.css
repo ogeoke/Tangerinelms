@@ -6119,7 +6119,9 @@ body.og-ui .og-loedit #forma-uploader .fd-middle-wrapper span:first-child { font
 body.og-ui .og-loedit #forma-uploader .fd-middle-wrapper span:last-child { font-size: var(--og-text-xs); }
 
 /* The user selector (multiuserselector: course enrolment, Manage access, ...): tabs, toolbar and table in the 1Gov look */
-body.og-ui #multiuserselector_tab .nav-pills { display: inline-flex; gap: 2px; margin: 0 0 1rem; padding: 3px; border-radius: var(--og-radius); background: var(--og-muted); }
+/* !important: style_override.css clears padding, gap and margin of every .tabs-wrapper ul.nav-pills, which left the active pill touching the track */
+body.og-ui #multiuserselector_tab .nav-pills { display: inline-flex !important; gap: 2px !important; margin: 1rem 1.25rem .75rem !important; /* inset like the card content below */ padding: 3px !important; border-radius: var(--og-radius); background: var(--og-muted); }
+body.og-ui #multiuserselector_tab .nav-pills[hidden] { display: none !important; }
 body.og-ui #multiuserselector_tab .nav-pills > li > a { padding: .4375rem 1rem; border-radius: calc(var(--og-radius) - 2px); color: var(--og-muted-foreground); font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
 body.og-ui #multiuserselector_tab .nav-pills > li.active > a,
 body.og-ui #multiuserselector_tab .nav-pills > li > a.active { background: var(--og-primary) !important; color: var(--og-primary-foreground, #fff) !important; }

@@ -34,7 +34,7 @@ class CoursestatsLmsController extends LmsController
         $can_view = checkPerm('view', true, 'coursestats');
         if (!$can_view) {
             http_response_code(403);
-            exit("You can't access");
+            accessDenied();
         }
         $this->permissions = [
             'view' => $can_view,

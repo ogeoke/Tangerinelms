@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 function showgrade($return=false)
@@ -477,7 +477,7 @@ function user_test_report($idUser, $idTest, $id_track)
     global $test_title;
 
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-        exit("You can't access");
+        accessDenied();
     }
     $lang = Tangerine365Language::createInstance('gradebook', 'lms');
     $idTrack = $id_track;

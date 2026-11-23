@@ -107,7 +107,7 @@ class RequestHandler
             foreach ($ids as $id) {
                 if (!$this->idInTenant($kind, $id)) {
                     http_response_code(403);
-                    exit("You can't access");
+                    accessDenied();
                 }
             }
         }
@@ -117,6 +117,10 @@ class RequestHandler
     {
         switch ($kind) {
             case 'user': // an active, pending or deleted user
+                if (isBaseSuperAdmin()) {
+                    return true; // User Management lists every tenant's users to the base Super Administrator
+                }
+
                 return isTenantAccessible('%adm_user', 'idst', $id)
                     && isTenantAccessible('%adm_user_temp', 'idst', $id)
                     && isTenantAccessible('%adm_deleted_user', 'idst', $id);
@@ -161,7 +165,7 @@ class RequestHandler
 
                 if ($this->isBlockedAnonymous() || is1GovDisabledModule($mvc_name)) {
                     http_response_code(403);
-                    exit("You can't access");
+                    accessDenied();
                 }
 
                 $this->guardTenantCourse();

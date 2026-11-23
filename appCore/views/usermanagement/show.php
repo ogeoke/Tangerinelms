@@ -48,7 +48,7 @@ $titles = [
       . '</a>';
   }
 
-  if(isSuperAdmin()) {
+  if (isSuperAdmin() && !is1Gov()) { // 1Gov: no LDAP accounts, sign-in is 1Gov SSO
       $_other_links .= '<a class="me-20" '
           . 'href="index.php?r=' . $this->link . '/reset_ldap_passwords" '
           . 'title="Reset all LDAP user passwords to \'ldap\'" '
@@ -69,7 +69,7 @@ $titles = [
  */
   if ($permissions['view_org']) {
     $languages = [
-      '_ROOT' => Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
+      '_ROOT' => UsermanagementAdm::displayName(Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'))),
       '_YES' => Lang::t('_CONFIRM', 'organization_chart'),
       '_NO' => Lang::t('_UNDO', 'organization_chart'),
       '_LOADING' => Lang::t('_LOADING', 'standard'),
@@ -218,7 +218,7 @@ $titles = [
     $columns_arr[] = ['key' => 'lastname', 'label' => Lang::t('_LASTNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     $columns_arr[] = ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     $columns_arr[] = ['key' => 'is_ldap', 'label' => 'User Type', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
-    if (isCloudInstance() && isSuperAdmin()) {
+    if (isCloudInstance() && isBaseSuperAdmin()) { // the data is filled for the base Super Administrator only
         $columns_arr[] = ['key' => 'tenant_name', 'label' => 'Organization', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     }
     for ($i = 0; $i < $num_var_fields; ++$i) {
@@ -243,7 +243,7 @@ $titles = [
 
     if ($permissions['add_user']) {
       $languages = [
-        '_ROOT' => Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
+        '_ROOT' => UsermanagementAdm::displayName(Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'))),
         '_LOADING' => Lang::t('_LOADING', 'standard'),
       ];
 
@@ -289,7 +289,7 @@ $titles = [
       . '</span>';
 
     $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'suspend_locked', 'mod', 'del'];
-    if (isCloudInstance() && isSuperAdmin()) {
+    if (isCloudInstance() && isBaseSuperAdmin()) {
         $arr_fields[] = 'tenant_name';
     }
     for ($i = 0; $i < $num_var_fields; ++$i) {

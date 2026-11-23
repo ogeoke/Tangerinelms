@@ -27,7 +27,7 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
         if ($return_value) {
             return false;
         }
-        exit("You can't access");
+        accessDenied();
     }
 
     switch ($mode) {
@@ -88,7 +88,7 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
     } elseif ($return_value) {
         return false;
     } else {
-        exit("You can't access" . $role);
+        accessDenied();
     }
 }
 
@@ -124,7 +124,7 @@ function checkPermForCourse($mode, $id_course, $return_value = false, $use_mod_n
         if ($return_value) {
             return false;
         } else {
-            exit("You can't access");
+            accessDenied();
         }
     }
 }
@@ -137,6 +137,6 @@ function checkRole($roleid, $return_value = true)
     if ($return_value) {
         return false;
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }

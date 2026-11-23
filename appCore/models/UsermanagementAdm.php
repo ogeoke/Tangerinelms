@@ -408,7 +408,7 @@ class UsermanagementAdm extends Model implements Accessible
                 }
                 $query .= ' WHERE (1 = 1'
                     //." WHERE u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN ( ".implode(",", $id_groups)." )  "// )
-                    . (isSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false))
+                    . (isBaseSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false))
                     . $queryUserFilter_1
                     . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
@@ -899,7 +899,7 @@ class UsermanagementAdm extends Model implements Accessible
                 )";
             }
         }
-        $filtered_query .= (isSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false));
+        $filtered_query .= (isBaseSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false));
         $filtered_query .= $userStatusFilter ;
         $res = sql_query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);
@@ -1025,7 +1025,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         // same tenant scope as getUsersList(), so "all pages" never selects users the list does not show
-        $query .= (isSuperAdmin() ? '' : getTenantQuery('%adm_user', 'u', 'tenant_id', false));
+        $query .= (isBaseSuperAdmin() ? '' : getTenantQuery('%adm_user', 'u', 'tenant_id', false));
 
         switch ($learning_filter) {
             case 'course':
@@ -1528,6 +1528,39 @@ class UsermanagementAdm extends Model implements Accessible
 
     //------------------------------------------------------------------------------
 
+    /** A node or organization name as shown: first letter in capitals. The stored name is left as it is. */
+    public static function displayName($name): string
+    {
+        $name = (string)$name;
+
+        return $name === '' ? '' : mb_strtoupper(mb_substr($name, 0, 1)) . mb_substr($name, 1);
+    }
+
+    /**
+     * The org chart nodes the current admin may see in the trees, or null for every node. An admin below godadmin
+     * sees the nodes of their admin profile; a tenant's Super Administrator only their tenant's branch. Only the
+     * base Super Administrator (or a designated one, in the platform scope) sees every tenant.
+     */
+    public function visibleOrgTree(): ?array
+    {
+        if ($this->getUserLevel() != ADMIN_GROUP_GODADMIN) {
+            return $this->_getAdminOrgTree();
+        }
+        if (!isCloudInstance() || isBaseSuperAdmin()) {
+            return null;
+        }
+
+        $tenant = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getTenantId();
+        $ids = [];
+        $res = $tenant > 0 ? sql_query('SELECT c.idOrg FROM %adm_org_chart_tree AS c JOIN %adm_org_chart_tree AS t ON t.idOrg = ' . $tenant
+            . ' WHERE c.iLeft >= t.iLeft AND c.iRight <= t.iRight') : false;
+        while ($res && ($row = sql_fetch_row($res))) {
+            $ids[] = (int)$row[0];
+        }
+
+        return $ids;
+    }
+
     public function _getAdminOrgTree($idst = false)
     {
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
@@ -1613,12 +1646,8 @@ class UsermanagementAdm extends Model implements Accessible
     public function getOrgChartNodes($id_node, $recursive = false, $language = false, $userFilter = false)
     {
         $is_subadmin = false;
-        if ($userFilter) {
-            $userlevelid = $this->getUserLevel();
-            if ($userlevelid != ADMIN_GROUP_GODADMIN) {
-                $orgTree = $this->_getAdminOrgTree();
-                $is_subadmin = true;
-            }
+        if ($userFilter && ($orgTree = $this->visibleOrgTree()) !== null) {
+            $is_subadmin = true; // an admin's own nodes, or a tenant Super Administrator's tenant branch
         }
 
         $lang_code = ($language == false ? Lang::get() : $language);
@@ -1644,20 +1673,20 @@ class UsermanagementAdm extends Model implements Accessible
                 } else {
                     if ($is_forbidden) {
                         //forbidden, but with visible valid subnodes: show it
-                        $label = $code_label . $translation;
+                        $label = $code_label . self::displayName($translation);
                         $is_leaf = false;
                         $count = $count_subnodes;
                         $style = 'disabled';
                     } else {
                         //not forbidden, check as normal
-                        $label = $code_label . $translation; //end(explode('/', $path));
+                        $label = $code_label . self::displayName($translation); //end(explode('/', $path));
                         $is_leaf = !$has_visible_subnodes;
                         $count = $count_subnodes;
                         $style = false;
                     }
                 }
             } else {
-                $label = $code_label . $translation; //end(explode('/', $path));
+                $label = $code_label . self::displayName($translation); //end(explode('/', $path));
                 $is_leaf = ($right - $left) == 1;
                 $count = (int)(($right - $left - 1) / 2);
                 $style = false;
@@ -1677,14 +1706,8 @@ class UsermanagementAdm extends Model implements Accessible
         $results = [];
 
         $is_subadmin = false;
-        if ($userFilter) {
-            $userlevelid = $this->getUserLevel();
-            if ($userlevelid != ADMIN_GROUP_GODADMIN) {
-                //if (!checkPerm('mod_org', true, 'usermanagement')){
-                $orgTree = $this->_getAdminOrgTree();
-                $is_subadmin = true;
-                //}
-            }
+        if ($userFilter && ($orgTree = $this->visibleOrgTree()) !== null) {
+            $is_subadmin = true; // an admin's own nodes, or a tenant Super Administrator's tenant branch
         }
 
         $folders = $this->getOpenedFolders($idOrg);
@@ -1721,14 +1744,14 @@ class UsermanagementAdm extends Model implements Accessible
                     } else {
                         if ($is_forbidden) {
                             //forbidden, but with visible valid subnodes: show it
-                            $label = $code_label . $translation;
+                            $label = $code_label . self::displayName($translation);
                             $is_leaf = false;
                             $count = $count_subnodes;
                             $node_options = [];
                             $style = 'disabled';
                         } else {
                             //not forbidden, check as normal
-                            $label = $code_label . $translation; //end(explode('/', $path));
+                            $label = $code_label . self::displayName($translation); //end(explode('/', $path));
                             $is_leaf = !$has_visible_subnodes;
                             $count_subnodes = $count_subnodes;
                             $node_options = [];
@@ -1737,7 +1760,7 @@ class UsermanagementAdm extends Model implements Accessible
                     }
                 } else {
                     $is_leaf = ($right - $left) == 1;
-                    $label = $code_label . $translation;
+                    $label = $code_label . self::displayName($translation);
                     $node_options = []; //getNodeOptions($id_org, $is_leaf);
                     $count_subnodes = (int)(($right - $left - 1) / 2);
                     $style = false;
@@ -2664,18 +2687,103 @@ class UsermanagementAdm extends Model implements Accessible
     /*
      * assign users to a branch of the orgchart
      */
-    public function assignUsers($idOrg, $users)
+    /** Users a tenant admin selected but could not add, at the last assignUsers() call: they belong to another tenant. */
+    public int $lastSkippedUsers = 0;
+
+    /** The tenant (orgId) an org chart node belongs to; null for the root and main-site nodes, and outside the cloud. */
+    public function nodeTenant(int $idOrg): ?int
     {
+        if (!isCloudInstance() || $idOrg <= 0) {
+            return null;
+        }
+        $tenant = (int)TenantContext::getTenantIdFromOrgTree($idOrg);
+
+        return $tenant > 0 && TenantContext::getTenantByOrgId($tenant) ? $tenant : null;
+    }
+
+    /**
+     * The current admin may put users in this node (assign, create, import): the base Super Administrator any node,
+     * anyone else only the nodes of their own tenant (main-site nodes for a main-site admin). Always true outside the cloud.
+     */
+    public function mayUseNode(int $idOrg): bool
+    {
+        return !isCloudInstance() || isBaseSuperAdmin() || $this->nodeTenant($idOrg) === (getCurrentTenantId() ?: null);
+    }
+
+    /**
+     * Who may join a node, on cloud installs. A tenant admin adds only users of their own tenant, and only to their
+     * tenant's nodes; the base Super Administrator may also bring users from another tenant (or from the main site)
+     * into a tenant's node, which moves them to that tenant once confirmed (see moveUsersToNodeTenant()). On 1Gov nobody
+     * does: users only join nodes of their own organization (main-site users only main-site nodes), whoever assigns them.
+     *
+     * @return array{allowed: bool, tenant: ?int, users: int[], moves: int[], skipped: int[]}
+     *   users: the whole selection as users; moves: new members the base Super Administrator would move;
+     *   skipped: new members a tenant admin may not add
+     */
+    public function checkNodeAssignment(int $idOrg, array $selection): array
+    {
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
+        $acl->include_suspended = true;
+        $users = array_values(array_unique(array_map('intval', $acl->getUsersFromMixedIdst($selection))));
+        $check = ['allowed' => true, 'tenant' => null, 'users' => $users, 'moves' => [], 'skipped' => []];
+        if (!isCloudInstance() || !sql_column_exists('core_user', 'tenant_id')) {
+            return $check;
+        }
+
+        $tenant = $this->nodeTenant($idOrg);
+        $check['tenant'] = $tenant;
+        $baseSuperAdmin = isBaseSuperAdmin();
+        if (!$this->mayUseNode($idOrg)) {
+            $check['allowed'] = false; // a tenant admin never assigns to another tenant's nodes
+
+            return $check;
+        }
+        // 1Gov: users never change organization through a node (1Gov SSO decides it), not even by the base Super
+        // Administrator; elsewhere the base Super Administrator may move them, after confirming
+        $mayMove = $baseSuperAdmin && !is1Gov();
+        if ($mayMove && $tenant === null) {
+            return $check; // a main-site node: nobody is moved
+        }
+
+        $members = array_map('intval', $acl->getGroupUMembers($acl->getGroupSt('/oc_' . $idOrg)));
+        $new = array_diff($users, $members);
+        $foreign = [];
+        if (!empty($new)) {
+            $res = sql_query('SELECT idst FROM core_user WHERE idst IN (' . implode(',', $new) . ')'
+                . ($tenant === null ? ' AND tenant_id IS NOT NULL' : ' AND (tenant_id IS NULL OR tenant_id <> ' . $tenant . ')'));
+            while ($res && ($row = sql_fetch_row($res))) {
+                $foreign[] = (int)$row[0];
+            }
+        }
+        $check[$mayMove ? 'moves' : 'skipped'] = $foreign;
+
+        return $check;
+    }
+
+    /**
+     * @param bool $confirmedMoves the base Super Administrator confirmed moving users of another tenant into the node's
+     *                             tenant; without it those users are left out, as are users a tenant admin may not add
+     */
+    public function assignUsers($idOrg, $users, bool $confirmedMoves = false)
+    {
+        $this->lastSkippedUsers = 0;
+        $check = $this->checkNodeAssignment((int)$idOrg, (array)$users);
+        if (!$check['allowed']) {
+            return false;
+        }
+        $blocked = array_merge($check['skipped'], $confirmedMoves ? [] : $check['moves']);
+        $this->lastSkippedUsers = count($check['skipped']);
+
         $acl = \Tangerine365\lib\Tangerine365::getAclManager();;
         $acl->include_suspended = true;
         $groupidst = $acl->getGroupSt('/oc_' . (int)$idOrg); //get group idst from group table
         $groupdesc = $acl->getGroupSt('/ocd_' . (int)$idOrg); //get descendants' group idst from group table
         $old_users = $acl->getGroupUMembers($groupidst); //users already assigned to the group
-        $users = $acl->getUsersFromMixedIdst($users);
+        $users = $check['users'];
         $common = array_intersect($users, $old_users); //search common users by intersection
-        $users_to_add = array_diff($users, $common); //users to add
-        if (is1Gov() && isBaseSuperAdmin()) {
-            // 1Gov: assigning a user to a node of another tenant moves them to that tenant
+        $users_to_add = array_diff($users, $common, $blocked); //users to add
+        if (isCloudInstance() && isBaseSuperAdmin() && !is1Gov() && $confirmedMoves) { // never on 1Gov
+            // assigning a user to a node of another tenant moves them to that tenant (confirmed by the Super Administrator)
             $users_to_add = $this->moveUsersToNodeTenant((int)$idOrg, $users_to_add);
         }
         $users_to_rem = array_diff($old_users, $common); //users to remove
@@ -2712,20 +2820,32 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         $acl = \Tangerine365\lib\Tangerine365::getAclManager();
-        $res = sql_query('SELECT idst, userid FROM core_user WHERE idst IN (' . implode(',', $idsts) . ')'
+        $res = sql_query('SELECT idst, userid, tenant_id FROM core_user WHERE idst IN (' . implode(',', $idsts) . ')'
             . ' AND (tenant_id IS NULL OR tenant_id <> ' . (int)$tenantOrg . ')');
         while ($res && ($row = sql_fetch_assoc($res))) {
             $idst = (int)$row['idst'];
-            // "/username" or "/OTHERCODE/username" -> "/CODE/username"
-            $parts = explode('/', trim((string)$row['userid'], '/'));
-            $newUserid = '/' . $orgCode . '/' . end($parts);
-            $taken = sql_query("SELECT idst FROM core_user WHERE userid = '" . sql_escape_string($newUserid) . "' AND idst <> " . $idst);
-            if ($taken && sql_fetch_row($taken)) {
+            $newUserid = $this->movedUserid((string)$row['userid'], $orgCode);
+            if ($this->useridTaken($newUserid, $idst)) {
                 $idsts = array_diff($idsts, [$idst]);
                 continue;
             }
+            $previousNodes = $this->userNodeNames($idst);
 
             sql_query("UPDATE core_user SET tenant_id = " . (int)$tenantOrg . ", userid = '" . sql_escape_string($newUserid) . "' WHERE idst = " . $idst);
+            \Tangerine365\lib\Audit\AuditLog::record('User Moved to Another Tenant', [
+                'summary' => 'User moved to ' . $this->nodeLabel((int)$tenantOrg) . ' by assigning them to a node',
+                'event_type' => 'user.tenant_moved',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', $idst, $acl->relativeId($newUserid)),
+                'context' => [
+                    'Previous Organization' => $row['tenant_id'] ? $this->nodeLabel((int)$row['tenant_id']) : 'Main site',
+                    'Previous Nodes' => implode(', ', $previousNodes),
+                    'Previous Username' => ltrim((string)$row['userid'], '/'),
+                    'New Organization' => $this->nodeLabel((int)$tenantOrg),
+                    'New Node' => $this->nodeLabel($idOrg),
+                    'New Username' => ltrim($newUserid, '/'),
+                ],
+            ]);
             $groups = sql_query('SELECT DISTINCT gm.idst FROM core_group_members gm'
                 . ' JOIN core_org_chart_tree t ON (t.idst_oc = gm.idst OR t.idst_ocd = gm.idst)'
                 . ' WHERE gm.idstMember = ' . $idst . ' AND t.idOrg <> 0'
@@ -2740,6 +2860,80 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         return array_values($idsts);
+    }
+
+    /**
+     * What moving these users into the node's tenant would do, for the Super Administrator to confirm: each user's
+     * current organization, nodes and username, the new username, and whether that username is already taken
+     * (such a user is not moved).
+     *
+     * @return array{node: string, organization: string, users: array<int, array<string, mixed>>}
+     */
+    public function describeMoves(int $idOrg, array $idsts): array
+    {
+        $tenantOrg = (int)TenantContext::getTenantIdFromOrgTree($idOrg);
+        $orgCode = (string)(TenantContext::getTenantByOrgId($tenantOrg)['orgCode'] ?? '');
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
+        $out = ['node' => $this->nodeLabel($idOrg), 'organization' => $this->nodeLabel($tenantOrg), 'users' => []];
+        $idsts = array_values(array_filter(array_map('intval', $idsts)));
+        if (empty($idsts)) {
+            return $out;
+        }
+
+        $res = sql_query('SELECT idst, userid, firstname, lastname, email, tenant_id FROM core_user WHERE idst IN (' . implode(',', $idsts) . ') ORDER BY lastname, firstname');
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $idst = (int)$row['idst'];
+            $newUserid = $this->movedUserid((string)$row['userid'], $orgCode);
+            $out['users'][] = [
+                'idst' => $idst,
+                'name' => trim($row['firstname'] . ' ' . $row['lastname']),
+                'email' => (string)$row['email'],
+                'username' => ltrim((string)$row['userid'], '/'),
+                'organization' => $row['tenant_id'] ? $this->nodeLabel((int)$row['tenant_id']) : 'Main site',
+                'nodes' => $this->userNodeNames($idst),
+                'new_username' => ltrim($newUserid, '/'), // with the organization code: that is what changes
+                'taken' => $this->useridTaken($newUserid, $idst),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** "/username" or "/OTHERCODE/username" -> "/CODE/username" */
+    private function movedUserid(string $userid, string $orgCode): string
+    {
+        $parts = explode('/', trim($userid, '/'));
+
+        return '/' . $orgCode . '/' . end($parts);
+    }
+
+    private function useridTaken(string $userid, int $idst): bool
+    {
+        $taken = sql_query("SELECT idst FROM core_user WHERE userid = '" . sql_escape_string($userid) . "' AND idst <> " . $idst);
+
+        return $taken && sql_fetch_row($taken);
+    }
+
+    /** "[CODE] Name" of an org chart node, as the tree shows it. */
+    private function nodeLabel(int $idOrg): string
+    {
+        $res = sql_query('SELECT code FROM core_org_chart_tree WHERE idOrg = ' . $idOrg);
+        $code = $res ? (string)(sql_fetch_row($res)[0] ?? '') : '';
+
+        return ($code !== '' ? '[' . $code . '] ' : '') . self::displayName(strip_tags((string)$this->getFolderTranslation($idOrg, Lang::get())));
+    }
+
+    /** The org chart nodes the user is assigned to, as labels. */
+    private function userNodeNames(int $idst): array
+    {
+        $names = [];
+        $res = sql_query('SELECT t.idOrg FROM core_group_members gm JOIN core_org_chart_tree t ON t.idst_oc = gm.idst'
+            . ' WHERE gm.idstMember = ' . $idst . ' AND t.idOrg <> 0 ORDER BY t.iLeft');
+        while ($res && ($row = sql_fetch_row($res))) {
+            $names[] = $this->nodeLabel((int)$row[0]);
+        }
+
+        return $names;
     }
 
     /** Same tenant admin setup as a 1Gov sign-in (OneGovAuthService::importUser): node, groups and admin profile on the tenant. */

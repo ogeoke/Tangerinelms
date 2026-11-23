@@ -1,142 +1,73 @@
 <?php
-/**
- * Tenant Plugin Controls Page
- * Allows tenants to manage which plugins are active for their subscription
- */
+/* Plugin Controls, tenant admin: switch off plugins of the tenant's package that it doesn't want running. */
+include_once __DIR__ . '/_ui.php';
+$e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$currentTenant = $currentTenant ?? getCurrentTenantData();
+$tenantDisabledPlugins = (array) ($tenantDisabledPlugins ?? []);
+$requiredPlugins = method_exists($model, 'getRequiredPackagePlugins') ? $model->getRequiredPackagePlugins() : [];
+$day = static fn ($d) => !empty($d) ? date('j M Y', strtotime($d)) : '–';
+$status = $activePackage['status'] ?? 'active';
 ?>
-
-<div class="content-header">
-    <?php $currentTenant = $currentTenant ?? getCurrentTenantData(); ?>
-</div>
-
-<div class="row">
-    <div class="col-12">
-        <div class="box">
-            <div class="box-header">
-                <div class="row align-items-center g-2">
-                    <div class="col">
-                        <h3 class="box-title border-0 primary-color fw-bold">Plugin Controls</h3>
-                        <h6 class="box-subtitle text-muted">Manage which plugins are active for your subscription</h6>
-                    </div>
-                </div>
-            </div>
-            <div class="box-body">
-                <?php if (!empty($package)): ?>
-                    <?php if (!empty($activePackage)): ?>
-                        <div class="subscription-details mb-4 p-3 border rounded bg-light">
-                            <h6 class="text-success mb-3">Active Subscription</h6>
-
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="mb-2 d-flex justify-content-between">
-                                        <span><strong>Package:</strong></span>
-                                        <span><?= htmlspecialchars($package['name']) ?></span>
-                                    </div>
-
-                                    <div class="mb-2 d-flex justify-content-between">
-                                        <span><strong>Started:</strong></span>
-                                        <span><?= date('F j, Y', strtotime($activePackage['start_date'] ?? '')) ?></span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="mb-2 d-flex justify-content-between">
-                                        <span><strong>Expires:</strong></span>
-                                        <span><?= date('F j, Y', strtotime($activePackage['end_date'] ?? '')) ?></span>
-                                    </div>
-
-                                    <div class="d-flex justify-content-between">
-                                        <span><strong>Status:</strong></span>
-                                        <span class="badge bg-<?= ($activePackage['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?>">
-                            <?= ucfirst($activePackage['status'] ?? 'active') ?>
-                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php if (!empty($availablePlugins)): ?>
-                        <div class="tenant-plugin-controls p-3 border rounded bg-white">
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                                <h5 class="text-primary mb-0">
-                                    <i data-lucide="plug" class="me-2"></i>Manage Plugins
-                                </h5>
-                                <span class="badge bg-info">Applies only to this tenant</span>
-                            </div>
-
-                            <p class="text-muted mb-4">
-                                <i data-lucide="info" class="me-2"></i>
-                                Disable any plugins you do not want active for this tenant. Disabled plugins remain part of the subscription but will not run here.
-                            </p>
-
-                            <form method="post" action="index.php?r=adm/multitenancy/save_tenant_plugins">
-                                <input type="hidden" name="authentic_request" value="<?php echo \Util::getSignature(); ?>">
-                                <input type="hidden" name="package_id" value="<?php echo (int)$package['id']; ?>">
-
-                                <div class="row">
-                                    <?php $requiredPlugins = method_exists($model, 'getRequiredPackagePlugins') ? $model->getRequiredPackagePlugins() : []; ?>
-                                    <?php foreach ($availablePlugins as $pluginKey => $pluginLabel): ?>
-                                        <?php if (in_array($pluginKey, $requiredPlugins, true)) { continue; } ?>
-                                        <div class="col-md-6 col-lg-4 mb-3">
-                                            <div class="form-check d-flex align-items-center p-2 border rounded bg-light">
-                                                <input type="checkbox"
-                                                       class="form-check-input filled-in"
-                                                       id="disable_plugin_<?php echo htmlspecialchars($pluginKey, ENT_QUOTES); ?>"
-                                                       name="disabled_plugins[]"
-                                                       value="<?php echo htmlspecialchars($pluginKey, ENT_QUOTES); ?>"
-                                                    <?php echo in_array($pluginKey, $tenantDisabledPlugins, true) ? 'checked' : ''; ?>>
-                                                <label class="form-check-label ms-2 mb-0 flex-grow-1" for="disable_plugin_<?php echo htmlspecialchars($pluginKey, ENT_QUOTES); ?>">
-                                                    <span class="d-block fw-500">
-                                                        <?php echo htmlspecialchars($pluginLabel); ?>
-                                                    </span>
-                                                    <small class="text-muted d-block">
-                                                        Click to disable for this tenant
-                                                    </small>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    <?php endforeach; ?>
-                                </div>
-
-                                <div class="mt-4 pt-3 border-top">
-                                    <button type="submit" class="forma-button forma-button-v1">
-                                        <i data-lucide="save" class="me-2"></i>Save Plugin Preferences
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    <?php else: ?>
-                        <div class="alert alert-info" role="alert">
-                            <i data-lucide="info" class="me-2"></i>
-                            <strong>No plugins available</strong> for your current subscription package.
-                        </div>
-                    <?php endif; ?>
-                <?php else: ?>
-                    <div class="alert alert-warning" role="alert">
-                        <i data-lucide="triangle-alert" class="me-2"></i>
-                        <strong>No active subscription</strong> found for your tenant. Please select a subscription package first.
-                    </div>
-                    <a href="index.php?r=adm/multitenancy/packages" class="forma-button forma-button-v1">
-                        <i data-lucide="arrow-left" class="me-2"></i>Back to Packages
-                    </a>
-                <?php endif; ?>
-            </div>
-        </div>
+<div class="mt">
+  <header class="mt-page">
+    <div class="mt-page__title">
+      <h1>Plugin controls</h1>
+      <p>Choose which of your package's plugins run for your organisation.</p>
     </div>
+  </header>
+
+  <?php if (empty($package)) { ?>
+  <section class="mt-card">
+    <div class="mt-empty mt-empty--lg"><i data-lucide="package-x" aria-hidden="true"></i><strong>No active subscription</strong>Choose a subscription package first.
+      <a href="index.php?r=adm/multitenancy/packages" class="mt-btn mt-btn--primary"><i data-lucide="package" aria-hidden="true"></i>View packages</a></div>
+  </section>
+  <?php } else { ?>
+  <section class="mt-stats" aria-label="Active subscription">
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="package" aria-hidden="true"></i></span><div><div class="mt-stat__label">Package</div><div class="mt-stat__value"><?php echo $e($package['name']); ?></div></div></div>
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="circle-check" aria-hidden="true"></i></span><div><div class="mt-stat__label">Status</div><div class="mt-stat__value"><span class="mt-badge mt-badge--<?php echo $status === 'active' ? 'success' : 'warning'; ?>"><?php echo $e(ucfirst((string) $status)); ?></span></div></div></div>
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="calendar" aria-hidden="true"></i></span><div><div class="mt-stat__label">Started</div><div class="mt-stat__value"><?php echo $e($day($activePackage['start_date'] ?? null)); ?></div></div></div>
+    <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="calendar-clock" aria-hidden="true"></i></span><div><div class="mt-stat__label">Renews / expires</div><div class="mt-stat__value"><?php echo $e($day($activePackage['end_date'] ?? null)); ?></div></div></div>
+  </section>
+
+  <section class="mt-card" aria-labelledby="mt-plugins-title">
+    <h2 id="mt-plugins-title"><i data-lucide="plug" aria-hidden="true"></i>Plugins in your package</h2>
+    <?php $plugins = array_diff_key((array) ($availablePlugins ?? []), array_flip($requiredPlugins)); ?>
+    <?php if (!$plugins) { ?>
+    <p class="mt-empty">Your package has no optional plugins.</p>
+    <?php } else { ?>
+    <p class="mt-sub" style="margin:-.5rem 0 1rem">Switched-off plugins stay in your subscription but don't run for your organisation. You can switch them back on at any time.</p>
+    <form method="post" action="index.php?r=adm/multitenancy/save_tenant_plugins" id="mtPluginForm">
+      <input type="hidden" name="authentic_request" value="<?php echo $e(\Util::getSignature()); ?>">
+      <input type="hidden" name="package_id" value="<?php echo (int) $package['id']; ?>">
+      <div class="mt-toggles">
+        <?php foreach ($plugins as $pluginKey => $pluginLabel) { $off = in_array($pluginKey, $tenantDisabledPlugins, true); $id = 'plugin_' . preg_replace('/[^A-Za-z0-9_-]/', '_', (string) $pluginKey); ?>
+        <label class="mt-toggle" for="<?php echo $e($id); ?>">
+          <span class="mt-toggle__text"><?php echo $e($pluginLabel); ?><small class="js-state"><?php echo $off ? 'Off' : 'On'; ?></small></span>
+          <!-- switched on = running; the controller takes the switched-off ones as disabled_plugins[] -->
+          <input type="checkbox" class="mt-switch js-plugin" id="<?php echo $e($id); ?>" data-plugin="<?php echo $e($pluginKey); ?>"<?php echo $off ? '' : ' checked'; ?>>
+        </label>
+        <?php } ?>
+      </div>
+      <div class="mt-form-actions" style="margin-top:1rem"><button type="submit" class="mt-btn mt-btn--primary"><i data-lucide="save" aria-hidden="true"></i>Save plugin preferences</button></div>
+    </form>
+    <?php } ?>
+  </section>
+  <?php } ?>
 </div>
-
-<style>
-    .form-check-input.filled-in {
-        border-radius: 2px;
+<script>
+  (function () {
+    var form = document.getElementById('mtPluginForm');
+    if (form) {
+      form.addEventListener('change', function (e) {
+        if (e.target.classList.contains('js-plugin')) { e.target.closest('.mt-toggle').querySelector('.js-state').textContent = e.target.checked ? 'On' : 'Off'; }
+      });
+      form.addEventListener('submit', function () {
+        form.querySelectorAll('input[name="disabled_plugins[]"]').forEach(function (i) { i.remove(); });
+        form.querySelectorAll('.js-plugin:not(:checked)').forEach(function (cb) {
+          var h = document.createElement('input'); h.type = 'hidden'; h.name = 'disabled_plugins[]'; h.value = cb.dataset.plugin; form.appendChild(h);
+        });
+      });
     }
-
-    .form-check-input:checked {
-        background-color: var(--color-primary);
-        border-color: var(--color-primary);
-    }
-
-    .subscription-details .d-flex {
-        align-items: center;
-        justify-content: space-between;
-    }
-</style>
+    if (window.lucide) { window.lucide.createIcons(); }
+  })();
+</script>

@@ -728,7 +728,8 @@ class CourseAlms extends Model
         $enable_recommendation_val = '';
         if (sql_column_exists('%lms_course', 'is_default_course')) {
             $is_default_course_qry = ', is_default_course';
-            $is_default_course_val = ',' . (int)$data_params['is_default_course'] ?: 0;
+            // only the base Super Administrator makes default courses (copied to every new tenant)
+            $is_default_course_val = ',' . (isBaseSuperAdmin() ? (int)($data_params['is_default_course'] ?? 0) : 0);
         }
 
         if (sql_column_exists('%lms_course', 'enable_recommendation')) {
@@ -1985,7 +1986,7 @@ class CourseAlms extends Model
     {
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.courseduplicator.php';
-        if (!isCloudInstance() || !isSuperAdmin()) {
+        if (!isCloudInstance() || !isBaseSuperAdmin()) {
             return;
         }
 

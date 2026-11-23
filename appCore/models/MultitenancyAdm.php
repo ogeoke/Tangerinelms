@@ -1504,6 +1504,55 @@ class MultitenancyAdm extends Model
         return $tenantData;
     }
 
+    /**
+     * Tenant details page extras: learning activity, admins and sub-nodes, 1Gov sign-ins, and recent audit events.
+     */
+    public function getTenantInsights(int $orgId): array
+    {
+        $one = static function (string $q) { $r = sql_query($q); return ($r && ($row = sql_fetch_assoc($r))) ? $row : []; };
+        $all = static function (string $q) { $r = sql_query($q); $rows = []; while ($r && ($row = sql_fetch_assoc($r))) { $rows[] = $row; } return $rows; };
+        $since = date('Y-m-d H:i:s', strtotime('-30 days'));
+
+        // learning_courseuser.status 2 = completed
+        $learning = $one("SELECT COUNT(*) AS enrolments, SUM(CASE WHEN cu.status = 2 THEN 1 ELSE 0 END) AS completions
+            FROM learning_courseuser cu JOIN core_user u ON u.idst = cu.idUser WHERE u.tenant_id = " . $orgId);
+        $learning += $one("SELECT COUNT(*) AS certificates FROM learning_certificate_assign ca JOIN core_user u ON u.idst = ca.id_user WHERE u.tenant_id = " . $orgId);
+        $learning += $one("SELECT COUNT(*) AS active_30d FROM core_user WHERE tenant_id = " . $orgId . " AND lastenter >= '" . $since . "'");
+
+        $sso = $one("SELECT COUNT(*) AS sso_users, MAX(lastenter) AS last_sso FROM core_user WHERE tenant_id = " . $orgId . " AND onegov_id IS NOT NULL AND onegov_id <> ''");
+
+        if (is1Gov()) { // the role each user last signed in with through 1Gov
+            $admins = $all("SELECT idst, userid, firstname, lastname, email, onegov_permission AS role FROM core_user
+                WHERE tenant_id = " . $orgId . " AND onegov_permission IN ('Administrator', 'Super Administrator', 'Designated Super Administrator')
+                ORDER BY onegov_permission DESC, firstname, lastname");
+        } else { // the platform's admin levels
+            $admins = $all("SELECT u.idst, u.userid, u.firstname, u.lastname, u.email,
+                    CASE WHEN g.groupid = '" . ADMIN_GROUP_GODADMIN . "' THEN 'Super Administrator' ELSE 'Administrator' END AS role
+                FROM core_user u
+                JOIN core_group_members m ON m.idstMember = u.idst
+                JOIN core_group g ON g.idst = m.idst AND g.groupid IN ('" . ADMIN_GROUP_GODADMIN . "', '" . ADMIN_GROUP_ADMIN . "')
+                WHERE u.tenant_id = " . $orgId . "
+                ORDER BY role DESC, u.firstname, u.lastname");
+        }
+
+        $base = $one("SELECT path FROM core_org_chart_tree WHERE idOrg = " . $orgId);
+        $subNodes = empty($base['path']) ? 0 : (int) ($one("SELECT COUNT(*) AS n FROM core_org_chart_tree WHERE path LIKE '" . sql_escape_string($base['path']) . "/%'")['n'] ?? 0);
+
+        $audit = $all("SELECT id, userid, action, detail, severity, created_at FROM core_auditlogs WHERE tenant_id = " . $orgId . " ORDER BY id DESC LIMIT 10");
+
+        return [
+            'enrolments' => (int) ($learning['enrolments'] ?? 0),
+            'completions' => (int) ($learning['completions'] ?? 0),
+            'certificates' => (int) ($learning['certificates'] ?? 0),
+            'active_30d' => (int) ($learning['active_30d'] ?? 0),
+            'sso_users' => (int) ($sso['sso_users'] ?? 0),
+            'last_sso' => $sso['last_sso'] ?? null,
+            'admins' => $admins,
+            'sub_nodes' => $subNodes,
+            'audit' => $audit,
+        ];
+    }
+
     public function deleteTenant($orgId)
     {
         if (!$orgId) {

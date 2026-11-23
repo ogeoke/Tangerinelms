@@ -435,6 +435,13 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
             $GLOBALS['page']->add('<span class="text_bold">' . $lang->def('_MAX_DAILY_ATTEMPT') . '</span><br /><br />', 'content');
             $GLOBALS['page']->add(Form::getButton('deleteandbegin', 'deleteandbegin', $lang->def('_DELETE_LAST_AND_TEST_BEGIN')), 'content');
         } //--- end check max attempts
+        elseif ($score_status == 'doing' && in_array((int) $test_info['time_dependent'], [1, 2], true) && $play_man->getLastPageSeen()) {
+            // a timed attempt that was left open (tab closed, connection lost, page left): its clock kept running,
+            // so continue it rather than reset it, which handed out the full time again
+            $GLOBALS['page']->add(
+                Form::getHidden('page_continue', 'page_continue', $play_man->getLastPageSeen())
+                . Form::getButton('continue', 'continue', $lang->def('_TEST_CONTINUE')), 'content');
+        }
         else {
             resetTrack($object_test, $id_track);
             $GLOBALS['page']->add(Form::getButton('begin', 'begin', $lang->def('_TEST_BEGIN')), 'content');
@@ -680,14 +687,14 @@ function play($object_test, $id_param)
         if ($test_info['mod_doanswer']) {
             $new_info['last_page_saved'] = $_POST['page_to_save'];
             $play_man->storePage($_POST['page_to_save'], $test_info['mod_doanswer']);
-            $play_man->closeTrackPageSession($_POST['page_to_save']);
         } else {
             if ($_POST['page_to_save'] > $track_info['last_page_saved']) {
                 $new_info['last_page_saved'] = $_POST['page_to_save'];
                 $play_man->storePage($_POST['page_to_save'], $test_info['mod_doanswer']);
-                $play_man->closeTrackPageSession($_POST['page_to_save']);
             }
         }
+        // the learner left this page: stop its clock, whether or not its answers could be saved again
+        $play_man->closeTrackPageSession($_POST['page_to_save']);
     }
     $re_update = Track_Test::updateTrack($id_track, $new_info);
 
@@ -721,84 +728,81 @@ function play($object_test, $id_param)
             }
         }
 
-        $hours = floor($start_time / 3600);
-        $minutes = ($start_time / 60) % 60;
-        $seconds = $start_time % 60;
+        $start_time = (int) $start_time;
+        $shown = max(0, $start_time);
+        $hours = intdiv($shown, 3600);
+        $minutes = intdiv($shown, 60) % 60;
+        $seconds = $shown % 60;
 
         $time_format = $hours > 0 ? sprintf("%02d:%02d:%02d", $hours, $minutes, $seconds) : sprintf("%02d:%02d", $minutes, $seconds);
 
-        $time_string .= '<div class="test_time_left">
-                            <div class="time_label">Time Remaining</div>
-                            <div class="test_time_content">
-                                <i data-lucide="clock"></i>
-                                <span id="time_left">' . $time_format . 's</span>
-                            </div>
-                         </div>';
+        $time_string .= '<div class="tp-timer" id="tp_timer" role="timer" aria-live="off">'
+            . '<i data-lucide="clock" aria-hidden="true"></i>'
+            . '<div class="tp-timer__text"><span class="tp-timer__label">' . ($test_info['time_dependent'] == 2 ? 'Time for this question' : 'Time left') . '</span>'
+            . '<span id="time_left">' . $time_format . '</span></div></div>';
 
         $submitAction = 'submit_to_end.submit();';
+        // time per question: when a question's time is up, go on to the next one; only the last question ends the test
+        $nextOnTimeout = $test_info['time_dependent'] == 2 && $page_to_display < $tot_page;
+        if ($nextOnTimeout) {
+            $submitAction = "time_elapsed.value = 0; var next = document.createElement('input'); next.type = 'hidden'; next.name = 'next_page'; next.value = '1'; submit_to_end.appendChild(next); submit_to_end.submit();";
+        }
 
-        // Js for time counter
-        $time_string .=
-            '<script type="text/javascript">
-			var start_count_from = ' . $start_time . ";
-			var step = 1;
-			var time_elapsed = 0;
+        // countdown against a fixed end time: a ticking interval drifts, and browsers slow timers down in background tabs
+        $time_string .= '<script type="text/javascript">
+        (function () {
+            var total = ' . $start_time . ';
+            var deadline = Date.now() + total * 1000;
+            var done = false, interval = null;
 
-			var id_interval;
-			var id_timeout;
+            function format(sec) {
+                var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+                var pad = function (n) { return String(n).padStart(2, "0"); };
+                return (h > 0 ? pad(h) + ":" : "") + pad(m) + ":" + pad(s);
+            }
 
-			if( window.document.getElementById == null ) {
-				window.document.getElementById = function( id ) {
-					return document.all[id];
-			  }
-			}
-
-			function counter() {
-				time_elapsed += step;
-
-                var display = start_count_from - time_elapsed;
-                var elem = document.getElementById('time_left');
-
-                if (display < 0) return;
-
-                var hours = Math.floor(display / 3600);
-                var minutes = Math.floor((display % 3600) / 60);
-                var seconds = display % 60;
-
-                minutes = minutes.toString().padStart(2, '0');
-                seconds = seconds.toString().padStart(2, '0');
-
-                if (hours > 0) {
-                    hours = hours.toString().padStart(2, '0');
-                    elem.innerHTML = hours + ':' + minutes + ':' + seconds;
-                } else {
-                    elem.innerHTML = minutes + ':' + seconds;
+            function tick() {
+                if (done) return;
+                var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+                var elem = document.getElementById("time_left");
+                if (elem) elem.textContent = format(left);
+                var box = document.getElementById("tp_timer");
+                if (box) {
+                    // amber at half the time (at most 5 min), red at a quarter (at most 1 min)
+                    var critical = left <= Math.min(60, Math.ceil(total / 4));
+                    box.classList.toggle("is-low", !critical && left <= Math.min(300, Math.ceil(total / 2)));
+                    box.classList.toggle("is-critical", critical);
                 }
+                if (left <= 0) timeUp();
+            }
 
-			}
+            function timeUp() {
+                if (done) return;
+                done = true;
+                clearInterval(interval);
+                var submit_to_end = document.getElementById("test_play");
+                var time_elapsed = document.getElementById("time_elapsed");
+                time_elapsed.value = 1;
+                // a cover instead of alert(): alert() blocks the page and drops fullscreen in the proctored exam room
+                var cover = document.getElementById("test_page_loading");
+                if (cover) {
+                    cover.querySelector(".test-page-loading__text").textContent = ' . json_encode(($nextOnTimeout ? 'Time is up for this question. Loading the next question…' : 'Time is up. Submitting your answers…'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_UNESCAPED_UNICODE) . ';
+                    cover.hidden = false;
+                }
+                setTimeout(function () { ' . $submitAction . ' }, 1500);
+            }
+            window.whenTimeElapsed = timeUp; // kept for anything that called the old function
 
-			function whenTimeElapsed() {
-
-				 window.clearInterval(id_interval);
-				 window.clearTimeout(id_timeout);
-
-				var submit_to_end = document.getElementById('test_play');
-				var time_elapsed = document.getElementById('time_elapsed');
-				time_elapsed.value = 1;
-				alert('" . $lang->def('_TIME_ELAPSED') . "');
-				//submit_to_end.submit();
-                ".$submitAction."
-			}
-
-			function activateCounter() {
-
-				counter();
-				id_interval 	= window.setInterval(\"counter()\", step * 1000);
-				id_timeout 		= window.setTimeout(\"whenTimeElapsed()\", (start_count_from - 1) * 1000);
-			}";
-
-        $time_string .= "activateCounter();
-			</script>";
+            function start() {
+                tick();
+                interval = setInterval(tick, 250);
+                // a background tab may have slept past the deadline: check as soon as it is shown again
+                document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+            }
+            // the time_elapsed field and the cover come later in the page
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+        })();
+        </script>';
         $time_string .= Form::getHidden('time_elapsed', 'time_elapsed', '0')
             . '<br />';
     }
@@ -928,20 +932,29 @@ function play($object_test, $id_param)
         getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
         . '<div class="std_block">'
 
-        . Form::openForm('test_play', 'index.php?modname=test&amp;op=play', 'std_form mb-3', 'post', 'multipart/form-data')
+        . Form::openForm('test_play', 'index.php?modname=test&amp;op=play', 'std_form mb-3 tp', 'post', 'multipart/form-data')
         // Standard info
         . Form::getHidden('next_step', 'next_step', 'play')
         . Form::getHidden('id_test', 'id_test', $id_test)
         . Form::getHidden('id_param', 'id_param', $id_param)
         . Form::getHidden('back_url', 'back_url', $url_coded)
         . Form::getHidden('idTrack', 'idTrack', $id_track)
-        . $time_string
         . $checkState, 'content');
 
+    // header: where the learner is (question / page x of y), how much of this page is answered, and the timer
+    $step = '';
     if ($tot_page > 1) {
-        $GLOBALS['page']->add(
-            '<div class="align_center">' . $lang->def('_TEST_PAGES') . ' : ' . $page_to_display . ' / ' . $tot_page . '</div><br />', 'content');
+        $step = ($test_info['display_type'] == 1 ? 'Question ' : 'Page ') . $page_to_display . ' of ' . $tot_page;
     }
+    $GLOBALS['page']->add(
+        '<link rel="stylesheet" href="' . Tangerine365\lib\Get::rel_path('lms') . '/modules/test/test-player.css?v=' . (int) @filemtime(__DIR__ . '/test-player.css') . '">'
+        . '<div class="tp-head" data-page="' . (int) $page_to_display . '" data-pages="' . (int) $tot_page . '">'
+        . '<div class="tp-head__main"><div class="tp-head__row">'
+        . '<span class="tp-head__step">' . htmlspecialchars($step, ENT_QUOTES, 'UTF-8') . '</span>'
+        . '<span class="tp-head__answered" aria-live="polite"></span></div>'
+        . '<div class="tp-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><span></span></div></div>'
+        . $time_string
+        . '</div>', 'content');
 
     // Page info
     $GLOBALS['page']->add(
@@ -967,12 +980,17 @@ function play($object_test, $id_param)
         $quest_obj = new $type_class($idQuest);
 
         $GLOBALS['page']->add(
-            $quest_obj->play(
-                $quest_sequence_number,
-                $test_info['shuffle_answer'],
-                $id_track,
-                !$test_info['mod_doanswer'] && !$lock_edit,
-                ($track_info['number_of_save'] + 1)
+            preg_replace(
+                '/(<div class="title_question">(?:<label[^>]*>)?)\s*(\d+)\)\s*/',
+                '$1<span class="tp-num">$2</span>',
+                $quest_obj->play(
+                    $quest_sequence_number,
+                    $test_info['shuffle_answer'],
+                    $id_track,
+                    !$test_info['mod_doanswer'] && !$lock_edit,
+                    ($track_info['number_of_save'] + 1)
+                ),
+                1
             ),
             'content'
         );
@@ -1103,16 +1121,8 @@ function play($object_test, $id_param)
         . Form::closeForm()
         . '</div>', 'content');
 
-    // disabled Next / Submit (mandatory answers) read as disabled, and a loading cover between pages instead of a blank page
-    $GLOBALS['page']->add('<style>
-        .test_button_space :is(button, input):disabled { opacity: 1; border: 1px solid var(--og-border, #d4d4d8) !important; background: var(--og-muted, #f4f4f5) !important; color: var(--og-muted-foreground, #71717a) !important; box-shadow: none !important; cursor: not-allowed; }
-        .test-page-loading { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 16px; background: rgb(255 255 255 / .75); backdrop-filter: blur(2px); }
-        .test-page-loading[hidden] { display: none; }
-        .test-page-loading__box { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.5rem; border: 1px solid var(--og-border, #e4e4e7); border-radius: 12px; background: var(--og-card, #fff); box-shadow: 0 10px 30px rgb(0 0 0 / .12); color: var(--og-foreground, #18181b); font-weight: 500; }
-        .test-page-loading__spinner { width: 1.25rem; height: 1.25rem; border: 2px solid var(--og-border, #e4e4e7); border-top-color: var(--og-primary, #177248); border-radius: 50%; animation: test-page-spin .8s linear infinite; }
-        @keyframes test-page-spin { to { transform: rotate(360deg); } }
-        @media (prefers-reduced-motion: reduce) { .test-page-loading__spinner { animation-duration: 2.4s; } }
-        </style>'
+    // loading cover between pages (styles in test-player.css), and the header's live progress
+    $GLOBALS['page']->add(''
         . '<div class="test-page-loading" id="test_page_loading" role="status" aria-live="polite" hidden><div class="test-page-loading__box"><span class="test-page-loading__spinner" aria-hidden="true"></span><span class="test-page-loading__text"></span></div></div>'
         . '<script>(function () {
             var form = document.getElementById("test_play"), cover = document.getElementById("test_page_loading");
@@ -1134,6 +1144,42 @@ function play($object_test, $id_param)
             });
             // back / forward from the cache: the page is shown again without loading
             window.addEventListener("pageshow", function () { cover.hidden = true; });
+
+            // header: answered questions on this page and the progress bar
+            var head = document.querySelector(".tp-head");
+            if (!head) return;
+            var page = +head.dataset.page || 1, pages = +head.dataset.pages || 1;
+            var questions = [].filter.call(document.querySelectorAll(".test_answer_space .play_question"), function (q) {
+                return q.querySelector("input:not([type=hidden]), select, textarea");
+            });
+            function answered(q) {
+                if (q.querySelector("input[type=radio]:checked, input[type=checkbox]:checked")) return true;
+                var file = q.querySelector("input[type=file]");
+                if (file && file.files && file.files.length) return true;
+                var fields = q.querySelectorAll("input[type=text], input[type=number], textarea, select");
+                if (!fields.length) return false;
+                // every blank / dropdown of the question filled (a matching question has one per item; "0" is "No answers")
+                return [].every.call(fields, function (f) { return f.value.trim() !== "" && !(f.tagName === "SELECT" && f.value === "0"); });
+            }
+            function update() {
+                var done = questions.filter(answered).length, total = questions.length;
+                head.querySelector(".tp-head__answered").textContent = total > 1 ? done + " of " + total + " answered" + (pages > 1 ? " on this page" : "") : "";
+                if (pages <= 1) head.querySelector(".tp-head__step").textContent = total === 1 ? "1 question" : total + " questions";
+                var pct = pages > 1 ? ((page - 1) + (total ? done / total : 1)) / pages : (total ? done / total : 1);
+                pct = Math.round(pct * 100);
+                var bar = head.querySelector(".tp-progress");
+                bar.firstElementChild.style.width = pct + "%";
+                bar.setAttribute("aria-valuenow", pct);
+            }
+            form.addEventListener("change", update);
+            form.addEventListener("input", update);
+            update();
+
+            // keep the header under the LMS top bar while scrolling
+            var bar = document.querySelector(".main-header");
+            if (bar && getComputedStyle(bar).position === "fixed" && bar.offsetHeight) {
+                form.style.setProperty("--tp-sticky-top", (bar.offsetHeight + 8) + "px");
+            }
         })();</script>', 'content');
 }
 
@@ -1179,14 +1225,14 @@ function saveAndExit($object_test, $id_param)
             if ($test_info['mod_doanswer']) {
                 $new_info['last_page_saved'] = $_POST['page_to_save'];
                 $play_man->storePage($_POST['page_to_save'], $test_info['mod_doanswer']);
-                $play_man->closeTrackPageSession($_POST['page_to_save']);
             } else {
                 if ($_POST['page_to_save'] > $track_info['last_page_saved']) {
                     $new_info['last_page_saved'] = $_POST['page_to_save'];
                     $play_man->storePage($_POST['page_to_save'], $test_info['mod_doanswer']);
-                    $play_man->closeTrackPageSession($_POST['page_to_save']);
                 }
             }
+            // saved for later: the clock stops while the learner is away
+            $play_man->closeTrackPageSession($_POST['page_to_save']);
         }
         $re_update = Track_Test::updateTrack($id_track, $new_info);
 

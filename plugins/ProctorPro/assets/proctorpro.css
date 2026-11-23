@@ -43,8 +43,12 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
 
 .proctorpro-hud {
   position: absolute;
-  right: 16px;
+  left: 50%; /* centred at the bottom; the learner can drag it aside when it covers part of the test */
   bottom: 16px;
+  transform: translateX(-50%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   display: flex;
   align-items: center;
   gap: .75rem;
@@ -54,8 +58,9 @@ html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
   color: #fff;
   background: rgba(17, 24, 39, .88);
   font-size: .85rem;
-  pointer-events: none;
 }
+.proctorpro-hud.dragging { cursor: grabbing; }
+.proctorpro-hud:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .proctorpro-hud video { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; transform: scaleX(-1); background: #000; }
 .proctorpro-hud div { display: flex; flex-direction: column; min-width: 0; }
 .proctorpro-hud strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -120,6 +125,9 @@ html.proctorpro-embedded footer { display: none !important; }
 /* the id outranks the theme's !important sidebar offsets */
 html.proctorpro-embedded #content-container.content-wrapper { margin-left: 0 !important; }
 html.proctorpro-embedded body { padding-bottom: 96px; }
+/* Submit / Next stay disabled until every question is answered (mandatory answers): make that visible */
+html.proctorpro-embedded .test_button_space button:disabled,
+html.proctorpro-embedded .test_button_space input:disabled { opacity: .5; cursor: not-allowed; }
 .proctorpro-start-error { margin: .75rem 0; padding: .75rem 1rem; border: 1px solid #fca5a5; border-left: 4px solid #dc2626; border-radius: 8px; background: #fef2f2; color: #7f1d1d; }
 .proctorpro-outside-msg { padding: 2rem 16px; text-align: center; font-size: 1.1rem; }
 
@@ -248,3 +256,18 @@ html.proctorpro-embedded body { padding-bottom: 96px; }
 .proctorpro-level { display: inline-block; margin-left: .35rem; padding: 0 .45rem; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.5; background: #e9ecef; color: #495057; }
 .proctorpro-level--2 { background: #fff3cd; color: #664d03; }
 .proctorpro-level--3 { background: #f8d7da; color: #842029; }
+
+/* rest of the recording still uploading behind the result page */
+.proctorpro-uploading {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: .6rem 1rem;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--og-primary, #1f2937);
+  box-shadow: 0 4px 16px rgb(0 0 0 / .2);
+  font-size: .9rem;
+}

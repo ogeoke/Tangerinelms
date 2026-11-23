@@ -39,10 +39,8 @@ class OrgDataSelector extends DataSelector{
         $isSubadmin = false;
         $nodes = [];
 
-        $userlevelid = $this->builder->getUserLevel();
-        if ($userlevelid != ADMIN_GROUP_GODADMIN) {
-            $orgTree = $this->builder->_getAdminOrgTree();
-            $isSubadmin = true;
+        if (($orgTree = $this->builder->visibleOrgTree()) !== null) {
+            $isSubadmin = true; // an admin's own nodes, or a tenant Super Administrator's tenant branch
         }
 
         $_conversion_table = $this->builder->getOrgchartIdstConversionTable();
@@ -69,17 +67,17 @@ class OrgDataSelector extends DataSelector{
                 } else {
                     if ($isForbidden) {
                         //forbidden, but with visible valid subnodes: show it
-                        $label = $codeLabel . $result['translation'];
+                        $label = $codeLabel . \UsermanagementAdm::displayName($result['translation']);
                         $hasChildren = true;
 
                     } else {
                         //not forbidden, check as normal
-                        $label = $codeLabel . $result['translation'];
+                        $label = $codeLabel . \UsermanagementAdm::displayName($result['translation']);
                         $hasChildren = $hasVisibleSubnodes;
                     }
                 }
             } else {
-                $label = $codeLabel . $result['translation'];
+                $label = $codeLabel . \UsermanagementAdm::displayName($result['translation']);
                 $hasChildren = !(($result['iRight'] - $result['iLeft']) == 1);
 
             }
@@ -179,7 +177,7 @@ class OrgDataSelector extends DataSelector{
 
 
     protected function getChartTitle() {
-        return \Tangerine365\lib\Get::sett('title_organigram_chart');
+        return \UsermanagementAdm::displayName(\Tangerine365\lib\Get::sett('title_organigram_chart'));
     }
 
 

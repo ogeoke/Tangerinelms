@@ -302,7 +302,8 @@ function getAdminSidebar()
 
   $sidebar .= $menu_html;
 
-    if (isCloudInstance() && (!is1Gov() || isSuperAdmin())) {
+    // 1Gov: subscriptions are managed by the platform, not by a tenant's admins: the base Super Administrator only
+    if (isCloudInstance() && (!is1Gov() || isBaseSuperAdmin())) {
         $sidebar .= multitenancyMenu();
     }
 
@@ -335,7 +336,7 @@ function getAdminSidebar()
 function multitenancyMenu()
 {
     $currentUrl = $_SERVER['REQUEST_URI'] ?: '';
-    if (isSuperAdmin()) {
+    if (isBaseSuperAdmin()) {
         $subscriptionUrls = [
             'adm/multitenancy/packages' => 'Subscription Packages',
             'adm/multitenancy/subscriptions' => 'Tenant Subscriptions',
@@ -351,12 +352,19 @@ function multitenancyMenu()
     }
 
 
+    $subscriptionIcons = [
+        'adm/multitenancy/packages' => 'layers',
+        'adm/multitenancy/subscriptions' => 'repeat',
+        'adm/multitenancy/transactions' => 'receipt',
+        'adm/multitenancy/settings' => 'credit-card',
+        'adm/multitenancy/tenant_plugins' => 'plug',
+    ];
     $isMenuActive = false;
     $multitenancyMenuHtml = '';
 
     $tenantmenu_active = (str_contains($currentUrl, 'adm/multitenancy/tenants') || str_contains($currentUrl, 'adm/multitenancy/details')) ? ' class="active"' : '';
     $tenantManagementMenu='';
-    if(isSuperAdmin()) {
+    if(isBaseSuperAdmin()) {
         $tenantManagementMenu = '<li' . $tenantmenu_active . '>
         <a href="index.php?r=adm/multitenancy/tenants">
             <i data-lucide="building-2" aria-hidden="true"></i>
@@ -374,7 +382,7 @@ function multitenancyMenu()
         $multitenancyMenuHtml .= '
       <li' . $activeClass . '>
         <a href="index.php?r=' . $url . '">
-          <i class="icon-Commit"><span class="path1"></span><span class="path2"></span></i>
+          <i data-lucide="' . ($subscriptionIcons[$url] ?? 'circle') . '" aria-hidden="true"></i>
           <span>' . $label . '</span>
         </a>
       </li>';
@@ -386,6 +394,11 @@ function multitenancyMenu()
         str_contains($currentUrl, 'adm/multitenancy/tenant_plugins') ||
         str_contains($currentUrl, 'adm/multitenancy/settings'))
         ? ' active menu-open' : '';
+
+    // 1Gov: no subscriptions (packages, plugin controls, payments): Tenant Management only
+    if (is1Gov()) {
+        return $tenantManagementMenu;
+    }
 
     $sidebar = $tenantManagementMenu . '
   <li class="treeview treeviewmenu' . $treeClass . '">
@@ -467,6 +480,14 @@ function getAdminProfile()
   if ($viewSwitch) {
       $switchTarget = $viewSwitch['target'] !== '' ? ' target="' . $viewSwitch['target'] . '" rel="noopener"' : '';
       $switchItem = '<a class="dropdown-item" href="' . htmlspecialchars($viewSwitch['url'], ENT_QUOTES, 'UTF-8') . '"' . $switchTarget . '><i data-lucide="' . $viewSwitch['menuIcon'] . '" class="text-muted me-2" aria-hidden="true"></i> ' . $viewSwitch['menu'] . '</a>';
+  }
+
+  // 1Gov designated Super Administrators: switch between their tenant and the platform (global settings)
+  if (class_exists(\Tangerine365\lib\OneGov\OneGovAuthService::class) && \Tangerine365\lib\OneGov\OneGovAuthService::canUsePlatformScope()) {
+      $toPlatform = !\Tangerine365\lib\OneGov\OneGovAuthService::isPlatformScope();
+      $scopeUrl = 'index.php?onegov_scope=' . ($toPlatform ? 'platform' : 'tenant') . '&' . \Util::getSignature(true);
+      $scopeLabel = $toPlatform ? 'Switch to Platform Administration' : 'Switch to My Organisation';
+      $switchItem .= '<a class="dropdown-item" href="' . htmlspecialchars($scopeUrl, ENT_QUOTES, 'UTF-8') . '"><i data-lucide="' . ($toPlatform ? 'globe' : 'building-2') . '" class="text-muted me-2" aria-hidden="true"></i> ' . $scopeLabel . '</a>';
   }
 
   $carreticon = '<i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>';

@@ -17,7 +17,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 define('IS_META', 0);
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 function certificate()

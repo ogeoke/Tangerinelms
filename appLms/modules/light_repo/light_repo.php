@@ -17,7 +17,7 @@ use Tangerine365\lib\Domain\DomainHandler;
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 require_once _lms_ . '/lib/lib.light_repo.php';

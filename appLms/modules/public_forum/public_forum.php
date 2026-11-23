@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 require_once _lms_ . '/lib/lib.levels.php';
@@ -1405,7 +1405,7 @@ function loadForumSavedPerm($idForum)
 function thread()
 {
     if (!checkPublicForumPerm('view', (int) $_GET['idForum'])) {
-        exit("You can't access'");
+        accessDenied();
     }
 
     $idForum = Tangerine365\lib\Get::gReq('idForum', DOTY_INT, 0);
@@ -2292,7 +2292,7 @@ function modthread()
     $moderate = checkPublicForumPerm('moderate', $id_forum);
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $forum_query = '
@@ -2397,7 +2397,7 @@ function upthread()
     }
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     list($id_forum, $locked_t, $erased_t) = sql_fetch_row(sql_query('
@@ -2472,7 +2472,7 @@ function delthread()
     list($id_forum, $thread_title, $last_post) = sql_fetch_row(sql_query($thread_query));
     // only moderators may delete a discussion (the delete link is only shown to them); the URL had no check at all
     if (!checkPerm('mod', true) && !checkPublicForumPerm('moderate', (int) $id_forum)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     if (isset($_POST['undo'])) {
@@ -2647,7 +2647,7 @@ function message()
     list($id_forum) = sql_fetch_row(sql_query($query_id_forum));
 
     if (!checkPublicForumPerm('view', $id_forum)) {
-        exit('You can\'t access!');
+        accessDenied();
     }
 
     $sema_perm = checkPerm('sema', true);
@@ -3216,7 +3216,7 @@ function moderatemessage()
     list($id_forum) = sql_fetch_row(sql_query($query_id_forum));
 
     if (!checkPublicForumPerm('moderate', $id_forum) && !checkPerm('mod', true)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     if ($lock == 1) {
@@ -3245,7 +3245,7 @@ function modstatusthread()
     list($id_forum) = sql_fetch_row(sql_query($query_id_forum));
 
     if (!checkPublicForumPerm('moderate', $id_forum) && !checkPerm('mod', true)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     list($idF, $lock) = sql_fetch_row(sql_query('
@@ -3279,7 +3279,7 @@ function changeerase()
     list($id_forum) = sql_fetch_row(sql_query($query_id_forum));
 
     if (!checkPublicForumPerm('moderate', $id_forum) && !checkPerm('mod', true)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     list($idF, $erased) = sql_fetch_row(sql_query('
@@ -3724,14 +3724,14 @@ function modmessage()
     list($id_forum) = sql_fetch_row(sql_query($query_id_forum));
 
     if (!checkPublicForumPerm('view', $id_forum)) {
-        exit("You can't access!'");
+        accessDenied();
     }
 
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     // Some info about forum and thread
@@ -3835,14 +3835,14 @@ function upmessage()
 	WHERE idThread = '" . $id_thread . "'"));
 
     if (!checkPublicForumPerm('view', $id_forum)) {
-        exit("You can't access!'");
+        accessDenied();
     }
 
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     if ($locked_t || $erased_t && (!$mod_perm && !$moderate)) {
@@ -3911,14 +3911,14 @@ function delmessage()
     list($id_forum, $thread_title, $num_post, $last_post) = sql_fetch_row(sql_query($thread_query));
 
     if (!checkPublicForumPerm('view', $id_forum)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $moderate = checkPublicForumPerm('moderate', $id_forum);
     $mod_perm = checkPerm('mod', true);
 
     if (!$moderate && !$mod_perm && ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $forum_query = '
@@ -4045,7 +4045,7 @@ function viewprofile()
     list($id_forum) = sql_fetch_row(sql_query($query_id_forum));
 
     if (!checkPublicForumPerm('view', $id_forum)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     require_once _lms_ . '/lib/lib.lms_user_profile.php';
@@ -4458,7 +4458,7 @@ function forumsearchmessage()
     list($id_forum) = sql_fetch_row(sql_query($query_id_forum));
 
     if (!checkPublicForumPerm('view', $id_forum)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $sema_perm = checkPerm('sema', true);
@@ -4889,12 +4889,12 @@ function moveThread($id_thread, $id_forum)
     // staff only, and only into a forum of the Community: the confirm branch below moved any thread into any forum
     // (including another course's) for anyone who opened the URL
     if (!$mod_perm && !$moderate) {
-        exit("You can't access");
+        accessDenied();
     }
     if (isset($_GET['confirm']) && importVar('confirm', true, 0)) {
         [$dest_course] = sql_fetch_row(sql_query('SELECT idCourse FROM %lms_forum WHERE idForum = ' . (int) importVar('new_forum', true, 0))) ?: [null];
         if ($dest_course === null || (int) $dest_course !== (int) PUBLIC_FORUM_COURSE_ID) {
-            exit("You can't access");
+            accessDenied();
         }
     }
 
@@ -5069,7 +5069,7 @@ function export()
     // signed-in user could download every message of any forum, including course forums and restricted ones
     [$forum_course] = sql_fetch_row(sql_query('SELECT idCourse FROM %lms_forum WHERE idForum = ' . (int) $id_forum)) ?: [null];
     if (!checkPerm('mod', true) || $forum_course === null || (int) $forum_course !== (int) PUBLIC_FORUM_COURSE_ID) {
-        exit("You can't access");
+        accessDenied();
     }
     $csv_string = '';
     $file_nme = '';

@@ -58,7 +58,7 @@ class CoursereportLmsController extends LmsController
         // so a learner could open it and reach the write actions (scores, final grade, activities) by URL.
         if (!checkPerm('view', true, 'coursereport')) {
             http_response_code(403);
-            exit("You can't access");
+            accessDenied();
         }
 
         /* @var Services_JSON json */
@@ -2030,7 +2030,7 @@ class CoursereportLmsController extends LmsController
 
             Util::jump_to('index.php?r=lms/coursereport/testreport&idTest=' . $id_test . '&idTrack=' . $id_track . '&testName=' . html_entity_decode(strip_tags(urldecode($test_info[$id_test]['title']))) . '&studentName=' . $user_name);
         } else {
-            exit("You can't access");
+            accessDenied();
         }
     }
 

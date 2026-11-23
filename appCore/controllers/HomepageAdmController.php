@@ -662,8 +662,20 @@ class HomepageAdmController extends AdmController
         return $msg_output;
     }
 
+    /**
+     * 1Gov: accounts and passwords live in 1Gov SSO and instances are not created here, so the self-registration,
+     * password reset and new instance pages are closed (create_instance/store_instance check is1Gov() themselves).
+     */
+    private function refuseOn1Gov(): void
+    {
+        if (is1Gov()) {
+            self::redirect();
+        }
+    }
+
     public function register()
     {
+        $this->refuseOn1Gov();
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || (isCloudInstance() && !isTenantInstance())) {
             self::redirect();
         }
@@ -752,6 +764,7 @@ class HomepageAdmController extends AdmController
 
     public function lostPwd()
     {
+        $this->refuseOn1Gov();
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
@@ -874,6 +887,7 @@ class HomepageAdmController extends AdmController
 
     public function newpwd()
     {
+        $this->refuseOn1Gov();
         $code = Tangerine365\lib\Get::req('code', DOTY_STRING, '');
 
         $params = [];
@@ -991,6 +1005,7 @@ class HomepageAdmController extends AdmController
 
     public function signup()
     {
+        $this->refuseOn1Gov();
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
@@ -1658,6 +1673,7 @@ class HomepageAdmController extends AdmController
 
     public function verify_instance()
     {
+        $this->refuseOn1Gov();
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
             self::redirect();
         }
@@ -1677,6 +1693,7 @@ class HomepageAdmController extends AdmController
 
     public function resend_verification()
     {
+        $this->refuseOn1Gov();
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $default_message = "If your email is registered and unverified, a new link has been sent.";
         $token = \Tangerine365\lib\Get::req('token', DOTY_STRING, '');

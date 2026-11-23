@@ -105,7 +105,7 @@ function show_main(&$out, &$lang)
 function show_personal_media(&$out, &$lang)
 {
     if (!canAccessPersonalMedia()) {
-        exit("You can't access!");
+        accessDenied();
     }
 
     require_once _base_ . '/lib/lib.table.php';
@@ -225,7 +225,7 @@ function show_personal_media(&$out, &$lang)
 function add_personal_media(&$out, &$lang)
 {
     if (!canAccessPersonalMedia()) {
-        exit("You can't access!");
+        accessDenied();
     }
 
     require_once _base_ . '/lib/lib.form.php';
@@ -253,7 +253,7 @@ function add_personal_media(&$out, &$lang)
 function ins_personal_media()
 {
     if (!canAccessPersonalMedia()) {
-        exit("You can't access!");
+        accessDenied();
     }
 
     include_once _base_ . '/lib/lib.upload.php';
@@ -385,7 +385,7 @@ function select_media(&$out, &$lang)
     switch ($from) {
         case 'personal':
             if (!canAccessPersonalMedia()) {
-                exit("You can't access!");
+                accessDenied();
             }
 
             $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();

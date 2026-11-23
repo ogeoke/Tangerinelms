@@ -286,7 +286,7 @@ class sys_forum
     public function message($tk, $perm, $url, $pb)
     {
         if (!$perm['can_read']) {
-            exit("You can't access!");
+            accessDenied();
         }
 
         require_once _base_ . '/lib/lib.mimetype.php';
@@ -528,7 +528,7 @@ class sys_forum
         $in_grp=implode(",", $user_grp); */
 
         if (!$write_perm && !$mod_perm) {
-            exit("You can't access!");
+            accessDenied();
         }
 
         /*if(!$mod_perm) {
@@ -695,7 +695,7 @@ class sys_forum
         $upload_perm = $perm['can_upload'];
 
         if (!$write_perm && !$mod_perm) {
-            exit("You can't access!");
+            accessDenied();
         }
 
         if ($author != \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {

@@ -276,7 +276,7 @@ $columns_arr = [
     ],
 ];
 
-if(isSuperAdmin() && isCloudInstance()){
+if(isBaseSuperAdmin() && isCloudInstance()){ // default courses: base Super Administrator only
     $columns_arr[] = [
         "key" => "is_default_course_btn",
         "label" => 'Default Course'

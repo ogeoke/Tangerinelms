@@ -881,5 +881,5 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 } elseif (!$session->get('idCourse')) {
     errorCommunication($lang->def('_FIRSTACOURSE'));
 } else {
-    echo "You can't access";
+    accessDenied();
 }

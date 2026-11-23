@@ -3,10 +3,14 @@
 // the actions show once, under the table. When both bars print, the top copy is left out (the same markup) or kept
 // hidden (a separate top version, whose element ids page scripts still update)
 $actions_below = $print_table_below && trim((string) (!is_array($rel_actions) ? $rel_actions : ($rel_actions[1] ?? ''))) !== '';
+// the paginator too shows once, under the table (lib.table.php points it at _pag_below)
+$pag_over = $use_paginator && !$print_table_below;
+$actions_over = trim((string) (!is_array($rel_actions) ? $rel_actions : ($rel_actions[0] ?? ''))) !== '';
+$top_actions = !$print_table_below || ($actions_over && (is_array($rel_actions) || !$actions_below));
 ?>
-<?php if ($print_table_over) { ?>
-<div class="table-container-over">
-	<?php if (!$actions_below || is_array($rel_actions)) { ?>
+<?php if ($print_table_over && ($pag_over || $top_actions)) { ?>
+<div class="table-container-over"<?php echo ($pag_over || ($top_actions && !$actions_below)) ? '' : ' hidden'; ?>>
+	<?php if ($top_actions) { ?>
 	<div class="table-actions"<?php echo $actions_below ? ' hidden aria-hidden="true"' : ''; ?>>
 		<?php
             echo !is_array($rel_actions) ? $rel_actions : $rel_actions[0];
@@ -21,7 +25,7 @@ $actions_below = $print_table_below && trim((string) (!is_array($rel_actions) ? 
         ?>
 	</div>
 	<?php } ?>
-	<?php if ($use_paginator) { ?><div id="<?php echo $id; ?>_pag_over"></div><?php }?>
+	<?php if ($pag_over) { ?><div id="<?php echo $id; ?>_pag_over"></div><?php }?>
 	<div class="nofloat"></div>
 </div>
 <?php } ?>

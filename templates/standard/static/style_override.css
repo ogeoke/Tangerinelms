@@ -2902,7 +2902,7 @@ html[data-theme="dark"] .main-header .push-btn:hover {
     box-shadow: none !important;
     padding: 0 !important;
     margin-top: 15px !important;
-    margin-bottom: 25px !important;
+    margin-bottom: 12px !important; /* the page title follows close under the course menu */
 }
 
 .section-coourse__header {

@@ -1235,6 +1235,18 @@ function testResultStyles()
 .test-result__feedback-body p, .test-result__feedback-body ul, .test-result__feedback-body ol { margin: 0 0 .75rem; }
 .test-result__feedback-body img, .test-result__feedback-body video, .test-result__feedback-body iframe { max-width: 100%; height: auto; border-radius: 8px; }
 .test-result__feedback-body table { max-width: 100%; }
+.test-result__feedback-sep { height: 0; margin: .875rem 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--tr-tone) 25%, var(--tr-border)); opacity: 1; }
+.test-result__unlocked { margin-top: 1.5rem; }
+.test-result__unlocked h3 { display: flex; gap: .5rem; align-items: center; margin: 0 0 .75rem; color: var(--tr-fg); font-size: .9375rem; font-weight: 600; }
+.test-result__unlocked h3 svg { width: 1.125rem; height: 1.125rem; color: var(--tr-primary); }
+.test-result__unlocked ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.test-result__unlocked li { display: flex; gap: .75rem; align-items: center; padding: .75rem 1rem; border: 1px solid var(--tr-border); border-radius: 12px; background: var(--tr-card); }
+.test-result__unlocked li > span:last-child { display: grid; min-width: 0; }
+.test-result__unlocked a, .test-result__unlocked strong { overflow-wrap: anywhere; color: var(--tr-fg); font-weight: 600; text-decoration: none; }
+.test-result__unlocked a:hover { color: var(--tr-primary); text-decoration: underline; }
+.test-result__unlocked small { color: var(--tr-muted-fg); font-size: .8125rem; }
+.test-result__unlock-icon { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 10px; background: color-mix(in srgb, var(--tr-primary) 12%, transparent); color: var(--tr-primary); }
+.test-result__unlock-icon svg { width: 1.125rem; height: 1.125rem; }
 .test-result__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--tr-border); }
 .test-result__actions form { margin: 0; }
 .test-result__actions [name="review"] { border: 1px solid var(--tr-border) !important; background: var(--tr-card) !important; color: var(--tr-fg) !important; }
@@ -1712,7 +1724,37 @@ function showResult($object_test, $id_param)
         // the test's feedback for this score (assessment rules): rich text from the editor, kept as it is
         cout('<section class="test-result__feedback" aria-labelledby="test-result-feedback">'
             . '<h3 id="test-result-feedback"><i data-lucide="message-square-text" aria-hidden="true"></i>Feedback</h3>'
-            . '<div class="test-result__feedback-body">' . $feedback_txt . '</div></section>', 'content');
+            . '<div class="test-result__feedback-body">'
+            // one block per matching rule (they used to be glued with blank lines)
+            . implode('<hr class="test-result__feedback-sep">', $asrule->feedbackParts ?: [$feedback_txt])
+            . '</div></section>', 'content');
+    }
+
+    // what the test's rules gave for this score: course enrolments and competences (they used to happen silently)
+    $awarded = $asrule->awarded;
+    if (!empty($awarded['courses']) || !empty($awarded['competences'])) {
+        $esc = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $courseNames = [];
+        if ($awarded['courses']) {
+            $res = sql_query('SELECT idCourse, code, name FROM %lms_course WHERE idCourse IN (' . implode(',', array_map('intval', array_keys($awarded['courses']))) . ')');
+            while ($row = sql_fetch_assoc($res)) {
+                $courseNames[(int) $row['idCourse']] = $row['name'];
+            }
+        }
+        $items = '';
+        foreach ($awarded['courses'] as $idCourse => $title) {
+            $items .= '<li><span class="test-result__unlock-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>'
+                . '<span><a href="index.php?modname=course&amp;op=aula&amp;idCourse=' . (int) $idCourse . '">' . $esc($courseNames[$idCourse] ?? $title) . '</a>'
+                . '<small>Course · you are enrolled</small></span></li>';
+        }
+        foreach ($awarded['competences'] as [$title, $score]) {
+            $items .= '<li><span class="test-result__unlock-icon" aria-hidden="true"><i data-lucide="award"></i></span>'
+                . '<span><strong>' . $esc($title ?: 'Competence') . '</strong>'
+                . '<small>' . ($score !== null ? 'Competence score +' . $esc(rtrim(rtrim(number_format($score, 2, '.', ''), '0'), '.')) : 'Competence gained') . '</small></span></li>';
+        }
+        cout('<section class="test-result__unlocked" aria-labelledby="test-result-unlocked">'
+            . '<h3 id="test-result-unlocked"><i data-lucide="sparkles" aria-hidden="true"></i>Unlocked by this result</h3>'
+            . '<ul>' . $items . '</ul></section>', 'content');
     }
 
     // the same rules as before for offering the review of the answers, in one place

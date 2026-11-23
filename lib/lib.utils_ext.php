@@ -1494,7 +1494,7 @@ if (!function_exists('accessDenied')) {
         $ajax = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest'
             || str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')
             || !empty($_REQUEST['is_ajax'])
-            || str_contains(basename($_SERVER['SCRIPT_NAME'] ?? ''), 'ajax');
+            || defined('IS_AJAX'); // set by the ajax.server.php / ajax.adm_server.php entry points
         if ($ajax) {
             if (!headers_sent()) {
                 header('Content-Type: application/json; charset=utf-8');

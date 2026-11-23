@@ -374,7 +374,7 @@ class UsermanagementAdmController extends AdmController
                 ];
 
                 if ($includeTenantName) {
-                    $record_row['tenant_name'] = Layout::highlight($record['tenant_name'] ?: Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')), $filter_text);
+                    $record_row['tenant_name'] = Layout::highlight(UsermanagementAdm::displayName($record['tenant_name'] ?: Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'))), $filter_text);
                 }
                 foreach ($var_fields as $i => $value) {
                     if (is_numeric($value)) {

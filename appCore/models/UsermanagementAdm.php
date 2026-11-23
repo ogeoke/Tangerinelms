@@ -1528,6 +1528,39 @@ class UsermanagementAdm extends Model implements Accessible
 
     //------------------------------------------------------------------------------
 
+    /** A node or organization name as shown: first letter in capitals. The stored name is left as it is. */
+    public static function displayName($name): string
+    {
+        $name = (string)$name;
+
+        return $name === '' ? '' : mb_strtoupper(mb_substr($name, 0, 1)) . mb_substr($name, 1);
+    }
+
+    /**
+     * The org chart nodes the current admin may see in the trees, or null for every node. An admin below godadmin
+     * sees the nodes of their admin profile; a tenant's Super Administrator only their tenant's branch. Only the
+     * base Super Administrator (or a designated one, in the platform scope) sees every tenant.
+     */
+    public function visibleOrgTree(): ?array
+    {
+        if ($this->getUserLevel() != ADMIN_GROUP_GODADMIN) {
+            return $this->_getAdminOrgTree();
+        }
+        if (!isCloudInstance() || isBaseSuperAdmin()) {
+            return null;
+        }
+
+        $tenant = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getTenantId();
+        $ids = [];
+        $res = $tenant > 0 ? sql_query('SELECT c.idOrg FROM %adm_org_chart_tree AS c JOIN %adm_org_chart_tree AS t ON t.idOrg = ' . $tenant
+            . ' WHERE c.iLeft >= t.iLeft AND c.iRight <= t.iRight') : false;
+        while ($res && ($row = sql_fetch_row($res))) {
+            $ids[] = (int)$row[0];
+        }
+
+        return $ids;
+    }
+
     public function _getAdminOrgTree($idst = false)
     {
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
@@ -1613,12 +1646,8 @@ class UsermanagementAdm extends Model implements Accessible
     public function getOrgChartNodes($id_node, $recursive = false, $language = false, $userFilter = false)
     {
         $is_subadmin = false;
-        if ($userFilter) {
-            $userlevelid = $this->getUserLevel();
-            if ($userlevelid != ADMIN_GROUP_GODADMIN) {
-                $orgTree = $this->_getAdminOrgTree();
-                $is_subadmin = true;
-            }
+        if ($userFilter && ($orgTree = $this->visibleOrgTree()) !== null) {
+            $is_subadmin = true; // an admin's own nodes, or a tenant Super Administrator's tenant branch
         }
 
         $lang_code = ($language == false ? Lang::get() : $language);
@@ -1644,20 +1673,20 @@ class UsermanagementAdm extends Model implements Accessible
                 } else {
                     if ($is_forbidden) {
                         //forbidden, but with visible valid subnodes: show it
-                        $label = $code_label . $translation;
+                        $label = $code_label . self::displayName($translation);
                         $is_leaf = false;
                         $count = $count_subnodes;
                         $style = 'disabled';
                     } else {
                         //not forbidden, check as normal
-                        $label = $code_label . $translation; //end(explode('/', $path));
+                        $label = $code_label . self::displayName($translation); //end(explode('/', $path));
                         $is_leaf = !$has_visible_subnodes;
                         $count = $count_subnodes;
                         $style = false;
                     }
                 }
             } else {
-                $label = $code_label . $translation; //end(explode('/', $path));
+                $label = $code_label . self::displayName($translation); //end(explode('/', $path));
                 $is_leaf = ($right - $left) == 1;
                 $count = (int)(($right - $left - 1) / 2);
                 $style = false;
@@ -1677,14 +1706,8 @@ class UsermanagementAdm extends Model implements Accessible
         $results = [];
 
         $is_subadmin = false;
-        if ($userFilter) {
-            $userlevelid = $this->getUserLevel();
-            if ($userlevelid != ADMIN_GROUP_GODADMIN) {
-                //if (!checkPerm('mod_org', true, 'usermanagement')){
-                $orgTree = $this->_getAdminOrgTree();
-                $is_subadmin = true;
-                //}
-            }
+        if ($userFilter && ($orgTree = $this->visibleOrgTree()) !== null) {
+            $is_subadmin = true; // an admin's own nodes, or a tenant Super Administrator's tenant branch
         }
 
         $folders = $this->getOpenedFolders($idOrg);
@@ -1721,14 +1744,14 @@ class UsermanagementAdm extends Model implements Accessible
                     } else {
                         if ($is_forbidden) {
                             //forbidden, but with visible valid subnodes: show it
-                            $label = $code_label . $translation;
+                            $label = $code_label . self::displayName($translation);
                             $is_leaf = false;
                             $count = $count_subnodes;
                             $node_options = [];
                             $style = 'disabled';
                         } else {
                             //not forbidden, check as normal
-                            $label = $code_label . $translation; //end(explode('/', $path));
+                            $label = $code_label . self::displayName($translation); //end(explode('/', $path));
                             $is_leaf = !$has_visible_subnodes;
                             $count_subnodes = $count_subnodes;
                             $node_options = [];
@@ -1737,7 +1760,7 @@ class UsermanagementAdm extends Model implements Accessible
                     }
                 } else {
                     $is_leaf = ($right - $left) == 1;
-                    $label = $code_label . $translation;
+                    $label = $code_label . self::displayName($translation);
                     $node_options = []; //getNodeOptions($id_org, $is_leaf);
                     $count_subnodes = (int)(($right - $left - 1) / 2);
                     $style = false;
@@ -2897,7 +2920,7 @@ class UsermanagementAdm extends Model implements Accessible
         $res = sql_query('SELECT code FROM core_org_chart_tree WHERE idOrg = ' . $idOrg);
         $code = $res ? (string)(sql_fetch_row($res)[0] ?? '') : '';
 
-        return ($code !== '' ? '[' . $code . '] ' : '') . strip_tags((string)$this->getFolderTranslation($idOrg, Lang::get()));
+        return ($code !== '' ? '[' . $code . '] ' : '') . self::displayName(strip_tags((string)$this->getFolderTranslation($idOrg, Lang::get())));
     }
 
     /** The org chart nodes the user is assigned to, as labels. */

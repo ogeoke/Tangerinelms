@@ -302,7 +302,8 @@ function getAdminSidebar()
 
   $sidebar .= $menu_html;
 
-    if (isCloudInstance() && (!is1Gov() || isSuperAdmin())) {
+    // 1Gov: subscriptions are managed by the platform, not by a tenant's admins: the base Super Administrator only
+    if (isCloudInstance() && (!is1Gov() || isBaseSuperAdmin())) {
         $sidebar .= multitenancyMenu();
     }
 
@@ -386,6 +387,11 @@ function multitenancyMenu()
         str_contains($currentUrl, 'adm/multitenancy/tenant_plugins') ||
         str_contains($currentUrl, 'adm/multitenancy/settings'))
         ? ' active menu-open' : '';
+
+    // 1Gov: no subscriptions (packages, plugin controls, payments): Tenant Management only
+    if (is1Gov()) {
+        return $tenantManagementMenu;
+    }
 
     $sidebar = $tenantManagementMenu . '
   <li class="treeview treeviewmenu' . $treeClass . '">

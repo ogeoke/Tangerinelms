@@ -194,6 +194,10 @@ class PluginManager
             || !function_exists('getCurrentTenantId')) {
             return null;
         }
+        // 1Gov: no subscriptions or packages, every tenant has every active plugin
+        if (function_exists('is1Gov') && is1Gov()) {
+            return null;
+        }
 
         $tenantId = (int)getCurrentTenantId();
         if ($tenantId <= 0) {

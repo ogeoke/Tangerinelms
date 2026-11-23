@@ -180,7 +180,7 @@ class UsermanagementAdmController extends AdmController
                 break;
             case 'ok_assignuser_skipped':
                 $skipped = Tangerine365\lib\Get::req('skipped', DOTY_INT, 0);
-                $message = getResultUi(Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ' '
+                $message = getResultUi(rtrim(Lang::t('_OPERATION_SUCCESSFUL', 'standard'), '. ') . '. '
                     . $skipped . ($skipped === 1 ? ' user belongs' : ' users belong') . ' to another organization and ' . ($skipped === 1 ? 'was' : 'were') . ' not assigned.');
                 break;
             case 'no_file':

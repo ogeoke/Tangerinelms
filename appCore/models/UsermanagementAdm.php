@@ -2650,7 +2650,10 @@ class UsermanagementAdm extends Model implements Accessible
     {
         $output = false;
         if (is_string($name) && $name != '') {
-            $query = "UPDATE %adm_setting SET param_value='" . $name . "' WHERE param_name='title_organigram_chart'";
+            // one row per tenant: rename only the current tenant's (or the platform's) root, never every tenant's
+            $tenantId = isCloudInstance() ? (int) getCurrentTenantId() : 0;
+            $query = "UPDATE %adm_setting SET param_value='" . $name . "' WHERE param_name='title_organigram_chart'"
+                . ($tenantId > 0 ? ' AND tenant_id = ' . $tenantId : ' AND (tenant_id IS NULL OR tenant_id = 0)');
             $res = sql_query($query);
             $output = ($res ? true : false);
         }

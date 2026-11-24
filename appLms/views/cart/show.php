@@ -134,7 +134,7 @@ $this->widget('table', [
 	function makeOrderPopup()
 	{
 		var title = '<?php echo Lang::t('_PAYMENT_SELECT', 'cart'); ?>';
-		var body = '<?php	$body = '<a href="index.php?r=cart/makeOrder&amp;wire=1">' . Tangerine365\lib\Get::img('standard/wire_payment.png') . ' ' . Lang::t('_WIRE_PAYMENT', 'cart') . '</a>';
+		var body = '<?php	$body = '<a href="index.php?r=cart/makeOrder&amp;wire=1">' . Tangerine365\lib\Get::icon('banknote') . ' ' . Lang::t('_WIRE_PAYMENT', 'cart') . '</a>';
                             echo $body;
                     ?>';
 

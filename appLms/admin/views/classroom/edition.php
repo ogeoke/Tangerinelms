@@ -18,7 +18,7 @@ $_columns = [
 ];
 
 if ($permissions['add'] && $permissions['mod'] && $permissions['del']) {
-    $_columns[] = ['key' => 'registro', 'label' => Tangerine365\lib\Get::img('standard/date.png', Lang::t('_MOD', 'course')), 'className' => 'img-cell'];
+    $_columns[] = ['key' => 'registro', 'label' => Tangerine365\lib\Get::icon('calendar', Lang::t('_MOD', 'course')), 'className' => 'img-cell'];
 }
 
 if ($permissions['subscribe']) {
@@ -27,11 +27,11 @@ if ($permissions['subscribe']) {
 }
 
 if ($permissions['mod']) {
-    $_columns[] = ['key' => 'mod', 'label' => Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course')), 'className' => 'img-cell'];
+    $_columns[] = ['key' => 'mod', 'label' => Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'course')), 'className' => 'img-cell'];
 }
 
 if ($permissions['del'] && !Tangerine365\lib\Get::cfg('demo_mode')) {
-    $_columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'course')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
+    $_columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::icon('trash-2', Lang::t('_DEL', 'course')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
 }
 
 $event = Events::trigger('core.course.edition.columns.listing', ['columns' => $_columns, 'fields' => ['id_date', 'code', 'name', 'status', 'date_begin', 'registro', 'date_end', 'classroom', 'students', 'num_subscribe', 'subscription', 'presence', 'mod', 'del']]);

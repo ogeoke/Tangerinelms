@@ -135,8 +135,8 @@ var GapAnalisys = {
 		output += '</select>';
 
 		output += '<a id="_dyn_field_sort_'+index+'" href="javascript:;">';
-		output += '<img src="'+GapAnalisys.templatePath+'images/standard/sort.png" ';
-		output += 'title="'+sort_str+'" alt="'+sort_str+'" />';
+		output += '<i data-lucide="arrow-up-down" ';
+		output += 'role="img" aria-label="'+sort_str+'" title="'+sort_str+'"></i>';
 		output += '</a>';
 
 		GapAnalisys.dynSelection[id] = selected;
@@ -286,7 +286,7 @@ for ($i = 0; $i < $num_var_fields; ++$i) {
     }
     $label .= '</select>';
     $label .= '<a id="_dyn_field_sort_' . $i . '" href="javascript:;">';
-    $label .= '<img src="' . Tangerine365\lib\Get::tmpl_path() . 'images/standard/sort.png" title="' . Lang::t('_SORT', 'standard') . '" alt="' . Lang::t('_SORT', 'standard') . '" />';
+    $label .= Tangerine365\lib\Get::icon('arrow-up-down', Lang::t('_SORT', 'standard'));
     $label .= '</a>';
     $dyn_filter[$i] = $selected[$i];
     $dyn_labels[$i] = $label;

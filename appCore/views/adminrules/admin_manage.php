@@ -29,7 +29,7 @@
                         ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'adminrules'), 'sortable' => true],
                         ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME', 'adminrules'), 'sortable' => true],
                         ['key' => 'lastname', 'label' => Lang::t('_LASTNAME', 'adminrules'), 'sortable' => true],
-                        ['key' => 'del', 'label' => Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'adminrules')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'],
+                        ['key' => 'del', 'label' => Tangerine365\lib\Get::icon('trash-2', Lang::t('_DEL', 'adminrules')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'],
                 ],
                 'fields' => ['id_user', 'userid', 'firstname', 'lastname', 'del'],
                 'stdSelection' => false,

@@ -625,8 +625,8 @@ E.onAvailable("multimod_date_complete", function() {
 		output += '</select>';
 
 		output += '<a id="_dyn_field_sort_'+index+'" href="javascript:;">';
-		output += '<img src="'+Subscription.templatePath+'images/standard/sort.png" ';
-		output += 'title="'+sort_str+'" alt="'+sort_str+'" />';
+		output += '<i data-lucide="arrow-up-down" ';
+		output += 'role="img" aria-label="'+sort_str+'" title="'+sort_str+'"></i>';
 		output += '</a>';
 
 		Subscription.dynSelection[id] = selected;

@@ -18,15 +18,15 @@ $_columns = [
 ];
 
 if ($permissions['subscribe']) {
-    $_columns[] = ['key' => 'subscription', 'label' => Tangerine365\lib\Get::img('course/subscribe.png', Lang::t('_SUBSCRIPTION', 'course')), 'className' => 'img-cell'];
+    $_columns[] = ['key' => 'subscription', 'label' => Tangerine365\lib\Get::icon('user-plus', Lang::t('_SUBSCRIPTION', 'course')), 'className' => 'img-cell'];
 }
 
 if ($permissions['mod']) {
-    $_columns[] = ['key' => 'edit', 'label' => Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course')), 'className' => 'img-cell'];
+    $_columns[] = ['key' => 'edit', 'label' => Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'course')), 'className' => 'img-cell'];
 }
 
 if ($permissions['del'] && !Tangerine365\lib\Get::cfg('demo_mode')) {
-    $_columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'course')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
+    $_columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::icon('trash-2', Lang::t('_DEL', 'course')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
 }
 
 $_params = [

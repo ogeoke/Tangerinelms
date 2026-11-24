@@ -291,7 +291,7 @@ $titles = [
       }
       $label .= '</select>';
       $label .= '<a id="_dyn_field_sort_' . $i . '" href="javascript:;">';
-      $label .= '<img src="' . Tangerine365\lib\Get::tmpl_path() . 'images/standard/sort.png" title="' . Lang::t('_SORT', 'standard') . '" alt="' . Lang::t('_SORT', 'standard') . '" />';
+      $label .= Tangerine365\lib\Get::icon('arrow-up-down', Lang::t('_SORT', 'standard'));
       $label .= '</a>';
       $dyn_filter[$i] = $selected[$i];
       $dyn_labels[$i] = $label;

@@ -25,11 +25,11 @@ $columns = [
 ];
 
 if ($permissions['mod']) {
-    $icon = Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'standard'));
+    $icon = Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'standard'));
     $columns[] = ['key' => 'mod', 'label' => $icon, 'formatter' => 'doceboModify', 'className' => 'img-cell'];
 }
 if ($permissions['del']) {
-    $icon = Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'standard'));
+    $icon = Tangerine365\lib\Get::icon('trash-2', Lang::t('_DEL', 'standard'));
     $columns[] = ['key' => 'del', 'label' => $icon, 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
 }
 

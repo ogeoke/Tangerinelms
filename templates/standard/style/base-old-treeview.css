@@ -178,6 +178,25 @@ input.TVActionMove {
 	height: 26px;
 	cursor: pointer;
 }
+button.TVActionMove {
+	float:right;
+	border: 0px none;
+	padding: 0;
+	margin: 0;
+	width: 22px;
+	height: 26px;
+	cursor: pointer;
+	background: none;
+}
+svg.lucide.TreeViewIcon {
+	width: 16px;
+	height: 16px;
+	vertical-align: middle;
+}
+button.TVActionMove > svg.lucide {
+	width: 16px;
+	height: 16px;
+}
 button.TVActionRename {
 	float:right;
 	border: 0px none;

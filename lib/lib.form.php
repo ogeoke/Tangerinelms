@@ -1369,7 +1369,7 @@ class Form
         . '<a class="filedset-av" href="javascript: ;" onclick="( this.parentNode.parentNode.className != \'fieldset-std fieldset-close\' '
         . ' ? this.parentNode.parentNode.className = \'fieldset-std fieldset-close\' '
         . ' : this.parentNode.parentNode.className = \'fieldset-std fieldset-open\' )">'
-        . $legend . '<i data-lucide="chevron-down" class="fs-open-icon" aria-hidden="true"></i><i data-lucide="chevron-right" class="fs-close-icon" aria-hidden="true"></i></a></legend>' : '')
+        . $legend . '</a></legend>' : '')
       . '<div class="fieldset-content"' . ($id_field != '' ? ' id="content_' . $id_field . '"' : '') . '>';
   }
 

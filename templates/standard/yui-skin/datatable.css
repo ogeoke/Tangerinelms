@@ -184,19 +184,8 @@ th.yui-dt-hidden .yui-dt-resizer {
 .yui-skin-sam th.yui-dt-sortable .yui-dt-label {
   margin-right: 10px;
 }
-.yui-skin-sam th.yui-dt-asc .yui-dt-liner {
-  background: url(dt-arrow-up.png) no-repeat right;
-}
-.yui-skin-sam th.yui-dt-desc .yui-dt-liner {
-  background: url(dt-arrow-dn.png) no-repeat right;
-}
 .yui-skin-sam .yui-dt .yui-dt-editable {
   cursor: pointer;
-}
-.yui-skin-sam .yui-dt tr.yui-dt-highlighted td.yui-dt-editable div {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0YjU1NjMiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjEuMTc0IDYuODEyYTEgMSAwIDAgMC0zLjk4Ni0zLjk4N0wzLjg0MiAxNi4xNzRhMiAyIDAgMCAwLS41LjgzbC0xLjMyMSA0LjM1MmEuNS41IDAgMCAwIC42MjMuNjIybDQuMzUzLTEuMzJhMiAyIDAgMCAwIC44My0uNDk3eiIvPjxwYXRoIGQ9Im0xNSA1IDQgNCIvPjwvc3ZnPg==");
-  background-repeat: no-repeat;
-  background-position: 99% 50%;
 }
 .yui-dt-editor {
   text-align: left;
@@ -379,3 +368,39 @@ th.yui-dt-hidden .yui-dt-resizer {
     color: white;
 }
 
+
+/* The pencil of an editable cell is markup (it was a CSS background). It sits after the value, on the highlighted row only.
+   Its space is kept on every row, so the value does not move when the row is highlighted. */
+.yui-skin-sam .yui-dt .yui-dt-edit-icon {
+  visibility: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  pointer-events: none;
+}
+.yui-skin-sam .yui-dt tr.yui-dt-highlighted td.yui-dt-editable .yui-dt-edit-icon {
+  visibility: visible;
+}
+
+/* The sort arrows of sortable columns are markup (they were CSS backgrounds). They show only on the yui-skin-sam
+   tables, and only on the column that is sorted, as the old backgrounds did. */
+th.yui-dt-sortable .yui-sort-up,
+th.yui-dt-sortable .yui-sort-down {
+  display: none !important;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+.yui-skin-sam th.yui-dt-sortable .yui-dt-liner {
+  position: relative;
+}
+.yui-skin-sam th.yui-dt-asc .yui-sort-up,
+.yui-skin-sam th.yui-dt-desc .yui-sort-down {
+  display: block !important;
+}

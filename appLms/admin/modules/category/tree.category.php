@@ -252,18 +252,18 @@ class TreeView_CatView extends TreeView
         $tree = '';
         if ($this->canInlineDelete()) {
             if ($this->canInlineDeleteItem($stack, $level)) {
-                $tree .= '<input type="submit" class="TVActionDelete" value="" name="'
+                $tree .= '<button type="submit" class="TVActionDelete" value="" name="'
                     . $this->_getOpDeleteFolderId() . $stack[$level]['folder']->id . '"'
-                    . ' title="' . $this->_getDeleteLabel() . '" />';
+                    . ' title="' . $this->_getDeleteLabel() . '"><i data-lucide="trash-2" aria-hidden="true"></i></button>';
             } else {
                 $tree .= '<div class="TVActionEmpty"></div>';
             }
         }
         if ($this->canInlineRename()) {
             if ($this->canInlineRenameItem($stack, $level)) {
-                $tree .= '<input type="submit" class="TVActionRename" value="" name="'
+                $tree .= '<button type="submit" class="TVActionRename" value="" name="'
                     . $this->_getOpRenameFolderId() . $stack[$level]['folder']->id . '"'
-                    . ' title="' . $this->_getRenameLabel() . '" />';
+                    . ' title="' . $this->_getRenameLabel() . '"><i data-lucide="pencil" aria-hidden="true"></i></button>';
             } else {
                 $tree .= '<div class="TVActionEmpty"></div>';
             }

@@ -14,6 +14,12 @@
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
+/** Lucide icon for the wiki screens, in place of the old PNG and GIF images. */
+function wikiIcon($name, $alt, $class = 'WikiIcon')
+{
+    return '<i data-lucide="' . $name . '" class="' . $class . '" role="img" aria-label="' . $alt . '" title="' . $alt . '"></i>';
+}
+
 class CoreWikiAdmin
 {
     public $lang = null;
@@ -113,20 +119,16 @@ class CoreWikiAdmin
         /*		$img ="<img src=\"".getPathImage('fw')."standard/export.gif\" alt=\"".$this->lang->def("_EXPORT")."\" ";
                 $img.="title=\"".$this->lang->def("_EXPORT")."\" />";
                 $head[]=$img; */
-        $img = '<img src="' . getPathImage('fw') . 'standard/moduser.png" alt="' . $this->lang->def('_ALT_SETPERM') . '" ';
-        $img .= 'title="' . $this->lang->def('_ALT_SETPERM') . '" />';
+        $img = wikiIcon('user-cog', $this->lang->def('_ALT_SETPERM'));
         $head[] = $img;
 
         if ($view_link !== false) {
-            $img = '<img src="' . getPathImage('fw') . 'standard/modelem.png" alt="' . $this->lang->def('_ALT_MODITEMS') . '" ';
-            $img .= 'title="' . $this->lang->def('_ALT_MODITEMS') . '" />';
+            $img = wikiIcon('list', $this->lang->def('_ALT_MODITEMS'));
             $head[] = $img;
         }
-        $img = '<img src="' . getPathImage('fw') . 'standard/edit.png" alt="' . $this->lang->def('_MOD') . '" ';
-        $img .= 'title="' . $this->lang->def('_MOD') . '" />';
+        $img = wikiIcon('pencil', $this->lang->def('_MOD'));
         $head[] = $img;
-        $img = '<img src="' . getPathImage('fw') . 'standard/delete.png" alt="' . $this->lang->def('_DEL') . '" ';
-        $img .= 'title="' . $this->lang->def('_DEL') . '" />';
+        $img = wikiIcon('trash-2', $this->lang->def('_DEL'));
         $head[] = $img;
 
         $head_type = ['', 'image', 'image', 'image', 'image'];
@@ -159,25 +161,21 @@ class CoreWikiAdmin
                         $url=$um->getUrl("op=exportcat&catid=".$id);
                         $rowcnt[]="<a href=\"".$url."\">".$img."</a>\n"; */
 
-            $img = '<img src="' . getPathImage('fw') . 'standard/moduser.png" alt="' . $this->lang->def('_ALT_SETPERM') . '" ';
-            $img .= 'title="' . $this->lang->def('_ALT_SETPERM') . '" />';
+            $img = wikiIcon('user-cog', $this->lang->def('_ALT_SETPERM'));
             $url = $um->getUrl('op=setperm&wiki_id=' . $id);
             $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
 
             if ($view_link !== false) {
-                $img = '<img src="' . getPathImage('fw') . 'standard/modelem.png" alt="' . $this->lang->def('_ALT_MODITEMS') . '" ';
-                $img .= 'title="' . $this->lang->def('_ALT_MODITEMS') . '" />';
+                $img = wikiIcon('list', $this->lang->def('_ALT_MODITEMS'));
                 $url = $um->getUrl('op=showcat&wiki_id=' . $id);
                 $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
             }
 
-            $img = '<img src="' . getPathImage('fw') . 'standard/edit.png" alt="' . $this->lang->def('_MOD') . '" ';
-            $img .= 'title="' . $this->lang->def('_MOD') . '" />';
+            $img = wikiIcon('pencil', $this->lang->def('_MOD'));
             $url = $um->getUrl('op=editwiki&wiki_id=' . $id);
             $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
 
-            $img = '<img src="' . getPathImage('fw') . 'standard/delete.png" alt="' . $this->lang->def('_DEL') . '" ';
-            $img .= 'title="' . $this->lang->def('_DEL') . '" />';
+            $img = wikiIcon('trash-2', $this->lang->def('_DEL'));
             $url = $um->getUrl('op=delwiki&wiki_id=' . $id . '&conf_del=1');
             $rowcnt[] = '<a href="' . $url . '" title="' . $this->lang->def('_DEL') . ' : ' . $data_arr[$i]['title'] . '">' . $img . "</a>\n";
 
@@ -348,9 +346,9 @@ class CoreWikiAdmin
 
         $perm = [];
 
-        $perm['view']['img'] = getPathImage('fw') . 'standard/view.png';
+        $perm['view']['img'] = 'lucide:eye';
         $perm['view']['alt'] = $this->lang->def('_VIEW');
-        $perm['edit']['img'] = getPathImage('fw') . 'standard/edit.png';
+        $perm['edit']['img'] = 'lucide:pencil';
         $perm['edit']['alt'] = $this->lang->def('_MOD');
 
         $ssel->setPermList($perm);
@@ -572,17 +570,13 @@ class CoreWikiAdmin
 
         $head = [$this->lang->def('_TITLE')];
 
-        $img = '<img src="' . getPathImage('fw') . 'standard/down.png" alt="' . $this->lang->def('_MOVE_DOWN') . '" ';
-        $img .= 'title="' . $this->lang->def('_MOVE_DOWN') . '" />';
+        $img = wikiIcon('arrow-down', $this->lang->def('_MOVE_DOWN'));
         $head[] = $img;
-        $img = '<img src="' . getPathImage('fw') . 'standard/up.png" alt="' . $this->lang->def('_MOVE_UP') . '" ';
-        $img .= 'title="' . $this->lang->def('_MOVE_UP') . '" />';
+        $img = wikiIcon('arrow-up', $this->lang->def('_MOVE_UP'));
         $head[] = $img;
-        $img = '<img src="' . getPathImage('fw') . 'standard/edit.png" alt="' . $this->lang->def('_MOD') . '" ';
-        $img .= 'title="' . $this->lang->def('_MOD') . '" />';
+        $img = wikiIcon('pencil', $this->lang->def('_MOD'));
         $head[] = $img;
-        $img = '<img src="' . getPathImage('fw') . 'standard/delete.png" alt="' . $this->lang->def('_DEL') . '" ';
-        $img .= 'title="' . $this->lang->def('_DEL') . '" />';
+        $img = wikiIcon('trash-2', $this->lang->def('_DEL'));
         $head[] = $img;
 
         $head_type = ['', 'image', 'image', 'image', 'image'];
@@ -607,8 +601,7 @@ class CoreWikiAdmin
             $rowcnt[] = $data_arr[$i]['title'];
 
             if ($ini + $i < $db_tot - 1) {
-                $img = '<img src="' . getPathImage('fw') . 'standard/down.png" alt="' . $this->lang->def('_MOVE_DOWN') . '" ';
-                $img .= 'title="' . $this->lang->def('_MOVE_DOWN') . '" />';
+                $img = wikiIcon('arrow-down', $this->lang->def('_MOVE_DOWN'));
                 $url = $um->getUrl('op=movefaqdown&catid=' . $cat_id . '&faqid=' . $id);
                 $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
             } else {
@@ -616,21 +609,18 @@ class CoreWikiAdmin
             }
 
             if ($ini + $i > 0) {
-                $img = '<img src="' . getPathImage('fw') . 'standard/up.png" alt="' . $this->lang->def('_MOVE_UP') . '" ';
-                $img .= 'title="' . $this->lang->def('_MOVE_UP') . '" />';
+                $img = wikiIcon('arrow-up', $this->lang->def('_MOVE_UP'));
                 $url = $um->getUrl('op=movefaqup&catid=' . $cat_id . '&faqid=' . $id);
                 $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
             } else {
                 $rowcnt[] = '&nbsp;';
             }
 
-            $img = '<img src="' . getPathImage('fw') . 'standard/edit.png" alt="' . $this->lang->def('_MOD') . '" ';
-            $img .= 'title="' . $this->lang->def('_MOD') . '" />';
+            $img = wikiIcon('pencil', $this->lang->def('_MOD'));
             $url = $um->getUrl('op=editfaq&catid=' . $cat_id . '&faqid=' . $id);
             $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
 
-            $img = '<img src="' . getPathImage('fw') . 'standard/delete.png" alt="' . $this->lang->def('_DEL') . '" ';
-            $img .= 'title="' . $this->lang->def('_DEL') . '" />';
+            $img = wikiIcon('trash-2', $this->lang->def('_DEL'));
             $url = $um->getUrl('op=deletefaq&catid=' . $cat_id . '&faqid=' . $id);
             $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
 
@@ -976,8 +966,7 @@ class CoreWikiPublic
 
         $url_op = 'show';
         $label = $this->lang->def('_PAGE');
-        $img = '<img src="' . getPathImage('fw') . 'wiki/img_view.png" ';
-        $img .= 'alt="' . $label . '" title="' . $label . '" />';
+        $img = wikiIcon('book-open', $label);
         if ($can_view) {
             if ($url_op != $op) {
                 $url = $um->getUrl('op=' . $url_op . '&page=' . $page_code);
@@ -994,8 +983,7 @@ class CoreWikiPublic
         if ($this->getInternalPerm('edit')) {
             $url_op = 'edit';
             $label = $this->lang->def('_MOD');
-            $img = '<img src="' . getPathImage('fw') . 'wiki/img_edit.png" ';
-            $img .= 'alt="' . $label . '" title="' . $label . '" />';
+            $img = wikiIcon('pencil', $label);
             if ($url_op != $op) {
                 $url = $um->getUrl('op=' . $url_op . '&page=' . $page_code);
                 $res .= '<li class="selected">';
@@ -1011,8 +999,7 @@ class CoreWikiPublic
         if ($this->getInternalPerm('edit')) {
             $url_op = 'map';
             $label = $this->lang->def('_MAP');
-            $img = '<img src="' . getPathImage('fw') . 'wiki/img_map.png" ';
-            $img .= 'alt="' . $label . '" title="' . $label . '" />';
+            $img = wikiIcon('map', $label);
             if ($url_op != $op) {
                 $url = $um->getUrl('op=' . $url_op . '&page=' . $page_code);
                 $res .= '<li class="selected">';
@@ -1028,8 +1015,7 @@ class CoreWikiPublic
         if ($this->getInternalPerm('edit')) {
             $url_op = 'history';
             $label = $this->lang->def('_REVISIONS');
-            $img = '<img src="' . getPathImage('fw') . 'wiki/img_history.png" ';
-            $img .= 'alt="' . $label . '" title="' . $label . '" />';
+            $img = wikiIcon('history', $label);
             if ($url_op != $op) {
                 $url = $um->getUrl('op=' . $url_op . '&page=' . $page_code);
                 $res .= '<li class="selected">';
@@ -1154,8 +1140,7 @@ class CoreWikiPublic
 
         $label = $this->lang->def('_WIKI_HOME');
         $title = $this->lang->def('_HOME');
-        $img = '<img src="' . getPathImage('fw') . 'wiki/home.png" ';
-        $img .= 'alt="' . $title . '" title="' . $title . '" />';
+        $img = wikiIcon('house', $title);
         $res .= "<li>\n";
         if ($nav_link['up'] !== false) {
             $url = $um->getUrl('page=' . $nav_link['home']['page_code']);
@@ -1167,8 +1152,7 @@ class CoreWikiPublic
 
         $label = $this->lang->def('_WIKI_PREV');
         $title = $this->lang->def('_PREV');
-        $img = '<img src="' . getPathImage('fw') . 'wiki/prev.png" ';
-        $img .= 'alt="' . $title . '" title="' . $title . '" />';
+        $img = wikiIcon('chevron-left', $title);
         $res .= "<li>\n";
         if ($nav_link['prev'] !== false) {
             $url = $um->getUrl('page=' . $nav_link['prev']['page_code']);
@@ -1180,8 +1164,7 @@ class CoreWikiPublic
 
         $label = $this->lang->def('_WIKI_LEVEL_UP');
         $title = $this->lang->def('_LEVEL_UP');
-        $img = '<img src="' . getPathImage('fw') . 'wiki/up.png" ';
-        $img .= 'alt="' . $title . '" title="' . $title . '" />';
+        $img = wikiIcon('chevron-up', $title);
         $res .= "<li>\n";
         if ($nav_link['up'] !== false) {
             $url = $um->getUrl('page=' . $nav_link['up']['page_code']);
@@ -1193,8 +1176,7 @@ class CoreWikiPublic
 
         $label = $this->lang->def('_NEXT');
         $title = $this->lang->def('_NEXT');
-        $img = '<img src="' . getPathImage('fw') . 'wiki/next.png" ';
-        $img .= 'alt="' . $title . '" title="' . $title . '" />';
+        $img = wikiIcon('chevron-right', $title);
         $res .= "<li>\n";
         if ($nav_link['next'] !== false) {
             $url = $um->getUrl('page=' . $nav_link['next']['page_code']);
@@ -1481,12 +1463,10 @@ class CoreWikiPublic
         $head[] = $this->lang->def('_AUTHOR');
         $head[] = $this->lang->def('_DATE');
 
-        $img = '<img src="' . getPathImage('fw') . 'wiki/show.png" alt="' . $this->lang->def('_ALT_VIEW_REVISION') . '" ';
-        $img .= 'title="' . $this->lang->def('_ALT_VIEW_REVISION') . '" />';
+        $img = wikiIcon('eye', $this->lang->def('_ALT_VIEW_REVISION'));
         $head[] = '&nbsp;'; //$img;
 
-        $img = '<img src="' . getPathImage('fw') . 'standard/edit.png" alt="' . $this->lang->def('_MOD') . '" ';
-        $img .= 'title="' . $this->lang->def('_MOD') . '" />';
+        $img = wikiIcon('pencil', $this->lang->def('_MOD'));
         $head[] = '&nbsp;'; //$img;
 
         $head_type = ['', '', '', 'image', 'image'];
@@ -1523,13 +1503,11 @@ class CoreWikiPublic
             $rowcnt[] = $user_arr[$user_idst];
             $rowcnt[] = Format::date($data_arr[$i]['rev_date']);
 
-            $img = '<img src="' . getPathImage('fw') . 'wiki/show.png" alt="' . $this->lang->def('_ALT_VIEW_REVISION') . '" ';
-            $img .= 'title="' . $this->lang->def('_ALT_VIEW_REVISION') . '" />';
+            $img = wikiIcon('eye', $this->lang->def('_ALT_VIEW_REVISION'));
             $url = $um->getUrl('page=' . $page_code . '&version=' . $version);
             $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
 
-            $img = '<img src="' . getPathImage('fw') . 'standard/edit.png" alt="' . $this->lang->def('_MOD') . '" ';
-            $img .= 'title="' . $this->lang->def('_MOD') . '" />';
+            $img = wikiIcon('pencil', $this->lang->def('_MOD'));
             $url = $um->getUrl('op=edit&page=' . $page_code . '&version=' . $version);
             $rowcnt[] = '<a href="' . $url . '">' . $img . "</a>\n";
 
@@ -1696,7 +1674,8 @@ class CoreWikiPublic
 
         $url = $um->getUrl('page=' . $page_code . $parent_qry);
 
-        $res = '<a class="' . $class . '" href="' . $url . '">' . $title . '</a>';
+        $icon = ($class === 'wiki_new_link') ? 'file-plus' : 'file-text';
+        $res = '<a class="' . $class . '" href="' . $url . '"><i data-lucide="' . $icon . '" class="WikiIcon" aria-hidden="true"></i>' . $title . '</a>';
 
         return $res;
     }
@@ -2733,11 +2712,6 @@ class TreeView_WikiView extends TreeView
         $this->show_action = false;
     }
 
-    public function _getAddImage()
-    {
-        return getPathImage('fw') . 'standard/add.png';
-    }
-
     public function _getAddLabel()
     {
         return Lang::t('_ADD', 'standard');
@@ -2751,11 +2725,6 @@ class TreeView_WikiView extends TreeView
     public function canAdd()
     {
         return $this->can_add && !$this->hide_inline_action;
-    }
-
-    public function _getRenameImage()
-    {
-        return getPathImage('fw') . 'standard/edit.png';
     }
 
     public function _getRenameLabel()
@@ -2873,10 +2842,10 @@ class TreeView_WikiView extends TreeView
         if ($currLev == $maxLev) {
             if (($currLev > 0) && ($stack[$maxLev]['isExpanded'])) {
                 if (!$stack[$maxLev]['isLeaf']) {
-                    $res = ['wiki_page', 'wiki/page_open.png', '_PAGE'];
+                    $res = ['wiki_page', 'lucide:folder-open', '_PAGE'];
                 }
             } elseif (($currLev > 0) && (!$stack[$currLev]['isExpanded'])) {
-                $res = ['wiki_page', 'wiki/page.png', '_PAGE'];
+                $res = ['wiki_page', 'lucide:file-text', '_PAGE'];
             }
         }
 
@@ -2993,8 +2962,7 @@ class TreeView_WikiView extends TreeView
             $page_code = $stack[$level]['folder']->otherValues[FIELD_PAGE_CODE];
             $title = $this->lang->def('_ALT_GOTO_PAGE');
 
-            $img = '<img class="tree_action" src="' . getPathImage('fw') . 'wiki/goto_page.gif" alt="' . $title . '" ';
-            $img .= 'title="' . $title . '" />';
+            $img = wikiIcon('arrow-right', $title, 'WikiIcon tree_action');
             $url = $um->getUrl('page=' . $page_code);
             $res .= '<a href="' . $url . '">' . $img . "</a>\n";
         }

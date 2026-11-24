@@ -1554,6 +1554,18 @@ class Form
     }
     $css_button = ($css_button === false ? 'forma-button' : $css_button);
 
+    // Buttons that used to draw a PNG as background are <button> elements with a Lucide icon: an <input> cannot hold one.
+    // search_b is icon only; up_delete_current keeps its text next to the icon.
+    $icon_buttons = ['search_b' => ['search', false], 'up_delete_current' => ['trash-2', true]];
+    foreach ($icon_buttons as $icon_class => $icon) {
+      if (in_array($icon_class, explode(' ', $css_button), true)) {
+        return '<button type="' . ($is_submit ? 'submit' : 'button') . '" class="' . $css_button . '"'
+          . ' id="' . $id . '" name="' . $name . '" value="' . $value . '" title="' . $value . '"'
+          . ($other_param != '' ? ' ' . $other_param : '') . '>'
+          . '<i data-lucide="' . $icon[0] . '" aria-hidden="true"></i>' . ($icon[1] ? $value : '') . '</button>';
+      }
+    }
+
     return '<input type="' . ($is_submit ? 'submit' : 'button') . '" '
       . "\n\t" . 'class="' . $css_button . '" '
       . "\n\t" . 'id="' . $id . '" '

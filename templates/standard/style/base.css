@@ -1391,7 +1391,6 @@ ul.style_none li {
   vertical-align: top;
 }
 .search_b {
-  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0YjU1NjMiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtMjEgMjEtNC4zNC00LjM0Ii8+PGNpcmNsZSBjeD0iMTEiIGN5PSIxMSIgcj0iOCIvPjwvc3ZnPg==") 50% 50% no-repeat !important;
   border-width: 0 !important;
   height: 21px;
   margin: 0 0 0 -1px;
@@ -4918,4 +4917,37 @@ form.ft-edit-popup button[type="submit"] {
 .nav-bar-next > svg.lucide,
 .nav-bar-next > i {
   right: 2px;
+}
+
+/* The icon-only search button is a <button> with a Lucide icon (it was an <input> with a CSS background). The
+   text indent and padding that held the old background are not needed; display is left to the page script. */
+button.search_b {
+  padding: 0 !important;
+  text-indent: 0;
+}
+button.search_b > svg.lucide {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+}
+
+/* The icon-only Search button sits inside its search field, on the right, as a Lucide icon (it was an <input> with a
+   CSS background, placed below the field). The rule applies where the button is shown. */
+div:has(> button.search_b:not(.hidden)) {
+  position: relative;
+  display: flow-root;
+}
+div:has(> button.search_b:not(.hidden)) > input {
+  padding-right: 40px !important;
+}
+div:has(> button.search_b:not(.hidden)) > button.search_b {
+  display: block !important;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0 !important;
+  width: 22px;
+  height: 22px;
 }

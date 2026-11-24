@@ -1628,7 +1628,7 @@ class CoreWikiPublic
     {
         $this->page_code = $page_code;
 
-        preg_match_all("/\[\[(.*?)\]\]/e", $txt, $matches);
+        preg_match_all("/\[\[(.*?)\]\]/", $txt, $matches);
         $res = $txt;
         for ($i = 0; $i < count($matches[0]); ++$i) {
             if ($pdf) {

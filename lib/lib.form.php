@@ -412,7 +412,7 @@ class Form
 									var elSpan = document.createElement("SPAN");
 									elSpan.id = "calendar_button_"+id;
 									elSpan.className = "yui-button";
-									elSpan.innerHTML = \'<span class="first-child docebo_calendar"><button type="button"></button></span>\';
+									elSpan.innerHTML = \'<span class="first-child docebo_calendar"><button type="button"><i data-lucide="calendar" aria-hidden="true"></i></button></span>\';
 
 									var elDiv = document.createElement("DIV");
 									elDiv.id = "calendar_menu_"+id;
@@ -423,7 +423,7 @@ class Form
 
 									var oCalendarMenu = new YAHOO.widget.Overlay("calendar_menu_"+id, {visible: false});
 									var oCalendarButton = new YAHOO.widget.Button("calendar_button_"+id, {
-										label: "   ",
+										label: "<i data-lucide=\"calendar\" aria-hidden=\"true\"></i>",
 										type: "menu",
 										menu: oCalendarMenu
 									});
@@ -477,7 +477,7 @@ class Form
     }
 
     $other_after_b = '<span id="calendar_button_' . $id . '" class="yui-button"><span class="first-child docebo_calendar">'
-      . '<button type="button"></button></span></span>'
+      . '<button type="button"><i data-lucide="calendar" aria-hidden="true"></i></button></span></span>'
       . '<div id="calendar_menu_' . $id . '"><div id="calendar_container_' . $id . '"></div></div>';
 
     if (defined('IS_AJAX')) {

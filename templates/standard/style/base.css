@@ -1288,7 +1288,6 @@ ul.style_none li {
 }
 /* Special button */
 .docebo_calendar {
-  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0YjU1NjMiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAydjMiLz48cGF0aCBkPSJNMTYgMnYzIi8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiByeD0iMiIvPjxwYXRoIGQ9Ik0zIDloMTgiLz48L3N2Zz4=") center center no-repeat;
   text-align: left;
   text-indent: -10em;
   overflow: hidden;
@@ -1297,6 +1296,16 @@ ul.style_none li {
   white-space: nowrap;
   width: 20px;
   height: 18px;
+}
+/* The calendar icon is markup: a Lucide icon inside the button. text-indent hides the button's text, not the icon. */
+.docebo_calendar > button {
+  text-indent: 0;
+}
+.docebo_calendar > button > i, .docebo_calendar > button > svg.lucide {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
 }
 .cancel_filter {
   border-width: 0;

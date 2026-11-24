@@ -1269,14 +1269,10 @@ ul.style_none li {
   text-decoration: none;
 }
 .fieldset-open legend a {
-  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0YjU1NjMiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtNiA5IDYgNiA2LTYiLz48L3N2Zz4=") no-repeat scroll right
-    center transparent;
   font-size: 75%;
   color: var(--color-primary);
 }
 .fieldset-close legend a {
-  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM0YjU1NjMiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJtOSAxOCA2LTYtNi02Ii8+PC9zdmc+") no-repeat scroll right
-    center transparent;
   font-size: 75%;
   color: var(--color-primary);
 }
@@ -4881,6 +4877,19 @@ form.ft-edit-popup button[type="submit"] {
 }
 .db-edit .dashboard__block--1-col .db-toggle {
   margin-left: 38px;
+}
+
+/* Lucide icons drawn in the markup (these were CSS background images) */
+.fieldset-open legend a .fs-close-icon,
+.fieldset-close legend a .fs-open-icon {
+  display: none;
+}
+.fieldset-std legend a > svg.lucide,
+.fieldset-std legend a > i {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  vertical-align: middle;
 }
 .nav-bar-prev,
 .nav-bar-next,

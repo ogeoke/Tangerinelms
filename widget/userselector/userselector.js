@@ -117,8 +117,8 @@ UserSelector.prototype = {
 		};
 
 		this.suspendFormatter = function(elLiner, oRecord, oColumn, oData) {
-			elLiner.innerHTML = '<span class="ico-sprite subs_'+(oData>0 ? 'un' : '')+'locked">'
-				+'<span>'+(oData>0 ? oScope.oLangs.get('_ACTIVE') : oScope.oLangs.get('_SUSPENDED'))
+			elLiner.innerHTML = '<span class="ico-only subs_'+(oData>0 ? 'un' : '')+'locked"><i data-lucide="'+(oData>0 ? 'unlock' : 'lock')+'" aria-hidden="true"></i><span class="ico-label">'
+				+(oData>0 ? oScope.oLangs.get('_ACTIVE') : oScope.oLangs.get('_SUSPENDED'))
 				+'</span></span>';
 		};
 

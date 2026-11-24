@@ -5,8 +5,8 @@
 
 <table class="table table-bordered display" style="width:100%" id="langlist"></table>
 <br>
-<a id="addlang_bottom" href="ajax.adm_server.php?r=adm/lang/addmask" class="ico-wt-sprite subs_add" title="{{ Lang_translate('_ADD', 'standard') }}"><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
-<a href="index.php?r=adm/lang/import" class="ico-wt-sprite subs_import" title="{{ Lang_translate('_IMPORT', 'standard') }}"><span>{{ Lang_translate('_IMPORT', 'standard') }}</span></a>
+<a id="addlang_bottom" href="ajax.adm_server.php?r=adm/lang/addmask" class="ico-action subs_add" title="{{ Lang_translate('_ADD', 'standard') }}"><i data-lucide="plus" aria-hidden="true"></i><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
+<a href="index.php?r=adm/lang/import" class="ico-action subs_import" title="{{ Lang_translate('_IMPORT', 'standard') }}"><i data-lucide="upload" aria-hidden="true"></i><span>{{ Lang_translate('_IMPORT', 'standard') }}</span></a>
 
 <script>
     $(function () {
@@ -32,25 +32,25 @@
             {data: 'lang_description', title: '{{ Lang_translate('_DESCRIPTION', 'admin_lang') }}', sortable: true},
             {data: 'lang_direction', title: '{{ Lang_translate('_ORIENTATION', 'admin_lang') }}', sortable: true},
             {data: 'lang_stats', title: '{{ Lang_translate('_STATISTICS', 'admin_lang') }}', sortable: true},
-            {data: 'lang_translate', title: '<span class="ico-sprite subs_elem"><span>{{ Lang_translate("_TRANSLATELANG", "admin_lang") }}</span></span>', sortable: true},
-            {data: 'lang_diff', title: '<span class="ico-sprite subs_diff"><span>{{ Lang_translate("_DIFF_LANG", "admin_lang") }}</span></span>', sortable: true},
-            {data: 'lang_export', title: '<span class="ico-sprite subs_download"><span>{{ Lang_translate("_EXPORT_XML", "admin_lang") }}</span></span>', sortable: true},
-            {data: 'lang_mod', title: '<span class="ico-sprite subs_mod"><span>{{ Lang_translate("_MOD", "admin_lang") }}</span></span>', sortable: true},
-            {data: 'lang_del', title: '<span class="ico-sprite subs_del"><span>{{ Lang_translate("_DEL", "admin_lang") }}</span></span>', sortable: true}
+            {data: 'lang_translate', title: '<span class="ico-only subs_elem"><i data-lucide="languages" aria-hidden="true"></i><span class="ico-label">{{ Lang_translate("_TRANSLATELANG", "admin_lang") }}</span></span>', sortable: true},
+            {data: 'lang_diff', title: '<span class="ico-only subs_diff"><i data-lucide="file-diff" aria-hidden="true"></i><span class="ico-label">{{ Lang_translate("_DIFF_LANG", "admin_lang") }}</span></span>', sortable: true},
+            {data: 'lang_export', title: '<span class="ico-only subs_download"><i data-lucide="download" aria-hidden="true"></i><span class="ico-label">{{ Lang_translate("_EXPORT_XML", "admin_lang") }}</span></span>', sortable: true},
+            {data: 'lang_mod', title: '<span class="ico-only subs_mod"><i data-lucide="pencil" aria-hidden="true"></i><span class="ico-label">{{ Lang_translate("_MOD", "admin_lang") }}</span></span>', sortable: true},
+            {data: 'lang_del', title: '<span class="ico-only subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">{{ Lang_translate("_DEL", "admin_lang") }}</span></span>', sortable: true}
 
         ];
         var rows = [];
 
         body.forEach(function (item, k) {
-            link = '<a id="'+item.id+'" href="'+item.lang_translate+'" class="ico-sprite subs_elem" title="{{ Lang_translate("_TRANSLATELANG", "admin_lang") }}"><span></span></a>'
+            link = '<a id="'+item.id+'" href="'+item.lang_translate+'" class="ico-only subs_elem" title="{{ Lang_translate("_TRANSLATELANG", "admin_lang") }}"><i data-lucide="languages" aria-hidden="true"></i><span class="ico-label"></span></a>'
             item.lang_translate = link;
-            link = '<a id="'+item.id+'" href="'+item.lang_diff+'" class="ico-sprite subs_diff" title="{{ Lang_translate("_DIFF_LANG", "admin_lang") }}"><span></span></a>'
+            link = '<a id="'+item.id+'" href="'+item.lang_diff+'" class="ico-only subs_diff" title="{{ Lang_translate("_DIFF_LANG", "admin_lang") }}"><i data-lucide="file-diff" aria-hidden="true"></i><span class="ico-label"></span></a>'
             item.lang_diff = link;
-            link = '<a id="'+item.id+'" href="'+item.lang_export+'" class="ico-sprite subs_download" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><span></span></a>'
+            link = '<a id="'+item.id+'" href="'+item.lang_export+'" class="ico-only subs_download" title="{{ Lang_translate("_EXPORT_XML", "admin_lang") }}"><i data-lucide="download" aria-hidden="true"></i><span class="ico-label"></span></a>'
             item.lang_export = link;
-            link = '<a id="'+item.id+'" href="'+item.lang_mod+'" class="ico-sprite subs_mod" title="{{ Lang_translate("_MOD", "admin_lang") }}"><span></span></a>'
+            link = '<a id="'+item.id+'" href="'+item.lang_mod+'" class="ico-only subs_mod" title="{{ Lang_translate("_MOD", "admin_lang") }}"><i data-lucide="pencil" aria-hidden="true"></i><span class="ico-label"></span></a>'
             item.lang_mod = link;
-            link = '<a id="'+item.id+'" onclick="event.preventDefault();delFunc(this);" href="'+item.lang_del+'" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+            link = '<a id="'+item.id+'" onclick="event.preventDefault();delFunc(this);" href="'+item.lang_del+'" class="ico-only subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label"></span></a>'
             item.lang_del = link;
 
             rows.push(Object.assign({}, item));

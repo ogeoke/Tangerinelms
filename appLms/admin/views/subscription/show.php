@@ -38,8 +38,7 @@ if (!$id_date && !$id_edition) {
     ?>
 
 
-    <p id="fast_subscribe_result" class="container-feedback" style="visibility:hidden;"><span
-            class="ico-wt-sprite fd_info"></span></p>
+    <p id="fast_subscribe_result" class="container-feedback" style="visibility:hidden;"><i data-lucide="info" aria-hidden="true"></i> <span id="fast_subscribe_msg"></span></p>
     <?php echo $back_link; ?>
     <!-- <div class="quick_search_form qsf_left"> -->
     <div class="quick_search_form grey_form_background">
@@ -122,15 +121,15 @@ if (!$id_date && !$id_edition) {
     $copy_course = 'index.php?r=' . $this->link . '/copy_course&amp;load=1&amp;id_course=' . $id_course . '&amp;id_edition=' . $id_edition . '&amp;id_date=' . $id_date . '';
     $move_course = 'index.php?r=' . $this->link . '/copy_course&amp;load=1&amp;move=1&amp;id_course=' . $id_course . '&amp;id_edition=' . $id_edition . '&amp;id_date=' . $id_date . '';
 
-    $rel_action = '<a class="ico-wt-sprite subs_add" href="' . $add_newurl . '"><span>' . Lang::t('_ADD', 'subscribe') . '</span></a>'
-        . '<a class="ico-wt-sprite subs_mod" href="' . $mod_url . '"><span>' . Lang::t('_MOD_SELECTED', 'subscribe') . '</span></a>'
-        . '<a class="ico-wt-sprite subs_del" href="' . $del_url . '"><span>' . Lang::t('_DEL_SELECTED', 'subscribe') . '</span></a>'
-        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-wt-sprite subs_dup" href="' . $imp_course . '"><span>' . Lang::t('_IMPORT_FROM_COURSE', 'subscribe') . '</span></a>')
-        . '<a class="ico-wt-sprite subs_import" href="' . $imp_csv . '"><span>' . Lang::t('_IMPORT', 'subscribe') . '</span></a>'
+    $rel_action = '<a class="ico-action subs_add" href="' . $add_newurl . '"><i data-lucide="user-plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'subscribe') . '</span></a>'
+        . '<a class="ico-action subs_mod" href="' . $mod_url . '"><i data-lucide="pencil" aria-hidden="true"></i><span>' . Lang::t('_MOD_SELECTED', 'subscribe') . '</span></a>'
+        . '<a class="ico-action subs_del" href="' . $del_url . '"><i data-lucide="trash-2" aria-hidden="true"></i><span>' . Lang::t('_DEL_SELECTED', 'subscribe') . '</span></a>'
+        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-action subs_dup" href="' . $imp_course . '"><i data-lucide="import" aria-hidden="true"></i><span>' . Lang::t('_IMPORT_FROM_COURSE', 'subscribe') . '</span></a>')
+        . '<a class="ico-action subs_import" href="' . $imp_csv . '"><i data-lucide="upload" aria-hidden="true"></i><span>' . Lang::t('_IMPORT', 'subscribe') . '</span></a>'
 
-        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-wt-sprite subs_copy" href="' . $copy_course . '"><span>' . Lang::t('_COPY_TO_COURSE', 'subscribe') . '</span></a>')
-        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-wt-sprite subs_move" href="' . $move_course . '"><span>' . Lang::t('_MOVE_TO_COURSE', 'subscribe') . '</span></a>')
-        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-wt-sprite subs_confirm recheck_completion" href="ajax.adm_server.php?r=' . $this->link . '/recheckcompletion&amp;id_course=' . $id_course . '"><span>' . Lang::t('_COMPLETION_RECHECK', 'subscribe', [], false, 'Recheck Course Completion') . '</span></a>')
+        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-action subs_copy" href="' . $copy_course . '"><i data-lucide="copy" aria-hidden="true"></i><span>' . Lang::t('_COPY_TO_COURSE', 'subscribe') . '</span></a>')
+        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-action subs_move" href="' . $move_course . '"><i data-lucide="move-right" aria-hidden="true"></i><span>' . Lang::t('_MOVE_TO_COURSE', 'subscribe') . '</span></a>')
+        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-action subs_confirm recheck_completion" href="ajax.adm_server.php?r=' . $this->link . '/recheckcompletion&amp;id_course=' . $id_course . '"><i data-lucide="refresh-cw" aria-hidden="true"></i><span>' . Lang::t('_COMPLETION_RECHECK', 'subscribe', [], false, 'Recheck Course Completion') . '</span></a>')
 
         . '&nbsp;&nbsp;&nbsp;&nbsp;';
 
@@ -142,7 +141,7 @@ if (!$id_date && !$id_edition) {
         . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
         . '</span>';
 
-    $icon_unset = '<span class="ico-sprite subs_cancel" title="' . Lang::t('_RESET_VALIDITY_DATES', 'subscribe') . '"><span>' . Lang::t('_RESET_VALIDITY_DATES', 'subscribe') . '</span></span>';
+    $icon_unset = '<span class="ico-only subs_cancel" title="' . Lang::t('_RESET_VALIDITY_DATES', 'subscribe') . '"><i data-lucide="rotate-ccw" aria-hidden="true"></i></span>';
     $icon_delete = '';
 
     $dyn_labels = [];

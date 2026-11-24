@@ -95,7 +95,7 @@ var UserManagement = {
             };
 
             // === Create User Dialog setup ===
-            var create_links = D.getElementsByClassName('ico-wt-sprite subs_add', 'a', 'usertable_table_container');
+            var create_links = D.getElementsByClassName('ico-action subs_add', 'a', 'usertable_table_container');
             var faCreateLinks = document.querySelectorAll('a:has([data-lucide="user-plus"])');
 
             function getCreateDialogConfig() {

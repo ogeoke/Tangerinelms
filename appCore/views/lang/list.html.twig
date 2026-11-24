@@ -195,7 +195,7 @@
     var rows = [];
 
     body.forEach(function (item, k) {
-        link = '<a id="' + item.id + '" onclick="delFunc(' + item.id + ')" href="#" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+        link = '<a id="' + item.id + '" onclick="delFunc(' + item.id + ')" href="#" class="ico-only subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label"></span></a>'
         item.delete = link;
         rows.push(Object.assign({}, item));
     });
@@ -252,7 +252,7 @@
         DataTable_lang_table = $('#lang_table').on('xhr.dt', function (e, settings, json, xhr) {
             if (json.data.length > 0) {
                 json.data.forEach(function (item, index) {
-                    link = '<a id="' + item.id + '" href="#" onclick="delFunc(' + item.id + ')" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+                    link = '<a id="' + item.id + '" href="#" onclick="delFunc(' + item.id + ')" class="ico-only subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label"></span></a>'
                     item.delete = link;
                 });
                 $($.fn.dataTable.tables(true)).DataTable().columns.adjust();

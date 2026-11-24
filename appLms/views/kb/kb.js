@@ -171,18 +171,18 @@ var KbManagement = {
 
 function frm_edit(elLiner, oRecord, oColumn, oData) {
 	var r_name = oRecord.getData("r_name");
-	elLiner.innerHTML = '<a id="frm_edit_'+oRecord.getData("res_id")+'" class="ico-sprite subs_mod" '
-		+' href="index.php?r=alms/kb/edit&amp;id='+oRecord.getData("res_id")+'" title="'+kb_lang._MOD+':'+r_name+'">'
+	elLiner.innerHTML = '<a id="frm_edit_'+oRecord.getData("res_id")+'" class="ico-only subs_mod" '
+		+' href="index.php?r=alms/kb/edit&amp;id='+oRecord.getData("res_id")+'" title="'+kb_lang._MOD+':'+r_name+'"><i data-lucide="pencil" aria-hidden="true"></i>'
 		+'<span>'+kb_lang._MOD+'</span></a>'	;
 }
 
 function fv_switch(elLiner, oRecord, oColumn, oData) {
 	var r_name = oRecord.getData("r_name");
 	var title = (oData>0 ? xx : xx);
-	elLiner.innerHTML = '<a id="fv_switch_'+oRecord.getData("res_id")+'" class="ico-sprite subs_'+(oData>0 ? 'actv' : 'noac')+'" '
+	elLiner.innerHTML = '<a id="fv_switch_'+oRecord.getData("res_id")+'" class="ico-only subs_'+(oData>0 ? 'actv' : 'noac')+'" '
 		+' href="ajax.adm_server.php?r=alms/kb/fvSwitch&id='+oRecord.getData("res_id")+'&is_active='+(oData)+'" '
 		+' onclick="javascript:svSwitch(this); return false;" title="'+title+':'+r_name+'">'
-		+'<span>'+title+'</span></a>'	;
+		+'<i data-lucide="'+(oData>0 ? 'circle-check' : 'circle-x')+'" aria-hidden="true"></i><span class="ico-label">'+title+'</span></a>'	;
 }
 
 function frm_play(elLiner, oRecord, oColumn, oData) {
@@ -193,7 +193,7 @@ function frm_play(elLiner, oRecord, oColumn, oData) {
 		extra =' rel="lightbox"';
 		elClass = ' js-scorm_lightbox';
 	}
-	elLiner.innerHTML = '<a'+extra+' id="frm_play_'+oRecord.getData("res_id")+'" class="ico-sprite subs_play '+elClass+'" '
+	elLiner.innerHTML = '<a'+extra+' id="frm_play_'+oRecord.getData("res_id")+'" class="ico-only subs_play '+elClass+'" '
 	+' href="index.php?r=kb/play&amp;id='+oRecord.getData("res_id")+'" title="'+kb_lang['title_play']+': '+r_name+'">'
-	+'<span>'+kb_lang['title_play']+'</span></a>'	;
+	+'<i data-lucide="play" aria-hidden="true"></i><span class="ico-label">'+kb_lang['title_play']+'</span></a>'	;
 }

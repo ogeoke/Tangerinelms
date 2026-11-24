@@ -645,8 +645,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             // add link
             if ($mod_perm) {
                 $tb_path->addActionAdd(
-                '<a class="ico-wt-sprite subs_import" href="index.php?modname=coursepath&amp;op=importcourse&of_platform=lms&amp;load=1&amp;id_path=' . $id_path . '&amp;id_slot=' . $id_slot . '" '
-                    . 'title="' . $lang->def('_IMPORT_COURSE') . '">'
+                '<a class="ico-action subs_import" href="index.php?modname=coursepath&amp;op=importcourse&of_platform=lms&amp;load=1&amp;id_path=' . $id_path . '&amp;id_slot=' . $id_slot . '" '
+                    . 'title="' . $lang->def('_IMPORT_COURSE') . '"><i data-lucide="upload" aria-hidden="true"></i>'
                 . '<span>' . $lang->def('_IMPORT_COURSE') . '</span>'
                 . '</a>');
             }

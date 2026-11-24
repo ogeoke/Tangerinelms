@@ -110,7 +110,7 @@ for ($i = 0; $i < $num_var_fields; ++$i) {
     $columns_arr[] = ['key' => '_dyn_field_' . $i, 'label' => $dyn_labels[$i]];
 }
 if ($use_suspended) {
-    $columns_arr[] = ['key' => 'valid', 'label' => '<span class="ico-sprite subs_unlocked"><span>' . Lang::t('_SUSPEND', 'standard') . '</span></span>', 'formatter' => $_varname . '.suspendFormatter', 'className' => 'img-cell'];
+    $columns_arr[] = ['key' => 'valid', 'label' => '<span class="ico-only subs_unlocked"><i data-lucide="unlock" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_SUSPEND', 'standard') . '</span></span>', 'formatter' => $_varname . '.suspendFormatter', 'className' => 'img-cell'];
 }
 
 $rel_action_over = '<span>'

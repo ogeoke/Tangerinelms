@@ -81,8 +81,8 @@ echo getTitleArea($title_arr);
 				title="' . Lang::t('_CATEGORIZE', 'kb') . '" />';
             $line[] = '<a href="' . $row['url'] . '">' . $img . '</a>';
         } else {
-            $line[] = '<a class="ico-sprite fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
-				href="' . $row['url'] . '"><span>' .
+            $line[] = '<a class="ico-only fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
+				href="' . $row['url'] . '"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">' .
                 Lang::t('_NOT_CATEGORIZED', 'kb') . '</span></a>';
         }
 
@@ -92,7 +92,7 @@ echo getTitleArea($title_arr);
     echo $tb->getTable();
 
     echo '<div class="align-right">';
-    echo '<a href="#" id="subcategorize_switch" class="ico-wt-sprite subs_del"><span>' .
+    echo '<a href="#" id="subcategorize_switch" class="ico-action subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span>' .
         Lang::t('_CATEGORIZE_WHOLE_OBJECT', 'kb') . '</span></a>';
     echo "</div>\n";
 

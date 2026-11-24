@@ -12,14 +12,14 @@ var CompetenceUsers = {
 	filterText: "",
 
 	requiredFormatter: function(elLiner, oRecord, oColumn, oData) {
-		elLiner.innerHTML = oData > 0 ? '<span class="ico-sprite subs_actv">' +
-			'<span><?php echo Lang::t('_MANDATORY', 'competences'); ?></span></span>' : '';
+		elLiner.innerHTML = oData > 0 ? '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' +
+			'<?php echo Lang::t('_MANDATORY', 'competences'); ?></span></span>' : '';
 	},
 
 	historyFormatter: function(elLiner, oRecord, oColumn, oData) {
 		elLiner.innerHTML = '<a href="index.php?r=adm/competences/user_history' + '&id_user=' + oRecord.getData("idst") +
-			'&id_competence=<?php echo (int) $competence_info->id_competence; ?>" class="ico-sprite subs_elem" ' +
-			'title="'+<?php echo Lang::t('_HISTORY', 'competences'); ?>+'"><span></span></a>';
+			'&id_competence=<?php echo (int) $competence_info->id_competence; ?>" class="ico-only subs_elem" ' +
+			'title="'+<?php echo Lang::t('_HISTORY', 'competences'); ?>+'"><i data-lucide="history" aria-hidden="true"></i><span class="ico-label"></span></a>';
 	},
 
 	requestBuilder: function (oState, oSelf) {
@@ -109,7 +109,7 @@ YAHOO.util.Event.onDOMReady(function() {
 
 <?php
 
-$icon_history = '<span class="ico-sprite subs_elem"><span>' . Lang::t('_HISTORY', 'standard') . '</span></span>';
+$icon_history = '<span class="ico-only subs_elem"><i data-lucide="history" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_HISTORY', 'standard') . '</span></span>';
 $icon_del = '<span><i data-lucide="user-x" title="' . Lang::t('_UNASSIGN', 'competences') . '"></i></span>';
 
 $columns = [];

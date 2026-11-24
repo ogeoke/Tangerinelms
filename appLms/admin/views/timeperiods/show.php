@@ -50,8 +50,8 @@ $params = [
 
 if ($permissions['add']) {
     $rel_actions = [
-        '<a id="add_over" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=alms/timeperiods/add"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
-        '<a id="add_bott" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=alms/timeperiods/add"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+        '<a id="add_over" class="ico-action subs_add" href="ajax.adm_server.php?r=alms/timeperiods/add"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+        '<a id="add_bott" class="ico-action subs_add" href="ajax.adm_server.php?r=alms/timeperiods/add"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
     ];
     $params['rel_actions'] = $rel_actions;
 }

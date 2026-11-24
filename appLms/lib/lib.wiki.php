@@ -86,18 +86,18 @@ class LmsWikiAdmin extends CoreWikiAdmin
                     . '<ul class="link_list_inline">' . "\n";
 
                 $url = $um->getUrl('op=editwiki&wiki_id=' . $id);
-                $res .= '<li><a class="ico-wt-sprite subs_mod" href="' . $url . '">';
+                $res .= '<li><a class="ico-action subs_mod" href="' . $url . '"><i data-lucide="pencil" aria-hidden="true"></i>';
                 $res .= '<span>' . $this->lang->def('_MOD') . '</span></a></li>';
                 $url = $um->getUrl('op=setperm&wiki_id=' . $id);
 
                 if ($data_arr[$i]['public'] == 1 && Tangerine365\lib\Get::cur_plat() != 'lms') {
-                    $res .= '<li><a class="ico-wt-sprite subs_users" href="' . $url . '">';
+                    $res .= '<li><a class="ico-action subs_users" href="' . $url . '"><i data-lucide="users" aria-hidden="true"></i>';
                     $res .= '<span>' . $this->lang->def('_ALT_SETPERM') . '</span></a></li>';
                 }
                 if ($wiki_list['data'][$id]['is_owner'] == 1) {
                     $url = $um->getUrl('op=delwiki&wiki_id=' . $id);
-                    $res .= '<li><a class="ico-wt-sprite subs_del" href="' . $url . '" title="' . $this->lang->def('_DEL')
-                        . ' : ' . strip_tags($data_arr[$i]['title']) . '">';
+                    $res .= '<li><a class="ico-action subs_del" href="' . $url . '" title="' . $this->lang->def('_DEL')
+                        . ' : ' . strip_tags($data_arr[$i]['title']) . '"><i data-lucide="trash-2" aria-hidden="true"></i>';
                     $res .= '<span>' . $this->lang->def('_DEL') . '</span></a></li>';
                 }
                 $res .= '</ul></div>';
@@ -109,10 +109,10 @@ class LmsWikiAdmin extends CoreWikiAdmin
             $res .= '<div class="table-container-below">';
             $res .= '<ul class="link_list_inline">' . "\n";
             $url = $um->getUrl('op=addwiki');
-            $res .= '<li><a class="ico-wt-sprite subs_add" href="' . $url . '">';
+            $res .= '<li><a class="ico-action subs_add" href="' . $url . '"><i data-lucide="plus" aria-hidden="true"></i>';
             $res .= '<span>' . $this->lang->def('_ADD_WIKI') . '</span></a></li>';
             $url = $um->getUrl('op=selectwiki');
-            $res .= '<li><a class="ico-wt-sprite subs_import" href="' . $url . '">';
+            $res .= '<li><a class="ico-action subs_import" href="' . $url . '"><i data-lucide="upload" aria-hidden="true"></i>';
             $res .= '<span>' . $this->lang->def('_SELECT_WIKI') . '</span></a></li>';
             $res .= "</ul>\n";
             $res .= "</div>\n"; // table-container-below

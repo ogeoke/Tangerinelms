@@ -323,8 +323,8 @@ function get_report_table($url = '')
       $lang->def('_TAB_REP_PUBLIC'),
       '<img src="' . getPathImage() . 'standard/view.png" alt="' . $lang->def('_VIEW') . '" title="' . $lang->def('_VIEW') . '" />',
       '<img src="' . getPathImage() . 'standard/msg_unread.png" alt="' . $lang->def('_SEND_EMAIL') . '" title="' . $lang->def('_SEND_EMAIL') . '" />',
-      '<span class="ico-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></span>',
-      '<span class="ico-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></span>',
+      '<span class="ico-only subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><i data-lucide="file-text" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_EXPORT_CSV', 'report') . '</span></span>',
+      '<span class="ico-only subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_EXPORT_XLS', 'report') . '</span></span>',
     ];
   } else {
     $col_content = [
@@ -387,8 +387,8 @@ function get_report_table($url = '')
         'value="' . ($row['is_public'] == 1 ? '0' : '1') . '" />';
 
       $export_url = 'index.php?modname=report&op=show_results&idrep=' . (int) $id;
-      $export_link_csv = '<a class="ico-sprite subs_csv" href="' . $export_url . '&dl=csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><span></span>' . Lang::t('_EXPORT_CSV', 'report') . '</a>';
-      $export_link_xls = '<a class="ico-sprite subs_xls" href="' . $export_url . '&dl=xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><span></span>' . Lang::t('_EXPORT_XLS', 'report') . '</a>';
+      $export_link_csv = '<a class="ico-only subs_csv" href="' . $export_url . '&dl=csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><i data-lucide="file-text" aria-hidden="true"></i><span class="ico-label"></span>' . Lang::t('_EXPORT_CSV', 'report') . '</a>';
+      $export_link_xls = '<a class="ico-only subs_xls" href="' . $export_url . '&dl=xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span class="ico-label"></span>' . Lang::t('_EXPORT_XLS', 'report') . '</a>';
 
       $download_url = 'index.php?modname=report&amp;op=download_report&amp;idrep='.  (int)$id;
       $report_status = $row['report_status'];
@@ -1098,9 +1098,9 @@ function report_show_results($idrep = false)
   }
   if ($no_download <= 0) {
     cout('<p class="export_list">' .
-      '<a class="ico-wt-sprite subs_htm" href="' . $obj_report->jump_url . '&amp;dl=htm"><span>' . $lang->def('_EXPORT_HTML') . '</span></a>&nbsp;' .
-      '<a class="ico-wt-sprite subs_csv" href="' . $obj_report->jump_url . '&amp;dl=csv"><span>' . $lang->def('_EXPORT_CSV') . '</span></a>&nbsp;' .
-      '<a class="ico-wt-sprite subs_xls" href="' . $obj_report->jump_url . '&amp;dl=xls"><span>' . $lang->def('_EXPORT_XLS') . '</span></a>' .
+      '<a class="ico-action subs_htm" href="' . $obj_report->jump_url . '&amp;dl=htm"><i data-lucide="file-code" aria-hidden="true"></i><span>' . $lang->def('_EXPORT_HTML') . '</span></a>&nbsp;' .
+      '<a class="ico-action subs_csv" href="' . $obj_report->jump_url . '&amp;dl=csv"><i data-lucide="file-text" aria-hidden="true"></i><span>' . $lang->def('_EXPORT_CSV') . '</span></a>&nbsp;' .
+      '<a class="ico-action subs_xls" href="' . $obj_report->jump_url . '&amp;dl=xls"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span>' . $lang->def('_EXPORT_XLS') . '</span></a>' .
       '</p>' .
       //'<div class="nofloat"></div>'.
       '<br/>');

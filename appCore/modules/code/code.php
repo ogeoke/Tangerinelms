@@ -336,12 +336,12 @@ function codeList()
         $tb->addActionAdd('<a href="index.php?modname=code&amp;op=add_code&amp;id_code_group=' . $id_code_group . '">'
                 . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" />' . $lang->def('_ADD') . '</a>');
 
-        $tb->addActionAdd('<a class="ico-wt-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
-                . 'href="index.php?modname=code&amp;op=export&amp;id_code_group=' . $id_code_group . '&amp;format=xls">'
+        $tb->addActionAdd('<a class="ico-action subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
+                . 'href="index.php?modname=code&amp;op=export&amp;id_code_group=' . $id_code_group . '&amp;format=xls"><i data-lucide="file-spreadsheet" aria-hidden="true"></i>'
                 . '<span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></a>');
 
-        $tb->addActionAdd('<a class="ico-wt-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
-                . 'href="index.php?modname=code&amp;op=export&amp;id_code_group=' . $id_code_group . '&amp;format=csv">'
+        $tb->addActionAdd('<a class="ico-action subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
+                . 'href="index.php?modname=code&amp;op=export&amp;id_code_group=' . $id_code_group . '&amp;format=csv"><i data-lucide="file-text" aria-hidden="true"></i>'
                 . '<span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></a>');
 
         cout($tb->getTable()

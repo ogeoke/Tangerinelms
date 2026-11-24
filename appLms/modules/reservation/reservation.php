@@ -1503,7 +1503,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             $tb->addBody($count);
         }
         if ($mod_perm) {
-            $tb->addActionAdd('<a class="ico-wt-sprite subs_add" href="index.php?modname=reservation&amp;op=add_category&amp;id_course=' . $id_course . '" title="' . $lang->def('_ADD') . '">'
+            $tb->addActionAdd('<a class="ico-action subs_add" href="index.php?modname=reservation&amp;op=add_category&amp;id_course=' . $id_course . '" title="' . $lang->def('_ADD') . '"><i data-lucide="plus" aria-hidden="true"></i>'
                         . '<span>' . $lang->def('_ADD') . '</span></a>');
         }
         $out->add($tb->getTable()

@@ -13,7 +13,7 @@ function showAlertBox(text, parentdiv = "") {
         feedbackContainer.id = "container-feedback";
         feedbackContainer.className = "container-feedback";
         feedbackContainer.innerHTML =
-            '<span class="ico-sprite fd_info"><span>Details</span></span>' + text;
+            '<span class="ico-only fd_info"><i data-lucide="info" aria-hidden="true"></i><span class="ico-label">Details</span></span>' + text;
 
         // Append the feedback container to the alertdiv
         alertdiv.appendChild(feedbackContainer);

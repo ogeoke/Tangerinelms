@@ -12,8 +12,8 @@ $this->widget('tablefilter', [
 	'fullwidth' => true
 ]);
 
-$_icon_mod = '<span class="ico-sprite subs_mod"><span>' . Lang::t('_MOD', 'standard') . '</span></span>';
-$_icon_del = '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>';
+$_icon_mod = '<span class="ico-only subs_mod"><i data-lucide="pencil" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MOD', 'standard') . '</span></span>';
+$_icon_del = '<span class="ico-only subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DEL', 'standard') . '</span></span>';
 
 $_columns_arr = [
     ['key' => 'name', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true],
@@ -44,8 +44,8 @@ $_table_params = [
 
 if ($permissions['add']) {
     $_table_params['rel_actions'] = [
-        '<a id="add_qc_1" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=alms/questcategory/create"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
-        '<a id="add_qc_2" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=alms/questcategory/create"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+        '<a id="add_qc_1" class="ico-action subs_add" href="ajax.adm_server.php?r=alms/questcategory/create"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+        '<a id="add_qc_2" class="ico-action subs_add" href="ajax.adm_server.php?r=alms/questcategory/create"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
     ];
 
     $this->widget('dialog', [

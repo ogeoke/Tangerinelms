@@ -25,21 +25,21 @@ var GapAnalisys = {
   
 	gapFormatter: function(elLiner, oRecord, oColumn, oData) {
 		elLiner.innerHTML = oData <= 0
-			? '<b class=green>'+Math.abs(oData)+'</b>'//'<span class="ico-sprite subs_actv"><span><?php ?></span></span>'
+			? '<b class=green>'+Math.abs(oData)+'</b>'//'<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label"><?php ?></span></span>'
 			: '<b class=red>- '+oData+'</b>';
 	},
 
 	expireFormatter: function(elLiner, oRecord, oColumn, oData) {
 		elLiner.innerHTML = (oRecord.getData("is_expired")
-			? '<span class="ico-sprite fd_notice"><span><?php ?></span></span>&nbsp;<b class="red">'+oData+'</b>'
+			? '<span class="ico-only fd_notice"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label"><?php ?></span></span>&nbsp;<b class="red">'+oData+'</b>'
 			: oData);
 	},
 
 	userGapAnalisysFormatter: function(elLiner, oRecord, oColumn, oData) {
 		var url = 'index.php?r=adm/functionalroles/user_gapanalisys'
 			+'&id_fncrole='+GapAnalisys.idFncrole+'&id_user='+oRecord.getData("idst");
-		elLiner.innerHTML = '<a class="ico-sprite subs_chart" href="'+url+'" '
-			+'title="'+GapAnalisys.oLangs.get('_GAP_ANALYSIS')+'">'
+		elLiner.innerHTML = '<a class="ico-only subs_chart" href="'+url+'" '
+			+'title="'+GapAnalisys.oLangs.get('_GAP_ANALYSIS')+'"><i data-lucide="chart-column" aria-hidden="true"></i>'
 			+'<span>'+GapAnalisys.oLangs.get('_GAP_ANALYSIS')+'</span></a>';
 	},
 
@@ -270,9 +270,9 @@ YAHOO.util.Event.onDOMReady(function() {
 
 <?php
 
-$icon_history = '<span class="ico-sprite subs_elem"><span>' . Lang::t('_HISTORY', 'standard') . '</span></span>';
+$icon_history = '<span class="ico-only subs_elem"><i data-lucide="history" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_HISTORY', 'standard') . '</span></span>';
 //$icon_del = '<span class="ico-sprite subs_del"><span>'.Lang::t('_UNASSIGN', 'competences').'</span></span>';
-$icon_chart = '<span class="ico-sprite subs_chart"><span>' . Lang::t('_GAP_ANALYSIS', 'fncroles') . '</span></span>';
+$icon_chart = '<span class="ico-only subs_chart"><i data-lucide="chart-column" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_GAP_ANALYSIS', 'fncroles') . '</span></span>';
 
 $dyn_labels = [];
 $dyn_filter = [];
@@ -307,11 +307,11 @@ $columns[] = ['key' => 'last_assign_date', 'label' => Lang::t('_DATE_OBTAINED', 
 $columns[] = ['key' => 'date_expire', 'label' => Lang::t('_EXPIRATION_DATE', 'competences')/*, 'sortable' => true*/, 'formatter' => 'GapAnalisys.expireFormatter', 'className' => 'img-cell'];
 $columns[] = ['key' => 'gap_user', 'label' => $icon_chart, 'formatter' => 'GapAnalisys.userGapAnalisysFormatter', 'className' => 'img-cell'];
 
-$rel_actions = '<a class="ico-wt-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
-    . 'href="javascript: GapAnalisys.exportCSV(this);">'
+$rel_actions = '<a class="ico-action subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
+    . 'href="javascript: GapAnalisys.exportCSV(this);"><i data-lucide="file-text" aria-hidden="true"></i>'
     . '<span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></a>'
-    . '<a class="ico-wt-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
-    . 'href="javascript: GapAnalisys.exportXLS(this);">'
+    . '<a class="ico-action subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
+    . 'href="javascript: GapAnalisys.exportXLS(this);"><i data-lucide="file-spreadsheet" aria-hidden="true"></i>'
     . '<span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></a>'
     /*.'<a class="ico-wt-sprite subs_xls" title="'.Lang::t('_EXPORT_XLS', 'report').'" '
     .'href="index.php?r=adm/functionalroles/export_gap&id_fncrole='.(int)$id_fncrole.'&format=xls">'

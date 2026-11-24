@@ -38,7 +38,7 @@ echo getTitleArea([
 
 ));*/
 
-$icon_details = '<span class="ico-sprite subs_view"><span>' . Lang::t('_DETAILS', 'standard') . '</span></span>';
+$icon_details = '<span class="ico-only subs_view"><i data-lucide="eye" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DETAILS', 'standard') . '</span></span>';
 $icon_restore = '<i data-lucide="refresh-cw" class="me-2"></i><span>';
 
 $rel_action_over =

@@ -52,8 +52,8 @@ if (!$og) {
 
         $a = isset($a) ? $a : null;
         $rel_actions = '
-        <a href="index.php?r=coursestats/export_csv" class="ico-wt-sprite subs_csv"
-            title="' . Lang::t('_EXPORT_CSV', 'report') . '">
+        <a href="index.php?r=coursestats/export_csv" class="ico-action subs_csv"
+            title="' . Lang::t('_EXPORT_CSV', 'report') . '"><i data-lucide="file-text" aria-hidden="true"></i>
             <span>' . Lang::t('_EXPORT_CSV', 'report') . '</span>
         </a>';
         ?>

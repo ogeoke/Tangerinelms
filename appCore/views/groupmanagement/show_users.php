@@ -24,7 +24,7 @@ $this->widget('tablefilter', [
 
 //--- TABLE -------
 
-$icon_del = '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>';
+$icon_del = '<span class="ico-only subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DEL', 'standard') . '</span></span>';
 
 $columns = [
     ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'standard'), 'sortable' => true],
@@ -51,19 +51,19 @@ $params = [
 ];
 
 if ($permissions['associate_user']) {
-    $rel_action_over = '<a id="sel_users_over" class="ico-wt-sprite subs_add" '
-        . 'href="index.php?r=adm/userselector/show&instance=group&id=' . (int) $id_group . '" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '">'
+    $rel_action_over = '<a id="sel_users_over" class="ico-action subs_add" '
+        . 'href="index.php?r=adm/userselector/show&instance=group&id=' . (int) $id_group . '" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '"><i data-lucide="plus" aria-hidden="true"></i>'
         . '<span>' . Lang::t('_ASSIGN_USERS', 'standard') . '</span></a>';
     // 1Gov: no CSV import of group members from this page
     if (!use1GovBranding()) {
-        $rel_action_over .= '<a id="import_group_link_2" class="ico-wt-sprite subs_import" href="index.php?r=adm/groupmanagement/importusers_step1&amp;id_group=' . (int) $id_group . '" title="' . Lang::t('_IMPORT', 'admin_directory') . '"><span>' . Lang::t('_IMPORT', 'admin_directory') . '</span></a>';
+        $rel_action_over .= '<a id="import_group_link_2" class="ico-action subs_import" href="index.php?r=adm/groupmanagement/importusers_step1&amp;id_group=' . (int) $id_group . '" title="' . Lang::t('_IMPORT', 'admin_directory') . '"><i data-lucide="upload" aria-hidden="true"></i><span>' . Lang::t('_IMPORT', 'admin_directory') . '</span></a>';
     }
 
-    $rel_action_bottom = '<a id="sel_users_bottom" class="ico-wt-sprite subs_add" '
-        . 'href="index.php?r=adm/userselector/show&instance=group&id=' . (int) $id_group . '" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '">'
+    $rel_action_bottom = '<a id="sel_users_bottom" class="ico-action subs_add" '
+        . 'href="index.php?r=adm/userselector/show&instance=group&id=' . (int) $id_group . '" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '"><i data-lucide="plus" aria-hidden="true"></i>'
         . '<span>' . Lang::t('_ASSIGN_USERS', 'standard') . '</span></a>';
     if (!use1GovBranding()) {
-        $rel_action_bottom .= '<a id="import_group_link_2" class="ico-wt-sprite subs_import" href="index.php?r=adm/groupmanagement/importusers_step1&amp;id_group=' . (int) $id_group . '" title="' . Lang::t('_IMPORT', 'admin_directory') . '"><span>' . Lang::t('_IMPORT', 'admin_directory') . '</span></a>';
+        $rel_action_bottom .= '<a id="import_group_link_2" class="ico-action subs_import" href="index.php?r=adm/groupmanagement/importusers_step1&amp;id_group=' . (int) $id_group . '" title="' . Lang::t('_IMPORT', 'admin_directory') . '"><i data-lucide="upload" aria-hidden="true"></i><span>' . Lang::t('_IMPORT', 'admin_directory') . '</span></a>';
     }
 
     $params['rel_actions'] = [$rel_action_over, $rel_action_bottom];

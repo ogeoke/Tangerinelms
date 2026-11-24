@@ -56,7 +56,7 @@ echo getTitleArea([
             // if ($tracked) {
                 $_url = 'index.php?r=coursestats/reset&amp;id_user=' . (int) $id_user . '&amp;id_lo=' . (int) $id_lo;
                 $_title = Lang::t('_RESET', 'course');
-                echo '<a href="' . $_url . '" title="' . $_title . '" class="ico-wt-sprite subs_cancel"><span>' . $_title . '</span></a>';
+                echo '<a href="' . $_url . '" title="' . $_title . '" class="ico-action subs_cancel"><i data-lucide="rotate-ccw" aria-hidden="true"></i><span>' . $_title . '</span></a>';
             // }
         ?>
     </div>

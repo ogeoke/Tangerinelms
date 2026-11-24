@@ -2221,7 +2221,7 @@ class CompetencesAdmController extends AdmController
         $umodel = new UsermanagementAdm();
         $uinfo = $umodel->getUsersDetails(array_keys($userdata), true, true);
 
-        $icon_history = '<span class="ico-sprite subs_elem"><span>' . Lang::t('_HISTORY', 'standard') . '</span></span>';
+        $icon_history = '<span class="ico-only subs_elem"><i data-lucide="history" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_HISTORY', 'standard') . '</span></span>';
 
         $table = new Table();
         $label_h = [

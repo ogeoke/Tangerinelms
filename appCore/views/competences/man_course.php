@@ -14,8 +14,8 @@ var CourseCompetences = {
 		if (oData > 0)
 			elLiner.innerHTML = oData;
 		else
-			elLiner.innerHTML = '<span class="red">0</span>&nbsp;<span class="ico-sprite fd_notice">' +
-				'<span><?php echo Lang::t('_NOT_ASSIGNED', 'competences'); ?></span></span>';
+			elLiner.innerHTML = '<span class="red">0</span>&nbsp;<span class="ico-only fd_notice"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">' +
+				'<?php echo Lang::t('_NOT_ASSIGNED', 'competences'); ?></span></span>';
 	},
 
 	requestBuilder: function (oState, oSelf) {
@@ -80,7 +80,7 @@ YAHOO.util.Event.onDOMReady(function() {
 </div>
 <?php
 
-$icon_del = '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>';
+$icon_del = '<span class="ico-only subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DEL', 'standard') . '</span></span>';
 
 $columns = [
     ['key' => 'name', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true],

@@ -97,27 +97,27 @@ class GamesAlmsController extends AlmsController
             $type = $array_games[$key]['type_of'];
             if ($type == 'file' || $type == 'scorm') {
                 if ($type == 'scorm' || in_array($value['id_game'], $categorized_file_items_id)) {
-                    $array_games[$key]['categorize'] = '<a class="ico-sprite subs_categorize" title="' . Lang::t('_CATEGORIZE', 'kb') . '"
-						href="index.php?r=alms/games/categorize&id_game=' . $value['id_game'] . '"><span>'
+                    $array_games[$key]['categorize'] = '<a class="ico-only subs_categorize" title="' . Lang::t('_CATEGORIZE', 'kb') . '"
+						href="index.php?r=alms/games/categorize&id_game=' . $value['id_game'] . '"><i data-lucide="folder-tree" aria-hidden="true"></i><span class="ico-label">'
                         . Lang::t('_CATEGORIZE', 'kb') . '</span></a>';
                 } else {
-                    $array_games[$key]['categorize'] = '<a class="ico-sprite fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
-						href="index.php?r=alms/games/categorize&id_game=' . $value['id_game'] . '"><span>'
+                    $array_games[$key]['categorize'] = '<a class="ico-only fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
+						href="index.php?r=alms/games/categorize&id_game=' . $value['id_game'] . '"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">'
                         . Lang::t('_NOT_CATEGORIZED', 'kb') . '</span></a>';
                 }
             } else {
                 $array_games[$key]['categorize'] = '';
             }
             if ($value['access_entity']) {
-                $array_games[$key]['user'] = '<a class="ico-sprite subs_user" title="' . Lang::t('_ASSIGN_USERS', 'games') . '"
-					href="index.php?r=alms/games/mod_user&id_game=' . $value['id_game'] . '&load=1"><span>'
+                $array_games[$key]['user'] = '<a class="ico-only subs_user" title="' . Lang::t('_ASSIGN_USERS', 'games') . '"
+					href="index.php?r=alms/games/mod_user&id_game=' . $value['id_game'] . '&load=1"><i data-lucide="user" aria-hidden="true"></i><span class="ico-label">'
                     . Lang::t('_ASSIGN_USERS', 'games') . '</span></a>';
             } else {
-                $array_games[$key]['user'] = '<a class="ico-sprite fd_notice" title="' . Lang::t('_NO_USER_SELECTED', 'games') . '"
-					href="index.php?r=alms/games/mod_user&id_game=' . $value['id_game'] . '&load=1"><span>'
+                $array_games[$key]['user'] = '<a class="ico-only fd_notice" title="' . Lang::t('_NO_USER_SELECTED', 'games') . '"
+					href="index.php?r=alms/games/mod_user&id_game=' . $value['id_game'] . '&load=1"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">'
                     . Lang::t('_ASSIGN_USERS', 'games') . '</span></a>';
             }
-            $array_games[$key]['edit'] = '<a class="ico-sprite subs_mod" href="index.php?r=alms/games/edit&id_game=' . $value['id_game'] . '"><span>'
+            $array_games[$key]['edit'] = '<a class="ico-only subs_mod" href="index.php?r=alms/games/edit&id_game=' . $value['id_game'] . '"><i data-lucide="pencil" aria-hidden="true"></i><span class="ico-label">'
                 . Lang::t('_MOD', 'games') . '</span></a>';
             $array_games[$key]['del'] = 'ajax.adm_server.php?r=alms/games/del&id_game=' . $value['id_game'];
         }

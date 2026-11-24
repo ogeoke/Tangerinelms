@@ -264,7 +264,7 @@ class LmsWikiManager extends CoreWikiManager
 
     public function saveWiki($data, $source_platform, $course_id)
     {
-        $wiki_id = parent::saveWiki($data, $source_platform);
+        $wiki_id = parent::saveWiki($data, $source_platform, $course_id);
 
         $qtxt = 'INSERT INTO ' . $this->_getWikiCourseTable() . ' ';
         $qtxt .= '(course_id, wiki_id, is_owner) ';

@@ -18,7 +18,7 @@
             ['key' => 'date_activated', 'label' => Lang::t('_ACTIVE', 'transaction'), 'sortable' => true],
             ['key' => 'price', 'label' => Lang::t('_PRICE', 'transaction')],
             ['key' => 'paid', 'label' => '', 'className' => 'img-cell'],
-            ['key' => 'edit', 'label' => Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'transaction')), 'className' => 'img-cell'],
+            ['key' => 'edit', 'label' => Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'transaction')), 'className' => 'img-cell'],
         ],
         'fields' => ['id_trans', 'userid', 'firstname', 'lastname', 'date_creation', 'date_activated', 'price', 'paid', 'edit'],
         'show' => 'table',

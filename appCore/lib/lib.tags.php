@@ -122,7 +122,7 @@ class Tags
         if (isset($this->tags_founded[$id_resource])) {
             $html .= '<p>'
                 . '<a class="update_tags" href="#handler-' . $base_id . '_' . $id_resource . '" id="handler-' . $base_id . '_' . $id_resource . '">'
-                . Lang::t('_MOD', 'tags', 'framework')
+                . '<i data-lucide="tags" aria-hidden="true"></i>' . Lang::t('_MOD', 'tags', 'framework')
                 . '</a> : '
                 . '<span id="taglist-' . $base_id . '_' . $id_resource . '">';
             $first = true;
@@ -137,7 +137,7 @@ class Tags
         } else {
             $html .= '<p>'
                 . '<a class="update_tags" href="#handler-' . $base_id . '_' . $id_resource . '" id="handler-' . $base_id . '_' . $id_resource . '">'
-                . Lang::t('_ADD_TAGS', 'tags', 'framework')
+                . '<i data-lucide="tags" aria-hidden="true"></i>' . Lang::t('_ADD_TAGS', 'tags', 'framework')
                 . '</a> '
                 . '<span id="taglist-' . $base_id . '_' . $id_resource . '"></span>'
                 . '</p>';
@@ -146,7 +146,7 @@ class Tags
             if (isset($this->private_tags_founded[$id_resource])) {
                 $html .= '<p>'
                     . '<a class="update_tags" href="#private-handler-' . $base_id . '_' . $id_resource . '" id="private-handler-' . $base_id . '_' . $id_resource . '">'
-                    . Lang::t('_MOD', 'tags', 'framework') . ' (' . Lang::t('_LEVEL_6', 'levels', 'lms') . ') '
+                    . '<i data-lucide="tags" aria-hidden="true"></i>' . Lang::t('_MOD', 'tags', 'framework') . ' (' . Lang::t('_LEVEL_6', 'levels', 'lms') . ') '
                     . '</a> : '
                     . '<span id="private-taglist-' . $base_id . '_' . $id_resource . '">';
                 $first = true;
@@ -161,7 +161,7 @@ class Tags
             } else {
                 $html .= '<p>'
                     . '<a class="update_tags" href="#private-handler-' . $base_id . '_' . $id_resource . '" id="private-handler-' . $base_id . '_' . $id_resource . '">'
-                    . Lang::t('_ADD_TAGS', 'tags', 'framework') . ' (' . Lang::t('_LEVEL_6', 'levels', 'lms') . ')'
+                    . '<i data-lucide="tags" aria-hidden="true"></i>' . Lang::t('_ADD_TAGS', 'tags', 'framework') . ' (' . Lang::t('_LEVEL_6', 'levels', 'lms') . ')'
                     . '</a> '
                     . '<span id="private-taglist-' . $base_id . '_' . $id_resource . '"></span>'
                     . '</p>';

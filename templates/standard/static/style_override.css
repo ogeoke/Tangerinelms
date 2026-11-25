@@ -10457,16 +10457,6 @@ body #report_list table.table-view > thead > tr > th, body #report_list table.ta
   vertical-align: middle;
 }
 
-/* Video learning object: its icon in the "Create new" menu, beside the other types (main.min.css .bg-fv-is-*) */
-.bg-fv-is-video {
-  background-image: url("images/folderView/icon-video.svg");
-}
-
-/* PDF learning object: its icon in the "Create new" menu (main.min.css .bg-fv-is-*). icon-pdf.svg is the uploaded File icon. */
-.bg-fv-is-pdf {
-  background-image: url("images/folderView/icon-lo-pdf.svg");
-}
-
 /* Keyword views of the Link, FAQ and Glossary learning objects (do.link.php, do.faq.php, do.glossary.php): the legacy
    YUI grid (yui-gf: a third for the word list, the rest for the results) had no grid CSS, so the results floated loose */
 .yui-gf { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: 1.25rem; align-items: start; margin: 0 0 1rem; }

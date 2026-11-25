@@ -541,6 +541,40 @@ ul.social-accounts li span {
   text-decoration: none;
 }
 
+/* Lucide icons that replace the sprite icons: a link with an icon and a label (ico-action), or an icon alone
+   (ico-only). The label of an icon-only element stays in the DOM for screen readers (ico-label). */
+a.ico-action,
+.ico-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+/* icon only: the box is the icon, as the old sprite was; the label is kept for screen readers */
+.ico-only {
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+}
+a.ico-action {
+  text-decoration: none;
+}
+.ico-action > [data-lucide],
+.ico-only > [data-lucide],
+.ico-action > svg.lucide,
+.ico-only > svg.lucide {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.ico-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .subs_add {
   background-position: 0 -20px;
 }
@@ -851,12 +885,6 @@ ul.social-accounts li span {
 .user_panel span.select-language {
   padding-left: 0;
   font-size: 90%;
-}
-.user_panel a.identity {
-  background: url(../images/standard/identity.png) 0 50% no-repeat;
-}
-.user_panel a.logout {
-  background: url(../images/standard/exit.png) 0 50% no-repeat;
 }
 .user_panel a.identity span,
 .user_panel a.logout span {
@@ -1235,14 +1263,10 @@ ul.style_none li {
   text-decoration: none;
 }
 .fieldset-open legend a {
-  background: url(../images/standard/menu_open.png) no-repeat scroll right
-    center transparent;
   font-size: 75%;
   color: var(--color-primary);
 }
 .fieldset-close legend a {
-  background: url(../images/standard/menu_closed.png) no-repeat scroll right
-    center transparent;
   font-size: 75%;
   color: var(--color-primary);
 }
@@ -1258,7 +1282,6 @@ ul.style_none li {
 }
 /* Special button */
 .docebo_calendar {
-  background: url(../images/standard/date.png) center center no-repeat;
   text-align: left;
   text-indent: -10em;
   overflow: hidden;
@@ -1268,6 +1291,16 @@ ul.style_none li {
   width: 20px;
   height: 18px;
 }
+/* The calendar icon is markup: a Lucide icon inside the button. text-indent hides the button's text, not the icon. */
+.docebo_calendar > button {
+  text-indent: 0;
+}
+.docebo_calendar > button > i, .docebo_calendar > button > svg.lucide {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+}
 .cancel_filter {
   border-width: 0;
   height: 16px;
@@ -1276,17 +1309,6 @@ ul.style_none li {
   overflow: hidden;
   cursor: pointer;
   vertical-align: text-bottom;
-}
-.view_button {
-  background: url(../images/standard/view.png) center center no-repeat;
-  text-align: left;
-  text-indent: -10em;
-  overflow: hidden;
-  margin-left: 10em;
-  padding: 0 3em;
-  white-space: nowrap;
-  width: 20px;
-  height: 18px;
 }
 .quick_search_form {
   background-color: var(--color-primary-light) !important;
@@ -1361,7 +1383,6 @@ ul.style_none li {
   vertical-align: top;
 }
 .search_b {
-  background: url(../images/standard/find.png) 50% 50% no-repeat !important;
   border-width: 0 !important;
   height: 21px;
   margin: 0 0 0 -1px;
@@ -1406,18 +1427,6 @@ ul.style_none li {
   outline: none;
   border-radius: 6px;
   transition: all 0.3s ease 0s;
-}
-.add_b {
-  background: url(../images/standard/add.png) 50% 50% no-repeat !important;
-  border-width: 0 !important;
-  height: 21px;
-  margin: 0 0 0 -1px;
-  vertical-align: top;
-  width: 21px;
-  overflow: hidden;
-  text-indent: 30px;
-  cursor: pointer;
-  *padding-left: 30px;
 }
 .plus_b {
   background: url(../images/ico_sprite.png) 0 -820px no-repeat !important;
@@ -2048,8 +2057,8 @@ span.nav-bar-next_disabled {
   border: 1px solid #3972a9;
 }
 .nav-pages input,
-input.nav-bar-prev,
-input.nav-bar-next {
+button.nav-bar-prev,
+button.nav-bar-next {
   vertical-align: middle;
   padding: 2px 3px 1px 3px;
   margin: 1px 3px;
@@ -2060,41 +2069,40 @@ input.nav-bar-next {
   border: 1px solid #3972a9;
   cursor: pointer;
 }
-input.nav-bar-prev,
-input.nav-bar-next {
+button.nav-bar-prev,
+button.nav-bar-next {
   width: auto;
   overflow: visible;
 }
 span.nav-current {
   background: #e3e9eb;
 }
-input.nav-bar-prev,
+button.nav-bar-prev,
 a.nav-bar-prev {
   padding-left: 20px;
-  background: url("../images/standard/prev.png") 2px 0 no-repeat #ffffff;
+  background: #ffffff;
 }
-input.nav-bar-next,
+button.nav-bar-next,
 a.nav-bar-next {
   padding-right: 20px;
-  background: url("../images/standard/next.png") 98% 0 no-repeat #ffffff;
+  background: #ffffff;
 }
 span.nav-current {
   background: #e3e9eb;
 }
 a.nav-bar-prev {
   padding-left: 20px;
-  background: url("../images/standard/prev.png") 2px 0 no-repeat #ffffff;
+  background: #ffffff;
 }
 a.nav-bar-next {
   padding-right: 20px;
-  background: url("../images/standard/next.png") 98% 5px no-repeat #ffffff;
+  background: #ffffff;
 }
 span.nav-bar-prev_disabled {
   color: #aaa;
   padding-left: 20px;
   border: 1px solid #aaa;
-  background: url("../images/standard/prev_disabled.png") 2px 5px no-repeat
-    #eeeeee;
+  background: #eeeeee;
 }
 span.nav-bar-next_disabled {
   color: #aaa;
@@ -4848,4 +4856,78 @@ form.ft-edit-popup button[type="submit"] {
 }
 .db-edit .dashboard__block--1-col .db-toggle {
   margin-left: 38px;
+}
+
+/* Lucide icons drawn in the markup (these were CSS background images) */
+.fieldset-open legend a .fs-close-icon,
+.fieldset-close legend a .fs-open-icon {
+  display: none;
+}
+.fieldset-std legend a > svg.lucide,
+.fieldset-std legend a > i {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.nav-bar-prev,
+.nav-bar-next,
+.nav-bar-prev_disabled {
+  position: relative;
+}
+.nav-bar-prev > svg.lucide,
+.nav-bar-prev > i,
+.nav-bar-prev_disabled > svg.lucide,
+.nav-bar-prev_disabled > i,
+.nav-bar-next > svg.lucide,
+.nav-bar-next > i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.nav-bar-prev > svg.lucide,
+.nav-bar-prev > i,
+.nav-bar-prev_disabled > svg.lucide,
+.nav-bar-prev_disabled > i {
+  left: 2px;
+}
+.nav-bar-next > svg.lucide,
+.nav-bar-next > i {
+  right: 2px;
+}
+
+/* The icon-only search button is a <button> with a Lucide icon (it was an <input> with a CSS background). The
+   text indent and padding that held the old background are not needed; display is left to the page script. */
+button.search_b {
+  padding: 0 !important;
+  text-indent: 0;
+}
+button.search_b > svg.lucide {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+}
+
+/* The icon-only Search button sits inside its search field, on the right, as a Lucide icon (it was an <input> with a
+   CSS background, placed below the field). The rule applies where the button is shown. */
+div:has(> button.search_b:not(.hidden)) {
+  position: relative;
+  display: flow-root;
+}
+div:has(> button.search_b:not(.hidden)) > input {
+  padding-right: 40px !important;
+}
+div:has(> button.search_b:not(.hidden)) > button.search_b {
+  display: block !important;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0 !important;
+  width: 22px;
+  height: 22px;
 }

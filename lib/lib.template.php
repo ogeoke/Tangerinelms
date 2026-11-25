@@ -579,9 +579,9 @@ function getModifyUi(
     . '</p>'
     . '<p>';
   if ($command_is_link) {
-    $txt .= '<a class="ico-wt-sprite subs_confirm" href="' . $confirm_ref . '">'
+    $txt .= '<a class="ico-action subs_confirm" href="' . $confirm_ref . '"><i data-lucide="check" aria-hidden="true"></i>'
       . '<span>' . ($confirm_text == false ? Lang::t('_CONFIRM') : $confirm_text) . '</span></a>&nbsp;&nbsp;'
-      . '<a class="ico-wt-sprite subs_cancel" href="' . $undo_ref . '">'
+      . '<a class="ico-action subs_cancel" href="' . $undo_ref . '"><i data-lucide="rotate-ccw" aria-hidden="true"></i>'
       . '<span>' . ($undo_text == false ? Lang::t('_UNDO') : $undo_text) . '</span></a>';
   } else {
     $confirm_ref_id = str_replace(']', '', str_replace('[', '_', $confirm_ref));

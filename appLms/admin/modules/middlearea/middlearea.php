@@ -50,13 +50,14 @@ function view_area()
         // TODO: submenus handling
         $title = Lang::t($item->name, 'menu_over');
         $activation_icon = $item->is_active === 'true' ? $active_icon : $noactive_icon;
+        $activation_lucide = $item->is_active === 'true' ? 'circle-check' : 'circle-x';
         if ($item->of_platform === 'lms') {
             $main_menu .=
                 <<<HTML
 <li id="$item->idMenu">
     <span>$title</span>
-    <a class="ico-sprite subs_users" href="index.php?r=adm/userselector/show&id=$item->idMenu&instance=lmsmenu&load=1&showSelectAll=true"><span>$vp</span></a>
-    <a class="ico-sprite $activation_icon" href="index.php?modname=middlearea&op=switch_menu_active&id=$item->idMenu&of_platform=lms"><span>$ea</span></a>
+    <a class="ico-only subs_users" href="index.php?r=adm/userselector/show&id=$item->idMenu&instance=lmsmenu&load=1&showSelectAll=true"><i data-lucide="users" aria-hidden="true"></i><span class="ico-label">$vp</span></a>
+    <a class="ico-only $activation_icon" href="index.php?modname=middlearea&op=switch_menu_active&id=$item->idMenu&of_platform=lms"><i data-lucide="$activation_lucide" aria-hidden="true"></i><span class="ico-label">$ea</span></a>
 </li>
 HTML;
         }
@@ -105,10 +106,10 @@ HTML;
         $name = $tab[$id];
 
         $tab_list .= '<li id="' . $id . '">'
-            . '<a class="ico-sprite subs_location' . ($is_home ? '_green' : '') . '" href="' . $third_url . $id . '"><span>' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
+            . '<a class="ico-only subs_location' . ($is_home ? '_green' : '') . '" href="' . $third_url . $id . '"><i data-lucide="map-pin" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
             . ' <span>' . $name . '</span>'
-            . ' <a class="ico-sprite subs_users" href="' . $base_url . $id . '&instance=lmstab"><span>' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
-            . ' <a class="ico-sprite subs_' . (isset($disabled_list[$id]) ? 'noac' : 'actv') . '" href="' . ($is_home ? '' : $second_url . $id) . '"><span>' . Lang::t('_ENABLE_AREA', 'middlearea') . '</span></a>'
+            . ' <a class="ico-only subs_users" href="' . $base_url . $id . '&instance=lmstab"><i data-lucide="users" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
+            . ' <a class="ico-only subs_' . (isset($disabled_list[$id]) ? 'noac' : 'actv') . '" href="' . ($is_home ? '' : $second_url . $id) . '"><i data-lucide="' . (isset($disabled_list[$id]) ? 'circle-x' : 'circle-check') . '" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_ENABLE_AREA', 'middlearea') . '</span></a>'
             . '</li>';
     }
     // Block List
@@ -133,8 +134,8 @@ HTML;
     foreach ($slider_options as $id => $name) {
         $block_list .= '<div class="direct_block">'
             . '<span>' . $name . '</span>'
-            . ' <a class="ico-sprite subs_users" href="' . $base_url . $id . '&instance=lmsblock"><span>' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
-            . ' <a class="ico-sprite subs_' . (isset($disabled_list[$id]) ? 'noac' : 'actv') . '" href="' . $second_url . $id . '"><span>' . Lang::t('_ENABLE_AREA', 'middlearea') . '</span></a>'
+            . ' <a class="ico-only subs_users" href="' . $base_url . $id . '&instance=lmsblock"><i data-lucide="users" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
+            . ' <a class="ico-only subs_' . (isset($disabled_list[$id]) ? 'noac' : 'actv') . '" href="' . $second_url . $id . '"><i data-lucide="' . (isset($disabled_list[$id]) ? 'circle-x' : 'circle-check') . '" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_ENABLE_AREA', 'middlearea') . '</span></a>'
             . '</div><br/>';
     }
 

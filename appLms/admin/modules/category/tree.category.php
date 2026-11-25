@@ -252,18 +252,18 @@ class TreeView_CatView extends TreeView
         $tree = '';
         if ($this->canInlineDelete()) {
             if ($this->canInlineDeleteItem($stack, $level)) {
-                $tree .= '<input type="submit" class="TVActionDelete" value="" name="'
+                $tree .= '<button type="submit" class="TVActionDelete" value="" name="'
                     . $this->_getOpDeleteFolderId() . $stack[$level]['folder']->id . '"'
-                    . ' title="' . $this->_getDeleteLabel() . '" />';
+                    . ' title="' . $this->_getDeleteLabel() . '"><i data-lucide="trash-2" aria-hidden="true"></i></button>';
             } else {
                 $tree .= '<div class="TVActionEmpty"></div>';
             }
         }
         if ($this->canInlineRename()) {
             if ($this->canInlineRenameItem($stack, $level)) {
-                $tree .= '<input type="submit" class="TVActionRename" value="" name="'
+                $tree .= '<button type="submit" class="TVActionRename" value="" name="'
                     . $this->_getOpRenameFolderId() . $stack[$level]['folder']->id . '"'
-                    . ' title="' . $this->_getRenameLabel() . '" />';
+                    . ' title="' . $this->_getRenameLabel() . '"><i data-lucide="pencil" aria-hidden="true"></i></button>';
             } else {
                 $tree .= '<div class="TVActionEmpty"></div>';
             }
@@ -271,9 +271,9 @@ class TreeView_CatView extends TreeView
 
         if ($this->canInlineMove()) {
             if ($this->canInlineMoveItem($stack, $level)) {
-                $tree .= '<input type="submit" class="TVActionMove" value="" name="'
+                $tree .= '<button type="submit" class="TVActionMove" value="" name="'
                     . $this->_getOpMoveFolderId() . $stack[$level]['folder']->id . '"'
-                    . ' title="' . $this->_getMoveLabel() . '" />';
+                    . ' title="' . $this->_getMoveLabel() . '"><i data-lucide="move" aria-hidden="true"></i></button>';
             } else {
                 $tree .= '<div class="TVActionEmpty"></div>';
             }
@@ -296,10 +296,10 @@ class TreeView_CatView extends TreeView
             . Form::getTextfield($lang->def('_NAME'), $this->_getFolderNameId(), $this->_getFolderNameId(), 255)
             . Form::closeElementSpace()
             . Form::openButtonSpace()
-            . ' <img src="' . $this->_getCreateImage() . '" alt="' . $this->_getCreateAlt() . '" /> '
+            . ' ' . $this->_getTreeIcon('check', $this->_getCreateAlt()) . ' '
                 . '<input type="submit" class="TreeViewAction" value="' . $lang->def('_CREATE', 'standard') . '"'
                 . ' name="' . $this->_getCreateFolderId() . '" id="' . $this->_getCreateFolderId() . '" />'
-            . ' <img src="' . $this->_getCancelImage() . '" alt="' . $this->_getCancelAlt() . '" /> '
+            . ' ' . $this->_getTreeIcon('x', $this->_getCancelAlt()) . ' '
                 . '<input type="submit" class="TreeViewAction" value="' . $lang->def('_UNDO', 'standard') . '"'
                 . ' name="' . $this->_getCancelId() . '" id="' . $this->_getCancelId() . '" />'
             . Form::closeButtonSpace();
@@ -318,10 +318,10 @@ class TreeView_CatView extends TreeView
                 $this->_getFolderNameId(), 255, $this->getFolderPrintName($folder))
             . Form::closeElementSpace()
             . Form::openButtonSpace()
-            . ' <img src="' . $this->_getRenameImage() . '" alt="' . $this->_getRenameAlt() . '" /> '
+            . ' ' . $this->_getTreeIcon('pencil', $this->_getRenameAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $lang->def('_MOD') . '"'
             . ' name="' . $this->_getRenameFolderId() . '" id="' . $this->_getRenameFolderId() . '" />'
-            . ' <img src="' . $this->_getCancelImage() . '" alt="' . $this->_getCancelAlt() . '" /> '
+            . ' ' . $this->_getTreeIcon('x', $this->_getCancelAlt()) . ' '
                 . '<input type="submit" class="TreeViewAction" value="' . $lang->def('_UNDO', 'standard') . '"'
                 . ' name="' . $this->_getCancelId() . '" id="' . $this->_getCancelId() . '" />'
             . Form::closeButtonSpace();

@@ -164,27 +164,27 @@ class CommunicationAlmsController extends AlmsController
             $type = $array_comm[$key]['type_of'];
             if ($type == 'file' || $type == 'scorm') {
                 if ($type == 'scorm' || in_array($value['id_comm'], $categorized_file_items_id)) {
-                    $array_comm[$key]['categorize'] = '<a class="ico-sprite subs_categorize" title="' . Lang::t('_CATEGORIZE', 'kb') . '"
-						href="index.php?r=alms/communication/categorize&id_comm=' . $value['id_comm'] . '"><span>'
+                    $array_comm[$key]['categorize'] = '<a class="ico-only subs_categorize" title="' . Lang::t('_CATEGORIZE', 'kb') . '"
+						href="index.php?r=alms/communication/categorize&id_comm=' . $value['id_comm'] . '"><i data-lucide="folder-tree" aria-hidden="true"></i><span class="ico-label">'
                         . Lang::t('_CATEGORIZE', 'kb') . '</span></a>';
                 } else {
-                    $array_comm[$key]['categorize'] = '<a class="ico-sprite fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
-						href="index.php?r=alms/communication/categorize&id_comm=' . $value['id_comm'] . '"><span>'
+                    $array_comm[$key]['categorize'] = '<a class="ico-only fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
+						href="index.php?r=alms/communication/categorize&id_comm=' . $value['id_comm'] . '"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">'
                         . Lang::t('_NOT_CATEGORIZED', 'kb') . '</span></a>';
                 }
             } else {
                 $array_comm[$key]['categorize'] = '';
             }
             if ($value['access_entity']) {
-                $array_comm[$key]['user'] = '<a class="ico-sprite subs_user" title="' . Lang::t('_ASSIGN_USERS', 'communication') . '"
-					href="index.php?r=alms/communication/mod_user&id_comm=' . $value['id_comm'] . '&load=1"><span>'
+                $array_comm[$key]['user'] = '<a class="ico-only subs_user" title="' . Lang::t('_ASSIGN_USERS', 'communication') . '"
+					href="index.php?r=alms/communication/mod_user&id_comm=' . $value['id_comm'] . '&load=1"><i data-lucide="user" aria-hidden="true"></i><span class="ico-label">'
                     . Lang::t('_ASSIGN_USERS', 'communication') . '</span></a>';
             } else {
-                $array_comm[$key]['user'] = '<a class="ico-sprite fd_notice" title="' . Lang::t('_NO_USER_SELECTED', 'communication') . '"
-					href="index.php?r=alms/communication/mod_user&id_comm=' . $value['id_comm'] . '&load=1"><span>'
+                $array_comm[$key]['user'] = '<a class="ico-only fd_notice" title="' . Lang::t('_NO_USER_SELECTED', 'communication') . '"
+					href="index.php?r=alms/communication/mod_user&id_comm=' . $value['id_comm'] . '&load=1"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">'
                     . Lang::t('_ASSIGN_USERS', 'communication') . '</span></a>';
             }
-            $array_comm[$key]['edit'] = '<a class="ico-sprite subs_mod" href="index.php?r=alms/communication/edit&id_comm=' . $value['id_comm'] . '"><span>'
+            $array_comm[$key]['edit'] = '<a class="ico-only subs_mod" href="index.php?r=alms/communication/edit&id_comm=' . $value['id_comm'] . '"><i data-lucide="pencil" aria-hidden="true"></i><span class="ico-label">'
                 . Lang::t('_MOD', 'communication') . '</span></a>';
             $array_comm[$key]['del'] = 'ajax.adm_server.php?r=alms/communication/del&id_comm=' . $value['id_comm'];
         }

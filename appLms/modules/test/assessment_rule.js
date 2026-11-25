@@ -170,9 +170,9 @@ function drawCourseList() {
     list +=
       '<a id="del_course_' +
       course_arr[i]["id"] +
-      '" class="ico-wt-sprite subs_del" href="" title="' +
+      '" class="ico-action subs_del" href="" title="' +
       lang["remove_item"] +
-      '"><span></span></a></div>';
+      '"><i data-lucide="trash-2" aria-hidden="true"></i><span></span></a></div>';
     list += course_arr[i]["title"] + "</li>";
     arr_id.push(course_arr[i]["id"]);
 
@@ -201,9 +201,9 @@ function drawCompetenceList() {
     list +=
       '<a id="del_competence_' +
       competence_arr[i]["id"] +
-      '" class="ico-wt-sprite subs_del" href="#" title="' +
+      '" class="ico-action subs_del" href="#" title="' +
       lang["remove_item"] +
-      '"><span></span></a></div>';
+      '"><i data-lucide="trash-2" aria-hidden="true"></i><span></span></a></div>';
     list +=
       '<div style="text-align: right; margin-right: 1em; display:-moz-inline-box;display:inline-block; width: 60px;">';
     if (competence_arr[i]["type"] == "score") {

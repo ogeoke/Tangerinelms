@@ -4251,10 +4251,10 @@ class UserProfileViewer
       Lang::t('_GAP', 'fncroles'),
     ], ['', '', 'img-cell', 'img-cell', 'img-cell', 'img-cell', 'img-cell']);
 
-    $icon_flag_ok = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MEET', 'competences') . '</span></span>';
-    $icon_flag_no = '<span class="ico-sprite subs_noac"><span>' . Lang::t('_NOT_SATISFIED', 'competences') . '</span></span>';
-    $icon_active = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MANDATORY', 'competences') . '</span></span>';
-    $icon_warn = '<span class="ico-sprite fd_notice"><span>' . Lang::t('_NOT_SATISFIED', 'competences') . '</span></span>';
+    $icon_flag_ok = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MEET', 'competences') . '</span></span>';
+    $icon_flag_no = '<span class="ico-only subs_noac"><i data-lucide="circle-x" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_NOT_SATISFIED', 'competences') . '</span></span>';
+    $icon_active = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MANDATORY', 'competences') . '</span></span>';
+    $icon_warn = '<span class="ico-only fd_notice"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_NOT_SATISFIED', 'competences') . '</span></span>';
 
     $cmodel = new CompetencesAdm();
     $_types = $cmodel->getCompetenceTypes();
@@ -4331,8 +4331,8 @@ class UserProfileViewer
       '<img src="' . Tangerine365\lib\Get::tmpl_path('base') . 'images/blank.png" />',
     ], ['', 'img-cell', 'img-cell']);
 
-    $icon_flag_ok = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MEET', 'fncroles') . '</span></span>';
-    $icon_flag_no = '<span class="ico-sprite fd_notice"><span>' . Lang::t('_NOT_SATISFIED', 'fncroles') . '</span></span>';
+    $icon_flag_ok = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MEET', 'fncroles') . '</span></span>';
+    $icon_flag_no = '<span class="ico-only fd_notice"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_NOT_SATISFIED', 'fncroles') . '</span></span>';
 
     if (count($fncroles_data) > 0) {
       foreach ($fncroles_data as $id_fncrole => $value) {

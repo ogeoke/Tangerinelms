@@ -657,7 +657,7 @@
 
     function showAlert(text) {
         var alertdiv = $("#alertdiv");
-        alertdiv.html('<div id="container-feedback" class="container-feedback"><span class="ico-sprite fd_info"><span>Details</span></span>' + text + '</div>');
+        alertdiv.html('<div id="container-feedback" class="container-feedback"><span class="ico-only fd_info"><i data-lucide="info" aria-hidden="true"></i><span class="ico-label">Details</span></span>' + text + '</div>');
 
         // Add onclick event to container-feedback after creation
         $("#container-feedback").on("click", function() {

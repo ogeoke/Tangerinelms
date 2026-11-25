@@ -241,7 +241,7 @@ class DashboardAdmController extends AdmController
         $released = $cert->certificateStatus($id_user, $id_course);
         $print = [];
         foreach ($released as $id_cert => $name) {
-            $print[] = '<a class="ico-wt-sprite subs_pdf" href="index.php?modname=certificate&certificate_id=' . $id_cert . '&course_id=' . $id_course . '&user_id=' . $id_user . '&op=send_certificate&of_platform=lms">'
+            $print[] = '<a class="ico-action subs_pdf" href="index.php?modname=certificate&certificate_id=' . $id_cert . '&course_id=' . $id_course . '&user_id=' . $id_user . '&op=send_certificate&of_platform=lms"><i data-lucide="file-down" aria-hidden="true"></i>'
                 . '<span>' . $name . '</span>'
                 . '</a>';
         }
@@ -250,7 +250,7 @@ class DashboardAdmController extends AdmController
         $relesable = [];
         while (list($id_certificate, $name, $available_for_status, $user_status) = sql_fetch_row($res)) {
             if ($cert->canRelease($available_for_status, $user_status) && !isset($released[$id_certificate])) {
-                $relesable[] = '<a class="ico-wt-sprite subs_pdf" href="index.php?modname=certificate&certificate_id=' . $id_certificate . '&course_id=' . $id_course . '&user_id=' . $id_user . '&op=print_certificate&of_platform=lms">'
+                $relesable[] = '<a class="ico-action subs_pdf" href="index.php?modname=certificate&certificate_id=' . $id_certificate . '&course_id=' . $id_course . '&user_id=' . $id_user . '&op=print_certificate&of_platform=lms"><i data-lucide="file-down" aria-hidden="true"></i>'
                     . '<span>' . $name . '</span>'
                     . '</a>';
             }

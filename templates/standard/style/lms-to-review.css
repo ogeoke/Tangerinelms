@@ -165,6 +165,13 @@ option.option_with_image {
   text-align: right;
   margin: 0.2em 3em 2em 1em;
 }
+svg.lucide.WikiIcon,
+svg.lucide.TreeViewIcon,
+svg.lucide.SelIcon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
 /*XXX:Wiki*/
 div.wiki_box .wiki_description {
   margin: 4px 0 12px;
@@ -193,21 +200,6 @@ ul.wiki_related_actions li a {
 }
 ul.wiki_related_actions li a span {
   white-space: nowrap;
-}
-ul.wiki_related_actions li.wiki_perm a {
-  background-image: url("../images/wiki/moduser.png");
-}
-ul.wiki_related_actions li.edit_wiki a {
-  background-image: url("../images/wiki/mod.png");
-}
-ul.wiki_related_actions li.delete_wiki a {
-  background-image: url("../images/wiki/del.png");
-}
-ul.wiki_related_actions li.wiki_add a {
-  background-image: url("../images/wiki/add.png");
-}
-ul.wiki_related_actions li.wiki_select a {
-  background-image: url("../images/wiki/select_wiki.png");
 }
 div.wiki_actions_box {
   margin-top: 1em;
@@ -837,7 +829,6 @@ ul.other_list li a {
   padding: 0 0 0 24px;
   height: 22px;
   font-weight: bold;
-  background: url("../images/standard/del.png") no-repeat 0 0 transparent;
   border: 0px none;
   cursor: pointer;
   width: auto;
@@ -1004,13 +995,29 @@ ul.wiki_toolbar li div span img {
   margin: 0px;
   padding-right: 6px;
 }
+/* Wiki toolbar and navigation icons: centred on the text line with a 6px gap */
+ul.wiki_toolbar li a span,
+ul.wiki_toolbar li div span,
+ul.wiki_nav_box li a span,
+ul.wiki_nav_box li div span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+ul.wiki_toolbar li a span svg.lucide,
+ul.wiki_toolbar li div span svg.lucide,
+ul.wiki_nav_box li a span svg.lucide,
+ul.wiki_nav_box li div span svg.lucide {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
 a.wiki_new_link {
   color: #a00;
   text-decoration: none;
   font-weight: normal;
   border-bottom: 1px dashed #faa;
-  background: url("../images/wiki/new_page.png") no-repeat;
-  padding-left: 18px;
 }
 a.wiki_new_link:hover {
   text-decoration: none;
@@ -1022,13 +1029,18 @@ a.wiki_link {
   text-decoration: none;
   font-weight: normal;
   border-bottom: 1px dashed #cccccc;
-  background: url("../images/wiki/page.png") no-repeat;
-  padding-left: 18px;
 }
 a.wiki_link:hover {
   text-decoration: none;
   font-weight: normal;
   border-bottom: 1px dashed #cccccc;
+}
+a.wiki_link svg.lucide.WikiIcon,
+a.wiki_new_link svg.lucide.WikiIcon {
+  width: 14px;
+  height: 14px;
+  margin-right: 3px;
+  vertical-align: -2px;
 }
 img.tree_action {
   border: 0px none;
@@ -1509,7 +1521,6 @@ div.boxinfo_container {
   text-decoration: underline;
 }
 .tags a.update_tags {
-  background: url("../images/standard/tags.png") 0 50% no-repeat;
   padding: 6px 2px 6px 24px;
   text-decoration: none;
   color: #003d6b;

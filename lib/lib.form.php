@@ -412,7 +412,7 @@ class Form
 									var elSpan = document.createElement("SPAN");
 									elSpan.id = "calendar_button_"+id;
 									elSpan.className = "yui-button";
-									elSpan.innerHTML = \'<span class="first-child docebo_calendar"><button type="button"></button></span>\';
+									elSpan.innerHTML = \'<span class="first-child docebo_calendar"><button type="button"><i data-lucide="calendar" aria-hidden="true"></i></button></span>\';
 
 									var elDiv = document.createElement("DIV");
 									elDiv.id = "calendar_menu_"+id;
@@ -423,7 +423,7 @@ class Form
 
 									var oCalendarMenu = new YAHOO.widget.Overlay("calendar_menu_"+id, {visible: false});
 									var oCalendarButton = new YAHOO.widget.Button("calendar_button_"+id, {
-										label: "   ",
+										label: "<i data-lucide=\"calendar\" aria-hidden=\"true\"></i>",
 										type: "menu",
 										menu: oCalendarMenu
 									});
@@ -477,7 +477,7 @@ class Form
     }
 
     $other_after_b = '<span id="calendar_button_' . $id . '" class="yui-button"><span class="first-child docebo_calendar">'
-      . '<button type="button"></button></span></span>'
+      . '<button type="button"><i data-lucide="calendar" aria-hidden="true"></i></button></span></span>'
       . '<div id="calendar_menu_' . $id . '"><div id="calendar_container_' . $id . '"></div></div>';
 
     if (defined('IS_AJAX')) {
@@ -1553,6 +1553,18 @@ class Form
         . '</span>';
     }
     $css_button = ($css_button === false ? 'forma-button' : $css_button);
+
+    // Buttons that used to draw a PNG as background are <button> elements with a Lucide icon: an <input> cannot hold one.
+    // search_b is icon only; up_delete_current keeps its text next to the icon.
+    $icon_buttons = ['search_b' => ['search', false], 'up_delete_current' => ['trash-2', true]];
+    foreach ($icon_buttons as $icon_class => $icon) {
+      if (in_array($icon_class, explode(' ', $css_button), true)) {
+        return '<button type="' . ($is_submit ? 'submit' : 'button') . '" class="' . $css_button . '"'
+          . ' id="' . $id . '" name="' . $name . '" value="' . $value . '" title="' . $value . '"'
+          . ($other_param != '' ? ' ' . $other_param : '') . '>'
+          . '<i data-lucide="' . $icon[0] . '" aria-hidden="true"></i>' . ($icon[1] ? $value : '') . '</button>';
+      }
+    }
 
     return '<input type="' . ($is_submit ? 'submit' : 'button') . '" '
       . "\n\t" . 'class="' . $css_button . '" '

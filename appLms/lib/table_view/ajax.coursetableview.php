@@ -111,7 +111,7 @@ switch ($command) {
                 'certificate' => true,
                 'competence' => true,
                 'menu' => true,
-                'dup' => '<a id="dup_' . $row['idCourse'] . '" href="index.php?modname=course&amp;op=dup_course&id_course=' . $row['idCourse'] . '">' . Tangerine365\lib\Get::img('standard/dup.png', $lang->def('_MAKE_A_COPY')) . '</a>',
+                'dup' => '<a id="dup_' . $row['idCourse'] . '" href="index.php?modname=course&amp;op=dup_course&id_course=' . $row['idCourse'] . '">' . Tangerine365\lib\Get::icon('copy', $lang->def('_MAKE_A_COPY')) . '</a>',
                 'mod' => true,
                 'del' => true,
             ];

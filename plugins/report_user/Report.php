@@ -200,7 +200,7 @@ class Report extends \ReportPlugin
 
     public function _loadEmailIcon()
     {
-        return '<span class="ico-sprite subs_unread"><span>' . Lang::t('_EMAIL', 'standard') . '</span></span>';
+        return '<span class="ico-only subs_unread"><i data-lucide="mail" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_EMAIL', 'standard') . '</span></span>';
     }
 
     public function _loadEmailActions()
@@ -2164,7 +2164,7 @@ class Report extends \ReportPlugin
         $ucount = 0;
         $signs = ['0' => '<', '1' => '<=', '2' => '=', '3' => '>=', '4' => '>'];
         $conds = [];
-        $icon_actv = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_COMPETENCE_OBTAINED', 'competences') . '</span></span>';
+        $icon_actv = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_COMPETENCE_OBTAINED', 'competences') . '</span></span>';
         $icon_email = $this->_loadEmailIcon();
 
         //prepare buffer object
@@ -3929,7 +3929,7 @@ class Report extends \ReportPlugin
         if ($this->use_mail) {
             $head[] = [
                 'style' => 'img-cell',
-                'value' => $this->_loadEmailIcon(), //'<span class="ico-sprite subs_email"><span>'.Lang::t('_EMAIL').'</span></span>'
+                'value' => $this->_loadEmailIcon(), //'<span class="ico-only subs_email"><i data-lucide="mail" aria-hidden="true"></i><span class="ico-label">'.Lang::t('_EMAIL').'</span></span>'
             ];
         }
 
@@ -4206,7 +4206,7 @@ class Report extends \ReportPlugin
         if ($this->use_mail) {
             $head[] = [
                 'style' => 'img-cell',
-                'value' => $this->_loadEmailIcon(), //'<span class="ico-sprite subs_email"><span>'.Lang::t('_EMAIL').'</span></span>'
+                'value' => $this->_loadEmailIcon(), //'<span class="ico-only subs_email"><i data-lucide="mail" aria-hidden="true"></i><span class="ico-label">'.Lang::t('_EMAIL').'</span></span>'
             ];
         }
 

@@ -109,7 +109,7 @@ class LabelAlmsController extends AlmsController
                             'description' => $this->_formatDescription($value[LABEL_DESCRIPTION], 100),
                             'position' => $position,
                             'sequence' => $value[LABEL_SEQUENCE],
-                            'mod' => '<a href="index.php?r=alms/label/mod&amp;id_common_label=' . $value[LABEL_ID_COMMON] . '" title="' . Lang::t('_MOD', 'label') . '">' . Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'label')) . '</a>',
+                            'mod' => '<a href="index.php?r=alms/label/mod&amp;id_common_label=' . $value[LABEL_ID_COMMON] . '" title="' . Lang::t('_MOD', 'label') . '">' . Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'label')) . '</a>',
                             'del' => 'ajax.adm_server.php?r=alms/label/dellabel&id_common_label=' . $value[LABEL_ID_COMMON], ];
         }
 

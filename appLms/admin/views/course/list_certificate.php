@@ -37,12 +37,12 @@ echo getContentHeader($course_name, [
 
 $print_button = '<div>'
     . '<a id="print_selected_button_1" href="javascript:generate_all_certificate();">'
-    . Tangerine365\lib\Get::img('course/certificate.png', Lang::t('_GENERATE_ALL_SELECTED', 'certificate'))
+    . Tangerine365\lib\Get::icon('award', Lang::t('_GENERATE_ALL_SELECTED', 'certificate'))
     . Lang::t('_GENERATE_ALL_SELECTED', 'certificate')
     . '</a>'
     . '&nbsp;&nbsp;&nbsp;' .
     '<a id="download_selected_button_1" href="javascript:download_all_certificate();">'
-    . Tangerine365\lib\Get::img('course/certificate.png', Lang::t('_DOWNLOAD_ALL_SELECTED', 'certificate'))
+    . Tangerine365\lib\Get::icon('award', Lang::t('_DOWNLOAD_ALL_SELECTED', 'certificate'))
     . Lang::t('_DOWNLOAD_ALL_SELECTED', 'certificate')
     . '</a>'
     . '</div>';

@@ -25,7 +25,16 @@ class Module_Category extends LmsAdminModule
 {
     public function loadBody()
     {
+        require_once _lms_ . '/admin/modules/category/tree.category.php';
         require_once dirname(__FILE__) . '/../modules/category/category.php';
-        categoryDispatch($GLOBALS['op']);
+
+        $lang = Tangerine365Language::createInstance('course', 'lms');
+        $treeView = new TreeView_CatView(new TreeDb_CatDb('%lms_category'), 'course_category', $lang->def('_CATEGORY'));
+        $treeView->parsePositionData($_POST, $_POST, $_POST);
+
+        $GLOBALS['page']->add('<form id="category_tree" method="post" action="index.php?modname=category&amp;op=category">'
+            . '<input type="hidden" id="authentic_request_category" name="authentic_request" value="' . Util::getSignature() . '" />', 'content');
+        categoryDispatch($treeView->op, $treeView);
+        $GLOBALS['page']->add('</form>', 'content');
     }
 }

@@ -78,8 +78,7 @@ input.TreeViewOpExpandCorner {
 }
 
 
-input.OrgPlay {
-	background: url("../images/standard/view.png") no-repeat 0 0 transparent;
+button.OrgPlay {
 	overflow: hidden;
 	border: 0px none;
 	padding: 0;
@@ -160,9 +159,8 @@ input.TreeItemSelected {
 label.tree_view_image,
 input.tree_view_image {width:auto;}
 
-input.TVActionDelete {
+button.TVActionDelete {
 	float:right;
-	background: url("../images/standard/delete.png") no-repeat center;
 	border: 0px none;
 	padding: 0;
 	margin: 0;
@@ -180,9 +178,27 @@ input.TVActionMove {
 	height: 26px;
 	cursor: pointer;
 }
-input.TVActionRename {
+button.TVActionMove {
 	float:right;
-	background: url("../images/standard/edit.png") no-repeat center;
+	border: 0px none;
+	padding: 0;
+	margin: 0;
+	width: 22px;
+	height: 26px;
+	cursor: pointer;
+	background: none;
+}
+svg.lucide.TreeViewIcon {
+	width: 16px;
+	height: 16px;
+	vertical-align: middle;
+}
+button.TVActionMove > svg.lucide {
+	width: 16px;
+	height: 16px;
+}
+button.TVActionRename {
+	float:right;
 	border: 0px none;
 	padding: 0;
 	margin: 0;
@@ -190,9 +206,8 @@ input.TVActionRename {
 	height: 26px;
 	cursor: pointer;
 }
-input.TVActionPlay {
+button.TVActionPlay {
 	float:right;
-	background: url("../images/standard/view.png") no-repeat center;
 	border: 0px none;
 	padding: 0;
 	margin: 0;
@@ -200,9 +215,8 @@ input.TVActionPlay {
 	height: 26px;
 	cursor: pointer;
 }
-input.TVActionEdit {
+button.TVActionEdit {
 	float:right;
-	background: url("../images/standard/edit.png") no-repeat center;
 	border: 0px none;
 	padding: 0;
 	margin: 0;
@@ -210,9 +224,8 @@ input.TVActionEdit {
 	height: 26px;
 	cursor: pointer;
 }
-input.TVActionCopy {
+button.TVActionCopy {
 	float:right;
-	background: url("../images/standard/dup.png") no-repeat center;
 	border: 0px none;
 	padding: 0;
 	margin: 0;
@@ -256,8 +269,7 @@ input.LVShowItem {
 	width: 22px;
 	height: 26px;
 }
-input.LVDeleteItem {
-	background: url("../images/standard/delete.png") no-repeat 0 0 transparent;
+button.LVDeleteItem {
 	background-color: transparent;
 	overflow: hidden;
 	border: 0px none;
@@ -268,8 +280,7 @@ input.LVDeleteItem {
 	width: 22px;
 	height: 26px;
 }
-input.LVMoveItem {
-	background: url("../images/standard/move.png") no-repeat 0 0 transparent;
+button.LVMoveItem {
 	overflow: hidden;
 	border: 0px none;
 	left:0;
@@ -331,4 +342,28 @@ div.datasummary {
 	padding: 0.4em;
 	font-size: 83%;
 	border: 1px solid #000000;
+}
+
+/* These controls are <button> elements with a Lucide icon in them (they were <input> elements with a CSS background) */
+button.OrgPlay,
+button.TVActionDelete,
+button.TVActionRename,
+button.TVActionPlay,
+button.TVActionEdit,
+button.TVActionCopy,
+button.LVDeleteItem,
+button.LVMoveItem {
+  border: 0;
+  background: none;
+}
+button.OrgPlay > svg.lucide,
+button.TVActionDelete > svg.lucide,
+button.TVActionRename > svg.lucide,
+button.TVActionPlay > svg.lucide,
+button.TVActionEdit > svg.lucide,
+button.TVActionCopy > svg.lucide,
+button.LVDeleteItem > svg.lucide,
+button.LVMoveItem > svg.lucide {
+  width: 16px;
+  height: 16px;
 }

@@ -943,6 +943,16 @@ class Layout
             'favicon' => $path . ($is1Gov ? 'images/onegov_favicon.png' : 'images/favicon.png'),
         ];
 
+        // Client default logos (custom/images/<client>/logo.png, logo-white.png) replace the stock ones
+        $client = strtolower((string)getClientName());
+        if (!$is1Gov && $client !== '') {
+            foreach (['main' => 'logo.png', 'secondary' => 'logo-white.png'] as $type => $file) {
+                if (is_file(self::path() . 'custom/images/' . $client . '/' . $file)) {
+                    $logo[$type] = $path . 'custom/images/' . $client . '/' . $file;
+                }
+            }
+        }
+
         // Custom logo settings (unless 1Gov, where we use defaults)
         if (!$is1Gov) {
             $mainLogo = Tangerine365\lib\Get::sett('main_logo', '');

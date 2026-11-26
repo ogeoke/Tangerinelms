@@ -327,7 +327,7 @@ class PrivacypolicyAdmController extends AdmController
 
         $output = [
             'success' => true,
-            'header' => Lang::t('_ASSIGN_POLICY', 'privacypolicy'),
+            'header' => ucfirst(Lang::t('_ASSIGN_POLICY', 'privacypolicy')),
             'body' => $body,
             'selection' => $selection,
             'disabled' => array_values(array_diff($already_assigned, $selection)),

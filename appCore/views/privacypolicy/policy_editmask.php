@@ -1,142 +1,100 @@
-
 <?php
-
-if (isset($id_policy)) {
-    echo getTitleArea(Lang::t('_MOD', 'standard') . ' ' . Lang::t('_PRIVACYPOLICIES', 'privacypolicies'));
-
-    echo '<div class="std_block">';
-
-    $_form_id = 'mod_policy_form';
-    $_form_action = 'index.php?r=adm/privacypolicy/mod_action';
-} else {
-    $_form_id = 'add_policy_form';
-    //$_form_action = 'ajax.adm_server.php?r=adm/privacypolicy/add_action';
-    $_form_action = 'index.php?r=adm/privacypolicy/add_action';
-}
-
-echo Form::openForm($_form_id, $_form_action, '', 'POST');
-
-echo Form::getTextfield(Lang::t('_NAME', 'standard'), 'policy_name', 'name', 255, (isset($id_policy) && isset($name) ? $name : ''));
-echo Form::getCheckBox(Lang::t('_SET_AS_DEFAULT', 'standard'), 'is_default', 'is_default', 1, ($is_default == 1 ? true : false));
-echo Form::getCheckBox(Lang::t('_RESET_POLICY', 'standard'), 'reset_policy', 'reset_policy', 1, false);
-
-//if we are editing an existent policy, print its id
-if (isset($id_policy)) {
-    echo Form::getHidden('id_policy', 'id_policy', $id_policy);
-}
-
-echo '<div id="policy_langs_tab" class="yui-navset">';
-
-$_tabview_titles = '<ul class="nav nav-tabs">';
-$_tabview_contents = '<div class="tab-content">';
-
-//edit policy content in all languages
+/** @var int|null $id_policy set when editing */
+/** @var string $name */
+/** @var int $is_default */
+/** @var array $translations lang_code => html */
+$h = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+$editing = isset($id_policy);
 $_langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true);
-foreach ($_langs as $_lang_code => $_lang_data) {
-    $_translation = isset($id_policy) && isset($translations[$_lang_code]) ? $translations[$_lang_code] : '';
+$_current = isset($_langs[Lang::get()]) ? Lang::get() : array_key_first($_langs);
+$_list = ['label' => Lang::t('_PRIVACYPOLICIES', 'privacypolicies'), 'url' => 'index.php?r=adm/privacypolicy/show'];
 
-    $_tabview_titles .= '<li' . ($_lang_code == Lang::get() ? ' class="active"' : '') . '>'
-            . '<a data-toggle="tab" onclick="#"  href="#langs_tab_' . $_lang_code . '"><em>' . $_lang_code //$_lang_data['description']
-            . ($_translation == '' && isset($id_policy) ? ' (*)' : '')
-            . '</em></a></li>';
-
-    if ($_lang_code == Lang::get()) {
-        $_tabview_contents .= '<div class="tab-pane in active"  id="langs_tab_' . $_lang_code . '" >';
-    } else {
-        $_tabview_contents .= '<div class="tab-pane"  id="langs_tab_' . $_lang_code . '" >';
-    }
-
-    $_tabview_contents .= Form::getTextarea(
-            $_lang_code,
-            'translation_' . $_lang_code,
-            'translation[' . $_lang_code . ']',
-            $_translation
-        );
-
-    $_tabview_contents .= '</div>';
-} //end for
-
-    if (isset($id_policy)) {
-        $_tabview_contents .= "<br>
-            <div align='center'>     
-                
-      <button type='button' class='btn btn-success btn-sm'  onclick='javascript: send_privacy();'>
-          <font color='#ffffff'><i data-lucide='save'></i> " . Lang::t('_SAVE', 'standard') . "</font>
-        </button>                
-          
-          
-        <button type='button' class='btn btn-danger btn-sm' onclick='javascript:document.location=\"index.php?r=adm/privacypolicy/show\"'>
-          <font color='#ffffff'><i data-lucide='x'></i> " . Lang::t('_CANCEL', 'standard') . '</font>
-        </button>          
-                
-            </div>
-            ';
-    } else {
-        $_tabview_contents .= "<br>
-            <div align='center'>     
-                
-      <button type='button' class='btn btn-success btn-sm'  onclick='javascript: add_privacy();'>
-          <font color='#ffffff'><i data-lucide='save'></i> " . Lang::t('_SAVE_BACK', 'report') . "</font>
-        </button>                
-          
-          
-        <button type='button' class='btn btn-danger btn-sm' onclick='javascript:document.location=\"index.php?r=adm/privacypolicy/show\"'>
-          <font color='#ffffff'><i data-lucide='x'></i> " . Lang::t('_CANCEL', 'standard') . '</font>
-        </button>          
-                
-            </div>
-            ';
-    }
-
-$_tabview_titles .= '</ul>';
-$_tabview_contents .= '</div>';
-
-echo $_tabview_titles . $_tabview_contents;
-
-echo '</div>';
-
-echo Form::closeForm();
-
-//if (isset($id_policy)) {  echo '</div>';}
-echo '</div>';
-
+echo getContentHeader(
+    $editing ? 'Edit privacy policy' : 'New privacy policy',
+    [$_list, ['label' => $editing ? (string) ($name ?? '') : 'New']],
+    'The text users must accept, in each platform language.'
+);
 ?>
+<style>
+    .pp-page { max-width: 1100px; }
+    .pp-page .pp-card { background: var(--theme-surface, #fff); border: 1px solid var(--theme-border, #e5e7eb); border-radius: 12px; padding: 24px; }
+    .pp-page .pp-card + .pp-card { margin-top: 20px; }
+    .pp-page .pp-card h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+    .pp-page .pp-card .pp-sub { font-size: 13px; color: var(--theme-muted, #6b7280); margin: 0 0 18px; }
+    .pp-page .form-label { font-weight: 600; }
+    .pp-page .form-text { font-size: 12px; }
+    .pp-page .form-check { flex-wrap: wrap; }
+    .pp-page .form-check .form-text { flex-basis: 100%; margin-top: 0; padding-left: 1.75rem; }
+    .pp-page .nav-tabs { margin-bottom: 16px; }
+    .pp-page .nav-tabs .nav-link { text-transform: capitalize; }
+    .pp-page .tox-tinymce { border-radius: 8px; }
+    .pp-page .pp-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+</style>
 
+<div class="pp-page">
+    <?php echo Form::openForm(
+        $editing ? 'mod_policy_form' : 'add_policy_form',
+        'index.php?r=adm/privacypolicy/' . ($editing ? 'mod_action' : 'add_action'),
+        'pp-form',
+        'post',
+        '',
+        ' onsubmit="if (window.tinymce) tinymce.triggerSave();"'
+    ); ?>
+        <?php if ($editing): ?>
+            <input type="hidden" name="id_policy" value="<?php echo (int) $id_policy; ?>">
+        <?php endif; ?>
 
-<script language="javascript">
+        <div class="pp-card">
+            <h2>Details</h2>
+            <p class="pp-sub">Only admins see the name. Users see the policy text below.</p>
+            <div class="mb-3">
+                <label class="form-label" for="policy_name"><?php echo Lang::t('_NAME', 'standard'); ?></label>
+                <input class="form-control" type="text" id="policy_name" name="name" maxlength="255" required
+                       value="<?php echo $editing ? $h($name ?? '') : ''; ?>" placeholder="e.g. Default Privacy Policy">
+            </div>
+            <?php if ($editing): ?>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="is_default" name="is_default" value="1"<?php echo !empty($is_default) ? ' checked' : ''; ?>>
+                    <label class="form-check-label" for="is_default"><?php echo Lang::t('_SET_AS_DEFAULT', 'standard'); ?></label>
+                    <div class="form-text">Makes this the default policy in place of the current one.</div>
+                </div>
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="reset_policy" name="reset_policy" value="1">
+                    <label class="form-check-label" for="reset_policy"><?php echo Lang::t('_RESET_POLICY', 'standard'); ?></label>
+                    <div class="form-text">Users who already accepted this policy must accept it again at their next login.</div>
+                </div>
+            <?php endif; ?>
+        </div>
 
+        <div class="pp-card">
+            <h2>Policy text</h2>
+            <p class="pp-sub">Write the policy in each language. Users see the version for their language.</p>
+            <?php if (count($_langs) > 1): ?>
+                <ul class="nav nav-tabs" role="tablist">
+                    <?php foreach ($_langs as $_code => $_data):
+                        $_missing = $editing && trim((string) ($translations[$_code] ?? '')) === ''; ?>
+                        <li class="nav-item" role="presentation">
+                            <button type="button" class="nav-link<?php echo $_code === $_current ? ' active' : ''; ?>"
+                                    data-bs-toggle="tab" data-bs-target="#langs_tab_<?php echo $h($_code); ?>" role="tab">
+                                <?php echo $h($_code); ?><?php echo $_missing ? ' <span class="text-danger" title="No text yet">*</span>' : ''; ?>
+                            </button>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+            <div class="tab-content">
+                <?php foreach ($_langs as $_code => $_data): ?>
+                    <div class="tab-pane<?php echo $_code === $_current ? ' show active' : ''; ?>" id="langs_tab_<?php echo $h($_code); ?>" role="tabpanel">
+                        <label class="visually-hidden" for="translation_<?php echo $h($_code); ?>">Policy text (<?php echo $h($_code); ?>)</label>
+                        <?php echo loadHtmlEditor('', 'translation_' . $_code, 'translation[' . $_code . ']', $editing ? ($translations[$_code] ?? '') : '', false); ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
 
-function send_privacy(){
-    
-    for (i=0; i < tinyMCE.get().length; i++){
-        var content = tinyMCE.get()[i].getContent();  
-        document.getElementById(tinyMCE.get()[i].id).value = content;
-    }    
-    
-    
-      
-      mod_policy_form.submit();
-    
-}
-
-
-
-function add_privacy(){
-    
-    for (i=0; i < tinyMCE.get().length; i++){
-        var content = tinyMCE.get()[i].getContent();  
-        document.getElementById(tinyMCE.get()[i].id).value = content;
-    }    
-    
-    
-      
-      add_policy_form.submit();
-    
-}
-
-
-
-</script>
-
-
-
+        <div class="pp-actions">
+            <a class="btn btn-outline-secondary" href="index.php?r=adm/privacypolicy/show"><?php echo Lang::t('_CANCEL', 'standard'); ?></a>
+            <button type="submit" class="btn btn-primary"><?php echo $editing ? 'Save changes' : 'Create policy'; ?></button>
+        </div>
+    <?php echo Form::closeForm(); ?>
+</div>

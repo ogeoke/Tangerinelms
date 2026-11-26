@@ -163,6 +163,12 @@ body.og-ui .og-stat--blue { background: linear-gradient(to right, #0ea5ff, #1d5c
 body.og-ui .og-stat--orange { background: linear-gradient(to right, #ff8a1f, #f86a14); }
 body.og-ui .og-stat--violet { background: linear-gradient(to right, #8b5cf6, #6d28d9); }
 
+/* other instances: their own card palette, so they don't look like 1Gov (white text stays >= 4.5:1) */
+body.og-ui:not(.theme-1gov) .og-stat--emerald { background: linear-gradient(to right, #0f766e, #134e4a); }
+body.og-ui:not(.theme-1gov) .og-stat--blue { background: linear-gradient(to right, #4f46e5, #312e81); }
+body.og-ui:not(.theme-1gov) .og-stat--orange { background: linear-gradient(to right, #e11d48, #9f1239); }
+body.og-ui:not(.theme-1gov) .og-stat--violet { background: linear-gradient(to right, #b45309, #78350f); }
+
 body.og-ui .og-stat__icon {
   position: relative;
   display: inline-flex;

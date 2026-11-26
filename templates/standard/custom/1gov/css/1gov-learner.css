@@ -300,14 +300,26 @@ body.og-ui .og-badge {
 
 body.og-ui .og-badge svg { width: 0.75rem; height: 0.75rem; }
 body.og-ui .og-badge--success { background: var(--og-success-soft); color: var(--og-primary-text); }
-body.og-ui .og-badge--warning { background: var(--og-warning-soft); color: #b45309; }
-body.og-ui .og-badge--danger { background: var(--og-destructive-soft); color: var(--og-destructive); }
-body.og-ui .og-badge--info { background: var(--og-info-soft); color: var(--og-info); }
+/* status tokens as text on their own tint fall below 4.5:1 (info ~3.1, danger ~3.2, amber ~4.4); these darker shades
+   keep small badge text at WCAG AA, and the dark theme below uses lighter ones */
+body.og-ui .og-badge--warning { background: var(--og-warning-soft); color: #92400e; }
+body.og-ui .og-badge--danger { background: var(--og-destructive-soft); color: #b91c1c; }
+body.og-ui .og-badge--info { background: var(--og-info-soft); color: #1d4ed8; }
 body.og-ui .og-badge--muted { background: var(--og-muted); color: var(--og-muted-foreground); }
 
 body.og-ui[data-theme="dark"] .og-badge--warning,
 :root[data-theme="dark"] body.og-ui .og-badge--warning {
   color: var(--og-warning);
+}
+
+body.og-ui[data-theme="dark"] .og-badge--info,
+:root[data-theme="dark"] body.og-ui .og-badge--info {
+  color: #93c5fd;
+}
+
+body.og-ui[data-theme="dark"] .og-badge--danger,
+:root[data-theme="dark"] body.og-ui .og-badge--danger {
+  color: #fca5a5;
 }
 
 /* ---------- Empty state ---------- */

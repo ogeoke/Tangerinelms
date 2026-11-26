@@ -872,7 +872,7 @@ class Field_Dropdown extends Field
         $out->add('<div class="std_block">'
             . getBackUi($this->back, $std_lang->def('_BACK'))
             . '<div class="title"><b>' . $lang->def('_TITLE') . ' :</b> '
-            . '<a class="ico-wt-sprite subs_mod" href="' . $base_path . '&amp;iop=modmain"><span>'
+            . '<a class="ico-action subs_mod" href="' . $base_path . '&amp;iop=modmain"><i data-lucide="pencil" aria-hidden="true"></i><span>'
             . $translation . '</span></a>'
             . '</div><br />');
 
@@ -916,11 +916,11 @@ class Field_Dropdown extends Field
             $tb_son->addBody($content);
         }
         $tb_son->addActionAdd(
-            '<a class="ico-wt-sprite subs_add" href="' . $this->getUrl()
+            '<a class="ico-action subs_add" href="' . $this->getUrl()
             . '&amp;id_field=' . $this->id_field
             . '&amp;type_field=' . $this->getFieldType()
             . '&amp;back=' . $this->back_coded
-            . '&amp;iop=add"><span>'
+            . '&amp;iop=add"><i data-lucide="plus" aria-hidden="true"></i><span>'
             . $lang->def('_DROPDOWN_SON_ADD') . '</span></a>'
         );
         $out->add($tb_son->getTable());

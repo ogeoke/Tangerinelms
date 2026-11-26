@@ -21,7 +21,7 @@ echo //Layout::bc(array(
 				"&filter=" + TemplateLayout.filterText;
 		},
 		modifyFormatter: function(elLiner, oRecord, oColumn, oData) {
-			elLiner.innerHTML = '<a href="index.php?r=adm/templatelayout/edit&id='+oRecord.getData("id")+'" class="ico-sprite subs_mod"><span><?php echo Lang::t('_MOD'); ?></span><a/>';
+			elLiner.innerHTML = '<a href="index.php?r=adm/templatelayout/edit&id='+oRecord.getData("id")+'" class="ico-only subs_mod"><i data-lucide="pencil" aria-hidden="true"></i><span class="ico-label"><?php echo Lang::t('_MOD'); ?></span><a/>';
 		}
 	};
 
@@ -62,13 +62,13 @@ echo //Layout::bc(array(
         'columns' => [
             ['key' => 'name', 'label' => Lang::t('_TEMPLATE_NAME', 'template'), 'sortable' => true],
             ['key' => 'last_modify', 'label' => Lang::t('_LAST_MODIFY', 'template'), 'sortable' => true],
-            ['key' => 'mod', 'label' => '<span class="ico-sprite subs_mod"><span>' . Lang::t('_MOD', 'standard') . '</span></span>', 'formatter' => 'TemplateLayout.modifyFormatter'],
-            ['key' => 'del', 'label' => '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>', 'formatter' => '"stdDelete"'],
+            ['key' => 'mod', 'label' => '<span class="ico-only subs_mod"><i data-lucide="pencil" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MOD', 'standard') . '</span></span>', 'formatter' => 'TemplateLayout.modifyFormatter'],
+            ['key' => 'del', 'label' => '<span class="ico-only subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DEL', 'standard') . '</span></span>', 'formatter' => '"stdDelete"'],
         ],
         'sort' => $sort,
         'dir' => $dir,
         'fields' => ['id', 'name', 'date_creation', 'last_modify', 'del'],
-        'rel_actions' => '<a class="ico-wt-sprite subs_add" href="index.php?r=adm/templatelayout/create"><span>' . Lang::t('_ADD') . '</span></a>',
+        'rel_actions' => '<a class="ico-action subs_add" href="index.php?r=adm/templatelayout/create"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD') . '</span></a>',
         'generateRequest' => 'TemplateLayout.requestBuilder',
     ]);
     ?>

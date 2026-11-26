@@ -133,7 +133,7 @@ var CreateDialog = function(id, oParams) {
 
 
 		var getUIFeedback = function(message, type) { // TODO: move this somewhere else?
-			return '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-sprite fd_'+type+'"><span></span></span>&nbsp;'+message+'</p>';
+			return '<p class="pcontainer-feedback" id="pcontainer-feedback"><span class="ico-only fd_'+type+'"><i data-lucide="'+({info: 'info', notice: 'triangle-alert', error: 'circle-x', warning: 'triangle-alert', success: 'circle-check'}[type] || 'info')+'" aria-hidden="true"></i></span>&nbsp;'+message+'</p>';
 		};
 
 

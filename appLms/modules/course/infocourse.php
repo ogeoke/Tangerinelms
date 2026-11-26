@@ -91,7 +91,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         }
         if ($mod_perm) {
             $html .= '<br/>'
-                . '<a class="ico-wt-sprite subs_add" href="index.php?modname=course&amp;op=addfiles">'
+                . '<a class="ico-action subs_add" href="index.php?modname=course&amp;op=addfiles"><i data-lucide="plus" aria-hidden="true"></i>'
                 . '<span>' . $lang->def('_ADDFILE') . '</span></a>';
         }
         $html .= '</div>';

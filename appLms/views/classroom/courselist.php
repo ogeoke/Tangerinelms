@@ -41,7 +41,7 @@
 				<?php echo $keyword != '' ? Layout::highlight($course['name'], $keyword) : $course['name']; ?>
 			</a>
 			<?php } else {
-            echo Tangerine365\lib\Get::img('standard/locked.png', Lang::t('_' . strtoupper($course['can_enter']['reason']), 'standard'));
+            echo Tangerine365\lib\Get::icon('lock', Lang::t('_' . strtoupper($course['can_enter']['reason']), 'standard'));
             echo ' ' . ($keyword != '' ? Layout::highlight($course['name'], $keyword) : $course['name']);
         }
             ?>

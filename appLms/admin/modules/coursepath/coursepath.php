@@ -515,11 +515,11 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $cont_h = [$lang->def('_CODE'), $lang->def('_COURSE_NAME'), $lang->def('_PREREQUISITES')];
         $type_h = ['coursepath_code', 'coursepath_name', '', 'image'];
         if ($mod_perm) {
-            $cont_h[] = Tangerine365\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::icon('arrow-down', Lang::t('_DOWN', 'coursepath'));
             $type_h[] = 'image';
-            $cont_h[] = Tangerine365\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::icon('arrow-up', Lang::t('_UP', 'coursepath'));
             $type_h[] = 'image';
-            $cont_h[] = Tangerine365\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'coursepath'));
             $type_h[] = 'image';
             $cont_h[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />';
             $type_h[] = 'image';
@@ -605,7 +605,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                             if ($i != $num_course - 1) {
                                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=downelem&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                         . 'title="' . $lang->def('_MOVE_DOWN') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                    . Tangerine365\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath')) . '</a>';
+                                    . Tangerine365\lib\Get::icon('arrow-down', Lang::t('_DOWN', 'coursepath')) . '</a>';
                             } else {
                                 $cont[] = '';
                             }
@@ -613,14 +613,14 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                             if ($i != 0) {
                                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=upelem&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                         . 'title="' . $lang->def('_MOVE_UP') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                    . Tangerine365\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath')) . '</a>';
+                                    . Tangerine365\lib\Get::icon('arrow-up', Lang::t('_UP', 'coursepath')) . '</a>';
                             } else {
                                 $cont[] = '';
                             }
 
                             $cont[] = '<a href="index.php?modname=coursepath&amp;op=modprerequisites&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                     . 'title="' . $lang->def('_MOD') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                . Tangerine365\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath') . ' : ' . $course_info[$id_item]['name']) . '</a>';
+                                . Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'coursepath') . ' : ' . $course_info[$id_item]['name']) . '</a>';
 
                             $cont[] = '<a href="index.php?modname=coursepath&amp;op=delcoursepath&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                     . getConfirmDialogAttrs(
@@ -645,8 +645,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             // add link
             if ($mod_perm) {
                 $tb_path->addActionAdd(
-                '<a class="ico-wt-sprite subs_import" href="index.php?modname=coursepath&amp;op=importcourse&of_platform=lms&amp;load=1&amp;id_path=' . $id_path . '&amp;id_slot=' . $id_slot . '" '
-                    . 'title="' . $lang->def('_IMPORT_COURSE') . '">'
+                '<a class="ico-action subs_import" href="index.php?modname=coursepath&amp;op=importcourse&of_platform=lms&amp;load=1&amp;id_path=' . $id_path . '&amp;id_slot=' . $id_slot . '" '
+                    . 'title="' . $lang->def('_IMPORT_COURSE') . '"><i data-lucide="upload" aria-hidden="true"></i>'
                 . '<span>' . $lang->def('_IMPORT_COURSE') . '</span>'
                 . '</a>');
             }

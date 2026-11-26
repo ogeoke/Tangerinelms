@@ -175,7 +175,7 @@ function organization_select_sco()
     cout(Form::closeForm());
 
     $out = '<div class="align-right">';
-    $out .= '<a href="#" id="subcategorize_switch" class="ico-wt-sprite subs_del"><span>' .
+    $out .= '<a href="#" id="subcategorize_switch" class="ico-action subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span>' .
         Lang::t('_CATEGORIZE_WHOLE_OBJECT', 'kb') . '</span></a>';
     $out .= "</div>\n";
 
@@ -278,8 +278,8 @@ function getScoItemsTable($id_org, $scormorg_title, $idItem)
 				title="' . Lang::t('_CATEGORIZE', 'kb') . '" />';
             $line[] = '<a href="' . $row['url'] . '">' . $img . '</a>';
         } else {
-            $line[] = '<a class="ico-sprite fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
-				href="' . $row['url'] . '"><span>' .
+            $line[] = '<a class="ico-only fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
+				href="' . $row['url'] . '"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">' .
                 Lang::t('_NOT_CATEGORIZED', 'kb') . '</span></a>';
         }
 

@@ -41,24 +41,24 @@ echo getTitleArea([
 
 ));*/
 
-$icon_details = '<span class="ico-sprite subs_view"><span>' . Lang::t('_DETAILS', 'standard') . '</span></span>';
-$icon_confirm = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_CONFIRM', 'standard') . '</span></span>';
-$icon_delete = '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>';
+$icon_details = '<span class="ico-only subs_view"><i data-lucide="eye" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DETAILS', 'standard') . '</span></span>';
+$icon_confirm = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_CONFIRM', 'standard') . '</span></span>';
+$icon_delete = '<span class="ico-only subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DEL', 'standard') . '</span></span>';
 
-$rel_action_over = '<a class="ico-wt-sprite subs_actv" id="confirm_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/confirm_waiting">'
+$rel_action_over = '<a class="ico-action subs_actv" id="confirm_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/confirm_waiting"><i data-lucide="circle-check" aria-hidden="true"></i>'
     . '<span>' . Lang::t('_CONFIRM', 'admin_directory') . '</span>'
     . '</a>'
-    . '<a class="ico-wt-sprite subs_del" id="delete_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/delete_waiting">'
+    . '<a class="ico-action subs_del" id="delete_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/delete_waiting"><i data-lucide="trash-2" aria-hidden="true"></i>'
     . '<span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span>'
     . '</a>'
     . '<span class="ma_selected_users">'
     . '<b id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
     . '</span>';
 
-$rel_action_bottom = '<a class="ico-wt-sprite subs_actv" id="confirm_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/confirm_waiting">'
+$rel_action_bottom = '<a class="ico-action subs_actv" id="confirm_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/confirm_waiting"><i data-lucide="circle-check" aria-hidden="true"></i>'
     . '<span>' . Lang::t('_CONFIRM', 'admin_directory') . '</span>'
     . '</a>'
-    . '<a class="ico-wt-sprite subs_del" id="delete_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/delete_waiting">'
+    . '<a class="ico-action subs_del" id="delete_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/delete_waiting"><i data-lucide="trash-2" aria-hidden="true"></i>'
     . '<span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span>'
     . '</a>'
     . '<span class="ma_selected_users">'

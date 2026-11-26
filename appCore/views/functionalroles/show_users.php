@@ -23,8 +23,8 @@ $this->widget('tablefilter', [
 
 //--- TABLE -------
 
-$icon_del = '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>';
-$icon_chart = '<span class="ico-sprite subs_chart"><span>' . Lang::t('_GAP_ANALYSIS', 'fncroles') . '</span></span>';
+$icon_del = '<span class="ico-only subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DEL', 'standard') . '</span></span>';
+$icon_chart = '<span class="ico-only subs_chart"><i data-lucide="chart-column" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_GAP_ANALYSIS', 'fncroles') . '</span></span>';
 
 $columns = [
     ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'standard'), 'sortable' => true, 'formatter' => 'Users.labelFormatter'],
@@ -40,18 +40,18 @@ $rel_action_over = '';
 $rel_action_bottom = '';
 
 if ($permissions['mod']) {
-    $rel_action_over = '<a id="sel_users_over" class="ico-wt-sprite subs_add" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
-        . 'href="index.php?r=adm/userselector/show&instance=role&id=' . (int) $id_fncrole . '&tab_filters[]=user&tab_filters[]=org&tab_filters[]=group">'
+    $rel_action_over = '<a id="sel_users_over" class="ico-action subs_add" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
+        . 'href="index.php?r=adm/userselector/show&instance=role&id=' . (int) $id_fncrole . '&tab_filters[]=user&tab_filters[]=org&tab_filters[]=group"><i data-lucide="plus" aria-hidden="true"></i>'
         . '<span>' . Lang::t('_ASSIGN_USERS', 'standard') . '</span></a>'
-        . '<a id="del_users_over" class="ico-wt-sprite subs_del" '
-        . 'href="ajax.adm_server.php?r=adm/functionalroles/del_users&id_fncrole=' . (int) $id_fncrole . '">'
+        . '<a id="del_users_over" class="ico-action subs_del" '
+        . 'href="ajax.adm_server.php?r=adm/functionalroles/del_users&id_fncrole=' . (int) $id_fncrole . '"><i data-lucide="trash-2" aria-hidden="true"></i>'
         . '<span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span></a>';
 
-    $rel_action_bottom = '<a id="sel_users_bottom" class="ico-wt-sprite subs_add" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
-        . 'href="index.php?r=adm/userselector/show&instance=role&id=' . (int) $id_fncrole . '&tab_filters[]=user&tab_filters[]=org&tab_filters[]=group">'
+    $rel_action_bottom = '<a id="sel_users_bottom" class="ico-action subs_add" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
+        . 'href="index.php?r=adm/userselector/show&instance=role&id=' . (int) $id_fncrole . '&tab_filters[]=user&tab_filters[]=org&tab_filters[]=group"><i data-lucide="plus" aria-hidden="true"></i>'
         . '<span>' . Lang::t('_ASSIGN_USERS', 'standard') . '</span></a>'
-        . '<a id="del_users_bottom" class="ico-wt-sprite subs_del" '
-        . 'href="ajax.adm_server.php?r=adm/functionalroles/del_users&id_fncrole=' . (int) $id_fncrole . '">'
+        . '<a id="del_users_bottom" class="ico-action subs_del" '
+        . 'href="ajax.adm_server.php?r=adm/functionalroles/del_users&id_fncrole=' . (int) $id_fncrole . '"><i data-lucide="trash-2" aria-hidden="true"></i>'
         . '<span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span></a>';
 
     $rel_action_over .= '<span class="ma_selected_users">'
@@ -175,8 +175,8 @@ var Users = {
 	gapAnalisysFormatter: function(elLiner, oRecord, oColumn, oData) {
 		var url = 'index.php?r=adm/functionalroles/user_gapanalisys'
 			+'&id_fncrole='+Users.idFncrole+'&id_user='+oRecord.getData("id")+'&from_gap=1';
-		elLiner.innerHTML = '<a class="ico-sprite subs_chart" href="'+url+'" '
-			+'title="'+Users.oLangs.get('_GAP_ANALYSIS')+'">'
+		elLiner.innerHTML = '<a class="ico-only subs_chart" href="'+url+'" '
+			+'title="'+Users.oLangs.get('_GAP_ANALYSIS')+'"><i data-lucide="chart-column" aria-hidden="true"></i>'
 			+'<span>'+Users.oLangs.get('_GAP_ANALYSIS')+'</span></a>';
 	},
 

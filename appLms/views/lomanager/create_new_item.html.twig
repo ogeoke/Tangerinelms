@@ -26,15 +26,30 @@
 	width: 16px;
 	height: 16px;
 }
+/* The Lucide icon of each type in the menu. The item no longer carries a bg-fv-is-* class, so no SVG background is drawn. */
+.dropdown-menu > .folderView__li > .folderView__el {
+	position: relative;
+}
+.dropdown-menu > .folderView__li > .folderView__el > .folderView__icon {
+	position: absolute;
+	left: 20px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 24px;
+	height: 24px;
+	pointer-events: none;
+}
 </style>
+{% set lo_icons = {'folder': 'folder', 'faq': 'circle-help', 'glossary': 'book-a', 'htmlpage': 'file-text', 'item': 'paperclip', 'link': 'link', 'pdf': 'file-text', 'poll': 'square-check', 'scormorg': 'monitor-play', 'test': 'file-question-mark', 'video': 'video'} %}
 <div class="dropdown" id="createitem_{{ tab.type }}">
 	<button class="forma-button dropdown-toggle create-object-button" type="button" id="dropdownMenuBtn_{{ tab.type }}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
 		{{ Lang_translate('_CREATE_NEW', 'standard') }}
 	</button>
 	<ul class="dropdown-menu" id="dropdownMenu_{{ tab.type }}" aria-labelledby="dropdownMenu_{{ tab.type }}">
-		{% for el in lo_types %}
+		{% for el in lo_types %}{% set lo_icon = lo_icons[el.type ?: 'folder'] ?? 'file' %}
 			<li id="type_{{ el.type }}" data-id="{{ el.type }}" class="folderView__li itemType">
-				<div class="folderView__el {% if el.type %}bg-fv-is-{{ el.type }}{% else %}bg-fv-is-folder{% endif %}">
+				<div class="folderView__el">
+						<i data-lucide="{{ lo_icon }}" class="folderView__icon" aria-hidden="true"></i>
 					<a href="#" class="folderView__label" title="{{ el.title }}">{{ el.title }}</a>
 				</div>
 			</li>

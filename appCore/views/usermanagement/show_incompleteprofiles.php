@@ -43,8 +43,8 @@ echo getContentHeader($title, [
 
 ));*/
 
-$icon_details = '<span class="ico-sprite subs_view" title="' . Lang::t('_DETAILS', 'standard') . '"></span>';
-$icon_edit = '<span class="ico-sprite subs_mod" title="' . Lang::t('_MOD', 'standard') . '"></span>';
+$icon_details = '<span class="ico-only subs_view" title="' . Lang::t('_DETAILS', 'standard') . '"><i data-lucide="eye" aria-hidden="true"></i></span>';
+$icon_edit = '<span class="ico-only subs_mod" title="' . Lang::t('_MOD', 'standard') . '"><i data-lucide="pencil" aria-hidden="true"></i></span>';
 $icon_remind = '<span data-lucide="mail" title="Remind"></span>';
 
 $rel_action_over = '<a style="color:black;" id="remind_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/remind_incompleteuser">'

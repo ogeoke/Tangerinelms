@@ -5060,7 +5060,7 @@ body.og-ui .og-cstats__tree input.TreeItem {
     white-space: nowrap;
 }
 body.og-ui .og-cstats__tree input.TreeItem:hover, body.og-ui .og-cstats__tree input.TreeItem:focus-visible { color: var(--og-primary-text); text-decoration: underline; }
-body.og-ui .og-cstats__tree input.OrgPlay {
+body.og-ui .og-cstats__tree button.OrgPlay {
     flex: none;
     width: 1.875rem;
     height: 1.875rem;

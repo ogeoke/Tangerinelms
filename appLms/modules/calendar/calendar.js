@@ -1190,7 +1190,7 @@ Calendar.prototype._init = function (firstDayOfWeek, date) {
 				cell.innerHTML='';
 				
 				if (mode=="edit"  && permissions) {
-					cell.innerHTML = "<div class=\"addEvent\" id=\"day"+iday+"\"><a class=\"addEventLink\" href=\"javascript:;\" title=\""+_TT._NEW_EVENT+"\" onclick=\"openEvent("+year+","+month+","+iday+",0);\" ><span>"+_TT._NEW_EVENT+"</span><\/a></div>";
+					cell.innerHTML = "<div class=\"addEvent\" id=\"day"+iday+"\"><a class=\"addEventLink\" href=\"javascript:;\" title=\""+_TT._NEW_EVENT+"\" onclick=\"openEvent("+year+","+month+","+iday+",0);\" ><i data-lucide=\"pencil\" aria-hidden=\"true\"></i><span>"+_TT._NEW_EVENT+"</span><\/a></div>";
 				}
 				
 				cell.innerHTML += this.getDateText ? this.getDateText(date, iday) : iday;

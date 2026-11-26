@@ -80,8 +80,8 @@ UserSelector.prototype = {
 			output += '</select>';
 
 			output += '<a id="user_dyn_field_sort_'+oScope.id+'_'+index+'" href="javascript:;">';
-			output += '<img src="'+oScope.imgPath+'images/standard/sort.png" ';
-			output += 'title="'+oScope.oLangs.get('_SORT')+'" alt="'+oScope.oLangs.get('_SORT')+'" />';
+			output += '<i data-lucide="arrow-up-down" ';
+			output += 'role="img" aria-label="'+oScope.oLangs.get('_SORT')+'" title="'+oScope.oLangs.get('_SORT')+'"></i>';
 			output += '</a>';
 
 			oScope.dynSelection[id] = selected;
@@ -117,8 +117,8 @@ UserSelector.prototype = {
 		};
 
 		this.suspendFormatter = function(elLiner, oRecord, oColumn, oData) {
-			elLiner.innerHTML = '<span class="ico-sprite subs_'+(oData>0 ? 'un' : '')+'locked">'
-				+'<span>'+(oData>0 ? oScope.oLangs.get('_ACTIVE') : oScope.oLangs.get('_SUSPENDED'))
+			elLiner.innerHTML = '<span class="ico-only subs_'+(oData>0 ? 'un' : '')+'locked"><i data-lucide="'+(oData>0 ? 'unlock' : 'lock')+'" aria-hidden="true"></i><span class="ico-label">'
+				+(oData>0 ? oScope.oLangs.get('_ACTIVE') : oScope.oLangs.get('_SUSPENDED'))
 				+'</span></span>';
 		};
 

@@ -95,7 +95,7 @@ for ($i = 0; $i < $num_var_fields; ++$i) {
     }
     $label .= '</select>';
     $label .= '<a id="user_dyn_field_sort_' . $id . '_' . $i . '" href="javascript:;">';
-    $label .= '<img src="' . Tangerine365\lib\Get::tmpl_path() . 'images/standard/sort.png" title="' . Lang::t('_SORT', 'standard') . '" alt="' . Lang::t('_SORT', 'standard') . '" />';
+    $label .= Tangerine365\lib\Get::icon('arrow-up-down', Lang::t('_SORT', 'standard'));
     $label .= '</a>';
     $dyn_filter[$i] = $selected[$i];
     $dyn_labels[$i] = $label;
@@ -110,7 +110,7 @@ for ($i = 0; $i < $num_var_fields; ++$i) {
     $columns_arr[] = ['key' => '_dyn_field_' . $i, 'label' => $dyn_labels[$i]];
 }
 if ($use_suspended) {
-    $columns_arr[] = ['key' => 'valid', 'label' => '<span class="ico-sprite subs_unlocked"><span>' . Lang::t('_SUSPEND', 'standard') . '</span></span>', 'formatter' => $_varname . '.suspendFormatter', 'className' => 'img-cell'];
+    $columns_arr[] = ['key' => 'valid', 'label' => '<span class="ico-only subs_unlocked"><i data-lucide="unlock" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_SUSPEND', 'standard') . '</span></span>', 'formatter' => $_varname . '.suspendFormatter', 'className' => 'img-cell'];
 }
 
 $rel_action_over = '<span>'

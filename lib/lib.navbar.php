@@ -205,11 +205,11 @@ class NavBar
         $html .= '<ul class="nav-pages">';
 
         if ($now_on_page != '1') {
-            $html .= '<li><a class="nav-bar-prev" href="' . $effective_link . ($now_on_page - 1) . '">'
+            $html .= '<li><a class="nav-bar-prev" href="' . $effective_link . ($now_on_page - 1) . '"><i data-lucide="chevron-left" aria-hidden="true"></i>'
                     . $this->symbol['prev']['alt']
                     . '</a></li>';
         } else {
-            $html .= '<li><span class="nav-bar-prev_disabled">' . $this->symbol['prev']['alt'] . '</span></li>';
+            $html .= '<li><span class="nav-bar-prev_disabled"><i data-lucide="chevron-left" aria-hidden="true"></i>' . $this->symbol['prev']['alt'] . '</span></li>';
         }
         if ($start != 1) {
             $html .= '<li><a href="' . $effective_link . '1">1</a></li>';
@@ -235,7 +235,7 @@ class NavBar
             $html .= '<li><a href="' . $effective_link . $pages . '">' . $pages . '</a></li>';
         }
         if ($now_on_page != $pages && $pages != 0) {
-            $html .= '<li><a class="nav-bar-next" href="' . $effective_link . ($now_on_page + 1) . '">' . $this->symbol['next']['alt'] . '</a></li>';
+            $html .= '<li><a class="nav-bar-next" href="' . $effective_link . ($now_on_page + 1) . '"><i data-lucide="chevron-right" aria-hidden="true"></i>' . $this->symbol['next']['alt'] . '</a></li>';
         } else {
             $html .= '<li><span class="nav-bar-next_disabled">' . $this->symbol['next']['alt'] . '</span></li>';
         }
@@ -278,14 +278,14 @@ class NavBar
         $html .= '<ul class="nav-pages">';
 
         if ($now_on_page != '1') {
-            $html .= '<li><input class="nav-bar-prev" type="submit" '
+            $html .= '<li><button class="nav-bar-prev" type="submit" '
                         . 'id="' . $this->var_name . '_' . ($now_on_page - 1) . '" '
                         . 'name="' . $this->var_name . '[' . ($now_on_page - 1) . ']" '
                         . 'value="' . $this->symbol['prev']['alt'] . '" '
-                        . 'alt="' . $this->symbol['prev']['alt'] . '" />'
+                        . 'alt="' . $this->symbol['prev']['alt'] . '"><i data-lucide="chevron-left" aria-hidden="true"></i>' . $this->symbol['prev']['alt'] . '</button>'
                     . '</li>';
         } else {
-            $html .= '<li><span class="nav-bar-prev_disabled">' . $this->symbol['prev']['alt'] . '</span></li>';
+            $html .= '<li><span class="nav-bar-prev_disabled"><i data-lucide="chevron-left" aria-hidden="true"></i>' . $this->symbol['prev']['alt'] . '</span></li>';
         }
         if ($start != 1) {
             $html .= '<li><input class="nav-bar" type="submit" '
@@ -326,11 +326,11 @@ class NavBar
                     . '</li>';
         }
         if ($now_on_page != $pages && $pages != 0) {
-            $html .= '<li><input class="nav-bar-next" type="submit" '
+            $html .= '<li><button class="nav-bar-next" type="submit" '
                         . 'id="' . $this->var_name . '_' . ($now_on_page + 1) . '" '
                         . 'name="' . $this->var_name . '[' . ($now_on_page + 1) . ']" '
                         . 'value="' . $this->symbol['next']['alt'] . '" '
-                        . 'alt="' . $this->symbol['next']['alt'] . '" /></li>';
+                        . 'alt="' . $this->symbol['next']['alt'] . '"><i data-lucide="chevron-right" aria-hidden="true"></i>' . $this->symbol['next']['alt'] . '</button></li>';
         } else {
             $html .= '<li><span class="nav-bar-next_disabled">' . $this->symbol['next']['alt'] . '</span></li>';
         }

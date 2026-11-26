@@ -229,7 +229,7 @@ function forum()
             $thread_notread = 0;
             // NOTES: status
             if ($locked) {
-                $status = '<span class="ico-sprite subs_locked"><span>' . Lang::t('_LOCKED', 'forum') . '</span></span>';
+                $status = '<span class="ico-only subs_locked"><i data-lucide="lock" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_LOCKED', 'forum') . '</span></span>';
             } elseif ($unreadedForum && isset($unreadedForum[$idCourse][$idF])) {
                 if (isset($unreadedForum[$idCourse][$idF]) && is_array($unreadedForum[$idCourse][$idF])) {
                     foreach ($unreadedForum[$idCourse][$idF] as $k => $n_mess) {
@@ -1304,7 +1304,7 @@ function thread()
             if ($erased) {
                 $status = '<img src="' . getPathImage() . 'standard/cancel.png" alt="' . $lang->def('_FREE') . '" />';
             } elseif ($locked) {
-                $status = '<span class="ico-sprite subs_locked"><span>' . Lang::t('_LOCKED', 'forum') . '</span></span>';
+                $status = '<span class="ico-only subs_locked"><i data-lucide="lock" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_LOCKED', 'forum') . '</span></span>';
             } elseif (isset($unreadedForum[$idCourse][$id_forum][$idT])) {
                 $status = '<img src="' . getPathImage() . 'standard/msg_unread.png" alt="' . $lang->def('_UNREAD') . '" />';
                 $c_css = ' class="text_bold"';

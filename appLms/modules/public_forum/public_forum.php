@@ -566,7 +566,7 @@ function forum()
                 $mess_notread = 0;
                 // NOTES: status
                 if ($locked) {
-                    $status = '<span class="ico-sprite subs_locked"><span>' . Lang::t('_LOCKED', 'forum') . '</span></span>';
+                    $status = '<span class="ico-only subs_locked"><i data-lucide="lock" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_LOCKED', 'forum') . '</span></span>';
                 } elseif (isset($unreadedForum[PUBLIC_FORUM_COURSE_ID][$idF])) {
                     if (isset($unreadedForum[PUBLIC_FORUM_COURSE_ID][$idF]) && is_array($unreadedForum[PUBLIC_FORUM_COURSE_ID][$idF])) {
                         foreach ($unreadedForum[PUBLIC_FORUM_COURSE_ID][$idF] as $k => $n_mess) {
@@ -660,7 +660,7 @@ function forum()
         if ($add_perm) {
             $GLOBALS['page']->add(
                 '<div class="table-container-below">'
-                . '<a class="ico-wt-sprite subs_add" href="index.php?modname=public_forum&amp;op=addforum"><span>'
+                . '<a class="ico-action subs_add" href="index.php?modname=public_forum&amp;op=addforum"><i data-lucide="plus" aria-hidden="true"></i><span>'
                 . $lang->def('_ADDFORUM')
                 . '</span></a>'
                 . '</div>', 'content');
@@ -1854,7 +1854,7 @@ if (!$locked_f && checkPublicForumPerm('view', $id_forum)) {
         $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=public_forum&amp;op=thread&amp;notify=1&amp;idForum=' . $id_forum . '&amp;ini=' . $ini_page . '" '
             . (!$is_notify ? '><i data-lucide="send" class="me-5" ></i><span>'
                 . $lang->def('_NOTIFY_ME_FORUM') . '</span></a>'
-                : 'class="ico-wt-sprite fd_error"><span>'
+                : 'class="ico-action"><i data-lucide="bell-off" aria-hidden="true"></i><span>'
                 . $lang->def('_UNNOTIFY_ME_FORUM') . '</span></a>');
     }
 

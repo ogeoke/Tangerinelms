@@ -495,22 +495,39 @@ body.og-ui :is(.badge, .label:not(label)):is(.bg-primary, .badge-primary, .label
   border-color: transparent;
 }
 
+/* status tokens as text on their own tint fall below 4.5:1 (danger ~3.2, info ~3.1, amber ~4.3); these shades keep
+   small badge text at WCAG AA in light mode, and the dark-theme rules below use lighter ones */
 body.og-ui :is(.badge, .label:not(label)):is(.bg-danger, .badge-danger, .label-danger) {
-  color: var(--og-destructive);
+  color: #b91c1c;
   background-color: var(--og-destructive-soft);
   border-color: transparent;
 }
 
 body.og-ui :is(.badge, .label:not(label)):is(.bg-warning, .badge-warning, .label-warning) {
-  color: #a16207;
+  color: #92400e;
   background-color: var(--og-warning-soft);
   border-color: transparent;
 }
 
 body.og-ui :is(.badge, .label:not(label)):is(.bg-info, .badge-info, .label-info) {
-  color: var(--og-info);
+  color: #1d4ed8;
   background-color: var(--og-info-soft);
   border-color: transparent;
+}
+
+:root[data-theme="dark"] body.og-ui :is(.badge, .label:not(label)):is(.bg-danger, .badge-danger, .label-danger),
+body.og-ui[data-theme="dark"] :is(.badge, .label:not(label)):is(.bg-danger, .badge-danger, .label-danger) {
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] body.og-ui :is(.badge, .label:not(label)):is(.bg-warning, .badge-warning, .label-warning),
+body.og-ui[data-theme="dark"] :is(.badge, .label:not(label)):is(.bg-warning, .badge-warning, .label-warning) {
+  color: var(--og-warning);
+}
+
+:root[data-theme="dark"] body.og-ui :is(.badge, .label:not(label)):is(.bg-info, .badge-info, .label-info),
+body.og-ui[data-theme="dark"] :is(.badge, .label:not(label)):is(.bg-info, .badge-info, .label-info) {
+  color: #93c5fd;
 }
 
 body.og-ui :is(.badge, .label:not(label)):is(.bg-secondary, .badge-secondary, .label-default, .bg-light) {

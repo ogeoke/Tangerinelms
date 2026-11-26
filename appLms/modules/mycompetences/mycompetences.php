@@ -35,8 +35,8 @@ function mycompetences(&$url)
     $language = Lang::get();
     $_typologies = $cmodel->getCompetenceTypologies();
     $_types = $cmodel->getCompetenceTypes();
-    $icon_actv = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_COMPETENCE_OBTAINED', 'competences') . '</span></span>';
-    $icon_req = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MANDATORY', 'competences') . '</span></span>';
+    $icon_actv = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_COMPETENCE_OBTAINED', 'competences') . '</span></span>';
+    $icon_req = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MANDATORY', 'competences') . '</span></span>';
 
     if (useNewUi()) {
         // 1Gov: skills dashboard (summary, filters, cards with details) from the same records

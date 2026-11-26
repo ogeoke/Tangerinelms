@@ -22,24 +22,24 @@ echo getTitleArea([
 <?php
 
 //$icon_details = '<span class="ico-sprite subs_view"><span>'.Lang::t('_DETAILS', 'standard').'</span></span>';
-$icon_confirm = '<span class="ico-sprite subs_unassoc"><span>' . Lang::t('_CONFIRM', 'standard') . '</span></span>';
-$icon_delete = '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>';
+$icon_confirm = '<span class="ico-only subs_unassoc" title="' . Lang::t('_CONFIRM', 'standard') . '"><i data-lucide="check" aria-hidden="true"></i></span>';
+$icon_delete = '<span class="ico-only subs_del" title="' . Lang::t('_DEL', 'standard') . '"><i data-lucide="trash-2" aria-hidden="true"></i></span>';
 
-$rel_action_over = '<a class="ico-wt-sprite subs_unassoc" id="confirm_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/accept_unsubscribe_request_multi">'
-    . '<span>' . Lang::t('_CONFIRM', 'admin_directory') . '</span>'
+$rel_action_over = '<a class="ico-action subs_unassoc" id="confirm_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/accept_unsubscribe_request_multi">'
+    . '<i data-lucide="check" aria-hidden="true"></i><span>' . Lang::t('_CONFIRM', 'admin_directory') . '</span>'
     . '</a>'
-    . '<a class="ico-wt-sprite subs_del" id="delete_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/deny_unsubscribe_request_multi">'
-    . '<span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span>'
+    . '<a class="ico-action subs_del" id="delete_multi_over" href="ajax.adm_server.php?r=' . $this->link . '/deny_unsubscribe_request_multi">'
+    . '<i data-lucide="trash-2" aria-hidden="true"></i><span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span>'
     . '</a>'
     . '<span class="ma_selected_users">'
     . '<b id="num_subs_selected_top">' . (int) (isset($num_subs_selected) ? $num_subs_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
     . '</span>';
 
-$rel_action_bottom = '<a class="ico-wt-sprite subs_unassoc" id="confirm_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/accept_unsubscribe_request_multi">'
-    . '<span>' . Lang::t('_CONFIRM', 'admin_directory') . '</span>'
+$rel_action_bottom = '<a class="ico-action subs_unassoc" id="confirm_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/accept_unsubscribe_request_multi">'
+    . '<i data-lucide="check" aria-hidden="true"></i><span>' . Lang::t('_CONFIRM', 'admin_directory') . '</span>'
     . '</a>'
-    . '<a class="ico-wt-sprite subs_del" id="delete_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/deny_unsubscribe_request_multi">'
-    . '<span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span>'
+    . '<a class="ico-action subs_del" id="delete_multi_bottom" href="ajax.adm_server.php?r=' . $this->link . '/deny_unsubscribe_request_multi">'
+    . '<i data-lucide="trash-2" aria-hidden="true"></i><span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span>'
     . '</a>'
     . '<span class="ma_selected_users">'
     . '<b id="num_subs_selected_bottom">' . (int) (isset($num_subs_selected) ? $num_subs_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')

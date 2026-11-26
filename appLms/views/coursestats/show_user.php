@@ -2,9 +2,9 @@
 
 include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
-  $rel_actions = '<a href="index.php?r=coursestats/export_csv2&id_user=' . $id_user . '" class="ico-wt-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '">'
+  $rel_actions = '<a href="index.php?r=coursestats/export_csv2&id_user=' . $id_user . '" class="ico-action subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><i data-lucide="file-text" aria-hidden="true"></i>'
           . '<span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></a>';
-  $rel_actions .= '<a href="index.php?r=coursestats/export_xls2&id_user=' . $id_user . '" class="ico-wt-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '">'
+  $rel_actions .= '<a href="index.php?r=coursestats/export_xls2&id_user=' . $id_user . '" class="ico-action subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><i data-lucide="file-spreadsheet" aria-hidden="true"></i>'
           . '<span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></a>';
 ?>
 <style type="text/css">

@@ -488,6 +488,26 @@ class Get
     }
 
     /**
+     * Return the Lucide icon that replaces a UI icon image. lucide.createIcons() turns the <i> into an SVG.
+     * Use the Lucide icon name (e.g. 'trash-2'), not a file name.
+     *
+     * @param string $name the Lucide icon name, as in https://lucide.dev/icons
+     * @param string $alt the accessible name and tooltip; without it the icon is decorative
+     * @param string $class_name the class attribute
+     * @param string $extra some extra code that you need to add into the icon
+     *
+     * @return string the html code (sample <i data-lucide="trash-2"></i>)
+     */
+    public static function icon($name, $alt = false, $class_name = false, $extra = false)
+    {
+        return '<i data-lucide="' . $name . '"'
+            . ($alt ? ' role="img" aria-label="' . $alt . '" title="' . $alt . '"' : ' aria-hidden="true"')
+            . ($class_name != false ? ' class="' . $class_name . '"' : '')
+            . ($extra != false ? ' ' . $extra : '')
+            . '></i>';
+    }
+
+    /**
      * Return html code.
      */
     public static function sprite($class, $name, $title = false)
@@ -497,7 +517,7 @@ class Get
             $title = $name;
         }
 
-        return '<span class="ico-sprite ' . $class . '" title="' . $title . '"><span>' . $name . '</span></span>';
+        return '<span class="ico-only ' . $class . '" title="' . $title . '">' . self::spriteIcon($class) . '<span class="ico-label">' . $name . '</span></span>';
     }
 
     /**
@@ -510,7 +530,28 @@ class Get
             $title = $name;
         }
 
-        return '<a class="ico-sprite ' . $class . '" href="' . $href . '" title="' . $title . '"><span>' . $name . '</span></a>';
+        return '<a class="ico-only ' . $class . '" href="' . $href . '" title="' . $title . '">' . self::spriteIcon($class) . '<span class="ico-label">' . $name . '</span></a>';
+    }
+
+    /**
+     * The Lucide icon for a sprite class (subs_* or fd_*), used by sprite() and sprite_link().
+     *
+     * @param string $class the old sprite class
+     *
+     * @return string the html code, or '' when the class has no icon
+     */
+    private static function spriteIcon($class)
+    {
+        $icons = [
+            'subs_add' => 'plus', 'subs_mod' => 'pencil', 'subs_del' => 'trash-2', 'subs_actv' => 'circle-check',
+            'subs_noac' => 'circle-x', 'subs_view' => 'eye', 'subs_xls' => 'file-spreadsheet', 'subs_csv' => 'file-text',
+            'subs_pdf' => 'file-down', 'subs_elem' => 'list', 'subs_users' => 'users', 'subs_user' => 'user',
+            'subs_import' => 'upload', 'subs_cancel' => 'rotate-ccw', 'subs_locked' => 'lock', 'subs_unlocked' => 'unlock',
+            'subs_categorize' => 'folder-tree', 'subs_copy' => 'copy', 'subs_move' => 'move-right', 'subs_location' => 'map-pin',
+            'fd_info' => 'info', 'fd_notice' => 'triangle-alert', 'fd_error' => 'circle-x', 'fd_warning' => 'triangle-alert',
+        ];
+
+        return isset($icons[$class]) ? '<i data-lucide="' . $icons[$class] . '" aria-hidden="true"></i>' : '';
     }
 
     /**

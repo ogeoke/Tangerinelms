@@ -193,7 +193,7 @@ function conference_list(&$url)
           (Tangerine365\lib\Get::sett('ConferenceBBB_server') and Tangerine365\lib\Get::sett('ConferenceBBB_user') and Tangerine365\lib\Get::sett('ConferenceBBB_salt') and Tangerine365\lib\Get::sett('ConferenceBBB_password_moderator') and Tangerine365\lib\Get::sett('ConferenceBBB_password_viewer'))
           ) {
             if ($conference->can_create_user_limit(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse, time())) {
-                cout('<a class="ico-wt-sprite subs_add" href="' . $url->getUrl('op=startnewconf') . '"><span>' . $lang->def('_CREATE') . '</span></a>', 'content');
+                cout('<a class="ico-action subs_add" href="' . $url->getUrl('op=startnewconf') . '"><i data-lucide="plus" aria-hidden="true"></i><span>' . $lang->def('_CREATE') . '</span></a>', 'content');
             } else {
                 cout('<b>' . $lang->def('_NO_MORE_ROOM'), 'content');
             }

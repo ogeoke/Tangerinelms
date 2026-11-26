@@ -104,20 +104,20 @@ var Subscription = {
 			});
 
 
-			var copy_links = D.getElementsByClassName('ico-wt-sprite subs_copy');
+			var copy_links = D.getElementsByClassName('ico-action subs_copy');
 			E.addListener(copy_links, "click", function(e) {
 				var count_sel = oDtS.num_selected;
 				this.href = this.href + '&users=' + oDtS.toString();
 			});
 			
-			var move_links = D.getElementsByClassName('ico-wt-sprite subs_move');
+			var move_links = D.getElementsByClassName('ico-action subs_move');
 			E.addListener(move_links, "click", function(e) {
 				var count_sel = oDtS.num_selected;
 				this.href = this.href + '&users=' + oDtS.toString();
 			});	
 			
 			//multi mod
-			var multimod_links = D.getElementsByClassName('ico-wt-sprite subs_mod');
+			var multimod_links = D.getElementsByClassName('ico-action subs_mod');
 			E.addListener(multimod_links, "click", function(e) {
 				var count_sel = oDtS.num_selected;
 				CreateDialog("subscribe_table_multimodDialog", {
@@ -212,7 +212,7 @@ E.onAvailable("multimod_date_complete", function() {
 
 
 			//multi delete
-			var multidel_links = YAHOO.util.Dom.getElementsByClassName('ico-wt-sprite subs_del');
+			var multidel_links = YAHOO.util.Dom.getElementsByClassName('ico-action subs_del');
 
 			YAHOO.util.Event.addListener(multidel_links, "click", function(e) {
 				var body = '', count_sel = oDtS.num_selected;
@@ -347,14 +347,14 @@ E.onAvailable("multimod_date_complete", function() {
 					success: function(o) {
 						var res = YAHOO.lang.JSON.parse(o.responseText), res_el = YAHOO.util.Dom.get('fast_subscribe_result');
 						if (res.success) {
-							res_el.firstChild.innerHTML = res.message ? res.message : S.oLangs.get('_OPERATION_SUCCESSFUL');
+							YAHOO.util.Dom.get('fast_subscribe_msg').innerHTML = res.message ? res.message : S.oLangs.get('_OPERATION_SUCCESSFUL');
 							res_el.style.visibility = 'visible';
 							oDt.refresh();
 							id_input.value = "";
 							userid_input.value = "";
 							hideLoadingModal();
 						} else {
-							res_el.firstChild.innerHTML = res.message ? res.message : S.oLangs.get('_OPERATION_FAILURE');
+							YAHOO.util.Dom.get('fast_subscribe_msg').innerHTML = res.message ? res.message : S.oLangs.get('_OPERATION_FAILURE');
 							res_el.style.visibility = 'visible';
 							hideLoadingModal();
 						}
@@ -448,6 +448,7 @@ E.onAvailable("multimod_date_complete", function() {
 	},
 
 	postRenderEvent: function() {
+		if (window.lucide) { lucide.createIcons(); }
 		var elList = YAHOO.util.Selector.query("a[id^=_reset_dates_]");
 		YAHOO.util.Event.addListener(elList, "click", function(e) {
 			YAHOO.util.Event.preventDefault(e);
@@ -559,8 +560,7 @@ E.onAvailable("multimod_date_complete", function() {
 			+(Subscription.idDate>0 ? "&id_date="+Subscription.idDate : "")
 			+"&id_user="+oRecord.getData("id");
 		var id = "_reset_dates_"+oRecord.getData("id");
-		elLiner.innerHTML = '<a href="'+url+'" id="'+id+'" class="ico-sprite subs_cancel" title="'+Subscription.oLangs.get('_RESET_VALIDITY_DATES')+'"><span>'
-			+Subscription.oLangs.get('_RESET_VALIDITY_DATES')+'</span></a>';
+		elLiner.innerHTML = '<a href="'+url+'" id="'+id+'" class="ico-only subs_cancel" title="'+Subscription.oLangs.get('_RESET_VALIDITY_DATES')+'"><i data-lucide="rotate-ccw" aria-hidden="true"></i></a>';
 	},
 
 	asyncSubmitter: function (callback, newData) {
@@ -625,8 +625,8 @@ E.onAvailable("multimod_date_complete", function() {
 		output += '</select>';
 
 		output += '<a id="_dyn_field_sort_'+index+'" href="javascript:;">';
-		output += '<img src="'+Subscription.templatePath+'images/standard/sort.png" ';
-		output += 'title="'+sort_str+'" alt="'+sort_str+'" />';
+		output += '<i data-lucide="arrow-up-down" ';
+		output += 'role="img" aria-label="'+sort_str+'" title="'+sort_str+'"></i>';
 		output += '</a>';
 
 		Subscription.dynSelection[id] = selected;

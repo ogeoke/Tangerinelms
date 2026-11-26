@@ -90,7 +90,7 @@ var kb_lang = {
                                             ['key' => 'r_env_parent', 'label' => Lang::t('_CONTAINED_IN', 'kb'), 'sortable' => false],
                                             ['key' => 'r_lang', 'label' => Lang::t('_LANGUAGE', 'kb'), 'sortable' => true],
                                             ['key' => 'tags', 'label' => Lang::t('_TAGS', 'kb'), 'sortable' => false],
-                                            ['key' => 'play', 'label' => '<span class="ico-sprite subs_play"><span>' . Lang::t('_PLAY', 'storage') . '</span></span>', 'formatter' => 'frm_play', 'className' => 'img-cell'],
+                                            ['key' => 'play', 'label' => '<span class="ico-only subs_play"><i data-lucide="play" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_PLAY', 'storage') . '</span></span>', 'formatter' => 'frm_play', 'className' => 'img-cell'],
                                         ],
                                         'fields' => ['res_id', 'r_name', 'r_type', 'r_env', 'r_env_parent', 'r_lang', 'tags', 'edit', 'force_visible', 'is_mobile'],
                                         ]

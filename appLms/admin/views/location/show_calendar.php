@@ -100,7 +100,7 @@ if ($date_list) {
 		modFormatter: function(elLiner, oRecord, oColumn, oData) {
 			var id = oRecord.getData("id_classroom");
 			elLiner.innerHTML = '<a href="index.php?r=alms/location/updateClassroom&amp;id_classroom='+id+'" '
-				+'class="ico-sprite subs_mod" title="<?php echo Lang::t('_MOD', 'standard'); ?>">'
+				+'class="ico-only subs_mod" title="<?php echo Lang::t('_MOD', 'standard'); ?>"><i data-lucide="pencil" aria-hidden="true"></i>'
 				+'<span><?php echo Lang::t('_MOD', 'standard'); ?></span></a>';
 		},
 
@@ -108,7 +108,7 @@ if ($date_list) {
 		SchedFormatter: function(elLiner, oRecord, oColumn, oData) {
 			var id = oRecord.getData("id_classroom");
 			elLiner.innerHTML = '<a href="index.php?r=alms/location/show_calendar&amp;id_classroom='+id+'" '
-				+'class="ico-sprite subs_mod" title="<?php echo Lang::t('_SCHEDULE', 'standard'); ?>">'
+				+'class="ico-only subs_mod" title="<?php echo Lang::t('_SCHEDULE', 'standard'); ?>"><i data-lucide="pencil" aria-hidden="true"></i>'
 				+'<span><?php echo Lang::t('_SCHEDULE', 'standard'); ?></span></a>';
 		},
 

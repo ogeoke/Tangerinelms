@@ -86,7 +86,7 @@ foreach ($competences_info as $id_competence => $cinfo) {
         $line[] = ['rowspan' => 1, 'value' => $cinfo_content_3, 'style' => 'img-cell yui-dt-rs-' . ($rs_counter % 2 > 0 ? 'odd' : 'even')];
         $line[] = ['rowspan' => 1, 'value' => $cinfo_content_4, 'style' => 'img-cell yui-dt-rs-' . ($rs_counter % 2 > 0 ? 'odd' : 'even')];
         $line[] = '<i>(' . Lang::t('_NO_COURSES_FOR_COMPETENCE', 'fncroles') . ')</i>';
-        $line[] = ['style' => 'img-cell', 'value' => '<span class="ico-sprite fd_notice"><span></span></span>'];
+        $line[] = ['style' => 'img-cell', 'value' => '<span class="ico-only fd_notice"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label"></span></span>'];
         $table->addBody($line, 'borded-top');
         ++$rs_counter;
     }

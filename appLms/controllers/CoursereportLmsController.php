@@ -1344,8 +1344,8 @@ class CoursereportLmsController extends LmsController
                 $i++,
                 $date_attempt,
                 $score,
-                $retainAnswersHistory ? '<a class="ico-sprite subs_chart" href="index.php?r=lms/coursereport/testreview&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_STATISTICS') . '</span></a>' : '',
-                '<a class="ico-sprite subs_del" href="index.php?r=lms/coursereport/testreview&delete_track=' . $this->deleteTrackToken($idTest, $idUser, $number_time) . '&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_DELETE') . '</span></a>',
+                $retainAnswersHistory ? '<a class="ico-only subs_chart" href="index.php?r=lms/coursereport/testreview&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><i data-lucide="chart-column" aria-hidden="true"></i><span class="ico-label">' . $lang->def('_STATISTICS') . '</span></a>' : '',
+                '<a class="ico-only subs_del" href="index.php?r=lms/coursereport/testreview&delete_track=' . $this->deleteTrackToken($idTest, $idUser, $number_time) . '&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">' . $lang->def('_DELETE') . '</span></a>',
             ];
 
             $tb->addBody($tableBodyArray);

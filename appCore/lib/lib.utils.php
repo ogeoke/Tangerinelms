@@ -286,7 +286,6 @@ class Util
 
             exit($json->encode($response));
         } else {
-            $errorIcon = \Tangerine365\lib\Get::tmpl_path() . '/images/standard/error_32.png';
 
             $html = '
             <div style="
@@ -296,12 +295,12 @@ class Util
                 padding: 14px 12px 14px 42px;
                 font-weight: bold;
                 font-size: 100%;
-                background: url(' . htmlspecialchars($errorIcon, ENT_QUOTES) . ') no-repeat 8px 50% #FFFFDD;
+                position: relative; background: #FFFFDD;
                 border: 4px solid red;
                 border-radius: 6px;
                 color: #333;
             ">
-                ' . htmlspecialchars($msg, ENT_QUOTES) . '
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#c00000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:12px;top:50%;margin-top:-16px" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>' . htmlspecialchars($msg, ENT_QUOTES) . '
             </div>
         ';
 

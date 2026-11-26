@@ -86,16 +86,16 @@ var WaitingManagement = {
 	},
 
 	detailsFormatter: function(elLiner, oRecord, oColumn, oData) {
-		elLiner.innerHTML = '<a id="user_details_'+oRecord.getData("id")+'" class="ico-sprite subs_view" '
+		elLiner.innerHTML = '<a id="user_details_'+oRecord.getData("id")+'" class="ico-only subs_view" '
 				+' href="ajax.adm_server.php?r=' + WaitingManagement.link + '/waiting_user_details&id_user='+oRecord.getData("id")+'" '
-				+' title="'+WaitingManagement.oLangs.get('_DETAILS')+': '+oRecord.getData("userid")+'">'
+				+' title="'+WaitingManagement.oLangs.get('_DETAILS')+': '+oRecord.getData("userid")+'"><i data-lucide="eye" aria-hidden="true"></i>'
 				+'<span>'+WaitingManagement.oLangs.get('_DETAILS')+': '+oRecord.getData("userid")+'</span></a>';
 	},
 
 	confirmFormatter: function(elLiner, oRecord, oColumn, oData) {
-		elLiner.innerHTML = '<a id="user_confirm_'+oRecord.getData("id")+'" class="ico-sprite subs_actv" '
+		elLiner.innerHTML = '<a id="user_confirm_'+oRecord.getData("id")+'" class="ico-only subs_actv" '
 				+' href="ajax.adm_server.php?r=' + WaitingManagement.link + '/confirm_waiting&id_user='+oRecord.getData("id")+'" '
-				+' title="'+WaitingManagement.oLangs.get('_CONFIRM')+': '+oRecord.getData("userid")+'">'
+				+' title="'+WaitingManagement.oLangs.get('_CONFIRM')+': '+oRecord.getData("userid")+'"><i data-lucide="circle-check" aria-hidden="true"></i>'
 				+'<span>'+WaitingManagement.oLangs.get('_CONFIRM')+': '+oRecord.getData("userid")+'</span></a>';
 	},
 

@@ -76,9 +76,9 @@ $params = [
 if ($permissions['add']) {
     $add_link_title = Lang::t('_ADD', 'standard');
     //$add_link_1 = '<a id="add_policy_link_1" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=adm/privacypolicy/add" title="'.$add_link_title.'"><span>'.$add_link_title.'</span></a>';
-    $add_link_1 = '<a id="add_policy_link_1" class="ico-wt-sprite subs_add" href="index.php?r=adm/privacypolicy/add" title="' . $add_link_title . '"><span>' . $add_link_title . '</span></a>';
+    $add_link_1 = '<a id="add_policy_link_1" class="ico-action subs_add" href="index.php?r=adm/privacypolicy/add" title="' . $add_link_title . '"><i data-lucide="plus" aria-hidden="true"></i><span>' . $add_link_title . '</span></a>';
     //$add_link_2 = '<a id="add_policy_link_2" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=adm/privacypolicy/add" title="'.$add_link_title.'"><span>'.$add_link_title.'</span></a>';
-    $add_link_2 = '<a id="add_policy_link_2" class="ico-wt-sprite subs_add" href="index.php?r=adm/privacypolicy/add" title="' . $add_link_title . '"><span>' . $add_link_title . '</span></a>';
+    $add_link_2 = '<a id="add_policy_link_2" class="ico-action subs_add" href="index.php?r=adm/privacypolicy/add" title="' . $add_link_title . '"><i data-lucide="plus" aria-hidden="true"></i><span>' . $add_link_title . '</span></a>';
     $params['rel_actions'] = [$add_link_1, $add_link_2];
 
     $this->widget('dialog', [
@@ -183,10 +183,10 @@ var PrivacyPolicies = {
 		var id = oRecord.getData("id");
 		var url = 'ajax.adm_server.php?r=adm/privacypolicy/assign&id=' + id;
 		var str = PrivacyPolicies.oLangs.get('_ASSIGN');
-		var style = !oRecord.getData("is_assigned") ? 'subs_notice' : 'subs_elem';
+		var style = !oRecord.getData("is_assigned") ? 'subs_notice' : 'subs_elem'; var icon = !oRecord.getData("is_assigned") ? 'triangle-alert' : 'list';
 		elLiner.innerHTML = '<a href="' + url + '" title="' + str
-			+ '" class="ico-sprite ' + style + '" id="assign_orgchart_' + id + '">'
-			+ '<span>'+str+'</span></a>';
+			+ '" class="ico-only ' + style + '" id="assign_orgchart_' + id + '"><i data-lucide="' + icon + '" aria-hidden="true"></i><span class="ico-label">'
+			+ str + '</span></a>';
 	},
 
 	beforeRenderEvent: function() {

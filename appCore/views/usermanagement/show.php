@@ -149,7 +149,13 @@ $titles = [
     .um-search #usermanagement_filter_selector:focus-visible { outline: 2px solid var(--um-primary); outline-offset: 2px; }
     .um-search #usermanagement_filter_selector svg { width: 1rem; height: 1rem; }
     .um-search .simple_search_box .input-group { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; margin: 0 0 .75rem !important; }
-    .um-search #filter_text { flex: 1 1 auto; min-width: 0; height: 2.5rem; padding: .5rem .875rem .5rem 2.5rem !important; border: 1px solid var(--um-border) !important; border-radius: var(--um-radius) !important; background: var(--um-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat .875rem center !important; color: var(--um-fg); font-size: .875rem; box-shadow: none; }
+    /* Lucide icons drawn in the markup (these were CSS masks and backgrounds) */
+    .um-search .simple_search_box .input-group { position: relative; }
+    .um-search .um-search-icon { position: absolute; left: .875rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: #71717a; pointer-events: none; z-index: 3; }
+    .um-search .docebo_calendar button > svg.lucide, .um-search .docebo_calendar button > i { width: 1rem; height: 1rem; }
+    .um-search .yui-calendar .calnavleft > svg.lucide, .um-search .yui-calendar .calnavright > svg.lucide,
+    .um-search .yui-calendar .calnavleft > i, .um-search .yui-calendar .calnavright > i { position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; }
+    .um-search #filter_text { flex: 1 1 auto; min-width: 0; height: 2.5rem; padding: .5rem .875rem .5rem 2.5rem !important; border: 1px solid var(--um-border) !important; border-radius: var(--um-radius) !important; background: var(--um-card) !important; color: var(--um-fg); font-size: .875rem; box-shadow: none; }
     .um-search #filter_text:focus { border-color: var(--um-primary) !important; outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--um-primary) 20%, transparent); }
     .um-search .um-btn { flex: none; height: 2.5rem; margin: 0 !important; padding: 0 1.125rem !important; border: 1px solid var(--um-border) !important; border-radius: var(--um-radius) !important; background: var(--um-card) !important; color: var(--um-fg) !important; font-size: .875rem !important; font-weight: 500; line-height: 1; cursor: pointer; }
     .um-search .um-btn:hover { background: color-mix(in srgb, var(--um-fg) 5%, var(--um-card)) !important; }
@@ -192,8 +198,7 @@ $titles = [
     .um-search .date_container { position: relative; }
     .um-search .yui-button.yui-menu-button, .um-search .yui-menu-button .first-child { display: inline-block !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; overflow: visible !important; }
     .um-search .docebo_calendar button { display: grid; place-items: center; width: 2.25rem !important; height: 2.25rem !important; min-height: 0 !important; padding: 0 !important; border: 1px solid var(--um-border) !important; border-radius: 8px !important; background: var(--um-card) !important; color: var(--um-muted-fg); font-size: 0 !important; cursor: pointer; }
-    .um-search .docebo_calendar button::before { content: ""; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat; }
-    .um-search .docebo_calendar button:hover, .um-search .yui-menu-button-activeoption button { border-color: var(--um-primary) !important; color: var(--um-primary); }
+        .um-search .docebo_calendar button:hover, .um-search .yui-menu-button-activeoption button { border-color: var(--um-primary) !important; color: var(--um-primary); }
     .um-search .docebo_calendar button:focus-visible { outline: 2px solid var(--um-primary); outline-offset: 2px; }
     .um-search .yui-button-menu { z-index: 1050 !important; margin-top: .25rem; border: 0 !important; background: none !important; box-shadow: none !important; }
     .um-search .yui-calcontainer { float: none !important; padding: .75rem !important; border: 1px solid var(--um-border) !important; border-radius: 12px !important; background: var(--um-card) !important; box-shadow: 0 10px 30px rgb(0 0 0 / .12), 0 2px 6px rgb(0 0 0 / .06) !important; }
@@ -203,9 +208,7 @@ $titles = [
     .um-search .yui-calendar .calheader { position: relative; display: flex; align-items: center; justify-content: center; min-height: 2rem; padding: 0 2.5rem !important; color: var(--um-fg); font-size: .875rem; font-weight: 600; }
     .um-search .yui-calendar .calnavleft, .um-search .yui-calendar .calnavright { position: absolute !important; top: 50% !important; display: block; width: 2rem !important; height: 2rem !important; margin: 0 !important; border: 1px solid var(--um-border); border-radius: 8px; background: var(--um-card) !important; color: var(--um-fg); overflow: hidden; text-indent: -999px; transform: translateY(-50%); }
     .um-search .yui-calendar .calnavleft { left: 0 !important; } .um-search .yui-calendar .calnavright { right: 0 !important; left: auto !important; }
-    .um-search .yui-calendar .calnavleft::after, .um-search .yui-calendar .calnavright::after { content: ""; position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
-    .um-search .yui-calendar .calnavright::after { transform: scaleX(-1); }
-    .um-search .yui-calendar .calnavleft:hover, .um-search .yui-calendar .calnavright:hover { border-color: var(--um-primary); color: var(--um-primary); }
+            .um-search .yui-calendar .calnavleft:hover, .um-search .yui-calendar .calnavright:hover { border-color: var(--um-primary); color: var(--um-primary); }
     .um-search .yui-calendar .calweekdaycell { width: 2.25rem; padding: 0 0 .25rem !important; color: var(--um-muted-fg) !important; font-size: .6875rem !important; font-weight: 500 !important; text-align: center; text-transform: uppercase; }
     .um-search .yui-calendar td.calcell { width: 2.25rem !important; height: 2.25rem; padding: 0 !important; text-align: center !important; vertical-align: middle; }
     .um-search .yui-calendar td.calcell, .um-search .yui-calendar td.calcell a { font-weight: 400 !important; }
@@ -235,7 +238,7 @@ $titles = [
         <div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
           <?php
           echo Form::getInputGroup(
-            Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search by name, username or email" aria-label="Search users"') .
+            '<i data-lucide="search" class="um-search-icon" aria-hidden="true"></i>' . Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search by name, username or email" aria-label="Search users"') .
               Form::getButton("filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "um-btn um-btn--primary"),
             Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'um-btn')
           );
@@ -291,7 +294,7 @@ $titles = [
       }
       $label .= '</select>';
       $label .= '<a id="_dyn_field_sort_' . $i . '" href="javascript:;">';
-      $label .= '<img src="' . Tangerine365\lib\Get::tmpl_path() . 'images/standard/sort.png" title="' . Lang::t('_SORT', 'standard') . '" alt="' . Lang::t('_SORT', 'standard') . '" />';
+      $label .= Tangerine365\lib\Get::icon('arrow-up-down', Lang::t('_SORT', 'standard'));
       $label .= '</a>';
       $dyn_filter[$i] = $selected[$i];
       $dyn_labels[$i] = $label;

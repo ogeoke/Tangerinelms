@@ -217,14 +217,14 @@
             array('key' => 'translation_text',	'label' => Lang::t('_LANG_TRANSLATION', 'admin_lang'), 'formatter' => 'TranslationFormatter', 'editor' => 'new YAHOO.widget.TextareaCellEditor({asyncSubmitter: saveTranslation})', 'sortable' => true),
             array('key' => 'translation_text_diff',	'label' => Lang::t('_LANG_COMPARE', 'admin_lang'), 'editor' => 'new YAHOO.widget.TextareaCellEditor({asyncSubmitter: saveComparisonTranslation})', 'sortable' => true),
             array('key' => 'save_date',			'label' => Lang::t('_DATE', 'admin_lang'), 'className' => 'min-cell', 'sortable' => true),
-            array('key' => 'delete',			'label' => '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>', 'formatter' => 'stdDelete', 'className' => 'img-cell')
+            array('key' => 'delete',			'label' => '<span class="ico-only subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_DEL', 'standard') . '</span></span>', 'formatter' => 'stdDelete', 'className' => 'img-cell')
         ),
         'fields'		=> array('id', 'text_module', 'text_key', 'plugin_name', 'translation_text', 'translation_text_diff', 'save_date', 'delete'),
         'stdSelection' => false,
         'delDisplayField' => 'text_key',
         'rel_actions'	=> array(
-            '<a id="add_translation_top" href="ajax.adm_server.php?r=adm/lang/addmask" class="ico-wt-sprite subs_add" title="' . Lang::t('_ADD', 'standard') . '"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
-            '<a id="add_translation_bottom" href="ajax.adm_server.php?r=adm/lang/addmask" class="ico-wt-sprite subs_add" title="' . Lang::t('_ADD', 'standard') . '"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+            '<a id="add_translation_top" href="ajax.adm_server.php?r=adm/lang/addmask" class="ico-action subs_add" title="' . Lang::t('_ADD', 'standard') . '"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+            '<a id="add_translation_bottom" href="ajax.adm_server.php?r=adm/lang/addmask" class="ico-action subs_add" title="' . Lang::t('_ADD', 'standard') . '"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
         )
     ));*/
   ?>

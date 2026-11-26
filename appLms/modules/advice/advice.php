@@ -250,11 +250,11 @@ function archiveList()
             if ($mod_perm) {
                 $out->add(
                     '<ul class="link_list_inline">'
-                        . '<li><a class="ico-wt-sprite subs_users" href="index.php?modname=advice&amp;op=modreader&amp;id_advice=' . $idA . '&amp;load=1" title="' . $lang->def('_VIEW_PERMISSION') . ' : ' . $title . '">'
+                        . '<li><a class="ico-action subs_users" href="index.php?modname=advice&amp;op=modreader&amp;id_advice=' . $idA . '&amp;load=1" title="' . $lang->def('_VIEW_PERMISSION') . ' : ' . $title . '"><i data-lucide="users" aria-hidden="true"></i>'
                         . '<span>' . $lang->def('_MOD') . '</span></a></li>'
-                        . '<li><a class="ico-wt-sprite subs_mod" href="index.php?modname=advice&amp;op=modadvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
+                        . '<li><a class="ico-action subs_mod" href="index.php?modname=advice&amp;op=modadvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_MOD') . ' : ' . $title . '"><i data-lucide="pencil" aria-hidden="true"></i>'
                         . '<span>' . $lang->def('_MOD') . '</span></a></li>'
-                        . '<li><a class="ico-wt-sprite subs_del" href="index.php?modname=advice&amp;op=deladvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
+                        . '<li><a class="ico-action subs_del" href="index.php?modname=advice&amp;op=deladvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_DEL') . ' : ' . $title . '"><i data-lucide="trash-2" aria-hidden="true"></i>'
                         . '<span>' . $lang->def('_DEL') . '</span></a></li>'
                         . '</ul>'
                 );

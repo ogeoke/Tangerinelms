@@ -11,7 +11,7 @@
 
     <?php
     if (!empty($result_message)) {
-      echo "<p class='pcontainer-feedback'><span class='ico-sprite fd_info'><span>Details</span></span>" . $result_message . "</p>";
+      echo "<p class='pcontainer-feedback'><span class='ico-only fd_info'><i data-lucide='info' aria-hidden='true'></i><span class='ico-label'>Details</span></span>" . $result_message . "</p>";
     }
     echo Form::openForm('ldapuser_reg_form', 'index.php?r=ldapuser/register', null, null, 'multipart/form-data');
     echo '

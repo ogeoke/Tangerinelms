@@ -44,25 +44,25 @@ class CourseTableView extends TableView
         $array_columns[] = ['key' => 'waiting', 'label' => Lang::t('_WAITING_USERS', 'course', 'lms'), 'className' => 'img-cell'];
 
         if (checkPerm('subscribe', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'subscriptions', 'label' => Tangerine365\lib\Get::img('course/subscribe.png', Lang::t('_SUBSCRIBE', 'course', 'lms')), 'sortable' => true, 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('man_subscr')];
+            $array_columns[] = ['key' => 'subscriptions', 'label' => Tangerine365\lib\Get::icon('user-plus', Lang::t('_SUBSCRIBE', 'course', 'lms')), 'sortable' => true, 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('man_subscr')];
         }
         if (checkPerm('mod', true, 'course', 'lms')) {
             $array_columns[] = ['key' => 'classroom', 'label' => Tangerine365\lib\Get::img('course/classroom-cal.png', Lang::t('_CLASSROOM', 'course', 'lms')), 'className' => 'img-cell'];
-            $array_columns[] = ['key' => 'certificate', 'label' => Tangerine365\lib\Get::img('course/certificate.png', Lang::t('_CERTIFICATE', 'certificate', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('certificate')];
-            $array_columns[] = ['key' => 'competence', 'label' => Tangerine365\lib\Get::img('course/competences.png', Lang::t('_COMPETENCES', 'competences', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('competence')];
-            $array_columns[] = ['key' => 'menu', 'label' => Tangerine365\lib\Get::img('course/menu.png', Lang::t('_ASSIGN_MENU', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('menu')];
+            $array_columns[] = ['key' => 'certificate', 'label' => Tangerine365\lib\Get::icon('award', Lang::t('_CERTIFICATE', 'certificate', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('certificate')];
+            $array_columns[] = ['key' => 'competence', 'label' => Tangerine365\lib\Get::icon('target', Lang::t('_COMPETENCES', 'competences', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('competence')];
+            $array_columns[] = ['key' => 'menu', 'label' => Tangerine365\lib\Get::icon('menu', Lang::t('_ASSIGN_MENU', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('menu')];
         }
 
         if (checkPerm('add', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'dup', 'label' => Tangerine365\lib\Get::img('standard/dup.png', Lang::t('_MAKE_A_COPY', 'course', 'lms')), 'className' => 'img-cell'];
+            $array_columns[] = ['key' => 'dup', 'label' => Tangerine365\lib\Get::icon('copy', Lang::t('_MAKE_A_COPY', 'course', 'lms')), 'className' => 'img-cell'];
         }
 
         if (checkPerm('mod', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'mod', 'label' => Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('mod')];
+            $array_columns[] = ['key' => 'mod', 'label' => Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('mod')];
         }
 
         if (checkPerm('del', true, 'course', 'lms')) {
-            $array_columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('delete')];
+            $array_columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::icon('trash-2', Lang::t('_DEL', 'course', 'lms')), 'className' => 'img-cell', 'formatter' => $this->getCellFormatter('delete')];
         }
 
         $this->columns = $array_columns;

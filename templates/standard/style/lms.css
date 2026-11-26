@@ -132,7 +132,6 @@
   _right: -10px;
   _height: 18px;
   _width: 16px;
-  _background: url(../images/standard/updates.png) 0 0 no-repeat transparent;
 }
 
 #middlearea .yui-nav li b,
@@ -162,7 +161,6 @@
   _right: -10px;
   _height: 18px;
   _width: 16px;
-  _background: url(../images/standard/updates.png) 0 0 no-repeat transparent;
 }
 
 #middlearea .yui-nav li.selected b {

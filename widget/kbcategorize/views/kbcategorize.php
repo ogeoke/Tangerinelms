@@ -61,7 +61,7 @@ $sel_lang = $all_languages_id[$data['r_lang']];
 
 if ($data['r_type'] == 'scorm') {
     echo '<div class="align-right">';
-    echo '<a href="#" id="subcategorize_switch" class="ico-wt-sprite subs_del"><span>' .
+    echo '<a href="#" id="subcategorize_switch" class="ico-action subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span>' .
         Lang::t('_CATEGORIZE_OBJECT_ITEMS', 'kb') . '</span></a>';
     echo "</div>\n";
 

@@ -139,9 +139,9 @@ class StatOrg_TreeView extends Org_TreeView
         if ($level > 0) {
             $arrData = $stack[$level]['folder']->otherValues;
             if (is_array($arrData) && $arrData[3] != '') {
-                return '<input type="submit" class="OrgPlay" value="" name="'
+                return '<button type="submit" class="OrgPlay" value="" name="'
                     . $this->_getOpPlayItemId() . $stack[$level]['folder']->id . '"'
-                    . 'title="' . $this->_getOpPlayTitle() . '" />';
+                    . 'title="' . $this->_getOpPlayTitle() . '"><i data-lucide="eye" aria-hidden="true"></i></button>';
             }
         }
     }

@@ -1,58 +1,87 @@
-[![Join the chat at https://gitter.im/moment/moment](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/moment/moment?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
+# [Moment.js](https://momentjs.com/)
 
-[![NPM version][npm-version-image]][npm-url] [![NPM downloads][npm-downloads-image]][npm-url] [![MIT License][license-image]][license-url] [![Build Status][travis-image]][travis-url]
-[![Coverage Status](https://coveralls.io/repos/moment/moment/badge.svg?branch=develop)](https://coveralls.io/r/moment/moment?branch=develop)
+[![NPM version][npm-version-image]][npm-url]
+[![NPM downloads][npm-downloads-image]][npm-downloads-url]
+[![MIT License][license-image]][license-url]
+[![Coverage Status][coveralls-image]][coveralls-url]
+[![FOSSA Status][fossa-badge-image]][fossa-badge-url]
 
-A lightweight JavaScript date library for parsing, validating, manipulating, and formatting dates.
+A JavaScript date library for parsing, validating, manipulating, and formatting
+dates.
 
-**[Documentation](http://momentjs.com/docs/)**
+> ⚠️ Moment.js is a legacy project, now in **maintenance mode**. New features
+> are not being accepted. For more details, see the
+> [latest project status update](https://momentjs.com/news/).
 
-## Port to ECMAScript 6 (version 2.10.0)
+_Thank you._
 
-Moment 2.10.0 does not bring any new features, but the code is now written in
-ECMAScript 6 modules and placed inside `src/`. Previously `moment.js`, `locale/*.js` and
-`test/moment/*.js`, `test/locale/*.js` contained the source of the project. Now
-the source is in `src/`, temporary build (ECMAScript 5) files are placed under
-`build/umd/` (for running tests during development), and the `moment.js` and
-`locale/*.js` files are updated only on release.
+Moment.js is a project of the [OpenJS Foundation](https://openjsf.org/), which
+is part of the [Linux Foundation](https://www.linuxfoundation.org/).
 
-If you want to use a particular revision of the code, make sure to run
-`grunt transpile update-index`, so `moment.js` and `locales/*.js` are synced
-with `src/*`. We might place that in a commit hook in the future.
+## Resources
 
-## Upgrading to 2.0.0
+- [Documentation](https://momentjs.com/docs/)
+- [Changelog](CHANGELOG.md)
+- [Stack Overflow](https://stackoverflow.com/questions/tagged/momentjs)
+- [Security Policy](SECURITY.md)
+- [Threat Model](THREAT_MODEL.md)
 
-There are a number of small backwards incompatible changes with version 2.0.0. [See the full descriptions here](https://gist.github.com/timrwood/e72f2eef320ed9e37c51#backwards-incompatible-changes)
+## Installation
 
- * Changed language ordinal method to return the number + ordinal instead of just the ordinal.
+Install Moment.js using a package manager like npm, yarn, or bun.
 
- * Changed two digit year parsing cutoff to match strptime.
-
- * Removed `moment#sod` and `moment#eod` in favor of `moment#startOf` and `moment#endOf`.
-
- * Removed `moment.humanizeDuration()` in favor of `moment.duration().humanize()`.
-
- * Removed the lang data objects from the top level namespace.
-
- * Duplicate `Date` passed to `moment()` instead of referencing it.
-
-## [Changelog](https://github.com/moment/moment/blob/develop/CHANGELOG.md)
-
-## [Contributing](https://github.com/moment/moment/blob/develop/CONTRIBUTING.md)
-
-We're looking for co-maintainers! If you want to become a master of time please
-write to [ichernev](https://github.com/ichernev).
+```bash
+npm install moment
+```
 
 ## License
 
-Moment.js is freely distributable under the terms of the [MIT license](https://github.com/moment/moment/blob/develop/LICENSE).
+Moment.js is an OpenJS Foundation project and is freely distributable under the
+terms of the [MIT license][license-url].
 
-[license-image]: http://img.shields.io/badge/license-MIT-blue.svg?style=flat
+<!-- markdownlint-disable MD033 -->
+<a href="https://openjsf.org/">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="https://raw.githubusercontent.com/openjs-foundation/artwork/main/openjs_foundation/openjs_foundation-logo-horizontal-color-dark_background.svg">
+    <img
+      src="https://raw.githubusercontent.com/openjs-foundation/artwork/main/openjs_foundation/openjs_foundation-logo-horizontal-color.svg"
+      width="200"
+      alt="OpenJS Foundation">
+  </picture>
+</a>
+<!-- markdownlint-enable MD033 -->
+
+Copyright [OpenJS Foundation](https://openjsf.org/) and Moment.js contributors.
+All rights reserved. The [OpenJS Foundation](https://openjsf.org/) has registered
+trademarks and uses trademarks. For a list of trademarks of the
+[OpenJS Foundation](https://openjsf.org/), please see our
+[Trademark Policy](https://trademark-policy.openjsf.org/) and
+[Trademark List](https://trademark-list.openjsf.org/). Trademarks and logos not
+indicated on the
+[list of OpenJS Foundation trademarks](https://trademark-list.openjsf.org/) are
+trademarks&trade; or registered&reg; trademarks of their respective holders. Use
+of them does not imply any affiliation with or endorsement by them.
+
+[The OpenJS Foundation](https://openjsf.org/) |
+[AI Coding Assistants Policy][ai-policy] |
+[Bylaws](https://bylaws.openjsf.org/) |
+[Code of Conduct](https://code-of-conduct.openjsf.org/) |
+[Cookie Policy](https://www.linuxfoundation.org/cookies/) |
+[Privacy Policy](https://privacy-policy.openjsf.org/) |
+[Terms of Use](https://terms-of-use.openjsf.org/) |
+[Trademark List](https://trademark-list.openjsf.org/) |
+[Trademark Policy](https://trademark-policy.openjsf.org/)
+
+[license-image]: https://img.shields.io/badge/license-MIT-blue.svg?style=flat
 [license-url]: LICENSE
-
 [npm-url]: https://npmjs.org/package/moment
-[npm-version-image]: http://img.shields.io/npm/v/moment.svg?style=flat
-[npm-downloads-image]: http://img.shields.io/npm/dm/moment.svg?style=flat
-
-[travis-url]: http://travis-ci.org/moment/moment
-[travis-image]: http://img.shields.io/travis/moment/moment/develop.svg?style=flat
+[npm-version-image]: https://img.shields.io/npm/v/moment.svg?style=flat
+[npm-downloads-image]: https://img.shields.io/npm/dm/moment.svg?style=flat
+[npm-downloads-url]: https://npmcharts.com/compare/moment?minimal=true
+[coveralls-image]: https://coveralls.io/repos/moment/moment/badge.svg?branch=develop
+[coveralls-url]: https://coveralls.io/r/moment/moment?branch=develop
+[fossa-badge-image]: https://app.fossa.io/api/projects/custom%2B20126%2Fgithub.com%2Fmoment%2Fmoment.svg?type=shield
+[fossa-badge-url]: https://app.fossa.io/projects/custom%2B20126%2Fgithub.com%2Fmoment%2Fmoment?ref=badge_shield
+[ai-policy]: https://ai-coding-assistants-policy.openjsf.org/

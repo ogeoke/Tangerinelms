@@ -1,165 +1,778 @@
-{# <div class="layout_colum_container"> #}
+{# Media picker. TinyMCE opens it in a dialog iframe (file_picker_callback in main.js) and listens for postMessage. #}
+<div id="mediagallery" class="mg" data-type="{{ type }}">
+	<div class="mg-bar">
+		<label class="mg-search">
+			<i data-lucide="search" aria-hidden="true"></i>
+			<span class="sr-only">Search files</span>
+			<input type="search" class="mg-input" id="mg-search" placeholder="Search files" autocomplete="off">
+		</label>
+		<span class="mg-count" id="mg-count" aria-live="polite"></span>
+		<button type="button" class="mg-btn mg-btn--primary" id="popup_form_toggler" aria-controls="popup_form">
+			<i data-lucide="upload" aria-hidden="true"></i><span>{{ Lang_translate('_UPLOAD', 'standard') }}</span>
+		</button>
+	</div>
+
+	{% if msg %}
+		<div class="mg-alert mg-alert--{{ msg.class == 'danger' ? 'error' : 'success' }}" role="status">
+			<i data-lucide="{{ msg.class == 'danger' ? 'circle-alert' : 'circle-check' }}" aria-hidden="true"></i>
+			<span>{{ msg.text }}</span>
+		</div>
+	{% endif %}
+
 	{% include 'upload-form.html.twig' with {'fromTinymce': fromTinymce} %}
-	<table class="table table-striped table-bordered display" style="width:100%" id="mediaTable"></table>
-	<div class="nofloat"></div>
-{# </div> #}
+
+	<div class="mg-grid" id="mg-grid" role="list" aria-busy="true">
+		{% for i in 1..4 %}<div class="mg-tile mg-tile--skeleton" aria-hidden="true"></div>{% endfor %}
+	</div>
+
+	<div class="mg-empty" id="mg-empty" hidden>
+		<span class="mg-empty__icon"><i data-lucide="images" aria-hidden="true"></i></span>
+		<p class="mg-empty__title" id="mg-empty-title">No files yet</p>
+		<p class="mg-empty__text" id="mg-empty-text">Upload a file to use it in the editor.</p>
+	</div>
+</div>
 
 <style>
-#main-menu, #footer, #ai-widget-root {
+#main-menu, #footer, #ai-widget-root,
+.main-header, .main-footer, .main-sidebar {
 	display: none !important;
 }
-.main-header, .main-footer, .main-sidebar{
-	display:none !important;
-}
-#content-container{
+#content-container {
 	margin: 0 !important;
-	margin-bottom: 25px !important;
 	padding: 0 !important;
 }
-.btn-select, .btn-del {
-	display: inline-flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	padding: 6px 12px !important;
+
+/* Rules start at #mediagallery so they outrank the shared body.og-ui control styles. */
+#mediagallery {
+	--mg-primary: var(--color-primary, #c62828);
+	--mg-primary-soft: color-mix(in srgb, var(--mg-primary) 8%, white);
+	--mg-border: #e5e7eb;
+	--mg-text: #1f2937;
+	--mg-muted: #6b7280;
+	color: var(--mg-text);
+	font-size: 14px;
+	padding: 16px;
 }
-.btn-select svg, .btn-del svg {
-	width: 16px !important;
-	height: 16px !important;
-	stroke: #ffffff !important;
+
+#mediagallery .mg-bar {
+	align-items: center;
+	background: #fff;
+	display: flex;
+	gap: 12px;
+	margin: -16px -16px 16px;
+	padding: 12px 16px;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	border-bottom: 1px solid var(--mg-border);
+}
+
+#mediagallery .mg-search {
+	flex: 1;
+	margin: 0;
+	max-width: 360px;
+	position: relative;
+}
+
+#mediagallery .mg-search svg {
+	color: var(--mg-muted);
+	height: 16px;
+	left: 12px;
+	pointer-events: none;
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 16px;
+}
+
+#mediagallery .mg-input {
+	background: #fff;
+	border: 1px solid #d1d5db;
+	border-radius: 8px;
+	box-shadow: none;
+	color: var(--mg-text);
+	font-size: 14px;
+	height: 38px;
+	min-height: 38px;
+	padding: 0 12px;
+	width: 100%;
+}
+
+#mediagallery .mg-search .mg-input {
+	padding-left: 36px;
+}
+
+#mediagallery .mg-input:focus {
+	border-color: var(--mg-primary);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--mg-primary) 18%, transparent);
+	outline: none;
+}
+
+#mediagallery .mg-count {
+	color: var(--mg-muted);
+	font-size: 13px;
+	margin-left: auto;
+	white-space: nowrap;
+}
+
+/* ---- Buttons ---- */
+#mediagallery .mg-btn {
+	align-items: center;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	cursor: pointer;
+	display: inline-flex;
+	font-size: 14px;
+	font-weight: 600;
+	gap: 8px;
+	height: 38px;
+	justify-content: center;
+	padding: 0 16px;
+	white-space: nowrap;
+}
+
+#mediagallery .mg-btn svg {
+	height: 16px;
+	width: 16px;
+}
+
+#mediagallery .mg-btn--primary {
+	background: var(--mg-primary);
+	color: #fff;
+}
+
+#mediagallery .mg-btn--primary:hover {
+	background: color-mix(in srgb, var(--mg-primary) 85%, black);
+}
+
+#mediagallery .mg-btn--ghost {
+	background: #fff;
+	border-color: #d1d5db;
+	color: var(--mg-text);
+}
+
+#mediagallery .mg-btn--ghost:hover {
+	background: #f9fafb;
+}
+
+#mediagallery .mg-btn:disabled {
+	cursor: progress;
+	opacity: .7;
+}
+
+#mediagallery .mg-btn:focus-visible,
+#mediagallery .mg-icon-btn:focus-visible,
+#mediagallery .mg-thumb:focus-visible {
+	outline: 2px solid var(--mg-primary);
+	outline-offset: 2px;
+}
+
+/* ---- Alert ---- */
+#mediagallery .mg-alert {
+	align-items: center;
+	border-radius: 8px;
+	display: flex;
+	font-size: 13px;
+	gap: 8px;
+	margin-bottom: 16px;
+	padding: 10px 12px;
+}
+
+#mediagallery .mg-alert svg {
+	flex-shrink: 0;
+	height: 16px;
+	width: 16px;
+}
+
+#mediagallery .mg-alert--success {
+	background: #ecfdf3;
+	color: #067647;
+}
+
+#mediagallery .mg-alert--error {
+	background: #fef3f2;
+	color: #b42318;
+}
+
+/* ---- Upload panel ---- */
+#mediagallery .mg-upload {
+	background: #fff;
+	border: 1px solid var(--mg-border);
+	border-radius: 12px;
+	margin: 0 0 16px;
+	padding: 16px;
+}
+
+#mediagallery .mg-upload[hidden] {
+	display: none;
+}
+
+#mediagallery .mg-drop {
+	align-items: center;
+	background: #fafafa;
+	border: 1.5px dashed #d1d5db;
+	border-radius: 10px;
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 20px 16px;
+	position: relative;
+	text-align: center;
+	transition: border-color .15s ease, background .15s ease;
+}
+
+#mediagallery .mg-drop:hover,
+#mediagallery .mg-drop.is-dragover,
+#mediagallery .mg-drop:focus-within {
+	background: var(--mg-primary-soft);
+	border-color: var(--mg-primary);
+}
+
+#mediagallery .mg-drop.has-file {
+	border-style: solid;
+}
+
+#mediagallery .mg-drop__input {
+	height: 1px;
+	opacity: 0;
+	position: absolute;
+	width: 1px;
+}
+
+#mediagallery .mg-drop__icon {
+	align-items: center;
+	background: var(--mg-primary-soft);
+	border-radius: 50%;
+	color: var(--mg-primary);
+	display: inline-flex;
+	height: 44px;
+	justify-content: center;
+	margin-bottom: 4px;
+	width: 44px;
+}
+
+#mediagallery .mg-drop__icon svg {
+	height: 22px;
+	width: 22px;
+}
+
+#mediagallery .mg-drop__title {
+	font-size: 14px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+#mediagallery .mg-drop__title u {
+	color: var(--mg-primary);
+}
+
+#mediagallery .mg-drop__meta {
+	color: var(--mg-muted);
+	font-size: 12px;
+}
+
+#mediagallery .mg-or {
+	align-items: center;
+	color: var(--mg-muted);
+	display: flex;
+	font-size: 12px;
+	gap: 12px;
+	margin: 14px 0;
+	text-transform: uppercase;
+}
+
+#mediagallery .mg-or::before,
+#mediagallery .mg-or::after {
+	border-top: 1px solid var(--mg-border);
+	content: '';
+	flex: 1;
+}
+
+#mediagallery .mg-label {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+
+#mediagallery .mg-upload__actions {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
+/* ---- Grid ---- */
+#mediagallery .mg-grid {
+	display: grid;
+	gap: 14px;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+#mediagallery .mg-tile {
+	background: #fff;
+	border: 1px solid var(--mg-border);
+	border-radius: 10px;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+	transition: box-shadow .15s ease, border-color .15s ease;
+}
+
+#mediagallery .mg-tile:hover {
+	border-color: #d1d5db;
+	box-shadow: 0 6px 16px -8px rgba(16, 24, 40, .25);
+}
+
+#mediagallery .mg-tile--skeleton {
+	animation: mg-pulse 1.2s ease-in-out infinite;
+	aspect-ratio: 4 / 3.9;
+	background: #f3f4f6;
+	border-color: #f3f4f6;
+}
+
+@keyframes mg-pulse {
+	50% { opacity: .5; }
+}
+
+#mediagallery .mg-thumb {
+	align-items: center;
+	aspect-ratio: 4 / 3;
+	background: #f3f4f6;
+	border: 0;
+	color: var(--mg-muted);
+	cursor: pointer;
+	display: flex;
+	justify-content: center;
+	padding: 0;
+	position: relative;
+	width: 100%;
+}
+
+#mediagallery .mg-thumb img {
+	height: 100%;
+	inset: 0;
+	object-fit: cover;
+	position: absolute;
+	width: 100%;
+}
+
+#mediagallery .mg-thumb > svg {
+	height: 36px;
+	width: 36px;
+}
+
+#mediagallery .mg-thumb__ext {
+	bottom: 8px;
+	padding: 0 8px;
+	color: var(--mg-muted);
+	font-size: 11px;
+	font-weight: 700;
+	left: 0;
+	letter-spacing: .04em;
+	position: absolute;
+	right: 0;
+	text-transform: uppercase;
+}
+
+/* "Insert" chip: always visible on touch screens, on hover/focus elsewhere */
+#mediagallery .mg-thumb__cta {
+	align-items: center;
+	background: var(--mg-primary);
+	border-radius: 999px;
+	bottom: 8px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+	color: #fff;
+	display: inline-flex;
+	font-size: 12px;
+	font-weight: 600;
+	gap: 4px;
+	opacity: 0;
+	padding: 5px 10px;
+	position: absolute;
+	right: 8px;
+	transform: translateY(4px);
+	transition: opacity .15s ease, transform .15s ease;
+}
+
+#mediagallery .mg-thumb__cta svg {
+	height: 13px;
+	width: 13px;
+}
+
+#mediagallery .mg-thumb:hover .mg-thumb__cta,
+#mediagallery .mg-thumb:focus-visible .mg-thumb__cta {
+	opacity: 1;
+	transform: none;
+}
+
+@media (hover: none) {
+	#mediagallery .mg-thumb__cta {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+#mediagallery .mg-tile__media {
+	position: relative;
+}
+
+/* Open / Delete sit on the image: visible on hover or focus, always on touch screens */
+#mediagallery .mg-tile__tools {
+	display: flex;
+	gap: 4px;
+	opacity: 0;
+	position: absolute;
+	right: 6px;
+	top: 6px;
+	transition: opacity .15s ease;
+}
+
+#mediagallery .mg-tile:hover .mg-tile__tools,
+#mediagallery .mg-tile:focus-within .mg-tile__tools {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	#mediagallery .mg-tile__tools {
+		opacity: 1;
+	}
+}
+
+#mediagallery .mg-tile__tools .mg-icon-btn {
+	background: rgba(255, 255, 255, .92);
+	box-shadow: 0 1px 3px rgba(16, 24, 40, .2);
+	color: var(--mg-text);
+}
+
+#mediagallery .mg-meta {
+	min-width: 0;
+	padding: 8px 10px 10px;
+}
+
+#mediagallery .mg-name {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#mediagallery .mg-sub {
+	color: var(--mg-muted);
+	display: block;
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#mediagallery .mg-icon-btn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+	color: var(--mg-muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex-shrink: 0;
+	height: 30px;
+	justify-content: center;
+	padding: 0;
+	width: 30px;
+}
+
+#mediagallery .mg-icon-btn svg {
+	height: 16px;
+	width: 16px;
+}
+
+#mediagallery .mg-icon-btn:hover,
+#mediagallery .mg-tile__tools .mg-icon-btn:hover {
+	background: #fff;
+	color: var(--mg-primary);
+}
+
+#mediagallery .mg-icon-btn--danger:hover,
+#mediagallery .mg-tile__tools .mg-icon-btn--danger:hover {
+	background: #fef3f2;
+	color: #d92d20;
+}
+
+/* ---- Empty state ---- */
+#mediagallery .mg-empty {
+	align-items: center;
+	display: flex;
+	flex-direction: column;
+	padding: 32px 16px;
+	text-align: center;
+}
+
+#mediagallery .mg-empty[hidden] {
+	display: none;
+}
+
+#mediagallery .mg-empty__icon {
+	align-items: center;
+	background: #f3f4f6;
+	border-radius: 50%;
+	color: var(--mg-muted);
+	display: inline-flex;
+	height: 52px;
+	justify-content: center;
+	margin-bottom: 12px;
+	width: 52px;
+}
+
+#mediagallery .mg-empty__title {
+	font-size: 15px;
+	font-weight: 600;
+	margin: 0 0 4px;
+}
+
+#mediagallery .mg-empty__text {
+	color: var(--mg-muted);
+	font-size: 13px;
+	margin: 0;
+}
+
+@media (max-width: 575.98px) {
+	#mediagallery .mg-bar {
+		flex-wrap: wrap;
+	}
+
+	#mediagallery .mg-search {
+		flex-basis: 100%;
+		max-width: none;
+		order: 1;
+	}
+
+	#mediagallery .mg-count {
+		margin-left: 0;
+	}
+
+	#mediagallery .mg-bar .mg-btn {
+		margin-left: auto;
+	}
+
+	#mediagallery .mg-grid {
+		gap: 10px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 </style>
 
-<!-- scripts -->
 <script>
+(function () {
+	const root = document.getElementById('mediagallery');
+	const grid = document.getElementById('mg-grid');
+	const empty = document.getElementById('mg-empty');
+	const count = document.getElementById('mg-count');
+	const search = document.getElementById('mg-search');
+	const form = document.getElementById('popup_form');
+	const toggler = document.getElementById('popup_form_toggler');
+	const fileInput = document.getElementById('file');
+	const drop = document.getElementById('mg-drop');
+	const dropTitle = document.getElementById('mg-drop-title');
+	const dropTitleDefault = dropTitle.innerHTML;
+	const fromTinymce = {{ fromTinymce ? 'true' : 'false' }};
+	const type = root.dataset.type;
+	let files = [];
 
-function getApiMediaUrl(slug, params) {
-
-	let url = `{{ Get_currentSiteUrl() }}appCore/index.php?r=${slug}`;
-	if (params) {
-		url += '&' + new URLSearchParams(params).toString();
+	function apiUrl(slug) {
+		return '{{ Get_currentSiteUrl() }}appCore/index.php?r=' + slug;
 	}
 
-	return url;
-}
+	function icons() {
+		if (window.lucide && typeof window.lucide.createIcons === 'function') {
+			window.lucide.createIcons();
+		}
+	}
 
+	function toParent(message) {
+		if (fromTinymce) {
+			window.parent.postMessage(message, '*');
+		}
+	}
 
-(function() {
-	const tableEl = $('#mediaTable');
-	const fromTinymce = {{ fromTinymce ? 'true' : 'false' }};
-	var table = tableEl.FormaTable({
-		rowId: "id",
-		processing: true,
-		serverSide: true,
-		searching: false,
-		paging: false,
-		columns: [  // definisco le colonne
-				{ data: 'fname', title: '{{ Lang_translate("_FILENAME", "standard") }}', sortable: true, width: '40%' ,
-					render: function(data, type, row, meta) {
-						return '<a href="' + row.url + '" target="_blank"><span style="width: 150px !important; display: inline-block; float: left; overflow-wrap: break-word;">'+ data +'</span></a>';
-					}
-				},
-				{ data: 'size', title: '{{ Lang_translate("_FILESIZE", "standard") }}', sortable: true, width: '15%' },
-				{ data: 'type', title: '{{ Lang_translate("_FILEMIME", "standard") }}', sortable: true, width: '15%' },
-				{ data: 'preview', title: '{{ Lang_translate("_PREVIEW", "standard") }}', sortable: false, width: '14%',
-					render: function(data, type, row, meta) {
-						var media = null;
+	function formatSize(bytes) {
+		if (!bytes) return '';
+		const units = ['B', 'KB', 'MB', 'GB'];
+		let i = 0;
+		let n = bytes;
+		while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+		return (i === 0 ? n : n.toFixed(n < 10 ? 1 : 0)) + ' ' + units[i];
+	}
 
-						switch(row.type) {
-							case 'image':
-								media = '<img src="' + row.url + '" height="auto" width="160">';
-								break;
-							case 'media':
-								media = '<i data-lucide="circle-play" class="lucide-5x"></i>';
-								break;
-							default:
-								media = '<i data-lucide="file" class="lucide-5x"></i>';
-						}
-						return '<div class="text-center"><a href="' + row.url + '" target="_blank">'+ media +'</a></div>';
-					}
-				},
-				{ data: 'select', title: '&nbsp;', sortable: false, width: '8%',
-					render: function(data, type, row, meta) {
-						return '\
-							<div class="text-center">\
-								<button type="button" class="btn btn-success btn-select" data-id="' + row.id + '" data-url="' + row.url + '">\
-									<i data-lucide="check"></i>\
-								</button>\
-							</div>';
-					}
-				},
-				{ data: 'delete', title: '&nbsp;', sortable: false, width: '8%',
-					render: function(data, type, row, meta) {
-						return '\
-							<div class="text-center">\
-								<button type="button" class="btn btn-danger btn-del" data-id="' + row.id + '">\
-									<i data-lucide="trash-2"></i>\
-								</button>\
-							</div>';
-					}
-				},
-		],
-		ajax: {
-			url: getApiMediaUrl('adm/mediagallery/list'),
-			type: "POST",
-			data: {
-				type: '{{ type }}',
-				authentication_request: '{{ authentication_request }}',
-			}
-		},
-		drawCallback: function() {
-			if (window.lucide && typeof window.lucide.createIcons === 'function') {
-				window.lucide.createIcons();
-			} else {
-				window.addEventListener('DOMContentLoaded', function() {
-					if (window.lucide) window.lucide.createIcons();
-				}, { once: true });
-			}
+	function formatDate(value) {
+		const d = value ? new Date(String(value).replace(' ', 'T')) : null;
+		return d && !isNaN(d) ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+	}
 
-			$('.btn-select').click(function(e) {
-				var btn = $(this);
+	function el(tag, attrs, children) {
+		const node = document.createElement(tag);
+		Object.entries(attrs || {}).forEach(([k, v]) => {
+			if (k === 'text') node.textContent = v; else node.setAttribute(k, v);
+		});
+		(children || []).forEach(c => c && node.appendChild(c));
+		return node;
+	}
 
-				// Select a media by dispatch event
-				window.parent.postMessage({
-					mceAction: 'setUrl',
-					value: btn.data('url'),
-				}, '*');
+	function lucideIcon(name) {
+		return el('i', { 'data-lucide': name, 'aria-hidden': 'true' });
+	}
 
-				return false;
-			});
+	function tile(file) {
+		const name = file.fname || '';
+		const ext = (name.split('.').pop() || '').slice(0, 5);
+		let media;
+		if (file.type === 'image') {
+			media = el('img', { src: file.url, alt: '', loading: 'lazy' });
+			// a missing file would show the browser's broken-image icon
+			media.addEventListener('error', () => {
+				media.replaceWith(lucideIcon('image-off'), el('span', { class: 'mg-thumb__ext', text: 'Preview unavailable' }));
+				icons();
+			}, { once: true });
+		} else {
+			media = lucideIcon(file.type === 'media' ? 'circle-play' : 'file');
+		}
 
-			$('.btn-del').click(function(e) {
-				var btn = $(this);
-				confirmAction({
-					isDelete: true,
-					title: "{{ Lang_translate('_AREYOUSURE', 'standard') }}",
-					text: "{{ Lang_translate('_FILE_SURE_DEL', 'standard') }}",
-					confirmText: "{{ Lang_translate('_DEL', 'standard') }}",
-					onConfirm: function() {
-						// Delete a media
-						$.ajax({
-							url: getApiMediaUrl('adm/mediagallery/delete'),
-						type: "POST",
-						data: { id: btn.data('id') },
-						beforeSend: () => {
-							btn.attr('disabled', true);
-						},
-						success: (response) => {
-							btn.attr('disabled', false);
-							table.reload();
-						},
-						error: err => {
-							btn.attr('disabled', false);
-						},
-						});
-					}
-				});
-			});
+		const thumb = el('button', { type: 'button', class: 'mg-thumb', title: 'Insert ' + name }, [
+			media,
+			file.type !== 'image' && ext ? el('span', { class: 'mg-thumb__ext', text: ext }) : null,
+			el('span', { class: 'mg-thumb__cta' }, [lucideIcon('plus'), el('span', { text: 'Insert' })]),
+		]);
+		thumb.addEventListener('click', () => toParent({ mceAction: 'setUrl', value: file.url }));
 
-			if (fromTinymce) {
-				window.parent.postMessage({ mceAction: 'hideLoadingModal', content: '' }, '*');
-			}
-		},
+		const del = el('button', { type: 'button', class: 'mg-icon-btn mg-icon-btn--danger', title: '{{ Lang_translate("_DEL", "standard")|e("js") }}', 'aria-label': 'Delete ' + name }, [lucideIcon('trash-2')]);
+		del.addEventListener('click', () => remove(file, del));
+
+		const sub = [formatSize(file.bytes), formatDate(file.uldate)].filter(Boolean).join(' · ');
+
+		return el('div', { class: 'mg-tile', role: 'listitem' }, [
+			el('div', { class: 'mg-tile__media' }, [
+				thumb,
+				el('div', { class: 'mg-tile__tools' }, [
+					el('a', { class: 'mg-icon-btn', href: file.url, target: '_blank', rel: 'noopener', title: 'Open in a new tab', 'aria-label': 'Open ' + name }, [lucideIcon('external-link')]),
+					del,
+				]),
+			]),
+			el('div', { class: 'mg-meta' }, [
+				el('span', { class: 'mg-name', title: name, text: name }),
+				sub ? el('span', { class: 'mg-sub', text: sub }) : null,
+			]),
+		]);
+	}
+
+	function render() {
+		const q = search.value.trim().toLowerCase();
+		const shown = q ? files.filter(f => (f.fname || '').toLowerCase().includes(q)) : files;
+
+		grid.replaceChildren(...shown.map(tile));
+		grid.setAttribute('aria-busy', 'false');
+		count.textContent = files.length ? (q ? shown.length + ' of ' : '') + files.length + (files.length === 1 ? ' file' : ' files') : '';
+
+		empty.hidden = shown.length > 0;
+		if (!shown.length) {
+			document.getElementById('mg-empty-title').textContent = q ? 'No files match "' + search.value.trim() + '"' : 'No files yet';
+			document.getElementById('mg-empty-text').textContent = q ? 'Try a different name.' : 'Upload a file to use it in the editor.';
+		}
+		icons();
+	}
+
+	function load() {
+		$.ajax({
+			url: apiUrl('adm/mediagallery/list'),
+			type: 'POST',
+			dataType: 'json',
+			data: { type: type, authentication_request: '{{ authentication_request }}' },
+		}).done(res => {
+			files = (res && res.data) || [];
+			render();
+		}).fail(() => {
+			files = [];
+			render();
+			document.getElementById('mg-empty-title').textContent = 'Could not load your files';
+			document.getElementById('mg-empty-text').textContent = 'Close this window and try again.';
+		}).always(() => toParent({ mceAction: 'hideLoadingModal', content: '' }));
+	}
+
+	function remove(file, btn) {
+		confirmAction({
+			isDelete: true,
+			title: "{{ Lang_translate('_AREYOUSURE', 'standard')|e('js') }}",
+			text: "{{ Lang_translate('_FILE_SURE_DEL', 'standard')|e('js') }}",
+			confirmText: "{{ Lang_translate('_DEL', 'standard')|e('js') }}",
+			onConfirm: function () {
+				btn.disabled = true;
+				$.ajax({
+					url: apiUrl('adm/mediagallery/delete'),
+					type: 'POST',
+					data: { id: file.id },
+				}).done(load).always(() => { btn.disabled = false; });
+			},
+		});
+	}
+
+	function setUploadOpen(open) {
+		form.hidden = !open;
+		toggler.hidden = open;
+		toggler.setAttribute('aria-expanded', String(open));
+		if (open) fileInput.focus();
+	}
+
+	function showChosenFile() {
+		const f = fileInput.files && fileInput.files[0];
+		drop.classList.toggle('has-file', !!f);
+		if (f) {
+			dropTitle.textContent = f.name + ' (' + formatSize(f.size) + ')';
+		} else {
+			dropTitle.innerHTML = dropTitleDefault;
+		}
+	}
+
+	toggler.addEventListener('click', () => setUploadOpen(true));
+	document.getElementById('popup_form_undo').addEventListener('click', () => {
+		form.reset();
+		showChosenFile();
+		setUploadOpen(false);
 	});
-})();
+	toggler.hidden = !form.hidden;
 
+	fileInput.addEventListener('change', showChosenFile);
+	['dragenter', 'dragover'].forEach(evt => drop.addEventListener(evt, e => {
+		e.preventDefault();
+		drop.classList.add('is-dragover');
+	}));
+	['dragleave', 'drop'].forEach(evt => drop.addEventListener(evt, () => drop.classList.remove('is-dragover')));
+	drop.addEventListener('drop', e => {
+		e.preventDefault();
+		if (e.dataTransfer && e.dataTransfer.files.length) {
+			fileInput.files = e.dataTransfer.files;
+			showChosenFile();
+		}
+	});
+
+	form.addEventListener('submit', e => {
+		const hasFile = fileInput.files && fileInput.files.length;
+		if (!hasFile && !document.getElementById('media_url').value.trim()) {
+			e.preventDefault();
+			fileInput.focus();
+			dropTitle.textContent = 'Choose a file or paste a URL first';
+			return;
+		}
+		const save = document.getElementById('save');
+		save.disabled = true;
+		save.querySelector('span').textContent = 'Uploading…';
+		toParent({ mceAction: 'showLoadingModal', content: 'Uploading please wait...' });
+	});
+
+	search.addEventListener('input', render);
+
+	load();
+})();
 </script>

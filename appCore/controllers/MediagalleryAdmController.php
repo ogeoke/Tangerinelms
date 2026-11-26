@@ -118,6 +118,16 @@ class MediagalleryAdmController extends AdmController
         return substr_count($fileName, '.') > 1 ? 'The file name must have only one extension' : null;
     }
 
+    /** A pasted URL for the audit log: scheme, host and path (a rejected javascript: link must stay visible), no query. */
+    private function urlForLog($url)
+    {
+        $parts = parse_url($url) ?: [];
+        $scheme = isset($parts['scheme']) ? $parts['scheme'] . ':' : '';
+        $host = isset($parts['host']) ? '//' . $parts['host'] : '';
+
+        return mb_substr($scheme . $host . ($parts['path'] ?? ''), 0, 300) ?: mb_substr($url, 0, 300);
+    }
+
     private function canAccessPersonalMedia()
     {
         $level_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
@@ -219,7 +229,7 @@ class MediagalleryAdmController extends AdmController
             'Media Type' => $type,
             'File Name' => $fname,
             'File Size' => !empty($size) ? $size . ' bytes' : null,
-            'Media URL' => !empty($media_url) ? (parse_url($media_url, PHP_URL_HOST) . parse_url($media_url, PHP_URL_PATH)) : null,
+            'Media URL' => !empty($media_url) ? $this->urlForLog($media_url) : null,
         ];
         if ($error) {
             $msg = ['class' => 'danger', 'text' => $error];
@@ -263,6 +273,7 @@ class MediagalleryAdmController extends AdmController
 
         require_once _base_ . '/lib/lib.mimetype.php';
         require_once _base_ . '/lib/lib.multimedia.php';
+        require_once _base_ . '/lib/lib.upload.php';
 
         if (!$this->canAccessPersonalMedia()) {
             accessDenied();
@@ -272,31 +283,42 @@ class MediagalleryAdmController extends AdmController
 
         $qtxt = 'SELECT * FROM ' . $GLOBALS['prefix_fw'] . "_user_file WHERE user_idst='" . $user_id . "' AND id = $id";
         $q = sql_query($qtxt);
+        $row = ($q && sql_num_rows($q) > 0) ? sql_fetch_array($q) : null;
 
-        if (($q) && (sql_num_rows($q) > 0)) {
-            if ($row = sql_fetch_array($q)) {
-                $file = empty($row['media_url']) ? _USER_FPATH . rawurlencode($row['real_fname']) : $row['media_url'];
-
-                $results = [
-                    'id' => $row['id'],
-                    'file' => $file,
-                ];
-
-                // Delete file
-                @unlink($file);
-                $qtxt = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . "_user_file WHERE user_idst='" . $user_id . "' AND id = $id";
-                $q = sql_query($qtxt);
-
-                \Tangerine365\lib\Audit\AuditLog::record('Media Deletion', [
-                    'summary' => 'Media removed from the media gallery',
-                    'result' => $q ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
-                    'event_type' => 'media.deleted',
-                    'category' => 'media',
-                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $row['id'], $row['fname'], ['label' => 'Media']),
-                    'context' => ['Media Type' => $row['type'] ?? null],
-                ]);
-            }
+        if (!$row) {
+            // another user's file or an id that does not exist: nothing is touched, but the attempt is kept
+            \Tangerine365\lib\Audit\AuditLog::record('Media Deletion', [
+                'summary' => 'Media deletion refused: the file does not exist or belongs to another user',
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED,
+                'event_type' => 'media.deleted',
+                'category' => 'media',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $id ?: null, null, ['label' => 'Media']),
+                'context' => ['Source' => 'File Browser'],
+            ]);
+            exit(json_encode($results));
         }
+
+        $isLink = !empty($row['media_url']);
+        // the stored name is used as is: rawurlencode() turned spaces and quotes into %xx, so those files were never removed
+        $fileRemoved = $isLink ? null : sl_unlink(_USER_FPATH_INTERNAL . $row['real_fname']);
+        $deleted = (bool) sql_query('DELETE FROM ' . $GLOBALS['prefix_fw'] . "_user_file WHERE user_idst='" . $user_id . "' AND id = $id");
+        $results = ['id' => $row['id']];
+
+        \Tangerine365\lib\Audit\AuditLog::record('Media Deletion', [
+            'summary' => !$deleted ? 'Media could not be removed from the media gallery'
+                : ($fileRemoved === false ? 'Media removed from the media gallery; its stored file could not be deleted' : 'Media removed from the media gallery'),
+            'result' => !$deleted ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED
+                : ($fileRemoved === false ? \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS),
+            'event_type' => 'media.deleted',
+            'category' => 'media',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $row['id'], $row['fname'], ['label' => 'Media']),
+            'context' => [
+                'Source' => 'File Browser',
+                'Media Type' => $row['type'] ?? null,
+                'File Size' => !empty($row['size']) ? $row['size'] . ' bytes' : null,
+                'Stored File' => $isLink ? 'External link (nothing stored)' : ($fileRemoved ? 'Deleted' : 'Could not be deleted'),
+            ],
+        ]);
 
         exit(json_encode($results));
     }

@@ -35,6 +35,8 @@ class MedialibraryAdmController extends AdmController
             'mod' => checkPerm('mod', true, 'medialibrary', 'framework'),
         ];
         if (!$this->permissions['view']) {
+            $this->audit('Media Library Access', 'Media Library access denied: no permission to view it', 'media.library_access',
+                \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED);
             if (defined('IS_AJAX')) {
                 $this->json(['success' => false, 'message' => 'Not allowed'], 403);
                 exit;
@@ -111,11 +113,15 @@ class MedialibraryAdmController extends AdmController
     {
         $sent = (string) ($_SERVER['HTTP_X_SIGNATURE'] ?? $_POST['authentic_request'] ?? '');
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !hash_equals(Util::getSignature(), $sent)) {
+            $this->audit('Media Deletion', 'Media deletion refused: the request could not be verified', 'media.deleted',
+                \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED, ['Requested IDs' => $this->idsForLog()]);
             $this->json(['success' => false, 'message' => 'The request could not be verified. Reload the page and try again.'], 400);
 
             return;
         }
         if (!$this->permissions['mod']) {
+            $this->audit('Media Deletion', 'Media deletion refused: no permission to delete media', 'media.deleted',
+                \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED, ['Requested IDs' => $this->idsForLog()]);
             $this->json(['success' => false, 'message' => "You don't have permission to delete media."], 403);
 
             return;
@@ -129,23 +135,60 @@ class MedialibraryAdmController extends AdmController
         }
 
         require_once _base_ . '/lib/lib.upload.php';
-        $deleted = 0;
+        $done = $partial = $failed = [];
+        $rows = $this->rows($ids);
         // only rows the scoped query returns can be deleted: another tenant's file id is simply not found
-        foreach ($this->rows($ids) as $row) {
-            if ($row['stored'] !== '' && $row['status'] !== 'missing') {
-                sl_unlink(self::FOLDER . $row['stored']);
-            }
-            if (sql_query('DELETE FROM %adm_user_file WHERE id = ' . (int) $row['id'])) {
-                ++$deleted;
-                \Tangerine365\lib\Audit\AuditLog::record('Media Deletion', [
-                    'summary' => 'Media removed from the media library',
-                    'event_type' => 'media.deleted',
-                    'category' => 'media',
-                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $row['id'], $row['name'], ['label' => 'Media']),
-                    'context' => ['Media Type' => $row['kind'], 'Uploaded By' => $row['username'], 'Missing File' => $row['status'] === 'missing' ? 'Yes' : 'No'],
-                ]);
+        foreach ($rows as $row) {
+            $fileRemoved = $row['stored'] !== '' && $row['status'] === 'ok' ? sl_unlink(self::FOLDER . $row['stored']) : null;
+            $item = $this->auditItem($row);
+            if (!sql_query('DELETE FROM %adm_user_file WHERE id = ' . (int) $row['id'])) {
+                $failed[] = $item + ['reason' => 'delete_failed'];
+            } elseif ($fileRemoved === false) {
+                $partial[] = $item + ['reason' => 'stored_file_not_deleted'];
+            } else {
+                $done[] = $item;
             }
         }
+        $found = array_column($rows, 'id');
+        $notFound = array_map(static fn ($id) => \Tangerine365\lib\Audit\AuditLog::resource('media', $id, 'Unknown file', ['reason' => 'not_found_or_out_of_scope']),
+            array_values(array_diff($ids, $found)));
+        $deleted = count($done) + count($partial);
+
+        $groups = ['deleted' => ['Deleted', $done], 'partial' => ['Deleted, stored file left on the server', $partial],
+            'failed' => ['Could not be deleted', $failed], 'not_found' => ['Not found or outside your scope', $notFound]];
+        $outcomes = [];
+        foreach ($groups as $key => [$label, $items]) {
+            if ($items) {
+                $outcomes[] = ['key' => $key, 'label' => $label, 'total' => count($items), 'items' => $items];
+            }
+        }
+        $problems = count($partial) + count($failed) + count($notFound);
+        if ($deleted && $problems) {
+            $result = \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL;
+        } else {
+            $result = $deleted ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED;
+        }
+        $single = count($ids) === 1 && count($rows) === 1 ? $rows[0] : null;
+        if ($single) {
+            $summary = $failed ? 'Media could not be deleted from the media library'
+                : ($partial ? 'Media deleted from the media library; its stored file could not be deleted' : 'Media deleted from the media library');
+            $context = [
+                'Source' => 'Media Library',
+                'Uploaded By' => $single['username'] ?: $single['owner'],
+                'Media Type' => $single['kind'],
+                'File Size' => $single['bytes'] ? $single['bytes'] . ' bytes' : null,
+                'Stored File' => $single['status'] === 'link' ? 'External link (nothing stored)'
+                    : ($single['status'] === 'missing' ? 'Already missing' : ($partial ? 'Could not be deleted' : 'Deleted')),
+            ];
+        } else {
+            $summary = $deleted
+                ? ($deleted === 1 ? '1 file' : "$deleted files") . ' deleted from the media library' . ($problems ? '; some could not be' : '')
+                : 'No files deleted from the media library';
+            $context = ['Source' => 'Media Library', 'Requested' => count($ids), 'Deleted' => $deleted, 'Not Deleted' => count($failed) + count($notFound)];
+        }
+        $this->audit('Media Deletion', $summary, 'media.deleted', $result, $context,
+            $single ? \Tangerine365\lib\Audit\AuditLog::resource('media', $single['id'], $single['name'], ['label' => 'Media']) : null,
+            $single ? [] : $outcomes);
 
         $this->json(['success' => true, 'deleted' => $deleted]);
     }
@@ -203,6 +246,36 @@ class MedialibraryAdmController extends AdmController
         }
 
         return $rows;
+    }
+
+    /** One media library audit event; a single file is the resource, a bulk delete lists its files in outcomes. */
+    private function audit(string $action, string $summary, string $eventType, string $result, array $context = [], ?array $resource = null, array $outcomes = []): void
+    {
+        \Tangerine365\lib\Audit\AuditLog::record($action, array_filter([
+            'summary' => $summary,
+            'result' => $result,
+            'event_type' => $eventType,
+            'category' => 'media',
+            'resource' => $resource,
+            'context' => $context,
+            'outcomes' => $outcomes,
+        ]));
+    }
+
+    /** A library row as an audit item: the file and whose it was. */
+    private function auditItem(array $row): array
+    {
+        return \Tangerine365\lib\Audit\AuditLog::resource('media', $row['id'], $row['name'], array_filter([
+            'uploaded_by' => $row['username'] ?: $row['owner'],
+            'size' => $row['bytes'] ? $row['bytes'] . ' bytes' : '',
+            'file_missing' => $row['status'] === 'missing' ? 'yes' : '',
+        ], 'strlen'));
+    }
+
+    /** The ids a refused delete asked for, for the audit log only. */
+    private function idsForLog(): string
+    {
+        return mb_substr(implode(', ', array_map('intval', (array) ($_POST['ids'] ?? []))), 0, 300);
     }
 
     private function json(array $payload, int $status = 200): void

@@ -108,9 +108,9 @@ echo '</div>';
 
 function send_privacy(){
     
-    for (i=0; i < tinyMCE.editors.length; i++){
-        var content = tinyMCE.editors[i].getContent();  
-        document.getElementById(tinyMCE.editors[i].id).value = content;
+    for (i=0; i < tinyMCE.get().length; i++){
+        var content = tinyMCE.get()[i].getContent();  
+        document.getElementById(tinyMCE.get()[i].id).value = content;
     }    
     
     
@@ -123,9 +123,9 @@ function send_privacy(){
 
 function add_privacy(){
     
-    for (i=0; i < tinyMCE.editors.length; i++){
-        var content = tinyMCE.editors[i].getContent();  
-        document.getElementById(tinyMCE.editors[i].id).value = content;
+    for (i=0; i < tinyMCE.get().length; i++){
+        var content = tinyMCE.get()[i].getContent();  
+        document.getElementById(tinyMCE.get()[i].id).value = content;
     }    
     
     

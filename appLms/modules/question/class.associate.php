@@ -222,7 +222,7 @@ class Associate_Question extends Question
             );
         } else {
             // STEP 1 INITIAL FORM
-            Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js?v=' . filemtime(_base_ . '/addons/tiny_mce/forma.js'), true, true);
             Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
             require_once _lms_ . '/lib/lib.questcategory.php';
@@ -603,7 +603,7 @@ class Associate_Question extends Question
                 }
             }
 
-            Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+            Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js?v=' . filemtime(_base_ . '/addons/tiny_mce/forma.js'), true, true);
             Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
             $template_data = [

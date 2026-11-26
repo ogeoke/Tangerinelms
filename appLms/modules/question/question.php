@@ -21,7 +21,7 @@ function quest_create($type_quest, $idTest, $back_test)
     if (!preg_match('/^[a-z_]+$/D', (string) $type_quest)) {
         return;
     }
-    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js?v=' . filemtime(_base_ . '/addons/tiny_mce/forma.js'), true, true);
     $re_quest = sql_query('
 	SELECT type_file, type_class 
 	FROM ' . $GLOBALS['prefix_lms'] . "_quest_type 

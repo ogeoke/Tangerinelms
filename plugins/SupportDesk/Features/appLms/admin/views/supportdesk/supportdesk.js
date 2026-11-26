@@ -299,30 +299,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 tinymce.remove('.tinymce_complex');
                 tinymce.init({
-                    mode: 'textareas',
                     theme: 'silver',
                     branding: false,
-                    editor_selector: 'tinymce_complex',
-                    forced_root_block: false,
-                    force_p_newlines: false,
-                    force_br_newlines: true,
+                    selector: 'textarea.tinymce_complex',
                     relative_urls: true,
                     remove_script_host: false,
                     removed_menuitems: 'newdocument',
                     valid_elements: '*[*]',
-                    plugins: [
-                        'advlist autolink lists link image charmap print preview hr anchor pagebreak',
-                        'searchreplace wordcount visualblocks visualchars code fullscreen',
-                        'insertdatetime media nonbreaking save table contextmenu directionality',
-                        'emoticons template paste textcolor colorpicker textpattern imagetools'
-                    ],
-                    toolbar1: 'insertfile undo redo | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | formatselect fontsizeselect',
+                    plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking save table directionality emoticons',
+                    toolbar1: 'insertfile undo redo | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | blocks fontsize',
                     toolbar2: 'media | forecolor backcolor emoticons',
                     image_advtab: true,
-                    templates: [
-                        {title: 'Test template 1', content: 'Test 1'},
-                        {title: 'Test template 2', content: 'Test 2'}
-                    ],
                     theme_advanced_buttons1: 'code,newdocument,|,bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,styleselect,formatselect,fontselect,fontsizeselect',
                     theme_advanced_buttons2: 'cut,copy,paste,pastetext,pasteword,|,bullist,numlist,|,outdent,indent,|,undo,redo,|,link,unlink,anchor,image,cleanup,|,forecolor,backcolor,removeformat,|,charmap,emotions,iespell,media,|,fullscreen,attribs',
                     theme_advanced_buttons3: '',

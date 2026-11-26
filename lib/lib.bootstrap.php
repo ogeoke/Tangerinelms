@@ -742,6 +742,21 @@ class Boot
             return;
         }
 
+        // shell.php.jpg is a classic way to sneak a script past an extension check: keep a trace of every attempt.
+        // Input is filtered before the hooks step, so the audit listener is loaded here; rejectRequest() always exits,
+        // so the hooks step can never run a second time.
+        try {
+            self::hooks();
+        } catch (\Throwable $e) {
+            // auditing is best effort: the upload is refused either way
+        }
+        \Tangerine365\lib\Audit\AuditLog::record('Upload Rejected', [
+            'summary' => 'Upload refused: the file name has more than one extension',
+            'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED,
+            'event_type' => 'upload.rejected',
+            'category' => 'security',
+            'context' => ['File Name' => $bad, 'Route' => mb_substr((string) ($_GET['r'] ?? $_GET['modname'] ?? ''), 0, 200)],
+        ]);
         self::rejectRequest('"' . htmlspecialchars($bad, ENT_QUOTES, 'UTF-8') . '" cannot be uploaded. The file name must have only one extension.', 'Upload rejected');
     }
 

@@ -252,7 +252,7 @@
     function editorValue(field) {
         if (!field) { return ''; }
         if (typeof tinymce !== 'undefined') {
-            var editors = tinymce.editors || [];
+            var editors = tinymce.get();
             for (var i = 0; i < editors.length; i += 1) {
                 if (editors[i].targetElm === field) { return editors[i].getContent(); }
             }

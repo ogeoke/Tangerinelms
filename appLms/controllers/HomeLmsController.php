@@ -86,6 +86,8 @@ class HomeLmsController extends LmsController
         $this->render('welcome-content', [
             'title' => $title,
             'content' => $content,
+            // set once an admin saves Contents > Welcome Page; until then the home web page above is shown
+            'welcome' => \Tangerine365\lib\Welcome\WelcomeContent::forLearner(),
         ]);
     }
 }

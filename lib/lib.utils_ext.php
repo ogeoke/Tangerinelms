@@ -523,25 +523,6 @@ if (!function_exists('computeEmailRateLimitData')) {
     }
 }
 
-if (!function_exists("sessionFingerprint")) {
-    /**
-     * Fingerprint bound to the session. It identifies the browser family and major version, not the device:
-     * switching device emulation or resizing/rotating a window changes platform text, the "Mobile" token and
-     * wrapper tokens in the User-Agent, and that must not look like a new device.
-     */
-    function sessionFingerprint(): string
-    {
-        $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
-        $browser = $ua;
-        // order matters: Edge/Opera/Chrome also say "Safari", Chrome-based apps also say "Chrome"
-        if (preg_match('/\b(Firefox|Edg|OPR|Chrome|Version)\/(\d+)/', $ua, $m)) {
-            $browser = $m[1] . '/' . $m[2];
-        }
-
-        return hash('sha256', $browser);
-    }
-}
-
 if (!function_exists("updateUserSessionToken")) {
     function updateUserSessionToken(?int $userIdst = null)
     {
@@ -564,10 +545,8 @@ if (!function_exists("updateUserSessionToken")) {
 
         $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $sessionToken = bin2hex(random_bytes(32));
-        $fingerprint = sessionFingerprint();
 
         $session->set("session_token", $sessionToken);
-        $session->set("fingerprint", $fingerprint);
         $session->save();
 
         sql_query("UPDATE core_user SET session_token = '" . sanitizeData($sessionToken) . "' WHERE idst = " . (int)$userIdst);
@@ -577,6 +556,11 @@ if (!function_exists("updateUserSessionToken")) {
 }
 
 if (!function_exists("validateUserSession")) {
+    /**
+     * One live session per account: the session must hold the token written to core_user at its login, so signing
+     * in elsewhere ends this one. The User-Agent is deliberately not compared: device emulation and browser updates
+     * change it, and anyone holding a stolen session cookie can send the same User-Agent anyway.
+     */
     function validateUserSession()
     {
         if (isMobileAppRequest()) {
@@ -590,10 +574,7 @@ if (!function_exists("validateUserSession")) {
         $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
-        $sessionHasToken = $session->has('session_token');
-        $sessionHasFingerprint = $session->has('fingerprint');
-
-        if (!$sessionHasToken || !$sessionHasFingerprint) {
+        if (!$session->has('session_token')) {
             if ($user && (int)$user->getIdSt()) {
                 return false;
             }
@@ -620,24 +601,8 @@ if (!function_exists("validateUserSession")) {
         $dbToken = $row['session_token'];
 
         $storedToken = $session->get("session_token");
-        $storedFingerprint = $session->get("fingerprint");
-        $currentFingerprint = sessionFingerprint();
-        // sessions opened before the normalised fingerprint hold the raw User-Agent hash
-        $legacyFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
 
-        if (!$dbToken) {
-            return false;
-        }
-
-        if ($dbToken !== $storedToken) {
-            return false;
-        }
-
-        if ($storedFingerprint !== $currentFingerprint && $storedFingerprint !== $legacyFingerprint) {
-            return false;
-        }
-
-        return true;
+        return $dbToken && hash_equals((string)$dbToken, (string)$storedToken);
     }
 }
 

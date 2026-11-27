@@ -142,467 +142,204 @@ function get_update_info()
 
 $lang = Tangerine365Language::createInstance('report');
 
-define('_REP_KEY_NAME', 'name');
-define('_REP_KEY_CREATOR', 'creator');
-define('_REP_KEY_CREATION', 'creation');
-define('_REP_KEY_PUBLIC', 'public');
-define('_REP_KEY_OPEN', 'open');
-define('_REP_KEY_MOD', 'mod');
-define('_REP_KEY_SCHED', 'sched');
-define('_REP_KEY_REM', 'rem');
+/** the rows of the report list the current user may see, newest first */
+function report_list_rows(): array
+{
+  $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+  $level = $user->getUserLevelId($user->getIdst());
+  $where = $level == ADMIN_GROUP_GODADMIN ? '1 = 1' : '( t1.author = ' . (int) $user->getIdst() . ' OR t1.is_public = 1 )';
+  $query = 'SELECT t1.id_filter, t1.id_report, t1.filter_name, t1.filter_data, t1.author, t1.creation_date, t1.is_public, t2.userid, rq.report_status, rq.file_path, rq.updated_at AS generated_at'
+    . ' FROM %lms_report_filter AS t1'
+    . ' LEFT JOIN %adm_user AS t2 ON t1.author = t2.idst'
+    . ' LEFT JOIN %lms_report_queue AS rq ON rq.report_id = t1.id_filter'
+    . ' WHERE ' . $where . getTenantQuery('%lms_report_filter', 't1') // the report's own tenant, not its author's
+    . ' ORDER BY t1.creation_date DESC, t1.id_filter DESC';
 
-function get_report_table($url = '')
+  $rows = [];
+  $res = sql_query($query);
+  while ($res && ($row = sql_fetch_assoc($res))) {
+    $rows[] = $row;
+  }
+
+  return $rows;
+}
+
+function get_report_table()
 {
   checkPerm('view', true);
   $can_mod = checkPerm('mod', true);
-  $can_schedule = checkPerm('schedule', true);
 
-  require_once _base_ . '/lib/lib.table.php';
-  require_once _base_ . '/lib/lib.form.php';
+  require_once __DIR__ . '/report_ui.php';
+  report_ui_assets();
 
   $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
-  $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
-
+  $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+  $me = (int) $user->getIdst();
+  $is_god = $user->getUserLevelId($me) == ADMIN_GROUP_GODADMIN;
   $lang = Tangerine365Language::createInstance('report');
-  $output = '';
+  $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8', false);
 
-  $is_admin = (($level == ADMIN_GROUP_GODADMIN || $level == ADMIN_GROUP_ADMIN) ? true : false);
-
-  if ($level == ADMIN_GROUP_GODADMIN || $can_mod) { //if ($can_mod) {
-    cout('<script type="text/javascript">
-		var _FAILURE = "error";
-		var ajax_path = "' . Tangerine365\lib\Get::rel_path('lms') . '/ajax.adm_server.php?mn=report&plf=lms";
-
-		function public_report(o, id_rep) {
-			o.disabled=true; //no more operations allowed on the checkbox while ajaxing
-
-			var val_el=document.getElementById("enable_value_"+id_rep);
-			var value=val_el.value;
-
-			var data = "&op=public_rep&id="+id_rep+"&val="+value;
-			var objAjax = YAHOO.util.Connect.asyncRequest("POST", ajax_path+data, {
-			success:function(t) {
-				var temp=o.src;
-				if (value==1)	{ o.src=temp.replace("unpublish.png", "publish.png"); val_el.value=0; }
-				if (value==0)	{ o.src=temp.replace("publish.png", "unpublish.png"); val_el.value=1; }
-					o.disabled=false;
-				},
-			failure:function(t) {
-					o.disabled=false;
-					alert(_FAILURE); //...
-				} });
-			}
-
-			function setReportFilter() {
-				var el = document.createElement("INPUT");
-				el.type = "hidden";
-				el.name = "search";
-				el.value = "1";
-				var form = YAHOO.util.Dom.get("report_searchbox_form");
-				if (form) {
-					form.appendChild(el);
-					form.submit();
-				}
-			}
-		</script>', 'page_head');
-  }
-
-  //filter by author
-  YuiLib::load();
-  $current_user = $acl_man->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), false);
-
-  //dropdown data arrays
-  $authors = [
-    0 => '(' . $lang->def('_ALL') . ')', //recycle text key
-    $current_user[ACL_INFO_IDST] => $acl_man->relativeId($current_user[ACL_INFO_USERID]),
-  ];
-  $query = 'SELECT u.idst, u.userid FROM %lms_report_filter as r JOIN %adm_user as u ON (r.author=u.idst) WHERE u.idst<>' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . getTenantQuery('%adm_user','u') . ' ORDER BY u.userid';
-
-  $res = sql_query($query);
-  while ($row = sql_fetch_assoc($res)) {
-    $authors[$row['idst']] = $acl_man->relativeId($row['userid']);
-  }
-
-  $arr_report_types = [
-    0 => '(' . $lang->def('_ALL') . ')',
-  ];
-
-  //initializa session variable for filters
-  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
-  $reportAdminFilter = $session->get('report_admin_filter');
-  if (!isset($reportAdminFilter)) {
-    $reportAdminFilter = [
-      'author' => 0, //array_key_exists(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $authors) ? \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() : 0,
-      'name' => '',
-      'type' => 0,
-    ];
-  }
-
-  if (Tangerine365\lib\Get::req('search', DOTY_MIXED, false) !== false) {
-    $reportAdminFilter['author'] = Tangerine365\lib\Get::req('filter_author', DOTY_INT, (int) $reportAdminFilter['author']);
-    $reportAdminFilter['name'] = Tangerine365\lib\Get::req('filter_name', DOTY_STRING, $reportAdminFilter['name']);
-    $reportAdminFilter['type'] = Tangerine365\lib\Get::req('filter_type', DOTY_INT, (int) $reportAdminFilter['type']);
-  }
-
-  if (Tangerine365\lib\Get::req('reset', DOTY_MIXED, false) !== false) {
-    $reportAdminFilter['author'] = 0;
-    $reportAdminFilter['name'] = '';
-    $reportAdminFilter['type'] = 0;
-  }
-  $session->set('report_admin_filter', $reportAdminFilter);
-  $session->save();
-
-  $dropdown_onclick = 'onchange="javascript:setReportFilter();"';
-
-  $output .= Form::openForm('report_searchbox_form', 'index.php?modname=report&op=reportlist&of_platform=lms', false, 'POST');
-  $output .= Form::getHidden('op', 'op', 'reportlist');
-  $output .= Form::getHidden('modname', 'modname', 'report');
-
-  if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
-    $output .= '<div class="quick_search_form">
-			<div>
-				<div class="simple_search_box" id="report_searchbox_simple_filter_options" style="display: block;">'
-      . Form::getInputDropdown('dropdown', 'report_searchbox_filter_author', 'filter_author', $authors, $reportAdminFilter['author'], $dropdown_onclick)
-      . Form::getInputGroup(
-          Form::getInputTextfield('search_t', 'report_searchbox_filter_name', 'filter_name', $reportAdminFilter['name'], '', 255, 'placeholder="Search for a report"') .
-          Form::getButton("report_searchbox_filter_set", "search", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-          Form::getButton('report_searchbox_filter_reset', 'reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-      )
-      . '</div>
-			</div>
-		</div>';
-  }
-  $output .= Form::closeForm();
-
-  //end filter
-
-  //compose search query
-  $qconds = [];
-  $query = 'SELECT t1.*, t2.userid, rq.id AS qid, rq.report_status, rq.file_path FROM %lms_report_filter as t1 LEFT JOIN %adm_user as t2 ON t1.author=t2.idst LEFT JOIN %lms_report_queue AS rq ON rq.report_id = t1.id_filter';
-  switch ($level) {
-    case ADMIN_GROUP_GODADMIN:
-      if ($reportAdminFilter['author'] > 0) {
-        $qconds[] = ' t1.author = ' . $reportAdminFilter['author'] . ' ';
-      }
-      break;
-    case ADMIN_GROUP_ADMIN:
-    case ADMIN_GROUP_USER:
-    default:
-      if ($reportAdminFilter['author'] > 0) {
-        $qconds[] = ' ( t1.author = ' . $reportAdminFilter['author'] . ' AND t1.is_public = 1 ) ';
-      } else {
-        $qconds[] = ' ( t1.author = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ' OR t1.is_public = 1 ) ';
-      }
-
-      break;
-  }
-
-  if (trim($reportAdminFilter['name']) != '') {
-    $qconds[] = " t1.filter_name LIKE '%" . $reportAdminFilter['name'] . "%' ";
-  }
-
-  if (trim($reportAdminFilter['type']) > 0) {
-    //$qconds[] = " t1.filter_name LIKE '".SESSION['report_admin_filter']['name']."' ";
-  }
-
-  if (!empty($qconds)) {
-    $query .= ' WHERE ' . implode(' AND ', $qconds)  . getTenantQuery('%adm_user','t2') ;
-  }
-
-  //end query
-
-  $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
-  $tb->initNavBar('ini', 'button');
-  $col_type = ['', '', 'align_center', 'image', 'image', 'img-cell', 'img-cell', 'image']; //,'image','image');
-
-  if (Tangerine365\lib\Get::sett('use_immediate_report') == 'on') {
-    $col_content = [
-      $lang->def('_NAME'),
-      $lang->def('_TAB_REP_CREATOR'),
-      $lang->def('_CREATION_DATE'),
-      $lang->def('_TAB_REP_PUBLIC'),
-      '<img src="' . getPathImage() . 'standard/view.png" alt="' . $lang->def('_VIEW') . '" title="' . $lang->def('_VIEW') . '" />',
-      '<img src="' . getPathImage() . 'standard/msg_unread.png" alt="' . $lang->def('_SEND_EMAIL') . '" title="' . $lang->def('_SEND_EMAIL') . '" />',
-      '<span class="ico-only subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><i data-lucide="file-text" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_EXPORT_CSV', 'report') . '</span></span>',
-      '<span class="ico-only subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_EXPORT_XLS', 'report') . '</span></span>',
-    ];
-  } else {
-    $col_content = [
-      $lang->def('_NAME'),
-      $lang->def('_TAB_REP_CREATOR'),
-      $lang->def('_CREATION_DATE'),
-      $lang->def('_TAB_REP_PUBLIC'),
-      'Status',
-      'Action',
-      //'<img src="' . getPathImage() . 'standard/view.png" alt="' . $lang->def('_VIEW') . '" title="' . $lang->def('_VIEW') . '" />',
-      //'<span class="ico-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></span>',
-      //'<span class="ico-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></span>',
-    ];
-  }
-
-  if ($level == ADMIN_GROUP_GODADMIN || $can_schedule) {
-    //$col_content[] = '<img src="' . getPathImage() . 'standard/wait_alarm.png" alt="' . $lang->def('_SCHEDULE') . '" title="' . $lang->def('_SCHEDULE') . '" />';
-  }
-
-  if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
-    $col_type[] = 'image';
-    $col_type[] = 'image';
-    $col_content[] = '<i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i>';
-    $col_content[] = '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i>';
-  }
-
-  array_unshift($col_type,'align_center');
-  array_unshift($col_content,'<input type="checkbox" id="select_all_chkreport" />');
-  $tb->setColsStyle($col_type);
-  $tb->addHead($col_content);
-
-  if ($res = sql_query($query)) {
-    foreach ($res as $row) {
-      $id = $row['id_filter'];
-      $opn_link =
-        '<a href="index.php?modname=report&amp;op=show_results&amp;idrep=' . $id . '" ' . //'.$url.'&amp;action=open&amp;idrep='.$id.'" '.
-        ' title="' . $lang->def('_VIEW') . '">' .
-        '<i data-lucide="eye" title="' . $lang->def('_VIEW') . '"></i>' .
-        '</a>';
-      $sch_link =
-        '<a href="index.php?modname=report&amp;op=schedulelist&amp;idrep=' . $id . '" ' .
-        ' title="' . $lang->def('_SCHEDULE') . '">' .
-        '<i data-lucide="clock" title="' . $lang->def('_SCHEDULE') . '"></i>' .
-        '</a>';
-      $mod_link =
-        '<a href="' . $url . '&amp;action=modify&amp;idrep=' . $id . '" ' .
-        ' title="' . $lang->def('_MOD') . '">' .
-        '<i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i>' .
-        '</a>';
-      $rem_link =
-        '<a href="' . $url . '&amp;action=delete&amp;idrep=' . $id . '" ' .
-        ' title="' . $lang->def('_DEL') . ' : ' . ($row['author'] == 0 ? $lang->def($row['filter_name']) : $row['filter_name']) . '">' .
-        '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i>'; //.
-
-      $can_public = ($can_mod ? true : ($level == ADMIN_GROUP_GODADMIN && $row['author'] == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() ? true : false));
-      $public = '<image ' . ($can_public ? 'class="handover"' : '') . ' src="' . getPathImage('lms') . 'standard/' .
-        ($row['is_public'] == 1 ? '' : 'un') . 'publish.png' . '" ' .
-        ($level == ADMIN_GROUP_GODADMIN || $can_mod ? 'onclick="public_report(this, ' . $row['id_filter'] . ');" ' : '') . ' />' .
-        '<input type="hidden" id="enable_value_' . $row['id_filter'] . '" ' .
-        'value="' . ($row['is_public'] == 1 ? '0' : '1') . '" />';
-
-      $export_url = 'index.php?modname=report&op=show_results&idrep=' . (int) $id;
-      $export_link_csv = '<a class="ico-only subs_csv" href="' . $export_url . '&dl=csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '"><i data-lucide="file-text" aria-hidden="true"></i><span class="ico-label"></span>' . Lang::t('_EXPORT_CSV', 'report') . '</a>';
-      $export_link_xls = '<a class="ico-only subs_xls" href="' . $export_url . '&dl=xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span class="ico-label"></span>' . Lang::t('_EXPORT_XLS', 'report') . '</a>';
-
-      $download_url = 'index.php?modname=report&amp;op=download_report&amp;idrep='.  (int)$id;
-      $report_status = $row['report_status'];
-      $file_path = $row['file_path'];
-      $file_paths = !empty($file_path) ? unserialize($file_path, ['allowed_classes' => false]) : false;
-
-      $downloadbutton ='';
-      switch($report_status){
-        case 'completed':
-          if (!empty($file_paths)) {
-            $downloadbutton = '<div class="btn-group">';
-            $downloadbutton .= '<button type="button" class="forma-button dropdown-toggle" data-toggle="dropdown">Actions&nbsp;</button>';
-            $downloadbutton .= '<ul class="dropdown-menu">';
-
-            if (!empty($file_paths['csv'])) {
-                $downloadbutton .= '<li><a href="' . $download_url . '&dt=csv" class="btn-view" title="Download as CSV">Download as CSV</a></li>';
-            }
-            if (!empty($file_paths['xls'])) {
-                $downloadbutton .= '<li><a href="' . $download_url . '&dt=xls" class="btn-view" title="Download as XLS">Download as XLS</a></li>';
-            }
-            if (!empty($file_paths['html'])) {
-                $downloadbutton .= '<li><a href="' . $download_url . '&dt=html" class="btn-view" title="Download as HTML">Download as HTML</a></li>';
-            }
-
-            $downloadbutton .= '</ul>';
-            $downloadbutton .= '</div>';
-          }
-          break;
-        case 'failed':
-            $downloadbutton = '<div class="btn-group">';
-            $downloadbutton .= '<a href="index.php?modname=report&amp;op=regenerate_report&amp;idrep='.  (int)$id .'" class="forma-button forma-button-v1">Re-Generate</a>';
-            $downloadbutton .= '</div>';
-          break;
-        case 'pending':
-        case 'processing':
-          $downloadbutton = '<div class="btn-group">';
-          $downloadbutton .= '<button type="button" class="forma-button forma-button-v1" disabled>No action available</button>';
-          $downloadbutton .= '</div>';
-          break;
-        default:
-          $downloadbutton = '<div class="btn-group">';
-          $downloadbutton .= '<a href="index.php?modname=report&amp;op=generate_report&amp;idrep='.  (int)$id .'" class="forma-button forma-button-v1">Generate</a>';
-          $downloadbutton .= '</div>';
-
-      }
-
-      if (Tangerine365\lib\Get::sett('use_immediate_report') == 'on') {
-        //Check if user has already a send mail request for current report
-        $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
-        $qry = "
-				    SELECT * FROM %lms_report_schedule schedules
-				    JOIN %lms_report_schedule_recipient recipients ON recipients.id_report_schedule = schedules.id_report_schedule AND recipients.id_user = $user_id
-				    WHERE schedules.period LIKE '%now%'
-				    AND schedules.id_report_filter=$id
-				    AND schedules.enabled = 1
-			    ";
-        $background_task_search = sql_query($qry);
-        if ($background_task_search->num_rows > 0) {
-          $background_execution_link = '<img src="' . getPathImage() . 'standard/move.png" alt="' . $lang->def('_EXECUTING') . '" title="' . $lang->def('_EXECUTING') . '" />';
-        } else {
-          $background_execution_link = '<a href="index.php?modname=report&op=reportlist&action=send_email&idrep=' . (int) $id . '"><img src="' . getPathImage() . 'standard/msg_unread.png" alt="' . $lang->def('_SEND_EMAIL') . '" title="' . $lang->def('_SEND_EMAIL') . '" /></a>';
-        }
-      }
-
-      $_name = ($row['author'] == 0 ? $lang->def($row['filter_name']) : $row['filter_name']);
-      if (trim($reportAdminFilter['name']) != '') {
-        $_name = Layout::highlight($_name, $reportAdminFilter['name']);
-      }
-
-      if (Tangerine365\lib\Get::sett('use_immediate_report') == 'on') {
-        $tb_content = [
-          _REP_KEY_NAME => $_name,
-          _REP_KEY_CREATOR => ($row['author'] == 0 ? '<div class="align_center">-</div>' : $acl_man->relativeId($row['userid'])),
-          _REP_KEY_CREATION => Format::date($row['creation_date']),
-          _REP_KEY_PUBLIC => $public, //$row['report_name'],
-          _REP_KEY_OPEN => $opn_link,
-          $background_execution_link,
-          $export_link_csv,
-          $export_link_xls, /*,
-          _REP_KEY_MOD    => $mod_link,
-          _REP_KEY_REM    => $rem_link*/
-        ];
-      } else {
-        $tb_content = [
-          _REP_KEY_NAME => $_name,
-          _REP_KEY_CREATOR => ($row['author'] == 0 ? '<div class="align_center">-</div>' : $acl_man->relativeId($row['userid'])),
-          _REP_KEY_CREATION => Format::date($row['creation_date']),
-          _REP_KEY_PUBLIC => $public, //$row['report_name'],
-          ucfirst($row['report_status']),
-          $downloadbutton,
-          /*_REP_KEY_OPEN => $opn_link,
-          $export_link_csv,
-          $export_link_xls, /*,
-          _REP_KEY_MOD    => $mod_link,
-          _REP_KEY_REM    => $rem_link*/
-        ];
-      }
-
-      if ($level == ADMIN_GROUP_GODADMIN || $can_schedule) {
-        //$tb_content[_REP_KEY_SCHED] = $sch_link;
-      }
-
-      if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
-        if ($row['author'] == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() || $can_mod) {
-          $tb_content[_REP_KEY_MOD] = $mod_link;
-          $tb_content[_REP_KEY_REM] = $rem_link;
-        } else {
-          $tb_content[_REP_KEY_MOD] = '&nbsp;';
-          $tb_content[_REP_KEY_REM] = '&nbsp;';
-        }
-      }
-      array_unshift($tb_content,'<input type="checkbox" name="chkreport[]" class="chkreport" value="'. $id .'" />');
-      $tb->addBody($tb_content);
+  $rows = report_list_rows();
+  $stats = ['all' => count($rows), 'completed' => 0, 'busy' => 0, 'failed' => 0];
+  $authors = [];
+  $body = '';
+  foreach ($rows as $row) {
+    $id = (int) $row['id_filter'];
+    $data = @unserialize((string) $row['filter_data'], ['allowed_classes' => false]);
+    $type = report_ui_type_label($row['id_report'], is_array($data) ? ($data['columns_filter_category'] ?? '') : '');
+    $name = $row['author'] == 0 ? $lang->def($row['filter_name']) : $row['filter_name'];
+    $author = $row['author'] == 0 ? '—' : $acl_man->relativeId((string) $row['userid']);
+    $authors[$author] = true;
+    $status = $row['report_status'] ?: '';
+    $files = !empty($row['file_path']) ? @unserialize($row['file_path'], ['allowed_classes' => false]) : [];
+    // a report whose files were cleaned away has to be generated again
+    if ($status === 'completed' && (!is_array($files) || !$files || !is_file(_files_ . '/common/report/' . basename((string) reset($files))))) {
+      $status = '';
+      $files = [];
     }
-  }
-  $output .= Form::openForm('repdel_form', 'index.php?modname=report&op=report_delete');
-  if ($level == ADMIN_GROUP_GODADMIN || $can_mod) { //if ($can_mod) {
-      $tb->addActionAdd('<p>
-			<a href="index.php?modname=report&amp;op=report_category&of_platform=lms">' .
-      '<i data-lucide="file-plus-2" class="me-5"></i> ' .
-      $lang->def('_NEW') . '</a>
-      <a href="#" class="mx-3 delete-color hidden" title="Delete selected report" id="del_selected"><i data-lucide="trash-2"></i> Delete selected report</a></p>');
-  }
+    if ($status === 'completed') {
+      ++$stats['completed'];
+    } elseif ($status === 'pending' || $status === 'processing') {
+      ++$stats['busy'];
+    } elseif ($status === 'failed') {
+      ++$stats['failed'];
+    }
+    [$st_label, $st_mod, $st_icon] = report_ui_status($status);
+    $mine = $row['author'] == $me || $can_mod;
+    $can_public = $can_mod || ($is_god && $row['author'] == $me);
 
-  $output .= $tb->getTable();
-  $output .= Form::closeForm();
-  $output .= '<script>
-  $(document).ready(function() {
-      $("#del_selected").on("click", function(event) {
-          event.preventDefault();
-
-          const selectedValues = document.querySelectorAll(\'input[type="checkbox"][name="chkreport[]"]:checked\');
-          if (selectedValues.length > 0) {
-              if (confirm("Are you sure you want to delete the selected reports?")) {
-                  const deleteForm = document.getElementById("repdel_form");
-                  deleteForm.submit();
-              }
-          } else {
-              alert("Please select at least one report to delete.");
-          }
-      });
-
-        $("#select_all_chkreport").on("click",function(event){
-        var checkboxes = document.querySelectorAll(\'input[type="checkbox"][name="chkreport[]"]\');
-
-        for(var i = 0; i < checkboxes.length; i++){
-            checkboxes[i].checked = this.checked;
+    $view = 'index.php?modname=report&amp;op=show_results&amp;idrep=' . $id;
+    $download = 'index.php?modname=report&amp;op=download_report&amp;idrep=' . $id . '&amp;dt=';
+    $actions = '<a class="rl-icon" href="' . $view . '" title="View results"><i data-lucide="eye"></i><span class="sr-only">View results</span></a>';
+    if ($status === 'completed' && is_array($files) && $files) {
+      $menu = '';
+      foreach (['xls' => ['Excel (.xlsx)', 'file-spreadsheet'], 'csv' => ['CSV (.csv)', 'file-text'], 'html' => ['Web page (.html)', 'file-code']] as $dt => [$label, $icon]) {
+        if (!empty($files[$dt])) {
+          $menu .= '<a href="' . $download . $dt . '"><i data-lucide="' . $icon . '"></i>' . $label . '</a>';
         }
-
-        toggleCheckboxes();
-    });
-
-    const checkboxes = document.querySelectorAll(".chkreport");
-    const deleteSelBtn = document.querySelector("#del_selected");
-
-    function toggleCheckboxes() {
-        const anyChecked = Array.from(checkboxes).some(checkbox => checkbox.checked);
-        deleteSelBtn.classList.toggle("hidden", !anyChecked);
+      }
+      $actions .= '<details class="rl-menu"><summary class="rl-icon" title="Download"><i data-lucide="download"></i><span class="sr-only">Download</span></summary><div class="rl-menu-list">' . $menu . '</div></details>';
+    }
+    if ($status !== 'processing') {
+      $actions .= '<a class="rl-icon js-generate" href="index.php?modname=report&amp;op=generate_report&amp;idrep=' . $id . '" title="' . ($status ? 'Regenerate files' : 'Generate files') . '"><i data-lucide="refresh-cw"></i><span class="sr-only">Generate</span></a>';
+    }
+    if ($mine && ($is_god || $can_mod)) {
+      $actions .= '<a class="rl-icon" href="index.php?modname=report&amp;op=report_open_filter&amp;action=modify&amp;idrep=' . $id . '" title="' . $e($lang->def('_MOD')) . '"><i data-lucide="pencil"></i><span class="sr-only">Edit</span></a>'
+        . '<button type="button" class="rl-icon is-danger js-delete" data-id="' . $id . '" data-name="' . $e($name) . '" title="' . $e($lang->def('_DEL')) . '"><i data-lucide="trash-2"></i><span class="sr-only">Delete</span></button>';
     }
 
-    checkboxes.forEach(checkbox => {
-        checkbox.addEventListener("change", toggleCheckboxes);
+    $body .= '<tr data-search="' . $e(mb_strtolower($name . ' ' . $type . ' ' . $author)) . '" data-author="' . $e($author) . '">'
+      . '<td class="rl-check">' . ($mine ? '<input type="checkbox" name="chkreport[]" value="' . $id . '" class="chkreport" aria-label="Select ' . $e($name) . '" />' : '') . '</td>'
+      . '<td class="rl-name"><a href="' . $view . '">' . $e($name) . '</a><br><span class="rl-type">' . $e($type) . '</span></td>'
+      . '<td class="rl-muted rl-hide-sm">' . $e($author) . '</td>'
+      . '<td class="rl-muted rl-hide-sm">' . $e(Format::date($row['creation_date'], 'date')) . '</td>'
+      . '<td class="rl-muted rl-hide-sm">' . ($status === 'completed' && $row['generated_at'] ? $e(Format::date($row['generated_at'])) : '—') . '</td>'
+      . '<td><span class="rl-chip is-' . $st_mod . '"><i data-lucide="' . $st_icon . '"></i>' . $st_label . '</span></td>'
+      . '<td><label class="rl-switch" title="Visible to other administrators"><input type="checkbox" class="js-public" data-id="' . $id . '"' . ($row['is_public'] == 1 ? ' checked' : '') . ($can_public ? '' : ' disabled') . ' aria-label="Public"><span></span></label></td>'
+      . '<td><div class="rl-actions">' . $actions . '</div></td>'
+      . '</tr>';
+  }
+
+  ksort($authors);
+  $author_opts = '<option value="">All authors</option>';
+  foreach (array_keys($authors) as $a) {
+    $author_opts .= '<option value="' . $e($a) . '">' . $e($a) . '</option>';
+  }
+
+  $out = '<div class="rl">';
+  $out .= '<div class="rl-stats">'
+    . '<div class="rl-stat"><b>' . $stats['all'] . '</b><span>Saved reports</span></div>'
+    . '<div class="rl-stat"><b>' . $stats['completed'] . '</b><span>Ready to download</span></div>'
+    . '<div class="rl-stat"><b>' . $stats['busy'] . '</b><span>Queued or generating</span></div>'
+    . '<div class="rl-stat"><b>' . $stats['failed'] . '</b><span>Failed</span></div>'
+    . '</div>';
+
+  if (!$rows) {
+    $out .= '<div class="rl-card"><div class="rl-empty"><i data-lucide="chart-column"></i><h3>No reports yet</h3><p>Build your first report in a few steps: pick what to report on, who to include and which columns to show.</p>'
+      . ($can_mod || $is_god ? '<p><a class="rb-btn rb-btn-primary" href="index.php?modname=report&amp;op=report_category"><i data-lucide="plus"></i>New report</a></p>' : '')
+      . '</div></div></div>';
+
+    return $out;
+  }
+
+  $out .= '<div class="rl-toolbar">'
+    . '<label class="rl-search"><i data-lucide="search"></i><input type="search" id="rl-search" placeholder="Search reports by name, type or author" aria-label="Search reports"></label>'
+    . '<select id="rl-author" aria-label="Filter by author">' . $author_opts . '</select>'
+    . '</div>';
+
+  $out .= Form::openForm('repdel_form', 'index.php?modname=report&op=report_delete');
+  $out .= '<div class="rl-card">'
+    . '<div class="rl-bulk" id="rl-bulk"><span id="rl-bulk-count"></span><button type="submit" class="rb-btn rb-btn-sm js-bulk-delete"><i data-lucide="trash-2"></i>Delete selected</button></div>'
+    . '<table class="rl-table"><thead><tr>'
+    . '<th class="rl-check"><input type="checkbox" id="select_all_chkreport" aria-label="Select all" /></th>'
+    . '<th>Report</th><th class="rl-hide-sm">' . $e($lang->def('_TAB_REP_CREATOR')) . '</th><th class="rl-hide-sm">' . $e($lang->def('_CREATION_DATE')) . '</th><th class="rl-hide-sm">Last generated</th><th>Status</th><th>Public</th><th><span class="sr-only">Actions</span></th>'
+    . '</tr></thead><tbody>' . $body . '</tbody></table>'
+    . '<div class="rl-empty" id="rl-nomatch" hidden><h3>No report matches your search</h3></div>'
+    . '</div>';
+  $out .= Form::closeForm();
+
+  $ajax = Tangerine365\lib\Get::rel_path('lms') . '/ajax.adm_server.php?mn=report&plf=lms';
+  $sig = Util::getSignature();
+  $out .= <<<HTML
+<script>
+(function () {
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.rl-table tbody tr'));
+  var search = document.getElementById('rl-search'), author = document.getElementById('rl-author');
+  function filter() {
+    var q = search.value.trim().toLowerCase(), a = author.value, shown = 0;
+    rows.forEach(function (r) { var ok = (!q || r.dataset.search.indexOf(q) > -1) && (!a || r.dataset.author === a); r.hidden = !ok; shown += ok ? 1 : 0; });
+    document.getElementById('rl-nomatch').hidden = shown > 0;
+  }
+  search.addEventListener('input', filter); author.addEventListener('change', filter);
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.chkreport')), all = document.getElementById('select_all_chkreport');
+  function bulk() { var n = boxes.filter(function (b) { return b.checked; }).length; document.getElementById('rl-bulk').classList.toggle('is-on', n > 0); document.getElementById('rl-bulk-count').textContent = n + (n === 1 ? ' report selected' : ' reports selected'); }
+  all.addEventListener('change', function () { boxes.forEach(function (b) { if (!b.closest('tr').hidden) { b.checked = all.checked; } }); bulk(); });
+  boxes.forEach(function (b) { b.addEventListener('change', bulk); });
+  document.querySelector('.js-bulk-delete').addEventListener('click', function (ev) { if (!confirm('Delete the selected reports? This cannot be undone.')) { ev.preventDefault(); } });
+  document.querySelectorAll('.js-delete').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!confirm('Delete "' + btn.dataset.name + '"? This cannot be undone.')) { return; }
+      boxes.forEach(function (b) { b.checked = b.value === btn.dataset.id; });
+      document.getElementById('repdel_form').submit();
     });
   });
-  </script>';
-  require_once _base_ . '/lib/lib.dialog.php';
-  setupHrefDialogBox('a[href*=delete]');
+  document.querySelectorAll('.js-generate').forEach(function (a) {
+    a.addEventListener('click', function () { a.classList.add('is-busy'); var chip = a.closest('tr').querySelector('.rl-chip'); chip.className = 'rl-chip is-busy'; chip.innerHTML = 'Generating…'; });
+  });
+  document.querySelectorAll('.js-public').forEach(function (box) {
+    box.addEventListener('change', function () {
+      box.disabled = true;
+      var body = new URLSearchParams({ op: 'public_rep', id: box.dataset.id, val: box.checked ? 1 : 0, authentic_request: '$sig' });
+      fetch('$ajax', { method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j || !j.success) { throw new Error(); } })
+        .catch(function () { box.checked = !box.checked; alert('The change could not be saved. Please try again.'); })
+        .then(function () { box.disabled = false; });
+    });
+  });
+  document.addEventListener('click', function (ev) { document.querySelectorAll('.rl-menu[open]').forEach(function (m) { if (!m.contains(ev.target)) { m.removeAttribute('open'); } }); });
+})();
+</script>
+HTML;
 
-  return $output;
+  return $out . '</div>';
 }
 
 //step functions
-
-/**
- * The header of a report page. The pages before it are links; the page itself is the last crumb, so the crumb before it (the report list) is a link too.
- * the getTitleArea call would leave the report list as the current crumb, with no link back to it.
- */
-function reportTitleArea($text, $image = '')
-{
-  if (!is_array($text)) {
-    $text = [$text];
-  }
-
-  $last_key = array_key_last($text);
-  $title = $text[$last_key] ?? '';
-
-  $breadcrumbs = [];
-  foreach ($text as $link => $label) {
-    if ($link === $last_key) {
-      continue;
-    }
-    $breadcrumbs[] = ['label' => $label, 'url' => is_int($link) ? null : $link];
-  }
-  $breadcrumbs[] = ['label' => $title];
-
-  return getContentHeader($title, $breadcrumbs);
-}
 
 function reportlist()
 {
   checkPerm('view', true);
 
-  require_once _lms_ . '/admin/modules/report/class.report.php'; //reportbox class
   require_once _lms_ . '/admin/modules/report/report_schedule.php';
+  require_once _lms_ . '/admin/modules/report/report_ui.php';
   require_once _base_ . '/lib/lib.form.php';
   require_once _lms_ . '/lib/lib.report.php';
 
-  if ($action = Tangerine365\lib\Get::req('action', DOTY_STRING, false)) {
-    switch ($action) {
-      case 'sched_rem':
-        report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
-
-        break;
-    }
+  if (Tangerine365\lib\Get::req('action', DOTY_STRING, false) === 'sched_rem') {
+    checkSchedule(Tangerine365\lib\Get::req('id_sched', DOTY_INT, 0), true);
+    report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
   }
 
   //queue pending reports
@@ -610,39 +347,32 @@ function reportlist()
   unload_filter(true);
 
   $lang = Tangerine365Language::createInstance('report');
+  $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+  $can_create = checkPerm('mod', true) || $user->getUserLevelId($user->getIdst()) == ADMIN_GROUP_GODADMIN;
 
-  $error = Tangerine365\lib\Get::req('err', DOTY_STRING, false);
-  switch ($error) {
-    case 'plugin':
-      cout(getErrorUi($lang->def('_ERROR_NOTEXISTS')));
-
-      break;
-  }
-
-  cout(getContentHeader($lang->def('_REPORT'), [['label' => $lang->def('_REPORT')]]));
+  report_ui_assets();
+  cout(getContentHeader(
+    $lang->def('_REPORT'),
+    [['label' => $lang->def('_REPORT')]],
+    'Build, generate and download reports on your learners and courses.',
+    $can_create ? [['label' => 'New report', 'url' => 'index.php?modname=report&amp;op=report_category', 'class' => 'rb-btn rb-btn-primary', 'icon' => '<i data-lucide="plus"></i>']] : []
+  ));
   cout('<div id="report_list" class="std_block rpt-list">');
-  //cout(get_report_steplist($step_index));
 
-  switch (Tangerine365\lib\Get::req('saverep', DOTY_STRING, false)) {
-    case 'true':
-      cout(getResultUi($lang->def('_SAVE_REPORT_OK')));
-      break;
-    case 'false':
-      cout(getErrorUi($lang->def('_SAVE_REPORT_FAIL')));
-      break;
+  $flash = [
+    'saverep' => ['true' => [true, $lang->def('_SAVE_REPORT_OK')], 'false' => [false, $lang->def('_SAVE_REPORT_FAIL')]],
+    'modrep' => ['true' => [true, $lang->def('_OPERATION_SUCCESSFUL')], 'false' => [false, $lang->def('_MOD_REPORT_FAIL')]],
+    'err' => ['plugin' => [false, $lang->def('_ERROR_NOTEXISTS')], 'nofile' => [false, 'That file is no longer available. Generate the report again to download it.']],
+  ];
+  foreach ($flash as $param => $messages) {
+    $value = Tangerine365\lib\Get::req($param, DOTY_STRING, false);
+    if (isset($messages[$value])) {
+      [$ok, $text] = $messages[$value];
+      cout('<div class="rl-flash">' . ($ok ? getResultUi($text) : getErrorUi($text)) . '</div>');
+    }
   }
 
-  switch (Tangerine365\lib\Get::req('modrep', DOTY_STRING, false)) {
-    case 'true':
-      cout(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
-      break;
-    case 'false':
-      cout(getErrorUi($lang->def('_MOD_REPORT_FAIL')));
-      break;
-  }
-
-  cout(get_report_table('index.php?modname=report&op=report_open_filter'));
-
+  cout(get_report_table());
   cout('</div>', 'content'); //std_block div
 }
 
@@ -650,121 +380,120 @@ function report_category()
 {
   checkPerm('mod', true);
 
-  require_once _lms_ . '/admin/modules/report/class.report.php'; //reportbox class
+  require_once _lms_ . '/admin/modules/report/report_ui.php';
   require_once _lms_ . '/lib/lib.report.php';
-  //require_once('report_categories.php');
+
+  // what was typed before, when the user comes back to this step
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+  $prev = (array) $session->get(_REPORT_SESSION);
   unload_filter(true);
   load_categories();
 
   $lang = Tangerine365Language::createInstance('report');
+  $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8', false);
+  $catalog = report_ui_catalog();
+  $enabled = array_keys($GLOBALS['report_categories']);
 
-  $step_index = 0;
-    // ====== AJAX handler for report types ======
-    if (isset($_GET['ajax']) && $_GET['ajax'] === 'radios') {
-      $id_report = sanitizeInt($_GET['id']);
-      if ($id_report) {
-        $obj_report = openreport($id_report);
-        $cols = $obj_report->get_columns_categories();
+  $name = Tangerine365\lib\Get::req('report_name', DOTY_STRING, $prev['report_name'] ?? '');
+  $emails = Tangerine365\lib\Get::req('recipient_emails', DOTY_STRING, $prev['recipient_emails'] ?? '');
+  $sel_cat = (int) Tangerine365\lib\Get::req('id_report', DOTY_INT, (int) ($prev['id_report'] ?? 0));
+  $sel_type = Tangerine365\lib\Get::req('columns_filter', DOTY_ALPHANUM, $prev['columns_filter_category'] ?? '');
+  $sel_aggr = $prev['rows_filter']['selection_type'] ?? 'users';
 
-        $options = ['' => $lang->def('_SELECT_REPORT_TYPE')];
-        foreach ($cols as $key => $value) {
-          $options[$key] = $lang->def($value);
-        }
-        echo Form::getDropDown(
-          $lang->def('_SELECT_REPORT_TYPE'),
-          'columns_filter',
-          'columns_filter',
-          $options
-        );
-        if($id_report == 5){
-          if ($obj_report->usestandardtitle_rows) {
-            cout($page_title . '<div class="std_block rpt-page">');
-          } else {
-            //this is used just to pass std title string to object functions, who may use it
-            $obj_report->page_title = $page_title;
-          }
+  $errors = [
+    'noname' => ['report_name', 'Give the report a name.'],
+    'nocategory' => ['category', 'Choose what the report is about.'],
+    'notype' => ['type', 'Choose the kind of report.'],
+    'emails' => ['recipient_emails', 'One of the email addresses is not valid.'],
+  ];
+  $err = Tangerine365\lib\Get::req('err', DOTY_ALPHANUM, '');
+  $err_field = $errors[$err][0] ?? '';
 
-          $obj_report->get_rows_filter();
+  cout(report_ui_header('New report', 1, 'Name your report and choose what it should show.') . '<div class="std_block rb">');
+  if (isset($errors[$err])) {
+    cout('<div class="rb-error-box" role="alert">' . $errors[$err][1] . '</div>');
+  }
 
-          if ($obj_report->usestandardtitle_rows) {
-            cout('</div>'); //close title area
-          }
-        }
+  $cats = '';
+  $types = '';
+  foreach ($catalog as $id => $cat) {
+    if (!in_array($id, $enabled) || ($id == 5 && !isSpecialUser())) {
+      continue;
+    }
+    $cats .= '<label class="rb-choice"><input type="radio" name="id_report" value="' . $id . '"' . ($sel_cat === $id ? ' checked' : '') . ' required>'
+      . '<span class="rb-choice-icon"><i data-lucide="' . $cat['icon'] . '"></i></span>'
+      . '<span><strong>' . $cat['label'] . '</strong><span class="rb-choice-desc">' . $cat['desc'] . '</span></span></label>';
 
+    $types .= '<div class="rb-types" data-cat="' . $id . '"' . ($sel_cat === $id ? '' : ' hidden') . '><fieldset class="rb-choices">';
+    foreach ($cat['types'] as $key => [$label, $desc, $icon]) {
+      if ($id == 2 && in_array($key, ['delay', 'communications', 'games'], true) && !isSpecialUser()) {
+        continue; // the user report offers these to special users only
       }
-        exit;
+      $types .= '<label class="rb-choice"><input type="radio" name="columns_filter" value="' . $e($key) . '"' . ($sel_cat === $id && $sel_type === $key ? ' checked' : '') . ($sel_cat === $id ? '' : ' disabled') . ' required>'
+        . '<span class="rb-choice-icon"><i data-lucide="' . $icon . '"></i></span>'
+        . '<span><strong>' . $label . '</strong><span class="rb-choice-desc">' . $desc . '</span></span></label>';
     }
-
-    // ====== Main form ======
-    cout(reportTitleArea([
-        'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-        $lang->def('_NEW'),
-    ], 'report') . '<div class="std_block rpt-page">');
-
-    $error = Tangerine365\lib\Get::req('err', DOTY_STRING, false);
-    if ($error === 'noname') {
-        cout(getErrorUi($lang->def('_ERROR_NONAME')));
+    $types .= '</fieldset>';
+    if ($id == 5) {
+      $types .= '<div class="rb-aggr"><p class="rb-sub">Aggregate on</p><fieldset class="rb-choices">';
+      foreach (['users' => ['Users', 'Pick individual users.', 'user-round'], 'groups' => ['Groups', 'Pick groups, org chart nodes or roles.', 'users-round']] as $key => [$label, $desc, $icon]) {
+        $types .= '<label class="rb-choice"><input type="radio" name="selection_type" value="' . $key . '"' . ($sel_aggr === $key ? ' checked' : '') . ($sel_cat === $id ? '' : ' disabled') . '>'
+          . '<span class="rb-choice-icon"><i data-lucide="' . $icon . '"></i></span>'
+          . '<span><strong>' . $label . '</strong><span class="rb-choice-desc">' . $desc . '</span></span></label>';
+      }
+      $types .= '</fieldset></div>';
     }
-    if ($error === 'nocategory') {
-        cout(getErrorUi('Please select report category'));
-    }
-    if ($error === 'notype') {
-        cout(getErrorUi('Please select report type'));
-    }
+    $types .= '</div>';
+  }
 
-    $temp = [];
-    $temp[''] = 'Please Select Report Category';
-    foreach ($GLOBALS['report_categories'] as $key => $value) {
-        if ($value == 'aggregate_report' && !isSpecialUser()) {
-            continue;
-        }
-        $temp[$key] = $lang->def($value);
-    }
+  cout(
+    Form::openForm('repcat_form', 'index.php?modname=report&op=report_rows_filter')
+    . Form::getHidden('set_category', 'set_category', 1)
+    . '<section class="rb-card"><h2>Details</h2><p class="rb-hint">The name is how you will find the report in the list.</p><div class="rb-fields">'
+    . '<div class="rb-field' . ($err_field === 'report_name' ? ' has-error' : '') . '"><label for="report_name">Report name</label>'
+    . '<input type="text" id="report_name" name="report_name" maxlength="200" required placeholder="e.g. Q4 compliance training progress" value="' . $e($name) . '"></div>'
+    . '<div class="rb-field' . ($err_field === 'recipient_emails' ? ' has-error' : '') . '"><label for="recipient_emails">Email the files to <small>(optional)</small></label>'
+    . '<input type="text" id="recipient_emails" name="recipient_emails" maxlength="2000" placeholder="name@company.com, other@company.com" value="' . $e($emails) . '">'
+    . '<p class="rb-help">You always get an email when the report is ready. Separate extra addresses with commas.</p></div>'
+    . '</div></section>'
+    . '<section class="rb-card"><h2>What do you want to report on?</h2><p class="rb-hint">Each kind of report has its own set of columns and filters.</p>'
+    . '<fieldset class="rb-choices rb-cats">' . $cats . '</fieldset></section>'
+    . '<section class="rb-card" id="rb-type-card"' . ($sel_cat ? '' : ' hidden') . '><h2>Which report?</h2><p class="rb-hint">You choose the exact columns in step 3.</p>' . $types . '</section>'
+    . '<div class="rb-footer"><a class="rb-btn" href="index.php?modname=report&amp;op=reportlist">' . $lang->def('_UNDO') . '</a><span class="rb-spacer"></span>'
+    . '<span class="rb-summary" id="rb-summary"></span>'
+    . '<button type="submit" class="rb-btn rb-btn-primary" name="cat_forward" value="1">Continue <i data-lucide="arrow-right"></i></button></div>'
+    . Form::closeForm()
+  );
 
-    cout(
-      // Form::openForm('choose_category_form', 'index.php?modname=report&op=report_columns_filter&of_platform=lms').
-        Form::openForm('repcat_form', 'index.php?modname=report&op=report_rows_filter') .
-        Form::getHidden('set_category', 'set_category', 1) .
-        Form::getTextField('Report Name', 'report_name', 'report_name', '200') .
-        Form::getTextField('Recipient Email(s)', 'recipient_emails', 'recipient_emails', '2000', '', '',' <span  style="color:red"> * </span> separate multiple emails with commas') .
-        Form::getDropDown($lang->def('_SELECT_REPORT_CATEGORY'), 'id_report', 'id_report', $temp) .
-
-        // Placeholder div for dynamic report type dropdown
-        '<div id="report_type_container"></div>' .
-
-        // JS to fetch report types dynamically
-        '<script>
-        document.addEventListener("DOMContentLoaded", function() {
-        const reportNameInput = document.getElementById("report_name");
-        if (reportNameInput) {
-            reportNameInput.setAttribute("placeholder", "Name Your Report");
-        }
+  cout(<<<'HTML'
+<script>
+(function () {
+  var form = document.getElementById('repcat_form'), card = document.getElementById('rb-type-card'), summary = document.getElementById('rb-summary');
+  function text(input) { var s = input && input.closest('.rb-choice').querySelector('strong'); return s ? s.textContent : ''; }
+  function sync() {
+    var cat = form.querySelector('input[name=id_report]:checked');
+    card.hidden = !cat;
+    form.querySelectorAll('.rb-types').forEach(function (group) {
+      var on = cat && group.dataset.cat === cat.value;
+      group.hidden = !on;
+      group.querySelectorAll('input').forEach(function (i) { i.disabled = !on; });
     });
-        document.getElementById("id_report").addEventListener("change", function() {
-            const id = this.value;
-            const container = document.getElementById("report_type_container");
-            container.innerHTML = ""; // clear previous dropdown
-
-            if (!id) return;
-
-            fetch("index.php?modname=report&op=report_category&ajax=radios&id=" + id)
-                .then(res => res.text())
-                .then(html => {
-                    container.innerHTML = html; // insert new dropdown
-                });
-        });
-        </script>' .
-
-        Form::openButtonSpace() .
-                // Form::getButton('sel_rep_columns_button', false, $lang->def('_CONFIRM'), false, '', true, true) .
-        Form::getButton('cat_forward', 'cat_forward', $lang->def('_NEXT')) .
-        Form::getButton('cat_undo', 'cat_undo', $lang->def('_UNDO')) .
-        Form::closeButtonSpace() .
-        Form::closeForm(),
-        'content'
-    );
-
-    cout('</div>', 'content');
+    var type = form.querySelector('input[name=columns_filter]:checked:not(:disabled)');
+    summary.textContent = cat ? text(cat) + (type ? ' · ' + text(type) : '') : '';
+  }
+  form.addEventListener('change', sync);
+  form.addEventListener('submit', function (ev) {
+    var emails = document.getElementById('recipient_emails'), bad = emails.value.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); });
+    emails.setCustomValidity(bad.length ? 'Check this address: ' + bad[0] : '');
+    if (!form.reportValidity()) { ev.preventDefault(); }
+  });
+  document.getElementById('recipient_emails').addEventListener('input', function () { this.setCustomValidity(''); });
+  sync();
+})();
+</script>
+HTML
+  , 'content');
+  cout('</div>', 'content');
 }
 
 function report_rows_filter()
@@ -780,18 +509,41 @@ function report_rows_filter()
   $reportTempData = $session->get(_REPORT_SESSION);
 
   if (Tangerine365\lib\Get::req('set_category', DOTY_INT, 0) == 1) {
-    if (Tangerine365\lib\Get::req('report_name', DOTY_STRING, '') == '') {
-      Util::jump_to('index.php?modname=report&op=report_category&err=noname');
+    // kept first, so that the form shows them again when something is missing
+    $reportTempData = [
+      'id_report' => Tangerine365\lib\Get::req('id_report', DOTY_INT, 0) ?: false,
+      'report_name' => trim((string) Tangerine365\lib\Get::req('report_name', DOTY_STRING, '')),
+      'recipient_emails' => trim((string) Tangerine365\lib\Get::req('recipient_emails', DOTY_STRING, '')),
+      'columns_filter_category' => Tangerine365\lib\Get::req('columns_filter', DOTY_ALPHANUM, ''),
+      'rows_filter' => ['selection_type' => Tangerine365\lib\Get::req('selection_type', DOTY_ALPHANUM, 'users')],
+    ];
+    $session->set(_REPORT_SESSION, $reportTempData);
+    $session->save();
+
+    require_once __DIR__ . '/report_ui.php';
+    $catalog = report_ui_catalog();
+    $err = '';
+    if ($reportTempData['report_name'] === '') {
+      $err = 'noname';
+    } elseif (!isset($catalog[$reportTempData['id_report']])) {
+      $err = 'nocategory';
+    } elseif (!isset($catalog[$reportTempData['id_report']]['types'][$reportTempData['columns_filter_category']])) {
+      $err = 'notype';
+    } else {
+      foreach (explode(',', $reportTempData['recipient_emails']) as $email) {
+        if (trim($email) !== '' && !filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
+          $err = 'emails';
+        }
+      }
     }
-    if (Tangerine365\lib\Get::req('id_report', DOTY_STRING, '') == '') {
-      Util::jump_to('index.php?modname=report&op=report_category&err=nocategory');
+    if ($err !== '') {
+      Util::jump_to('index.php?modname=report&op=report_category&err=' . $err);
     }
-    if (Tangerine365\lib\Get::req('columns_filter', DOTY_STRING, '') == '') {
-      Util::jump_to('index.php?modname=report&op=report_category&err=notype');
+    // the rows filter of a user or course report starts from its defaults
+    unset($reportTempData['rows_filter']);
+    if ((int) $reportTempData['id_report'] === 5) {
+      $reportTempData['rows_filter'] = ['selection_type' => Tangerine365\lib\Get::req('selection_type', DOTY_ALPHANUM, 'users')];
     }
-    $reportTempData['id_report'] = Tangerine365\lib\Get::req('id_report', DOTY_ALPHANUM, false);
-    $reportTempData['report_name'] = Tangerine365\lib\Get::req('report_name', DOTY_STRING, false);
-    $reportTempData['recipient_emails'] = Tangerine365\lib\Get::req('recipient_emails', DOTY_STRING, false);
     $session->set(_REPORT_SESSION, $reportTempData);
     $session->save();
   }
@@ -829,15 +581,12 @@ function report_rows_filter()
     return Util::jump_to('index.php?r=adm/userselector/show&instance=reportuser&id=' . $obj_report->id_report . $tabFilters);
   }
 
-  $page_title = reportTitleArea([
-    'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-    'index.php?modname=report&amp;op=report_category&of_platform=lms' => $lang->def('_NEW'),
-    $lang->def('_REPORT_SEL_ROWS'),
-  ], 'report')
+  require_once __DIR__ . '/report_ui.php';
+  $page_title = report_ui_header(report_ui_step_title($reportTempData), 2, 'Choose what the report covers.', false, [['label' => 'Back', 'url' => 'index.php?modname=report&amp;op=report_category', 'class' => 'rb-btn', 'icon' => '<i data-lucide="arrow-left"></i>']])
     . '<div class="std_block rpt-page">';
 
   if ($obj_report->usestandardtitle_rows) {
-    cout($page_title . '<div class="std_block rpt-page">');
+    cout($page_title);
   } else {
     //this is used just to pass std title string to object functions, who may use it
     $obj_report->page_title = $page_title;
@@ -848,36 +597,6 @@ function report_rows_filter()
   if ($obj_report->usestandardtitle_rows) {
     cout('</div>'); //close title area
   }
-}
-
-function report_sel_columns()
-{
-  checkPerm('mod', true);
-
-  require_once _base_ . '/lib/lib.form.php';
-
-  $lang = Tangerine365Language::createInstance('report');
-  $obj_report = openreport();
-  $temp = $obj_report->get_columns_categories();
-
-  cout(reportTitleArea([
-    'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-    'index.php?modname=report&amp;op=report_category&of_platform=lms' => $lang->def('_NEW'), //$obj_report->report_name,
-    'index.php?modname=report&amp;op=report_rows_filter' => $lang->def('_REPORT_SEL_ROWS'),
-    $lang->def('_REPORT_SEL_COLUMNS'),
-  ])
-    . '<div class="std_block rpt-page">'
-    . Form::openForm('choose_category_form', 'index.php?modname=report&op=report_columns_filter&of_platform=lms'), 'content');
-  $i = 1;
-  foreach ($temp as $key => $value) {
-    cout(Form::getRadio($i . ') ' . $value, 'sel_columns_' . $key, 'columns_filter', $key, ($i == 1)), 'content');
-    ++$i;
-  }
-  cout(Form::openButtonSpace() .
-    Form::getButton('sel_rep_columns_button', false, $lang->def('_CONFIRM'), false, '', true, true) .
-    Form::closeButtonSpace() .
-    Form::closeForm() .
-    '</div>', 'content');
 }
 
 function report_columns_filter()
@@ -901,13 +620,11 @@ function report_columns_filter()
 
 
 
-  //page title: the breadcrumbs of the steps before, the title and a back button to the row filters
-  require_once __DIR__ . '/report_columns_design.php';
-  $page_title = report_columns_header($lang, [
-    ['label' => $lang->def('_REPORT'), 'url' => 'index.php?modname=report&amp;op=reportlist'],
-    ['label' => $lang->def('_NEW'), 'url' => 'index.php?modname=report&amp;op=report_category'],
-    ['label' => $lang->def('_REPORT_SEL_ROWS'), 'url' => 'index.php?modname=report&amp;op=report_rows_filter'],
-  ], 'index.php?modname=report&amp;op=report_rows_filter')
+  //page title: the steps, and a button back to the selection
+  require_once __DIR__ . '/report_ui.php';
+  $page_title = report_ui_header(report_ui_step_title($reportTempData), 3, 'Pick the columns, filters and order of your report.', false, [
+    ['label' => 'Back', 'url' => report_ui_selection_url($reportTempData), 'class' => 'rb-btn', 'icon' => '<i data-lucide="arrow-left"></i>'],
+  ])
     . '<div class="std_block rpt-page">';
   //.  	getBackUi($obj_report->back_url, $lang->def('_BACK'), 'content');
 
@@ -931,9 +648,8 @@ function report_columns_filter()
       Form::openButtonSpace()
         . Form::getBreakRow()
        // . Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
-        . Form::getButton('ok_filter', 'import_filter', 'Save and Generate')
-        //. Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW', 'report'))
-        . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO', 'report'))
+        . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO', 'report'), 'rb-btn')
+        . Form::getButton('ok_filter', 'import_filter', 'Save and generate report', 'rb-btn rb-btn-primary')
         . Form::closeButtonSpace()
         . Form::closeForm()
     );
@@ -943,6 +659,7 @@ function report_columns_filter()
   // the new look of the columns step (it reshapes the form of the report class; nothing happens on a step that has no columns to tick)
   require_once __DIR__ . '/report_columns_design.php';
   cout(report_columns_design($lang));
+  cout(report_ui_columns_script());
 }
 
 function report_save_filter()
@@ -960,22 +677,24 @@ function report_save_filter()
     Util::jump_to('index.php?modname=report&op=show_results&nosave=1' . ($idrep ? '&modid=' . $idrep : ''));
   }
 
-  if ($session->get('report_update') !== null || $idrep) {
+  if ($idrep) {
+    require_once _lms_ . '/lib/lib.report.php';
+    checkReport($idrep, true);
     $save_ok = report_update($idrep, $report_name, $reportTempData);
-    report_queue_update($idrep, ['report_status' => 'pending']);
-    if ($show) {
-      Util::jump_to('index.php?modname=report&op=show_results&idrep=' . $idrep);
-    } else {
-      Util::jump_to('index.php?modname=report&op=reportlist&modrep=' . ($save_ok ? 'true' : 'false'));
-    }
+    $id = (int) $idrep;
   } else {
     $save_ok = report_save($report_id, $report_name, $reportTempData);
-    if ($show) {
-      Util::jump_to('index.php?modname=report&op=show_results&idrep=' . $save_ok);
-    } else {
-      Util::jump_to('index.php?modname=report&op=reportlist&saverep=' . ($save_ok ? 'true' : 'false'));
-    }
+    $id = (int) $save_ok;
   }
+  if (!$save_ok || !$id) {
+    Util::jump_to('index.php?modname=report&op=reportlist&' . ($idrep ? 'modrep' : 'saverep') . '=false');
+  }
+
+  // the files are built now; when that is not possible the scheduler builds them
+  require_once _lms_ . '/lib/lib.reportqueue.php';
+  $ready = report_generate_now($id);
+  unload_filter(true);
+  Util::jump_to('index.php?modname=report&op=show_results&idrep=' . $id . '&gen=' . ($ready ? 'ok' : 'queued'));
 }
 
 function setup_report_js()
@@ -1035,7 +754,7 @@ function report_show_results($idrep = false)
     checkReport($idrep);
     /// find main class report filename and report info
     $query_report = "
-		SELECT r.class_name, r.file_name, r.report_name, f.filter_name, f.filter_data, f.author
+		SELECT r.class_name, r.file_name, r.report_name, f.filter_name, f.filter_data, f.author, f.tenant_id
 		FROM %lms_report AS r
 			JOIN %lms_report_filter AS f
 			ON ( r.id_report = f.id_report )
@@ -1049,7 +768,7 @@ function report_show_results($idrep = false)
     }
 
     // create the report object
-    list($class_name, $file_name, $report_name, $filter_name, $filter_data, $author) = sql_fetch_row($re_report);
+    list($class_name, $file_name, $report_name, $filter_name, $filter_data, $author, $report_tenant) = sql_fetch_row($re_report);
     //when file name set use old style
     if ($file_name) {
       require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $file_name);
@@ -1068,9 +787,18 @@ function report_show_results($idrep = false)
   }
 
   $data = _decode($filter_data);
+  // the engines keep their queries to this tenant's users and courses (as the scheduler does)
+  // (0 on a cloud instance's main site: its own users and courses, not the tenants')
+  $report_tenant = !empty($report_tenant) ? (int) $report_tenant : (isCloudInstance() ? (isTenantInstance() ? (int) getCurrentTenantId() : 0) : null);
+  if (is_array($data) && $report_tenant !== null) {
+    $data['tenant_id'] = $report_tenant;
+  }
+
+  require_once _lms_ . '/admin/modules/report/report_tableprinter.php';
+  ReportTablePrinter::$title = (string) $filter_name;
 
   if ($download != false) {
-    $export_filename = 'report_' . $filter_name . '_' . date('d_m_Y');
+    $export_filename = 'report_' . preg_replace('/[^A-Za-z0-9_-]+/', '_', html_entity_decode((string) $filter_name, ENT_QUOTES, 'UTF-8')) . '_' . date('Y-m-d');
     if (in_array($download, ['htm', 'csv', 'xls'], true)) {
       require_once _lms_ . '/lib/lib.report.php';
       report_audit_event('Report Export', 'Report exported', 'report.exported', 'report', $idrep ?: null, $filter_name, true, ['Format' => strtoupper($download === 'htm' ? 'html' : $download), 'Report Type' => $class_name ?? '']);
@@ -1080,42 +808,108 @@ function report_show_results($idrep = false)
         sendStrAsFile($obj_report->getHTML($data['columns_filter_category'], $data), $export_filename . '.html');
         break;
       case 'csv':
-        sendStrAsFile($obj_report->getCSV($data['columns_filter_category'], $data), $export_filename . '.csv');
+        sendStrAsFile("\xEF\xBB\xBF" . $obj_report->getCSV($data['columns_filter_category'], $data), $export_filename . '.csv');
         break;
       case 'xls':
-        sendStrAsFile($obj_report->getXLS($data['columns_filter_category'], $data), $export_filename . '.xls');
+        require_once _lms_ . '/lib/lib.xlsx.php';
+        sendStrAsFile(report_html_to_xlsx((string) $obj_report->getXLS($data['columns_filter_category'], $data), (string) $filter_name), $export_filename . '.xlsx');
         break;
     }
   }
 
-  cout(reportTitleArea([$start_url => $lang->def('_REPORT'), $filter_name], 'report')
-    . '<div class="std_block">'
-    . getBackUi($start_url, $lang->def('_BACK_TO_LIST'), 'content'));
+  require_once __DIR__ . '/report_ui.php';
+  $e = fn ($str) => htmlspecialchars((string) $str, ENT_QUOTES, 'UTF-8', false);
+  $queue = $idrep ? sql_fetch_assoc(sql_query('SELECT report_status, updated_at FROM %lms_report_queue WHERE report_id = ' . (int) $idrep)) : null;
+  [$st_label, $st_mod, $st_icon] = report_ui_status($queue['report_status'] ?? '');
+  $type = report_ui_type_label($data['id_report'] ?? ($reportTempData['id_report'] ?? 0), $data['columns_filter_category'] ?? '');
+  $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+  $can_edit = $idrep && (checkPerm('mod', true) || $user->getUserLevelId($user->getIdst()) == ADMIN_GROUP_GODADMIN);
+
+  $actions = [['label' => 'All reports', 'url' => $start_url, 'class' => 'rb-btn', 'icon' => '<i data-lucide="arrow-left"></i>']];
+  if ($can_edit) {
+    $actions[] = ['label' => 'Edit', 'url' => 'index.php?modname=report&amp;op=report_open_filter&amp;action=modify&amp;idrep=' . (int) $idrep, 'class' => 'rb-btn', 'icon' => '<i data-lucide="pencil"></i>'];
+  }
+  if ($idrep) {
+    $actions[] = ['label' => 'Regenerate files', 'url' => 'index.php?modname=report&amp;op=generate_report&amp;idrep=' . (int) $idrep, 'class' => 'rb-btn', 'icon' => '<i data-lucide="refresh-cw"></i>'];
+  }
+
+  report_ui_assets();
+  cout(getContentHeader($e($filter_name), [
+    ['label' => $lang->def('_REPORT'), 'url' => $start_url],
+    ['label' => $e($filter_name)],
+  ], $type ?: null, $actions));
+  cout('<div class="std_block rr">');
+
+  switch (Tangerine365\lib\Get::req('gen', DOTY_ALPHANUM, '')) {
+    case 'ok':
+      cout(getResultUi('Your report is ready. The files have also been emailed to you' . (!empty($data['recipient_emails']) ? ' and the recipients' : '') . '.'));
+      break;
+    case 'queued':
+      cout(getInfoUi('The report is saved. Its files are being prepared in the background; you will get an email when they are ready. Below is a live preview.'));
+      break;
+  }
+
+  if ($no_download <= 0) {
+    $export = $obj_report->jump_url;
+    cout('<section class="rr-card rr-summary">'
+      . '<dl>'
+      . '<div><dt>Report</dt><dd>' . $e($type ?: '—') . '</dd></div>'
+      . ($idrep ? '<div><dt>Files</dt><dd><span class="rl-chip is-' . $st_mod . '"><i data-lucide="' . $st_icon . '"></i>' . $st_label . '</span></dd></div>' : '')
+      . (!empty($queue['updated_at']) && ($queue['report_status'] ?? '') === 'completed' ? '<div><dt>Last generated</dt><dd>' . $e(Format::date($queue['updated_at'])) . '</dd></div>' : '')
+      . '</dl>'
+      . '<div class="rr-downloads">'
+      . '<a class="rb-btn rb-btn-primary" href="' . $export . '&amp;dl=xls"><i data-lucide="file-spreadsheet"></i>Excel</a>'
+      . '<a class="rb-btn" href="' . $export . '&amp;dl=csv"><i data-lucide="file-text"></i>CSV</a>'
+      . '<a class="rb-btn" href="' . $export . '&amp;dl=htm"><i data-lucide="file-code"></i>Web page</a>'
+      . '</div></section>');
+  }
 
   if ($nosave > 0) {
     $mod_id = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
-    cout('<br/>' . getBackUi('index.php?modname=report&op=report_save' . ($mod_id ? '&modid=' . $mod_id : ''), $lang->def('_SAVE_AND_BACK_TO_LIST')));
-  }
-  if ($no_download <= 0) {
-    cout('<p class="export_list">' .
-      '<a class="ico-action subs_htm" href="' . $obj_report->jump_url . '&amp;dl=htm"><i data-lucide="file-code" aria-hidden="true"></i><span>' . $lang->def('_EXPORT_HTML') . '</span></a>&nbsp;' .
-      '<a class="ico-action subs_csv" href="' . $obj_report->jump_url . '&amp;dl=csv"><i data-lucide="file-text" aria-hidden="true"></i><span>' . $lang->def('_EXPORT_CSV') . '</span></a>&nbsp;' .
-      '<a class="ico-action subs_xls" href="' . $obj_report->jump_url . '&amp;dl=xls"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span>' . $lang->def('_EXPORT_XLS') . '</span></a>' .
-      '</p>' .
-      //'<div class="nofloat"></div>'.
-      '<br/>');
+    cout(getBackUi('index.php?modname=report&op=report_save' . ($mod_id ? '&modid=' . $mod_id : ''), $lang->def('_SAVE_AND_BACK_TO_LIST')));
   }
 
-  // css -----------------------------------------------------------
   cout('<link href="' . getPathTemplate('lms') . 'style/report/style_report_user.css" rel="stylesheet" type="text/css" />' . "\n", 'page_head');
 
-  $query_update = "UPDATE %lms_report_filter SET views = views+1 WHERE id_filter = '" . $idrep . "'";
-  $re_update = sql_query($query_update);
+  if ($idrep) {
+    sql_query('UPDATE %lms_report_filter SET views = views+1 WHERE id_filter = ' . (int) $idrep);
+  }
 
-
+  cout('<section class="rr-card rr-body">');
   cout(Form::openForm('user_report_columns_courses', $obj_report->jump_url));
+  // the page is a preview: the first rows of each table; the files hold them all
+  ReportTablePrinter::$previewLimit = 100;
   cout($obj_report->show_results(is_array($data) ? $data['columns_filter_category'] : null, $data));
-  cout(Form::closeForm() . '</div>');
+  ReportTablePrinter::$previewLimit = 0;
+  cout(Form::closeForm() . '</section>');
+  // one scrollbar per direction: the page scrolls down; each wide table gets a sideways bar pinned to the bottom of the window
+  cout(<<<'HTML'
+<script>
+(function () {
+  // the "first 100 of N rows" notes go above the report, where they are seen first
+  var body = document.querySelector('.rr-body');
+  document.querySelectorAll('.rr-body .rr-preview-note').forEach(function (note, i) {
+    if (i === 0 && body) { var top = note.cloneNode(true); top.classList.add('is-top'); body.insertBefore(top, body.firstChild); }
+  });
+  document.querySelectorAll('.rr-body .rpt-scroll').forEach(function (box) {
+    var bar = document.createElement('div'), inner = document.createElement('div'), busy = false;
+    bar.className = 'rr-hscroll'; bar.setAttribute('aria-hidden', 'true'); bar.appendChild(inner);
+    var wrap = document.createElement('div'); // its own box, so each table's bar sticks only while that table is on screen
+    box.parentNode.insertBefore(wrap, box); wrap.appendChild(box); wrap.appendChild(bar);
+    function size() { inner.style.width = box.scrollWidth + 'px'; bar.hidden = box.scrollWidth <= box.clientWidth + 1; }
+    function sync(from, to) { if (busy) { return; } busy = true; to.scrollLeft = from.scrollLeft; requestAnimationFrame(function () { busy = false; }); }
+    bar.addEventListener('scroll', function () { sync(bar, box); });
+    box.addEventListener('scroll', function () { sync(box, bar); });
+    window.addEventListener('resize', size);
+    size();
+  });
+})();
+</script>
+HTML
+  );
+  // no table: say so plainly, with the way to change the filters
+  $edit = $can_edit ? '<p><a class="rb-btn" href="index.php?modname=report&amp;op=report_open_filter&amp;action=modify&amp;idrep=' . (int) $idrep . '"><i data-lucide="sliders-horizontal"></i>Change the filters</a></p>' : '';
+  cout('<script>(function () { var b = document.querySelector(".rr-body"); if (b && !b.querySelector("table")) { b.classList.add("is-empty"); b.insertAdjacentHTML("afterbegin", ' . json_encode('<div class="rl-empty"><i data-lucide="search-x"></i><h3>No records match this report</h3><p>Nobody or nothing in the selection matches the filters yet. Widen the selection or the filters and generate it again.</p>' . $edit . '</div>') . '); } })();</script></div>');
 }
 
 function report_open_filter()
@@ -1130,6 +924,7 @@ function report_open_filter()
 
     return false;
   }
+  checkReport($filter_id, $action !== 'open');
 
   switch ($action) {
     case 'schedule':
@@ -1180,6 +975,7 @@ function schedulelist()
   if ($action = Tangerine365\lib\Get::req('action', DOTY_STRING, false)) {
     switch ($action) {
       case 'sched_rem':
+        checkSchedule(Tangerine365\lib\Get::req('id_sched', DOTY_INT, 0), true);
         report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
 
         break;
@@ -1200,6 +996,7 @@ function schedulelist()
   $lang = Tangerine365Language::createInstance('report');
 
   $idrep = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
+  checkReport($idrep, true);
   cout(getContentHeader($lang->def('_SCHEDULE') . '"<b>' . getReportNameById($idrep) . '</b>"', [
     ['label' => $lang->def('_REPORT'), 'url' => 'index.php?modname=report&amp;op=reportlist'],
     ['label' => $lang->def('_SCHEDULE')],
@@ -1221,7 +1018,13 @@ function del_report(){
 
   $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
   $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
-  $selectedReports = $_POST['chkreport'];
+  $selectedReports = [];
+  foreach ((array) ($_POST['chkreport'] ?? []) as $id) {
+    $selectedReports[] = (int) $id;
+  }
+  foreach ($selectedReports as $id) {
+    checkReport($id, true); // only reports of this tenant the user may change
+  }
 
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
      $res = report_delete_filters($selectedReports);
@@ -1239,51 +1042,37 @@ function report_modify_name()
 {
   checkPerm('mod', true);
 
-  require_once _lms_ . '/admin/modules/report/class.report.php'; //reportbox class
+  require_once _lms_ . '/admin/modules/report/report_ui.php';
   require_once _lms_ . '/lib/lib.report.php';
-  //require_once('report_categories.php');
-  load_categories();
 
   $lang = Tangerine365Language::createInstance('report');
+  $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, 0);
+  checkReport($idrep, true);
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+  $data = (array) $session->get(_REPORT_SESSION);
+  $e = fn ($str) => htmlspecialchars((string) $str, ENT_QUOTES, 'UTF-8', false);
+  $name = getReportNameById($idrep);
 
-  $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
-  //if (!idrep) Util::jump_to(initial page ... )
-
-  $page_title = reportTitleArea([
-    'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-    $lang->def('_MOD'),
-  ], 'report'/*, $lang->def('_ALT_REPORT')*/);
-  cout($page_title . '<div class="std_block rpt-page">');
-
-  $info = get_update_info();
-  //if($info) cout( getInfoUi($info) );
-
-  $box = new ReportBox('report_modify_name');
-
-  $box->title = $lang->def('_MOD');
-  $box->description = false;
-
-  $box->body =
-    Form::openForm('repcat_form', 'index.php?modname=report&op=modify_rows&modid=' . $idrep) .
-    Form::getHidden('mod_name', 'mod_name', 1);
-
-  $box->body .= Form::getTextField(
-    $lang->def('_NAME'), //$label_name,
-    'report_name',
-    'report_name',
-    '200',
-    getReportNameById($idrep)
+  cout(report_ui_header($e($name), 1, report_ui_type_label($data['id_report'] ?? 0, $data['columns_filter_category'] ?? ''), true) . '<div class="std_block rb">');
+  if (Tangerine365\lib\Get::req('err', DOTY_ALPHANUM, '') === 'noname') {
+    cout('<div class="rb-error-box" role="alert">Give the report a name.</div>');
+  }
+  if (Tangerine365\lib\Get::req('err', DOTY_ALPHANUM, '') === 'emails') {
+    cout('<div class="rb-error-box" role="alert">One of the email addresses is not valid.</div>');
+  }
+  cout(
+    Form::openForm('repcat_form', 'index.php?modname=report&op=modify_rows&modid=' . $idrep)
+    . Form::getHidden('mod_name', 'mod_name', 1)
+    . '<section class="rb-card"><h2>Details</h2><p class="rb-hint">The kind of report cannot be changed; create a new report for another kind.</p><div class="rb-fields">'
+    . '<div class="rb-field"><label for="report_name">Report name</label><input type="text" id="report_name" name="report_name" maxlength="200" required value="' . $e($name) . '"></div>'
+    . '<div class="rb-field"><label for="recipient_emails">Email the files to <small>(optional)</small></label>'
+    . '<input type="text" id="recipient_emails" name="recipient_emails" maxlength="2000" placeholder="name@company.com, other@company.com" value="' . $e($data['recipient_emails'] ?? '') . '">'
+    . '<p class="rb-help">Separate addresses with commas.</p></div>'
+    . '</div></section>'
+    . '<div class="rb-footer"><a class="rb-btn" href="index.php?modname=report&amp;op=reportlist">' . $lang->def('_UNDO') . '</a><span class="rb-spacer"></span>'
+    . '<button type="submit" class="rb-btn rb-btn-primary">Continue <i data-lucide="arrow-right"></i></button></div>'
+    . Form::closeForm()
   );
-
-  $box->body .=
-    //Form::closeElementSpace().
-    Form::openButtonSpace() .
-    Form::getButton('', '', $lang->def('_NEXT')) .
-    Form::closeButtonSpace() .
-    Form::closeForm();
-
-  cout($box->get());
-
   cout('</div>', 'content');
 }
 
@@ -1297,11 +1086,22 @@ function report_modify_rows()
   $reportTempData = $session->get(_REPORT_SESSION);
 
   $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
+  require_once _lms_ . '/lib/lib.report.php';
+  checkReport($idrep, true);
 
   if (Tangerine365\lib\Get::req('mod_name', DOTY_INT, 0) == 1) {
-    $reportTempData['report_name'] = Tangerine365\lib\Get::req('report_name', DOTY_STRING, false);
+    $reportTempData['report_name'] = trim((string) Tangerine365\lib\Get::req('report_name', DOTY_STRING, ''));
+    $reportTempData['recipient_emails'] = trim((string) Tangerine365\lib\Get::req('recipient_emails', DOTY_STRING, ''));
     $session->set(_REPORT_SESSION, $reportTempData);
     $session->save();
+    if ($reportTempData['report_name'] === '') {
+      Util::jump_to('index.php?modname=report&op=modify_name&modid=' . $idrep . '&err=noname');
+    }
+    foreach (explode(',', $reportTempData['recipient_emails']) as $email) {
+      if (trim($email) !== '' && !filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
+        Util::jump_to('index.php?modname=report&op=modify_name&modid=' . $idrep . '&err=emails');
+      }
+    }
   }
 
   $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=$idrep"));
@@ -1321,18 +1121,13 @@ function report_modify_rows()
     return Util::jump_to('index.php?r=adm/userselector/show&showSelectAll=true&instance=reportuser&id=' . $obj_report->id_report . '_' . $idrep);
   }
 
-  $page_title = reportTitleArea([
-    'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-    'index.php?modname=report&op=modify_name&modid=' . $idrep => $lang->def('_MOD'),
-    $lang->def('_REPORT_MOD_ROWS'),
-  ], 'report')
-    . '<div class="std_block rpt-page">';
-
-  /*$info = get_update_info();
-    if($info) getInfoUi($info) );*/
+  require_once __DIR__ . '/report_ui.php';
+  $page_title = report_ui_header(report_ui_step_title($reportTempData), 2, 'Choose what the report covers.', true, [
+    ['label' => 'Back', 'url' => 'index.php?modname=report&amp;op=modify_name&amp;modid=' . $idrep, 'class' => 'rb-btn', 'icon' => '<i data-lucide="arrow-left"></i>'],
+  ]) . '<div class="std_block rpt-page">';
 
   if ($obj_report->usestandardtitle_rows) {
-    cout($page_title . '<div class="std_block rpt-page">'); //.getBackUi($obj_report->back_url, $lang->def('_BACK'), 'content'));
+    cout($page_title);
     $info = get_update_info();
     if ($info) {
       cout(getInfoUi($info));
@@ -1366,8 +1161,10 @@ function report_modify_columns()
   }
 
   $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
+  require_once _lms_ . '/lib/lib.report.php';
+  checkReport($idrep, true);
   $lang = Tangerine365Language::createInstance('report');
-  $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=$idrep"));
+  $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=" . (int) $idrep));
   if (!empty($row && isset($row['id_report']))) {
     $reportTempData['id_report'] = $row['id_report'];
     $session->set(_REPORT_SESSION, $reportTempData);
@@ -1388,13 +1185,10 @@ function report_modify_columns()
   }
 
   //page title
-  $page_title = reportTitleArea([
-    'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
-    'index.php?modname=report&op=modify_name&modid=' . $idrep => $lang->def('_MOD'),
-    'index.php?modname=report&op=modify_rows&modid=' . $idrep => $lang->def('_REPORT_MOD_ROWS'),
-    $lang->def('_REPORT_MOD_COLUMNS'),
-  ])
-    . '<div class="std_block rpt-page">';
+  require_once __DIR__ . '/report_ui.php';
+  $page_title = report_ui_header(report_ui_step_title($reportTempData), 3, 'Pick the columns, filters and order of your report.', true, [
+    ['label' => 'Back', 'url' => report_ui_selection_url($reportTempData, $idrep), 'class' => 'rb-btn', 'icon' => '<i data-lucide="arrow-left"></i>'],
+  ]) . '<div class="std_block rpt-page">';
 
   /*$info = get_update_info();
     if($info) cout( getInfoUi($info) );*/
@@ -1417,14 +1211,14 @@ function report_modify_columns()
     cout(
       Form::getBreakRow()
         //. Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
-        . Form::getButton('ok_filter', 'import_filter', 'Save and Generate')
-        //. Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW', 'report'))
-        . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO', 'report'), 'forma-button forma-button-v1')
+        . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO', 'report'), 'rb-btn')
+        . Form::getButton('ok_filter', 'import_filter', 'Save and generate report', 'rb-btn rb-btn-primary')
     );
     cout(Form::closeButtonSpace());
     // cout(Form::closeForm());
   }
   cout('</div>'); //close std_block div
+  cout(report_ui_columns_script());
 }
 
 function send_email($idrep)
@@ -1619,49 +1413,41 @@ function notify_report_creator($reportId){
     }
 }
 
-function download_report(){
+function download_report()
+{
   require_once _base_ . '/lib/lib.download.php';
+  require_once _lms_ . '/lib/lib.report.php';
+  require_once _lms_ . '/lib/lib.reportqueue.php';
 
-  $report_id = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
-  $downloadType = Tangerine365\lib\Get::req('dt', DOTY_STRING, false);
-  $report_store_folder = _files_ . '/common/report';
+  $report_id = Tangerine365\lib\Get::req('idrep', DOTY_INT, 0);
+  $downloadType = Tangerine365\lib\Get::req('dt', DOTY_ALPHANUM, '');
+  if (!$report_id || !in_array($downloadType, ['csv', 'xls', 'html'], true)) {
+    Util::jump_to('index.php?modname=report&op=reportlist');
+  }
+  checkReport($report_id);
 
-  if(empty($report_id) || empty($downloadType)){
-    reportlist();
-    return;
+  $folder = _files_ . '/common/report';
+  $file = function () use ($report_id, $downloadType, $folder) {
+    $row = sql_fetch_assoc(sql_query('SELECT report_status, file_path FROM %lms_report_queue WHERE report_id = ' . (int) $report_id));
+    $paths = ($row['report_status'] ?? '') === 'completed' && !empty($row['file_path']) ? unserialize($row['file_path'], ['allowed_classes' => false]) : [];
+    $name = is_array($paths) && !empty($paths[$downloadType]) ? basename($paths[$downloadType]) : '';
+
+    return $name !== '' && is_file($folder . '/' . $name) ? $name : '';
+  };
+
+  // the file may have been cleaned away: build it again rather than fail
+  $fileName = $file();
+  if ($fileName === '' && report_generate_now($report_id, false)) {
+    $fileName = $file();
+  }
+  if ($fileName === '') {
+    Util::jump_to('index.php?modname=report&op=reportlist&err=nofile');
   }
 
-  //fetch the report details
-  $query = "SELECT * FROM learning_report_queue WHERE report_id = $report_id";
-  $res = sql_query($query);
-  $report = sql_fetch_assoc($res);
-
-  if(!empty($report)){
-    $reportStatus = $report['report_status'];
-    $file_path = $report['file_path'];
-
-    if($reportStatus == 'completed' && !empty($file_path)){
-      $filePaths = unserialize($file_path, ['allowed_classes' => false]);
-      $fileName = $filePaths[$downloadType];
-      $filePath = $report_store_folder . '/' . $fileName;
-
-      if (file_exists($filePath)) {
-          require_once _lms_ . '/lib/lib.report.php';
-          report_audit_event('Report Download', 'Generated report file downloaded', 'report.downloaded', 'report', $report_id, getReportNameById($report_id), true, ['Format' => $downloadType, 'File' => $fileName]);
-          header('Content-Description: File Transfer');
-          header('Content-Type: application/octet-stream');
-          header('Content-Disposition: attachment; filename="' . $fileName . '"');
-          header('Content-Length: ' . filesize($filePath));
-          header('Cache-Control: no-cache, no-store, must-revalidate');
-          header('Pragma: no-cache');
-          header('Expires: 0');
-
-          // Output the file content
-          readfile($filePath);
-          exit;
-      }
-    }
-  }
+  report_audit_event('Report Download', 'Generated report file downloaded', 'report.downloaded', 'report', $report_id, getReportNameById($report_id), true, ['Format' => $downloadType, 'File' => $fileName]);
+  $niceName = trim(preg_replace('/[^A-Za-z0-9 _-]+/', '', html_entity_decode((string) getReportNameById($report_id), ENT_QUOTES, 'UTF-8'))) ?: 'report';
+  $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION)); // .xlsx now, .xls for files made before
+  sendFile('/common/report/', $fileName, $ext, $niceName . '_' . date('Y-m-d', filemtime($folder . '/' . $fileName)) . '.' . $ext);
 }
 
 // switch
@@ -1675,6 +1461,8 @@ function reportDispatch($op)
     case 'reportlist':
       if (isset($_GET['action']) && isset($_GET['idrep']) && $_GET['action'] == 'send_email') {
           $idRep = sanitizeInt($_GET['idrep']);
+        require_once _lms_ . '/lib/lib.report.php';
+        checkReport($idRep);
         send_email($idRep);
       }
       reportlist();
@@ -1754,17 +1542,15 @@ function reportDispatch($op)
       download_report();
       break;
     case 'generate_report':
-      $reportId = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
-      require_once _lms_ . '/lib/lib.report.php';
-      report_audit_event('Report Generation Request', 'Report generation requested', 'report.generation_requested', 'report', $reportId, getReportNameById($reportId));
-      report_queue_save($reportId,true);
-      break;
     case 'regenerate_report':
-        $reportId = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
-        $params = ['report_status' => 'pending'];
-        require_once _lms_ . '/lib/lib.report.php';
-        report_audit_event('Report Generation Request', 'Report regeneration requested', 'report.generation_requested', 'report', $reportId, getReportNameById($reportId));
-        report_queue_update($reportId, $params,true);
-        break;
+      // the files are built now; when that is not possible the scheduler picks the report up
+      $reportId = Tangerine365\lib\Get::req('idrep', DOTY_INT, 0);
+      require_once _lms_ . '/lib/lib.report.php';
+      checkReport($reportId);
+      report_audit_event('Report Generation Request', 'Report generation requested', 'report.generation_requested', 'report', $reportId, getReportNameById($reportId));
+      require_once _lms_ . '/lib/lib.reportqueue.php';
+      $ready = report_generate_now($reportId);
+      Util::jump_to('index.php?modname=report&op=show_results&idrep=' . $reportId . '&gen=' . ($ready ? 'ok' : 'queued'));
+      break;
   } // end switch
 }

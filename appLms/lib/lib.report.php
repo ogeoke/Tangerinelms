@@ -57,7 +57,8 @@ function report_save($report_id, $filter_name, &$filter_data, $is_public = false
         return false;
     } else {
         $row = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-        updateTenantIdAfterInsert('%lms_report_filter', $row[0], 'id_filter');
+        // the tenant of the site, also when a platform admin makes it there (updateTenantIdAfterInsert skips them)
+        report_set_tenant($row[0]);
         report_audit_event('Report Creation', 'Report created', 'report.created', 'report', $row[0], $filter_name, true, ['Report Type ID' => $report_id, 'Public' => $is_public ? 'Yes' : '']);
 
         return $row[0];
@@ -382,6 +383,7 @@ function getCommunicationsTable($selected = false)
     $query = 'SELECT c.id_comm, c.title, c.description, c.publish_date, c.type_of, id_resource, COUNT(ca.id_comm) as access_entity '
             . ' FROM %lms_communication AS c '
             . ' LEFT JOIN %lms_communication_access AS ca ON (c.id_comm = ca.id_comm)'
+            . ' WHERE 1 ' . getTenantQuery('%lms_communication', 'c') // this site's communications only
             . ' GROUP BY c.id_comm'
             . ' ORDER BY c.publish_date DESC, c.title ASC';
     $db = \Tangerine365\db\DbConn::getInstance();
@@ -436,6 +438,7 @@ function getGamesTable($selected = false)
             . ' c.type_of, id_resource, COUNT(ca.id_game) as access_entity '
             . ' FROM %lms_games AS c '
             . ' LEFT JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game)'
+            . ' WHERE 1 ' . getTenantQuery('%lms_games', 'c') // this site's contests only
             . ' GROUP BY c.id_game'
             . ' ORDER BY c.title';
     $db = \Tangerine365\db\DbConn::getInstance();
@@ -463,15 +466,66 @@ function getGamesTable($selected = false)
     return $table->getTable();
 }
 
-function checkReport($id_filter)
+/**
+ * Stops the request unless the current user may use this saved report:
+ * - it belongs to the current tenant (a tenant sees only its own reports; the main site only those of no tenant),
+ * - it is the user's own or shared (super admins see every report of their scope),
+ * - with $edit (edit, delete, share, schedule): the user may also change reports.
+ * Every page and call that takes a report id goes through here.
+ */
+function checkReport($id_filter, $edit = false)
 {
-    $qry = sql_query("SELECT r.id_report FROM %lms_report_filter rf JOIN %lms_report r ON rf.id_report = r.id_report WHERE id_filter=$id_filter");
+    $id = (int) $id_filter;
+    $row = $id > 0 ? sql_fetch_assoc(sql_query(
+        'SELECT rf.author, rf.is_public FROM %lms_report_filter rf JOIN %lms_report r ON rf.id_report = r.id_report'
+        . ' WHERE rf.id_filter = ' . $id . getTenantQuery('%lms_report_filter', 'rf')
+    )) : null;
 
-    if (sql_num_rows($qry) == 0) {
-        Util::jump_to('index.php?modname=report&op=reportlist&err=plugin');
+    if (empty($row)) {
+        // missing, or another tenant's: the same answer, so ids of other tenants cannot be probed
+        if (!defined('IS_AJAX') && empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+            Util::jump_to('index.php?modname=report&op=reportlist&err=plugin');
+        }
+        accessDenied();
+    }
+
+    if (!report_user_can($row, $edit)) {
+        accessDenied();
     }
 
     return true;
+}
+
+/** a schedule is reached through its report: the same rules as checkReport() */
+function checkSchedule($id_sched, $edit = false)
+{
+    $row = sql_fetch_row(sql_query('SELECT id_report_filter FROM %lms_report_schedule WHERE id_report_schedule = ' . (int) $id_sched));
+    checkReport($row ? (int) $row[0] : 0, $edit);
+
+    return true;
+}
+
+/** whether the current user may see ($edit: change) a report row holding author and is_public */
+function report_user_can(array $row, $edit = false): bool
+{
+    $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+    $me = (int) $user->getIdst();
+    $god = $user->getUserLevelId($me) == ADMIN_GROUP_GODADMIN;
+    $canMod = checkPerm('mod', true, 'report', 'lms');
+
+    if ($edit) {
+        return $god || $canMod;
+    }
+
+    return $god || (int) $row['author'] === $me || (int) $row['is_public'] === 1;
+}
+
+/** the tenant a new report belongs to: the tenant of the site it is made on (none on the main site) */
+function report_set_tenant($id_filter): void
+{
+    if (function_exists('isCloudInstance') && isCloudInstance() && isTenantInstance() && ($tenantId = getCurrentTenantId())) {
+        sql_query('UPDATE %lms_report_filter SET tenant_id = ' . (int) $tenantId . ' WHERE id_filter = ' . (int) $id_filter);
+    }
 }
 
 function report_delete_filters($id_filters) {

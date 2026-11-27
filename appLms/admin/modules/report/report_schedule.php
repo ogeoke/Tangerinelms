@@ -288,6 +288,8 @@ function modify_schedulation()
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     if ($id_sched = Tangerine365\lib\Get::req('id_sched', DOTY_INT, false)) {
+        require_once _lms_ . '/lib/lib.report.php';
+        checkSchedule($id_sched, true);
         $qry = 'SELECT * FROM ' . $GLOBALS['prefix_lms'] . "_report_schedule WHERE id_report_schedule=$id_sched";
         $row = sql_fetch_assoc(sql_query($qry));
 
@@ -322,6 +324,10 @@ function modify_schedulation()
 function schedule_report()
 {
     $idrep = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
+    require_once _lms_ . '/lib/lib.report.php';
+    if ($idrep) {
+        checkReport($idrep, true);
+    }
     $step = Tangerine365\lib\Get::req('next_step', DOTY_STRING, '');
     checkReport($idrep);
     if ($step == 'sched_setrecipients') {

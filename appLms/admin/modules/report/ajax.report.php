@@ -14,9 +14,10 @@
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    accessDenied();
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || !isAdmin()) {
+    accessDenied(); // the report tools are for administrators, as the report pages are
 }
+require_once _lms_ . '/lib/lib.report.php'; // checkReport(): every report id is checked against the tenant and the user
 
 function _encode(&$data)
 {
@@ -68,6 +69,7 @@ switch ($op) {
         ];
 
         $id_sched = Tangerine365\lib\Get::req('idsched', DOTY_INT, false);
+        checkSchedule($id_sched);
 
         if ($id_sched > 0) {
             $tables = [];
@@ -168,26 +170,12 @@ switch ($op) {
             //if query is ok, I got the inserted ID and I put in session, telling the system I'm using it
             $row = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
             require_once _lms_ . '/lib/lib.report.php';
+            report_set_tenant($row[0]);
             report_audit_event('Report Creation', 'Report created', 'report.created', 'report', $row[0], $name, true, ['Report Type ID' => $report['id_report'] ?? '']);
             $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             $session->set('report_saved', $row[0]);
             $session->save();
         }
-        $json = new Services_JSON();
-        aout($json->encode($output));
-     break;
-
-    case 'delete_filter':
-        $output = [];
-        $filter_id = Tangerine365\lib\Get::req('filter_id', DOTY_ALPHANUM, '');
-        require_once _lms_ . '/lib/lib.report.php';
-        $old_filter = sql_fetch_assoc(sql_query('SELECT filter_name FROM %lms_report_filter WHERE id_filter=' . (int) $filter_id)) ?: [];
-        if (sql_query("DELETE FROM %lms_report_filter WHERE id_filter=$filter_id")) {
-            $output['success'] = true;
-        } else {
-            $output['success'] = false;
-        }
-        report_audit_event('Report Deletion', 'Report deleted', 'report.deleted', 'report', $filter_id, $old_filter['filter_name'] ?? null, $output['success']);
         $json = new Services_JSON();
         aout($json->encode($output));
      break;
@@ -198,6 +186,7 @@ switch ($op) {
         $message = '';
         $id_sched = Tangerine365\lib\Get::req('id', DOTY_INT, false);
         $value = Tangerine365\lib\Get::req('val', DOTY_INT, -1);
+        checkSchedule($id_sched, true);
         if ($value >= 0 && $id_sched !== false) {
             $query = "UPDATE %lms_report_schedule SET enabled=$value " .
                 "WHERE id_report_schedule=$id_sched";
@@ -216,7 +205,9 @@ switch ($op) {
         $message = '';
         $id_rep = Tangerine365\lib\Get::req('id', DOTY_INT, false);
         $value = Tangerine365\lib\Get::req('val', DOTY_INT, -1);
+        checkReport($id_rep, true);
         if ($value >= 0 && $id_rep !== false) {
+            $value = $value ? 1 : 0;
             $query = "UPDATE %lms_report_filter SET is_public=$value " .
                 "WHERE id_filter=$id_rep";
             $success = sql_query($query);

@@ -48,8 +48,17 @@ class LoggerEvent
             }
             $this->logging = true;
             try {
+                // outside a web request (scheduler, cron, CLI) the logger's controller is not there: get_feature gives false
                 $controller = $pg::get_feature('alms', 'lmslogger');
+                if (!is_object($controller) || !method_exists($controller, 'createLog')) {
+                    error_log('[audit log] ' . ($eventData['action'] ?? 'event') . ': ' . strip_tags((string) ($eventData['details'] ?? '')));
+
+                    return;
+                }
                 $controller->createLog($eventData);
+            } catch (\Throwable $e) {
+                // writing the audit log must never break what is being logged
+                error_log('[audit log] could not record ' . ($eventData['action'] ?? 'event') . ': ' . $e->getMessage());
             } finally {
                 $this->logging = false;
             }

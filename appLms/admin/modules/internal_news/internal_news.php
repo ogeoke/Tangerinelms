@@ -116,7 +116,7 @@ function news()
         );
     }
 
-    $out->add(getTitleArea($lang->def('_NEWS'), 'news')
+    $out->add(getTitleArea(['Contents', $lang->def('_NEWS')])
         . '<div class="std_block">');
     if (isset($_GET['result'])) {
         switch ($_GET['result']) {
@@ -194,7 +194,7 @@ function editnews($load = false)
         'index.php?modname=internal_news&amp;op=news' => $lang->def('_NEWS'),
         ($load ? $lang->def('_MOD') : $lang->def('_NEW')),
     ];
-    $out->add(getTitleArea($page_title, 'news')
+    $out->add(getTitleArea(['Contents', 'index.php?modname=internal_news&op=news&of_platform=lms' => $lang->def('_NEWS'), $page_title])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=internal_news&amp;op=news', $lang->def('_BACK'))
 
@@ -290,7 +290,7 @@ function editviewer()
         Util::jump_to('index.php?modname=internal_news&amp;op=news&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
-    cout(getTitleArea($page_title, 'news')
+    cout(getTitleArea(['Contents', 'index.php?modname=internal_news&op=news&of_platform=lms' => $lang->def('_NEWS'), $page_title])
         . '<div class="std_block">');
     $user_select->addFormInfo(
         $form->getHidden('id_news', 'id_news', $id_news)
@@ -420,7 +420,7 @@ function delnews()
             $lang->def('_DEL'),
         ];
         $GLOBALS['page']->add(
-            getTitleArea($page_title, 'admin_news')
+            getTitleArea(['Contents', 'index.php?modname=internal_news&op=news&of_platform=lms' => $lang->def('_NEWS'), $page_title])
             . '<div class="std_block">'
             . $form->openForm('del_news', 'index.php?modname=internal_news&amp;op=delnews')
             . $form->getHidden('of_platform', 'of_platform', 'lms')

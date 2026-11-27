@@ -139,7 +139,7 @@ HTML;
             . '</div><br/>';
     }
 
-    cout(getTitleArea($lang->def('_MIDDLE_AREA'), 'middlearea')
+    cout(getTitleArea(['E-learning Configuration', $lang->def('_MIDDLE_AREA')])
         . '<div class="std_block">');
 
     cout('<h2>' . Lang::t('_MAN_MENU', 'menu') . '</h2>'

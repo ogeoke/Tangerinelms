@@ -4107,6 +4107,7 @@ class SubscriptionAlmsController extends AlmsController
     ];
 
     $page_title = [
+      'E-learning',
       'index.php?r=' . $this->link_course . '/show' => Lang::t('_COURSES', 'course'),
       Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name'],
     ];

@@ -1,7 +1,4 @@
-{{ Get_title({
-	'index.php?r=alms/communication/showCategories' : Lang_translate('_CATEGORY', 'communication'),
-	'':Lang_translate('_CATEGORIES', 'communication')
-},false) }}
+{{ Template_getContentHeader(Lang_translate('_CATEGORIES', 'communication'), [{'label': 'Contents'}, {'label': 'Manage Communications'}, {'label': Lang_translate('_CATEGORIES', 'communication')}]) }}
 
 <table class="table table-bordered display" style="width:100%" id="categorieslist"></table>
 <br>

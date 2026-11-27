@@ -56,6 +56,6 @@ if (isset($json)) {
     ];
     echo $json->encode($params);
 } else {
-    echo getTitleArea($_title);
+    echo getTitleArea(['E-learning Configuration', 'index.php?r=alms/questcategory/show' => Lang::t('_TITLE_QCAT', 'questcategory'), $_title]);
     echo $_body;
 }

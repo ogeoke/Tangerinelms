@@ -46,7 +46,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         $events = $man_res->viewEvents();
 
-        $out->add(getContentHeader($lang->def('_RESERVATION'), [['label' => $lang->def('_RESERVATION')]]) . '<div class="std_block">', 'content');
+        $out->add(getContentHeader($lang->def('_RESERVATION'), [['label' => 'E-learning'], ['label' => 'Reservation Management'], ['label' => $lang->def('_RESERVATION')]]) . '<div class="std_block">', 'content');
 
         $error = importVar('error', false, '');
 
@@ -439,7 +439,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $category = [];
         $category = $man_res->viewCategory();
 
-        $out->add(getContentHeader($lang->def('_CATEGORY'), [['label' => $lang->def('_CATEGORY')]]) . '<div class="std_block">', 'content');
+        $out->add(getContentHeader($lang->def('_CATEGORY'), [['label' => 'E-learning'], ['label' => 'Reservation Management'], ['label' => $lang->def('_CATEGORY')]]) . '<div class="std_block">', 'content');
 
         $error = importVar('error', false, '');
 
@@ -717,7 +717,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         $events = $man_res->viewEventsForSubscribedTab();
 
-        $out->add(getContentHeader($lang->def('_RESERVATION'), [['label' => $lang->def('_RESERVATION')]]) . '<div class="std_block">', 'content');
+        $out->add(getContentHeader($lang->def('_RESERVATION'), [['label' => 'E-learning'], ['label' => 'Reservation Management'], ['label' => $lang->def('_RESERVATION')]]) . '<div class="std_block">', 'content');
 
         $error = importVar('error', false, '');
 

@@ -124,7 +124,7 @@
 
 </script>
 <?php
-echo getTitleArea([Lang::t('_CONTENT_LIBRARY', 'kb')]);
+echo getTitleArea(['E-learning', Lang::t('_CONTENT_LIBRARY', 'kb')]);
 ?>
 <div class="std_block">
 	<?php echo $result_message; ?>

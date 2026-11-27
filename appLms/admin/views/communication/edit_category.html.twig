@@ -1,6 +1,4 @@
-{{ Get_title({
-	'index.php?r=alms/communication/editCategory' : title
-},false) }}
+{{ Template_getContentHeader(title, [{'label': 'Contents'}, {'label': 'Manage Communications'}, {'label': 'Categories', 'url': 'index.php?r=alms/communication/showCategories'}, {'label': title}]) }}
 
   {{ Form_openForm('edit_category', 'ajax.adm_server.php?r=alms/communication/updateCategory', false, 'post', 'multipart/form-data') }}
 		

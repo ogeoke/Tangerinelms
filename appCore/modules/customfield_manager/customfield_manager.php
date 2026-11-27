@@ -109,8 +109,8 @@ function field_list()
     $re_field_display = sql_query($query_field_display);
     $all_fields = sql_num_rows($re_field_display);
 
-    $img_up = '<img class="valing-middle" src="' . getPathImage() . 'standard/up.png" alt="' . $std_lang->def('_MOVE_UP') . '" />';
-    $img_down = '<img class="valing-middle" src="' . getPathImage() . 'standard/down.png" alt="' . $std_lang->def('_MOVE_DOWN') . '" />';
+    $img_up = Tangerine365\lib\Get::icon('chevron-up', $std_lang->def('_MOVE_UP'), 'valing-middle');
+    $img_down = Tangerine365\lib\Get::icon('chevron-down', $std_lang->def('_MOVE_DOWN'), 'valing-middle');
 
     $content_h = [
         '<a href="index.php?modname=customfield_manager&amp;op=field_list">' . $lang->def('_ID') . '</a>',
@@ -125,13 +125,13 @@ function field_list()
     if ($mod_perm) {
         $content_h[] = $img_down;
         $content_h[] = $img_up;
-        $content_h[] = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $std_lang->def('_MOD') . '" />';
+        $content_h[] = Tangerine365\lib\Get::icon('pencil', $std_lang->def('_MOD'));
         $type_h[] = 'image';
         $type_h[] = 'image';
         $type_h[] = 'image';
     }
     if ($del_perm) {
-        $content_h[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $std_lang->def('_DEL') . '" />';
+        $content_h[] = Tangerine365\lib\Get::icon('trash-2', $std_lang->def('_DEL'));
         $type_h[] = 'image';
     }
     $tb_field->setColsStyle($type_h);
@@ -159,7 +159,7 @@ function field_list()
             $cont[] = '<a href="index.php?modname=customfield&amp;op=manage&amp;fo=edit&amp;type_field='
                 . $type_field . '&amp;id_field=' . $id_field . '&amp;back=' . $back_coded . '"'
                 . ' title="' . $lang->def('_MOD') . '">'
-                . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $std_lang->def('_MOD') . '" /></a>';
+                . Tangerine365\lib\Get::icon('pencil', $std_lang->def('_MOD')) . '</a>';
         }
         if ($del_perm) {
             /*
@@ -169,7 +169,7 @@ function field_list()
             */
             $cont[] = '<a href="index.php?modname=customfield&amp;op=manage&amp;fo=del&amp;type_field=' . $type_field . '&amp;id_field=' . $id_field . '&amp;back=index.php%3Fmodname%3Dcustomfield_manager%26op%3Dfield_list"'
                 . ' title="' . $lang->def('_DEL') . ' : ' . $translation . '">'
-                . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $std_lang->def('_DEL') . '" /></a>';
+                . Tangerine365\lib\Get::icon('trash-2', $std_lang->def('_DEL')) . '</a>';
         }
         $tb_field->addBody($cont);
         $lat_type = $type_field;
@@ -195,7 +195,7 @@ function field_list()
                 $create_form->openForm('field_add', 'index.php?modname=customfield&amp;op=manage&amp;fo=create')
                 . $create_form->getHidden('back', 'back', $back_coded)
                 . '<label for="type_field">'
-                . '<img class="valing-middle" src="' . getPathImage() . 'standard/add.png" alt="' . $std_lang->def('_ADD') . '" />'
+                . Tangerine365\lib\Get::icon('plus', $std_lang->def('_ADD'), 'valing-middle')
                 . ' ' . $lang->def('_ADD_NEW_FIELD') . '</label> '
                 . '<select id="type_field" name="type_field">'
                 . $select
@@ -239,14 +239,12 @@ function field_del()
             . '<span class="text_bold">' . $lang->def('_FIELD_TYPE') . ' : </span>' . $lang->def('_' . strtoupper($type_field)) . '<br />'
             . '<span class="text_bold">' . $lang->def('_FIELD_NAME') . ' : </span>' . $translation
             . '</div>'
-            . '<div class="del_container">'
-            . '<a href="index.php?modname=customfield&amp;op=manage&amp;fo=del&amp;type_field='
+            . '<div class="del_container field-del-actions">'
+            . '<a class="btn-sm forma-button" href="index.php?modname=customfield&amp;op=manage&amp;fo=del&amp;type_field='
                     . $type_field . '&amp;id_field=' . (int) $id_field . '&amp;back=' . $back_coded . '">'
-                . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $std_lang->def('_CONFIRM') . '" />&nbsp;'
-                . $std_lang->def('_CONFIRM') . '</a>&nbsp;&nbsp;'
-            . '<a href="index.php?modname=customfield_manager&amp;op=field_list&amp;result=undo">'
-                . '<img src="' . getPathImage() . 'standard/cancel.png" alt="' . $std_lang->def('_UNDO') . '" />&nbsp;'
-                . $std_lang->def('_UNDO') . ' </a>'
+                . Tangerine365\lib\Get::icon('trash-2') . '<span>' . $std_lang->def('_CONFIRM') . '</span></a>'
+            . '<a class="btn-sm forma-button forma-button-v1" href="index.php?modname=customfield_manager&amp;op=field_list&amp;result=undo">'
+                . Tangerine365\lib\Get::icon('rotate-ccw') . '<span>' . $std_lang->def('_UNDO') . '</span></a>'
             . '</div>');
 
     $out->add('</div>');

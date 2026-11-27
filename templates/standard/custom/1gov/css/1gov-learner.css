@@ -163,11 +163,38 @@ body.og-ui .og-stat--blue { background: linear-gradient(to right, #0ea5ff, #1d5c
 body.og-ui .og-stat--orange { background: linear-gradient(to right, #ff8a1f, #f86a14); }
 body.og-ui .og-stat--violet { background: linear-gradient(to right, #8b5cf6, #6d28d9); }
 
-/* other instances: their own card palette, so they don't look like 1Gov (white text stays >= 4.5:1) */
-body.og-ui:not(.theme-1gov) .og-stat--emerald { background: linear-gradient(to right, #0f766e, #134e4a); }
-body.og-ui:not(.theme-1gov) .og-stat--blue { background: linear-gradient(to right, #4f46e5, #312e81); }
-body.og-ui:not(.theme-1gov) .og-stat--orange { background: linear-gradient(to right, #e11d48, #9f1239); }
-body.og-ui:not(.theme-1gov) .og-stat--violet { background: linear-gradient(to right, #b45309, #78350f); }
+/* 1Gov instances (and any instance without the marker): the original card palettes, unchanged */
+body.og-ui:not(.theme-1gov):not(.og-tenant-palette) .og-stat--emerald { background: linear-gradient(to right, #0f766e, #134e4a); }
+body.og-ui:not(.theme-1gov):not(.og-tenant-palette) .og-stat--blue { background: linear-gradient(to right, #4f46e5, #312e81); }
+body.og-ui:not(.theme-1gov):not(.og-tenant-palette) .og-stat--orange { background: linear-gradient(to right, #e11d48, #9f1239); }
+body.og-ui:not(.theme-1gov):not(.og-tenant-palette) .og-stat--violet { background: linear-gradient(to right, #b45309, #78350f); }
+
+/* other instances (body.og-tenant-palette, set in base.html.twig for every non-1Gov instance): toned-down cards.
+   A neutral card with a tint of the card's colour, dark text, and the colour on the icon chip. The colours come from
+   the theme tokens, so the cards follow the tenant's primary and dark mode. */
+body.og-ui.og-tenant-palette .og-stat--emerald { --og-stat-hue: var(--og-success); }
+body.og-ui.og-tenant-palette .og-stat--blue { --og-stat-hue: var(--og-info); }
+body.og-ui.og-tenant-palette .og-stat--orange { --og-stat-hue: var(--og-warning); }
+body.og-ui.og-tenant-palette .og-stat--violet { --og-stat-hue: var(--og-primary); }
+body.og-ui.og-tenant-palette .og-stat {
+  color: var(--og-foreground);
+  background: color-mix(in srgb, var(--og-stat-hue) 22%, var(--og-card));
+  border: 1px solid color-mix(in srgb, var(--og-stat-hue) 35%, var(--og-border-subtle));
+  box-shadow: none;
+}
+body.og-ui.og-tenant-palette a.og-stat:hover,
+body.og-ui.og-tenant-palette a.og-stat:focus-visible {
+  color: var(--og-foreground);
+}
+body.og-ui.og-tenant-palette .og-stat::after {
+  background: color-mix(in srgb, var(--og-stat-hue) 14%, transparent);
+}
+body.og-ui.og-tenant-palette .og-stat__icon {
+  background: color-mix(in srgb, var(--og-stat-hue) 24%, transparent);
+}
+body.og-ui.og-tenant-palette .og-stat__icon svg {
+  color: color-mix(in srgb, var(--og-stat-hue) 75%, var(--og-foreground));
+}
 
 body.og-ui .og-stat__icon {
   position: relative;

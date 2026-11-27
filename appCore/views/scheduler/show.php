@@ -11,8 +11,7 @@
  */
 
 ?>
-<div class="content-header">
-</div>
+<?php echo getContentHeader('Scheduler', [['label' => 'System Configuration'], ['label' => 'Scheduler']]); ?>
 <div class="row">
     <div class="col-12">
         <?php if (!empty($message)): ?>

@@ -51,6 +51,7 @@ function ioTask_UITab(&$module, $op)
     require_once _base_ . '/lib/lib.form.php';
     $form = new Form();
 
+    $GLOBALS['page']->add(getTitleArea(['System Configuration', 'I/O Task']));
     $GLOBALS['page']->add($form->openForm('iotask_ui', 'index.php?modname=iotask&amp;op=display',false,false,'multipart/form-data'));
 
     $GLOBALS['page']->add($form->getHidden($tv->_getStateId(),
@@ -148,7 +149,7 @@ function ioTask_UIConnectorNew(&$module)
     $count = 0;
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_CONNECTOR'), 'iotask'));
+    $out->add(getTitleArea(['System Configuration', 'index.php?modname=iotask&op=iotask&of_platform=framework' => 'I/O Task', $lang->def('_CONNECTOR')]));
     $out->add('<div class="std_block">');
 
     $out->add($form->getFormHeader($lang->def('_ADD_NEW_CONNECTOR')));
@@ -302,7 +303,7 @@ function ioTask_UIConnectionNew(&$module, $action, $subop)
     }
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_CONNECTION'), 'iotask'));
+    $out->add(getTitleArea(['System Configuration', 'index.php?modname=iotask&op=iotask&of_platform=framework' => 'I/O Task', $lang->def('_CONNECTION')]));
     $out->add('<div class="std_block">');
 
     $out->add($form->getFormHeader($lang->def('_ADD_NEW_CONNECTION')));
@@ -364,7 +365,7 @@ function ioTask_UIConnectionDelete(&$module, $action)
     $connection_name = key($action);
     // TODO: verify if this connection is used
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_CONNECTION'), 'iotask'));
+    $out->add(getTitleArea(['System Configuration', 'index.php?modname=iotask&op=iotask&of_platform=framework' => 'I/O Task', $lang->def('_CONNECTION')]));
     $out->add('<div class="std_block">');
 
     $out->add($form->getFormHeader($lang->def('_DEL')));
@@ -541,7 +542,7 @@ function ioTask_UITaskNew(&$module, $action, $subop)
         }
     }
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_TASKS'), 'iotask'));
+    $out->add(getTitleArea(['System Configuration', 'index.php?modname=iotask&op=iotask&of_platform=framework' => 'I/O Task', $lang->def('_TASKS')]));
     $out->add('<div class="std_block">');
 
     $out->add($form->getFormHeader($lang->def('_ADD_NEW_TASK')));
@@ -723,7 +724,7 @@ function ioTask_UITaskDelete(&$module, $action)
     $task_id = key($action);
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_TASKS'), 'iotask'));
+    $out->add(getTitleArea(['System Configuration', 'index.php?modname=iotask&op=iotask&of_platform=framework' => 'I/O Task', $lang->def('_TASKS')]));
     $out->add('<div class="std_block">');
 
     $out->add($form->getFormHeader($lang->def('_TASK_DEL')));
@@ -756,7 +757,7 @@ function ioTask_UITaskRun(&$module, $action)
     $task_name = $params[CONNMGR_TASK_NAME];
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_TASKS'), 'iotask'));
+    $out->add(getTitleArea(['System Configuration', 'index.php?modname=iotask&op=iotask&of_platform=framework' => 'I/O Task', $lang->def('_TASKS')]));
     $out->add('<div class="std_block">');
 
     $out->add($form->getFormHeader($lang->def('_TASK_RUNNED')));
@@ -885,7 +886,7 @@ function ioTask_UITemplateNew(&$module)
     $redirectUrl = "index.php?modname=iotask&op=display&gotab=templates";
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea('I/O Task Template'));
+    $out->add(getTitleArea(['System Configuration', 'index.php?modname=iotask&op=iotask&of_platform=framework' => 'I/O Task', 'I/O Task Template']));
     $out->add('<div class="std_block">');
 
     $out->add($form->getFormHeader('Template Upload'));
@@ -972,7 +973,7 @@ function ioTask_UITemplateDelete(&$module, $action)
     $template_name = key($action);
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea('I/O Task Template'));
+    $out->add(getTitleArea(['System Configuration', 'index.php?modname=iotask&op=iotask&of_platform=framework' => 'I/O Task', 'I/O Task Template']));
     $out->add('<div class="std_block">');
 
     $out->add($form->getFormHeader('Delete Template'));

@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-echo getTitleArea(Lang::t('_PLUGIN_SETTINGS', 'configuration'));
+echo getTitleArea(['Settings', 'index.php?r=adm/pluginmanager/show' => 'Plugin Manager', Lang::t('_PLUGIN_SETTINGS', 'configuration')]);
 echo '<button type="button" onclick="location.href=\'index.php?r=adm/pluginmanager/show\'" class="forma-button my-4">' . Lang::t('_BACK') . '</button>';
 
 if (!empty($provenance)) {

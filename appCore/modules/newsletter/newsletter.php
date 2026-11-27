@@ -46,7 +46,7 @@ function newsletter()
 
   $form = new Form();
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+  $out->add(getTitleArea(['Contents', $lang->def('_NEWSLETTER')]));
 
   $p_size = iniSizeToMb(ini_get('post_max_size'));
   $u_size = iniSizeToMb(ini_get('upload_max_filesize'));
@@ -127,7 +127,7 @@ function send_newsletter($send_id)
   $out->setWorkingZone('content');
   $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+  $out->add(getTitleArea(['Contents', 'index.php?modname=newsletter&of_platform=framework&op=newsletter' => $lang->def('_NEWSLETTER'), 'Send newsletter']));
 
   $out->add("<div class=\"std_block\">\n");
 
@@ -293,7 +293,7 @@ function nl_pause()
   $out->setWorkingZone('content');
   $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+  $out->add(getTitleArea(['Contents', 'index.php?modname=newsletter&of_platform=framework&op=newsletter' => $lang->def('_NEWSLETTER'), 'Sending newsletter']));
 
   $out->add("<div class=\"std_block\">\n");
 
@@ -333,7 +333,7 @@ function nl_sendcomplete()
         }
     }
 
-    $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+    $out->add(getTitleArea(['Contents', 'index.php?modname=newsletter&of_platform=framework&op=newsletter' => $lang->def('_NEWSLETTER'), 'Newsletter sent']));
 
   $out->add("<div class=\"std_block\">\n");
 
@@ -582,7 +582,7 @@ function newsletterSummary($id_send)
   $tot = (int) $_GET['tot'];
   $form = new Form();
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+  $out->add(getTitleArea(['Contents', 'index.php?modname=newsletter&of_platform=framework&op=newsletter' => $lang->def('_NEWSLETTER'), 'Newsletter summary']));
 
   $out->add("<div class=\"std_block\">\n");
 

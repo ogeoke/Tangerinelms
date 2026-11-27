@@ -50,7 +50,7 @@ function field_list()
     }
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_FIELD_MANAGER'), 'field_manager'));
+    $out->add(getTitleArea(['Additional Fields', $lang->def('_FIELD_MANAGER')]));
     $out->add('<div class="std_block">');
 
     //catch possible operation result
@@ -239,7 +239,7 @@ function field_del()
     list($type_field, $translation) = sql_fetch_row($re_field);
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_FIELD_MANAGER'), 'field_manager'));
+    $out->add(getTitleArea(['Additional Fields', $lang->def('_FIELD_MANAGER')]));
     $out->add('<div class="std_block">');
 
     $out->add('<div class="boxinfo_title">' . $lang->def('_AREYOUSURE') . '</div>'

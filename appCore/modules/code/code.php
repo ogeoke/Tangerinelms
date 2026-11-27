@@ -28,7 +28,7 @@ function groupCodeList()
 
     $tot_group_code = $code_manager->getCodeGroupNumber();
 
-    cout(getTitleArea($lang->def('_CODE'))
+    cout(getTitleArea(['System Configuration', $lang->def('_CODE')])
         . '<div class="std_block">');
 
     $result = Tangerine365\lib\Get::req('result', DOTY_STRING, '');

@@ -49,7 +49,7 @@ class Contentapproval{
         $approvalHistory = $this->model->getTeacherApprovalHistory($idCourse, $curUserIdst);
 
         $GLOBALS['page']->setWorkingZone('content');
-        $GLOBALS['page']->add(getTitleArea($lang->def('_CONTENT_APPROVAL')) . '<div class="std_block">');
+        $GLOBALS['page']->add(getTitleArea(['E-learning', $lang->def('_CONTENT_APPROVAL')]) . '<div class="std_block">');
 
         $fullTabContent = $this->renderTabs() . $this->renderNewLOTab($newLos) . $this->renderHistoryTab($approvalHistory) . '</div>';
         $GLOBALS['page']->add($fullTabContent);

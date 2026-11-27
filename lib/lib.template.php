@@ -393,15 +393,16 @@ function getTitleArea($text, $image = '', $alt_image = '', $ignore_glob = false)
   $last_key = array_key_last($text);
   $title = $text[$last_key] ?? '';
 
+  // a lone title has no trail; with a chain, the page itself is the last crumb (as getContentHeader shows it)
   $breadcrumbs = [];
   foreach ($text as $link => $label) {
-    if ($link === $last_key) {
-      continue;
-    }
     $breadcrumbs[] = [
       'label' => $label,
       'url' => is_int($link) ? null : $link
     ];
+  }
+  if (count($breadcrumbs) === 1) {
+    $breadcrumbs = [];
   }
 
   return getContentHeader($title, $breadcrumbs);

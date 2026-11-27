@@ -193,6 +193,37 @@ class MedialibraryAdmController extends AdmController
         $this->json(['success' => true, 'deleted' => $deleted]);
     }
 
+    /** JSON POST file: one image or video stored as the current admin's upload, through the File Browser's checks. */
+    public function upload()
+    {
+        $sent = (string) ($_SERVER['HTTP_X_SIGNATURE'] ?? $_POST['authentic_request'] ?? '');
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !hash_equals(Util::getSignature(), $sent)) {
+            $this->json(['success' => false, 'message' => 'The request could not be verified. Reload the page and try again.'], 400);
+
+            return;
+        }
+        if (!$this->permissions['mod']) {
+            $this->json(['success' => false, 'message' => "You don't have permission to upload media."], 403);
+
+            return;
+        }
+        if (empty($_FILES['file']['tmp_name'])) {
+            $this->json(['success' => false, 'message' => 'Choose a file to upload.'], 422);
+
+            return;
+        }
+
+        $mime = (string) (mime_content_type($_FILES['file']['tmp_name']) ?: '');
+        $type = str_starts_with($mime, 'image/') ? 'image' : (str_starts_with($mime, 'video/') ? 'media' : 'file');
+        $result = MediagalleryAdmController::storeUpload($type, 'media library');
+        if ($result['error']) {
+            $this->json(['success' => false, 'message' => $result['error']], 422);
+
+            return;
+        }
+        $this->json(['success' => true, 'id' => $result['id']]);
+    }
+
     /**
      * The library's rows the current admin may see, newest first; only the given ids when $ids is set.
      *

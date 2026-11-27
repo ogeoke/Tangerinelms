@@ -83,7 +83,10 @@
 		{% if Layout_getClientScript() is not empty %}
 	        <script type="text/javascript" src="{{ Layout_getClientScript() }}?v={{ Template_getVersion() }}"></script>
 	    {% endif %}
-		<script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getVersion() }}"></script>
+		{# moment and axios for main.js (window.frontend.modules.Moment, window.frontend.helpers.Axios) #}
+		<script type="text/javascript" src="{{ Layout_getPath() }}static/moment.min.js?v={{ Template_getFileVersion('static/moment.min.js') }}"></script>
+		<script type="text/javascript" src="{{ Layout_getPath() }}static/axios.min.js?v={{ Template_getFileVersion('static/axios.min.js') }}"></script>
+		<script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getFileVersion('static/main.js') }}"></script>
 	</head>
 
 	<body class="`auth-page">

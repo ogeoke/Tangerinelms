@@ -29,7 +29,7 @@ class MediagalleryAdmController extends AdmController
         require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
         if (!$type) {
-            $type = Tangerine365\lib\Get::req('type', DOTY_STRING, null);
+            $type = $this->requestType();
         }
         if (!$fromTinymce) {
             $fromTinymce = Tangerine365\lib\Get::req('fromTinymce', DOTY_BOOL, false);
@@ -70,6 +70,64 @@ class MediagalleryAdmController extends AdmController
         ]);
     }
 
+    /**
+     * The media kind from the request, limited to the values TinyMCE's file picker sends (filetype).
+     * Anything else becomes '' (the old "no type" value), so it can never reach a query as SQL.
+     */
+    private function requestType()
+    {
+        $type = Tangerine365\lib\Get::req('type', DOTY_STRING, '');
+
+        return in_array($type, ['image', 'media', 'file'], true) ? $type : '';
+    }
+
+    /**
+     * Why an uploaded file must be refused, or null. Uses the name the user sent, since the stored name is rebuilt:
+     * blocked extensions anywhere in it (shell.php.jpg), executable or script content whatever the name says,
+     * content that does not match the extension, and more than one extension at all (photo.v2.jpg).
+     */
+    private function uploadRejection($tmpFile, $fileName, $type)
+    {
+        if ($type === 'image') {
+            return Validator::imageUploadRejection($tmpFile, $fileName);
+        }
+        $rejection = Validator::strictUploadRejection($tmpFile, $fileName);
+        if ($rejection === null && $type === 'media') {
+            $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+            if (!Validator::validateFileExtension($ext, ['mp4', 'm4v', 'mov', 'avi', 'mkv', 'webm'])) {
+                return 'Only video files can be uploaded here';
+            }
+        }
+
+        return $rejection;
+    }
+
+    /** Why a pasted media URL must be refused, or null: only http(s), and the same file name rules as an upload. */
+    private function mediaUrlRejection($url, $fileName)
+    {
+        if (!preg_match('#^https?://#i', $url)) {
+            return 'Only http:// or https:// links can be added';
+        }
+        if (isYouTube($url)) {
+            return null;
+        }
+        if (Validator::isDangerousPackagedFile($fileName)) {
+            return 'The file name contains a blocked extension';
+        }
+
+        return substr_count($fileName, '.') > 1 ? 'The file name must have only one extension' : null;
+    }
+
+    /** A pasted URL for the audit log: scheme, host and path (a rejected javascript: link must stay visible), no query. */
+    private function urlForLog($url)
+    {
+        $parts = parse_url($url) ?: [];
+        $scheme = isset($parts['scheme']) ? $parts['scheme'] . ':' : '';
+        $host = isset($parts['host']) ? '//' . $parts['host'] : '';
+
+        return mb_substr($scheme . $host . ($parts['path'] ?? ''), 0, 300) ?: mb_substr($url, 0, 300);
+    }
+
     private function canAccessPersonalMedia()
     {
         $level_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
@@ -96,14 +154,16 @@ class MediagalleryAdmController extends AdmController
         include_once _base_ . '/lib/lib.upload.php';
         include_once _base_ . '/lib/lib.multimedia.php';
 
-        $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
-        $type = Tangerine365\lib\Get::req('type', DOTY_STRING, null);
+        $user_id = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $type = $this->requestType();
         $msg = $error = null;
+        $size = 0;
+        $media_url = '';
 
         $fromTinymce = Tangerine365\lib\Get::req('fromTinymce', DOTY_BOOL, false);
 
         if ((isset($_FILES['file']['name'])) && (!empty($_FILES['file']['name']))) {
-            $fname = $_FILES['file']['name'];
+            $fname = basename(str_replace('\\', '/', (string) $_FILES['file']['name']));
             $tmp_filename = $_FILES['file']['tmp_name'];
             $size = $_FILES['file']['size'];
             $tmp_fname = $_FILES['file']['tmp_name'];
@@ -117,6 +177,9 @@ class MediagalleryAdmController extends AdmController
                 $errorCode = $_FILES['file']['error'] ?? -1;
                 $reason = Validator::getUploadErrorMessage($errorCode);
                 $error = ucwords(Lang::t('_UPLOAD_FAILED', 'standard')) . ($reason ? " ($reason)" : '');
+            }
+            elseif (($rejection = $this->uploadRejection($tmp_fname, $fname, $type)) !== null) {
+                $error = Lang::t('_INVALID_EXTENSION', 'standard') . " ($rejection)";
             }
             elseif(!(Validator::validateImage($tmp_filename) || Validator::validateVideo($tmp_filename)) ||
             Validator::isExecutableOrWebAppFile($tmp_filename)){
@@ -142,7 +205,7 @@ class MediagalleryAdmController extends AdmController
             }
 
         } else {
-            $media_url = $_POST['media_url'];
+            $media_url = (string) ($_POST['media_url'] ?? '');
             $fname = '';
             $real_fname = '';
 
@@ -155,7 +218,9 @@ class MediagalleryAdmController extends AdmController
                 }
             }
             $allowedExtensions = ['jpeg', 'jpg', 'png','mp4', 'avi', 'mov', 'mkv',];
-            if (!Validator::validateFileFromUrl($media_url, $allowedExtensions)) {
+            if (($rejection = $this->mediaUrlRejection($media_url, $fname)) !== null) {
+                $error = Lang::t('_INVALID_EXTENSION', 'standard') . " ($rejection)";
+            } elseif (!Validator::validateFileFromUrl($media_url, $allowedExtensions)) {
                 $error = Lang::t('_INVALID_EXTENSION', 'standard');
             }
         }
@@ -164,7 +229,7 @@ class MediagalleryAdmController extends AdmController
             'Media Type' => $type,
             'File Name' => $fname,
             'File Size' => !empty($size) ? $size . ' bytes' : null,
-            'Media URL' => !empty($media_url) ? (parse_url($media_url, PHP_URL_HOST) . parse_url($media_url, PHP_URL_PATH)) : null,
+            'Media URL' => !empty($media_url) ? $this->urlForLog($media_url) : null,
         ];
         if ($error) {
             $msg = ['class' => 'danger', 'text' => $error];
@@ -179,7 +244,9 @@ class MediagalleryAdmController extends AdmController
         } else {
             $qtxt = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_user_file ';
             $qtxt .= ' ( user_idst, type, fname, real_fname, media_url, size, uldate ) VALUES ';
-            $qtxt .= " ($user_id, '$type', '$fname', '" . sanitizeData($real_fname) . "', '$media_url', '$size', NOW())";
+            // fname and media_url come from the user (the uploaded file's name, the pasted URL): escape every value
+            $qtxt .= " ($user_id, '" . $type . "', '" . sanitizeData($fname) . "', '" . sanitizeData($real_fname) . "', '"
+                . sanitizeData($media_url) . "', " . (int) $size . ', NOW())';
             sql_query($qtxt);
             $mediaId = sql_insert_id();
 
@@ -199,13 +266,14 @@ class MediagalleryAdmController extends AdmController
     public function deleteTask()
     {
         $user_id = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
-        $id = Tangerine365\lib\Get::req('id', DOTY_ALPHANUM, null);
+        $id = (int) Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
         define('_USER_FPATH_INTERNAL', '/common/users/');
         define('_USER_FPATH', $GLOBALS['where_files_relative'] . _USER_FPATH_INTERNAL);
 
         require_once _base_ . '/lib/lib.mimetype.php';
         require_once _base_ . '/lib/lib.multimedia.php';
+        require_once _base_ . '/lib/lib.upload.php';
 
         if (!$this->canAccessPersonalMedia()) {
             accessDenied();
@@ -215,38 +283,49 @@ class MediagalleryAdmController extends AdmController
 
         $qtxt = 'SELECT * FROM ' . $GLOBALS['prefix_fw'] . "_user_file WHERE user_idst='" . $user_id . "' AND id = $id";
         $q = sql_query($qtxt);
+        $row = ($q && sql_num_rows($q) > 0) ? sql_fetch_array($q) : null;
 
-        if (($q) && (sql_num_rows($q) > 0)) {
-            if ($row = sql_fetch_array($q)) {
-                $file = empty($row['media_url']) ? _USER_FPATH . rawurlencode($row['real_fname']) : $row['media_url'];
-
-                $results = [
-                    'id' => $row['id'],
-                    'file' => $file,
-                ];
-
-                // Delete file
-                @unlink($file);
-                $qtxt = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . "_user_file WHERE user_idst='" . $user_id . "' AND id = $id";
-                $q = sql_query($qtxt);
-
-                \Tangerine365\lib\Audit\AuditLog::record('Media Deletion', [
-                    'summary' => 'Media removed from the media gallery',
-                    'result' => $q ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
-                    'event_type' => 'media.deleted',
-                    'category' => 'media',
-                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $row['id'], $row['fname'], ['label' => 'Media']),
-                    'context' => ['Media Type' => $row['type'] ?? null],
-                ]);
-            }
+        if (!$row) {
+            // another user's file or an id that does not exist: nothing is touched, but the attempt is kept
+            \Tangerine365\lib\Audit\AuditLog::record('Media Deletion', [
+                'summary' => 'Media deletion refused: the file does not exist or belongs to another user',
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED,
+                'event_type' => 'media.deleted',
+                'category' => 'media',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $id ?: null, null, ['label' => 'Media']),
+                'context' => ['Source' => 'File Browser'],
+            ]);
+            exit(json_encode($results));
         }
+
+        $isLink = !empty($row['media_url']);
+        // the stored name is used as is: rawurlencode() turned spaces and quotes into %xx, so those files were never removed
+        $fileRemoved = $isLink ? null : sl_unlink(_USER_FPATH_INTERNAL . $row['real_fname']);
+        $deleted = (bool) sql_query('DELETE FROM ' . $GLOBALS['prefix_fw'] . "_user_file WHERE user_idst='" . $user_id . "' AND id = $id");
+        $results = ['id' => $row['id']];
+
+        \Tangerine365\lib\Audit\AuditLog::record('Media Deletion', [
+            'summary' => !$deleted ? 'Media could not be removed from the media gallery'
+                : ($fileRemoved === false ? 'Media removed from the media gallery; its stored file could not be deleted' : 'Media removed from the media gallery'),
+            'result' => !$deleted ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED
+                : ($fileRemoved === false ? \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS),
+            'event_type' => 'media.deleted',
+            'category' => 'media',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $row['id'], $row['fname'], ['label' => 'Media']),
+            'context' => [
+                'Source' => 'File Browser',
+                'Media Type' => $row['type'] ?? null,
+                'File Size' => !empty($row['size']) ? $row['size'] . ' bytes' : null,
+                'Stored File' => $isLink ? 'External link (nothing stored)' : ($fileRemoved ? 'Deleted' : 'Could not be deleted'),
+            ],
+        ]);
 
         exit(json_encode($results));
     }
 
     public function listTask()
     {
-        $type = Tangerine365\lib\Get::req('type', DOTY_STRING, null);
+        $type = $this->requestType();
 
         define('_USER_FPATH_INTERNAL', '/files/common/users/');
         //define('_USER_FPATH', $GLOBALS['where_files_relative'] . _USER_FPATH_INTERNAL);
@@ -275,6 +354,8 @@ class MediagalleryAdmController extends AdmController
             $baseUrl = ClientService::getInstance()->getBaseUrl();
             $site_url = $baseUrl . $path . '/common/users/';
             foreach ($queryResults as $queryResult) {
+                // a URL entry has no stored file; without the reset it reused the previous row's file URL
+                $fileUrl = $queryResult['media_url'];
                 if (empty($queryResult['media_url'])) {
                     $encodedFile = rawurlencode($queryResult['real_fname']);
                     $file = _USER_FPATH_INTERNAL . $encodedFile;
@@ -303,6 +384,7 @@ class MediagalleryAdmController extends AdmController
                     'fname' => $queryResult['fname'],
                     'real_fname' => $queryResult['real_fname'],
                     'size' => str_replace('.', ',', round($queryResult['size'] / 1024, 2)) . ' Kb',
+                    'bytes' => (int) $queryResult['size'],
                     'uldate' => $queryResult['uldate'],
                     'file' => 'xxx',
                     'url' => $fileUrl,

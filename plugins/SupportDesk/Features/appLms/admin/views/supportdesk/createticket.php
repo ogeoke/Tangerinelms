@@ -134,7 +134,7 @@ echo getContentHeader('Support Desk', $breadcrumbs);
             <section class="box">
                 <div class="box-header">
                     <div class="d-flex align-items-start gap-3">
-                        <i class="bi bi-ticket-detailed-fill box-header__icon box-header__icon--tilted"></i>
+                        <i class="bi bi-paperclip box-header__icon"></i>
                         <div class="box-header__content">
                             <h2 class="box-header__title">Attachments</h2>
                             <p class="box-header__subtitle">Attach relevant files to help us resolve your issue

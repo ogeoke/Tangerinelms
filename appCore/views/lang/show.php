@@ -1,5 +1,5 @@
 <?php
-echo getContentHeader(Lang::t('_LANGUAGE', 'admin_lang'), [['label' => Lang::t('_LANGUAGE', 'admin_lang'), 'url' => 'index.php?r=adm/lang/show']]);
+echo getContentHeader(Lang::t('_LANGUAGE', 'admin_lang'), [['label' => 'Settings'], ['label' => Lang::t('_LANGUAGE', 'admin_lang'), 'url' => 'index.php?r=adm/lang/show']]);
 ?>
 
 <div class="lang-page lang-list">

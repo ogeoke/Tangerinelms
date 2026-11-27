@@ -1,5 +1,6 @@
 <?php
 echo getContentHeader(Lang::t('_CONTEST', 'games'), [
+    ['label' => 'E-learning'],
     ['label' => Lang::t('_CONTEST', 'games')]
 ]);
 ?>

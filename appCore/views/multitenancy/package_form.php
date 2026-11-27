@@ -30,15 +30,9 @@ $userRanges = isset($package['user_ranges']) && is_array($package['user_ranges']
 </style>
 <div class="content-header"></div>
 <div class="mt">
-    <header class="mt-page">
-        <div class="mt-page__title">
-            <h1><?php echo $isEdit ? 'Edit package' : 'New package'; ?></h1>
-            <p><?php echo $isEdit ? 'Update this subscription package.' : 'Set the pricing, limits and plugins for a new subscription package.'; ?></p>
-        </div>
-        <div class="mt-page__actions">
-            <a href="index.php?r=adm/multitenancy/packages" class="mt-btn"><i data-lucide="arrow-left" aria-hidden="true"></i>Back to packages</a>
-        </div>
-    </header>
+    <?php echo getContentHeader($isEdit ? 'Edit package' : 'New package', [['label' => 'Subscriptions'], ['label' => 'Subscription Packages', 'url' => 'index.php?r=adm/multitenancy/packages'], ['label' => $isEdit ? 'Edit package' : 'New package']], $isEdit ? 'Update this subscription package.' : 'Set the pricing, limits and plugins for a new subscription package.', [
+        ['label' => 'Back to packages', 'url' => 'index.php?r=adm/multitenancy/packages', 'class' => 'mt-btn', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>'],
+    ]); ?>
 
     <?php echo Form::openForm('package_form', $formAction, 'std_form mt-pkg', false, 'multipart/form-data', '', 'mt-pkg__body'); ?>
     <?php if ($isEdit): ?>

@@ -139,7 +139,7 @@ HTML;
             . '</div><br/>';
     }
 
-    cout(getTitleArea($lang->def('_MIDDLE_AREA'), 'middlearea')
+    cout(getContentHeader($lang->def('_MIDDLE_AREA'), [['label' => 'E-learning Configuration'], ['label' => $lang->def('_MIDDLE_AREA')]])
         . '<div class="std_block">');
 
     cout('<h2>' . Lang::t('_MAN_MENU', 'menu') . '</h2>'
@@ -355,10 +355,7 @@ function select_permission()
         Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
-    cout(getTitleArea([
-            'index.php?modname=middlearea&amp;op=view_area&of_platform=lms' => $lang->def('_MIDDLE_AREA'),
-            Lang::t('_VIEW_PERMISSION', 'standard'),
-        ], 'middlearea')
+    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => $lang->def('_MIDDLE_AREA'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
         . '<div class="std_block">');
     $user_select->addFormInfo(Form::getHidden('obj_index', 'obj_index', $obj_index));
     $user_select->loadSelector('index.php?modname=middlearea&amp;op=select_permission&of_platform=lms',
@@ -429,10 +426,7 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
         Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
-    cout(getTitleArea([
-            'index.php?modname=middlearea&amp;op=view_area&of_platform=lms' => $lang->def('_MIDDLE_AREA'),
-            Lang::t('_VIEW_PERMISSION', 'standard'),
-        ], 'middlearea')
+    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => $lang->def('_MIDDLE_AREA'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
         . '<div class="std_block">');
     $user_select->addFormInfo(Form::getHidden('id', 'id', $id));
     $user_select->addFormInfo(Form::getRadioHoriz(Lang::t('_SELECT'), 'all', 'all', [Lang::t('_ALL') => 1, Lang::t('_MANUAL') => 0], (int) $all));

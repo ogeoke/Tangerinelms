@@ -10,12 +10,7 @@ $subscribed = count(array_filter($tenants, static fn ($t) => !empty($t['package_
 ?>
 <input type="hidden" id="tenants_authentic_request" value="<?php echo $e(\Util::getSignature()); ?>" />
 <div class="mt">
-  <header class="mt-page">
-    <div class="mt-page__title">
-      <h1>Tenant Management</h1>
-      <p>Every organisation on this platform, its users and activity.</p>
-    </div>
-  </header>
+  <?php echo getContentHeader('Tenant Management', [['label' => 'Tenant Management']], 'Every organisation on this platform, its users and activity.'); ?>
 
   <section class="mt-stats" aria-label="Summary">
     <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="building-2" aria-hidden="true"></i></span><div><div class="mt-stat__label">Tenants</div><div class="mt-stat__value"><?php echo number_format(count($tenants)); ?></div></div></div>

@@ -1,4 +1,4 @@
-<?php echo getContentHeader(Lang::t('_LOCATION', 'classroom'), [['label' => Lang::t('_LOCATION', 'classroom')]]); ?>
+<?php echo getContentHeader(Lang::t('_LOCATION', 'classroom'), [['label' => 'E-learning'], ['label' => Lang::t('_LOCATION', 'classroom')]]); ?>
 <div class="std_block">
 
 	<?php

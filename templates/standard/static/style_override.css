@@ -5129,6 +5129,24 @@ body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-t
     vertical-align: -0.125em;
 }
 
+/* .valing-middle (base.css) loses to the .lucide rule above, so Lucide icons with that hint are set here */
+.lucide.valing-middle {
+    vertical-align: middle;
+}
+
+/* custom field delete screen: Submit and Undo are buttons, icon and label on one centre line */
+.field-del-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.field-del-actions > a.forma-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+}
+
 .lucide-2x {
     width: 2em;
     height: 2em;

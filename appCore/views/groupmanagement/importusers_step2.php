@@ -1,5 +1,5 @@
 <?php
-        echo getTitleArea(Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'), 'directory_group');
+        echo getContentHeader(Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'), array_merge($crumbs ?? [], [['label' => Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart')]]));
         echo '<div class="std_block">';
         echo getBackUi('index.php?r=' . $this->link . '/show_users&id=' . $id_group, Lang::t('_BACK', 'standard'));
 ?>

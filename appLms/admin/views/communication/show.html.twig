@@ -1,7 +1,4 @@
-{{ Get_title({
-	'index.php?r=alms/communication/show' : Lang_translate('_COMMUNICATION', 'communication'),
-	'':Lang_translate('_COMMUNICATION', 'communication')
-},false) }}
+{{ Template_getContentHeader(Lang_translate('_COMMUNICATION', 'communication'), [{'label': 'Contents'}, {'label': 'Manage Communications'}, {'label': Lang_translate('_COMMUNICATION', 'communication')}]) }}
 
 {% if permissions.add == true %}
     {% if categoryCount > 0 %}

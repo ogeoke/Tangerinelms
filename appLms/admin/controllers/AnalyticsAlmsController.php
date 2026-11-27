@@ -78,6 +78,7 @@ class AnalyticsAlmsController extends AlmsController
      */
     public function skillsTask()
     {
+        $this->refuseSkillsOn1Gov();
         $filter = $this->analyticsFilter();
         $available = $this->model->skillsAvailable();
         $data = $available ? $this->model->getSkillsGap($filter['idOrg']) : ['learners' => 0, 'skills' => [], 'catalogue' => 0];
@@ -117,6 +118,7 @@ class AnalyticsAlmsController extends AlmsController
                     self::cell($c['avg_days']), self::cell($c['avg_score']), self::cell($c['test_pass_rate']), $c['attempts'], $c['certificates']];
             }
         } elseif ($what === 'skills') {
+            $this->refuseSkillsOn1Gov();
             $title = $t('_ANALYTICS_SKILLS', 'Skills gap');
             $head = [$t('_ANALYTICS_SKILL', 'Skill'), $t('_ANALYTICS_WANTED', 'Learners who want to develop it'), $t('_ANALYTICS_HAVE', 'Learners who have it'),
                 $t('_ANALYTICS_LEVELS', 'By level'), $t('_ANALYTICS_COURSES', 'Matching courses')];
@@ -148,6 +150,15 @@ class AnalyticsAlmsController extends AlmsController
     /**
      * @return array days (period), idOrg (department), idCourse
      */
+    /** 1Gov does not use the Skills gap page (its menu entry is hidden in CoreMenu). */
+    protected function refuseSkillsOn1Gov()
+    {
+        if (is1Gov()) {
+            http_response_code(404);
+            accessDenied();
+        }
+    }
+
     protected function analyticsFilter()
     {
         return [

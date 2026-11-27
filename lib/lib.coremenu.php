@@ -72,8 +72,9 @@ SQL;
             if ((int)$item->idParent === $parent) {
                 // pages whose controllers refuse everyone else: Plugin Manager, Privacy Policies and
                 // I/O Task (base Super Administrator only, never tenant admins)
-                // 1Gov: accounts come from 1Gov SSO, so incomplete profiles and service accounts are not managed here
-                if (is1Gov() && in_array($item->mvc_path ?? '', ['adm/usermanagement/show_incompleteprofiles', 'adm/serviceaccount/show'], true)) {
+                // 1Gov: accounts come from 1Gov SSO, so incomplete profiles and service accounts are not managed here;
+                // learners never land on the Welcome page, and the Skills gap analytics page is not used
+                if (is1Gov() && in_array($item->mvc_path ?? '', ['adm/usermanagement/show_incompleteprofiles', 'adm/serviceaccount/show', 'adm/welcomepage/show', 'alms/analytics/skills'], true)) {
                     continue;
                 }
                 if ((($item->mvc_path ?? '') === 'adm/pluginmanager/show' && !isBaseSuperAdmin())

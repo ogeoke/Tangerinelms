@@ -164,6 +164,12 @@ class CoursestatsLmsController extends LmsController
 
     //----------------------------------------------------------------------------
 
+    /** the kind of a learning object for people: the platform's own name of the type (scormorg => SCORM) */
+    public static function loTypeLabel($type): string
+    {
+        return (string) Lang::t('_LONAME_' . $type, 'storage', [], false, ucfirst((string) $type));
+    }
+
     public function showTask()
     {
         $view_all_perm = checkPerm('view_all', true, 'coursestats');
@@ -324,7 +330,10 @@ class CoursestatsLmsController extends LmsController
                 $row = [
 //                     'id' => (int)$record->idst,
                     'userid' => '<a href="./index.php?r=lms/coursestats/show_user&id_user=' . (int) $record->idst . '">' . Layout::highlight($_userid, $filter_text) . '</a>',
-                    'firstname' => Layout::highlight($record->lastname, $filter_text) . ' ' . Layout::highlight($record->firstname, $filter_text),
+                    // first name first, as on the other stats pages (the new UI)
+                    'firstname' => useNewUi()
+                        ? Layout::highlight($record->firstname, $filter_text) . ' ' . Layout::highlight($record->lastname, $filter_text)
+                        : Layout::highlight($record->lastname, $filter_text) . ' ' . Layout::highlight($record->firstname, $filter_text),
                     'level' => isset($arr_level[$record->level]) ? $arr_level[$record->level] : '',
                     'status' => isset($arr_status[$record->status]) ? $arr_status[$record->status] : '',
                     'first_access' => $record->date_first_access ? $record->date_first_access : '',
@@ -349,6 +358,13 @@ class CoursestatsLmsController extends LmsController
                         }
                     } else {
                         $row['lo_' . $idOrg] = Lang::t('_NOT_STARTED', 'standard');
+                    }
+                    if (useNewUi()) {
+                        // a coloured chip per status, as on the other stats pages (these cells are not edited inline)
+                        $state = (string) ($record->lo_status[$idOrg] ?? '');
+                        $tone = in_array($state, ['completed', 'passed'], true) ? 'success'
+                            : ($state === 'failed' ? 'danger' : ($state === '' || $state === 'not attempted' ? 'muted' : 'warning'));
+                        $row['lo_' . $idOrg] = '<span class="og-badge og-badge--' . $tone . '">' . $row['lo_' . $idOrg] . '</span>';
                     }
                 }
                 $row['completed'] = $completed . ' / ' . count($lo_list);

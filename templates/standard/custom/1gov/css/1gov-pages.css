@@ -5040,10 +5040,68 @@ body.og-ui .og-cstats--grid #coursestats th { white-space: normal; min-width: 7r
 
 /* Learning object stats: the TreeView rows (same submit inputs) as a list */
 body.og-ui .og-cstats__tree .panel-treeview { margin: 0; border: 0; box-shadow: none; background: transparent; }
-body.og-ui .og-cstats__tree .panel-heading { display: none; }
+/* stats pages: the page header (title, export or back button) lines up with the block below, not flush with the window */
+body.og-ui .content-header:has(+ .og-cstats) { padding-inline: .625rem; }
+
+/* one learner on one object: the object's own report tree (SCORM parts) as rows, each status chip beside its row.
+   The chip comes before its row in the markup: a two-column grid (dense) puts each pair on one line; anything else in
+   the card (its header, a test's report, the empty note) spans the card */
+body.og-ui .og-cstats__report, body.og-ui .og-cstats__report > .std_block:has(> .TreeRoot) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; align-items: center; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > * { grid-column: 1 / -1; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .TreeRoot,
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .TreeRowClass { grid-column: 1; display: block; margin: 0 !important; padding: .625rem .25rem; border-bottom: 1px solid var(--og-border-subtle); line-height: 1.5; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .TreeRoot { font-weight: var(--og-weight-semibold, 600); }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .TreeRowClass { padding-left: 1.25rem; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .report_on_tree { grid-column: 2; float: none !important; align-self: stretch; display: flex !important; align-items: center; margin: 0 !important; padding: 0 .25rem 0 1rem; border: 0 !important; border-bottom: 1px solid var(--og-border-subtle) !important; border-radius: 0; background: none !important; width: auto !important; height: auto !important; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .report_on_tree > a, body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .report_on_tree > span { display: inline-block; padding: .125rem .5rem; border-radius: 999px; font-size: .75rem; line-height: 1.4; background: var(--og-muted); color: var(--og-muted-foreground); text-decoration: none; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .report_on_tree.reportcomplete > a { background: var(--og-success-soft); color: #166534; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .report_on_tree.reportfailed > a { background: var(--og-destructive-soft, #fef2f2); color: #b91c1c; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > .report_on_tree > a:hover { text-decoration: underline; }
+body.og-ui :is(.og-cstats__report, .og-cstats__report > .std_block:has(> .TreeRoot)) > br { display: none; }
+
+/* ... and a test's report in that card: the title is the page's heading already; each question a card with its
+   answers and, in its footer, the score; the learner's verdict as a chip */
+body.og-ui .og-cstats__report > .std_block { padding: 0; margin: 0; background: none; border: 0; box-shadow: none; min-width: 0; }
+body.og-ui .og-cstats__report > .std_block > .title,
+body.og-ui .og-cstats__report > .std_block > br { display: none; }
+body.og-ui .og-cstats__report > .std_block > .test_score_note { display: inline-block; margin: .25rem .375rem .75rem 0; font-weight: var(--og-weight-semibold, 600); }
+body.og-ui .og-cstats__report .test_answer_space { display: grid; gap: .75rem; }
+body.og-ui .og-cstats__report .test_quest_review_container { margin: 0; border: 1px solid var(--og-border); border-radius: var(--og-radius); overflow: hidden; background: var(--og-card); }
+body.og-ui .og-cstats__report .play_question { margin: 0; border: 0; border-radius: 0; background: none; }
+body.og-ui .og-cstats__report .title_question { margin: 0; padding: .625rem .875rem; background: var(--og-muted); border-bottom: 1px solid var(--og-border-subtle); font-weight: var(--og-weight-semibold, 600); }
+body.og-ui .og-cstats__report .answer_question { padding: .625rem .875rem; line-height: 1.9; }
+body.og-ui .og-cstats__report .answer_question img { width: .875rem; height: .875rem; margin: 0 .5rem 0 0; vertical-align: -.125rem; }
+body.og-ui .og-cstats__report .test_answer_comment { margin: 0; padding: .5rem .875rem; border-top: 1px solid var(--og-border-subtle); background: var(--og-muted); }
+body.og-ui .og-cstats__report .test_answer_comment .test_score_note { font-weight: var(--og-weight-semibold, 600); }
+body.og-ui .og-cstats__report .test_answer_correct,
+body.og-ui .og-cstats__report .test_answer_incorrect { display: inline-block; margin-left: .5rem; padding: 0 .5rem; border-radius: 999px; font-size: .75rem; line-height: 1.6; font-weight: var(--og-weight-semibold, 600); vertical-align: .0625rem; }
+body.og-ui .og-cstats__report .test_answer_correct { background: var(--og-success-soft); color: #166534; }
+body.og-ui .og-cstats__report .test_answer_incorrect { background: var(--og-destructive-soft, #fef2f2); color: #b91c1c; }
+body.og-ui .og-cstats__report .test_score_positive { color: #166534; font-weight: var(--og-weight-semibold, 600); }
+body.og-ui .og-cstats__report .test_score_negative { color: #b91c1c; font-weight: var(--og-weight-semibold, 600); }
+:root[data-theme="dark"] body.og-ui .og-cstats__report .test_answer_correct, :root[data-theme="dark"] body.og-ui .og-cstats__report .test_score_positive { color: var(--og-success); }
+:root[data-theme="dark"] body.og-ui .og-cstats__report .test_answer_incorrect, :root[data-theme="dark"] body.og-ui .og-cstats__report .test_score_negative { color: #fca5a5; }
+
+/* a status chip that is a link (change status) keeps its tone, not the link colour: !important over style_override.css's
+   table-link rule (body :is(table.table …) tbody td a:not(…)), which is more specific */
+body.og-ui .og-cstats a.og-badge { color: inherit; text-decoration: none; }
+body.og-ui .og-cstats a.og-badge--success { color: #166534 !important; }
+body.og-ui .og-cstats a.og-badge--warning { color: #92400e !important; }
+body.og-ui .og-cstats a.og-badge--info { color: #1d4ed8 !important; }
+body.og-ui .og-cstats a.og-badge:hover, body.og-ui .og-cstats a.og-badge:focus-visible { text-decoration: underline; }
+:root[data-theme="dark"] body.og-ui .og-cstats a.og-badge--success { color: var(--og-success) !important; }
+:root[data-theme="dark"] body.og-ui .og-cstats a.og-badge--warning { color: var(--og-warning) !important; }
+:root[data-theme="dark"] body.og-ui .og-cstats a.og-badge--info { color: #93c5fd !important; }
+
+/* the tree's root row: the generic .panel-treeview rule further down would show it as an empty grey bar */
+body.og-ui .og-cstats__tree .panel-treeview .panel-heading { display: none !important; }
 body.og-ui .og-cstats__tree table, body.og-ui .og-cstats__tree tbody, body.og-ui .og-cstats__tree tr { display: block; width: 100%; margin: 0; }
 body.og-ui .og-cstats__tree td { display: flex; align-items: center; gap: .5rem; padding: .625rem .25rem; border-color: var(--og-border); }
-body.og-ui .og-cstats__tree .TreeViewImage[alt="Continue"], body.og-ui .og-cstats__tree .TreeViewImage[alt="Root"] { display: none; }
+/* the connector lines (by file: the alt text is translated); the last row's corner indented it under the one above */
+body.og-ui .og-cstats__tree .TreeViewImage[src$="menu_tee.gif"],
+body.og-ui .og-cstats__tree .TreeViewImage[src$="menu_corner.gif"],
+body.og-ui .og-cstats__tree .TreeViewImage[src$="menu_bar.gif"],
+body.og-ui .og-cstats__tree .TreeViewImage[alt="Root"] { display: none; }
 body.og-ui .og-cstats__tree .TreeViewImage { width: 1.25rem; height: 1.25rem; opacity: .7; }
 body.og-ui .og-cstats__tree input.TreeItem {
     flex: 1;
@@ -5060,6 +5118,22 @@ body.og-ui .og-cstats__tree input.TreeItem {
     white-space: nowrap;
 }
 body.og-ui .og-cstats__tree input.TreeItem:hover, body.og-ui .og-cstats__tree input.TreeItem:focus-visible { color: var(--og-primary-text); text-decoration: underline; }
+/* the object's own page: a link with an eye icon */
+body.og-ui .og-cstats__tree a.OrgPlay {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    margin-right: .25rem;
+    border: 1px solid var(--og-border);
+    border-radius: var(--og-radius);
+    background: var(--og-card);
+    color: var(--og-foreground);
+}
+body.og-ui .og-cstats__tree a.OrgPlay:hover, body.og-ui .og-cstats__tree a.OrgPlay:focus-visible { border-color: var(--og-primary); color: var(--og-primary-text); }
+body.og-ui .og-cstats__tree a.OrgPlay svg { width: 1rem; height: 1rem; }
 body.og-ui .og-cstats__tree button.OrgPlay {
     flex: none;
     width: 1.875rem;
@@ -6292,3 +6366,73 @@ body.og-ui #multiuserselector_tab table.dataTable tbody tr.selected > * { color:
   body.og-ui .og-loedit .og-loedit__back { order: 3; }
   body.og-ui .og-loedit .form_elem_button > *, body.og-ui .og-loedit .button_space > * { flex: 1 1 auto; }
 }
+
+/* ===== Admin > Settings > Code: group list and code list ===== */
+body.og-ui .og-code .og-code__card { padding: 0; overflow: hidden; }
+body.og-ui .og-code .og-code__card table { margin: 0; border: 0; }
+body.og-ui .og-code .og-code__card th, body.og-ui .og-code .og-code__card td { vertical-align: middle; text-align: left; }
+body.og-ui .og-code .og-code__toolbar { padding: 1rem 1rem .5rem; }
+body.og-ui .og-code .og-code__toolbar .quick_search_form { margin: 0; max-width: 28rem; }
+body.og-ui .og-code .og-code__title { font-weight: var(--og-weight-medium); color: var(--og-foreground) !important; }
+body.og-ui .og-code .og-code__title:hover { color: var(--og-primary) !important; }
+body.og-ui .og-code .og-code__none { color: var(--og-muted-foreground); }
+body.og-ui .og-code .og-code__num { width: 7rem; text-align: right !important; font-variant-numeric: tabular-nums; }
+body.og-ui .og-code .og-code__actions { width: 1%; white-space: nowrap; }
+body.og-ui .og-code .og-code__value { padding: .125rem .375rem; border: 0; border-radius: .25rem; background: var(--og-muted); color: var(--og-foreground) !important; font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); }
+body.og-ui .og-code .og-code__acts { display: flex; gap: .25rem; justify-content: flex-end; }
+body.og-ui .og-code .og-code__act {
+  display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+  border-radius: var(--og-radius); color: var(--og-muted-foreground) !important; text-decoration: none !important;
+}
+body.og-ui .og-code a.og-code__act:hover { background: var(--og-muted); color: var(--og-foreground) !important; }
+body.og-ui .og-code .og-code__act svg { width: 1rem; height: 1rem; }
+body.og-ui .og-code .og-code__act.is-set { color: var(--og-primary) !important; }
+body.og-ui .og-code .og-code__act.is-unset { opacity: .55; }
+body.og-ui .og-code .og-code__act.is-danger:hover { color: #b42318 !important; background: #fef3f2; }
+body.og-ui .og-code .og-code__act.is-disabled { opacity: .3; cursor: not-allowed; }
+body.og-ui .og-code .og-code__empty { padding: 2rem 1rem; text-align: center; color: var(--og-muted-foreground); }
+body.og-ui .og-code .og-code__empty .btn { display: inline-flex; align-items: center; gap: .375rem; }
+
+/* Code: add / edit forms (og-pform) */
+body.og-ui .og-code-form { max-width: 40rem; }
+body.og-ui .og-code-form #code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+body.og-ui .og-code-form__option { display: flex; align-items: flex-start; gap: .625rem; margin: 0; font-weight: normal; cursor: pointer; }
+body.og-ui .og-code-form__option input { margin-top: .2rem; }
+body.og-ui .og-code-form__option span { display: flex; flex-direction: column; gap: .125rem; }
+body.og-ui .og-code-form__option strong { font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); color: var(--og-foreground); }
+body.og-ui .og-code-form__option small { font-size: var(--og-text-xs); color: var(--og-muted-foreground); }
+body.og-ui .og-code-form textarea.form-control { height: auto !important; min-height: 6rem; resize: vertical; }
+
+/* ===== Back link of the old pages (getBackUi), every new-UI page: an outline button with an arrow ===== */
+body.og-ui .container-back { float: none !important; display: flex; justify-content: flex-start; margin: 0 0 1rem; text-align: left; }
+body.og-ui .container-back a.og-back {
+  display: inline-flex; align-items: center; gap: .375rem; height: 2.25rem; padding: 0 .875rem;
+  border: 1px solid var(--og-border); border-radius: var(--og-radius); background: var(--og-card, #fff);
+  color: var(--og-foreground) !important; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); text-decoration: none !important; white-space: nowrap;
+}
+body.og-ui .container-back a.og-back:hover { background: var(--og-muted); }
+body.og-ui .container-back a.og-back svg { width: 1rem; height: 1rem; }
+
+/* Code: generate / import / courses / org chart pages */
+body.og-ui .og-code .og-code__card + .og-code__card,
+body.og-ui .og-code .og-code__stats + .og-code__card { margin-top: 1rem; }
+body.og-ui .og-code .og-code__selector { padding: 1rem; }
+body.og-ui .og-code .og-code__selector .container-back { display: none; }
+body.og-ui .og-code .og-code__actionsbar { margin-top: 1rem; }
+body.og-ui .og-code .og-code__selector .form_line_button,
+body.og-ui .og-code .og-code__selector .form-buttons { display: flex; gap: .5rem; padding: 1rem 0 0; margin: 0; }
+body.og-ui .og-code .og-code__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+body.og-ui .og-code .og-code__stat { display: flex; flex-direction: column; gap: .25rem; padding: 1rem 1.25rem; border: 1px solid var(--og-border); border-radius: var(--og-radius); background: var(--og-card, #fff); }
+body.og-ui .og-code .og-code__stat span { font-size: var(--og-text-sm); color: var(--og-muted-foreground); }
+body.og-ui .og-code .og-code__stat strong { font-size: 1.5rem; font-weight: var(--og-weight-semibold); color: var(--og-foreground); }
+body.og-ui .og-code .og-code__stat.is-error strong { color: #b42318; }
+body.og-ui .og-code .og-code__result .og-panel__head { padding: 1rem 1.25rem 0; }
+body.og-ui .og-code .og-code__chips { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; margin: 0; padding: .75rem 1.25rem 1.25rem; }
+body.og-ui .og-code-form__set { border: 0; padding: 0; margin: 0; }
+body.og-ui .og-code-form__set legend { margin: 0 0 .375rem; border: 0; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); color: var(--og-foreground); }
+body.og-ui .og-code-form__checks { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+body.og-ui .og-code-form__check { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font-weight: normal; font-size: var(--og-text-sm); cursor: pointer; }
+body.og-ui .og-code-form__check code { padding: 0 .25rem; border-radius: .25rem; background: var(--og-muted); color: var(--og-foreground); }
+body.og-ui .og-code-form input[type="file"].form-control { height: auto; padding: .375rem; }
+/* the std_block of these pages is the page itself, not another white box around the card */
+body.og-ui .std_block.og-code { padding: 0; background: transparent; border: 0; box-shadow: none; }

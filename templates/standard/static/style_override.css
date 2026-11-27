@@ -180,7 +180,7 @@ table.dataTable.display tbody > tr > .selected {
 }
 
 .theme-primary .progress-bar-warning {
-    background-color: var(--color-primary-ligher) !important;
+    background-color: var(--color-primary-lighter) !important;
 }
 
 .modal-container .content-wrapper {
@@ -1965,7 +1965,7 @@ html[data-theme="dark"] .main-header .push-btn:hover {
 }
 
 .theme-primary .table-primary.bg-theme {
-    --bs-table-hover-bg: var(--color-primary-ligher) !important;
+    --bs-table-hover-bg: var(--color-primary-lighter) !important;
 }
 
 .form-control {

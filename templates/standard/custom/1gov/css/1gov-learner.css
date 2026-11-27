@@ -305,7 +305,8 @@ body.og-ui .og-badge {
 }
 
 body.og-ui .og-badge svg { width: 0.75rem; height: 0.75rem; }
-body.og-ui .og-badge--success { background: var(--og-success-soft); color: var(--og-primary-text); }
+/* green on every instance: the brand colour (--og-primary-text) is only green on 1Gov, red elsewhere */
+body.og-ui .og-badge--success { background: var(--og-success-soft); color: #166534; }
 /* status tokens as text on their own tint fall below 4.5:1 (info ~3.1, danger ~3.2, amber ~4.4); these darker shades
    keep small badge text at WCAG AA, and the dark theme below uses lighter ones */
 body.og-ui .og-badge--warning { background: var(--og-warning-soft); color: #92400e; }
@@ -316,6 +317,13 @@ body.og-ui .og-badge--muted { background: var(--og-muted); color: var(--og-muted
 body.og-ui[data-theme="dark"] .og-badge--warning,
 :root[data-theme="dark"] body.og-ui .og-badge--warning {
   color: var(--og-warning);
+}
+
+body.og-ui[data-theme="dark"] .og-badge--success,
+:root[data-theme="dark"] body.og-ui .og-badge--success,
+body.og-ui[data-theme="dark"] .og-count--threads,
+:root[data-theme="dark"] body.og-ui .og-count--threads {
+  color: var(--og-success);
 }
 
 body.og-ui[data-theme="dark"] .og-badge--info,
@@ -1468,7 +1476,7 @@ body.og-ui .og-count {
   font-weight: var(--og-weight-semibold);
 }
 
-body.og-ui .og-count--threads { background: var(--og-success-soft); color: var(--og-primary-text); }
+body.og-ui .og-count--threads { background: var(--og-success-soft); color: #166534; }
 body.og-ui .og-count--posts { background: var(--og-warning-soft); color: #b45309; }
 body.og-ui[data-theme="dark"] .og-count--posts,
 :root[data-theme="dark"] body.og-ui .og-count--posts { color: var(--og-warning); }

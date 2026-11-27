@@ -151,7 +151,7 @@ class Mysqli extends DbConn
                 return $re;
             }
             return false;
-        } catch (\Exception $exception) {
+        } catch (\Throwable $exception) { // also a lost connection (an Error, not an Exception): log it and answer false
             logError($parsed_query, $exception);
             // Sql query error logs
             \Events::trigger('core.logger.systemlog', [

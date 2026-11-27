@@ -573,4 +573,155 @@ class CourseReportManager
 
         return true;
     }
+
+    /** how a SCORM item is put in the grade book when nobody chose otherwise: out of 100, every item counts the same, the learners see it */
+    public const SCORM_DEFAULT_MAX_SCORE = 100;
+    public const SCORM_DEFAULT_WEIGHT = 1;
+
+    /**
+     * The SCORM items of the course that can be put in the grade book: the ones with something to launch (a folder of a package has nothing to track),
+     * with the title of their learning object, the pass mark written in the package (adlcp:masteryscore, 0 when there is none) and whether the grade
+     * book of the course has them already.
+     *
+     * @return array[] each: id_item, id_org, lo_title, item_title, mastery, in_book
+     */
+    public function getScormItems(): array
+    {
+        $idCourse = (int) $this->idCourse;
+
+        $inBook = [];
+        $re = sql_query('SELECT id_source FROM %lms_coursereport WHERE id_course = ' . $idCourse . " AND source_of = 'scoitem'");
+        while ($re && ([$idSource] = sql_fetch_row($re))) {
+            $inBook[(int) $idSource] = true;
+        }
+
+        $items = [];
+        $re = sql_query(
+            'SELECT s.idscorm_item, s.title, s.adlcp_masteryscore, o.idOrg, o.title AS lo_title'
+            . ' FROM %lms_scorm_items s'
+            . " JOIN %lms_organization o ON o.objectType = 'scormorg' AND o.idResource = s.idscorm_organization"
+            . ' WHERE o.idCourse = ' . $idCourse
+            . " AND s.identifierref IS NOT NULL AND s.identifierref <> ''"
+            . ' ORDER BY o.idOrg, s.idscorm_item'
+        );
+        while ($re && ($row = sql_fetch_assoc($re))) {
+            $items[] = [
+                'id_item' => (int) $row['idscorm_item'],
+                'id_org' => (int) $row['idOrg'],
+                'lo_title' => (string) $row['lo_title'],
+                'item_title' => (string) $row['title'],
+                'mastery' => is_numeric($row['adlcp_masteryscore']) ? (float) $row['adlcp_masteryscore'] : 0.0,
+                'in_book' => isset($inBook[(int) $row['idscorm_item']]),
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * Put SCORM items in the grade book of the course, as the "Add SCORM results" page does for one item. An item that is in the grade book already
+     * is left as it is. Nothing of the tracking of the learners is read or written here: the result of a SCORM item is read from its tracking record
+     * every time the grade book is shown.
+     *
+     * @param array[]    $items         rows of getScormItems() to add
+     * @param float      $maxScore      the highest score of each item
+     * @param float|null $requiredScore the score needed, for every item; null: the pass mark written in the package, or 0 when it has none
+     *
+     * @return array ['added' => int, 'skipped' => int, 'failed' => int, 'titles' => string[]]
+     */
+    public function addScormItems(array $items, float $maxScore, ?float $requiredScore, int $weight, bool $showToUser, bool $useForFinal): array
+    {
+        $idCourse = (int) $this->idCourse;
+        $result = ['added' => 0, 'skipped' => 0, 'failed' => 0, 'titles' => []];
+
+        // the new rows are numbered from the row of the final score, so that row has to be there
+        [$hasFinal] = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_coursereport WHERE id_course = ' . $idCourse . " AND source_of = 'final_vote'"));
+        if ((int) $hasFinal === 0) {
+            $this->addFinalVoteToReport();
+        }
+
+        $present = [];
+        foreach ($this->getScormItems() as $item) {
+            if ($item['in_book']) {
+                $present[$item['id_item']] = true;
+            }
+        }
+
+        foreach ($items as $item) {
+            if (isset($present[$item['id_item']])) {
+                ++$result['skipped'];
+                continue;
+            }
+            $title = $item['lo_title'];
+            if ($item['item_title'] !== '' && $item['item_title'] !== $item['lo_title']) {
+                $title .= ' - ' . $item['item_title'];
+            }
+            $required = $requiredScore ?? $item['mastery'];
+
+            $ok = sql_query(
+                'INSERT INTO %lms_coursereport ( id_course, title, max_score, required_score, weight, show_to_user, use_for_final, source_of, id_source, sequence ) VALUES ('
+                . $idCourse . ", '" . sql_escape_string(strip_tags($title)) . "', '" . $maxScore . "', '" . $required . "', '" . $weight . "', '"
+                . ($showToUser ? 'true' : 'false') . "', '" . ($useForFinal ? 'true' : 'false') . "', 'scoitem', '"
+                . (int) $item['id_item'] . "', '" . (int) $this->getNextSequence() . "')"
+            );
+            if ($ok) {
+                ++$result['added'];
+                $result['titles'][] = strip_tags($title);
+                $present[$item['id_item']] = true;
+            } else {
+                ++$result['failed'];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Every SCORM item of the course is in the grade book, and the grade book has no row for an item that is not in the course any more. Called when the
+     * grade book is shown (the same way the tests of the course are kept in it) and when a SCORM object is added to a course, so nobody has to add them
+     * by hand. A row that is there is never changed: its weight, whether the learners see it and whether it counts in the final score stay as the
+     * teacher left them.
+     *
+     * @return array ['added' => int, 'removed' => int]
+     */
+    public function syncScormItems(): array
+    {
+        $idCourse = (int) $this->idCourse;
+        $changes = ['added' => 0, 'removed' => 0];
+        if ($idCourse <= 0) {
+            return $changes;
+        }
+
+        $missing = array_values(array_filter($this->getScormItems(), static function ($item) {
+            return !$item['in_book'];
+        }));
+        if ($missing) {
+            $changes['added'] = $this->addScormItems($missing, (float) self::SCORM_DEFAULT_MAX_SCORE, null, self::SCORM_DEFAULT_WEIGHT, true, true)['added'];
+        }
+
+        // rows of items that are not in the course any more (the object was deleted): any item of a SCORM object of the course keeps its row
+        $ids = [];
+        $re = sql_query(
+            'SELECT s.idscorm_item FROM %lms_scorm_items s'
+            . " JOIN %lms_organization o ON o.objectType = 'scormorg' AND o.idResource = s.idscorm_organization"
+            . ' WHERE o.idCourse = ' . $idCourse
+        );
+        while ($re && ([$idItem] = sql_fetch_row($re))) {
+            $ids[] = (int) $idItem;
+        }
+        $stale = [];
+        $re = sql_query('SELECT id_report, id_source FROM %lms_coursereport WHERE id_course = ' . $idCourse . " AND source_of = 'scoitem'");
+        while ($re && ($row = sql_fetch_assoc($re))) {
+            if (!in_array((int) $row['id_source'], $ids, true)) {
+                $stale[] = (int) $row['id_report'];
+            }
+        }
+        if ($stale) {
+            sql_query('DELETE FROM %lms_coursereport WHERE id_course = ' . $idCourse . ' AND id_report IN (' . implode(',', $stale) . ')');
+            $changes['removed'] = count($stale);
+            $this->repairSequence();
+        }
+
+        return $changes;
+    }
 }

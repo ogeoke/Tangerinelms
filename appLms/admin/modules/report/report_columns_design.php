@@ -20,19 +20,6 @@ function report_design_text($lang, string $key, string $english): string
     return $text;
 }
 
-/** the page header of the columns step: the breadcrumbs of the steps before, the title and a back button to the row filters */
-function report_columns_header($lang, array $breadcrumbs, string $backUrl): string
-{
-    $title = report_design_text($lang, '_REPORT_CONFIGURE_COLUMNS', 'Configure report columns');
-
-    return getContentHeader(
-        $title,
-        array_merge($breadcrumbs, [['label' => $title]]),
-        report_design_text($lang, '_REPORT_CONFIGURE_COLUMNS_SUB', 'Choose a time period and the information to include.'),
-        [['label' => report_design_text($lang, '_REPORT_BACK_TO_ROWS', 'Back to row filters'), 'url' => $backUrl, 'class' => 'forma-button forma-button-v1']]
-    );
-}
-
 /** the style and the script of the new look, to put after the form of the columns step */
 function report_columns_design($lang): string
 {

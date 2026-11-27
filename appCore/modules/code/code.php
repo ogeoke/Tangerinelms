@@ -33,19 +33,42 @@ function ogCodeBadge($text, $tone)
  * New UI: add / edit form of a code group or a code, in the og-pform style (1gov-pages.css).
  * Keeps the legacy form id, action and field / button names, so the save code below each caller is unchanged.
  */
-function ogCodeFormPage($title, $subtitle, array $crumbs, $formId, $action, $hidden, $fields, $submitLabel, $undoName)
+function ogCodeFormPage($title, $subtitle, array $crumbs, $formId, $action, $hidden, $fields, $submitLabel, $undoName, $submitName = 'confirm', $enctype = '', $notice = '')
 {
     return getContentHeader($title, $crumbs, $subtitle)
         . '<div class="og-pform og-code-form">'
-        . Form::openForm($formId, $action, 'og-pform__form')
+        . $notice
+        . Form::openForm($formId, $action, 'og-pform__form', false, $enctype)
         . $hidden
         . '<section class="og-pform__section"><div class="og-pform__fields og-pform__fields--wide">' . $fields . '</div></section>'
         . '<div class="og-pform__actions">'
-        . '<button type="submit" class="btn btn-primary" id="confirm" name="confirm" value="1"><i data-lucide="check" aria-hidden="true"></i> ' . $submitLabel . '</button>'
+        . '<button type="submit" class="btn btn-primary" id="' . $submitName . '" name="' . $submitName . '" value="1"><i data-lucide="check" aria-hidden="true"></i> ' . $submitLabel . '</button>'
         . '<button type="submit" class="btn btn-default" id="' . $undoName . '" name="' . $undoName . '" value="1" formnovalidate>Cancel</button>'
         . '</div>'
         . Form::closeForm()
         . '</div>';
+}
+
+/** New UI breadcrumbs of the Code pages: Settings > Code [> group] [> ...]. */
+function ogCodeCrumbs($id_code_group = 0, array $more = [])
+{
+    $crumbs = [
+        ['label' => 'Settings', 'url' => 'index.php?r=adm/setting/show'],
+        ['label' => Lang::t('_CODE', 'code'), 'url' => 'index.php?modname=code&amp;op=list'],
+    ];
+    if ($id_code_group) {
+        $group = (new CodeManager())->getCodeGroupInfo($id_code_group);
+        $crumbs[] = ['label' => $group['title'] ?? Lang::t('_CODE_LIST', 'code'), 'url' => 'index.php?modname=code&amp;op=code_list&amp;id_code_group=' . (int) $id_code_group];
+    }
+
+    return array_merge($crumbs, $more);
+}
+
+function ogCodeActions($submitName, $submitLabel, $undoName)
+{
+    return '<div class="og-pform__actions og-code__actionsbar">'
+        . '<button type="submit" class="btn btn-primary" id="' . $submitName . '" name="' . $submitName . '" value="1"><i data-lucide="check" aria-hidden="true"></i> ' . $submitLabel . '</button>'
+        . '<button type="submit" class="btn btn-default" id="' . $undoName . '" name="' . $undoName . '" value="1" formnovalidate>Cancel</button></div>';
 }
 
 function ogCodeField($label, $name, $value, $hint, $textarea = false, $extra = '')
@@ -79,7 +102,7 @@ function groupCodeList()
     $og = useNewUi();
 
     cout($og
-        ? getContentHeader($lang->def('_CODE'), [], 'Groups of registration codes. Open a group to see, add, import or export its codes.',
+        ? getContentHeader($lang->def('_CODE'), ogCodeCrumbs(), 'Groups of registration codes. Open a group to see, add, import or export its codes.',
             [['label' => 'New group', 'class' => 'btn btn-primary', 'url' => 'index.php?modname=code&amp;op=add_group_code', 'icon' => '<i data-lucide="plus" aria-hidden="true"></i>']])
             . '<div class="std_block og-code">'
         : getTitleArea($lang->def('_CODE'))
@@ -139,14 +162,14 @@ function groupCodeList()
                 . ogCodeAction($base . 'assign_course&amp;id_code_group=' . $id, 'book-open', Lang::t('_COURSES', 'course') . ($g['course_associated'] ? '' : ' (none yet)'), $g['course_associated'] ? 'is-set' : 'is-unset')
                 . ogCodeAction($base . 'assign_tree&amp;id_code_group=' . $id, 'users', Lang::t('_ASSIGN_USERS', 'course') . ($g['folder_associated'] ? '' : ' (none yet)'), $g['folder_associated'] ? 'is-set' : 'is-unset')
                 . ogCodeAction($base . 'mod_group_code&amp;id_code_group=' . $id, 'pencil', Lang::t('_MOD', 'course'))
-                . ogCodeAction($base . 'del_group_code&amp;id_code_group=' . $id, 'trash-2', Lang::t('_DEL', 'course'), 'is-danger')
+                . ogCodeAction($base . 'del_group_code&amp;id_code_group=' . $id, 'trash-2', 'The group “' . htmlspecialchars(strip_tags($g['title']), ENT_QUOTES, 'UTF-8', false) . '” and its ' . (int) $g['code_used'] . ' codes are deleted. This cannot be undone.', 'is-danger')
                 . '</div>',
             ]);
         }
 
         cout('<section class="og-panel og-code__card"><div class="table-responsive">' . $tb->getTable() . '</div>'
-            . $tb->getNavBar($ini, $tot_group_code) . '</section></div>');
-        setupHrefDialogBox('a[href*=del_group_code]');
+            . ($tot_group_code > 20 ? $tb->getNavBar($ini, $tot_group_code) : '') . '</section></div>');
+        setupHrefDialogBox('a[href*=del_group_code]', 'Delete this group?', 'Delete');
 
         return;
     }
@@ -243,7 +266,7 @@ function addGroupCode()
 
     if (useNewUi()) {
         cout(ogCodeFormPage('New code group', 'Give the group a name. You add, generate or import its codes after saving.',
-            [['label' => $lang->def('_CODE'), 'url' => 'index.php?modname=code&amp;op=list'], ['label' => 'New group']], 'add_group_code_form', 'index.php?modname=code&amp;op=add_group_code', '',
+            ogCodeCrumbs(0, [['label' => 'New group']]), 'add_group_code_form', 'index.php?modname=code&amp;op=add_group_code', '',
             ogCodeField($lang->def('_TITLE'), 'title', '', '', false, ' required autofocus')
             . ogCodeField($lang->def('_DESCRIPTION'), 'description', '', 'Optional. Shown in the list of groups.', true),
             'Create group', 'undo_group') . '</div>');
@@ -290,7 +313,7 @@ function modGroupCode()
 
     if (useNewUi()) {
         cout(ogCodeFormPage('Edit code group', 'Change the name or the description of this group.',
-            [['label' => $lang->def('_CODE'), 'url' => 'index.php?modname=code&amp;op=list'], ['label' => $group_code_info['title']]], 'mod_group_code_form', 'index.php?modname=code&amp;op=mod_group_code',
+            ogCodeCrumbs(0, [['label' => $group_code_info['title']]]), 'mod_group_code_form', 'index.php?modname=code&amp;op=mod_group_code',
             Form::getHidden('id_code_group', 'id_code_group', $id_code_group),
             ogCodeField($lang->def('_TITLE'), 'title', $group_code_info['title'], '', false, ' required')
             . ogCodeField($lang->def('_DESCRIPTION'), 'description', $group_code_info['description'], 'Optional. Shown in the list of groups.', true),
@@ -343,7 +366,7 @@ function codeList()
     if ($og) {
         $group = $code_manager->getCodeGroupInfo($id_code_group);
         $listUrl = 'index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $id_code_group;
-        cout(getContentHeader($group['title'] ?? $lang->def('_CODE_LIST'), [['label' => $lang->def('_CODE'), 'url' => 'index.php?modname=code&amp;op=list'], ['label' => $lang->def('_CODE_LIST')]],
+        cout(getContentHeader($group['title'] ?? $lang->def('_CODE_LIST'), ogCodeCrumbs(0, [['label' => $group['title'] ?? $lang->def('_CODE_LIST')]]),
                 'The codes of this group, who used each one and how often.',
                 [
                     ['label' => $lang->def('_CODE'), 'class' => 'btn btn-default', 'url' => 'index.php?modname=code&amp;op=list', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>'],
@@ -422,13 +445,13 @@ function codeList()
                 '<div class="og-code__acts">'
                 . ($c['used'] ? '<span class="og-code__act is-disabled" title="A used code cannot be changed"><i data-lucide="pencil" aria-hidden="true"></i></span>'
                     : ogCodeAction('index.php?modname=code&amp;op=mod_code&amp;' . $q, 'pencil', $lang->def('_MOD')))
-                . ogCodeAction('index.php?modname=code&amp;op=del_code&amp;' . $q, 'trash-2', $lang->def('_DEL'), 'is-danger')
+                . ogCodeAction('index.php?modname=code&amp;op=del_code&amp;' . $q, 'trash-2', 'The code ' . htmlspecialchars($c['code'], ENT_QUOTES, 'UTF-8') . ' is deleted' . ($c['used'] ? ', although it has been used' : '') . '. This cannot be undone.', 'is-danger')
                 . '</div>',
             ]);
         }
 
-        cout('<div class="table-responsive">' . $tb->getTable() . '</div>' . $tb->getNavBar($ini, $tot_code) . '</section></div>');
-        setupHrefDialogBox('a[href*=del_code]');
+        cout('<div class="table-responsive">' . $tb->getTable() . '</div>' . ($tot_code > 20 ? $tb->getNavBar($ini, $tot_code) : '') . '</section></div>');
+        setupHrefDialogBox('a[href*=del_code]', 'Delete this code?', 'Delete');
 
         return;
     }
@@ -568,8 +591,7 @@ function addCode()
     }
 
     if (useNewUi()) {
-        $codeGroup = $code_manager->getCodeGroupInfo($id_code_group);
-        $crumbs = [['label' => $lang->def('_CODE'), 'url' => 'index.php?modname=code&amp;op=list'], ['label' => $codeGroup['title'] ?? $lang->def('_CODE_LIST'), 'url' => 'index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $id_code_group]];
+        $crumbs = ogCodeCrumbs($id_code_group);
         cout(ogCodeFormPage('Add a code', 'Type the code people will enter when they register. It must not exist already.',
             array_merge($crumbs, [['label' => 'Add code']]), 'add_group_code_form', 'index.php?modname=code&amp;op=add_code',
             Form::getHidden('id_code_group', 'id_code_group', $id_code_group),
@@ -632,8 +654,7 @@ function modCode()
     }
 
     if (useNewUi()) {
-        $codeGroup = $code_manager->getCodeGroupInfo($id_code_group);
-        $crumbs = [['label' => $lang->def('_CODE'), 'url' => 'index.php?modname=code&amp;op=list'], ['label' => $codeGroup['title'] ?? $lang->def('_CODE_LIST'), 'url' => 'index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $id_code_group]];
+        $crumbs = ogCodeCrumbs($id_code_group);
         cout(ogCodeFormPage('Edit code', 'Change the code or whether it can be used more than once.',
             array_merge($crumbs, [['label' => $code]]), 'add_group_code_form', 'index.php?modname=code&amp;op=mod_code',
             Form::getHidden('old_code', 'old_code', $code) . Form::getHidden('id_code_group', 'id_code_group', $id_code_group),
@@ -705,14 +726,27 @@ function assignCourse()
 
     $selector->resetSelection($array_course_associated);
 
-    cout(getTitleArea(['index.php?modname=code&amp;op=list' => $lang->def('_CODE'),
+    $og = useNewUi();
+    cout(($og
+            ? getContentHeader($lang->def('_COURSES'), ogCodeCrumbs($id_code_group, [['label' => $lang->def('_COURSES')]]),
+                'Learners who register with a code of this group are enrolled in the courses you tick.')
+                . '<div class="std_block og-code">'
+            : getTitleArea(['index.php?modname=code&amp;op=list' => $lang->def('_CODE'),
                 $lang->def('_COURSES'), ])
-            . '<div class="std_block">');
+                . '<div class="std_block">'));
 
     $selector->parseForState($_POST);
 
     cout(Form::openForm('add_group_code_form', 'index.php?modname=code&amp;op=assign_course&amp;id_code_group=' . $id_code_group)
-            . $selector->loadCourseSelector(true));
+            . ($og ? '<section class="og-panel og-code__card og-code__selector">' : '')
+            . $selector->loadCourseSelector(true)
+            . ($og ? '</section>' : ''));
+
+    if ($og) {
+        cout(ogCodeActions('confirm', Lang::t('_SAVE', 'standard'), 'undo_group') . Form::closeForm() . '</div>');
+
+        return;
+    }
 
     cout(Form::openButtonSpace()
             . Form::getButton('confirm', 'confirm', $lang->def('_INSERT'))
@@ -754,7 +788,15 @@ function assignTree()
         Util::jump_to('index.php?modname=code&amp;op=list&result=err');
     }
 
-    cout($selector->loadSelector('index.php?modname=code&amp;op=assign_tree&amp;id_code_group=' . $id_code_group, ['index.php?modname=code&amp;op=list' => $lang->def('_CODE'), $lang->def('_ASSIGN_USERS')], ''));
+    if (useNewUi()) {
+        cout(getContentHeader($lang->def('_ASSIGN_USERS'), ogCodeCrumbs($id_code_group, [['label' => $lang->def('_ASSIGN_USERS')]]),
+                'Learners who register with a code of this group are placed in the org chart branches you tick.')
+            . '<div class="std_block og-code"><section class="og-panel og-code__card og-code__selector">');
+        $selector->loadSelector('index.php?modname=code&amp;op=assign_tree&amp;id_code_group=' . $id_code_group, false, '', false);
+        cout('</section>');
+    } else {
+        cout($selector->loadSelector('index.php?modname=code&amp;op=assign_tree&amp;id_code_group=' . $id_code_group, ['index.php?modname=code&amp;op=list' => $lang->def('_CODE'), $lang->def('_ASSIGN_USERS')], ''));
+    }
 
     cout('</div>');
 }
@@ -766,6 +808,21 @@ function importCode_step1()
     $lang = Tangerine365Language::createInstance('code');
 
     $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
+
+    if (useNewUi()) {
+        $dirLang = Tangerine365Language::createInstance('admin_directory', 'framework');
+        cout('<div class="std_block og-code">' . ogCodeFormPage('Import codes', 'Upload a CSV file with one code per row, in the first column. Codes that already exist are skipped.',
+            ogCodeCrumbs($id_code_group, [['label' => $lang->def('_IMPORT')]]), 'directory_importgroupuser', 'index.php?modname=code&amp;op=import_code_2',
+            Form::getHidden('id_code_group', 'id_code_group', $id_code_group),
+            '<div class="og-pform__field"><label for="file_import">' . $dirLang->def('_GROUP_USER_IMPORT_FILE') . '</label>'
+                . '<input type="file" class="form-control" id="file_import" name="file_import" accept=".csv,.txt,text/csv" required></div>'
+            . '<label class="og-code-form__option" for="import_first_row_header"><input type="checkbox" id="import_first_row_header" name="import_first_row_header" value="true">'
+                . '<span><strong>' . $dirLang->def('_GROUP_USER_IMPORT_HEADER') . '</strong><small>Tick it when the first row holds column names, not a code.</small></span></label>'
+            . ogCodeField($dirLang->def('_GROUP_USER_IMPORT_CHARSET'), 'import_charset', 'UTF-8', 'Leave UTF-8 unless the file was saved in another encoding.'),
+            $lang->def('_IMPORT'), 'undo_group', 'import_code_2', 'multipart/form-data') . '</div>');
+
+        return;
+    }
 
     cout(getTitleArea(['index.php?modname=code&amp;op=list' => $lang->def('_CODE'),
                 $lang->def('_IMPORT'), ])
@@ -828,8 +885,11 @@ function importCode_step2()
 
     $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, '0');
 
-    cout(getTitleArea($lang->def('_CODE'))
-            . '<div class="std_block">');
+    $og = useNewUi();
+    if (!$og) {
+        cout(getTitleArea($lang->def('_CODE'))
+                . '<div class="std_block">');
+    }
 
     $separator = Tangerine365\lib\Get::req('import_separator', DOTY_MIXED, ',');
     $first_row_header = isset($_POST['import_first_row_header']) ? ($_POST['import_first_row_header'] == 'true') : false;
@@ -895,6 +955,38 @@ function importCode_step2()
 
     sl_close_fileoperations();
 
+    if ($og) {
+        $codesUrl = 'index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $id_code_group;
+        $listOf = function ($title, array $codes, $tone) {
+            if (!$codes) {
+                return '';
+            }
+            $items = '';
+            foreach ($codes as $c) {
+                $items .= '<li><code class="og-code__value">' . htmlspecialchars(stripslashes($c), ENT_QUOTES, 'UTF-8', false) . '</code></li>';
+            }
+
+            return '<section class="og-panel og-code__card og-code__result"><header class="og-panel__head"><h2 class="og-panel__title">' . $title
+                . ' <span class="og-badge og-badge--' . $tone . '">' . count($codes) . '</span></h2></header><ul class="og-code__chips">' . $items . '</ul></section>';
+        };
+        cout(getContentHeader('Import finished', ogCodeCrumbs($id_code_group, [['label' => $lang->def('_IMPORT')]]),
+                count($code_added) . ' added, ' . count($code_present) . ' already there, ' . count($code_error) . ' not imported.',
+                [
+                    ['label' => 'Import another file', 'class' => 'btn btn-default', 'url' => 'index.php?modname=code&amp;op=import_code&amp;id_code_group=' . $id_code_group, 'icon' => '<i data-lucide="upload" aria-hidden="true"></i>'],
+                    ['label' => 'Open the codes', 'class' => 'btn btn-primary', 'url' => $codesUrl, 'icon' => '<i data-lucide="list" aria-hidden="true"></i>'],
+                ])
+            . '<div class="std_block og-code"><div class="og-code__stats">'
+            . '<div class="og-code__stat"><span>' . $lang->def('_CODE_ADDED') . '</span><strong>' . count($code_added) . '</strong></div>'
+            . '<div class="og-code__stat"><span>' . $lang->def('_CODE_PRESENT') . '</span><strong>' . count($code_present) . '</strong></div>'
+            . '<div class="og-code__stat' . ($code_error ? ' is-error' : '') . '"><span>' . $lang->def('_CODE_ERROR') . '</span><strong>' . count($code_error) . '</strong></div>'
+            . '</div>'
+            . $listOf($lang->def('_CODE_PRESENT'), $code_present, 'muted')
+            . $listOf($lang->def('_CODE_ERROR'), $code_error, 'warning')
+            . '</div>');
+
+        return;
+    }
+
     cout(getBackUi('index.php?modname=code&amp;op=list', $lang->def('_BACK'))
             . '<br/>'
             . $lang->def('_CODE_ADDED') . ' : ' . count($code_added)
@@ -954,6 +1046,26 @@ function generateCode()
 
     $step = Tangerine365\lib\Get::req('step', DOTY_INT, 1);
     $id_code_group = Tangerine365\lib\Get::req('id_code_group', DOTY_INT, 0);
+
+    if ($step == 1 && useNewUi()) {
+        $notice = Tangerine365\lib\Get::req('err', DOTY_STRING, '') === 'no_char'
+            ? '<div class="alert alert-danger" role="alert">Pick at least one kind of character.</div>' : '';
+        $charset = '';
+        foreach ([['use_number', '0-9', 'Numbers'], ['use_low_letter', 'a-z', 'Lowercase letters'], ['use_high_letter', 'A-Z', 'Uppercase letters']] as [$name, $set, $label]) {
+            $charset .= '<label class="og-code-form__check" for="' . $name . '"><input type="checkbox" id="' . $name . '" name="' . $name . '" value="1" checked>'
+                . '<span>' . $label . ' <code>' . $set . '</code></span></label>';
+        }
+        cout('<div class="std_block og-code">' . ogCodeFormPage('Generate codes', 'Create random 10-character codes in this group.',
+            ogCodeCrumbs($id_code_group, [['label' => ucfirst(Lang::t('_GENERATE', 'code'))]]), 'code_generation_step_1', 'index.php?modname=code&amp;op=generate_code&amp;step=2',
+            Form::getHidden('id_code_group', 'id_code_group', $id_code_group),
+            '<div class="og-pform__field"><label for="code_number">' . Lang::t('_HOW_MANY', 'code') . '</label>'
+                . '<input type="number" class="form-control" id="code_number" name="code_number" min="1" max="10000" value="10" required></div>'
+            . '<fieldset class="og-pform__field og-code-form__set"><legend>Characters to use</legend><div class="og-code-form__checks">' . $charset . '</div></fieldset>'
+            . ogCodeUnlimited(Lang::t('_UNLIMITED_USE', 'code'), false),
+            ucfirst(Lang::t('_GENERATE', 'code')), 'undo_group', 'generate', '', $notice) . '</div>');
+
+        return;
+    }
 
     cout(getTitleArea(Lang::t('_CODE', 'code'))
             . '<div class="std_block">');
@@ -1114,7 +1226,7 @@ function generateCode()
                 'context' => ['Codes Requested' => (int) $code_number, 'Unlimited Use' => $unlimited_use ? 'yes' : 'no'],
             ]);
 
-            Util::jump_to('index.php?modname=code&amp;op=list');
+            Util::jump_to('index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $id_code_group . '&result=ok');
             break;
     }
 

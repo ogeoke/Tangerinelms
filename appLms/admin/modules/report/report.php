@@ -1018,7 +1018,10 @@ function del_report(){
 
   $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
   $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
-  $selectedReports = array_map('intval', (array) ($_POST['chkreport'] ?? []));
+  $selectedReports = [];
+  foreach ((array) ($_POST['chkreport'] ?? []) as $id) {
+    $selectedReports[] = (int) $id;
+  }
   foreach ($selectedReports as $id) {
     checkReport($id, true); // only reports of this tenant the user may change
   }

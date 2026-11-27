@@ -951,7 +951,15 @@ class Report_Aggregate extends Report
         $tree->init();
 
         if (isset($_POST['update_tempdata'])) {
-            $reportTempData['columns_filter']['selected_categories'] = isset($_POST['course_categories_selector_input']) ? array_values(array_filter(explode(',', $_POST['course_categories_selector_input']), 'strlen')) : [];
+            // category ids, "d" before one that takes its sub-categories too: anything else is dropped
+            $selectedCategories = [];
+            foreach (explode(',', (string) ($_POST['course_categories_selector_input'] ?? '')) as $category) {
+                $category = trim($category);
+                if (preg_match('/^d?\d+$/D', $category)) {
+                    $selectedCategories[] = $category;
+                }
+            }
+            $reportTempData['columns_filter']['selected_categories'] = $selectedCategories;
             $reportTempData['columns_filter']['showed_columns'] = [];
         } else {
             if (isset($reportTempData['columns_filter']['selected_categories']) && count($reportTempData['columns_filter']['selected_categories']) > 0) {

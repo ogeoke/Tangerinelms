@@ -460,7 +460,122 @@ echo getContentHeader(
         gap: 6px;
     }
 
+    #medialibrary .ml-toolbar__end {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        margin-left: auto;
+    }
+
+    #medialibrary .ml-views {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        display: inline-flex;
+        overflow: hidden;
+    }
+
+    #medialibrary .ml-views .ml-icon-btn {
+        border-radius: 0;
+        height: 36px;
+        width: 38px;
+    }
+
+    #medialibrary .ml-views .ml-icon-btn[aria-pressed="true"] {
+        background: var(--ml-primary-soft);
+        color: var(--ml-primary);
+    }
+
+    #medialibrary .ml-btn--primary {
+        background: var(--ml-primary);
+        border-color: var(--ml-primary);
+        color: #fff;
+        height: 38px;
+    }
+
+    #medialibrary .ml-btn--primary:hover {
+        background: color-mix(in srgb, var(--ml-primary) 85%, black);
+    }
+
+    #medialibrary [hidden] {
+        display: none !important;
+    }
+
+    /* ---- Grid ---- */
+    #medialibrary .ml-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        padding: 16px;
+    }
+
+    #medialibrary .ml-tile {
+        border: 1px solid var(--ml-border);
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    #medialibrary .ml-tile:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    }
+
+    #medialibrary .ml-tile.is-selected {
+        border-color: var(--ml-primary);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--ml-primary) 25%, transparent);
+    }
+
+    #medialibrary .ml-tile .ml-thumb {
+        aspect-ratio: 4 / 3;
+        border-radius: 0;
+        display: flex;
+        height: auto;
+        width: 100%;
+    }
+
+    #medialibrary .ml-tile .ml-thumb svg {
+        height: 32px;
+        width: 32px;
+    }
+
+    #medialibrary .ml-tile__check {
+        left: 8px;
+        position: absolute;
+        top: 8px;
+    }
+
+    #medialibrary .ml-tile__check input {
+        accent-color: var(--ml-primary);
+        height: 18px;
+        width: 18px;
+    }
+
+    #medialibrary .ml-tile__body {
+        padding: 10px 12px 4px;
+    }
+
+    #medialibrary .ml-tile .ml-name {
+        max-width: none;
+    }
+
+    #medialibrary .ml-tile .ml-muted {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #medialibrary .ml-tile .ml-actions {
+        padding: 0 6px 6px;
+    }
+
     @media (max-width: 767.98px) {
+        #medialibrary .ml-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            padding: 12px;
+        }
+
         #medialibrary .ml-search {
             flex-basis: 100%;
             max-width: none;
@@ -589,6 +704,16 @@ echo getContentHeader(
                 <option value="largest">Largest first</option>
                 <option value="name">Name A–Z</option>
             </select>
+            <div class="ml-toolbar__end">
+                <div class="ml-views" role="group" aria-label="View">
+                    <button type="button" class="ml-icon-btn" data-view="list" title="List view" aria-label="List view" aria-pressed="false"><i data-lucide="list" aria-hidden="true"></i></button>
+                    <button type="button" class="ml-icon-btn" data-view="grid" title="Grid view" aria-label="Grid view" aria-pressed="true"><i data-lucide="layout-grid" aria-hidden="true"></i></button>
+                </div>
+                <?php if ($canDelete): ?>
+                    <button type="button" class="ml-btn ml-btn--primary" id="ml-upload"><i data-lucide="upload" aria-hidden="true"></i>Upload</button>
+                    <input type="file" id="ml-upload-input" accept="image/*,video/*" multiple hidden>
+                <?php endif; ?>
+            </div>
         </div>
 
         <?php if ($canDelete): ?>
@@ -601,7 +726,9 @@ echo getContentHeader(
 
         <div class="ml-alert" id="ml-alert" role="status" hidden></div>
 
-        <table class="ml-table">
+        <div class="ml-grid" id="ml-grid" hidden></div>
+
+        <table class="ml-table" id="ml-table">
             <thead>
             <tr>
                 <?php if ($canDelete): ?>
@@ -644,12 +771,15 @@ echo getContentHeader(
     const CAN_DELETE = <?= $canDelete ? 'true' : 'false'; ?>;
     const ITEMS_URL = 'ajax.adm_server.php?r=adm/medialibrary/items';
     const REMOVE_URL = 'ajax.adm_server.php?r=adm/medialibrary/remove';
+    const UPLOAD_URL = 'ajax.adm_server.php?r=adm/medialibrary/upload';
     const TYPE_LABELS = { image: 'Image', media: 'Video', file: 'File', link: 'Link' };
     const $ = id => document.getElementById(id);
 
     const state = { q: '', type: '', status: '', sort: 'newest', page: 1 };
     const selected = new Set();
     let items = [];
+    let lastData = null;
+    let view = localStorage.getItem('medialibrary.view') === 'list' ? 'list' : 'grid';
     let searchTimer = null;
 
     function icons() {
@@ -748,6 +878,48 @@ echo getContentHeader(
         return tr;
     }
 
+    function tile(item) {
+        const url = safeUrl(item.url);
+        const card = el('div', { class: 'ml-tile', 'data-id': item.id });
+        if (selected.has(item.id)) card.classList.add('is-selected');
+        card.appendChild(thumb(item));
+        if (CAN_DELETE) {
+            const box = el('input', { type: 'checkbox', 'aria-label': 'Select ' + item.name });
+            box.checked = selected.has(item.id);
+            box.addEventListener('change', () => toggle(item.id, box.checked, card));
+            card.appendChild(el('label', { class: 'ml-tile__check' }, [box]));
+        }
+        const badges = [];
+        if (item.status === 'missing') badges.push(el('span', { class: 'ml-badge ml-badge--missing' }, [lucideIcon('triangle-alert'), el('span', { text: 'File missing' })]));
+        if (item.status === 'link') badges.push(el('span', { class: 'ml-badge ml-badge--link' }, [lucideIcon('link'), el('span', { text: 'External link' })]));
+        card.appendChild(el('div', { class: 'ml-tile__body' }, [
+            el('span', { class: 'ml-name', title: item.name, text: item.name || '(no name)' }),
+            el('span', { class: 'ml-muted', text: item.owner }),
+            el('span', { class: 'ml-muted', text: [TYPE_LABELS[item.kind], formatSize(item.bytes), formatDate(item.uploaded)].join(' · ') }),
+            ...badges,
+        ]));
+        const open = el('a', { class: 'ml-icon-btn', title: 'Open', 'aria-label': 'Open ' + item.name, target: '_blank', rel: 'noopener' }, [lucideIcon('external-link')]);
+        if (url && item.status !== 'missing') open.href = url; else open.setAttribute('aria-disabled', 'true');
+        const actions = [open];
+        if (CAN_DELETE) {
+            const del = el('button', { type: 'button', class: 'ml-icon-btn ml-icon-btn--danger', title: 'Delete', 'aria-label': 'Delete ' + item.name }, [lucideIcon('trash-2')]);
+            del.addEventListener('click', () => confirmDelete([item.id], '"' + item.name + '"'));
+            actions.push(del);
+        }
+        card.appendChild(el('div', { class: 'ml-actions' }, actions));
+        return card;
+    }
+
+    // the rendered rows or tiles, whichever view is showing
+    const shown = () => document.querySelectorAll('#ml-rows [data-id], #ml-grid [data-id]');
+
+    function setView(next) {
+        view = next;
+        localStorage.setItem('medialibrary.view', view);
+        document.querySelectorAll('#medialibrary [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+        if (lastData) render(lastData);
+    }
+
     function toggle(id, on, tr) {
         if (on) selected.add(id); else selected.delete(id);
         if (tr) tr.classList.toggle('is-selected', on);
@@ -764,8 +936,13 @@ echo getContentHeader(
     }
 
     function render(data) {
+        lastData = data;
         items = data.items || [];
-        $('ml-rows').replaceChildren(...items.map(row));
+        const grid = view === 'grid';
+        $('ml-grid').replaceChildren(...(grid ? items.map(tile) : []));
+        $('ml-rows').replaceChildren(...(grid ? [] : items.map(row)));
+        $('ml-grid').hidden = !grid || !items.length;
+        $('ml-table').hidden = grid || !items.length;
 
         const s = data.stats || {};
         $('ml-stat-files').textContent = (s.files || 0).toLocaleString();
@@ -863,23 +1040,55 @@ echo getContentHeader(
     if (CAN_DELETE) {
         $('ml-check-all').addEventListener('change', e => {
             items.forEach(i => (e.target.checked ? selected.add(i.id) : selected.delete(i.id)));
-            $('ml-rows').querySelectorAll('tr[data-id]').forEach(tr => {
-                const on = selected.has(Number(tr.dataset.id));
-                tr.classList.toggle('is-selected', on);
-                tr.querySelector('input[type=checkbox]').checked = on;
+            shown().forEach(node => {
+                const on = selected.has(Number(node.dataset.id));
+                node.classList.toggle('is-selected', on);
+                node.querySelector('input[type=checkbox]').checked = on;
             });
             syncSelection();
         });
         $('ml-bulk-clear').addEventListener('click', () => {
             selected.clear();
-            $('ml-rows').querySelectorAll('tr[data-id]').forEach(tr => {
-                tr.classList.remove('is-selected');
-                tr.querySelector('input[type=checkbox]').checked = false;
+            shown().forEach(node => {
+                node.classList.remove('is-selected');
+                node.querySelector('input[type=checkbox]').checked = false;
             });
             syncSelection();
         });
         $('ml-bulk-delete').addEventListener('click', () => confirmDelete([...selected], ''));
+
+        // one request per file, in turn; the server runs the same checks as the editor's File Browser
+        $('ml-upload').addEventListener('click', () => $('ml-upload-input').click());
+        $('ml-upload-input').addEventListener('change', async e => {
+            const files = [...e.target.files];
+            e.target.value = '';
+            if (!files.length) return;
+            const btn = $('ml-upload');
+            btn.disabled = true;
+            const errors = [];
+            let done = 0;
+            for (const file of files) {
+                showAlert('success', 'Uploading ' + (done + errors.length + 1) + ' of ' + files.length + '…');
+                const body = new FormData();
+                body.append('file', file);
+                try {
+                    const res = await fetch(UPLOAD_URL, { method: 'POST', body: body, headers: { 'X-Signature': SIGNATURE, 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' }).then(r => r.json());
+                    if (!res.success) throw new Error(res.message);
+                    done++;
+                } catch (err) {
+                    errors.push(file.name + ': ' + (err.message || 'upload failed'));
+                }
+            }
+            btn.disabled = false;
+            if (errors.length) showAlert('error', (done ? done + ' uploaded. ' : '') + 'Not uploaded — ' + errors.join('; '));
+            else showAlert('success', done === 1 ? '1 file uploaded.' : done + ' files uploaded.');
+            state.page = 1;
+            load();
+        });
     }
+
+    document.querySelectorAll('#medialibrary [data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    document.querySelectorAll('#medialibrary [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
 
     load();
 })();

@@ -86,7 +86,7 @@ class MediagalleryAdmController extends AdmController
      * blocked extensions anywhere in it (shell.php.jpg), executable or script content whatever the name says,
      * content that does not match the extension, and more than one extension at all (photo.v2.jpg).
      */
-    private function uploadRejection($tmpFile, $fileName, $type)
+    private static function uploadRejection($tmpFile, $fileName, $type)
     {
         if ($type === 'image') {
             return Validator::imageUploadRejection($tmpFile, $fileName);
@@ -103,7 +103,7 @@ class MediagalleryAdmController extends AdmController
     }
 
     /** Why a pasted media URL must be refused, or null: only http(s), and the same file name rules as an upload. */
-    private function mediaUrlRejection($url, $fileName)
+    private static function mediaUrlRejection($url, $fileName)
     {
         if (!preg_match('#^https?://#i', $url)) {
             return 'Only http:// or https:// links can be added';
@@ -119,7 +119,7 @@ class MediagalleryAdmController extends AdmController
     }
 
     /** A pasted URL for the audit log: scheme, host and path (a rejected javascript: link must stay visible), no query. */
-    private function urlForLog($url)
+    private static function urlForLog($url)
     {
         $parts = parse_url($url) ?: [];
         $scheme = isset($parts['scheme']) ? $parts['scheme'] . ':' : '';
@@ -150,17 +150,28 @@ class MediagalleryAdmController extends AdmController
         if (!$this->canAccessPersonalMedia()) {
             accessDenied();
         }
+        $type = $this->requestType();
+        $error = self::storeUpload($type, 'media gallery')['error'];
+        $msg = $error ? ['class' => 'danger', 'text' => $error] : ['class' => 'success', 'text' => 'Media loaded successfully'];
 
+        return $this->show($type, $msg, Tangerine365\lib\Get::req('fromTinymce', DOTY_BOOL, false));
+    }
+
+    /**
+     * Validates and stores $_FILES['file'] (or a POSTed media_url) as the current user's media of $type, with its
+     * audit event; also used by the Media Library's upload. One file per request.
+     *
+     * @return array{error: ?string, id: ?int}
+     */
+    public static function storeUpload(string $type, string $source): array
+    {
         include_once _base_ . '/lib/lib.upload.php';
         include_once _base_ . '/lib/lib.multimedia.php';
 
         $user_id = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
-        $type = $this->requestType();
-        $msg = $error = null;
+        $error = null;
         $size = 0;
         $media_url = '';
-
-        $fromTinymce = Tangerine365\lib\Get::req('fromTinymce', DOTY_BOOL, false);
 
         if ((isset($_FILES['file']['name'])) && (!empty($_FILES['file']['name']))) {
             $fname = basename(str_replace('\\', '/', (string) $_FILES['file']['name']));
@@ -178,7 +189,7 @@ class MediagalleryAdmController extends AdmController
                 $reason = Validator::getUploadErrorMessage($errorCode);
                 $error = ucwords(Lang::t('_UPLOAD_FAILED', 'standard')) . ($reason ? " ($reason)" : '');
             }
-            elseif (($rejection = $this->uploadRejection($tmp_fname, $fname, $type)) !== null) {
+            elseif (($rejection = self::uploadRejection($tmp_fname, $fname, $type)) !== null) {
                 $error = Lang::t('_INVALID_EXTENSION', 'standard') . " ($rejection)";
             }
             elseif(!(Validator::validateImage($tmp_filename) || Validator::validateVideo($tmp_filename)) ||
@@ -191,11 +202,9 @@ class MediagalleryAdmController extends AdmController
                 } else {
                     sl_open_fileoperations();
 
-                    define('_USER_FPATH_INTERNAL', '/common/users/');
-                    define('_USER_FPATH', $GLOBALS['where_files_relative'] . _USER_FPATH_INTERNAL);
                     $strategy = UploadStrategyFactory::getStrategy();
                     $options = UploadStrategyFactory::getDefaultOptions($strategy);
-                    $f1 = $strategy->upload($tmp_fname, _USER_FPATH_INTERNAL . $real_fname, '', $options);
+                    $f1 = $strategy->upload($tmp_fname, '/common/users/' . $real_fname, '', $options);
                     if (!$f1['success']) {
                         // upload error
                         $error = Lang::t('_ERROR_UPLOAD', 'standard');
@@ -218,7 +227,7 @@ class MediagalleryAdmController extends AdmController
                 }
             }
             $allowedExtensions = ['jpeg', 'jpg', 'png','mp4', 'avi', 'mov', 'mkv',];
-            if (($rejection = $this->mediaUrlRejection($media_url, $fname)) !== null) {
+            if (($rejection = self::mediaUrlRejection($media_url, $fname)) !== null) {
                 $error = Lang::t('_INVALID_EXTENSION', 'standard') . " ($rejection)";
             } elseif (!Validator::validateFileFromUrl($media_url, $allowedExtensions)) {
                 $error = Lang::t('_INVALID_EXTENSION', 'standard');
@@ -226,13 +235,13 @@ class MediagalleryAdmController extends AdmController
         }
 
         $auditContext = [
+            'Source' => ucwords($source),
             'Media Type' => $type,
             'File Name' => $fname,
             'File Size' => !empty($size) ? $size . ' bytes' : null,
-            'Media URL' => !empty($media_url) ? $this->urlForLog($media_url) : null,
+            'Media URL' => !empty($media_url) ? self::urlForLog($media_url) : null,
         ];
         if ($error) {
-            $msg = ['class' => 'danger', 'text' => $error];
             \Tangerine365\lib\Audit\AuditLog::record('Media Upload', [
                 'summary' => 'Media upload failed',
                 'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
@@ -241,26 +250,27 @@ class MediagalleryAdmController extends AdmController
                 'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', null, $fname, ['label' => 'Media']),
                 'context' => $auditContext + ['Reason' => $error],
             ]);
-        } else {
-            $qtxt = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_user_file ';
-            $qtxt .= ' ( user_idst, type, fname, real_fname, media_url, size, uldate ) VALUES ';
-            // fname and media_url come from the user (the uploaded file's name, the pasted URL): escape every value
-            $qtxt .= " ($user_id, '" . $type . "', '" . sanitizeData($fname) . "', '" . sanitizeData($real_fname) . "', '"
-                . sanitizeData($media_url) . "', " . (int) $size . ', NOW())';
-            sql_query($qtxt);
-            $mediaId = sql_insert_id();
 
-            $msg = ['class' => 'success', 'text' => 'Media loaded successfully'];
-            \Tangerine365\lib\Audit\AuditLog::record('Media Upload', [
-                'summary' => 'Media uploaded to the media gallery',
-                'event_type' => 'media.uploaded',
-                'category' => 'media',
-                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $mediaId, $fname, ['label' => 'Media']),
-                'context' => $auditContext,
-            ]);
+            return ['error' => $error, 'id' => null];
         }
 
-        return $this->show($type, $msg, $fromTinymce);
+        $qtxt = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_user_file ';
+        $qtxt .= ' ( user_idst, type, fname, real_fname, media_url, size, uldate ) VALUES ';
+        // fname and media_url come from the user (the uploaded file's name, the pasted URL): escape every value
+        $qtxt .= " ($user_id, '" . $type . "', '" . sanitizeData($fname) . "', '" . sanitizeData($real_fname) . "', '"
+            . sanitizeData($media_url) . "', " . (int) $size . ', NOW())';
+        sql_query($qtxt);
+        $mediaId = (int) sql_insert_id();
+
+        \Tangerine365\lib\Audit\AuditLog::record('Media Upload', [
+            'summary' => 'Media uploaded to the ' . $source,
+            'event_type' => 'media.uploaded',
+            'category' => 'media',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $mediaId, $fname, ['label' => 'Media']),
+            'context' => $auditContext,
+        ]);
+
+        return ['error' => null, 'id' => $mediaId];
     }
 
     public function deleteTask()

@@ -4107,11 +4107,12 @@ class SubscriptionAlmsController extends AlmsController
     ];
 
     $page_title = [
+      'E-learning',
       'index.php?r=' . $this->link_course . '/show' => Lang::t('_COURSES', 'course'),
       Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name'],
     ];
     $GLOBALS['page']->add(
-      getTitleArea($page_title, 'subscribe')
+      getContentHeader($page_title)
       . '<div class="std_block">'
       . Form::openForm('approve users', 'index.php?r=' . $this->link . '/approveusers')
       . Form::getHidden('id_course', 'id_course', $id_course)

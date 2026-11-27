@@ -10,7 +10,7 @@ if (!empty($permissions['manage_tags'])) {
 if (!empty($permissions['add'])) {
     $headerActions[] = ['label' => 'New Knowledge', 'url' => 'index.php?r=adm/knowledgerepo/create', 'class' => 'forma-button kr-action-primary-mobile', 'icon' => '<i data-lucide="plus"></i>'];
 }
-echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show']], "Manage your organization's products, policies, SOPs, FAQs and other knowledge content.", $headerActions);
+echo getContentHeader('Knowledge Repository', [['label' => 'Contents'], ['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show']], "Manage your organization's products, policies, SOPs, FAQs and other knowledge content.", $headerActions);
 $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'faq' => 'FAQ', 'general' => 'General'];
 $scopeQuery = !empty($scopeOptions) ? '&filter_scope=' . urlencode($filters['scope']) : '';
 $filterControls = [['type', 'Type', $typeOptions], ['category', 'Category', $categoryOptions], ['status', 'Status', $statusOptions], ['featured', 'Featured', $featuredOptions]];

@@ -28,9 +28,8 @@ if ($timezoneAbbreviation !== '') {
     $serverTime .= ' (' . $timezoneAbbreviation . ')';
 }
 ?>
-<main class="admin-dashboard" aria-labelledby="dashboard-title">
+<main class="admin-dashboard" aria-label="Dashboard">
     <header class="dashboard-page-header">
-        <h1 id="dashboard-title">Dashboard</h1>
         <p><i data-lucide="calendar-days" aria-hidden="true"></i><span><?php echo $escape($currentDate); ?></span></p>
     </header>
 

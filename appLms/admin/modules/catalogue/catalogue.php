@@ -165,6 +165,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             . $lang->def('_NEW_CATALOGUE') . '</a>');
         }
         $out->add(getContentHeader($title_area, [
+            ['label' => 'E-learning'],
             ['label' => $title_area]
         ])
         . '<div class="std_block">', 'content');

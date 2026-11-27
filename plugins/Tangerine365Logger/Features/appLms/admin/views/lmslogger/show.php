@@ -34,7 +34,7 @@ $resourceLabel = static function ($resourceUrl) {
 <?php
 echo getContentHeader(
         'LMS Audit Logger',
-        [['label' => 'LMS Audit Logger', 'url' => 'index.php?r=alms/lmslogger/show']],
+        [['label' => 'Reports'], ['label' => 'LMS Audit Logger', 'url' => 'index.php?r=alms/lmslogger/show']],
         'Monitor user activity, system events and security-related actions.',
         [
                 [

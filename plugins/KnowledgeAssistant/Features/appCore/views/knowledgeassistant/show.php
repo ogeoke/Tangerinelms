@@ -8,7 +8,7 @@ $summary = $dashboard['summary']; $quality = $dashboard['quality']; $confidence 
 $usageTotal = array_sum(array_column($dashboard['usage'], 'count'));
 $usageMax = max(array_merge([1], array_column($dashboard['usage'], 'count')));
 ?>
-<?php echo getContentHeader('Knowledge AI Assistant', [['label' => 'Knowledge AI Assistant', 'url' => 'index.php?r=adm/knowledgeassistant/show']], 'Grounded answers derived from the Knowledge Repository.', []); ?>
+<?php echo getContentHeader('Knowledge AI Assistant', [['label' => 'Contents'], ['label' => 'Knowledge AI Assistant', 'url' => 'index.php?r=adm/knowledgeassistant/show']], 'Grounded answers derived from the Knowledge Repository.', []); ?>
 <?php $active = 'dashboard'; include __DIR__ . '/_tabs.php'; ?>
 <div class="ka-admin-dashboard">
     <section class="ka-admin-kpis" aria-label="Knowledge Assistant summary">

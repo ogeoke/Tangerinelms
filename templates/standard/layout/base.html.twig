@@ -154,7 +154,7 @@
     {% include 'partials/onegov_theme_assets.html.twig' %}
 
 </head>
-<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}{% if Util_useNewUi() %} og-ui{% endif %}{% if Util_use1GovBranding() %} theme-1gov{% endif %}">
+<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}{% if Util_useNewUi() %} og-ui{% endif %}{% if Util_use1GovBranding() %} theme-1gov{% endif %}{% if not Util_is1Gov() %} og-tenant-palette{% endif %}">
 <script>
     if (window.FormaTheme && (
         document.body.classList.contains('light-skin') ||

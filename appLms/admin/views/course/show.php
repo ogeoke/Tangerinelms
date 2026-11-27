@@ -8,6 +8,7 @@
     ];
    
     echo getContentHeader(Lang::t("_COURSE", "course"),[
+            ['label' => 'E-learning'],
             ['label' => Lang::t("_COURSE", "course"), 'url' => 'index.php?r=adm/course/show']
         ]);
 ?>

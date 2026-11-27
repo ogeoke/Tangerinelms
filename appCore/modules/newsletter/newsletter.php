@@ -46,7 +46,7 @@ function newsletter()
 
   $form = new Form();
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+  $out->add(getContentHeader($lang->def('_NEWSLETTER'), [['label' => 'Contents'], ['label' => $lang->def('_NEWSLETTER')]]));
 
   $p_size = iniSizeToMb(ini_get('post_max_size'));
   $u_size = iniSizeToMb(ini_get('upload_max_filesize'));
@@ -127,7 +127,7 @@ function send_newsletter($send_id)
   $out->setWorkingZone('content');
   $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+  $out->add(getContentHeader('Send newsletter', [['label' => 'Contents'], ['label' => $lang->def('_NEWSLETTER'), 'url' => 'index.php?modname=newsletter&of_platform=framework&op=newsletter'], ['label' => 'Send newsletter']]));
 
   $out->add("<div class=\"std_block\">\n");
 
@@ -293,7 +293,7 @@ function nl_pause()
   $out->setWorkingZone('content');
   $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+  $out->add(getContentHeader('Sending newsletter', [['label' => 'Contents'], ['label' => $lang->def('_NEWSLETTER'), 'url' => 'index.php?modname=newsletter&of_platform=framework&op=newsletter'], ['label' => 'Sending newsletter']]));
 
   $out->add("<div class=\"std_block\">\n");
 
@@ -333,7 +333,7 @@ function nl_sendcomplete()
         }
     }
 
-    $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+    $out->add(getContentHeader('Newsletter sent', [['label' => 'Contents'], ['label' => $lang->def('_NEWSLETTER'), 'url' => 'index.php?modname=newsletter&of_platform=framework&op=newsletter'], ['label' => 'Newsletter sent']]));
 
   $out->add("<div class=\"std_block\">\n");
 
@@ -582,7 +582,7 @@ function newsletterSummary($id_send)
   $tot = (int) $_GET['tot'];
   $form = new Form();
 
-  $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
+  $out->add(getContentHeader('Newsletter summary', [['label' => 'Contents'], ['label' => $lang->def('_NEWSLETTER'), 'url' => 'index.php?modname=newsletter&of_platform=framework&op=newsletter'], ['label' => 'Newsletter summary']]));
 
   $out->add("<div class=\"std_block\">\n");
 

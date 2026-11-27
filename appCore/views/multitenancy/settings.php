@@ -9,15 +9,9 @@ $gateways = [
 ];
 ?>
 <div class="mt">
-  <header class="mt-page">
-    <div class="mt-page__title">
-      <h1>Payment settings</h1>
-      <p>The currency and payment gateways tenants use to pay for subscriptions.</p>
-    </div>
-    <div class="mt-page__actions">
-      <a href="index.php?r=adm/multitenancy/packages" class="mt-btn"><i data-lucide="chevron-left" aria-hidden="true"></i>Back to packages</a>
-    </div>
-  </header>
+  <?php echo getContentHeader('Payment settings', [['label' => 'Subscriptions'], ['label' => 'Payment Settings']], 'The currency and payment gateways tenants use to pay for subscriptions.', [
+    ['label' => 'Back to packages', 'url' => 'index.php?r=adm/multitenancy/packages', 'class' => 'mt-btn', 'icon' => '<i data-lucide="chevron-left" aria-hidden="true"></i>'],
+]); ?>
 
   <?php echo Form::openForm('package_form', 'index.php?r=adm/multitenancy/save_settings', false, false, 'multipart/form-data'); ?>
   <div class="mt" style="gap:1.25rem">

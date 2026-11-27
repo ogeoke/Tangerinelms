@@ -1,4 +1,4 @@
-<?php echo getTitleArea(Lang::t('_CONFIGURATION', 'configuration')); ?>
+<?php echo getContentHeader('System Variables', [['label' => 'System Configuration'], ['label' => 'System Variables']]); ?>
 <div class="std_block">
 	<div id="global_conf" class="tabs-wrapper">
 		<ul class="<?php echo Layout::getTabClass();?>"><?php

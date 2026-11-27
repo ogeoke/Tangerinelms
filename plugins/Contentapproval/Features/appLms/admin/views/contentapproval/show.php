@@ -1,7 +1,4 @@
-<div class="title_block">
-    <h1><a href="index.php?r=alms/contentapproval/show">Course Content Approval</a></h1>
-</div>
-<hr>
+<?php echo getContentHeader('Course Content Approval', [['label' => 'E-learning'], ['label' => 'Course Content Approval', 'url' => 'index.php?r=alms/contentapproval/show']]); ?>
 <?php
     if (empty($activeTab) || (!in_array($activeTab,['pending_approval','approval_history']))) {
         $activeTab = 'pending_approval';

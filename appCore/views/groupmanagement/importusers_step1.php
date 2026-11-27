@@ -12,10 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-        echo getContentHeader(Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'), [
-            ['label' => Lang::t('_GROUPS', 'admin_directory'), 'url' => 'index.php?r=adm/groupmanagement/show'],
-            ['label' => Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart')]
-        ]);
+        echo getContentHeader(Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'), array_merge($crumbs ?? [], [['label' => Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart')]]));
         echo '<div class="std_block">';
 
         echo Form::getFormHeader(Lang::t('_ASSIGN_USERS', 'admin_directory'));

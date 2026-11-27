@@ -33,17 +33,9 @@ $statusBadge = ['active' => 'mt-badge--success', 'pending' => 'mt-badge--warning
 <div class="mt mt-subs">
     <input type="hidden" id="subscription_authentic_request" value="<?php echo $e(\Util::getSignature()); ?>" />
 
-    <header class="mt-page">
-        <div class="mt-page__title">
-            <h1>Tenant subscriptions</h1>
-            <p>View and change the subscription each tenant is on.</p>
-        </div>
-        <div class="mt-page__actions">
-            <button type="button" class="mt-btn mt-btn--primary" data-bs-toggle="modal" data-bs-target="#addSubscriptionModal">
-                <i data-lucide="plus" aria-hidden="true"></i> Add subscription
-            </button>
-        </div>
-    </header>
+    <?php echo getContentHeader('Tenant subscriptions', [['label' => 'Subscriptions'], ['label' => 'Tenant Subscriptions']], 'View and change the subscription each tenant is on.', [
+        ['label' => 'Add subscription', 'type' => 'button', 'class' => 'mt-btn mt-btn--primary', 'icon' => '<i data-lucide="plus" aria-hidden="true"></i>', 'attributes' => ['type' => 'button', 'data-bs-toggle' => 'modal', 'data-bs-target' => '#addSubscriptionModal']],
+    ]); ?>
 
     <section class="mt-stats" aria-label="Subscription summary">
         <?php foreach ($stats as $stat): ?>

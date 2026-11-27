@@ -1,8 +1,5 @@
 <div class="plugin-page">
-    <header class="plugin-page__header">
-        <h1>Plugin List</h1>
-        <p>Manage and configure plugins available on this installation.</p>
-    </header>
+    <?php echo getContentHeader('Plugin List', [['label' => 'Settings'], ['label' => 'Plugin Manager']], 'Manage and configure plugins available on this installation.'); ?>
 
     <?php if ($feedback) {
         $feedbackIsSuccess = $res === 'ok';

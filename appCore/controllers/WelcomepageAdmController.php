@@ -19,6 +19,10 @@ class WelcomepageAdmController extends AdmController
     {
         parent::init();
         $this->requireLogin();
+        if (is1Gov()) { // 1Gov has no Welcome page: its menu entry and landing option are hidden too
+            http_response_code(404);
+            accessDenied();
+        }
         $this->permissions = [
             'view' => checkPerm('view', true, 'welcomepage', 'framework'),
             'mod' => checkPerm('mod', true, 'welcomepage', 'framework'),

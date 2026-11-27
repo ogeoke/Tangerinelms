@@ -615,7 +615,7 @@ class Get
             $ma = new \Man_MiddleArea();
             $tab_name = ($home_page_option === 'my_courses' ? 'tb_elearning' : "tb_$home_page_option");
             $userCanAccessMenu = $ma->currentCanAccessObj($tab_name);
-            if (!$userCanAccessMenu) {
+            if (!$userCanAccessMenu || ($home_page_option === 'welcome' && function_exists('is1Gov') && is1Gov())) {
                 $home_page_option = 'my_courses';
             }
             switch ($home_page_option) {

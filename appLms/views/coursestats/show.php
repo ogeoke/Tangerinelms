@@ -30,7 +30,7 @@ if (!$og) {
     ];
 
         foreach ($lo_list as $lo) {
-            $icon = '(' . $lo->type . ')';
+            $icon = $og ? '<span class="og-cstats__lo-type">' . htmlspecialchars(CoursestatsLmsController::loTypeLabel($lo->type), ENT_QUOTES, 'UTF-8') . '</span>' : '(' . $lo->type . ')';
             $link = '';
             switch ($lo->type) {
                 case 'poll':
@@ -66,7 +66,7 @@ if (!$og) {
                 $done = (int) ($lo_totals[$lo->id] ?? 0);
                 $pct = $og_users > 0 ? round($done / $og_users * 100) : 0;
                 $og_rows .= '<li class="og-cstats__lo"><span class="og-cstats__lo-name">' . htmlspecialchars(strip_tags((string) $lo->title), ENT_QUOTES, 'UTF-8', false)
-                    . ' <span class="og-cstats__lo-type">' . htmlspecialchars((string) $lo->type, ENT_QUOTES) . '</span></span>'
+                    . ' <span class="og-cstats__lo-type">' . htmlspecialchars(CoursestatsLmsController::loTypeLabel($lo->type), ENT_QUOTES, 'UTF-8') . '</span></span>'
                     . '<div class="og-cstats__bar"><div class="progress" role="progressbar" aria-label="Learners who completed it" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $pct . '"><div class="progress-bar" style="width:' . $pct . '%"></div></div>'
                     . '<span>' . $done . ' / ' . $og_users . '</span></div></li>';
             }

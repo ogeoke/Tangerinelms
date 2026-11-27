@@ -18,6 +18,19 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 //report superclass
 
+/**
+ * The tenant condition of a report query. $tenantId: a tenant's id, 0 for the main site of a cloud instance
+ * (only its own records, as getTenantQuery() keeps them everywhere else), null when there is no tenancy.
+ */
+function report_tenant_condition($tenantId, string $column, string $glue = 'AND'): string
+{
+    if ($tenantId === null || $tenantId === '') {
+        return '';
+    }
+
+    return ' ' . $glue . ' ' . $column . ((int) $tenantId > 0 ? ' = ' . (int) $tenantId : ' IS NULL') . ' ';
+}
+
 class Report
 {
     public $id_report;
@@ -89,6 +102,55 @@ class Report
     }
 
     //******************************************************************************
+    /**
+     * The tenant a report run is for: the report's own (the results page and the scheduler pass it in the data),
+     * else the tenant of the site the user is on. Null for a report of the main site.
+     */
+    public function reportTenant($data): ?int
+    {
+        $tenant = is_array($data) ? ($data['tenant_id'] ?? null) : null;
+        if ($tenant === null && function_exists('isCloudInstance') && isCloudInstance()) {
+            $tenant = isTenantInstance() ? (int) getCurrentTenantId() : 0; // 0: the main site
+        }
+
+        return $tenant === null ? null : (int) $tenant;
+    }
+
+    /** " AND alias.tenant_id = N" for a tenant's report, nothing for the main site's */
+    public function tenantSql($data, string $alias = ''): string
+    {
+        return report_tenant_condition($this->reportTenant($data), ($alias !== '' ? $alias . '.' : '') . 'tenant_id');
+    }
+
+    /** " AND <column> IN (users of the tenant)" for a tenant's report, for queries that read enrolments or tracks directly */
+    public function tenantUserSql($data, string $userColumn): string
+    {
+        $tenant = $this->reportTenant($data);
+
+        return $tenant === null ? '' : ' AND ' . $userColumn . ' IN (SELECT idst FROM %adm_user WHERE 1 ' . report_tenant_condition($tenant, 'tenant_id') . ') ';
+    }
+
+    /**
+     * Keeps the ids whose $table row belongs to the report's tenant, in their order (all of them for the main site).
+     * The user lists the engines start from (getAllUsersIdst and friends) span every tenant: they go through here.
+     */
+    public function tenantIds($ids, string $table, string $idColumn, $data)
+    {
+        $tenant = $this->reportTenant($data);
+        if ($tenant === null || !is_array($ids) || !$ids) {
+            return $ids;
+        }
+        $keep = [];
+        foreach (array_chunk(array_values(array_unique(array_map('intval', $ids))), 1000) as $chunk) {
+            $res = sql_query('SELECT ' . $idColumn . ' FROM ' . $table . ' WHERE ' . $idColumn . ' IN (' . implode(',', $chunk) . ')' . report_tenant_condition($tenant, 'tenant_id'));
+            while ($res && ([$id] = sql_fetch_row($res))) {
+                $keep[(int) $id] = true;
+            }
+        }
+
+        return array_values(array_filter($ids, fn ($id) => isset($keep[(int) $id])));
+    }
+
     public function _set_columns_category($key, $name, $filter, $results, $get_data, $stdtitle = true)
     {
         $this->columns_categories[$key] = [

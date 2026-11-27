@@ -2291,6 +2291,7 @@ HTML;
             . ' FROM ' . $table1 . ' as t1 LEFT JOIN ' . $table2 . ' as t2 ON t1.id_competence = t2.id_competence '
             . " AND t2.lang_code='" . $language . "' JOIN " . $table3 . ' as t3 ON t1.id_competence = t3.id_competence '
             . ' JOIN ' . $table4 . ' as t4 ON t3.id_user = t4.idst AND t4.valid=1 ' . $user_query_select . ' '
+            . ' WHERE 1 ' . $this->tenantSql($reportTempData, 't4') . $this->tenantSql($reportTempData, 't1') // this tenant's users and competences
             . ' ORDER BY t4.userid';
         $res = sql_query($query);
         while ($obj = sql_fetch_object($res)) {
@@ -3591,7 +3592,7 @@ HTML;
             . " JOIN %lms_testtrack AS t2 ON ( t1.objectType = 'test' "
             . ' AND t1.idOrg = t2.idReference ), %adm_user as t3 '
             . 'WHERE t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
-            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
+            . report_tenant_condition($tenant_id, 't3.tenant_id', 'AND')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '');
@@ -4833,7 +4834,7 @@ HTML;
             . ' ON t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
-            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
+            . report_tenant_condition($tenant_id, 't3.tenant_id', 'AND')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : ''
                 . 'ORDER BY t4.date_end ASC');
         $res = sql_query($query);
@@ -4853,7 +4854,7 @@ HTML;
             . " JOIN %lms_scorm_tracking AS t2 ON ( t1.objectType = 'scormorg' "
             . ' AND t1.idOrg = t2.idReference ), %adm_user as t3 '
             . 'WHERE t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
-            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
+            . report_tenant_condition($tenant_id, 't3.tenant_id', 'AND')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '');

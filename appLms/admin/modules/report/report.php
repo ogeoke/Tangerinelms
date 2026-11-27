@@ -152,7 +152,7 @@ function report_list_rows(): array
     . ' FROM %lms_report_filter AS t1'
     . ' LEFT JOIN %adm_user AS t2 ON t1.author = t2.idst'
     . ' LEFT JOIN %lms_report_queue AS rq ON rq.report_id = t1.id_filter'
-    . ' WHERE ' . $where . getTenantQuery('%adm_user', 't2')
+    . ' WHERE ' . $where . getTenantQuery('%lms_report_filter', 't1') // the report's own tenant, not its author's
     . ' ORDER BY t1.creation_date DESC, t1.id_filter DESC';
 
   $rows = [];
@@ -338,6 +338,7 @@ function reportlist()
   require_once _lms_ . '/lib/lib.report.php';
 
   if (Tangerine365\lib\Get::req('action', DOTY_STRING, false) === 'sched_rem') {
+    checkSchedule(Tangerine365\lib\Get::req('id_sched', DOTY_INT, 0), true);
     report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
   }
 
@@ -677,6 +678,8 @@ function report_save_filter()
   }
 
   if ($idrep) {
+    require_once _lms_ . '/lib/lib.report.php';
+    checkReport($idrep, true);
     $save_ok = report_update($idrep, $report_name, $reportTempData);
     $id = (int) $idrep;
   } else {
@@ -751,7 +754,7 @@ function report_show_results($idrep = false)
     checkReport($idrep);
     /// find main class report filename and report info
     $query_report = "
-		SELECT r.class_name, r.file_name, r.report_name, f.filter_name, f.filter_data, f.author
+		SELECT r.class_name, r.file_name, r.report_name, f.filter_name, f.filter_data, f.author, f.tenant_id
 		FROM %lms_report AS r
 			JOIN %lms_report_filter AS f
 			ON ( r.id_report = f.id_report )
@@ -765,7 +768,7 @@ function report_show_results($idrep = false)
     }
 
     // create the report object
-    list($class_name, $file_name, $report_name, $filter_name, $filter_data, $author) = sql_fetch_row($re_report);
+    list($class_name, $file_name, $report_name, $filter_name, $filter_data, $author, $report_tenant) = sql_fetch_row($re_report);
     //when file name set use old style
     if ($file_name) {
       require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $file_name);
@@ -784,6 +787,12 @@ function report_show_results($idrep = false)
   }
 
   $data = _decode($filter_data);
+  // the engines keep their queries to this tenant's users and courses (as the scheduler does)
+  // (0 on a cloud instance's main site: its own users and courses, not the tenants')
+  $report_tenant = !empty($report_tenant) ? (int) $report_tenant : (isCloudInstance() ? (isTenantInstance() ? (int) getCurrentTenantId() : 0) : null);
+  if (is_array($data) && $report_tenant !== null) {
+    $data['tenant_id'] = $report_tenant;
+  }
 
   require_once _lms_ . '/admin/modules/report/report_tableprinter.php';
   ReportTablePrinter::$title = (string) $filter_name;
@@ -915,6 +924,7 @@ function report_open_filter()
 
     return false;
   }
+  checkReport($filter_id, $action !== 'open');
 
   switch ($action) {
     case 'schedule':
@@ -965,6 +975,7 @@ function schedulelist()
   if ($action = Tangerine365\lib\Get::req('action', DOTY_STRING, false)) {
     switch ($action) {
       case 'sched_rem':
+        checkSchedule(Tangerine365\lib\Get::req('id_sched', DOTY_INT, 0), true);
         report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
 
         break;
@@ -985,6 +996,7 @@ function schedulelist()
   $lang = Tangerine365Language::createInstance('report');
 
   $idrep = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
+  checkReport($idrep, true);
   cout(getContentHeader($lang->def('_SCHEDULE') . '"<b>' . getReportNameById($idrep) . '</b>"', [
     ['label' => $lang->def('_REPORT'), 'url' => 'index.php?modname=report&amp;op=reportlist'],
     ['label' => $lang->def('_SCHEDULE')],
@@ -1006,7 +1018,10 @@ function del_report(){
 
   $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
   $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
-  $selectedReports = $_POST['chkreport'];
+  $selectedReports = array_map('intval', (array) ($_POST['chkreport'] ?? []));
+  foreach ($selectedReports as $id) {
+    checkReport($id, true); // only reports of this tenant the user may change
+  }
 
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
      $res = report_delete_filters($selectedReports);
@@ -1029,7 +1044,7 @@ function report_modify_name()
 
   $lang = Tangerine365Language::createInstance('report');
   $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, 0);
-  checkReport($idrep);
+  checkReport($idrep, true);
   $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   $data = (array) $session->get(_REPORT_SESSION);
   $e = fn ($str) => htmlspecialchars((string) $str, ENT_QUOTES, 'UTF-8', false);
@@ -1068,6 +1083,8 @@ function report_modify_rows()
   $reportTempData = $session->get(_REPORT_SESSION);
 
   $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
+  require_once _lms_ . '/lib/lib.report.php';
+  checkReport($idrep, true);
 
   if (Tangerine365\lib\Get::req('mod_name', DOTY_INT, 0) == 1) {
     $reportTempData['report_name'] = trim((string) Tangerine365\lib\Get::req('report_name', DOTY_STRING, ''));
@@ -1141,8 +1158,10 @@ function report_modify_columns()
   }
 
   $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
+  require_once _lms_ . '/lib/lib.report.php';
+  checkReport($idrep, true);
   $lang = Tangerine365Language::createInstance('report');
-  $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=$idrep"));
+  $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=" . (int) $idrep));
   if (!empty($row && isset($row['id_report']))) {
     $reportTempData['id_report'] = $row['id_report'];
     $session->set(_REPORT_SESSION, $reportTempData);
@@ -1439,6 +1458,8 @@ function reportDispatch($op)
     case 'reportlist':
       if (isset($_GET['action']) && isset($_GET['idrep']) && $_GET['action'] == 'send_email') {
           $idRep = sanitizeInt($_GET['idrep']);
+        require_once _lms_ . '/lib/lib.report.php';
+        checkReport($idRep);
         send_email($idRep);
       }
       reportlist();

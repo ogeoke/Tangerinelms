@@ -99,6 +99,13 @@ function generateReportFile($reportId, $type) {
 
 function generateReportContent($type, $reportDetails)
 {
+    // the scheduler has no site: it works inside the report's tenant (or the main site), so the shared
+    // helpers that scope by tenant (course lists, getTenantQuery) answer for that tenant only
+    $cli = PHP_SAPI === 'cli' && class_exists('TenantContext') && function_exists('isCloudInstance') && isCloudInstance();
+    if ($cli) {
+        // @: the context also sets a cookie, which a command line cannot send
+        !empty($reportDetails['tenant_id']) ? @TenantContext::setTenantData((int) $reportDetails['tenant_id']) : @TenantContext::clearTenantData();
+    }
     try{
         $reportObj = getReportObject($reportDetails);
 
@@ -112,8 +119,11 @@ function generateReportContent($type, $reportDetails)
         require_once _lms_ . '/admin/modules/report/report_tableprinter.php';
         ReportTablePrinter::$title = (string) $reportDetails['filter_name'];
         $data = unserialize($reportDetails['filter_data'], ['allowed_classes' => false]);
+        // the report's scope: its tenant, or on a cloud instance 0 = the main site's own users and courses
         if (!empty($reportDetails['tenant_id'])) {
-            $data['tenant_id'] = $reportDetails['tenant_id'];
+            $data['tenant_id'] = (int) $reportDetails['tenant_id'];
+        } elseif (function_exists('isCloudInstance') && isCloudInstance()) {
+            $data['tenant_id'] = 0;
         }
         $category = $data['columns_filter_category'];
         switch ($type) {
@@ -148,6 +158,11 @@ function generateReportContent($type, $reportDetails)
     catch (\Throwable $e){
         report_log('Report content failed: ' . $e->getMessage());
         return false;
+    }
+    finally {
+        if ($cli) {
+            @TenantContext::clearTenantData();
+        }
     }
 
 }
@@ -205,7 +220,8 @@ function generateFileName($reportId, $filterName, $type)
 {
     $fileName = preg_replace('/[^A-Za-z0-9 ]/', '_', $filterName);
     $ext = $type === 'xls' ? 'xlsx' : $type; // the "xls" file is an .xlsx workbook
-    return "report_{$reportId}_{$fileName}_" . date('Y-m-d_H-i-s') . ".$ext";
+    // a random part: the name of one report's file says nothing about another's
+    return "report_{$reportId}_{$fileName}_" . date('Y-m-d_H-i-s') . '_' . bin2hex(random_bytes(8)) . ".$ext";
 }
 
 function saveReportFiles($reportQueueId, $filePaths)

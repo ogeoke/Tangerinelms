@@ -554,7 +554,10 @@ function statuserfilter()
                     $tabStat->addBody([
                         '<a href="index.php?modname=stats&amp;op=statoneuser&amp;idUser=' . $idst . '">' . $aclManager->relativeId($user_info[ACL_INFO_USERID]) . '</a>',
                         $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME],
-                        '<a class="og-badge og-badge--' . $tone . '" href="index.php?modname=stats&amp;op=modstatus&amp;idUser=' . $idst . '" title="Change status">' . $stat_status . '</a>',
+                        // opens the change-status dialog below (the page it links to is the fallback)
+                        '<a class="og-badge og-badge--' . $tone . ' js-og-status" href="index.php?modname=stats&amp;op=modstatus&amp;idUser=' . $idst . '" title="Change status"'
+                            . ' data-user="' . (int) $idst . '" data-status="' . (int) $user_course_info['status'] . '"'
+                            . ' data-name="' . htmlspecialchars(trim($user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME]) ?: $aclManager->relativeId($user_info[ACL_INFO_USERID]), ENT_QUOTES, 'UTF-8') . '">' . $stat_status . '</a>',
                         '<span class="og-count og-count--threads">' . (int) $totComplete . '</span>',
                         '<span class="og-count og-count--posts">' . (int) $totFailed . '</span>',
                         (int) $totItems,
@@ -616,6 +619,7 @@ function statuserfilter()
                 : '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="users" aria-hidden="true"></i></span><p class="og-empty__title">No learners match these filters</p><p class="og-empty__text">Change or reset the filters.</p></div>')
             . '</section>');
         $out->add(Form::closeForm());
+        $out->add(ogStatusDialogScript($cs->getUserStatus()));
         $out->add('</div>');
 
         return;
@@ -1383,6 +1387,37 @@ function statoneuseroneitemhistory()
     $out->add('</div>');
 }
 
+/**
+ * new UI: a learner's course status is changed in a dialog on User stats, not on a page of its own. It posts the same
+ * form as that page (op=upstatus), so the save, the audit and the way back stay the same.
+ */
+function ogStatusDialogScript(array $statuses): string
+{
+    $options = [];
+    foreach ($statuses as $value => $label) {
+        $options[(string) $value] = strip_tags((string) $label);
+    }
+    $json = function ($v) { return json_encode($v, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); };
+
+    return '<script>(function () {'
+        . 'var statuses = ' . $json($options) . ', token = ' . $json((string) Util::getSignature()) . ';'
+        . 'document.addEventListener("click", function (e) {'
+        . '  var chip = e.target.closest(".js-og-status"); if (!chip || typeof Swal === "undefined") { return; }'
+        . '  e.preventDefault();'
+        . '  Swal.fire({ title: "Change course status", text: chip.dataset.name, input: "select", inputOptions: statuses,'
+        . '    inputValue: chip.dataset.status, showCancelButton: true, confirmButtonText: "Save", cancelButtonText: "Cancel",'
+        . '    reverseButtons: true, inputValidator: function (v) { return v === chip.dataset.status ? "Choose a different status." : null; }'
+        . '  }).then(function (result) {'
+        . '    if (!result.isConfirmed) { return; }'
+        . '    var f = document.createElement("form"); f.method = "post"; f.action = "index.php?modname=stats&op=upstatus";'
+        . '    [["authentic_request", token], ["idUser", chip.dataset.user], ["status", result.value]].forEach(function (p) {'
+        . '      var i = document.createElement("input"); i.type = "hidden"; i.name = p[0]; i.value = p[1]; f.appendChild(i); });'
+        . '    document.body.appendChild(f); f.submit();'
+        . '  });'
+        . '});'
+        . '})();</script>';
+}
+
 function modstatus()
 {
     require_once _base_ . '/lib/lib.form.php';
@@ -1434,6 +1469,7 @@ function upstatus()
 {
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
+    $oldStatus = sql_fetch_row(sql_query('SELECT status FROM %lms_courseuser WHERE idUser = ' . (int) $_POST['idUser'] . ' AND idCourse = ' . (int) $idCourse));
     if (!saveTrackStatusChange($_POST['idUser'], $idCourse, $_POST['status'])) {
         UiFeedback::error(_OPERATION_FAILURE);
 
@@ -1448,7 +1484,7 @@ function upstatus()
         'resource' => \Tangerine365\lib\Audit\AuditLog::course((int) $idCourse),
         'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $_POST['idUser'])],
         'related_label' => 'User',
-        'changes' => ['status' => ['label' => 'Status', 'old' => '', 'new' => (string) ($auditStatuses[$_POST['status']] ?? $_POST['status'])]],
+        'changes' => ['status' => ['label' => 'Status', 'old' => $oldStatus ? (string) ($auditStatuses[$oldStatus[0]] ?? $oldStatus[0]) : '', 'new' => (string) ($auditStatuses[$_POST['status']] ?? $_POST['status'])]],
         'context' => ['Source' => 'Course statistics'],
     ]);
     Util::jump_to('index.php?modname=stats&op=statuser');

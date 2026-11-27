@@ -39,7 +39,7 @@ function event_manager_view($op)
     $form = new Form();
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea(['System Configuration', $lang->def('_EVENT_MANAGER')]));
+    $out->add(getContentHeader($lang->def('_EVENT_MANAGER'), [['label' => 'System Configuration'], ['label' => $lang->def('_EVENT_MANAGER')]]));
     $out->add('<div class="std_block">');
 
     if ($op == 'save') {
@@ -154,7 +154,7 @@ function event_user_view($op)
     $form = new Form();
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea(['System Configuration', 'index.php?modname=event_manager&op=display&of_platform=framework' => $lang->def('_EVENT_MANAGER'), $lang->def('_EVENT_USER')]));
+    $out->add(getContentHeader($lang->def('_EVENT_USER'), [['label' => 'System Configuration'], ['label' => $lang->def('_EVENT_MANAGER'), 'url' => 'index.php?modname=event_manager&op=display&of_platform=framework'], ['label' => $lang->def('_EVENT_USER')]]));
     $out->add('<div class="std_block">');
 
     if ($op == 'user_save') {
@@ -307,7 +307,7 @@ function event_special_view($op)
     $form = new Form();
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea(['System Configuration', $lang->def('_EVENT_MANAGER')]));
+    $out->add(getContentHeader($lang->def('_EVENT_MANAGER'), [['label' => 'System Configuration'], ['label' => $lang->def('_EVENT_MANAGER')]]));
     $out->add('<div class="std_block">');
 
     if ($op == 'special_save') {

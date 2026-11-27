@@ -4112,7 +4112,7 @@ class SubscriptionAlmsController extends AlmsController
       Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name'],
     ];
     $GLOBALS['page']->add(
-      getTitleArea($page_title, 'subscribe')
+      getContentHeader($page_title)
       . '<div class="std_block">'
       . Form::openForm('approve users', 'index.php?r=' . $this->link . '/approveusers')
       . Form::getHidden('id_course', 'id_course', $id_course)

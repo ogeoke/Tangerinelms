@@ -16,7 +16,7 @@
     $mytitle = $cert_name . ':&nbsp' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate');
 
     cout(
-        getTitleArea(['E-learning', 'Certificates Management', 'index.php?r=alms/aggregatedcertificate/show' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), $mytitle])
+        getContentHeader($mytitle, [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), 'url' => 'index.php?r=alms/aggregatedcertificate/show'], ['label' => $mytitle]])
         . '<div class="std_block">'
             . Form::openForm('new_assign_step_0', 'index.php?r=alms/aggregatedcertificate/' . $operation)
                 . Form::getHidden('id_certificate', 'id_certificate', $id_certificate)

@@ -120,7 +120,7 @@ function webpages()
     }
     //visualize result
     $out->add(
-        getTitleArea(['Contents', $lang->def('_TITLE_WEBPAGES')])
+        getContentHeader($lang->def('_TITLE_WEBPAGES'), [['label' => 'Contents'], ['label' => $lang->def('_TITLE_WEBPAGES')]])
         . '<div class="std_block">'
     );
     if (isset($_GET['result'])) {
@@ -195,7 +195,7 @@ function editpages($load = false)
         ($load ? $lang->def('_MOD') : $lang->def('_ADD_WEBPAGES')),
     ];
     $out->add(
-        getTitleArea(['Contents', 'index.php?modname=webpages&op=webpages&of_platform=lms' => $lang->def('_TITLE_WEBPAGES'), $page_title])
+        getContentHeader($page_title, [['label' => 'Contents'], ['label' => $lang->def('_TITLE_WEBPAGES'), 'url' => 'index.php?modname=webpages&op=webpages&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=webpages&amp;op=webpages', $lang->def('_BACK'))
         . Form::openForm('nav_webpages', 'index.php?modname=webpages&amp;op=savepages')
@@ -383,7 +383,7 @@ function delpages()
             $lang->def('_DEL'),
         ];
         $GLOBALS['page']->add(
-            getTitleArea(['Contents', 'index.php?modname=webpages&op=webpages&of_platform=lms' => $lang->def('_TITLE_WEBPAGES'), $page_title])
+            getContentHeader($page_title, [['label' => 'Contents'], ['label' => $lang->def('_TITLE_WEBPAGES'), 'url' => 'index.php?modname=webpages&op=webpages&of_platform=lms'], ['label' => $page_title]])
             . '<div class="std_block">'
             . $form->openForm('del_pages', 'index.php?modname=webpages&amp;op=delpages')
             . $form->getHidden('of_platform', 'of_platform', 'lms')

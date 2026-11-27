@@ -1,4 +1,4 @@
-<?php echo getTitleArea(['E-learning', Lang::t('_ENROLLRULES', 'enrollrules')]); ?>
+<?php echo getContentHeader(Lang::t('_ENROLLRULES', 'enrollrules'), [['label' => 'E-learning'], ['label' => Lang::t('_ENROLLRULES', 'enrollrules')]]); ?>
 <div class="std_block">
 <script type="text/javascript">
 var RulesActiveFormatter = function(elLiner, oRecord, oColumn, oData) {

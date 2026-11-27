@@ -1,4 +1,4 @@
-<?php echo getTitleArea(['E-learning Configuration', Lang::t('_TIME_PERIODS', 'time_periods')]); ?>
+<?php echo getContentHeader(Lang::t('_TIME_PERIODS', 'time_periods'), [['label' => 'E-learning Configuration'], ['label' => Lang::t('_TIME_PERIODS', 'time_periods')]]); ?>
 <div class="std_block">
 <div class="quick_search_form search_form-flex">
 	<div>

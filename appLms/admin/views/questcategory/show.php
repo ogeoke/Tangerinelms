@@ -1,5 +1,5 @@
 <?php
-    echo getTitleArea(['E-learning Configuration', Lang::t('_TITLE_QCAT', 'questcategory')]);
+    echo getContentHeader(Lang::t('_TITLE_QCAT', 'questcategory'), [['label' => 'E-learning Configuration'], ['label' => Lang::t('_TITLE_QCAT', 'questcategory')]]);
 ?>
 <div class="std_block">
 <?php

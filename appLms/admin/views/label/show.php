@@ -1,5 +1,5 @@
 <?php
-echo getTitleArea(['E-learning Configuration', Lang::t('_LABELS', 'label')]);
+echo getContentHeader(Lang::t('_LABELS', 'label'), [['label' => 'E-learning Configuration'], ['label' => Lang::t('_LABELS', 'label')]]);
 ?>
 <div class="std_block">
 <?php

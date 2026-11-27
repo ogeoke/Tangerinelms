@@ -155,7 +155,7 @@ function certificate()
         );
     }
 
-    $out->add(getTitleArea(['E-learning', 'Certificates Management', $lang->def('_TITLE_CERTIFICATE')])
+    $out->add(getContentHeader($lang->def('_TITLE_CERTIFICATE'), [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE')]])
         . '<div class="std_block">'
         . $form->openForm('certificate_filter', 'index.php?modname=certificate&amp;op=certificate&of_platform=' . $currentPlatform)
         . '<div class="quick_search_form" style="float: none;">
@@ -208,7 +208,7 @@ function list_element_certificate()
         $lang->def('_STRUCTURE_CERTIFICATE'),
     ];
 
-    $out->add(getTitleArea(['E-learning', 'Certificates Management', 'index.php?modname=certificate&op=certificate&of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'), $page_title])
+    $out->add(getContentHeader($page_title, [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&op=certificate&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
     );
@@ -368,7 +368,7 @@ function editcertificate($load = false)
         'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
         ($load ? $lang->def('_MOD') : $lang->def('_NEW_CERTIFICATE')),
     ];
-    $out->add(getTitleArea(['E-learning', 'Certificates Management', 'index.php?modname=certificate&op=certificate&of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'), $page_title])
+    $out->add(getContentHeader($page_title, [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&op=certificate&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
 
@@ -1144,7 +1144,7 @@ function delcertificate()
             $lang->def('_DEL'),
         ];
         $GLOBALS['page']->add(
-            getTitleArea(['E-learning', 'Certificates Management', 'index.php?modname=certificate&op=certificate&of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'), $page_title])
+            getContentHeader($page_title, [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&op=certificate&of_platform=lms'], ['label' => $page_title]])
             . '<div class="std_block">'
             . $form->openForm('del_certificate', 'index.php?modname=certificate&amp;op=delcertificate')
             . $form->getHidden('of_platform', 'of_platform', 'lms')
@@ -1224,7 +1224,7 @@ function report_certificate()
             . '</div>');
     } else {
         $out->add(
-            getTitleArea(['E-learning', 'Certificates Management', 'index.php?modname=certificate&op=certificate&of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'), $lang->def('_CERTIFICATE_REPORT')])
+            getContentHeader($lang->def('_CERTIFICATE_REPORT'), [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&op=certificate&of_platform=lms'], ['label' => $lang->def('_CERTIFICATE_REPORT')]])
             . '<div class="std_block">'
         );
 

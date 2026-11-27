@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-        echo getTitleArea(array_merge($crumbs ?? [], [Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart')]));
+        echo getContentHeader(Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart'), array_merge($crumbs ?? [], [['label' => Lang::t('_ORG_CHART_IMPORT_USERS', 'organization_chart')]]));
         echo '<div class="std_block">';
 
         echo Form::getFormHeader(Lang::t('_ASSIGN_USERS', 'admin_directory'));

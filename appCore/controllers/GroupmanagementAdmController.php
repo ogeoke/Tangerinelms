@@ -272,8 +272,8 @@ class GroupmanagementAdmController extends AdmController
         $group = $this->model->getGroupInfo($id_group, true);
 
         return [
-            'index.php?r=adm/groupmanagement/show' => Lang::t('_GROUPS', 'admin_directory'),
-            'index.php?r=adm/groupmanagement/show_users&amp;id=' . $id_group => Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($group->groupid),
+            ['label' => Lang::t('_GROUPS', 'admin_directory'), 'url' => 'index.php?r=adm/groupmanagement/show'],
+            ['label' => Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($group->groupid), 'url' => 'index.php?r=adm/groupmanagement/show_users&amp;id=' . $id_group],
         ];
     }
 
@@ -327,7 +327,8 @@ class GroupmanagementAdmController extends AdmController
                     Form::getHidden('is_updating', 'is_updating', 1) .
                     Form::getHidden('id_group', 'id_group', $id)
                 );
-                $sel_title = array_merge($this->_assignUsersCrumbs($id), [
+                // the user selector still takes a getTitleArea-style title (url => label, then the title)
+                $sel_title = array_merge(array_column($this->_assignUsersCrumbs($id), 'label', 'url'), [
                     trim(Lang::t('_MULTIUSERSELECTOR_TITLE', 'standard'), ': '),
                 ]);
                 $selector->loadSelector(Util::str_replace_once('&', '&amp;', $jump_url),

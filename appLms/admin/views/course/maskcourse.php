@@ -450,7 +450,7 @@ $htmlData = '';
             if (!area) return;
             var chrome = box.offsetHeight - area.offsetHeight;
             if (area.offsetHeight < EDIT_MIN) box.style.height = (chrome + EDIT_MIN) + "px";
-            ed.settings.min_height = chrome + EDIT_MIN;
+            ed.options.set("min_height", chrome + EDIT_MIN);
         }
         function hook() {
             if (typeof tinymce === "undefined") return;

@@ -1,9 +1,6 @@
 /*
  * Integration in FormaLMS TinyMce editor
- * http://www.tinymce.com/
- * majorVersion : '3',
- * minorVersion : '5.8',
- * releaseDate : '2012-11-20',
+ * TinyMCE itself is static/tinymce.min.js, loaded by base.html.twig
  */
 
 //tinyMCE
@@ -12,34 +9,21 @@ function initTinyMCEComplex() {
   tinymce.remove('.tinymce_complex');
   tinymce.init({
     // General options
-    mode: "textareas",
     theme: "silver",
     branding: false,
     /*skin : "o2k7",
       skin_variant : "silver",*/
-    editor_selector: "tinymce_complex",
-    forced_root_block: false,
-    force_p_newlines: false,
-    force_br_newlines: true,
+    selector: 'textarea.tinymce_complex',
     relative_urls: true,
     remove_script_host: false,
     removed_menuitems: "newdocument",
     valid_elements: "*[*]",
 
-    plugins: [
-      "advlist autolink lists link image charmap print preview hr anchor pagebreak",
-      "searchreplace wordcount visualblocks visualchars code fullscreen",
-      "insertdatetime media nonbreaking save table contextmenu directionality",
-      "emoticons template paste textcolor colorpicker textpattern imagetools"
-    ],
+    plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking save table directionality emoticons',
     toolbar1:
-        "insertfile undo redo | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | formatselect fontsizeselect",
+        "insertfile undo redo | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | blocks fontsize",
     toolbar2: "media | forecolor backcolor emoticons",
     image_advtab: true,
-    templates: [
-      {title: "Test template 1", content: "Test 1"},
-      {title: "Test template 2", content: "Test 2"},
-    ],
 
     // Theme options
     theme_advanced_buttons1:
@@ -88,27 +72,14 @@ function initTinyMCESimple(){
   tinymce.remove('.tinymce_simple');
   tinymce.init({
     // General options
-    mode: "textareas",
     theme: "silver",
-    editor_selector: "tinymce_simple",
-    forced_root_block: false,
-    force_p_newlines: false,
-    force_br_newlines: true,
+    selector: 'textarea.tinymce_simple',
     relative_urls: true,
     remove_script_host: false,
 
-    plugins: [
-      'advlist autolink lists link image charmap print preview hr anchor pagebreak',
-      'searchreplace wordcount visualblocks visualchars code fullscreen',
-      'insertdatetime media nonbreaking save table contextmenu directionality',
-      'emoticons template paste textcolor colorpicker textpattern imagetools'
-    ],
+    plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking save table directionality emoticons',
     toolbar1: 'bold italic underline | bullist numlist outdent indent | link image | insertfile | code | upload',
     image_advtab: true,
-    templates: [
-      {title: 'Test template 1', content: 'Test 1'},
-      {title: 'Test template 2', content: 'Test 2'}
-    ],
 
     theme_advanced_buttons1: "",
     theme_advanced_buttons2: "",

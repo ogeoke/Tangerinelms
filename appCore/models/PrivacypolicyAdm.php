@@ -64,7 +64,7 @@ class PrivacypolicyAdm extends Model
         }
         $tenant_query = getTenantQuery("%adm_privacypolicy");
         $query = 'SELECT id_policy, name '
-            . ' FROM %adm_privacypolicy WHERE 1 '. $tenant_query . $filter;
+            . ' FROM %adm_privacypolicy WHERE 1 '. $tenant_query;
         if ($filter) {
             $query .= " AND name LIKE '%" . $filter . "%' ";
         }
@@ -128,7 +128,7 @@ class PrivacypolicyAdm extends Model
 
         if ($res) {
             $query_lang = 'DELETE FROM %adm_privacypolicy_lang WHERE id_policy=' . (int) $id_policy;
-            $res_lang = sql_query($query);
+            $res_lang = sql_query($query_lang);
 
             $output = true;
             //delete associations ...

@@ -81,6 +81,9 @@ function showgrade($return=false)
     }
     $report_man->updateTestReport($org_tests);
 
+    // the SCORM items of the course are in the grade book too, without anybody adding them by hand
+    $report_man->syncScormItems();
+
     $reports = [];
     $id_test = [];
     $id_report = [];
@@ -165,17 +168,49 @@ function showgrade($return=false)
             $comment = '';
 
             switch ($report_info['source_of']) {
+            // the grade book of the teacher saves a SCORM item as 'scoitem'; 'scorm_item' is the old spelling, kept so that nothing already saved is lost
+            case 'scoitem':
             case 'scorm_item':
                     $query_report = '
 						SELECT *
 						FROM ' . $GLOBALS['prefix_lms'] . "_scorm_tracking
-						WHERE idscorm_item = '" . $report_info['id_source'] . "' AND idUser='" . $id_user . "'";
+						WHERE idscorm_item = '" . (int) $report_info['id_source'] . "' AND idUser='" . (int) $id_user . "'";
 
-                        $query2 = sql_query($query_report);
-                        $query = sql_fetch_assoc($query2);
+                    $query2 = sql_query($query_report);
+                    $query = sql_fetch_assoc($query2);
+                    // read from the tracking of the learner each time: the score the package wrote, the day of the last visit and where the learner is
+                    if ($query && $query['score_raw'] !== null && $query['score_raw'] !== '') {
                         $score = $query['score_raw'];
-                        $date = Format::date($query['last_completed'], 'datetime');
-                        $comment = '';
+                        $scoreVal = $query['score_raw'];
+                        if ($score == $report_info['max_score']) {
+                            $score = '<span class="cr_max_score">' . $score . '</span>';
+                        } elseif ($report_info['required_score'] > 0 && $score < $report_info['required_score']) {
+                            $score = '<span class="cr_not_passed">' . $score . '</span>';
+                        }
+                    }
+                    if ($query && !empty($query['last_access'])) {
+                        $date = Format::date($query['last_access'], 'datetime');
+                    }
+                    $scormStatus = [
+                        'passed' => 'Passed',
+                        'completed' => 'Completed',
+                        'failed' => 'Not passed',
+                        'incomplete' => 'In progress',
+                        'browsed' => 'In progress',
+                        'not attempted' => 'Not started',
+                    ];
+                    $comment = $query ? ($scormStatus[strtolower((string) $query['lesson_status'])] ?? '') : '';
+                    if ($query) {
+                        // passed, as the grade book of the teacher counts it: by the status the package saved now (a learner who pressed Restart in the package is not passed)
+                        if (!class_exists('ScormLms')) {
+                            require_once _lms_ . '/models/ScormLms.php';
+                        }
+                        [$mastery] = sql_fetch_row(sql_query('SELECT adlcp_masteryscore FROM ' . $GLOBALS['prefix_lms'] . "_scorm_items WHERE idscorm_item = '" . (int) $report_info['id_source'] . "'")) ?: [null];
+                        $needed = $report_info['required_score'] > 0 ? $report_info['required_score'] : (is_numeric($mastery) ? $mastery : 0);
+                        if (ScormLms::isPassed($query['lesson_status'], $query['score_raw'], $needed)) {
+                            $comment = 'Passed';
+                        }
+                    }
              break;
             case 'test':
                 $title = $tests_info[$id_source]['title'];
@@ -257,7 +292,7 @@ function showgrade($return=false)
             $table_data = [
             $title,
             ($score == '' ? $lang->def('_NOT_ASSIGNED') : $score . ' ' . $lang->def('_MAX_DIVISOR') . ' ' . $maxscore),
-            ($report_info['source_of'] === 'scorm_item' ? '-' : $required),
+            (in_array($report_info['source_of'], ['scoitem', 'scorm_item'], true) && !($required > 0) ? '-' : $required),
             $date,
             $comment,
                 $link_result . '&nbsp', ];
@@ -265,7 +300,7 @@ function showgrade($return=false)
             $table_data2 = [
                 $title,
                 ($score == '' ? $lang->def('_NOT_ASSIGNED') : $scoreVal . ' ' . $lang->def('_MAX_DIVISOR') . ' ' . $maxscore),
-                ($report_info['source_of'] === 'scorm_item' ? '-' : $required),
+                (in_array($report_info['source_of'], ['scoitem', 'scorm_item'], true) && !($required > 0) ? '-' : $required),
                 $date,
                 $comment];
 

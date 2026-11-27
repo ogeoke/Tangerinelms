@@ -502,6 +502,12 @@ class OrgDirDb extends RepoDirDb implements Accessible
         require_once _lms_ . '/lib/lib.coursecompletion.php';
         CourseCompletion::rememberNewObject($idReference, $this->org_idCourse);
 
+        // a SCORM object goes into the grade book of the course at once
+        if ($this->org_objectType === 'scormorg') {
+            require_once _lms_ . '/lib/lib.coursereport.php';
+            (new CourseReportManager((int) $this->org_idCourse))->syncScormItems();
+        }
+
         return $idReference;
     }
 
@@ -551,6 +557,12 @@ class OrgDirDb extends RepoDirDb implements Accessible
         // ask the admin whether learners who completed the course must take it
         require_once _lms_ . '/lib/lib.coursecompletion.php';
         CourseCompletion::rememberNewObject($idReference, $this->org_idCourse);
+
+        // a SCORM object goes into the grade book of the course at once
+        if ($this->org_objectType === 'scormorg') {
+            require_once _lms_ . '/lib/lib.coursereport.php';
+            (new CourseReportManager((int) $this->org_idCourse))->syncScormItems();
+        }
 
         return $idReference;
     }

@@ -472,6 +472,14 @@ function getBackUi($link, $name, $type = 'link')
 
       break;
     default:
+      if (function_exists('useNewUi') && useNewUi()) {
+        // new UI: an outline button with an arrow, styled by 1gov-pages.css; the "<<" / ">>" in the old labels is dropped
+        $label = trim(preg_replace('/^(?:&lt;|&gt;|[<>«»]|\s)+/u', '', (string) $name));
+
+        return '<div class="container-back"><a class="og-back" href="' . $link . '"><i data-lucide="arrow-left" aria-hidden="true"></i>'
+          . ($label !== '' ? $label : $name) . '</a></div>' . "\n";
+      }
+
       return '<div class="container-back">' . "\n\t" . '<a href="' . $link . '" '
         . (Tangerine365\lib\Get::sett('use_accesskey') == 'on' ? 'accesskey="b">' . $name . ' (b)' : '>' . $name) . '</a>' . "\n"
         . '</div>' . "\n";

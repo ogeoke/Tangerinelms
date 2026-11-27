@@ -83,8 +83,8 @@ class Report_Aggregate extends Report
                     . '<div class="nofloat"></div>';
 
                 $out .= Form::openButtonSpace();
-                $out .= Form::getButton('ok_selection', 'ok_selection', $this->lang->def('_CONFIRM'));
-                $out .= Form::getButton('undo', 'undo', $this->lang->def('_UNDO'));
+                $out .= Form::getButton('ok_selection', 'ok_selection', $this->lang->def('_CONFIRM'), 'rb-btn rb-btn-primary');
+                $out .= Form::getButton('undo', 'undo', $this->lang->def('_UNDO'), 'rb-btn');
                 $out .= Form::closeButtonSpace();
                 $out .= Form::getHidden('step', 'step', 'sel_data');
 
@@ -319,6 +319,7 @@ class Report_Aggregate extends Report
 
         $man = new Man_Course();
         $courses_codes = $man->getAllCourses();
+        $courses_codes = array_intersect_key((array) $courses_codes, array_flip((array) $this->tenantIds(array_keys((array) $courses_codes), '%lms_course', 'idCourse', $reportTempData)));
         if ($all_courses) {
             $courses = [];
             foreach ($courses_codes as $key => $val) {
@@ -356,7 +357,7 @@ class Report_Aggregate extends Report
                     require_once(_base_.'/lib/lib.preference.php');
                     $adminManager = new AdminPreference();
                     $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
-                    $admin_users = $acl_man->getAllUsersFromSelection($admin_tree);
+                    $admin_users = $this->tenantIds($acl_man->getAllUsersFromSelection($admin_tree), '%adm_user', 'idst', $reportTempData);
                     $admin_users = array_unique($admin_users);
                 }*/
         $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
@@ -462,9 +463,9 @@ class Report_Aggregate extends Report
                     } else {
                         $temp = explode('_', $row['groupid']); //echo '<div>'.print_r($temp,true).'</div>';
                         if ($temp[0] == '/oc') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         } elseif ($temp[0] == '/ocd') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         }
                     }
                 }
@@ -531,6 +532,7 @@ class Report_Aggregate extends Report
                             ' FROM ' . $lms . '_courseuser as cu, ' . $lms . '_course as c, ' . $fw . '_user as u ' .
                             ' WHERE cu.idUser=u.idst AND cu.idCourse=c.idCourse ' .
                             ' AND u.idst IN (' . implode(',', $group_users) . ') ' .
+                            $this->tenantSql($reportTempData, 'u') .
                             (!$all_courses ? ' AND c.idCourse IN (' . implode(',', $courses) . ' )' : '');
 
                         $res = sql_query($query);
@@ -675,7 +677,7 @@ class Report_Aggregate extends Report
             case 'users':
                 //** LRZ - #8583
                 if ($sel_all == 1) {
-                    $users = &$acl->getAllUsersIdst();
+                    $users = $this->tenantIds($acl->getAllUsersIdst(), '%adm_user', 'idst', $reportTempData);
 
                     require_once _base_ . '/lib/lib.userselector.php';
                     require_once _base_ . '/lib/lib.preference.php';
@@ -684,14 +686,14 @@ class Report_Aggregate extends Report
                     $adminManager = new AdminPreference();
 
                     $admin_users = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
-                    $admin_users = $acl_man->getAllUsersFromSelection($admin_users);
+                    $admin_users = $this->tenantIds($acl_man->getAllUsersFromSelection($admin_users), '%adm_user', 'idst', $reportTempData);
                     $users = array_intersect($users, $admin_users);
                     unset($admin_users);
                 //***
                 } else {
                     $temp = [];
                     // resolve the user selection
-                    $users = $acl->getAllUsersFromIdst($selection);
+                    $users = $this->tenantIds($acl->getAllUsersFromIdst($selection), '%adm_user', 'idst', $reportTempData);
                     if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                         $users = array_intersect($users, $admin_users);
                     }
@@ -705,7 +707,7 @@ class Report_Aggregate extends Report
                     ' FROM  ' . $lms . '_courseuser as cu ' .
                     ' JOIN  ' . $lms . '_course as c ON cu.idCourse = c.idCourse ' .
                     ' JOIN ' . $fw . '_user as u ON cu.idUser = u.idst  ' .
-                    ' WHERE 1 ' .
+                    ' WHERE 1 ' . $this->tenantSql($reportTempData, 'u') .
                     ' AND cu.idCourse IN (' . implode(',', $courses) . ') ';
 
                 //($sel_all ? "" : " AND idUser IN (".implode(",", $users).")")."";
@@ -949,7 +951,15 @@ class Report_Aggregate extends Report
         $tree->init();
 
         if (isset($_POST['update_tempdata'])) {
-            $reportTempData['columns_filter']['selected_categories'] = isset($_POST['course_categories_selector_input']) ? explode(',', $_POST['course_categories_selector_input']) : [];
+            // category ids, "d" before one that takes its sub-categories too: anything else is dropped
+            $selectedCategories = [];
+            foreach (explode(',', (string) ($_POST['course_categories_selector_input'] ?? '')) as $category) {
+                $category = trim($category);
+                if (preg_match('/^d?\d+$/D', $category)) {
+                    $selectedCategories[] = $category;
+                }
+            }
+            $reportTempData['columns_filter']['selected_categories'] = $selectedCategories;
             $reportTempData['columns_filter']['showed_columns'] = [];
         } else {
             if (isset($reportTempData['columns_filter']['selected_categories']) && count($reportTempData['columns_filter']['selected_categories']) > 0) {
@@ -1016,7 +1026,14 @@ class Report_Aggregate extends Report
         $sel_type = $reportTempData['rows_filter']['selection_type'];
         $selection = $reportTempData['rows_filter']['selection'];
 
-        $categories = $reportTempData['columns_filter']['selected_categories'];
+        $categories = array_values(array_filter((array) $reportTempData['columns_filter']['selected_categories'], 'strlen'));
+        if (!$categories) {
+            // nothing picked: every top-level category, with its sub-categories
+            $res = sql_query('SELECT idCategory FROM %lms_category WHERE lev = 1 ' . $this->tenantSql($reportTempData) . ' ORDER BY path');
+            while ($res && ([$idCategory] = sql_fetch_row($res))) {
+                $categories[] = 'd' . (int) $idCategory;
+            }
+        }
 
         if (!$sel_all && count($selection) <= 0) {
             cout('<p>' . $this->lang->def('_EMPTY_SELECTION') . '</p>');
@@ -1034,7 +1051,7 @@ class Report_Aggregate extends Report
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
             $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
-            $admin_users = $acl->getAllUsersFromIdst($admin_tree);
+            $admin_users = $this->tenantIds($acl->getAllUsersFromIdst($admin_tree), '%adm_user', 'idst', $reportTempData);
             $admin_users = array_unique($admin_users);
         }
 
@@ -1131,15 +1148,16 @@ class Report_Aggregate extends Report
 
                     //resolve user selection
                     if ($sel_all) {
-                        $selection = $acl->getAllUsersIdst();
+                        $selection = $this->tenantIds($acl->getAllUsersIdst(), '%adm_user', 'idst', $reportTempData);
                     } else {
-                        $selection = $acl->getAllUsersFromIdst($selection);
+                        $selection = $this->tenantIds($acl->getAllUsersFromIdst($selection), '%adm_user', 'idst', $reportTempData);
                     } //resolve group and orgchart selection
 
                     $query = 'SELECT cu.idUser, cat.idCategory, c.idCourse, c.code, cu.status '
                         . ' FROM ' . $lms . '_course as c JOIN ' . $lms . '_category as cat JOIN ' . $lms . '_courseuser as cu '
                         . ' ON (c.idCourse=cu.idCourse AND c.idCategory=cat.idCategory) '
-                        . ' WHERE ' . ($sel_all ? ' 1 ' : ' cu.idUser IN (' . implode(',', $selection) . ') ')
+                        . ' WHERE ' . ($sel_all ? ' 1 ' : ' cu.idUser IN (' . implode(',', $selection ?: [0]) . ') ')
+                        . $this->tenantUserSql($reportTempData, 'cu.idUser')
                         . $condition
                         . ($user_courses != false ? " AND c.idCourse IN ( '" . implode("','", $user_courses) . "' ) " : '');
 
@@ -1251,9 +1269,9 @@ class Report_Aggregate extends Report
                     } else {
                         $temp = explode('_', $row['groupid']); //echo '<div>'.print_r($temp,true).'</div>';
                         if ($temp[0] == '/oc') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         } elseif ($temp[0] == '/ocd') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         }
                     }
                 }
@@ -1293,7 +1311,9 @@ class Report_Aggregate extends Report
                     $query = 'SELECT gm.idst as idGroup, cu.idUser, cat.idCategory, c.idCourse, c.code, cu.status '
                         . ' FROM ' . $lms . '_course as c JOIN ' . $lms . '_category as cat JOIN ' . $lms . '_courseuser as cu JOIN ' . $fw . '_group_members as gm '
                         . ' ON (c.idCourse=cu.idCourse AND c.idCategory=cat.idCategory AND cu.idUser=gm.idstMember) '
-                        . ' WHERE ' . ($sel_all ? ' 1 ' : ' gm.idst IN (' . implode(',', $subgroups_list) . ') ') //idst of the groups
+                        // only the chosen groups and their sub-groups: a user counts once per chosen group, not once per membership
+                        . ' WHERE ' . ($subgroups_list ? ' gm.idst IN (' . implode(',', array_map('intval', $subgroups_list)) . ') ' : ' 1 ')
+                        . $this->tenantUserSql($reportTempData, 'cu.idUser')
                         . $condition
                         . ($user_courses != false ? " AND c.idCourse IN ( '" . implode("','", $user_courses) . "' ) " : '');
 
@@ -1302,6 +1322,9 @@ class Report_Aggregate extends Report
                     $total_1 = 0;
                     $total_2 = 0;
                     while ($row = sql_fetch_assoc($res)) {
+                        if (!isset($solved_groups[$row['idGroup']])) {
+                            continue;
+                        }
                         $id_group = $solved_groups[$row['idGroup']];
 
                         if (!isset($temp[$id_group])) {
@@ -1513,7 +1536,7 @@ class Report_Aggregate extends Report
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
             $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
-            $admin_users = $acl->getAllUsersFromIdst($admin_tree);
+            $admin_users = $this->tenantIds($acl->getAllUsersFromIdst($admin_tree), '%adm_user', 'idst', $reportTempData);
             $admin_users = array_unique($admin_users);
         }
 
@@ -1535,7 +1558,7 @@ class Report_Aggregate extends Report
             case 'users':
                 $data = [];
 
-                $users_list = ($sel_all ? $acl->getAllUsersIdst() : $acl->getAllUsersFromIdst($selection));
+                $users_list = $this->tenantIds($sel_all ? $acl->getAllUsersIdst() : $acl->getAllUsersFromIdst($selection), '%adm_user', 'idst', $reportTempData);
                 $users_list = array_unique($users_list);
                 if ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $users_list = array_intersect($users_list, $admin_users);
@@ -1543,7 +1566,7 @@ class Report_Aggregate extends Report
 
                 $query = 'SELECT idUser, YEAR(date_complete) as yearComplete '
                     . ' FROM ' . $lms . '_courseuser '
-                    . ' WHERE status=2 '
+                    . ' WHERE status=2 ' . $this->tenantUserSql($reportTempData, 'idUser')
                     . ($userlevelid != ADMIN_GROUP_GODADMIN && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() ? ' AND idUser IN (' . implode(',', $users_list) . ') ' : '');
 
                 $res = sql_query($query);
@@ -1651,9 +1674,9 @@ class Report_Aggregate extends Report
                     } else {
                         $temp = explode('_', $row['groupid']); //echo '<div>'.print_r($temp,true).'</div>';
                         if ($temp[0] == '/oc') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         } elseif ($temp[0] == '/ocd') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         }
                     }
                 }
@@ -1672,7 +1695,7 @@ class Report_Aggregate extends Report
 
                 $query = 'SELECT gm.idst as idGroup, YEAR(cu.date_complete) as yearComplete, MONTH(cu.date_complete) as monthComplete '
                     . ' FROM ' . $lms . '_courseuser as cu JOIN ' . $fw . '_group_members as gm ON (cu.idUser=gm.idstMember) '
-                    . ' WHERE status=2 AND gm.idst IN (' . implode(',', $subgroups_list) . ')';
+                    . ' WHERE status=2 AND gm.idst IN (' . implode(',', $subgroups_list) . ')' . $this->tenantUserSql($reportTempData, 'cu.idUser');
 
                 $data = [];
                 $res = sql_query($query);
@@ -1803,7 +1826,7 @@ class Report_Aggregate extends Report
         if (!isset($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
                 'comm_selection' => [],
-                'all_communications' => false,
+                'all_communications' => true,
                 'comm_start_date' => '',
                 'comm_end_date' => '',
             ];
@@ -1914,9 +1937,9 @@ class Report_Aggregate extends Report
 
         //extract user idst from selection
         if ($sel_all) {
-            $arr_selected_users = $acl_man->getAllUsersIdst();
+            $arr_selected_users = $this->tenantIds($acl_man->getAllUsersIdst(), '%adm_user', 'idst', $reportTempData);
         } else {
-            $arr_selected_users = $acl_man->getAllUsersFromIdst($arr_selected_users);
+            $arr_selected_users = $this->tenantIds($acl_man->getAllUsersFromIdst($arr_selected_users), '%adm_user', 'idst', $reportTempData);
         }
 
         //admin users filter
@@ -1925,7 +1948,7 @@ class Report_Aggregate extends Report
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
             $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
-            $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
+            $admin_users = $this->tenantIds($acl_man->getAllUsersFromIdst($admin_tree), '%adm_user', 'idst', $reportTempData);
             $admin_users = array_unique($admin_users);
             //filter users selection by admin visible users
             $arr_selected_users = array_intersect($arr_selected_users, $admin_users);
@@ -1937,7 +1960,7 @@ class Report_Aggregate extends Report
 
         //Has the "All communications" options been selected ?
         if ($comm_all) {
-            $query = 'SELECT id_comm FROM %lms_communication';
+            $query = 'SELECT id_comm FROM %lms_communication WHERE 1 ' . $this->tenantSql($reportTempData);
             $res = sql_query($query);
             $arr_selected_comm = [];
             while (list($id_comm) = $this->db->fetch_row($res)) {
@@ -2071,7 +2094,7 @@ class Report_Aggregate extends Report
             Lang::t('_PERCENTAGE', 'report'),
         ];
 
-        $buffer = new ReportTablePrinter();
+        $buffer = new ReportTablePrinter($type);
         $buffer->openTable('', '');
 
         $buffer->openHeader();
@@ -2145,7 +2168,7 @@ class Report_Aggregate extends Report
         if (!isset($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
                 'comp_selection' => [],
-                'all_games' => false,
+                'all_games' => true,
                 'comp_start_date' => '',
                 'comp_end_date' => '',
             ];
@@ -2253,9 +2276,9 @@ class Report_Aggregate extends Report
 
         //extract user idst from selection
         if ($sel_all) {
-            $arr_selected_users = $acl_man->getAllUsersIdst();
+            $arr_selected_users = $this->tenantIds($acl_man->getAllUsersIdst(), '%adm_user', 'idst', $reportTempData);
         } else {
-            $arr_selected_users = $acl_man->getAllUsersFromIdst($arr_selected_users);
+            $arr_selected_users = $this->tenantIds($acl_man->getAllUsersFromIdst($arr_selected_users), '%adm_user', 'idst', $reportTempData);
         }
 
         //admin users filter
@@ -2264,7 +2287,7 @@ class Report_Aggregate extends Report
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
             $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
-            $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
+            $admin_users = $this->tenantIds($acl_man->getAllUsersFromIdst($admin_tree), '%adm_user', 'idst', $reportTempData);
             $admin_users = array_unique($admin_users);
             //filter users selection by admin visible users
             $arr_selected_users = array_intersect($arr_selected_users, $admin_users);
@@ -2276,7 +2299,7 @@ class Report_Aggregate extends Report
 
         //Has the "All games" options been selected ?
         if ($comp_all) {
-            $query = 'SELECT id_game FROM %lms_games';
+            $query = 'SELECT id_game FROM %lms_games WHERE 1 ' . $this->tenantSql($reportTempData);
             $res = sql_query($query);
             $arr_selected_comp = [];
             while (list($id_game) = $this->db->fetch_row($res)) {
@@ -2416,7 +2439,7 @@ class Report_Aggregate extends Report
             Lang::t('_GAMES_AVG_NUM_ATTEMPTS', 'report'),
         ];
 
-        $buffer = new ReportTablePrinter();
+        $buffer = new ReportTablePrinter($type);
         $buffer->openTable('', '');
 
         $buffer->openHeader();

@@ -112,6 +112,10 @@
   opacity: .5;
   pointer-events: none;
 }
+/* the report builder: with everyone included there is nothing to pick, so the list goes */
+.mus.mus-report.is-everyone .mus-pick {
+  display: none;
+}
 .mus .tabs-wrapper {
   margin: 0 !important;
 }
@@ -398,13 +402,13 @@
 }
 </style>
 
-<div class="mus{% if showSelectAll and selectAllValue == 1 %} is-everyone{% endif %}" id="mus">
+<div class="mus{% if instanceValue == 'reportuser' %} mus-report{% endif %}{% if showSelectAll and selectAllValue == 1 %} is-everyone{% endif %}" id="mus">
 {% set muTitle = Lang_translate('_MULTIUSERSELECTOR_TITLE')|trim(': ') %}
 {% if og_header is defined and og_header %}{{ og_header|raw }}{% else %}{{ Template_getContentHeader(
   muTitle,
   instanceValue == 'reportuser' ? [{'label': Lang_translate('_REPORT', 'report'), 'url': 'index.php?modname=report&op=reportlist'}, {'label': muTitle}] : [],
   m.t('_MULTIUSERSELECTOR_SUBTITLE', 'Choose who can see and join.'),
-  [{'label': '<< Back', 'url': instanceValue == 'reportuser' ? 'index.php?modname=report&op=reportlist' : 'index.php', 'class': 'forma-button forma-button-v1', 'attributes': {'onclick': 'if (history.length > 1) { history.back(); return false; }'}}]
+  [{'label': 'Back', 'icon': '<i data-lucide="arrow-left" aria-hidden="true"></i>', 'url': instanceValue == 'reportuser' ? 'index.php?modname=report&op=reportlist' : 'index.php', 'class': 'forma-button forma-button-v1', 'attributes': {'onclick': 'if (history.length > 1) { history.back(); return false; }'}}]
 ) }}{% endif %}
 
 {{ Form_openForm('form_tabs', 'index.php?r=adm/userselector/associate', false, 'post', 'multipart/form-data') }}

@@ -42,7 +42,27 @@ class ScormLms extends Model
 
     protected $idTrack;
 
-    public function __construct($id_source, $idUser = false)
+    /**
+     * Did a learner pass a SCORM item, by the status the package saved now? "passed" says so and "failed" says no. A package that finishes with
+     * "completed" and a score is judged by that score when there is a pass mark (the one of the grade book, or the one written in the package).
+     * Anything else ("incomplete", "browsed", "not attempted") is not a pass: a learner who pressed Restart in the package, or has not finished, is
+     * not counted as passed, whatever happened before. Without a pass mark only "passed" counts.
+     *
+     * @param string|null $lessonStatus cmi.core.lesson_status as saved in the tracking
+     * @param mixed       $score        cmi.core.score.raw
+     * @param mixed       $threshold    the score needed, 0 or empty when there is none
+     */
+    public static function isPassed($lessonStatus, $score, $threshold): bool
+    {
+        $lessonStatus = strtolower(trim((string) $lessonStatus));
+        if ($lessonStatus === 'passed') {
+            return true;
+        }
+
+        return $lessonStatus === 'completed' && is_numeric($score) && (float) $threshold > 0 && (float) $score >= (float) $threshold;
+    }
+
+    public function __construct($id_source, $idUser = false, $requiredScore = null)
     {
         $this->idSource = $id_source;
         $this->idUser = $idUser;
@@ -53,13 +73,20 @@ class ScormLms extends Model
         $this->maxScore = 0;
         $this->minScore = 0;
 
+        // the pass mark: the one of the grade book row when it has one, else the one written in the package
+        $threshold = (float) $requiredScore;
+        if ($threshold <= 0) {
+            [$mastery] = sql_fetch_row(sql_query('SELECT adlcp_masteryscore FROM ' . $GLOBALS['prefix_lms'] . "_scorm_items WHERE idscorm_item = '" . (int) $this->idSource . "'"));
+            $threshold = is_numeric($mastery) ? (float) $mastery : 0.0;
+        }
+
         $query_report = '
 						SELECT *
 						FROM ' . $GLOBALS['prefix_lms'] . "_scorm_tracking
-						WHERE idscorm_item = '" . $this->idSource . "'";
+						WHERE idscorm_item = '" . (int) $this->idSource . "'";
 
         if ($idUser) {
-            $query_report .= " AND idUser = '" . $this->idUser . "'";
+            $query_report .= " AND idUser = '" . (int) $this->idUser . "'";
         }
 
         $passed = 0;
@@ -81,7 +108,7 @@ class ScormLms extends Model
                 $media = $media + $report['score_raw'];
                 $total = $total + 1;
 
-                if ($report['lesson_status'] == 'passed') {
+                if (self::isPassed($report['lesson_status'], $report['score_raw'], $threshold)) {
                     ++$passed;
                 }
             }

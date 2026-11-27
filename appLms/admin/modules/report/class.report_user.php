@@ -38,6 +38,8 @@ const _COURSES_FILTER_END_DATE = 'opt5';
 const _COURSES_FILTER_LASTACCESS_DATE = 'opt6';
 const _COURSES_FILTER_FIRSTACCESS_DATE = 'opt7';
 const _COURSES_FILTER_SCORE_COURSE = 'opt8';
+const _COURSES_FILTER_DAYS_INACTIVE = 'opt9';
+const _COURSES_FILTER_DAYS_OVERDUE = 'opt10';
 
 const _FILTER_INTEGER = 'int';
 const _FILTER_DATE = 'date';
@@ -79,7 +81,8 @@ class Report_User extends Report
 
         $this->_set_columns_category(_RU_CATEGORY_LO, $this->lang->def('_RU_CAT_LO'), 'get_LO_filter', 'show_report_LO', '_get_LO_query');
         $this->_set_columns_category(_RU_CATEGORY_TESTSTAT, $this->lang->def('_RU_CAT_TESTSTAT'), 'get_TESTSTAT_filter', 'show_report_TESTSTAT', '_get_TESTSTAT_query');
-        if(isSpecialUser() || (isset($_SESSION['iscron']) && $_SESSION['iscron'] === true)){
+        require_once _lms_ . '/lib/lib.report.php';
+        if (report_can_use_restricted_reports()) {
             $this->_set_columns_category(_RU_CATEGORY_DELAY, $this->lang->def('_RU_CAT_DELAY'), 'get_delay_filter', 'show_report_delay', '_get_delay_query');
             $this->_set_columns_category(_RU_CATEGORY_COMMUNICATIONS, $this->lang->def('_RU_CAT_COMMUNICATIONS'), 'get_communications_filter', 'show_report_communications', '_get_communications_query');
             $this->_set_columns_category(_RU_CATEGORY_GAMES, $this->lang->def('_RU_CAT_GAMES'), 'get_games_filter', 'show_report_games', '_get_games_query');
@@ -105,6 +108,8 @@ class Report_User extends Report
             ['key' => _COURSES_FILTER_FIRSTACCESS_DATE, 'label' => $this->lang->def('_DATE_FIRST_ACCESS'), 'type' => _FILTER_DATE],
             ['key' => _COURSES_FILTER_END_DATE, 'label' => $this->lang->def('_COURSES_FILTER_END_DATE'), 'type' => _FILTER_DATE],
             ['key' => _COURSES_FILTER_LASTACCESS_DATE, 'label' => $this->lang->def('_DATE_LAST_ACCESS'), 'type' => _FILTER_DATE],
+            ['key' => _COURSES_FILTER_DAYS_INACTIVE, 'label' => Lang::t('_TH_DAYS_INACTIVE', 'report', [], false, 'Days since last activity'), 'type' => _FILTER_INTEGER],
+            ['key' => _COURSES_FILTER_DAYS_OVERDUE, 'label' => Lang::t('_TH_DAYS_OVERDUE', 'report', [], false, 'Days overdue'), 'type' => _FILTER_INTEGER],
         ];
 
         $this->LO_columns = [
@@ -212,9 +217,9 @@ class Report_User extends Report
         cout(
             Form::openButtonSpace()
             . Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1)
-            . Form::getButton('send_mail', 'send_mail', Lang::t('_SEND_MAIL', 'report'))
-            . Form::getButton('select_all', false, Lang::t('_SELECT_ALL', 'standard'), false, '', true, false)
-            . Form::getButton('unselect_all', false, Lang::t('_UNSELECT_ALL', 'standard'), false, '', true, false)
+            . Form::getButton('send_mail', 'send_mail', Lang::t('_SEND_MAIL', 'report'), 'rb-btn rb-btn-primary')
+            . Form::getButton('select_all', false, Lang::t('_SELECT_ALL', 'standard'), 'rb-btn', '', true, false)
+            . Form::getButton('unselect_all', false, Lang::t('_UNSELECT_ALL', 'standard'), 'rb-btn', '', true, false)
             . Form::closeButtonSpace()
         );
     }
@@ -410,7 +415,9 @@ class Report_User extends Report
                 $sub_filters[$ind] = [
                     'option' => $option,
                     'sign' => $sign,
-                    'value' => $opt_type[$option] == _FILTER_DATE ? Format::dateDb($value, 'date') : $value,
+                    'value' => $opt_type[$option] == _FILTER_DATE
+                        ? (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : Format::dateDb($value, 'date'))
+                        : (is_numeric($value) ? $value : '0'),
                 ];
             }
 
@@ -608,126 +615,103 @@ class Report_User extends Report
             'YAHOO.util.Event.addListener(window,"load",courses_init);' . "\n" .
             '</script>', 'page_head');
 
-        //box for course filter conditions
-        $temp = $reportTempData['columns_filter']['sub_filters'] ?? [];
-        $inc_counter = count($temp);
-        $already = '';
-        $script_init = 'YAHOO.util.Event.onDOMReady( function() {' . "\n";
-
-        if (is_array($temp)) {
-            foreach ($temp as $key => $value) { //create filters html
-                // reports saved before keys were checked may hold anything here, and the key is printed into HTML and JS
-                if (!preg_match('/^i?\d+$/D', (string) $key) || !is_array($value)) {
-                    continue;
-                }
-                $value['value'] = substr($value['value'], 0, 10); //make sure that the date format is yyyy-mm-dd
-
-                $index = str_replace('i', '', $key);
-
-                $already .= '<div id="courses_filter_' . $index . '">';
-
-                //generate option selection
-                $already .= '<select id="courses_filter_sel_' . $index . '" name="courses_filter_sel[]">';
-                $already .= '<option value="0">' . $lang->def('_COURSES_DROPDOWN_NULL_SELECT') . '</option>';
-                foreach ($seldata as $selval) {
-                    if ($value['option'] == $selval['key']) {
-                        $selected = ' selected="selected"';
-                    } else {
-                        $selected = '';
-                    }
-                    $already .= '<option value="' . $selval['key'] . '"' . $selected . '>' . $selval['label'] . '</option>';
-                }
-                $already .= '</select>';
-
-                $already .= '<span id="courses_filter_params_' . $index . '">';
-
-                //generate sign selection
-                $signs = ['<', '<=', '=', '>=', '>'];
-                $already .= '<select name="courses_filter[' . $key . '][sign]">';
-                foreach ($signs as $k2 => $v2) {
-                    if ($value['sign'] == $v2) {
-                        $selected = ' selected="selected"';
-                    } else {
-                        $selected = '';
-                    }
-                    $already .= '<option value="' . $v2 . '"' . $selected . '>' . $v2 . '</option>';
-                }
-                $already .= '</select>';
-
-                //generate value input
-                $type = false;
-                foreach ($this->courses_filter_definition as $def) { //this should be a switch
-                    if ($value['option'] == $def['key']) {
-                        $type = $def['type'];
-                    }
-                }
-
-                $already .= '<input class="align_right" type="text" style="width: ' .
-                    ($type == _FILTER_DATE ? '7' : '9') . 'em;" ' .
-                    'name="courses_filter[' . $key . '][value]" value="' . htmlspecialchars((string) ($type == _FILTER_DATE ? Format::date($value['value'], 'date') : $value['value']), ENT_QUOTES, 'UTF-8') . '"' .
-                    ' id="courses_filter_' . $index . '_value" />';
-
-                if ($type == _FILTER_DATE) {
-                    $_year = substr($value['value'], 0, 4);
-                    $_month = substr($value['value'], 5, 2);
-                    $_day = substr($value['value'], 8, 2);
-                    $script_init .= 'YAHOO.dateInput.setCalendar('
-                        . '"courses_filter_' . $index . '_value", '
-                        . '"' . $_month . '/' . $_day . '/' . $_year . '", '
-                        . '"' . $date_token . '");' . "\n";
-                }
-
-                //generate hidden index
-                $already .= '<input type="hidden" name="courses_filter[' . $key . '][option]" ' .
-                    'value="' . htmlspecialchars((string) $value['option'], ENT_QUOTES, 'UTF-8') . '" /></span>';
-
-                //generate remove link
-                $already .= '<a href="javascript:courses_removefilter(' . $index . ');">' .
-                    $lang->def('_RESET') . '</a>';
-
-                $already .= '</div>';
-
-                $script_init .= 'YAHOO.util.Event.addListener("courses_filter_sel_' . $index . '", "change", courses_create_filter);';
+        //box for course filter conditions: rows of [field] [comparison] [value] [remove], posted as courses_filter[iN][option|sign|value]
+        $conditions = [];
+        $next = 0;
+        foreach ((array) ($reportTempData['columns_filter']['sub_filters'] ?? []) as $key => $value) {
+            // reports saved before keys were checked may hold anything here
+            if (!preg_match('/^i?(\d+)$/D', (string) $key, $m) || !is_array($value)) {
+                continue;
             }
+            $next = max($next, (int) $m[1] + 1);
+            $conditions[] = ['option' => (string) $value['option'], 'sign' => (string) $value['sign'], 'value' => substr((string) $value['value'], 0, 10)];
         }
-
-        $script_init .= '} );';
-        $already .= '<script type="text/javascript">' . $script_init . '</script>';
-
-        $temp = (isset($reportTempData['columns_filter']['filter_exclusive']) ? $reportTempData['columns_filter']['filter_exclusive'] : 0);
-        $selected = ' checked="checked"';
+        $fields = [];
+        foreach ($this->courses_filter_definition as $def) {
+            $fields[] = ['key' => (string) $def['key'], 'label' => html_entity_decode((string) $def['label'], ENT_QUOTES, 'UTF-8'), 'date' => $def['type'] == _FILTER_DATE];
+        }
+        $exclusive = (int) ($reportTempData['columns_filter']['filter_exclusive'] ?? 0) > 0;
+        $cfg = json_encode([
+            'fields' => $fields,
+            'rows' => $conditions,
+            'next' => $next,
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
         $box = new ReportBox('course_subfilters');
         $box->title = $lang->def('_REPORT_COURSE_CONDITIONS');
         $box->description = '';
         $box->body =
-            Form::getBreakRow()
-            . '<div id="courses_filter_list">' . $already . '</div>'
-
-            . '<div class="fc_filter_line filter_corr">'
-            . '<input type="radio" id="filter_exclusive_and" name="filter_exclusive" value="1" ' . ($temp > 0 ? $selected : '') . ' />
-				<label for="filter_exclusive_and">' . $lang->def('_FILTER_ALL_CONDS') . '</label>&nbsp;'
-
-            . '<input type="radio" id="filter_exclusive_or" name="filter_exclusive" value="0" ' . ($temp == 0 ? $selected : '') . ' />
-				<label for="filter_exclusive_or">' . $lang->def('_FILTER_ONE_COND') . '</label>'
+            '<p class="rb-cond-hint">Only keep the enrolments that meet these conditions.</p>'
+            . '<div class="rb-cond-match" id="rb-cond-match">Keep a row when it meets '
+            . '<select name="filter_exclusive" aria-label="How the conditions combine">'
+            . '<option value="1"' . ($exclusive ? ' selected' : '') . '>all</option>'
+            . '<option value="0"' . ($exclusive ? '' : ' selected') . '>any</option>'
+            . '</select> of the conditions below.</div>'
+            . '<div class="rb-cond-list" id="courses_filter_list"></div>'
+            . '<p class="rb-cond-empty" id="rb-cond-empty">No conditions: every enrolment in the selected courses is included.</p>'
+            . '<div class="rb-cond-actions">'
+            . '<button type="button" class="rb-btn rb-btn-sm" id="rb-cond-add"><i data-lucide="plus"></i>Add condition</button>'
+            . '<button type="button" class="rb-btn rb-btn-sm" id="rb-cond-clear">Clear all</button>'
             . '</div>'
-
-            . '<div class="fc_filter_line">'
-            . '<span class="yui-button yui-link-button" id="fc_addfilter">
-					<span class="first-child">
-						<a href="#" onclick="courses_addfilter();return false;">' . $lang->def('_NEW_FILTER') . '</a>
-					</span>
-				</span>'
-            . '<span class="yui-button yui-link-button" id="fc_cancfilter">
-					<span class="first-child">
-						<a href="#" onclick="courses_resetfilters();return false;">' . $lang->def('_FILTER_RESET') . '</a>
-					</span>
-				</span>'
-            . '</div>'
-
-            . Form::getHidden('inc_counter', 'inc_counter', $inc_counter)
-
-            . '</div>';
+            . Form::getHidden('inc_counter', 'inc_counter', $next)
+            . <<<HTML
+<script>
+(function () {
+  var C = $cfg;
+  var signs = {
+    num: [['<', 'is less than'], ['<=', 'is at most'], ['=', 'equals'], ['>=', 'is at least'], ['>', 'is more than']],
+    date: [['<', 'is before'], ['<=', 'is on or before'], ['=', 'is on'], ['>=', 'is on or after'], ['>', 'is after']]
+  };
+  var list = document.getElementById('courses_filter_list'), next = C.next;
+  function field(key) { for (var i = 0; i < C.fields.length; i++) { if (C.fields[i].key === key) { return C.fields[i]; } } return C.fields[0]; }
+  function opt(v, t, sel) { var o = document.createElement('option'); o.value = v; o.textContent = t; o.selected = !!sel; return o; }
+  function fillOperand(row, f, sign, value) {
+    var n = row.dataset.n, s = row.querySelector('.rb-cond-sign'), v = row.querySelector('.rb-cond-value');
+    s.innerHTML = '';
+    signs[f.date ? 'date' : 'num'].forEach(function (p) { s.appendChild(opt(p[0], p[1], p[0] === (sign || '>='))); });
+    var input = document.createElement('input');
+    input.className = 'rb-cond-value';
+    input.name = 'courses_filter[i' + n + '][value]';
+    input.required = true;
+    input.setAttribute('aria-label', 'Value');
+    if (f.date) { input.type = 'date'; } else { input.type = 'number'; input.step = 'any'; input.min = '0'; input.placeholder = '0'; }
+    input.value = value || '';
+    v.replaceWith(input);
+  }
+  function add(data) {
+    data = data || {};
+    var n = next++, f = field(data.option), row = document.createElement('div');
+    row.className = 'rb-cond'; row.dataset.n = n;
+    var sel = document.createElement('select');
+    sel.name = 'courses_filter[i' + n + '][option]'; sel.className = 'rb-cond-field'; sel.setAttribute('aria-label', 'Field');
+    C.fields.forEach(function (x) { sel.appendChild(opt(x.key, x.label, x.key === f.key)); });
+    var sign = document.createElement('select');
+    sign.name = 'courses_filter[i' + n + '][sign]'; sign.className = 'rb-cond-sign'; sign.setAttribute('aria-label', 'Comparison');
+    var rm = document.createElement('button');
+    rm.type = 'button'; rm.className = 'rl-icon is-danger'; rm.title = 'Remove condition'; rm.setAttribute('aria-label', 'Remove condition');
+    rm.innerHTML = '&times;';
+    rm.addEventListener('click', function () { row.remove(); sync(); });
+    row.appendChild(sel); row.appendChild(sign); row.appendChild(document.createElement('input')).className = 'rb-cond-value'; row.appendChild(rm);
+    fillOperand(row, f, data.sign, data.value);
+    sel.addEventListener('change', function () { fillOperand(row, field(sel.value)); });
+    list.appendChild(row);
+    document.getElementById('inc_counter').value = next;
+    sync();
+    return row;
+  }
+  function sync() {
+    var n = list.children.length;
+    document.getElementById('rb-cond-empty').hidden = n > 0;
+    document.getElementById('rb-cond-match').hidden = n < 2;
+    document.getElementById('rb-cond-clear').hidden = n === 0;
+  }
+  document.getElementById('rb-cond-add').addEventListener('click', function () { add().querySelector('.rb-cond-value').focus(); });
+  document.getElementById('rb-cond-clear').addEventListener('click', function () { list.innerHTML = ''; sync(); });
+  C.rows.forEach(add);
+  sync();
+})();
+</script>
+HTML;
         cout($box->get());
 
         //box for columns selection
@@ -823,7 +807,35 @@ class Report_User extends Report
             //** LUCA
             . Form::getOpenFieldset($lang->def('_PROGRESS'), 'fieldset_course_fields')
             . Form::getCheckBox($lang->def('_PERCENTAGE'), 'perc_lo', 'cols[]', '_TH_PERC_LO', $this->is_showed('_TH_PERC_LO'))
-            . Form::getCheckBox($lang->def('_GRAPHIC_REPORT'), 'perc_lo', 'cols[]', '_TH_PERC_LO_GRAPH', $this->is_showed('_TH_PERC_LO_GRAPH'))
+            . Form::getCheckBox(mb_convert_case(mb_substr($lang->def('_GRAPHIC_REPORT'), 0, 1), MB_CASE_UPPER) . mb_substr($lang->def('_GRAPHIC_REPORT'), 1), 'perc_lo', 'cols[]', '_TH_PERC_LO_GRAPH', $this->is_showed('_TH_PERC_LO_GRAPH'))
+
+            . Form::getCloseFieldset()
+
+            . Form::getOpenFieldset(Lang::t('_REPORT_DUE_FIELDS', 'report', [], false, 'Due dates'), 'fieldset_compliance_fields')
+            . Form::getCheckBox(Lang::t('_TH_DUE_DATE', 'report', [], false, 'Due date'), 'col_sel_due_date', 'cols[]', '_TH_DUE_DATE', $this->is_showed('_TH_DUE_DATE'))
+            . Form::getCheckBox(Lang::t('_TH_COMPLIANCE_STATE', 'report', [], false, 'Compliance status'), 'col_sel_compliance_state', 'cols[]', '_TH_COMPLIANCE_STATE', $this->is_showed('_TH_COMPLIANCE_STATE'))
+            . Form::getCheckBox(Lang::t('_TH_DAYS_OVERDUE', 'report', [], false, 'Days overdue'), 'col_sel_days_overdue', 'cols[]', '_TH_DAYS_OVERDUE', $this->is_showed('_TH_DAYS_OVERDUE'))
+            . Form::getCheckBox(Lang::t('_TH_DAYS_TO_COMPLETE', 'report', [], false, 'Days to complete'), 'col_sel_days_to_complete', 'cols[]', '_TH_DAYS_TO_COMPLETE', $this->is_showed('_TH_DAYS_TO_COMPLETE'))
+            . Form::getCheckBox(Lang::t('_TH_RISK', 'report', [], false, 'Risk (overdue, stalled or not started)'), 'col_sel_risk', 'cols[]', '_TH_RISK', $this->is_showed('_TH_RISK'))
+            . Form::getCloseFieldset()
+            . Form::getOpenFieldset(Lang::t('_REPORT_ENGAGEMENT_FIELDS', 'report', [], false, 'Engagement'), 'fieldset_engagement_fields')
+            . Form::getCheckBox(Lang::t('_TH_DAYS_INACTIVE', 'report', [], false, 'Days since last activity'), 'col_sel_days_inactive', 'cols[]', '_TH_DAYS_INACTIVE', $this->is_showed('_TH_DAYS_INACTIVE'))
+            . Form::getCheckBox(Lang::t('_TH_ACTIVE_DAYS', 'report', [], false, 'Active days'), 'col_sel_active_days', 'cols[]', '_TH_ACTIVE_DAYS', $this->is_showed('_TH_ACTIVE_DAYS'))
+            . Form::getCheckBox(Lang::t('_TH_AVG_SESSION', 'report', [], false, 'Average session (min)'), 'col_sel_avg_session', 'cols[]', '_TH_AVG_SESSION', $this->is_showed('_TH_AVG_SESSION'))
+            . Form::getCheckBox(Lang::t('_TH_LAST_LOGIN', 'report', [], false, 'Last login to the LMS'), 'col_sel_last_login', 'cols[]', '_TH_LAST_LOGIN', $this->is_showed('_TH_LAST_LOGIN'))
+            . Form::getCloseFieldset()
+
+            . Form::getOpenFieldset(Lang::t('_REPORT_CERT_FIELDS', 'report', [], false, 'Certificates (expiry follows the enrolment validity date)'), 'fieldset_certificate_fields')
+            . Form::getCheckBox(Lang::t('_TH_CERT_ISSUED', 'report', [], false, 'Certificate issued on'), 'col_sel_cert_issued', 'cols[]', '_TH_CERT_ISSUED', $this->is_showed('_TH_CERT_ISSUED'))
+            . Form::getCheckBox(Lang::t('_TH_CERT_EXPIRY', 'report', [], false, 'Certificate expires on'), 'col_sel_cert_expiry', 'cols[]', '_TH_CERT_EXPIRY', $this->is_showed('_TH_CERT_EXPIRY'))
+            . Form::getCheckBox(Lang::t('_TH_CERT_STATUS', 'report', [], false, 'Certificate status'), 'col_sel_cert_status', 'cols[]', '_TH_CERT_STATUS', $this->is_showed('_TH_CERT_STATUS'))
+            . Form::getCloseFieldset()
+
+            . Form::getOpenFieldset(Lang::t('_REPORT_TEST_FIELDS', 'report', [], false, 'Tests'), 'fieldset_test_fields')
+            . Form::getCheckBox(Lang::t('_TH_TEST_AVG', 'report', [], false, 'Average test score'), 'col_sel_test_avg', 'cols[]', '_TH_TEST_AVG', $this->is_showed('_TH_TEST_AVG'))
+            . Form::getCheckBox(Lang::t('_TH_TEST_ATTEMPTS', 'report', [], false, 'Test attempts'), 'col_sel_test_attempts', 'cols[]', '_TH_TEST_ATTEMPTS', $this->is_showed('_TH_TEST_ATTEMPTS'))
+            . Form::getCheckBox(Lang::t('_TH_TEST_PASSED', 'report', [], false, 'Tests passed'), 'col_sel_test_passed', 'cols[]', '_TH_TEST_PASSED', $this->is_showed('_TH_TEST_PASSED'))
+            . Form::getCheckBox(Lang::t('_TH_TEST_FAILED', 'report', [], false, 'Tests failed'), 'col_sel_test_failed', 'cols[]', '_TH_TEST_FAILED', $this->is_showed('_TH_TEST_FAILED'))
 
             . Form::getCloseFieldset();
 
@@ -1378,6 +1390,11 @@ class Report_User extends Report
             'tenant_id' => $tenant_id
         ];
 
+        $engagement = null;
+        if ($this->_uses_engagement($filter_columns['showed_columns'] ?? [], $filter_columns['sub_filters'] ?? [])) {
+            $engagement = $this->_load_engagement_data($alluser, $user_selected, $filter_allcourses, (array) $filter_courseselection, $filter_columns['showed_columns'] ?? [], !empty($tenant_id) ? (int) $tenant_id : null);
+        }
+
         if ($org_chart_subdivision == 0) {
             // find some information
             $query_course_user = getQuery('Report_User','get_course_query',$params);
@@ -1396,7 +1413,8 @@ class Report_User extends Report
                 $user_selected,//$filter_userselection,
                 $filter_columns,
                 $show_classrooms_editions,
-                $classrooms_editions_info
+                $classrooms_editions_info,
+                $engagement
             );
         } else {
             $date_now = Format::date(date('Y-m-d H:i:s'));
@@ -1432,11 +1450,197 @@ class Report_User extends Report
                     $filter_userselection,
                     $filter_columns,
                     $show_classrooms_editions,
-                    $classrooms_editions_info
+                    $classrooms_editions_info,
+                    $engagement
                 );
             }
         }
         return $output;
+    }
+
+    /**
+     * Column keys of the compliance and engagement groups of the courses category.
+     */
+    public function _engagement_columns()
+    {
+        return ['_TH_DUE_DATE', '_TH_COMPLIANCE_STATE', '_TH_DAYS_OVERDUE', '_TH_DAYS_TO_COMPLETE',
+            '_TH_DAYS_INACTIVE', '_TH_ACTIVE_DAYS', '_TH_AVG_SESSION', '_TH_LAST_LOGIN', '_TH_RISK',
+            '_TH_CERT_ISSUED', '_TH_CERT_EXPIRY', '_TH_CERT_STATUS', '_TH_TEST_AVG', '_TH_TEST_ATTEMPTS', '_TH_TEST_PASSED', '_TH_TEST_FAILED'];
+    }
+
+    /**
+     * True when a chosen column or a row filter needs the compliance and engagement data.
+     */
+    public function _uses_engagement(array $cols, array $sub_filters)
+    {
+        if (array_intersect($this->_engagement_columns(), $cols)) {
+            return true;
+        }
+        foreach ($sub_filters as $filter) {
+            if (in_array($filter['option'] ?? '', [_COURSES_FILTER_DAYS_INACTIVE, _COURSES_FILTER_DAYS_OVERDUE], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * One query each for the enrolment dates, the active days and the last login of the selected users,
+     * so the report does not query per row. Only run when a compliance or engagement column or filter is used.
+     *
+     * @return array enrol (user_course => row), active_days (user_course => n), last_login (user => datetime)
+     */
+    public function _load_engagement_data($alluser, array $user_selected, $filter_allcourses, array $filter_courseselection, array $cols, $tenantId = null)
+    {
+        $users = implode(',', array_map('intval', $user_selected));
+        $courses = implode(',', array_map('intval', $filter_courseselection));
+        $userCondition = ($alluser > 0 || $users === '') ? '' : ' AND %USER% IN (' . $users . ')';
+        $courseCondition = ($filter_allcourses || $courses === '') ? '' : ' AND %COURSE% IN (' . $courses . ')';
+
+        $data = ['enrol' => [], 'active_days' => [], 'last_login' => [], 'certs' => [], 'tests' => []];
+
+        $query = 'SELECT cu.idUser, cu.idCourse, cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete,'
+            . ' cu.date_expire_validity, c.date_end, c.valid_time'
+            . ' FROM %lms_courseuser cu JOIN %lms_course c ON c.idCourse = cu.idCourse WHERE 1 = 1'
+            . str_replace(['%USER%', '%COURSE%'], ['cu.idUser', 'cu.idCourse'], $userCondition . $courseCondition)
+            // on a tenant instance: only the tenant's enrolments (also when every user is selected)
+            . ($tenantId !== null ? ' AND cu.tenant_id = ' . (int) $tenantId : '');
+        $res = sql_query($query);
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $data['enrol'][$row['idUser'] . '_' . $row['idCourse']] = $row;
+        }
+
+        if (in_array('_TH_ACTIVE_DAYS', $cols, true)) {
+            $query = 'SELECT idUser, idCourse, COUNT(DISTINCT CAST(enterTime AS DATE)) FROM %lms_tracksession WHERE 1 = 1'
+                . str_replace(['%USER%', '%COURSE%'], ['idUser', 'idCourse'], $userCondition . $courseCondition)
+                . ' GROUP BY idUser, idCourse';
+            $res = sql_query($query);
+            while ($res && ($row = sql_fetch_row($res))) {
+                [$id_u, $id_c, $days] = $row;
+                $data['active_days'][$id_u . '_' . $id_c] = (int) $days;
+            }
+        }
+
+        if (in_array('_TH_LAST_LOGIN', $cols, true)) {
+            $query = 'SELECT idst, lastenter FROM %adm_user WHERE 1 = 1'
+                . str_replace('%USER%', 'idst', $alluser > 0 || $users === '' ? '' : ' AND %USER% IN (' . $users . ')')
+                . ($tenantId !== null ? ' AND tenant_id = ' . (int) $tenantId : '');
+            $res = sql_query($query);
+            while ($res && ($row = sql_fetch_row($res))) {
+                [$id_u, $last] = $row;
+                $data['last_login'][$id_u] = $last;
+            }
+        }
+
+        $statsUsers = ($alluser > 0 || $users === '') ? null : array_map('intval', $user_selected);
+        $statsCourses = ($filter_allcourses || $courses === '') ? null : array_map('intval', $filter_courseselection);
+        if (array_intersect(['_TH_CERT_ISSUED', '_TH_CERT_EXPIRY', '_TH_CERT_STATUS'], $cols)) {
+            require_once _lms_ . '/lib/lib.reportstats.php';
+            $data['certs'] = ReportStats::certificates($statsUsers, $statsCourses);
+        }
+        if (array_intersect(['_TH_TEST_AVG', '_TH_TEST_ATTEMPTS', '_TH_TEST_PASSED', '_TH_TEST_FAILED'], $cols)) {
+            require_once _lms_ . '/lib/lib.reportstats.php';
+            $data['tests'] = ReportStats::tests($statsUsers, $statsCourses);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Compliance and engagement figures of one user in one course.
+     *
+     * Overdue is worked out by ComplianceRules: the earliest of the enrolment expiry,
+     * the course end date and the first access + the course days to complete.
+     * Risk: High when overdue; Medium when the learner has not been active for 30 days, has not started 14 days after
+     * enrolling, or is due soon and has not started; Low otherwise; empty when the course is completed.
+     *
+     * @return array due, state, days_overdue, days_to_complete, days_inactive, active_days, avg_session, last_login, risk
+     */
+    public function _engagement_metrics(array $engagement, $id_user, $id_course, $last_access, $sessions, $seconds)
+    {
+        require_once _lms_ . '/lib/lib.compliance.php';
+
+        $key = $id_user . '_' . $id_course;
+        $today = strtotime('today');
+        $toTime = function ($value) {
+            $value = trim((string) $value);
+            if ($value === '' || strpos($value, '0000-00-00') === 0 || strpos($value, '1900-01-01') === 0) {
+                return null;
+            }
+            $t = strtotime($value);
+
+            return $t === false ? null : $t;
+        };
+
+        $enrol = $engagement['enrol'][$key] ?? null;
+        $due = null;
+        $state = null;
+        $daysToComplete = '';
+        $enrolled = null;
+        if ($enrol !== null) {
+            $due = ComplianceRules::dueDate($enrol);
+            $state = ComplianceRules::state((int) $enrol['status'], $due, $today);
+            $enrolled = $toTime($enrol['date_inscr']);
+            $completed = $toTime($enrol['date_complete']);
+            if ($state === ComplianceRules::STATE_COMPLETED && $enrolled !== null && $completed !== null) {
+                $daysToComplete = max(0, ComplianceRules::daysBetween($enrolled, $completed));
+            }
+        }
+
+        $lastTs = $toTime($last_access);
+        $daysInactive = $lastTs !== null ? max(0, ComplianceRules::daysBetween($lastTs, $today)) : '';
+        $daysOverdue = $state === ComplianceRules::STATE_OVERDUE ? ComplianceRules::daysBetween($due, $today) : '';
+
+        if ($state === null || $state === ComplianceRules::STATE_COMPLETED) {
+            $risk = '';
+        } elseif ($state === ComplianceRules::STATE_OVERDUE) {
+            $risk = 'high';
+        } else {
+            $stalled = $daysInactive !== '' && $daysInactive >= 30;
+            $waiting = $lastTs === null && $enrolled !== null && ComplianceRules::daysBetween($enrolled, $today) >= 14;
+            $dueSoonNotStarted = $state === ComplianceRules::STATE_DUE_SOON && $lastTs === null;
+            $risk = ($stalled || $waiting || $dueSoonNotStarted) ? 'medium' : 'low';
+        }
+
+        $lastLogin = $toTime($engagement['last_login'][$id_user] ?? null);
+
+        // certificate: issued date, and expiry taken from the enrolment validity (the LMS has no certificate validity of its own)
+        require_once _lms_ . '/lib/lib.reportstats.php';
+        $issued = isset($engagement['certs'][$key]) ? $engagement['certs'][$key] : null;
+        $expiry = ($issued !== null && $enrol !== null) ? $toTime($enrol['date_expire_validity']) : null;
+        $certState = ReportStats::certificateStatus($issued, $expiry, $today);
+        $test = $engagement['tests'][$key] ?? null;
+
+        return [
+            'cert_issued' => $issued ? date('Y-m-d', $issued) : '',
+            'cert_expiry' => $expiry !== null ? date('Y-m-d', $expiry) : '',
+            'cert_status' => $certState === ReportStats::CERT_NONE ? '' : ReportStats::certificateStatusLabel($certState),
+            'test_avg' => $test !== null ? ReportStats::average($test['scores']) : '',
+            'test_attempts' => $test !== null ? $test['attempts'] : '',
+            'test_passed' => $test !== null ? $test['passed'] : '',
+            'test_failed' => $test !== null ? $test['failed'] : '',
+            'due' => $due !== null ? date('Y-m-d', $due) : '',
+            'state' => $state,
+            'days_overdue' => $daysOverdue,
+            'days_to_complete' => $daysToComplete,
+            'days_inactive' => $daysInactive,
+            'active_days' => $engagement['active_days'][$key] ?? 0,
+            'avg_session' => $sessions > 0 ? round($seconds / $sessions / 60, 1) : '',
+            'last_login' => $lastLogin !== null ? date('Y-m-d H:i:s', $lastLogin) : '',
+            'risk' => $risk,
+        ];
+    }
+
+    protected function _risk_label($risk)
+    {
+        $labels = [
+            'high' => Lang::t('_REPORT_RISK_HIGH', 'report', [], false, 'High'),
+            'medium' => Lang::t('_REPORT_RISK_MEDIUM', 'report', [], false, 'Medium'),
+            'low' => Lang::t('_REPORT_RISK_LOW', 'report', [], false, 'Low'),
+        ];
+
+        return $labels[$risk] ?? '-';
     }
 
     public function _check($cmp1, $cmp2, $sign, $type = _FILTER_INTEGER)
@@ -1455,8 +1659,13 @@ class Report_User extends Report
                 break;
 
             case _FILTER_DATE:
-                $cmp1 = ($cmp1 != '' ? substr($cmp1, 0, 10) : 0);
-                $cmp2 = ($cmp2 != '' ? substr($cmp2, 0, 10) : 0);
+                // no date (not completed, never accessed...) is not before, on or after anything
+                $cmp1 = substr((string) $cmp1, 0, 10);
+                $cmp2 = substr((string) $cmp2, 0, 10);
+                if ($cmp1 === '' || $cmp1 === '0000-00-00' || $cmp2 === '') {
+                    return false;
+                }
+                break;
         }
 
         //make comparison
@@ -1495,7 +1704,8 @@ class Report_User extends Report
         &$filter_rows,
         &$filter_columns,
         $show_classrooms_editions,
-        $classrooms_editions_info)
+        $classrooms_editions_info,
+        $engagement = null)
     {
         require_once _lms_ . '/admin/modules/report/report_tableprinter.php';
 
@@ -1699,15 +1909,43 @@ class Report_User extends Report
             ++$colspan1;
         }
 
+        // compliance and engagement
+        $engagement_headers = [
+            '_TH_DUE_DATE' => Lang::t('_TH_DUE_DATE', 'report', [], false, 'Due date'),
+            '_TH_COMPLIANCE_STATE' => Lang::t('_TH_COMPLIANCE_STATE', 'report', [], false, 'Compliance status'),
+            '_TH_DAYS_OVERDUE' => Lang::t('_TH_DAYS_OVERDUE', 'report', [], false, 'Days overdue'),
+            '_TH_DAYS_TO_COMPLETE' => Lang::t('_TH_DAYS_TO_COMPLETE', 'report', [], false, 'Days to complete'),
+            '_TH_RISK' => Lang::t('_TH_RISK', 'report', [], false, 'Risk'),
+            '_TH_DAYS_INACTIVE' => Lang::t('_TH_DAYS_INACTIVE', 'report', [], false, 'Days since last activity'),
+            '_TH_ACTIVE_DAYS' => Lang::t('_TH_ACTIVE_DAYS', 'report', [], false, 'Active days'),
+            '_TH_AVG_SESSION' => Lang::t('_TH_AVG_SESSION', 'report', [], false, 'Average session (min)'),
+            '_TH_LAST_LOGIN' => Lang::t('_TH_LAST_LOGIN', 'report', [], false, 'Last login to the LMS'),
+            '_TH_CERT_ISSUED' => Lang::t('_TH_CERT_ISSUED', 'report', [], false, 'Certificate issued on'),
+            '_TH_CERT_EXPIRY' => Lang::t('_TH_CERT_EXPIRY', 'report', [], false, 'Certificate expires on'),
+            '_TH_CERT_STATUS' => Lang::t('_TH_CERT_STATUS', 'report', [], false, 'Certificate status'),
+            '_TH_TEST_AVG' => Lang::t('_TH_TEST_AVG', 'report', [], false, 'Average test score'),
+            '_TH_TEST_ATTEMPTS' => Lang::t('_TH_TEST_ATTEMPTS', 'report', [], false, 'Test attempts'),
+            '_TH_TEST_PASSED' => Lang::t('_TH_TEST_PASSED', 'report', [], false, 'Tests passed'),
+            '_TH_TEST_FAILED' => Lang::t('_TH_TEST_FAILED', 'report', [], false, 'Tests failed'),
+        ];
+        $colspan_engagement = 0;
+        foreach ($engagement_headers as $key => $header) {
+            if (in_array($key, $cols)) {
+                $th2[] = $header;
+                ++$colspan_engagement;
+            }
+        }
+
         // Luca
+        $colspanLO = 0; // the columns under the "Progress" group
         if (in_array('_TH_PERC_LO', $cols)) {
             $th2[] = $lang->def('_PERCENTAGE');
-            isset($colspanLO) ? ++$colspanLO : 1;
+            ++$colspanLO;
         }
 
         if (in_array('_TH_PERC_LO_GRAPH', $cols)) {
-            $th2[] = $lang->def('_GRAPHIC_REPORT') . '&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;  ';
-            isset($colspanLO) ? ++$colspanLO : 1;
+            $th2[] = mb_convert_case(mb_substr($lang->def('_GRAPHIC_REPORT'), 0, 1), MB_CASE_UPPER) . mb_substr($lang->def('_GRAPHIC_REPORT'), 1);
+            ++$colspanLO;
         }
 
         //checkbox for mail
@@ -1724,9 +1962,14 @@ class Report_User extends Report
         if ($show_classrooms_editions) {
             $th1[] = ['colspan' => $colspan_classrooms_editions, 'value' => Lang::t('_CLASSROOM', 'standard')];
         }
+        if ($colspan_engagement > 0) {
+            $th1[] = ['colspan' => $colspan_engagement, 'value' => Lang::t('_REPORT_COMPLIANCE_ENGAGEMENT', 'report', [], false, 'Compliance and engagement')];
+        }
 
         // Luca
-        $th1[] = ['colspan' => $colspanLO ?? null, 'value' => $lang->def('_PROGRESS')];
+        if ($colspanLO > 0) {
+            $th1[] = ['colspan' => $colspanLO, 'value' => $lang->def('_PROGRESS')];
+        }
 
         $buffer->openHeader();
         $buffer->addHeader($th1);
@@ -1752,6 +1995,12 @@ class Report_User extends Report
                     $userid, $firstname, $lastname, $email, $register_date, $valid) = $sql_row;
             }
 
+            $metrics = null;
+            if ($engagement !== null) {
+                $metrics = $this->_engagement_metrics($engagement, $id_user, $id_course, $lastaccess_list[$id_user . '_' . $id_course] ?? null,
+                    (int) ($session_list[$id_user . '_' . $id_course] ?? 0), (int) ($time_list[$id_user . '_' . $id_course] ?? 0));
+            }
+
             //$draw_row = $exclusive;
             if (!isset($filter_columns['sub_filters'])) {
                 $filter_columns['sub_filters'] = [];
@@ -1766,9 +2015,8 @@ class Report_User extends Report
 
                     switch ($value['option']) {
                         case _COURSES_FILTER_SESSION_NUMBER:
-                            if (isset($session_list[$id_user . '_' . $id_course])) {
-                                $temp = $this->_check($session_list[$id_user . '_' . $id_course], $value['value'], $value['sign'], _FILTER_INTEGER);
-                            }
+                            // no session yet is 0 sessions
+                            $temp = $this->_check($session_list[$id_user . '_' . $id_course] ?? 0, $value['value'], $value['sign'], _FILTER_INTEGER);
                             break;
 
                         case _COURSES_FILTER_SCORE_INIT:
@@ -1805,6 +2053,18 @@ class Report_User extends Report
                         case _COURSES_FILTER_SCORE_COURSE:
                             if (isset($score_course[$id_user][$id_course])) {
                                 $temp = $this->_check($score_course[$id_user][$id_course]['score'], $value['value'], $value['sign'], _FILTER_INTEGER);
+                            }
+                            break;
+
+                        case _COURSES_FILTER_DAYS_INACTIVE:
+                            if ($metrics !== null && $metrics['days_inactive'] !== '') {
+                                $temp = $this->_check($metrics['days_inactive'], $value['value'], $value['sign'], _FILTER_INTEGER);
+                            }
+                            break;
+
+                        case _COURSES_FILTER_DAYS_OVERDUE:
+                            if ($metrics !== null) {
+                                $temp = $this->_check($metrics['days_overdue'] === '' ? 0 : $metrics['days_overdue'], $value['value'], $value['sign'], _FILTER_INTEGER);
                             }
                             break;
                     }
@@ -1997,7 +2257,7 @@ class Report_User extends Report
 
                 if (in_array('_TH_USER_ELAPSED_TIME', $cols)) {
                     $row[] = (isset($time_list[$id_user . '_' . $id_course]) ?
-                        substr('0' . ((int) ($time_list[$id_user . '_' . $id_course] / 3600)), -2) . 'h '
+                        str_pad((string) (int) ($time_list[$id_user . '_' . $id_course] / 3600), 2, '0', STR_PAD_LEFT) . 'h '
                         . substr('0' . ((int) (($time_list[$id_user . '_' . $id_course] % 3600) / 60)), -2) . 'm '
                         . substr('0' . ((int) ($time_list[$id_user . '_' . $id_course] % 60)), -2) . 's ' : '00h 00m 00s');
                 }
@@ -2006,24 +2266,51 @@ class Report_User extends Report
                     $row[] = !empty($medium_time ) ? $medium_time : 0 . 'h';
                 }
 
+                // compliance and engagement
+                if ($metrics !== null) {
+                    $compliance_states = ComplianceRules::states();
+                    $engagement_cells = [
+                        '_TH_DUE_DATE' => $metrics['due'] !== '' ? Format::date($metrics['due'], 'date') : '',
+                        '_TH_COMPLIANCE_STATE' => $metrics['state'] !== null ? $compliance_states[$metrics['state']] : '',
+                        '_TH_DAYS_OVERDUE' => $metrics['days_overdue'],
+                        '_TH_DAYS_TO_COMPLETE' => $metrics['days_to_complete'],
+                        '_TH_RISK' => $this->_risk_label($metrics['risk']),
+                        '_TH_DAYS_INACTIVE' => $metrics['days_inactive'],
+                        '_TH_ACTIVE_DAYS' => $metrics['active_days'],
+                        '_TH_AVG_SESSION' => $metrics['avg_session'],
+                        '_TH_LAST_LOGIN' => $metrics['last_login'] !== '' ? Format::date($metrics['last_login'], 'datetime') : 'TBD',
+                        '_TH_CERT_ISSUED' => $metrics['cert_issued'] !== '' ? Format::date($metrics['cert_issued'], 'date') : '',
+                        '_TH_CERT_EXPIRY' => $metrics['cert_expiry'] !== '' ? Format::date($metrics['cert_expiry'], 'date') : '',
+                        '_TH_CERT_STATUS' => $metrics['cert_status'],
+                        '_TH_TEST_AVG' => $metrics['test_avg'],
+                        '_TH_TEST_ATTEMPTS' => $metrics['test_attempts'],
+                        '_TH_TEST_PASSED' => $metrics['test_passed'],
+                        '_TH_TEST_FAILED' => $metrics['test_failed'],
+                    ];
+                    foreach ($engagement_headers as $key => $header) {
+                        if (in_array($key, $cols)) {
+                            $row[] = $engagement_cells[$key];
+                        }
+                    }
+                }
+
                 // Luca
-                if (in_array('_TH_PERC_LO', $cols)) {
-
-                    $courseAlms = new CourseAlms();
+                // completion % computed once per row, for both the % and the bar columns
+                $courseStats = null;
+                if (in_array('_TH_PERC_LO', $cols) || in_array('_TH_PERC_LO_GRAPH', $cols)) {
+                    $courseAlms = $courseAlms ?? new CourseAlms();
                     $courseStats = $courseAlms->getCourseCompletedPercentage($id_course, $id_user);
+                }
 
+                if (in_array('_TH_PERC_LO', $cols)) {
                     $row[] = $courseStats['complete_percentage'] . '%';
                 }
 
                 if (in_array('_TH_PERC_LO_GRAPH', $cols)) {
-                    $courseAlms = new CourseAlms();
-                    $courseStats = $courseAlms->getCourseCompletedPercentage($id_course, $id_user);
                     $str_color_bar = 'warning';
                     if ($courseStats['complete_percentage'] == 100) {
                         $str_color_bar = 'success';
                     }
-
-                    $list_mat = $this->listLoCompleted($id_user, $id_course);
 
                     $row[] = '
 
@@ -2090,14 +2377,13 @@ class Report_User extends Report
         if ($this->use_mail) {
             $mlang = Tangerine365Language::createInstance('report', 'framework');
             //$output .= Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1);
-            $output .= Form::openButtonSpace()
-                . Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1)
+            $output .= Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1)
                 . Form::openButtonSpace()
-                . Form::getButton('send_mail', 'send_mail', $mlang->def('_SEND_MAIL'))
+                . Form::getButton('send_mail', 'send_mail', $mlang->def('_SEND_MAIL'), 'rb-btn rb-btn-primary')
                 //.'<button type="button" class="button" id="select_all" name="select_all" onclick="selectAll();">'.$mlang->def('_SELECT_ALL').'</button>'//.Form::getButton('select_all', 'select_all', $lang->def('_SELECT_ALL'))
                 //.'<button type="button" class="button" id="unselect_all" name="unselect_all" onclick="unselectAll();">'.$mlang->def('_UNSELECT_ALL').'</button>'//.Form::getButton('unselect_all', 'unselect_all', $lang->def('_UNSELECT_ALL'))
-                . Form::getButton('select_all', false, Lang::t('_SELECT_ALL', 'standard'), false, 'onclick="selectAll();"', true, false)
-                . Form::getButton('unselect_all', false, Lang::t('_UNSELECT_ALL', 'standard'), false, 'onclick="unselectAll();"', true, false)
+                . Form::getButton('select_all', false, Lang::t('_SELECT_ALL', 'standard'), 'rb-btn', 'onclick="selectAll();"', true, false)
+                . Form::getButton('unselect_all', false, Lang::t('_UNSELECT_ALL', 'standard'), 'rb-btn', 'onclick="unselectAll();"', true, false)
                 . Form::closeButtonSpace();
             //cout(Form::closeForm());
         }
@@ -2306,6 +2592,7 @@ class Report_User extends Report
             . ' FROM ' . $table1 . ' as t1 LEFT JOIN ' . $table2 . ' as t2 ON t1.id_competence = t2.id_competence '
             . " AND t2.lang_code='" . $language . "' JOIN " . $table3 . ' as t3 ON t1.id_competence = t3.id_competence '
             . ' JOIN ' . $table4 . ' as t4 ON t3.id_user = t4.idst AND t4.valid=1 ' . $user_query_select . ' '
+            . ' WHERE 1 ' . $this->tenantSql($reportTempData, 't4') . $this->tenantSql($reportTempData, 't1') // this tenant's users and competences
             . ' ORDER BY t4.userid';
         $res = sql_query($query);
         while ($obj = sql_fetch_object($res)) {
@@ -3169,7 +3456,7 @@ class Report_User extends Report
             if (!isset($reportTempData['columns_filter'])) {
                 $reportTempData['columns_filter'] = [
                     //'org_chart_subdivision' 	=> (isset($_POST['org_chart_subdivision']) ? 1 : 0),
-                    'all_courses' => false,
+                    'all_courses' => true,
                     'selected_courses' => $selector->getSelection(),
                     'lo_types' => [],
                     'lo_milestones' => [],
@@ -3477,12 +3764,12 @@ class Report_User extends Report
         }
 
         $temptypes = [];
-        foreach ($types as $val) {
+        foreach ((array) $types as $val) {
             $temptypes[] = "'" . $val . "'";
         }
 
         $tempmilestones = [];
-        foreach ($milestones as $val) {
+        foreach ((array) $milestones as $val) {
             switch ($val) {
                 case _MILESTONE_NONE:
                     $tempmilestones[] = "''";
@@ -3606,7 +3893,7 @@ class Report_User extends Report
             . " JOIN %lms_testtrack AS t2 ON ( t1.objectType = 'test' "
             . ' AND t1.idOrg = t2.idReference ), %adm_user as t3 '
             . 'WHERE t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
-            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
+            . report_tenant_condition($tenant_id, 't3.tenant_id', 'AND')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '');
@@ -3761,8 +4048,9 @@ class Report_User extends Report
 
                         break;
                     case 'lo_milestone':
-                        if (in_array($val['key'], $showed)) {
-                            $temp[] = $row['milestone'];
+                        // always in the header (not a column to tick), so always in the row
+                        if (!$val['select'] || in_array($val['key'], $showed)) {
+                            $temp[] = ($row['milestone'] ?? '') === '' || $row['milestone'] === '-' ? '' : ucfirst($row['milestone']);
                         }
 
                         break;
@@ -3816,12 +4104,15 @@ class Report_User extends Report
 
                         break;
                     case 'lo_total_time':
+                        if (!in_array($val['key'], $showed)) {
+                            break;
+                        }
                         switch ($row['objectType']) {
                             case 'scormorg':
-                                $temp[] = $total_time_arr['scorm'][$row['idOrg']][$row['user_st']];
+                                $temp[] = $total_time_arr['scorm'][$row['idOrg']][$row['user_st']] ?? '00:00:00';
                                 break;
                             case 'test':
-                                $temp[] = $total_time_arr['test'][$row['idOrg']][$row['user_st']];
+                                $temp[] = $total_time_arr['test'][$row['idOrg']][$row['user_st']] ?? '00:00:00';
                                 break;
                             default:
                                 $temp[] = '00:00:00';
@@ -3882,7 +4173,7 @@ class Report_User extends Report
         if (!isset($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
                 'comm_selection' => [],
-                'all_communications' => false,
+                'all_communications' => true,
                 'comm_start_date' => '',
                 'comm_end_date' => '',
             ];
@@ -4062,7 +4353,7 @@ class Report_User extends Report
             ];
         }
 
-        $buffer = new ReportTablePrinter();
+        $buffer = new ReportTablePrinter($type);
         $buffer->openTable('', '');
 
         $buffer->openHeader();
@@ -4148,7 +4439,7 @@ class Report_User extends Report
         if (!isset($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
                 'comp_selection' => [],
-                'all_games' => false,
+                'all_games' => true,
                 'comp_start_date' => '',
                 'comp_end_date' => '',
             ];
@@ -4331,7 +4622,7 @@ class Report_User extends Report
             ];
         }
 
-        $buffer = new ReportTablePrinter();
+        $buffer = new ReportTablePrinter($type);
         $buffer->openTable('', '');
 
         $buffer->openHeader();
@@ -4460,7 +4751,7 @@ class Report_User extends Report
             if (!isset($reportTempData['columns_filter'])) {
                 $reportTempData['columns_filter'] = [
                     //'org_chart_subdivision' 	=> (isset($_POST['org_chart_subdivision']) ? 1 : 0),
-                    'all_courses' => false,
+                    'all_courses' => true,
                     'selected_courses' => $selector->getSelection(),
                     'showed_columns' => [],
                     'custom_fields' => $custom,
@@ -4635,7 +4926,7 @@ class Report_User extends Report
                 $body = importVar('mail_body', false, '');
                 $acl_man = new Tangerine365ACLManager();
                 $sender = DomainHandler::getInstance()->getMailerField('sender_mail_system');
-                $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                $mail_recipients = Util::unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')));
 
                 // prepare intestation for email
                 $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -4719,12 +5010,12 @@ class Report_User extends Report
         }
 
         $temptypes = [];
-        foreach ($types as $val) {
+        foreach ((array) $types as $val) {
             $temptypes[] = "'" . $val . "'";
         }
 
         $tempmilestones = [];
-        foreach ($milestones as $val) {
+        foreach ((array) $milestones as $val) {
             switch ($val) {
                 case _MILESTONE_NONE:
                     $tempmilestones[] = "''";
@@ -4844,7 +5135,7 @@ class Report_User extends Report
             . ' ON t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
-            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
+            . report_tenant_condition($tenant_id, 't3.tenant_id', 'AND')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : ''
                 . 'ORDER BY t4.date_end ASC');
         $res = sql_query($query);
@@ -4854,7 +5145,7 @@ class Report_User extends Report
             if ($color_id % 2 == 0) {
                 $color = '#FFF';
             }
-            $score_arr['test'][$row['idOrg']][$row['idUser']] .= "<div style='display:inline-block; background-color: " . $color . "; height: 16px;'>" . ($row['score'] + $row['bonus_score']) . '</div> ';
+            $score_arr['test'][$row['idOrg']][$row['idUser']] = ($score_arr['test'][$row['idOrg']][$row['idUser']] ?? '') . "<div style='display:inline-block; background-color: " . $color . "; height: 16px;'>" . ($row['score'] + $row['bonus_score']) . '</div> ';
             ++$color_id;
         }
 
@@ -4864,7 +5155,7 @@ class Report_User extends Report
             . " JOIN %lms_scorm_tracking AS t2 ON ( t1.objectType = 'scormorg' "
             . ' AND t1.idOrg = t2.idReference ), %adm_user as t3 '
             . 'WHERE t3.idst=t2.idUser ' . ($suspended ? '' : 'AND t3.valid=1 ')
-            . ($tenant_id !== null ? ' AND t3.tenant_id = ' . $tenant_id . ' ' : '')
+            . report_tenant_condition($tenant_id, 't3.tenant_id', 'AND')
             . (!$all_courses ? ' AND t1.idCourse IN (' . implode(',', $courses) . ') ' : '')
             . (!$all_users ? ' AND t2.idUser IN (' . implode(',', $users) . ') ' : '')
             . (count($tempmilestones) > 0 ? ' AND t1.milestone IN (' . implode(',', $tempmilestones) . ') ' : '');

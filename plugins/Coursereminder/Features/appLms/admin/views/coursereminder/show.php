@@ -1,5 +1,5 @@
 <?php
-echo getContentHeader('Course Reminder Configuration', [['label' => 'Course Reminder']]);
+echo getContentHeader('Course Reminder Configuration', [['label' => 'E-learning'], ['label' => 'Course Reminder']]);
 ?>
 <?php
 if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_reminder', 'end_reminder']))) {

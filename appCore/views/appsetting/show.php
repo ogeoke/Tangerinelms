@@ -1,4 +1,4 @@
-<h1> Mobile App Setting </h1>
+<?php echo getContentHeader('Mobile App Settings', [['label' => 'System Configuration'], ['label' => 'Mobile App Settings']]); ?>
 <hr>
 <?php
   $active_tab = !empty($active_tab) ? $active_tab : 'appsettings';

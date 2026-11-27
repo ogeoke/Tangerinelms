@@ -12,12 +12,7 @@ $pending = count(array_filter($payments, static fn ($p) => $p['status'] === 'pen
 $failed = count(array_filter($payments, static fn ($p) => $p['status'] === 'failed'));
 ?>
 <div class="mt">
-  <header class="mt-page">
-    <div class="mt-page__title">
-      <h1><?php echo $allTenants ? 'Subscription payments' : 'Transactions'; ?></h1>
-      <p><?php echo $allTenants ? 'Payments from every tenant and their status.' : 'Your subscription payments and their status.'; ?></p>
-    </div>
-  </header>
+  <?php echo getContentHeader($allTenants ? 'Subscription payments' : 'Transactions', [['label' => 'Subscriptions'], ['label' => $allTenants ? 'Subscription Payments' : 'Transactions']], $allTenants ? 'Payments from every tenant and their status.' : 'Your subscription payments and their status.'); ?>
 
   <section class="mt-stats" aria-label="Summary">
     <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="wallet" aria-hidden="true"></i></span><div><div class="mt-stat__label">Collected</div><div class="mt-stat__value"><?php

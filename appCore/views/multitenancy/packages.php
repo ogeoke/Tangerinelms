@@ -93,12 +93,7 @@ $status = $activePackage['status'] ?? 'active';
 </style>
 
 <div class="mt">
-  <header class="mt-page">
-    <div class="mt-page__title">
-      <h1>Subscription plans</h1>
-      <p>Choose the plan that fits your organisation, then pick how often to pay.</p>
-    </div>
-  </header>
+  <?php echo getContentHeader('Subscription plans', [['label' => 'Subscriptions'], ['label' => 'Subscription Packages']], 'Choose the plan that fits your organisation, then pick how often to pay.'); ?>
 
   <?php if (!empty($activePackage)) { ?>
   <section class="mt-stats" aria-label="Current subscription">

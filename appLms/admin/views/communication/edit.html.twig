@@ -1,7 +1,4 @@
-{{ Get_title({
-	'index.php?r=alms/communication/show' : Lang_translate('_COMMUNICATION', 'communication'),
-	'':Lang_translate('_MOD', 'communication')
-},false) }}
+{{ Template_getContentHeader(Lang_translate('_MOD', 'communication'), [{'label': 'Contents'}, {'label': 'Manage Communications'}, {'label': Lang_translate('_COMMUNICATION', 'communication'), 'url': 'index.php?r=alms/communication/show'}, {'label': Lang_translate('_MOD', 'communication')}]) }}
 
 {{ Form_openForm('edit_comm', formUrl, false, 'post', 'multipart/form-data') }}
     {{ Form_getDropdown(Lang_translate('_CATEGORY','communication'), 'category', 'id_category', []) }}

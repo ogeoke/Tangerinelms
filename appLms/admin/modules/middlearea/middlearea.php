@@ -72,7 +72,6 @@ HTML;
         'tb_dashboard' => Lang::t('_DASHBOARD', 'middlearea'),
         'tb_label' => Lang::t('_LABELS', 'label'),
         'tb_coursepath' => Lang::t('_COURSEPATH', 'coursepath'),
-        'tb_games' => Lang::t('_CONTEST', 'middlearea'),
         'tb_communication' => Lang::t('_COMMUNICATIONS', 'middlearea'),
         'tb_videoconference' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
         'tb_kb' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),

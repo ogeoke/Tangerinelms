@@ -324,12 +324,14 @@ function modify_schedulation()
 function schedule_report()
 {
     $idrep = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
-    require_once _lms_ . '/lib/lib.report.php';
-    if ($idrep) {
-        checkReport($idrep, true);
+    if (!$idrep) {
+        // editing a schedule (sched_mod) has no idrep in the address: the schedule's report was put in the session
+        $saved = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('report_saved_data');
+        $idrep = (int) ($saved['id'] ?? 0);
     }
+    require_once _lms_ . '/lib/lib.report.php';
+    checkReport($idrep, true);
     $step = Tangerine365\lib\Get::req('next_step', DOTY_STRING, '');
-    checkReport($idrep);
     if ($step == 'sched_setrecipients') {
         schedule_recipients($idrep);
     } else {
@@ -410,15 +412,15 @@ function get_schedulations_table($idrep = false)
         default: $admin_cond .= ' AND schedule.id_creator=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); break;
     }
     $groupByColumns = \Tangerine365\lib\Helpers\MssqlHelper::getTableColumnList( $GLOBALS['prefix_lms'] . '_report_schedule','schedule',['idCourse']);
-    $query = 'SELECT schedule.*, [user].userid as report_owner, report_filter.filter_name as report_name, ' .
+    $query = 'SELECT schedule.*, owner.userid as report_owner, report_filter.filter_name as report_name, ' .
         'COUNT(recipients.id_user) as num_users FROM ' .
         $GLOBALS['prefix_lms'] . '_report_schedule as schedule, ' .
-        $GLOBALS['prefix_lms'] . '_report_filter as report_filter, ' . $GLOBALS['prefix_fw'] . '_user as [user], ' .
+        $GLOBALS['prefix_lms'] . '_report_filter as report_filter, ' . $GLOBALS['prefix_fw'] . '_user as owner, ' .
         $GLOBALS['prefix_lms'] . '_report_schedule_recipient as recipients ' .
-        'WHERE schedule.id_report_filter=report_filter.id_filter AND [user].idst=schedule.id_creator ' .
+        'WHERE schedule.id_report_filter=report_filter.id_filter AND owner.idst=schedule.id_creator ' .
         'AND recipients.id_report_schedule=schedule.id_report_schedule ' . $admin_cond . ' ' .
         ($idrep ? "AND schedule.id_report_filter=$idrep " : '') .
-        'GROUP BY schedule.id_report_schedule, [user].userid, report_filter.filter_name'. (!empty($groupByColumns) ? ", ".$groupByColumns : '');
+        'GROUP BY schedule.id_report_schedule, owner.userid, report_filter.filter_name'. (!empty($groupByColumns) ? ", ".$groupByColumns : '');
 
     $lang = Tangerine365Language::createInstance('report', 'framework');
     $output = '';
@@ -459,7 +461,7 @@ function get_schedulations_table($idrep = false)
                 '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />' .
                 '</a>';
             $rem_link =
-                '<a href="index.php?modname=report&amp;op=schedulelist&amp;idrep=' . $idrep . '&amp;action=sched_rem&amp;id_sched=' . $id . '" ' .
+                '<a href="index.php?modname=report&amp;op=schedulelist&amp;idrep=' . $idrep . '&amp;action=sched_rem&amp;id_sched=' . $id . '&amp;' . htmlspecialchars(report_action_token(), ENT_QUOTES) . '" ' .
                 ' title="' . $lang->def('_DEL') . '">' .
                 '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />' .
                 '</a>';
@@ -476,7 +478,7 @@ function get_schedulations_table($idrep = false)
                 'class="" id="show_recipients_' . $id . '">' .
                 $row['num_users'] . '</a>';
             $tb_content = [
-                _SCHED_KEY_NAME => $row['name'],
+                _SCHED_KEY_NAME => htmlspecialchars((string) $row['name'], ENT_QUOTES, 'UTF-8'),
                 _SCHED_KEY_CREATOR => $acl_man->relativeId($row['report_owner']),
                 _SCHED_KEY_CREATION => Format::date($row['creation_date']),
                 _SCHED_KEY_PERIOD => get_period_text($row['period'], $row['time']),

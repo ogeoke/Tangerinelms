@@ -43,6 +43,8 @@ class ReportTablePrinter
     public $overflow;
     protected $tables = 0;
     protected $pendingGroup = null;
+    /** column => label of a group cell over that one column only, from every group row above the CSV header */
+    protected $singleLabels = [];
     protected $pendingGroupHtml = null;
     protected $tableRows = 0;
 
@@ -148,6 +150,37 @@ class ReportTablePrinter
             $this->buffer .= $this->csvLine(self::expandGroup($this->pendingGroup));
         }
         $this->pendingGroup = null;
+        $this->singleLabels = [];
+    }
+
+    /**
+     * A column labelled only in a group row (one cell spanning that one column, blank in the rows below) keeps its
+     * label in the CSV, which has no group rows.
+     */
+    protected function rememberSingleLabels(array $group)
+    {
+        $col = 0;
+        foreach ($group as $val) {
+            $span = is_array($val) ? max(1, (int) ($val['colspan'] ?? 1)) : 1;
+            $label = is_array($val) ? ($val['value'] ?? '') : $val;
+            if ($span === 1 && trim(strip_tags((string) $label)) !== '') {
+                $this->singleLabels[$col] = $label;
+            }
+            $col += $span;
+        }
+    }
+
+    protected function fillBlankLabels(array $head): array
+    {
+        foreach (array_keys($head) as $i => $key) {
+            $val = $head[$key];
+            $label = is_array($val) ? ($val['value'] ?? '') : $val;
+            if (trim(strip_tags((string) $label)) === '' && isset($this->singleLabels[$i])) {
+                $head[$key] = $this->singleLabels[$i];
+            }
+        }
+
+        return $head;
     }
 
     /** the brand colours as hex, for Excel which knows no CSS variables */
@@ -323,9 +356,11 @@ table.table-view .sr-only { position: absolute; width: 1px; height: 1px; overflo
         if ($this->type === _CSV) {
             if ($group) {
                 $this->pendingGroup = $head;
+                $this->rememberSingleLabels($head);
             } else {
-                $this->buffer .= $this->csvLine(self::nameRepeatedColumns($head, $this->pendingGroup));
+                $this->buffer .= $this->csvLine(self::nameRepeatedColumns($this->fillBlankLabels($head), $this->pendingGroup));
                 $this->pendingGroup = null;
+                $this->singleLabels = [];
             }
 
             return;

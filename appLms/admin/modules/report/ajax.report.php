@@ -25,7 +25,7 @@ function _encode(&$data)
 } //{ return urlencode(Util::serialize($data)); }
 function _decode(&$data)
 {
-    return unserialize($data);
+    return unserialize($data, ['allowed_classes' => false]);
 } //{ return Util::unserialize(urldecode($data)); }
 
 $rep_cat = Tangerine365\lib\Get::req('rep_cat', DOTY_ALPHANUM, false);

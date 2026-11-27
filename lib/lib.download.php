@@ -189,6 +189,9 @@ function sendStrAsFile($string, $filename, $charset = false)
         case 'xlsx':
             $contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
             break;
+        case 'pdf':
+            $contentType = 'application/pdf';
+            break;
         default:
             break;
     }

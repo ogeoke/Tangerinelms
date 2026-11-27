@@ -408,7 +408,7 @@
   muTitle,
   instanceValue == 'reportuser' ? [{'label': Lang_translate('_REPORT', 'report'), 'url': 'index.php?modname=report&op=reportlist'}, {'label': muTitle}] : [],
   m.t('_MULTIUSERSELECTOR_SUBTITLE', 'Choose who can see and join.'),
-  [{'label': '<< Back', 'url': instanceValue == 'reportuser' ? 'index.php?modname=report&op=reportlist' : 'index.php', 'class': 'forma-button forma-button-v1', 'attributes': {'onclick': 'if (history.length > 1) { history.back(); return false; }'}}]
+  [{'label': 'Back', 'icon': '<i data-lucide="arrow-left" aria-hidden="true"></i>', 'url': instanceValue == 'reportuser' ? 'index.php?modname=report&op=reportlist' : 'index.php', 'class': 'forma-button forma-button-v1', 'attributes': {'onclick': 'if (history.length > 1) { history.back(); return false; }'}}]
 ) }}{% endif %}
 
 {{ Form_openForm('form_tabs', 'index.php?r=adm/userselector/associate', false, 'post', 'multipart/form-data') }}

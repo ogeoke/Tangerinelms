@@ -13,6 +13,8 @@
  */
 
 cout(getContentHeader(Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), [
+    ['label' => 'E-learning'],
+    ['label' => 'Certificates Management'],
     ['label' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate')]
 ]) . '<div class="std_block">');
 

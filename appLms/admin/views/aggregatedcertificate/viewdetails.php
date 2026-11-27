@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-cout(getTitleArea(Lang::t('_DETAILS', 'certificate') . ':&nbsp' . $cert_name)
+cout(getTitleArea(['E-learning', 'Certificates Management', 'index.php?r=alms/aggregatedcertificate/show' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), Lang::t('_DETAILS', 'certificate') . ':&nbsp' . $cert_name])
                 . '<div class="std_block">'
                 . getBackUi('index.php?r=alms/' . $controller_name . '/associationsManagement&id_certificate=' . $id_certificate, Lang::t('_BACK'))
                 . $tb->getTable()

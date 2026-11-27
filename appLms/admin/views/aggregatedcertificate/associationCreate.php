@@ -2,7 +2,7 @@
 
 <?php
 
-     cout(getTitleArea($cert_name . ':&nbsp;' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate'))
+     cout(getTitleArea(['E-learning', 'Certificates Management', 'index.php?r=alms/aggregatedcertificate/show' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), $cert_name . ':&nbsp;' . Lang::t('_CERTIFICATE_AGGREGATE_ASSOCIATION', 'certificate')])
                     . '<div class="std_block">'
                     . $form->openForm('new_assign_step_3', 'index.php?r=alms/' . $controllerName . '/' . $opsArr['saveAssignment'])
                     . $form->getHidden('id_certificate', 'id_certificate', $id_certificate)

@@ -836,7 +836,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         $user_selection->show_fncrole_selector = false;
         $user_selection->multi_choice = true;
 
-        $user_selection->setPageTitle(getTitleArea(Lang::t('_TITLE_META_CERTIFICATE_ASSIGN', 'certificate'), 'certificate'));
+        $user_selection->setPageTitle(getTitleArea(['E-learning', 'Certificates Management', 'index.php?r=alms/aggregatedcertificate/show' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), Lang::t('_TITLE_META_CERTIFICATE_ASSIGN', 'certificate')]));
 
         $user_selection->addFormInfo('<input type="hidden" name="id_certificate" value=' . $this->id_certificate . ' />');
         $user_selection->addFormInfo('<input type="hidden" name="id_association" value=' . $this->id_association . ' />');

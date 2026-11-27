@@ -959,10 +959,12 @@ class CoursereportLmsController extends LmsController
                                         $results_names[$key] = $info_report->getTitle();
                                     }
 
+                                    // no tracking yet (the learner has not opened the package): "-" like a test not taken, not "null"
+                                    $scoreRaw = $scormItem->getScoreRaw();
                                     $value = [
                                         'icon' => 'cr_not_check',
                                         'showIcon' => false,
-                                        'value' => $scormItem->getScoreRaw(),
+                                        'value' => ($scoreRaw === null || $scoreRaw === '') ? '-' : $scoreRaw,
                                         'link' => 'javascript:void(0)',
                                         'active' => false,
                                     ];

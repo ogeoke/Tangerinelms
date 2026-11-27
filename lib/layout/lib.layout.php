@@ -644,14 +644,36 @@ class Layout
             // the area follows the page shown: the menu item that is this page (or whose screen it belongs to) selects its
             // area and itself, also when the link that led here carried no id_main_sel (redirects, the proctoring
             // review, a report's sub-pages). Pages outside every menu keep the last area chosen.
+            // several items can be pages of one module (stats: User stats and Learning object stats): the one whose op
+            // is the page shown wins, then the item last clicked (an op that is no menu item, e.g. one learning object),
+            // then the first
+            // a sub-page names the menu op it belongs to (stats: one learner belongs to User stats, one object to
+            // Learning object stats); a menu page is its own op
+            $op = (string) ($GLOBALS['course_menu_op'] ?? \Tangerine365\lib\Get::req('op', DOTY_STRING, ''));
+            $lastClicked = (string) SessionManager::getInstance()->getSession()->get('sel_module_id');
             $owner = null;
             foreach (['current', 'owns'] as $match) {
+                $candidates = [];
                 foreach ($dropdown_menu as $m => $main) {
                     foreach ($main['slider_menu'] as $i => $item) {
-                        if ($owner === null && !empty($item[$match])) {
+                        if (!empty($item[$match])) {
+                            $candidates[] = [$m, $i, $item];
+                        }
+                    }
+                }
+                foreach ([
+                    function ($item) use ($op) { return $op !== '' && strpos($item['link'], '&op=' . $op . '&') !== false; },
+                    function ($item) use ($lastClicked) { return $lastClicked !== '' && (string) $item['id_submenu'] === $lastClicked; },
+                    function () { return true; },
+                ] as $prefer) {
+                    foreach ($candidates as [$m, $i, $item]) {
+                        if ($owner === null && $prefer($item)) {
                             $owner = [$m, $i];
                         }
                     }
+                }
+                if ($owner !== null) {
+                    break;
                 }
             }
             if ($owner !== null) {

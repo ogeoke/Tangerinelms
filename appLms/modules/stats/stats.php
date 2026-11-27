@@ -139,9 +139,10 @@ class StatOrg_TreeView extends Org_TreeView
         if ($level > 0) {
             $arrData = $stack[$level]['folder']->otherValues;
             if (is_array($arrData) && $arrData[3] != '') {
-                return '<button type="submit" class="OrgPlay" value="" name="'
-                    . $this->_getOpPlayItemId() . $stack[$level]['folder']->id . '"'
-                    . 'title="' . $this->_getOpPlayTitle() . '"><i data-lucide="eye" aria-hidden="true"></i></button>';
+                // a link to the object's own page (its name in the heading, a way back): the tree's play button only
+                // appended the report under this list, with the list's heading
+                return '<a class="OrgPlay" href="index.php?modname=stats&amp;op=statitem&amp;idItem=' . (int) $stack[$level]['folder']->id . '"'
+                    . ' title="' . $this->_getOpPlayTitle() . '"><i data-lucide="eye" aria-hidden="true"></i></a>';
             }
         }
     }
@@ -608,7 +609,7 @@ function statuserfilter()
             . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . (int) ($c[_CUS_BEGIN] ?? 0) . '</span><span class="og-cstats__tile-label">In progress (this page)</span></li>'
             . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . ($og_n ? round(($og_pct_sum ?? 0) / $og_n * 100) . '%' : '&mdash;') . '</span><span class="og-cstats__tile-label">Average objects completed</span></li>'
             . '</ul>'
-            . '<section class="og-panel og-cstats__panel"><header class="og-panel__head"><div><h2 class="og-panel__title">' . $lang->def('_STATS_USERS') . '</h2>'
+            . '<section class="og-panel og-cstats__panel"><header class="og-panel__head"><div><h2 class="og-panel__title">Learners</h2>'
             . '<p class="og-panel__sub">Open a username for the learner\'s object-by-object report; open a status to change it.</p></div></header>'
             . ($og_n > 0
                 ? '<div class="table-responsive">' . $tabStat->getTable() . '</div>' . $tabStat->getNavBar($limit, $total_user)
@@ -700,10 +701,18 @@ function statoneuser()
 
         if ($lo !== false) {
             $GLOBALS['wrong_way_to_pass_parameter'] = $lo->idReference; //$values[REPOFIELDIDRESOURCE];
-            $out->add($og
-                ? '<section class="og-panel og-cstats__panel og-cstats__report"><header class="og-panel__head"><div><h2 class="og-panel__title">' . strip_tags((string) ($values[REPOFIELDTITLE] ?? 'Selected learning object')) . '</h2></div></header>'
-                    . $lo->loadReport($treeView->stat_idUser) . '</section>'
-                : $lo->loadReport($treeView->stat_idUser));
+            if ($og) {
+                // the card is opened before the report: some object types add their report to the page themselves
+                $out->add('<section class="og-panel og-cstats__panel og-cstats__report"><header class="og-panel__head"><div><h2 class="og-panel__title">'
+                    . htmlspecialchars(trim(strip_tags((string) ($values[REPOFIELDTITLE] ?? 'Selected learning object'))), ENT_QUOTES, 'UTF-8') . '</h2></div></header>');
+                $html = $lo->loadReport($treeView->stat_idUser);
+                if (is_string($html) && $html !== '') {
+                    $out->add($html);
+                }
+                $out->add('</section>');
+            } else {
+                $out->add($lo->loadReport($treeView->stat_idUser));
+            }
         }
     }
     $out->add('</div>');
@@ -739,9 +748,9 @@ function statcourse()
     if ($treeView->op == 'playitem') {
         Util::jump_to(' index.php?modname=stats&op=statitem&idItem=' . $treeView->getItemToPlay());
     }
+    $og = useNewUi();
 
     $out->setWorkingZone('content');
-    $og = useNewUi();
     $out->add($og
         ? getContentHeader('Learning object stats', [], 'Open a learning object to see how learners did on it.')
         : getTitleArea(lang::t('_STATCOURSE', 'menu_course')));
@@ -781,7 +790,13 @@ function statcourse()
         // same tree widget (it posts its own position data in this form); restyled by 1gov-pages.css
         $out->add('</div><div class="og-cstats__filter-actions"><button type="submit" class="btn btn-primary" id="gofilter" name="gofilter" value="1"><i data-lucide="filter" aria-hidden="true"></i> ' . $lang->def('_SEARCH') . '</button></div></section>'
             . '<section class="og-panel og-cstats__panel og-cstats__tree"><header class="og-panel__head"><div><h2 class="og-panel__title">Learning objects</h2>'
-            . '<p class="og-panel__sub">The course\'s learning objects in course order.</p></div></header>' . $treeView->load() . '</section>');
+            . '<p class="og-panel__sub">The course\'s learning objects in course order.</p></div></header>' . $treeView->load() . '</section>'
+            // an object's name opens its own page, like its eye link (a folder's name still opens and closes it)
+            . '<script>document.addEventListener("click", function (e) {'
+            . 'var name = e.target.closest(".og-cstats__tree input.TreeItem"); if (!name) { return; }'
+            . 'var link = name.closest("td") && name.closest("td").querySelector("a.OrgPlay");'
+            . 'if (link) { e.preventDefault(); window.location.href = link.href; }'
+            . '});</script>');
     } else {
         $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'forma-button my-4'));
         $out->add($treeView->load());
@@ -922,7 +937,7 @@ function statitem()
     $out->setWorkingZone('content');
     $og = useNewUi();
     if ($og) {
-        $out->add(getContentHeader(strip_tags((string) $titleLO), [], 'How the learners of this course did on this learning object (' . htmlspecialchars((string) $objectType, ENT_QUOTES) . ').',
+        $out->add(getContentHeader(strip_tags((string) $titleLO), [], 'How the learners of this course did on this learning object (' . htmlspecialchars((string) Lang::t('_LONAME_' . $objectType, 'storage', [], false, (string) $objectType), ENT_QUOTES, 'UTF-8') . ').',
                 [['label' => 'Learning object stats', 'class' => 'btn btn-default', 'url' => 'index.php?modname=stats&amp;op=statcourse', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
             . '<div class="std_block og-cstats">');
         $out->add(Form::openForm('orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem, 'og-cstats__form'));
@@ -1155,6 +1170,40 @@ function cbMakeReportLink($text, $idItemDetail)
  *  $_GET['idUser']
  *  $_GET['idItem'].
  **/
+/** new UI: the page header of one learner on one learning object, with a way back */
+function ogLearnerObjectHeader($user_info, $titleLO, $objectType, $backUrl, $backLabel): string
+{
+    $learner = trim(($user_info[ACL_INFO_FIRSTNAME] ?? '') . ' ' . ($user_info[ACL_INFO_LASTNAME] ?? ''));
+    $type = (string) Lang::t('_LONAME_' . $objectType, 'storage', [], false, (string) $objectType);
+
+    return getContentHeader(($learner !== '' ? $learner : 'Learner') . ' — ' . trim(strip_tags((string) $titleLO)), [],
+            'How this learner did on this learning object (' . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . ').',
+            [['label' => $backLabel, 'class' => 'btn btn-default', 'url' => $backUrl, 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+        . '<div class="std_block og-cstats">';
+}
+
+/**
+ * new UI: the object's tracking report in a card. Some object types return their report, others add it to the page
+ * themselves: the card is opened first and closed after, so it holds the report either way.
+ *
+ * @param callable|null $report prints or returns the report; null when the learner has no tracking of the object
+ */
+function ogLearnerObjectPanel($title, $sub, ?callable $report): void
+{
+    $out = $GLOBALS['page'];
+    $out->add('<section class="og-panel og-cstats__panel og-cstats__report"><header class="og-panel__head"><div><h2 class="og-panel__title">' . $title . '</h2>'
+        . '<p class="og-panel__sub">' . $sub . '</p></div></header>', 'content');
+    if ($report === null) {
+        $out->add('<div class="og-empty"><span class="og-empty__icon"><i data-lucide="file-x" aria-hidden="true"></i></span><p class="og-empty__title">No activity yet</p><p class="og-empty__text">This learner has not opened this learning object.</p></div>', 'content');
+    } else {
+        $html = $report();
+        if (is_string($html) && $html !== '') {
+            $out->add($html, 'content');
+        }
+    }
+    $out->add('</section></div>', 'content');
+}
+
 function statoneuseroneitem()
 {
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
@@ -1172,16 +1221,38 @@ function statoneuseroneitem()
     $idst_user = (int)$_GET['idUser'];
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_STATSUSERITEM'), 'stats'));
-    $out->add('<div class="std_block">'
-        . getBackUi('index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem, $lang->def('_BACK')));
-    //$out->add( $form->openForm( 'orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem='.$idItem ) );
     $idOrg = sanitizeInt($_GET['idItem']);
     [$titleLO, $objectType] = sql_fetch_row(sql_query('SELECT title, objectType FROM '
         . $GLOBALS['prefix_lms'] . '_organization'
         . " WHERE idOrg='" . $idOrg . "'"));
-
     $user_info = $aclManager->getUser($idst_user, false);
+
+    if (useNewUi()) {
+        $out->add(ogLearnerObjectHeader($user_info, $titleLO, $objectType, 'index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem, trim(strip_tags((string) $titleLO))));
+        $loTrack = createLOTrackShort($idItem, $idst_user, 'index.php?modname=stats&op=statitem&idItem=' . $idItem);
+        // the object's full report (a test: each question; SCORM: each part, open one for its attempts); a file, link or
+        // page keeps no more than its status, so that is what it shows
+        $hasReport = $loTrack !== false && (new ReflectionMethod($loTrack, 'loadReport'))->getDeclaringClass()->getName() !== 'Track_Object';
+        $sub = ['test' => 'Each question with this learner\'s answer and score.',
+            'scormorg' => 'Each part of the package; open a status for its attempts.'][$objectType] ?? 'This learner\'s status on it.';
+        ogLearnerObjectPanel('Results on this object', $sub,
+            $loTrack === false ? null : function () use ($loTrack, $idst_user, $idItem, $hasReport) {
+                if ($hasReport) {
+                    return $loTrack->loadReport($idst_user);
+                }
+                $status = (string) Track_Object::getStatusFromId($idItem, $idst_user);
+                $tone = in_array($status, ['completed', 'passed'], true) ? 'success' : ($status === 'failed' ? 'danger' : ($status === '' || $status === 'not attempted' ? 'muted' : 'warning'));
+
+                return '<p class="og-cstats__status-only">Status: <span class="og-badge og-badge--' . $tone . '">'
+                    . htmlspecialchars((string) Lang::t($status !== '' ? $status : 'not attempted', 'standard'), ENT_QUOTES, 'UTF-8') . '</span>'
+                    . ' <span class="text-muted">This kind of learning object keeps no detailed report.</span></p>';
+            });
+
+        return;
+    }
+    $out->add(getTitleArea($lang->def('_STATSUSERITEM'), 'stats'));
+    $out->add('<div class="std_block">'
+        . getBackUi('index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem, $lang->def('_BACK')));
 
     $out->add('<div class="title">'
         . $lang->def('_STATFORUSER') . ' ' . $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME] . ' '
@@ -1224,16 +1295,26 @@ function statoneuseroneitemdetails()
     $idItemDetail = (int)$_GET['idItemDetail'];
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_STATSUSERITEM'), 'stats'));
-    $out->add('<div class="std_block">'
-        . getBackUi('index.php?modname=stats&amp;op=' . $backto . '&amp;idUser=' . $idst_user . '&amp;idItem=' . $idItem, $lang->def('_BACK')));
-    //$out->add( $form->openForm( 'orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem='.$idItem ) );
     $idOrg = sanitizeInt($_GET['idItem']);
     [$titleLO, $objectType] = sql_fetch_row(sql_query('SELECT title, objectType FROM '
         . $GLOBALS['prefix_lms'] . '_organization'
         . " WHERE idOrg='" . $idOrg . "'"));
-
     $user_info = $aclManager->getUser($idst_user, false);
+    // only this page's own sub-pages may be the way back
+    $backto = in_array($backto, ['statoneuseroneitem', 'statoneuseroneitemdetail'], true) ? $backto : 'statoneuseroneitem';
+
+    if (useNewUi()) {
+        $out->add(ogLearnerObjectHeader($user_info, $titleLO, $objectType,
+            'index.php?modname=stats&amp;op=' . $backto . '&amp;idUser=' . $idst_user . '&amp;idItem=' . $idItem, 'Back'));
+        $loTrack = createLOTrackShort($idItem, $idst_user, 'index.php?modname=stats&op=statitem&idItem=' . $idItem);
+        ogLearnerObjectPanel('Attempt details', 'What the learner did in this part of the object.',
+            $loTrack === false ? null : function () use ($loTrack, $idst_user, $idItemDetail, $idItem) { return $loTrack->loadReportDetail($idst_user, $idItemDetail, $idItem); });
+
+        return;
+    }
+    $out->add(getTitleArea($lang->def('_STATSUSERITEM'), 'stats'));
+    $out->add('<div class="std_block">'
+        . getBackUi('index.php?modname=stats&amp;op=' . $backto . '&amp;idUser=' . $idst_user . '&amp;idItem=' . $idItem, $lang->def('_BACK')));
 
     $out->add('<div class="title">'
         . $lang->def('_STATFORUSER') . ' ' . $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME] . ' '
@@ -1414,6 +1495,14 @@ if ((int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()-
     Util::jump_to('index.php?r=lms/mycourses/show');
 }
 checkPerm(in_array($GLOBALS['op'], ['statcourse', 'statitem'], true) ? 'view_course' : 'view_user');
+
+// the course menu tab of each sub-page: one learner's pages are under User stats, one object's under Learning object stats
+$GLOBALS['course_menu_op'] = [
+    'statoneuser' => 'statuser', 'modstatus' => 'statuser', 'upstatus' => 'statuser',
+    // one learner on one object: opened from that object's page
+    'statitem' => 'statcourse', 'statoneuseroneitem' => 'statcourse', 'statoneuseroneitemdetail' => 'statcourse',
+    'statoneuseroneitemdetails' => 'statcourse', 'statoneuseroneitemhistory' => 'statcourse',
+][$GLOBALS['op'] ?? ''] ?? null;
 
 switch ($GLOBALS['op']) {  // ---------------------------------------------------------------------
     case 'statuser':

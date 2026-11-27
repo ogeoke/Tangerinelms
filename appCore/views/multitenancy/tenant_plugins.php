@@ -9,12 +9,7 @@ $day = static fn ($d) => !empty($d) ? date('j M Y', strtotime($d)) : '–';
 $status = $activePackage['status'] ?? 'active';
 ?>
 <div class="mt">
-  <header class="mt-page">
-    <div class="mt-page__title">
-      <h1>Plugin controls</h1>
-      <p>Choose which of your package's plugins run for your organisation.</p>
-    </div>
-  </header>
+  <?php echo getContentHeader('Plugin controls', [['label' => 'Tenant Management', 'url' => 'index.php?r=adm/multitenancy/tenants'], ['label' => 'Plugin controls']], 'Choose which of your package\'s plugins run for your organisation.'); ?>
 
   <?php if (empty($package)) { ?>
   <section class="mt-card">

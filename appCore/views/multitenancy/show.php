@@ -8,16 +8,10 @@ $activeCount = count(array_filter($packages, static fn ($p) => !empty($p['is_act
 $lib = $courseLibrary ?? [];
 ?>
 <div class="mt">
-  <header class="mt-page">
-    <div class="mt-page__title">
-      <h1>Subscription packages</h1>
-      <p>The plans tenants can subscribe to, their limits and prices.</p>
-    </div>
-    <div class="mt-page__actions">
-      <button type="button" class="mt-btn" data-bs-toggle="modal" data-bs-target="#courseLibraryModal"><i data-lucide="book-open" aria-hidden="true"></i>Course library</button>
-      <a href="index.php?r=adm/multitenancy/create_package" class="mt-btn mt-btn--primary"><i data-lucide="plus" aria-hidden="true"></i>New package</a>
-    </div>
-  </header>
+  <?php echo getContentHeader('Subscription packages', [['label' => 'Subscriptions'], ['label' => 'Subscription Packages']], 'The plans tenants can subscribe to, their limits and prices.', [
+    ['label' => 'Course library', 'type' => 'button', 'class' => 'mt-btn', 'icon' => '<i data-lucide="book-open" aria-hidden="true"></i>', 'attributes' => ['type' => 'button', 'data-bs-toggle' => 'modal', 'data-bs-target' => '#courseLibraryModal']],
+    ['label' => 'New package', 'url' => 'index.php?r=adm/multitenancy/create_package', 'class' => 'mt-btn mt-btn--primary', 'icon' => '<i data-lucide="plus" aria-hidden="true"></i>'],
+]); ?>
 
   <section class="mt-stats" aria-label="Summary">
     <div class="mt-card mt-stat"><span class="mt-stat__icon"><i data-lucide="package" aria-hidden="true"></i></span><div><div class="mt-stat__label">Packages</div><div class="mt-stat__value"><?php echo count($packages); ?></div></div></div>

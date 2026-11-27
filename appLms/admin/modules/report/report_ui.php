@@ -23,7 +23,6 @@ function report_ui_catalog(): array
                 'delay' => ['Delay analysis', 'Learners who are behind on their courses.', 'alarm-clock'],
                 'competences' => ['Competences', 'Competences each learner has gained.', 'award'],
                 'communications' => ['Communications', 'Which learners have seen each communication.', 'megaphone'],
-                'games' => ['Contests', 'Learner participation in corporate contests.', 'trophy'],
             ],
         ],
         4 => [
@@ -45,7 +44,6 @@ function report_ui_catalog(): array
                 'coursecategories' => ['By course category', 'Totals per course category.', 'folder-tree'],
                 'time' => ['By year', 'Totals per year.', 'calendar-range'],
                 'communications' => ['Communications', 'Reach of each communication.', 'megaphone'],
-                'games' => ['Contests', 'Participation in corporate contests.', 'trophy'],
             ],
         ],
     ];

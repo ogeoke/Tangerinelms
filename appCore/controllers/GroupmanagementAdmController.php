@@ -264,6 +264,20 @@ class GroupmanagementAdmController extends AdmController
     }
 
     /*
+     * breadcrumb links to a group's "Assign users" page: Groups > Assign users: <group name>
+     * the sub-pages (selector, import) append their own last step
+     */
+    protected function _assignUsersCrumbs($id_group)
+    {
+        $group = $this->model->getGroupInfo($id_group, true);
+
+        return [
+            'index.php?r=adm/groupmanagement/show' => Lang::t('_GROUPS', 'admin_directory'),
+            'index.php?r=adm/groupmanagement/show_users&amp;id=' . $id_group => Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($group->groupid),
+        ];
+    }
+
+    /*
      * modify users assigned to the group
      */
     public function assignmembers()
@@ -303,8 +317,6 @@ class GroupmanagementAdmController extends AdmController
                 $selector->show_orgchart_selector = true;
                 $selector->show_fncrole_selector = false;
 
-                $group = $this->model->getGroupInfo($id, true);
-
                 if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, false)) {
                 } else {
                     $members = $this->model->getGroupMembers($id);
@@ -315,11 +327,9 @@ class GroupmanagementAdmController extends AdmController
                     Form::getHidden('is_updating', 'is_updating', 1) .
                     Form::getHidden('id_group', 'id_group', $id)
                 );
-                $sel_title = [
-                    'index.php?r=adm/groupmanagement/show' => Lang::t('_GROUPS', 'admin_directory'),
-                    'index.php?r=adm/groupmanagement/show_users&amp;id=' . $id => Lang::t('_ASSIGN_USERS', 'admin_directory') . ': ' . \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($group->groupid),
-                    Lang::t('_ADD', 'admin_directory'),
-                ];
+                $sel_title = array_merge($this->_assignUsersCrumbs($id), [
+                    trim(Lang::t('_MULTIUSERSELECTOR_TITLE', 'standard'), ': '),
+                ]);
                 $selector->loadSelector(Util::str_replace_once('&', '&amp;', $jump_url),
                     $sel_title,
                     '',
@@ -483,7 +493,7 @@ class GroupmanagementAdmController extends AdmController
             return;
         }
 
-        $this->render('importusers_step1', ['id_group' => $id_group]);
+        $this->render('importusers_step1', ['id_group' => $id_group, 'crumbs' => $this->_assignUsersCrumbs($id_group)]);
     }
 
     public function importusers_step2Task()
@@ -523,6 +533,7 @@ class GroupmanagementAdmController extends AdmController
         $this->render('importusers_step2', [
                     'info' => $result,
                     'id_group' => $id_group,
+                    'crumbs' => $this->_assignUsersCrumbs($id_group),
         ]);
     }
 

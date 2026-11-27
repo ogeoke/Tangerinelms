@@ -23,7 +23,7 @@ if (isset($json)) {
     ];
     echo $this->json->encode($output);
 } else {
-    echo getTitleArea($title);
+    echo getTitleArea(['Users', 'index.php?r=adm/usermanagement/show' => 'User Management', $title]);
     echo '<div class="std_block">';
     echo $body;
     echo '</div>';

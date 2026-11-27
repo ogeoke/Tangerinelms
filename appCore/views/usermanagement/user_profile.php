@@ -22,7 +22,7 @@ if (function_exists('useNewUi') && useNewUi()) {
     if (isset($json)) {
         echo $this->json->encode(['success' => true, 'header' => $title, 'body' => $tabs]);
     } else {
-        echo getTitleArea($title) . '<div class="std_block">' . $tabs . '</div>';
+        echo getTitleArea(['Users', 'index.php?r=adm/usermanagement/show' => 'User Management', $title]) . '<div class="std_block">' . $tabs . '</div>';
     }
 
     return;
@@ -104,7 +104,7 @@ if (isset($json)) {
     ];
     echo $this->json->encode($output);
 } else {
-    echo getTitleArea($title);
+    echo getTitleArea(['Users', 'index.php?r=adm/usermanagement/show' => 'User Management', $title]);
     echo '<div class="std_block">';
     echo $tabs;
     echo '</div>';

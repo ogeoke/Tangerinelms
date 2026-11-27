@@ -203,19 +203,18 @@ class Report_Courses extends Report
 
         //draw page depending on the $substep variable
         $reportTempData = $this->session->get(_REPORT_SESSION);
-        if (!isset($reportTempData['columns_filter'])) {
-            $reportTempData['columns_filter'] = [
-                'time_belt' => ['time_range' => '', 'start_date' => '', 'end_date' => ''],
-                'org_chart_subdivision' => 0,
-                'show_classrooms_editions' => false,
-                'showed_cols' => [],
-                'show_percent' => true,
-                'show_suspended' => false,
-                'only_students' => false,
-                'show_assessment' => false,
-                'custom_fields_course' => [],
-            ];
-        }
+        // the users may be chosen first, so a filter can hold only those: fill in whatever else is missing
+        $reportTempData['columns_filter'] = array_merge([
+            'time_belt' => ['time_range' => '', 'start_date' => '', 'end_date' => ''],
+            'org_chart_subdivision' => 0,
+            'show_classrooms_editions' => false,
+            'showed_cols' => [],
+            'show_percent' => true,
+            'show_suspended' => false,
+            'only_students' => false,
+            'show_assessment' => false,
+            'custom_fields_course' => [],
+        ], (array) ($reportTempData['columns_filter'] ?? []));
 
         switch ($substep) {
             case _SUBSTEP_COLUMNS:
@@ -393,6 +392,30 @@ class Report_Courses extends Report
                     . Form::getCheckBox($lang->def('_TOTAL_SESSION'), 'col_total_session', 'cols[]', '_TOTAL_SESSION', is_showed('_TOTAL_SESSION', $reportTempData['columns_filter']))
                     . Form::getBreakRow()
                     . Form::getCheckBox($lang->def('_PERCENTAGE'), 'show_percent', 'show_percent', '1', $reportTempData['columns_filter']['show_percent'])
+                    . Form::getCloseFieldset()
+
+                    . Form::getOpenFieldset(Lang::t('_REPORT_DUE_FIELDS', 'report', [], false, 'Due dates'), 'fieldset_course_compliance')
+                    . Form::getCheckBox(Lang::t('_CM_OVERDUE', 'report', [], false, 'Overdue learners'), 'col_cm_overdue', 'cols[]', '_CM_OVERDUE', is_showed('_CM_OVERDUE', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_COMPLIANCE_RATE', 'report', [], false, 'Compliance rate (%)'), 'col_cm_compliance_rate', 'cols[]', '_CM_COMPLIANCE_RATE', is_showed('_CM_COMPLIANCE_RATE', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_STALLED', 'report', [], false, 'Stalled learners (30+ days inactive)'), 'col_cm_stalled', 'cols[]', '_CM_STALLED', is_showed('_CM_STALLED', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_NOT_STARTED', 'report', [], false, 'Not started after 14 days'), 'col_cm_not_started', 'cols[]', '_CM_NOT_STARTED', is_showed('_CM_NOT_STARTED', $reportTempData['columns_filter']))
+                    . Form::getCloseFieldset()
+
+                    . Form::getOpenFieldset(Lang::t('_REPORT_PERFORMANCE_FIELDS', 'report', [], false, 'Performance and activity'), 'fieldset_course_performance')
+                    . Form::getCheckBox(Lang::t('_CM_AVG_DAYS', 'report', [], false, 'Average days to complete'), 'col_cm_avg_days', 'cols[]', '_CM_AVG_DAYS', is_showed('_CM_AVG_DAYS', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_AVG_SCORE', 'report', [], false, 'Average score'), 'col_cm_avg_score', 'cols[]', '_CM_AVG_SCORE', is_showed('_CM_AVG_SCORE', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_AVG_TIME', 'report', [], false, 'Average time per learner (min)'), 'col_cm_avg_time', 'cols[]', '_CM_AVG_TIME', is_showed('_CM_AVG_TIME', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_ACTIVE_30', 'report', [], false, 'Active learners (last 30 days)'), 'col_cm_active_30', 'cols[]', '_CM_ACTIVE_30', is_showed('_CM_ACTIVE_30', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_LAST_ACTIVITY', 'report', [], false, 'Last activity'), 'col_cm_last_activity', 'cols[]', '_CM_LAST_ACTIVITY', is_showed('_CM_LAST_ACTIVITY', $reportTempData['columns_filter']))
+                    . Form::getCloseFieldset()
+
+                    . Form::getOpenFieldset(Lang::t('_REPORT_CERT_TEST_FIELDS', 'report', [], false, 'Certificates and tests (certificate expiry follows the enrolment validity date)'), 'fieldset_course_cert_tests')
+                    . Form::getCheckBox(Lang::t('_CM_CERT_ISSUED', 'report', [], false, 'Certificates issued'), 'col_cm_cert_issued', 'cols[]', '_CM_CERT_ISSUED', is_showed('_CM_CERT_ISSUED', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_CERT_EXPIRING', 'report', [], false, 'Certificates expiring (90 days)'), 'col_cm_cert_expiring', 'cols[]', '_CM_CERT_EXPIRING', is_showed('_CM_CERT_EXPIRING', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_CERT_EXPIRED', 'report', [], false, 'Certificates expired'), 'col_cm_cert_expired', 'cols[]', '_CM_CERT_EXPIRED', is_showed('_CM_CERT_EXPIRED', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_TEST_PASS_RATE', 'report', [], false, 'Test pass rate (%)'), 'col_cm_test_pass_rate', 'cols[]', '_CM_TEST_PASS_RATE', is_showed('_CM_TEST_PASS_RATE', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_TEST_AVG', 'report', [], false, 'Average test score'), 'col_cm_test_avg', 'cols[]', '_CM_TEST_AVG', is_showed('_CM_TEST_AVG', $reportTempData['columns_filter']))
+                    . Form::getCheckBox(Lang::t('_CM_TEST_ATTEMPTS', 'report', [], false, 'Average test attempts per learner'), 'col_cm_test_attempts', 'cols[]', '_CM_TEST_ATTEMPTS', is_showed('_CM_TEST_ATTEMPTS', $reportTempData['columns_filter']))
                     . Form::getCloseFieldset();
 
                 cout($box->get(), 'content');
@@ -738,12 +761,12 @@ class Report_Courses extends Report
             return $lang->def('_EMPTY_SELECTION');
         } else {
             if (!$view_all_perm) {
-                $query = 'SELECT pta.id_quest, MIN(CAST(pta.more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(pta.more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(pta.more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
+                $query = 'SELECT pta.id_quest, MIN(' . self::numericAnswer('pta.more_info') . ') AS min_answer, MAX(' . self::numericAnswer('pta.more_info') . ') AS max_answer, SUM(' . self::numericAnswer('pta.more_info') . ') AS sum_answer, COUNT(*) AS num_answer'
                     . ' FROM %lms_polltrack_answer AS pta, %lms_polltrack AS pt'
                     . ' WHERE pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
                     . ' GROUP BY pta.id_quest';
             } else {
-                $query = 'SELECT id_quest, MIN(CAST(more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
+                $query = 'SELECT id_quest, MIN(' . self::numericAnswer('more_info') . ') AS min_answer, MAX(' . self::numericAnswer('more_info') . ') AS max_answer, SUM(' . self::numericAnswer('more_info') . ') AS sum_answer, COUNT(*) AS num_answer'
                     . ' FROM %lms_polltrack_answer'
                     . ' WHERE id_quest IN (' . implode(',', $question_id) . ')'
                     . ' GROUP BY id_quest';
@@ -833,12 +856,12 @@ class Report_Courses extends Report
             return $lang->def('_EMPTY_SELECTION');
         } else {
             if (!$view_all_perm) {
-                $query = 'SELECT pta.id_quest, MIN(CAST(pta.more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(pta.more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(pta.more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
+                $query = 'SELECT pta.id_quest, MIN(' . self::numericAnswer('pta.more_info') . ') AS min_answer, MAX(' . self::numericAnswer('pta.more_info') . ') AS max_answer, SUM(' . self::numericAnswer('pta.more_info') . ') AS sum_answer, COUNT(*) AS num_answer'
                     . ' FROM %lms_polltrack_answer AS pta, %lms_polltrack AS pt'
                     . ' WHERE pta.id_track = pt.id_track AND pt.id_user IN (' . implode(',', $ctrl_users) . ') AND pta.id_quest IN (' . implode(',', $question_id) . ')'
                     . ' GROUP BY pta.id_quest';
             } else {
-                $query = 'SELECT id_quest, MIN(CAST(more_info AS DECIMAL(65,30))) AS min_answer, MAX(CAST(more_info AS DECIMAL(65,30))) AS max_answer, SUM(CAST(more_info AS DECIMAL(65,30))) AS sum_answer, COUNT(*) AS num_answer'
+                $query = 'SELECT id_quest, MIN(' . self::numericAnswer('more_info') . ') AS min_answer, MAX(' . self::numericAnswer('more_info') . ') AS max_answer, SUM(' . self::numericAnswer('more_info') . ') AS sum_answer, COUNT(*) AS num_answer'
                     . ' FROM %lms_polltrack_answer'
                     . ' WHERE id_quest IN (' . implode(',', $question_id) . ')'
                     . ' GROUP BY id_quest';
@@ -868,6 +891,7 @@ class Report_Courses extends Report
             $reportTempData = $report_data;
         }
         $tenant_id = $reportTempData['tenant_id'] ?? null;
+        $this->metrics_tenant = $tenant_id;
         $all_courses = $reportTempData['rows_filter']['all_courses'];
         $course_selected = $reportTempData['rows_filter']['selected_courses'];
 
@@ -1220,6 +1244,7 @@ class Report_Courses extends Report
                     }
                 }
 
+                $this->metrics_scope = $user_selected;
                 $output .= $this->_printTable_users(
                     $type,
                     $acl_man,
@@ -1334,6 +1359,7 @@ class Report_Courses extends Report
                     }
                     reset($id_courses);
 
+                    $this->metrics_scope = $group_user;
                     $output .= $this->_printTable_users(
                         $type,
                         $acl_man,
@@ -1443,6 +1469,7 @@ class Report_Courses extends Report
                     }
                 }
 
+                $this->metrics_scope = $user_selected;
                 $output .= $this->_printTable_users(
                     $type,
                     $acl_man,
@@ -1566,6 +1593,7 @@ class Report_Courses extends Report
 
                     reset($id_courses);
 
+                    $this->metrics_scope = $group_user;
                     $output .= $this->_printTable_users(
                         $type,
                         $acl_man,
@@ -1609,6 +1637,196 @@ class Report_Courses extends Report
         }
 
         return $output;
+    }
+
+    /** @var array|null user ids the compliance and performance columns look at, set before each table is printed */
+    protected $metrics_scope = null;
+
+    /** @var int|null tenant the report runs for (same filter as the Enrolled / Completed columns) */
+    protected $metrics_tenant = null;
+
+    /**
+     * Compliance and performance columns of the statistics category: key => [label, default label].
+     */
+    public function _course_metric_columns()
+    {
+        return [
+            '_CM_OVERDUE' => ['Overdue learners'],
+            '_CM_COMPLIANCE_RATE' => ['Compliance rate (%)'],
+            '_CM_STALLED' => ['Stalled learners (30+ days inactive)'],
+            '_CM_NOT_STARTED' => ['Not started after 14 days'],
+            '_CM_AVG_DAYS' => ['Average days to complete'],
+            '_CM_AVG_SCORE' => ['Average score'],
+            '_CM_AVG_TIME' => ['Average time per learner (min)'],
+            '_CM_ACTIVE_30' => ['Active learners (last 30 days)'],
+            '_CM_LAST_ACTIVITY' => ['Last activity'],
+            '_CM_CERT_ISSUED' => ['Certificates issued'],
+            '_CM_CERT_EXPIRING' => ['Certificates expiring (90 days)'],
+            '_CM_CERT_EXPIRED' => ['Certificates expired'],
+            '_CM_TEST_PASS_RATE' => ['Test pass rate (%)'],
+            '_CM_TEST_AVG' => ['Average test score'],
+            '_CM_TEST_ATTEMPTS' => ['Average test attempts per learner'],
+        ];
+    }
+
+    protected function _course_metric_label($key)
+    {
+        $columns = $this->_course_metric_columns();
+
+        return Lang::t($key, 'report', [], false, $columns[$key][0]);
+    }
+
+    /**
+     * Compliance and performance figures per course, from two batch queries.
+     *
+     * They describe the current state of the learners (level student, active accounts) and ignore the time period
+     * of the report. Overdue is worked out by ComplianceRules.
+     *
+     * @param array|null $users      user ids to look at, null = every learner
+     * @param array      $course_ids
+     * @param int|null   $tenant_id  only enrolments and accounts of this tenant, like the Enrolled / Completed columns
+     *
+     * @return array idCourse => [overdue, compliance_rate, stalled, not_started, avg_days, avg_score, avg_time, active_30, last_activity]
+     */
+    public function _load_course_metrics($users, array $course_ids, array $cols = [], $tenant_id = null)
+    {
+        require_once _lms_ . '/lib/lib.compliance.php';
+
+        $course_ids = array_values(array_unique(array_filter(array_map('intval', $course_ids))));
+        if (empty($course_ids)) {
+            return [];
+        }
+        if ($users !== null && empty($users)) {
+            return [];
+        }
+        $userCondition = $users === null ? '' : ' AND %USER% IN (' . implode(',', array_map('intval', $users)) . ')';
+        $courseCondition = ' AND %COURSE% IN (' . implode(',', $course_ids) . ')';
+        $scope = function ($user, $course) use ($userCondition, $courseCondition) {
+            return str_replace(['%USER%', '%COURSE%'], [$user, $course], $userCondition . $courseCondition);
+        };
+
+        // last activity and time spent, per learner and course
+        $activity = [];
+        $query = 'SELECT idUser, idCourse, MAX(lastTime), SUM(UNIX_TIMESTAMP(lastTime) - UNIX_TIMESTAMP(enterTime))'
+            . ' FROM %lms_tracksession WHERE 1 = 1' . $scope('idUser', 'idCourse') . ' GROUP BY idUser, idCourse';
+        $res = sql_query($query);
+        while ($res && (list($id_u, $id_c, $last, $seconds) = sql_fetch_row($res))) {
+            $activity[$id_u . '_' . $id_c] = [$last, (int) $seconds];
+        }
+
+        $query = 'SELECT cu.idUser, cu.idCourse, cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete,'
+            . ' cu.date_expire_validity, cu.score_given, c.date_end, c.valid_time'
+            . ' FROM %lms_courseuser cu JOIN %lms_course c ON c.idCourse = cu.idCourse JOIN %adm_user u ON u.idst = cu.idUser'
+            . ' WHERE cu.level = 3 AND u.valid = 1'
+            . ($tenant_id !== null ? ' AND cu.tenant_id = ' . (int) $tenant_id . ' AND u.tenant_id = ' . (int) $tenant_id . ' ' : '')
+            . $scope('cu.idUser', 'cu.idCourse');
+
+        $toTime = function ($value) {
+            $value = trim((string) $value);
+            if ($value === '' || strpos($value, '0000-00-00') === 0 || strpos($value, '1900-01-01') === 0) {
+                return null;
+            }
+            $t = strtotime($value);
+
+            return $t === false ? null : $t;
+        };
+        $today = strtotime('today');
+
+        require_once _lms_ . '/lib/lib.reportstats.php';
+        $certs = array_intersect(['_CM_CERT_ISSUED', '_CM_CERT_EXPIRING', '_CM_CERT_EXPIRED'], $cols) ? ReportStats::certificates($users, $course_ids) : [];
+        $tests = array_intersect(['_CM_TEST_PASS_RATE', '_CM_TEST_AVG', '_CM_TEST_ATTEMPTS'], $cols) ? ReportStats::tests($users, $course_ids) : [];
+
+        $sums = [];
+        $res = sql_query($query);
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $id_c = (int) $row['idCourse'];
+            $s = &$sums[$id_c];
+            if ($s === null) {
+                $s = ['n' => 0, 'overdue' => 0, 'stalled' => 0, 'not_started' => 0, 'days_sum' => 0, 'days_n' => 0,
+                    'score_sum' => 0.0, 'score_n' => 0, 'time_sum' => 0, 'time_n' => 0, 'active' => 0, 'last' => null,
+                    'cert_issued' => 0, 'cert_expiring' => 0, 'cert_expired' => 0, 'test_scores' => [], 'test_passed' => 0, 'test_failed' => 0, 'test_attempts' => []];
+            }
+            ++$s['n'];
+
+            $due = ComplianceRules::dueDate($row);
+            $state = ComplianceRules::state((int) $row['status'], $due, $today);
+            $enrolled = $toTime($row['date_inscr']);
+            [$lastRaw, $seconds] = $activity[$row['idUser'] . '_' . $id_c] ?? [null, 0];
+            $last = $toTime($lastRaw);
+
+            if ($state === ComplianceRules::STATE_OVERDUE) {
+                ++$s['overdue'];
+            }
+            if ($state === ComplianceRules::STATE_COMPLETED) {
+                $completed = $toTime($row['date_complete']);
+                if ($enrolled !== null && $completed !== null) {
+                    $s['days_sum'] += max(0, ComplianceRules::daysBetween($enrolled, $completed));
+                    ++$s['days_n'];
+                }
+                if ($row['score_given'] !== null && $row['score_given'] !== '') {
+                    $s['score_sum'] += (float) $row['score_given'];
+                    ++$s['score_n'];
+                }
+            } else {
+                if ($last !== null && ComplianceRules::daysBetween($last, $today) >= 30) {
+                    ++$s['stalled'];
+                }
+                if ($last === null && $enrolled !== null && ComplianceRules::daysBetween($enrolled, $today) >= 14) {
+                    ++$s['not_started'];
+                }
+            }
+            if ($last !== null) {
+                if (ComplianceRules::daysBetween($last, $today) < 30) {
+                    ++$s['active'];
+                }
+                $s['last'] = max($s['last'] ?? 0, $last);
+            }
+            if ($seconds > 0) {
+                $s['time_sum'] += $seconds;
+                ++$s['time_n'];
+            }
+
+            $pair = $row['idUser'] . '_' . $id_c;
+            if (isset($certs[$pair])) {
+                ++$s['cert_issued'];
+                $certState = ReportStats::certificateStatus($certs[$pair], $toTime($row['date_expire_validity']), $today);
+                if ($certState === ReportStats::CERT_EXPIRING) {
+                    ++$s['cert_expiring'];
+                } elseif ($certState === ReportStats::CERT_EXPIRED) {
+                    ++$s['cert_expired'];
+                }
+            }
+            if (isset($tests[$pair])) {
+                $s['test_scores'] = array_merge($s['test_scores'], $tests[$pair]['scores']);
+                $s['test_passed'] += $tests[$pair]['passed'];
+                $s['test_failed'] += $tests[$pair]['failed'];
+                $s['test_attempts'][] = $tests[$pair]['attempts'];
+            }
+            unset($s);
+        }
+
+        $metrics = [];
+        foreach ($sums as $id_c => $s) {
+            $metrics[$id_c] = [
+                '_CM_OVERDUE' => $s['overdue'],
+                '_CM_COMPLIANCE_RATE' => $s['n'] > 0 ? round(($s['n'] - $s['overdue']) / $s['n'] * 100, 1) : '',
+                '_CM_STALLED' => $s['stalled'],
+                '_CM_NOT_STARTED' => $s['not_started'],
+                '_CM_AVG_DAYS' => $s['days_n'] > 0 ? round($s['days_sum'] / $s['days_n'], 1) : '',
+                '_CM_AVG_SCORE' => $s['score_n'] > 0 ? round($s['score_sum'] / $s['score_n'], 1) : '',
+                '_CM_AVG_TIME' => $s['time_n'] > 0 ? round($s['time_sum'] / $s['time_n'] / 60, 1) : '',
+                '_CM_ACTIVE_30' => $s['active'],
+                '_CM_LAST_ACTIVITY' => $s['last'] !== null ? date('Y-m-d H:i:s', $s['last']) : '',
+                '_CM_CERT_ISSUED' => $s['cert_issued'],
+                '_CM_CERT_EXPIRING' => $s['cert_expiring'],
+                '_CM_CERT_EXPIRED' => $s['cert_expired'],
+                '_CM_TEST_PASS_RATE' => ($s['test_passed'] + $s['test_failed']) > 0 ? round($s['test_passed'] / ($s['test_passed'] + $s['test_failed']) * 100, 1) : '',
+                '_CM_TEST_AVG' => ReportStats::average($s['test_scores']),
+                '_CM_TEST_ATTEMPTS' => ReportStats::average($s['test_attempts']),
+            ];
+        }
+
+        return $metrics;
     }
 
     public function _printTable_users(
@@ -1930,6 +2148,21 @@ class Report_Courses extends Report
             $th1[] = ['style' => 'align-center', 'value' => $rg_lang->def('_TOTAL_SESSION')];
             $th2[] = '';
             $th3[] = '';
+        }
+
+        // compliance and performance
+        $course_metric_cols = array_values(array_filter(array_keys($this->_course_metric_columns()), function ($key) use ($filter_cols) {
+            return in_array($key, $filter_cols);
+        }));
+        $course_metrics = [];
+        $metric_totals = array_fill_keys($course_metric_cols, 0);
+        if (!empty($course_metric_cols)) {
+            $course_metrics = $this->_load_course_metrics($this->metrics_scope, array_column($id_courses, 'id_course'), $filter_cols, $this->metrics_tenant);
+            foreach ($course_metric_cols as $key) {
+                $th1[] = ['style' => 'align-center', 'value' => $this->_course_metric_label($key)];
+                $th2[] = '';
+                $th3[] = '';
+            }
         }
 
         $buffer->openHeader();
@@ -2282,6 +2515,20 @@ class Report_Courses extends Report
                 }
             }
 
+            // compliance and performance
+            $is_edition_row = $show_classrooms_editions && $id_date;
+            foreach ($course_metric_cols as $key) {
+                // course-level figures are not split by edition: leave them blank on edition rows
+                $metric = $is_edition_row ? '' : ($course_metrics[$idc][$key] ?? '');
+                if ($key === '_CM_LAST_ACTIVITY' && $metric !== '') {
+                    $metric = Format::date($metric);
+                }
+                if (!$is_edition_row && !empty($num_iscr[$index]) && in_array($key, ['_CM_OVERDUE', '_CM_STALLED', '_CM_NOT_STARTED', '_CM_ACTIVE_30', '_CM_CERT_ISSUED', '_CM_CERT_EXPIRING', '_CM_CERT_EXPIRED'], true)) {
+                    $metric_totals[$key] += (int) $metric;
+                }
+                $trow[] = ['style' => 'img-cell', 'value' => $metric];
+            }
+
             //print row
             if (isset($num_iscr[$index]) && $num_iscr[$index]) {
                 $buffer->addLine($trow);
@@ -2328,6 +2575,10 @@ class Report_Courses extends Report
         }
         if (in_array('_TOTAL_SESSION', $filter_cols)) {
             $tfoot[] = ((int) ($total_time / 3600)) . 'h ' . substr('0' . ((int) ($total_time / 60)), -2) . 'm ' . substr('0' . ((int) $total_time), -2) . 's ';
+        }
+
+        foreach ($course_metric_cols as $key) {
+            $tfoot[] = in_array($key, ['_CM_OVERDUE', '_CM_STALLED', '_CM_NOT_STARTED', '_CM_ACTIVE_30', '_CM_CERT_ISSUED', '_CM_CERT_EXPIRING', '_CM_CERT_EXPIRED'], true) ? $metric_totals[$key] : '';
         }
 
         $buffer->setFoot($tfoot);
@@ -2626,4 +2877,16 @@ class Report_Courses extends Report
     }
 
     //----------------------------------------------------------------------------
+
+    /**
+     * SQL expression reading a poll answer as a number.
+     * MSSQL: DECIMAL precision is 38 at most, text columns must be converted first,
+     * and TRY_CAST returns NULL instead of failing on a non numeric answer.
+     */
+    private static function numericAnswer($column)
+    {
+        return isMssql()
+            ? 'TRY_CAST(CAST(' . $column . ' AS NVARCHAR(100)) AS DECIMAL(38,10))'
+            : 'CAST(' . $column . ' AS DECIMAL(65,30))';
+    }
 }

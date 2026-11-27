@@ -148,7 +148,7 @@ function report_list_rows(): array
   $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
   $level = $user->getUserLevelId($user->getIdst());
   $where = $level == ADMIN_GROUP_GODADMIN ? '1 = 1' : '( t1.author = ' . (int) $user->getIdst() . ' OR t1.is_public = 1 )';
-  $query = 'SELECT t1.id_filter, t1.id_report, t1.filter_name, t1.filter_data, t1.author, t1.creation_date, t1.is_public, t2.userid, rq.report_status, rq.file_path, rq.updated_at AS generated_at'
+  $query = 'SELECT t1.id_filter, t1.id_report, t1.filter_name, t1.filter_data, t1.author, t1.creation_date, t1.is_public, t2.userid, rq.report_status, rq.file_path, rq.error_message, rq.updated_at AS generated_at'
     . ' FROM %lms_report_filter AS t1'
     . ' LEFT JOIN %adm_user AS t2 ON t1.author = t2.idst'
     . ' LEFT JOIN %lms_report_queue AS rq ON rq.report_id = t1.id_filter'
@@ -213,8 +213,8 @@ function get_report_table()
     $actions = '<a class="rl-icon" href="' . $view . '" title="View results"><i data-lucide="eye"></i><span class="sr-only">View results</span></a>';
     if ($status === 'completed' && is_array($files) && $files) {
       $menu = '';
-      foreach (['xls' => ['Excel (.xlsx)', 'file-spreadsheet'], 'csv' => ['CSV (.csv)', 'file-text'], 'html' => ['Web page (.html)', 'file-code']] as $dt => [$label, $icon]) {
-        if (!empty($files[$dt])) {
+      foreach (['xls' => ['Excel (.xlsx)', 'file-spreadsheet'], 'pdf' => ['PDF (.pdf)', 'file-type'], 'csv' => ['CSV (.csv)', 'file-text'], 'html' => ['Web page (.html)', 'file-code']] as $dt => [$label, $icon]) {
+        if (!empty($files[$dt]) || ($dt === 'pdf' && !empty($files['html']))) { // the PDF is printed on its first download
           $menu .= '<a href="' . $download . $dt . '"><i data-lucide="' . $icon . '"></i>' . $label . '</a>';
         }
       }
@@ -234,7 +234,7 @@ function get_report_table()
       . '<td class="rl-muted rl-hide-sm">' . $e($author) . '</td>'
       . '<td class="rl-muted rl-hide-sm">' . $e(Format::date($row['creation_date'], 'date')) . '</td>'
       . '<td class="rl-muted rl-hide-sm">' . ($status === 'completed' && $row['generated_at'] ? $e(Format::date($row['generated_at'])) : '—') . '</td>'
-      . '<td><span class="rl-chip is-' . $st_mod . '"><i data-lucide="' . $st_icon . '"></i>' . $st_label . '</span></td>'
+      . '<td><span class="rl-chip is-' . $st_mod . '"' . ($status === 'failed' && !empty($row['error_message']) ? ' title="' . $e($row['error_message']) . '"' : '') . '><i data-lucide="' . $st_icon . '"></i>' . $st_label . '</span></td>'
       . '<td><label class="rl-switch" title="Visible to other administrators"><input type="checkbox" class="js-public" data-id="' . $id . '"' . ($row['is_public'] == 1 ? ' checked' : '') . ($can_public ? '' : ' disabled') . ' aria-label="Public"><span></span></label></td>'
       . '<td><div class="rl-actions">' . $actions . '</div></td>'
       . '</tr>';
@@ -338,6 +338,7 @@ function reportlist()
   require_once _lms_ . '/lib/lib.report.php';
 
   if (Tangerine365\lib\Get::req('action', DOTY_STRING, false) === 'sched_rem') {
+    report_check_action_token();
     checkSchedule(Tangerine365\lib\Get::req('id_sched', DOTY_INT, 0), true);
     report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
   }
@@ -417,7 +418,7 @@ function report_category()
   $cats = '';
   $types = '';
   foreach ($catalog as $id => $cat) {
-    if (!in_array($id, $enabled) || ($id == 5 && !isSpecialUser())) {
+    if (!in_array($id, $enabled) || ($id == 5 && !report_can_use_restricted_reports())) {
       continue;
     }
     $cats .= '<label class="rb-choice"><input type="radio" name="id_report" value="' . $id . '"' . ($sel_cat === $id ? ' checked' : '') . ' required>'
@@ -426,8 +427,8 @@ function report_category()
 
     $types .= '<div class="rb-types" data-cat="' . $id . '"' . ($sel_cat === $id ? '' : ' hidden') . '><fieldset class="rb-choices">';
     foreach ($cat['types'] as $key => [$label, $desc, $icon]) {
-      if ($id == 2 && in_array($key, ['delay', 'communications', 'games'], true) && !isSpecialUser()) {
-        continue; // the user report offers these to special users only
+      if ($id == 2 && in_array($key, ['delay', 'communications', 'games'], true) && !report_can_use_restricted_reports()) {
+        continue;
       }
       $types .= '<label class="rb-choice"><input type="radio" name="columns_filter" value="' . $e($key) . '"' . ($sel_cat === $id && $sel_type === $key ? ' checked' : '') . ($sel_cat === $id ? '' : ' disabled') . ' required>'
         . '<span class="rb-choice-icon"><i data-lucide="' . $icon . '"></i></span>'
@@ -523,9 +524,11 @@ function report_rows_filter()
     require_once __DIR__ . '/report_ui.php';
     $catalog = report_ui_catalog();
     $err = '';
+    $restricted = (int) $reportTempData['id_report'] === 5
+      || ((int) $reportTempData['id_report'] === 2 && in_array($reportTempData['columns_filter_category'], ['delay', 'communications', 'games'], true));
     if ($reportTempData['report_name'] === '') {
       $err = 'noname';
-    } elseif (!isset($catalog[$reportTempData['id_report']])) {
+    } elseif (!isset($catalog[$reportTempData['id_report']]) || ($restricted && !report_can_use_restricted_reports())) {
       $err = 'nocategory';
     } elseif (!isset($catalog[$reportTempData['id_report']]['types'][$reportTempData['columns_filter_category']])) {
       $err = 'notype';
@@ -799,7 +802,7 @@ function report_show_results($idrep = false)
 
   if ($download != false) {
     $export_filename = 'report_' . preg_replace('/[^A-Za-z0-9_-]+/', '_', html_entity_decode((string) $filter_name, ENT_QUOTES, 'UTF-8')) . '_' . date('Y-m-d');
-    if (in_array($download, ['htm', 'csv', 'xls'], true)) {
+    if (in_array($download, ['htm', 'csv', 'xls', 'pdf'], true)) {
       require_once _lms_ . '/lib/lib.report.php';
       report_audit_event('Report Export', 'Report exported', 'report.exported', 'report', $idrep ?: null, $filter_name, true, ['Format' => strtoupper($download === 'htm' ? 'html' : $download), 'Report Type' => $class_name ?? '']);
     }
@@ -814,12 +817,19 @@ function report_show_results($idrep = false)
         require_once _lms_ . '/lib/lib.xlsx.php';
         sendStrAsFile(report_html_to_xlsx((string) $obj_report->getXLS($data['columns_filter_category'], $data), (string) $filter_name), $export_filename . '.xlsx');
         break;
+      case 'pdf':
+        $pdf = $obj_report->getPDF($data['columns_filter_category'], $data, html_entity_decode((string) $filter_name, ENT_QUOTES, 'UTF-8'));
+        if ($pdf !== false) {
+          sendStrAsFile($pdf, $export_filename . '.pdf');
+        }
+        $pdf_too_large = true;
+        break;
     }
   }
 
   require_once __DIR__ . '/report_ui.php';
   $e = fn ($str) => htmlspecialchars((string) $str, ENT_QUOTES, 'UTF-8', false);
-  $queue = $idrep ? sql_fetch_assoc(sql_query('SELECT report_status, updated_at FROM %lms_report_queue WHERE report_id = ' . (int) $idrep)) : null;
+  $queue = $idrep ? sql_fetch_assoc(sql_query('SELECT report_status, error_message, updated_at FROM %lms_report_queue WHERE report_id = ' . (int) $idrep)) : null;
   [$st_label, $st_mod, $st_icon] = report_ui_status($queue['report_status'] ?? '');
   $type = report_ui_type_label($data['id_report'] ?? ($reportTempData['id_report'] ?? 0), $data['columns_filter_category'] ?? '');
   $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
@@ -854,14 +864,18 @@ function report_show_results($idrep = false)
     cout('<section class="rr-card rr-summary">'
       . '<dl>'
       . '<div><dt>Report</dt><dd>' . $e($type ?: '—') . '</dd></div>'
-      . ($idrep ? '<div><dt>Files</dt><dd><span class="rl-chip is-' . $st_mod . '"><i data-lucide="' . $st_icon . '"></i>' . $st_label . '</span></dd></div>' : '')
+      . ($idrep ? '<div><dt>Files</dt><dd><span class="rl-chip is-' . $st_mod . '"><i data-lucide="' . $st_icon . '"></i>' . $st_label . '</span>'
+        . (($queue['report_status'] ?? '') === 'failed' && !empty($queue['error_message']) ? ' <small>' . $e($queue['error_message']) . '</small>' : '') . '</dd></div>' : '')
       . (!empty($queue['updated_at']) && ($queue['report_status'] ?? '') === 'completed' ? '<div><dt>Last generated</dt><dd>' . $e(Format::date($queue['updated_at'])) . '</dd></div>' : '')
       . '</dl>'
       . '<div class="rr-downloads">'
       . '<a class="rb-btn rb-btn-primary" href="' . $export . '&amp;dl=xls"><i data-lucide="file-spreadsheet"></i>Excel</a>'
+      . '<a class="rb-btn" href="' . $export . '&amp;dl=pdf"><i data-lucide="file-type"></i>PDF</a>'
       . '<a class="rb-btn" href="' . $export . '&amp;dl=csv"><i data-lucide="file-text"></i>CSV</a>'
       . '<a class="rb-btn" href="' . $export . '&amp;dl=htm"><i data-lucide="file-code"></i>Web page</a>'
-      . '</div></section>');
+      . '</div>'
+      . (!empty($pdf_too_large) || Tangerine365\lib\Get::req('err', DOTY_ALPHANUM, '') === 'pdf_too_large' ? '<p class="rb-error-box" role="alert">This report is too large for PDF. Use the Excel or CSV export.</p>' : '')
+      . '</section>');
   }
 
   if ($nosave > 0) {
@@ -946,7 +960,7 @@ function report_open_filter()
       break;
 
     case 'delete':
-      //delete filter from list and DB, than reload page
+      report_check_action_token();
       if (report_delete_filter($filter_id)) {
         $success = '&fdel=1&idrep=' . $filter_id;
       } else {
@@ -975,6 +989,7 @@ function schedulelist()
   if ($action = Tangerine365\lib\Get::req('action', DOTY_STRING, false)) {
     switch ($action) {
       case 'sched_rem':
+        report_check_action_token();
         checkSchedule(Tangerine365\lib\Get::req('id_sched', DOTY_INT, 0), true);
         report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
 
@@ -1298,6 +1313,7 @@ function create_report_queue_table():bool{
                             report_id INT NOT NULL,
                             report_status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (report_status IN ('pending', 'processing', 'completed', 'failed')),
                             file_path NVARCHAR(MAX) NULL,
+                            error_message NVARCHAR(1000) NULL,
                             created_at DATETIME2 DEFAULT GETDATE(),
                             updated_at DATETIME2 DEFAULT GETDATE()
                         )
@@ -1311,6 +1327,7 @@ function create_report_queue_table():bool{
                         report_id INT NOT NULL,
                         report_status ENUM('pending', 'processing', 'completed', 'failed') DEFAULT 'pending',
                         file_path TEXT NULL,
+                        error_message VARCHAR(1000) NULL,
                         created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                         updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
                     )
@@ -1421,7 +1438,7 @@ function download_report()
 
   $report_id = Tangerine365\lib\Get::req('idrep', DOTY_INT, 0);
   $downloadType = Tangerine365\lib\Get::req('dt', DOTY_ALPHANUM, '');
-  if (!$report_id || !in_array($downloadType, ['csv', 'xls', 'html'], true)) {
+  if (!$report_id || !in_array($downloadType, ['csv', 'xls', 'pdf', 'html'], true)) {
     Util::jump_to('index.php?modname=report&op=reportlist');
   }
   checkReport($report_id);
@@ -1437,8 +1454,14 @@ function download_report()
 
   // the file may have been cleaned away: build it again rather than fail
   $fileName = $file();
-  if ($fileName === '' && report_generate_now($report_id, false)) {
-    $fileName = $file();
+  // the PDF is printed on its first download, from the stored HTML file (the HTML is made again if it is gone)
+  for ($try = 0; $fileName === '' && $try < 2; ++$try) {
+    if ($downloadType === 'pdf' && ($fileName = report_add_pdf($report_id)) === false) {
+      Util::jump_to('index.php?modname=report&op=show_results&idrep=' . (int) $report_id . '&err=pdf_too_large');
+    }
+    if ($fileName === '' && $try === 0 && report_generate_now($report_id, false)) {
+      $fileName = $file();
+    }
   }
   if ($fileName === '') {
     Util::jump_to('index.php?modname=report&op=reportlist&err=nofile');

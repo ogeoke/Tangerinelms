@@ -241,6 +241,16 @@ class Report
         return $this->_get_data('html', $cat, $report_data);
     }
 
+    /**
+     * @return string|false PDF content, false when the report is too large to print
+     */
+    public function getPDF($cat = false, $report_data = null, $title = 'Report')
+    {
+        require_once _lms_ . '/admin/modules/report/report_pdf.php';
+
+        return ReportPdf::fromHtml($this->getHTML($cat, $report_data), $title);
+    }
+
     public function getCSV($cat = false, $report_data = null)
     {
         return $this->_get_data('csv', $cat, $report_data);

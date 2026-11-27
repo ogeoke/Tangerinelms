@@ -45,13 +45,51 @@ function load_categories()
     }
 }
 
+/**
+ * Escapes a value for a quoted SQL string literal, on MSSQL (double the quote) and on MySQL.
+ */
+function report_sql_escape($value)
+{
+    $value = (string) $value;
+    if (isMssql()) {
+        return str_replace("'", "''", $value);
+    }
+
+    return sql_escape_string($value);
+}
+
+/**
+ * The Data Aggregated report and the delay, communications and games user reports: special users, super admins and
+ * the scheduled run only.
+ */
+function report_can_use_restricted_reports(): bool
+{
+    return (isset($_SESSION['iscron']) && $_SESSION['iscron'] === true) || isSpecialUser() || isSuperAdmin();
+}
+
+/** the CSRF token for a link that changes data (a GET request carries no form token) */
+function report_action_token(): string
+{
+    return 'authentic_request=' . urlencode(Util::getSignature());
+}
+
+/** stops a changing GET request that does not carry report_action_token() */
+function report_check_action_token(): void
+{
+    $sent = (string) \Tangerine365\lib\Get::req('authentic_request', DOTY_STRING, '');
+    if ($sent === '' || !hash_equals((string) Util::getSignature(), $sent)) {
+        Util::jump_to('index.php?modname=report&op=reportlist');
+    }
+}
+
 function report_save($report_id, $filter_name, &$filter_data, $is_public = false)
 {
-    // $data = sanitizeData(serialize($filter_data)); //put serialized data in DB
-    $data = serialize($filter_data); //put serialized data in DB
+    $report_id = (int) $report_id;
+    $data = report_sql_escape(serialize($filter_data));
+    $name = report_sql_escape($filter_name);
     $query = 'INSERT INTO %lms_report_filter ' .
         '(id_report, author, creation_date, filter_data, filter_name, is_public) VALUES ' .
-        "($report_id, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ", NOW(), '$data', '$filter_name', " . ($is_public ? '1' : '0') . ')';
+        "($report_id, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ", NOW(), '$data', '$name', " . ($is_public ? '1' : '0') . ')';
 
     if (!sql_query($query)) {
         return false;
@@ -71,16 +109,17 @@ function report_update($report_id, $filter_name, &$filter_data, $is_public = fal
     $public_value = ($is_public !== false
         ? (int) $is_public > 0 ? '1' : '0'
         : false);
-    // $data = sanitizeData(serialize($filter_data)); //put serialized data in DB
-    $data = serialize($filter_data); //put serialized data in DB
+    $report_id = (int) $report_id;
+    $data = report_sql_escape(serialize($filter_data));
+    $name = report_sql_escape($filter_name);
     $query = 'UPDATE %lms_report_filter SET ' .
-        "creation_date=NOW(), filter_data='$data', filter_name='$filter_name'" .
+        "creation_date=NOW(), filter_data='$data', filter_name='$name'" .
         ($public_value !== false ? ', is_public=' . $public_value : '') . ' ' .
         "WHERE id_filter=$report_id";
 
     $old_filter = sql_fetch_assoc(sql_query('SELECT filter_name, is_public FROM %lms_report_filter WHERE id_filter=' . (int) $report_id)) ?: [];
     $output = sql_query($query);
-    $new_values = ['filter_name' => stripslashes((string) $filter_name)];
+    $new_values = ['filter_name' => (string) $filter_name];
     if ($public_value !== false) {
         $new_values['is_public'] = $public_value;
     }
@@ -91,10 +130,11 @@ function report_update($report_id, $filter_name, &$filter_data, $is_public = fal
 
 function report_save_schedulation($id_rep, $name, $period, $time, &$recipients)
 {
-    //TO DO : try to use transation for this
+    $id_rep = (int) $id_rep;
+    $recipients = array_map('intval', (array) $recipients);
     $query = 'INSERT INTO %lms_report_schedule ' .
         '(id_report_filter, id_creator, name, period, time, creation_date) VALUES ' .
-        "($id_rep, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ",'" . trim($name) . "', '$period', '$time', NOW())";
+        "($id_rep, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ",'" . report_sql_escape(trim($name)) . "', '" . report_sql_escape($period) . "', '" . report_sql_escape($time) . "', NOW())";
 
     if (!sql_query($query)) {
         return false;
@@ -195,9 +235,10 @@ function report_update_schedulation($id_sched, $name, $period, $time, &$recipien
 
 function report_update_schedulation_rows($id_sched, $name, $period, $time, &$recipients)
 {
-    $output = true;
+    $id_sched = (int) $id_sched;
+    $recipients = array_map('intval', (array) $recipients);
     $qry = 'UPDATE %lms_report_schedule ' .
-        "SET name='$name', period='$period', time='$time', last_execution=null " .
+        "SET name='" . report_sql_escape(trim($name)) . "', period='" . report_sql_escape($period) . "', time='" . report_sql_escape($time) . "', last_execution=null " .
         "WHERE id_report_schedule=$id_sched";
     $output = sql_query($qry);
 

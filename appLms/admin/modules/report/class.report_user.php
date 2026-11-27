@@ -212,9 +212,9 @@ class Report_User extends Report
         cout(
             Form::openButtonSpace()
             . Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1)
-            . Form::getButton('send_mail', 'send_mail', Lang::t('_SEND_MAIL', 'report'))
-            . Form::getButton('select_all', false, Lang::t('_SELECT_ALL', 'standard'), false, '', true, false)
-            . Form::getButton('unselect_all', false, Lang::t('_UNSELECT_ALL', 'standard'), false, '', true, false)
+            . Form::getButton('send_mail', 'send_mail', Lang::t('_SEND_MAIL', 'report'), 'rb-btn rb-btn-primary')
+            . Form::getButton('select_all', false, Lang::t('_SELECT_ALL', 'standard'), 'rb-btn', '', true, false)
+            . Form::getButton('unselect_all', false, Lang::t('_UNSELECT_ALL', 'standard'), 'rb-btn', '', true, false)
             . Form::closeButtonSpace()
         );
     }
@@ -410,7 +410,9 @@ class Report_User extends Report
                 $sub_filters[$ind] = [
                     'option' => $option,
                     'sign' => $sign,
-                    'value' => $opt_type[$option] == _FILTER_DATE ? Format::dateDb($value, 'date') : $value,
+                    'value' => $opt_type[$option] == _FILTER_DATE
+                        ? (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : Format::dateDb($value, 'date'))
+                        : (is_numeric($value) ? $value : '0'),
                 ];
             }
 
@@ -608,126 +610,103 @@ class Report_User extends Report
             'YAHOO.util.Event.addListener(window,"load",courses_init);' . "\n" .
             '</script>', 'page_head');
 
-        //box for course filter conditions
-        $temp = $reportTempData['columns_filter']['sub_filters'] ?? [];
-        $inc_counter = count($temp);
-        $already = '';
-        $script_init = 'YAHOO.util.Event.onDOMReady( function() {' . "\n";
-
-        if (is_array($temp)) {
-            foreach ($temp as $key => $value) { //create filters html
-                // reports saved before keys were checked may hold anything here, and the key is printed into HTML and JS
-                if (!preg_match('/^i?\d+$/D', (string) $key) || !is_array($value)) {
-                    continue;
-                }
-                $value['value'] = substr($value['value'], 0, 10); //make sure that the date format is yyyy-mm-dd
-
-                $index = str_replace('i', '', $key);
-
-                $already .= '<div id="courses_filter_' . $index . '">';
-
-                //generate option selection
-                $already .= '<select id="courses_filter_sel_' . $index . '" name="courses_filter_sel[]">';
-                $already .= '<option value="0">' . $lang->def('_COURSES_DROPDOWN_NULL_SELECT') . '</option>';
-                foreach ($seldata as $selval) {
-                    if ($value['option'] == $selval['key']) {
-                        $selected = ' selected="selected"';
-                    } else {
-                        $selected = '';
-                    }
-                    $already .= '<option value="' . $selval['key'] . '"' . $selected . '>' . $selval['label'] . '</option>';
-                }
-                $already .= '</select>';
-
-                $already .= '<span id="courses_filter_params_' . $index . '">';
-
-                //generate sign selection
-                $signs = ['<', '<=', '=', '>=', '>'];
-                $already .= '<select name="courses_filter[' . $key . '][sign]">';
-                foreach ($signs as $k2 => $v2) {
-                    if ($value['sign'] == $v2) {
-                        $selected = ' selected="selected"';
-                    } else {
-                        $selected = '';
-                    }
-                    $already .= '<option value="' . $v2 . '"' . $selected . '>' . $v2 . '</option>';
-                }
-                $already .= '</select>';
-
-                //generate value input
-                $type = false;
-                foreach ($this->courses_filter_definition as $def) { //this should be a switch
-                    if ($value['option'] == $def['key']) {
-                        $type = $def['type'];
-                    }
-                }
-
-                $already .= '<input class="align_right" type="text" style="width: ' .
-                    ($type == _FILTER_DATE ? '7' : '9') . 'em;" ' .
-                    'name="courses_filter[' . $key . '][value]" value="' . htmlspecialchars((string) ($type == _FILTER_DATE ? Format::date($value['value'], 'date') : $value['value']), ENT_QUOTES, 'UTF-8') . '"' .
-                    ' id="courses_filter_' . $index . '_value" />';
-
-                if ($type == _FILTER_DATE) {
-                    $_year = substr($value['value'], 0, 4);
-                    $_month = substr($value['value'], 5, 2);
-                    $_day = substr($value['value'], 8, 2);
-                    $script_init .= 'YAHOO.dateInput.setCalendar('
-                        . '"courses_filter_' . $index . '_value", '
-                        . '"' . $_month . '/' . $_day . '/' . $_year . '", '
-                        . '"' . $date_token . '");' . "\n";
-                }
-
-                //generate hidden index
-                $already .= '<input type="hidden" name="courses_filter[' . $key . '][option]" ' .
-                    'value="' . htmlspecialchars((string) $value['option'], ENT_QUOTES, 'UTF-8') . '" /></span>';
-
-                //generate remove link
-                $already .= '<a href="javascript:courses_removefilter(' . $index . ');">' .
-                    $lang->def('_RESET') . '</a>';
-
-                $already .= '</div>';
-
-                $script_init .= 'YAHOO.util.Event.addListener("courses_filter_sel_' . $index . '", "change", courses_create_filter);';
+        //box for course filter conditions: rows of [field] [comparison] [value] [remove], posted as courses_filter[iN][option|sign|value]
+        $conditions = [];
+        $next = 0;
+        foreach ((array) ($reportTempData['columns_filter']['sub_filters'] ?? []) as $key => $value) {
+            // reports saved before keys were checked may hold anything here
+            if (!preg_match('/^i?(\d+)$/D', (string) $key, $m) || !is_array($value)) {
+                continue;
             }
+            $next = max($next, (int) $m[1] + 1);
+            $conditions[] = ['option' => (string) $value['option'], 'sign' => (string) $value['sign'], 'value' => substr((string) $value['value'], 0, 10)];
         }
-
-        $script_init .= '} );';
-        $already .= '<script type="text/javascript">' . $script_init . '</script>';
-
-        $temp = (isset($reportTempData['columns_filter']['filter_exclusive']) ? $reportTempData['columns_filter']['filter_exclusive'] : 0);
-        $selected = ' checked="checked"';
+        $fields = [];
+        foreach ($this->courses_filter_definition as $def) {
+            $fields[] = ['key' => (string) $def['key'], 'label' => html_entity_decode((string) $def['label'], ENT_QUOTES, 'UTF-8'), 'date' => $def['type'] == _FILTER_DATE];
+        }
+        $exclusive = (int) ($reportTempData['columns_filter']['filter_exclusive'] ?? 0) > 0;
+        $cfg = json_encode([
+            'fields' => $fields,
+            'rows' => $conditions,
+            'next' => $next,
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
         $box = new ReportBox('course_subfilters');
         $box->title = $lang->def('_REPORT_COURSE_CONDITIONS');
         $box->description = '';
         $box->body =
-            Form::getBreakRow()
-            . '<div id="courses_filter_list">' . $already . '</div>'
-
-            . '<div class="fc_filter_line filter_corr">'
-            . '<input type="radio" id="filter_exclusive_and" name="filter_exclusive" value="1" ' . ($temp > 0 ? $selected : '') . ' />
-				<label for="filter_exclusive_and">' . $lang->def('_FILTER_ALL_CONDS') . '</label>&nbsp;'
-
-            . '<input type="radio" id="filter_exclusive_or" name="filter_exclusive" value="0" ' . ($temp == 0 ? $selected : '') . ' />
-				<label for="filter_exclusive_or">' . $lang->def('_FILTER_ONE_COND') . '</label>'
+            '<p class="rb-cond-hint">Only keep the enrolments that meet these conditions.</p>'
+            . '<div class="rb-cond-match" id="rb-cond-match">Keep a row when it meets '
+            . '<select name="filter_exclusive" aria-label="How the conditions combine">'
+            . '<option value="1"' . ($exclusive ? ' selected' : '') . '>all</option>'
+            . '<option value="0"' . ($exclusive ? '' : ' selected') . '>any</option>'
+            . '</select> of the conditions below.</div>'
+            . '<div class="rb-cond-list" id="courses_filter_list"></div>'
+            . '<p class="rb-cond-empty" id="rb-cond-empty">No conditions: every enrolment in the selected courses is included.</p>'
+            . '<div class="rb-cond-actions">'
+            . '<button type="button" class="rb-btn rb-btn-sm" id="rb-cond-add"><i data-lucide="plus"></i>Add condition</button>'
+            . '<button type="button" class="rb-btn rb-btn-sm" id="rb-cond-clear">Clear all</button>'
             . '</div>'
-
-            . '<div class="fc_filter_line">'
-            . '<span class="yui-button yui-link-button" id="fc_addfilter">
-					<span class="first-child">
-						<a href="#" onclick="courses_addfilter();return false;">' . $lang->def('_NEW_FILTER') . '</a>
-					</span>
-				</span>'
-            . '<span class="yui-button yui-link-button" id="fc_cancfilter">
-					<span class="first-child">
-						<a href="#" onclick="courses_resetfilters();return false;">' . $lang->def('_FILTER_RESET') . '</a>
-					</span>
-				</span>'
-            . '</div>'
-
-            . Form::getHidden('inc_counter', 'inc_counter', $inc_counter)
-
-            . '</div>';
+            . Form::getHidden('inc_counter', 'inc_counter', $next)
+            . <<<HTML
+<script>
+(function () {
+  var C = $cfg;
+  var signs = {
+    num: [['<', 'is less than'], ['<=', 'is at most'], ['=', 'equals'], ['>=', 'is at least'], ['>', 'is more than']],
+    date: [['<', 'is before'], ['<=', 'is on or before'], ['=', 'is on'], ['>=', 'is on or after'], ['>', 'is after']]
+  };
+  var list = document.getElementById('courses_filter_list'), next = C.next;
+  function field(key) { for (var i = 0; i < C.fields.length; i++) { if (C.fields[i].key === key) { return C.fields[i]; } } return C.fields[0]; }
+  function opt(v, t, sel) { var o = document.createElement('option'); o.value = v; o.textContent = t; o.selected = !!sel; return o; }
+  function fillOperand(row, f, sign, value) {
+    var n = row.dataset.n, s = row.querySelector('.rb-cond-sign'), v = row.querySelector('.rb-cond-value');
+    s.innerHTML = '';
+    signs[f.date ? 'date' : 'num'].forEach(function (p) { s.appendChild(opt(p[0], p[1], p[0] === (sign || '>='))); });
+    var input = document.createElement('input');
+    input.className = 'rb-cond-value';
+    input.name = 'courses_filter[i' + n + '][value]';
+    input.required = true;
+    input.setAttribute('aria-label', 'Value');
+    if (f.date) { input.type = 'date'; } else { input.type = 'number'; input.step = 'any'; input.min = '0'; input.placeholder = '0'; }
+    input.value = value || '';
+    v.replaceWith(input);
+  }
+  function add(data) {
+    data = data || {};
+    var n = next++, f = field(data.option), row = document.createElement('div');
+    row.className = 'rb-cond'; row.dataset.n = n;
+    var sel = document.createElement('select');
+    sel.name = 'courses_filter[i' + n + '][option]'; sel.className = 'rb-cond-field'; sel.setAttribute('aria-label', 'Field');
+    C.fields.forEach(function (x) { sel.appendChild(opt(x.key, x.label, x.key === f.key)); });
+    var sign = document.createElement('select');
+    sign.name = 'courses_filter[i' + n + '][sign]'; sign.className = 'rb-cond-sign'; sign.setAttribute('aria-label', 'Comparison');
+    var rm = document.createElement('button');
+    rm.type = 'button'; rm.className = 'rl-icon is-danger'; rm.title = 'Remove condition'; rm.setAttribute('aria-label', 'Remove condition');
+    rm.innerHTML = '&times;';
+    rm.addEventListener('click', function () { row.remove(); sync(); });
+    row.appendChild(sel); row.appendChild(sign); row.appendChild(document.createElement('input')).className = 'rb-cond-value'; row.appendChild(rm);
+    fillOperand(row, f, data.sign, data.value);
+    sel.addEventListener('change', function () { fillOperand(row, field(sel.value)); });
+    list.appendChild(row);
+    document.getElementById('inc_counter').value = next;
+    sync();
+    return row;
+  }
+  function sync() {
+    var n = list.children.length;
+    document.getElementById('rb-cond-empty').hidden = n > 0;
+    document.getElementById('rb-cond-match').hidden = n < 2;
+    document.getElementById('rb-cond-clear').hidden = n === 0;
+  }
+  document.getElementById('rb-cond-add').addEventListener('click', function () { add().querySelector('.rb-cond-value').focus(); });
+  document.getElementById('rb-cond-clear').addEventListener('click', function () { list.innerHTML = ''; sync(); });
+  C.rows.forEach(add);
+  sync();
+})();
+</script>
+HTML;
         cout($box->get());
 
         //box for columns selection
@@ -823,7 +802,7 @@ class Report_User extends Report
             //** LUCA
             . Form::getOpenFieldset($lang->def('_PROGRESS'), 'fieldset_course_fields')
             . Form::getCheckBox($lang->def('_PERCENTAGE'), 'perc_lo', 'cols[]', '_TH_PERC_LO', $this->is_showed('_TH_PERC_LO'))
-            . Form::getCheckBox($lang->def('_GRAPHIC_REPORT'), 'perc_lo', 'cols[]', '_TH_PERC_LO_GRAPH', $this->is_showed('_TH_PERC_LO_GRAPH'))
+            . Form::getCheckBox(mb_convert_case(mb_substr($lang->def('_GRAPHIC_REPORT'), 0, 1), MB_CASE_UPPER) . mb_substr($lang->def('_GRAPHIC_REPORT'), 1), 'perc_lo', 'cols[]', '_TH_PERC_LO_GRAPH', $this->is_showed('_TH_PERC_LO_GRAPH'))
 
             . Form::getCloseFieldset();
 
@@ -1455,8 +1434,13 @@ class Report_User extends Report
                 break;
 
             case _FILTER_DATE:
-                $cmp1 = ($cmp1 != '' ? substr($cmp1, 0, 10) : 0);
-                $cmp2 = ($cmp2 != '' ? substr($cmp2, 0, 10) : 0);
+                // no date (not completed, never accessed...) is not before, on or after anything
+                $cmp1 = substr((string) $cmp1, 0, 10);
+                $cmp2 = substr((string) $cmp2, 0, 10);
+                if ($cmp1 === '' || $cmp1 === '0000-00-00' || $cmp2 === '') {
+                    return false;
+                }
+                break;
         }
 
         //make comparison
@@ -1700,14 +1684,15 @@ class Report_User extends Report
         }
 
         // Luca
+        $colspanLO = 0; // the columns under the "Progress" group
         if (in_array('_TH_PERC_LO', $cols)) {
             $th2[] = $lang->def('_PERCENTAGE');
-            isset($colspanLO) ? ++$colspanLO : 1;
+            ++$colspanLO;
         }
 
         if (in_array('_TH_PERC_LO_GRAPH', $cols)) {
-            $th2[] = $lang->def('_GRAPHIC_REPORT') . '&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;  ';
-            isset($colspanLO) ? ++$colspanLO : 1;
+            $th2[] = mb_convert_case(mb_substr($lang->def('_GRAPHIC_REPORT'), 0, 1), MB_CASE_UPPER) . mb_substr($lang->def('_GRAPHIC_REPORT'), 1);
+            ++$colspanLO;
         }
 
         //checkbox for mail
@@ -1726,7 +1711,9 @@ class Report_User extends Report
         }
 
         // Luca
-        $th1[] = ['colspan' => $colspanLO ?? null, 'value' => $lang->def('_PROGRESS')];
+        if ($colspanLO > 0) {
+            $th1[] = ['colspan' => $colspanLO, 'value' => $lang->def('_PROGRESS')];
+        }
 
         $buffer->openHeader();
         $buffer->addHeader($th1);
@@ -1766,9 +1753,8 @@ class Report_User extends Report
 
                     switch ($value['option']) {
                         case _COURSES_FILTER_SESSION_NUMBER:
-                            if (isset($session_list[$id_user . '_' . $id_course])) {
-                                $temp = $this->_check($session_list[$id_user . '_' . $id_course], $value['value'], $value['sign'], _FILTER_INTEGER);
-                            }
+                            // no session yet is 0 sessions
+                            $temp = $this->_check($session_list[$id_user . '_' . $id_course] ?? 0, $value['value'], $value['sign'], _FILTER_INTEGER);
                             break;
 
                         case _COURSES_FILTER_SCORE_INIT:
@@ -2090,14 +2076,13 @@ class Report_User extends Report
         if ($this->use_mail) {
             $mlang = Tangerine365Language::createInstance('report', 'framework');
             //$output .= Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1);
-            $output .= Form::openButtonSpace()
-                . Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1)
+            $output .= Form::getHidden('no_show_repdownload', 'no_show_repdownload', 1)
                 . Form::openButtonSpace()
-                . Form::getButton('send_mail', 'send_mail', $mlang->def('_SEND_MAIL'))
+                . Form::getButton('send_mail', 'send_mail', $mlang->def('_SEND_MAIL'), 'rb-btn rb-btn-primary')
                 //.'<button type="button" class="button" id="select_all" name="select_all" onclick="selectAll();">'.$mlang->def('_SELECT_ALL').'</button>'//.Form::getButton('select_all', 'select_all', $lang->def('_SELECT_ALL'))
                 //.'<button type="button" class="button" id="unselect_all" name="unselect_all" onclick="unselectAll();">'.$mlang->def('_UNSELECT_ALL').'</button>'//.Form::getButton('unselect_all', 'unselect_all', $lang->def('_UNSELECT_ALL'))
-                . Form::getButton('select_all', false, Lang::t('_SELECT_ALL', 'standard'), false, 'onclick="selectAll();"', true, false)
-                . Form::getButton('unselect_all', false, Lang::t('_UNSELECT_ALL', 'standard'), false, 'onclick="unselectAll();"', true, false)
+                . Form::getButton('select_all', false, Lang::t('_SELECT_ALL', 'standard'), 'rb-btn', 'onclick="selectAll();"', true, false)
+                . Form::getButton('unselect_all', false, Lang::t('_UNSELECT_ALL', 'standard'), 'rb-btn', 'onclick="unselectAll();"', true, false)
                 . Form::closeButtonSpace();
             //cout(Form::closeForm());
         }
@@ -3169,7 +3154,7 @@ class Report_User extends Report
             if (!isset($reportTempData['columns_filter'])) {
                 $reportTempData['columns_filter'] = [
                     //'org_chart_subdivision' 	=> (isset($_POST['org_chart_subdivision']) ? 1 : 0),
-                    'all_courses' => false,
+                    'all_courses' => true,
                     'selected_courses' => $selector->getSelection(),
                     'lo_types' => [],
                     'lo_milestones' => [],
@@ -3477,12 +3462,12 @@ class Report_User extends Report
         }
 
         $temptypes = [];
-        foreach ($types as $val) {
+        foreach ((array) $types as $val) {
             $temptypes[] = "'" . $val . "'";
         }
 
         $tempmilestones = [];
-        foreach ($milestones as $val) {
+        foreach ((array) $milestones as $val) {
             switch ($val) {
                 case _MILESTONE_NONE:
                     $tempmilestones[] = "''";
@@ -3761,8 +3746,9 @@ class Report_User extends Report
 
                         break;
                     case 'lo_milestone':
-                        if (in_array($val['key'], $showed)) {
-                            $temp[] = $row['milestone'];
+                        // always in the header (not a column to tick), so always in the row
+                        if (!$val['select'] || in_array($val['key'], $showed)) {
+                            $temp[] = ($row['milestone'] ?? '') === '' || $row['milestone'] === '-' ? '' : ucfirst($row['milestone']);
                         }
 
                         break;
@@ -3816,12 +3802,15 @@ class Report_User extends Report
 
                         break;
                     case 'lo_total_time':
+                        if (!in_array($val['key'], $showed)) {
+                            break;
+                        }
                         switch ($row['objectType']) {
                             case 'scormorg':
-                                $temp[] = $total_time_arr['scorm'][$row['idOrg']][$row['user_st']];
+                                $temp[] = $total_time_arr['scorm'][$row['idOrg']][$row['user_st']] ?? '00:00:00';
                                 break;
                             case 'test':
-                                $temp[] = $total_time_arr['test'][$row['idOrg']][$row['user_st']];
+                                $temp[] = $total_time_arr['test'][$row['idOrg']][$row['user_st']] ?? '00:00:00';
                                 break;
                             default:
                                 $temp[] = '00:00:00';
@@ -3882,7 +3871,7 @@ class Report_User extends Report
         if (!isset($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
                 'comm_selection' => [],
-                'all_communications' => false,
+                'all_communications' => true,
                 'comm_start_date' => '',
                 'comm_end_date' => '',
             ];
@@ -4062,7 +4051,7 @@ class Report_User extends Report
             ];
         }
 
-        $buffer = new ReportTablePrinter();
+        $buffer = new ReportTablePrinter($type);
         $buffer->openTable('', '');
 
         $buffer->openHeader();
@@ -4148,7 +4137,7 @@ class Report_User extends Report
         if (!isset($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
                 'comp_selection' => [],
-                'all_games' => false,
+                'all_games' => true,
                 'comp_start_date' => '',
                 'comp_end_date' => '',
             ];
@@ -4331,7 +4320,7 @@ class Report_User extends Report
             ];
         }
 
-        $buffer = new ReportTablePrinter();
+        $buffer = new ReportTablePrinter($type);
         $buffer->openTable('', '');
 
         $buffer->openHeader();
@@ -4460,7 +4449,7 @@ class Report_User extends Report
             if (!isset($reportTempData['columns_filter'])) {
                 $reportTempData['columns_filter'] = [
                     //'org_chart_subdivision' 	=> (isset($_POST['org_chart_subdivision']) ? 1 : 0),
-                    'all_courses' => false,
+                    'all_courses' => true,
                     'selected_courses' => $selector->getSelection(),
                     'showed_columns' => [],
                     'custom_fields' => $custom,
@@ -4719,12 +4708,12 @@ class Report_User extends Report
         }
 
         $temptypes = [];
-        foreach ($types as $val) {
+        foreach ((array) $types as $val) {
             $temptypes[] = "'" . $val . "'";
         }
 
         $tempmilestones = [];
-        foreach ($milestones as $val) {
+        foreach ((array) $milestones as $val) {
             switch ($val) {
                 case _MILESTONE_NONE:
                     $tempmilestones[] = "''";
@@ -4854,7 +4843,7 @@ class Report_User extends Report
             if ($color_id % 2 == 0) {
                 $color = '#FFF';
             }
-            $score_arr['test'][$row['idOrg']][$row['idUser']] .= "<div style='display:inline-block; background-color: " . $color . "; height: 16px;'>" . ($row['score'] + $row['bonus_score']) . '</div> ';
+            $score_arr['test'][$row['idOrg']][$row['idUser']] = ($score_arr['test'][$row['idOrg']][$row['idUser']] ?? '') . "<div style='display:inline-block; background-color: " . $color . "; height: 16px;'>" . ($row['score'] + $row['bonus_score']) . '</div> ';
             ++$color_id;
         }
 

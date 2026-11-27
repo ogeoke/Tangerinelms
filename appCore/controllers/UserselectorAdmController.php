@@ -146,6 +146,18 @@ class UserselectorAdmController extends AdmController
                     . '<p class="og-loedit__intro">Choose the users and groups who can open this learning object, then save.</p>';
             }
         }
+        // the report builder: the selector is its second step
+        if ($instanceValue === 'reportuser') {
+            require_once _lms_ . '/admin/modules/report/report_ui.php';
+            $reportData = (array) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('report_tempdata');
+            $isEdit = strpos((string) $instanceId, '_') !== false;
+            $backUrl = $isEdit
+                ? 'index.php?modname=report&amp;op=modify_name&amp;modid=' . (int) explode('_', (string) $instanceId)[1]
+                : 'index.php?modname=report&amp;op=report_category';
+            $ogHeader = report_ui_header(report_ui_step_title($reportData), 2, 'Choose who the report should include.', $isEdit, [
+                ['label' => 'Back', 'url' => $backUrl, 'class' => 'rb-btn', 'icon' => '<i data-lucide="arrow-left"></i>'],
+            ]);
+        }
         // 1Gov: the selector's breadcrumb leads back through the pages that opened it, named as those pages name themselves
         if (useNewUi() && $ogHeader === '') {
             $title = Lang::t('_MULTIUSERSELECTOR_TITLE', 'standard');

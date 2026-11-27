@@ -159,8 +159,8 @@ class Report_Courses extends Report
             Form::getHidden('update_tempdata', 'update_tempdata', 1) .
             Form::openButtonSpace() .
             //Form::getBreakRow().
-            Form::getButton('ok_filter', 'import_filter', $lang->def('_NEXT')) .
-            Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO')) .
+            Form::getButton('ok_filter', 'import_filter', $lang->def('_NEXT'), 'rb-btn rb-btn-primary') .
+            Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'), 'rb-btn') .
             Form::closeButtonSpace() .
             Form::closeForm(), 'content');
     }
@@ -400,9 +400,9 @@ class Report_Courses extends Report
                 cout(Form::openButtonSpace()
                     . Form::getBreakRow()
                     //. Form::getButton('pre_filter', 'pre_filter', $lang->def('_SHOW_NOSAVE', 'report'))
-                    . Form::getButton('ok_filter', 'import_filter', 'Save and Generate')
+                    . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'), 'rb-btn')
+                    . Form::getButton('ok_filter', 'import_filter', 'Save and generate report', 'rb-btn rb-btn-primary')
                     //. Form::getButton('show_filter', 'show_filter', $lang->def('_SAVE_SHOW'))
-                    . Form::getButton('undo_filter', 'undo_filter', $lang->def('_UNDO'), 'forma-button forma-button-v1')
                     . Form::closeButtonSpace()
                     . Form::closeForm(), 'content');
                 cout('</div>', 'content'); //stdblock div

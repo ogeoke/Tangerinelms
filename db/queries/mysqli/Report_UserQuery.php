@@ -54,10 +54,8 @@ class Report_UserQuery
                 . ' FROM   %lms_courseuser AS cu
                 JOIN %lms_course AS c ON cu.idCourse = c.idCourse
                 JOIN %adm_user as u ON  cu.idUser = u.idst '
-                . ' LEFT JOIN %lms_course_date AS d
-                ON d.id_course = cu.idCourse
-                JOIN %lms_course_date_user AS du ON d.id_date = du.id_date '
-                . ' ON du.id_user = cu.idUser '
+                . ' LEFT JOIN (%lms_course_date AS d JOIN %lms_course_date_user AS du ON d.id_date = du.id_date) '
+                . ' ON (d.id_course = cu.idCourse AND du.id_user = cu.idUser) '
                 . ' WHERE ' . $query_show_suspended . ' '
                 . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
                 . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')

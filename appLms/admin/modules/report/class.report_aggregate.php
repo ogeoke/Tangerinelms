@@ -83,8 +83,8 @@ class Report_Aggregate extends Report
                     . '<div class="nofloat"></div>';
 
                 $out .= Form::openButtonSpace();
-                $out .= Form::getButton('ok_selection', 'ok_selection', $this->lang->def('_CONFIRM'));
-                $out .= Form::getButton('undo', 'undo', $this->lang->def('_UNDO'));
+                $out .= Form::getButton('ok_selection', 'ok_selection', $this->lang->def('_CONFIRM'), 'rb-btn rb-btn-primary');
+                $out .= Form::getButton('undo', 'undo', $this->lang->def('_UNDO'), 'rb-btn');
                 $out .= Form::closeButtonSpace();
                 $out .= Form::getHidden('step', 'step', 'sel_data');
 
@@ -462,9 +462,9 @@ class Report_Aggregate extends Report
                     } else {
                         $temp = explode('_', $row['groupid']); //echo '<div>'.print_r($temp,true).'</div>';
                         if ($temp[0] == '/oc') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         } elseif ($temp[0] == '/ocd') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         }
                     }
                 }
@@ -949,7 +949,7 @@ class Report_Aggregate extends Report
         $tree->init();
 
         if (isset($_POST['update_tempdata'])) {
-            $reportTempData['columns_filter']['selected_categories'] = isset($_POST['course_categories_selector_input']) ? explode(',', $_POST['course_categories_selector_input']) : [];
+            $reportTempData['columns_filter']['selected_categories'] = isset($_POST['course_categories_selector_input']) ? array_values(array_filter(explode(',', $_POST['course_categories_selector_input']), 'strlen')) : [];
             $reportTempData['columns_filter']['showed_columns'] = [];
         } else {
             if (isset($reportTempData['columns_filter']['selected_categories']) && count($reportTempData['columns_filter']['selected_categories']) > 0) {
@@ -1016,7 +1016,14 @@ class Report_Aggregate extends Report
         $sel_type = $reportTempData['rows_filter']['selection_type'];
         $selection = $reportTempData['rows_filter']['selection'];
 
-        $categories = $reportTempData['columns_filter']['selected_categories'];
+        $categories = array_values(array_filter((array) $reportTempData['columns_filter']['selected_categories'], 'strlen'));
+        if (!$categories) {
+            // nothing picked: every top-level category, with its sub-categories
+            $res = sql_query('SELECT idCategory FROM %lms_category WHERE lev = 1 ORDER BY path');
+            while ($res && ([$idCategory] = sql_fetch_row($res))) {
+                $categories[] = 'd' . (int) $idCategory;
+            }
+        }
 
         if (!$sel_all && count($selection) <= 0) {
             cout('<p>' . $this->lang->def('_EMPTY_SELECTION') . '</p>');
@@ -1251,9 +1258,9 @@ class Report_Aggregate extends Report
                     } else {
                         $temp = explode('_', $row['groupid']); //echo '<div>'.print_r($temp,true).'</div>';
                         if ($temp[0] == '/oc') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         } elseif ($temp[0] == '/ocd') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         }
                     }
                 }
@@ -1293,7 +1300,8 @@ class Report_Aggregate extends Report
                     $query = 'SELECT gm.idst as idGroup, cu.idUser, cat.idCategory, c.idCourse, c.code, cu.status '
                         . ' FROM ' . $lms . '_course as c JOIN ' . $lms . '_category as cat JOIN ' . $lms . '_courseuser as cu JOIN ' . $fw . '_group_members as gm '
                         . ' ON (c.idCourse=cu.idCourse AND c.idCategory=cat.idCategory AND cu.idUser=gm.idstMember) '
-                        . ' WHERE ' . ($sel_all ? ' 1 ' : ' gm.idst IN (' . implode(',', $subgroups_list) . ') ') //idst of the groups
+                        // only the chosen groups and their sub-groups: a user counts once per chosen group, not once per membership
+                        . ' WHERE ' . ($subgroups_list ? ' gm.idst IN (' . implode(',', array_map('intval', $subgroups_list)) . ') ' : ' 1 ')
                         . $condition
                         . ($user_courses != false ? " AND c.idCourse IN ( '" . implode("','", $user_courses) . "' ) " : '');
 
@@ -1302,6 +1310,9 @@ class Report_Aggregate extends Report
                     $total_1 = 0;
                     $total_2 = 0;
                     while ($row = sql_fetch_assoc($res)) {
+                        if (!isset($solved_groups[$row['idGroup']])) {
+                            continue;
+                        }
                         $id_group = $solved_groups[$row['idGroup']];
 
                         if (!isset($temp[$id_group])) {
@@ -1651,9 +1662,9 @@ class Report_Aggregate extends Report
                     } else {
                         $temp = explode('_', $row['groupid']); //echo '<div>'.print_r($temp,true).'</div>';
                         if ($temp[0] == '/oc') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         } elseif ($temp[0] == '/ocd') {
-                            $labels[$row['idst']] = ($temp[1] != 0 ? $orgchart_labels[$temp[1]] : '');
+                            $labels[$row['idst']] = ($temp[1] != 0 ? ($orgchart_labels[$temp[1]] ?? '') : 'All users');
                         }
                     }
                 }
@@ -1803,7 +1814,7 @@ class Report_Aggregate extends Report
         if (!isset($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
                 'comm_selection' => [],
-                'all_communications' => false,
+                'all_communications' => true,
                 'comm_start_date' => '',
                 'comm_end_date' => '',
             ];
@@ -2071,7 +2082,7 @@ class Report_Aggregate extends Report
             Lang::t('_PERCENTAGE', 'report'),
         ];
 
-        $buffer = new ReportTablePrinter();
+        $buffer = new ReportTablePrinter($type);
         $buffer->openTable('', '');
 
         $buffer->openHeader();
@@ -2145,7 +2156,7 @@ class Report_Aggregate extends Report
         if (!isset($reportTempData['columns_filter'])) {
             $reportTempData['columns_filter'] = [
                 'comp_selection' => [],
-                'all_games' => false,
+                'all_games' => true,
                 'comp_start_date' => '',
                 'comp_end_date' => '',
             ];
@@ -2416,7 +2427,7 @@ class Report_Aggregate extends Report
             Lang::t('_GAMES_AVG_NUM_ATTEMPTS', 'report'),
         ];
 
-        $buffer = new ReportTablePrinter();
+        $buffer = new ReportTablePrinter($type);
         $buffer->openTable('', '');
 
         $buffer->openHeader();

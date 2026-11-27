@@ -1,9 +1,12 @@
 {# Statistics of the questions of a test: for each question, the share of the learners who gave each answer. A tick marks the right answer. #}
 <div class="gb-sub">
-  <div class="gb-head">
-    <p class="gb-crumb"><a href="index.php?r=lms/coursereport/coursereport">{{ Lang_translate('_COURSEREPORT', 'menu_course') }}</a> &gt; <span>Questions of the test</span></p>
-    <h1 class="gb-title">{{ data.title }}</h1>
-    <p class="gb-lead">For each question: how many learners gave each answer. The answer with a tick is the right one.</p>
+  <div class="gb-head gb-head--actions">
+    <div>
+      <p class="gb-crumb"><a href="index.php?r=lms/coursereport/coursereport">{{ Lang_translate('_COURSEREPORT', 'menu_course') }}</a> &gt; <span>Questions of the test</span></p>
+      <h1 class="gb-title">{{ data.title }}</h1>
+      <p class="gb-lead">For each question: how many learners gave each answer. The answer with a tick is the right one.</p>
+    </div>
+    <a class="btn btn-default gb-back" href="index.php?r=lms/coursereport/coursereport"><i data-lucide="arrow-left" aria-hidden="true"></i> {{ Lang_translate('_COURSEREPORT', 'menu_course') }}</a>
   </div>
 
   {% for question in data['questions'] %}

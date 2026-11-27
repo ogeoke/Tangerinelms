@@ -890,10 +890,31 @@ table.table-bordered.dataTable tbody td {
 
 .gb-title {
     margin: 0 0 6px;
-    font-size: 32px;
-    line-height: 1.15;
+    font-size: 1.25rem; /* the size of the other page headers of the course area, not a 32px red banner */
+    line-height: 1.3;
     font-weight: 600;
-    color: var(--theme-primary-text, var(--color-primary));
+    color: var(--og-foreground, #1f2937);
+}
+
+/* a sub-page header with its way back on the right */
+.gb-head--actions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.gb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.gb-back svg {
+    width: 16px;
+    height: 16px;
 }
 
 .gb-sub .gb-lead {
@@ -1087,4 +1108,100 @@ table.table-bordered.dataTable tbody td {
 
 .gb-message.is-error {
     background: #b42318;
+}
+
+/* grade book: edit a test (testvote) and review an attempt (testreview), new UI */
+.gb-edit .gb-edit__card {
+    margin-bottom: 16px;
+}
+
+.gb-edit .gb-edit__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px 20px;
+    padding: 16px 20px 20px;
+}
+
+.gb-edit .gb-edit__fields .form_line_l,
+.gb-edit .gb-edit__fields .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    float: none;
+    width: auto;
+}
+
+.gb-edit .gb-edit__fields .label_effect,
+.gb-edit .gb-edit__fields label {
+    float: none;
+    width: auto;
+    margin: 0;
+    font-weight: 600;
+    text-align: left;
+}
+
+.gb-edit .gb-edit__fields input[type="text"],
+.gb-edit .gb-edit__fields select {
+    width: 100%;
+    max-width: none;
+}
+
+.gb-edit table {
+    margin: 0;
+}
+
+.gb-edit td,
+.gb-edit th {
+    vertical-align: middle;
+}
+
+.gb-edit .gb-edit__answers,
+.gb-edit .gb-edit__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.gb-edit .gb-edit__answers svg,
+.gb-edit .gb-edit__reset svg {
+    width: 14px;
+    height: 14px;
+}
+
+.gb-edit .gb-edit__reset {
+    color: #b42318;
+}
+
+.gb-edit .gb-edit__actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 4px 0 16px;
+}
+
+button.gb-del.ico-only {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #b42318;
+    cursor: pointer;
+}
+
+.gb-del svg {
+    width: 16px;
+    height: 16px;
+}
+
+.btn.gb-del {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #b42318;
+}
+
+.gb-edit .gb-review {
+    padding: 16px 20px;
 }

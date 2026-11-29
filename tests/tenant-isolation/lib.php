@@ -102,6 +102,13 @@ final class TiBrowser
 {
     private array $cookies = [];
     public string $name;
+    /** host:port:ip entries for CURLOPT_RESOLVE, to reach a tenant's own address (subdomain) without a DNS entry */
+    public array $resolve = [];
+
+    public function cookie(string $name): ?string
+    {
+        return $this->cookies[$name] ?? null;
+    }
 
     public function __construct(string $name)
     {
@@ -132,6 +139,9 @@ final class TiBrowser
                     return strlen($line);
                 },
             ]);
+            if ($this->resolve) {
+                curl_setopt($ch, CURLOPT_RESOLVE, $this->resolve);
+            }
             if ($this->cookies) {
                 $pairs = [];
                 foreach ($this->cookies as $k => $v) {
@@ -207,9 +217,10 @@ final class TiBrowser
      * $org is what a person types in "Organization Domain / Organization ID": the tenant's domain or its number (orgId).
      * The LMS locks sign-ins from one address after a few failures (core_rate_limit); a wrong test setup can trigger it.
      */
-    public function login(string $username, string $password, string $org = ''): bool
+    public function login(string $username, string $password, string $org = '', string $base = ''): bool
     {
-        $page = $this->get('index.php');
+        $base = $base !== '' ? rtrim($base, '/') . '/' : '';
+        $page = $this->get($base . 'index.php');
         $token = self::token($page['body']);
         if (!$token) {
             return false;
@@ -227,14 +238,32 @@ final class TiBrowser
         if ($org !== '') {
             $fields['org_code'] = $org;
         }
-        $this->post('index.php?r=adm/homepage/login&plugin=Tangerine365Auth', $fields);
+        $this->post($base . 'index.php?r=adm/homepage/login&plugin=Tangerine365Auth', $fields);
+        $this->acceptPrivacyPolicy($base);
 
-        return $this->isSignedIn();
+        return $this->isSignedIn($base);
     }
 
-    public function isSignedIn(): bool
+    /**
+     * A new user must accept the privacy policy once; until then every LMS page shows the policy form instead of
+     * its content (lms/precompile). The test accepts it, as the person would.
+     */
+    public function acceptPrivacyPolicy(string $base = ''): void
     {
-        $r = $this->get('appLms/index.php?r=lms/mycourses/show');
+        $page = $this->get($base . 'appLms/index.php?r=lms/mycourses/show');
+        if (strpos($page['body'], 'precompile_form') === false) {
+            return;
+        }
+        $fields = ['authentic_request' => self::token($page['body']) ?? '', 'accept_policy' => '1', 'save' => '1'];
+        if (preg_match('/name="policy_id"[^>]*value="([^"]*)"/', $page['body'], $m) || preg_match('/value="([^"]*)"[^>]*name="policy_id"/', $page['body'], $m)) {
+            $fields['policy_id'] = $m[1];
+        }
+        $this->post($base . 'appLms/index.php?r=precompile/set', $fields);
+    }
+
+    public function isSignedIn(string $base = ''): bool
+    {
+        $r = $this->get($base . 'appLms/index.php?r=lms/mycourses/show');
 
         return $r['status'] === 200 && strpos($r['url'], 'login_redirect') === false && strpos($r['body'], 'id="login_userid"') === false;
     }

@@ -41,6 +41,9 @@ try {
             throw new Exception('Creating tenant ' . $label . ' failed: ' . ($res['error'] ?? json_encode($res)));
         }
         $orgId = (int) $res['data']['orgId'];
+        // a client that signs up gets the trial plan (the API path skips it): the plan decides which plugins the client has
+        require_once _adm_ . '/models/MultitenancyAdm.php';
+        (new MultitenancyAdm())->applyTrial($orgId);
         $orgCode = (string) ti_one('SELECT orgCode FROM core_domain_configs WHERE orgId = ' . $orgId);
         $adminIdst = (int) ti_one('SELECT admin_idst FROM core_domain_configs WHERE orgId = ' . $orgId);
 
@@ -64,8 +67,8 @@ try {
 
         // a course of this tenant, with the learner enrolled
         $code = strtoupper(TI_PREFIX . $key);
-        ti_db()->query("INSERT INTO learning_course (idCategory, code, name, description, status, course_type, create_date, can_subscribe, subscribe_method, tenant_id)
-            VALUES (0, '$code', 'zz Tenant $label secret course', 'Only tenant $label may see this', 2, 'elearning', NOW(), 1, 2, $orgId)");
+        ti_db()->query("INSERT INTO learning_course (idCategory, code, name, description, status, course_type, create_date, can_subscribe, subscribe_method, selling, tenant_id)
+            VALUES (0, '$code', 'zz Tenant $label secret course', 'Only tenant $label may see this', 2, 'elearning', NOW(), 1, 2, 0, $orgId)");
         $courseId = (int) ti_db()->insert_id;
         ti_db()->query("INSERT INTO learning_courseuser (idUser, idCourse, edition_id, level, status, waiting, date_inscr, tenant_id)
             VALUES ({$users['learner']['idst']}, $courseId, 0, 3, 0, 0, NOW(), $orgId)");
@@ -79,6 +82,52 @@ try {
         ti_db()->query("INSERT INTO core_admin_course (idst_user, type_of_entry, id_entry) VALUES ($adminIdst, 'course', $courseId)");
         ti_db()->query("INSERT INTO core_admin_tree (idst, idstAdmin) VALUES ('$groupIdst', '$adminIdst')");
 
+        // TEST WORKAROUND, not a fix: on the LMS admin pages the course screens ask for /lms/course/public/course/<right>
+        // (appLms/lib/lib.permission.php) instead of /lms/admin/course/<right>, which only the top Super Administrator
+        // passes. Without these roles a tenant admin cannot open, copy or delete even its own course, so the course
+        // tests would prove nothing. The roles are given to the two test admins only; cleanup.php removes them.
+        foreach (['view', 'add', 'mod', 'del', 'subscribe', 'moderate'] as $right) {
+            $roleid = '/lms/course/public/course/' . $right;
+            $roleIdst = (int) ti_one("SELECT idst FROM core_role WHERE roleid = '$roleid'");
+            if (!$roleIdst) {
+                ti_db()->query('INSERT INTO core_st () VALUES ()');
+                $roleIdst = (int) ti_db()->insert_id;
+                ti_db()->query("INSERT INTO core_role (idst, roleid, description) VALUES ($roleIdst, '$roleid', '" . TI_PREFIX . " workaround')");
+            }
+            ti_db()->query("INSERT INTO core_role_members (idst, idstMember) VALUES ($roleIdst, $adminIdst)");
+        }
+
+        // more records of this tenant, each with a name that says whose it is (the tests look for these names)
+        $db = ti_db();
+        $db->query("INSERT INTO dashboard_layouts (name, caption, status, `default`, tenant_id) VALUES ('" . TI_PREFIX . "_{$key}_layout', 'zz Tenant $label dashboard', 'draft', 0, $orgId)");
+        $layoutId = (int) $db->insert_id;
+        $db->query("INSERT INTO dashboard_layouts (name, caption, status, `default`, tenant_id) VALUES ('" . TI_PREFIX . "_{$key}_spare', 'zz Tenant $label spare dashboard', 'draft', 0, $orgId)");
+        $spareLayoutId = (int) $db->insert_id;
+        $db->query("INSERT INTO learning_certificate (code, name, description, base_language, cert_structure, orientation, bgimage, meta, user_release, tenant_id)
+            VALUES ('ZZTT$label', 'zz Tenant $label certificate', 'Only tenant $label may see this', 'english', '<p>zz Tenant $label certificate text</p>', 'P', '', 0, 1, $orgId)");
+        $certId = (int) $db->insert_id;
+        $reportType = (int) ti_one("SELECT id_report FROM learning_report WHERE class_name = 'Report_User' AND enabled = 1 LIMIT 1");
+        $filterData = (string) ti_one("SELECT filter_data FROM learning_report_filter WHERE id_report = $reportType AND filter_data <> '' ORDER BY id_filter DESC LIMIT 1");
+        $db->query("INSERT INTO learning_report_filter (id_report, author, creation_date, filter_name, filter_data, is_public, views, tenant_id)
+            VALUES ($reportType, $adminIdst, NOW(), 'zz Tenant $label report', '" . $db->real_escape_string($filterData) . "', 0, 0, $orgId)");
+        $reportId = (int) $db->insert_id;
+        // a message from the admin to the learner, with an attachment in the message folder
+        $attach = 'zz_tt_' . $key . '_secret.txt';
+        $dir = _files_ . '/appLms/' . \Tangerine365\lib\Get::sett('pathmessage');
+        file_put_contents(rtrim($dir, '/') . '/' . $attach, "zz Tenant $label attachment: only tenant $label may read this\n");
+        $db->query("INSERT INTO core_message (idCourse, sender, posted, title, textof, attach, priority, tenant_id)
+            VALUES (0, $adminIdst, NOW(), 'zz Tenant $label message', 'zz Tenant $label message text', '$attach', 3, $orgId)");
+        $messageId = (int) $db->insert_id;
+        $db->query("INSERT INTO core_message_user (idMessage, idUser, idCourse, `read`, deleted) VALUES ($messageId, {$users['learner']['idst']}, 0, 0, 0)");
+        $db->query("INSERT INTO knowledge_chat_conversations (user_id, course_id, tenant_id, title, title_is_custom, created_at, updated_at)
+            VALUES ({$users['learner']['idst']}, NULL, $orgId, 'zz Tenant $label conversation', 1, NOW(), NOW())");
+        $conversationId = (int) $db->insert_id;
+        // the course in the tenant's own catalogue, so its learners see it there
+        $catalogueId = (int) ti_one('SELECT catalogueId FROM core_domain_configs WHERE orgId = ' . $orgId);
+        if ($catalogueId) {
+            $db->query("INSERT INTO learning_catalogue_entry (idCatalogue, idEntry, type_of_entry) VALUES ($catalogueId, $courseId, 'course')");
+        }
+
         $fixture['tenants'][$key] = [
             'label' => $label,
             'orgId' => $orgId,
@@ -88,6 +137,14 @@ try {
             'victim' => $users['victim'],
             'course' => $courseId,
             'group' => $groupIdst,
+            'layout' => $layoutId,
+            'spare_layout' => $spareLayoutId,
+            'certificate' => $certId,
+            'report' => $reportId,
+            'message' => $messageId,
+            'attachment' => $attach,
+            'conversation' => $conversationId,
+            'catalogue' => $catalogueId,
         ];
         echo "Tenant $label created: orgId $orgId, code $orgCode, admin idst $adminIdst, course $courseId, group $groupIdst\n";
     }

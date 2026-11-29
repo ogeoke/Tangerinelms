@@ -7,6 +7,26 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-29 — Tenant isolation tests completed: 39 tests, 18 blocked, 10 leaks, 11 no access; full report
+
+**What.** The client data-separation tests in `tests/tenant-isolation/` were extended from 11 to 39 and all give a definite answer. Full report with method, tools, every result, the leaks in detail and what was not tested: `Docs/TENANT-ISOLATION-TEST-REPORT.md`. On the owner's instruction nothing was fixed.
+- **Leaks (10):** sign-in link for another client's admin through the API (`user/generate-sso`, signs in as that admin); rename, add and delete another client's org-chart nodes; open and delete another client's certificate; download another client's message attachment and pull its text into a forward; sign in on another client's web address; use one client's session on another client's address.
+- **Blocked (18):** users, groups, courses, enrolments, self-enrolment, forged tenant cookie, user lists, saved reports, settings saving, catalogue, reading messages, a plugin outside the client's plan.
+- **No access (11):** dashboards, e-mail templates and AI chat administration refuse client admins even on their own records.
+- **Other findings:** client admins cannot manage courses at all (the LMS course screens ask for `/lms/course/public/course/*` instead of `/lms/admin/course/*`); a plugin outside the client's plan answers with a server error and stays in the menu; SQL injection in the dashboard inline edit (code reading); scheduler address open without sign-in (code reading, not run).
+
+**Where.** `tests/tenant-isolation/` (`run_more.php`, `run_subdomain.php` new; `lib.php`, `setup.php`, `run.php`, `cleanup.php`, `README.md` changed), `Docs/TENANT-ISOLATION-TEST-REPORT.md` (new).
+
+**Database.** None in the code. A run adds two invented clients with their records; `cleanup.php` removes them (checked: nothing left). During a run the test admins get extra course rights, the clients a trial plan and for a moment the `tenant_unmanaged` flag; all removed.
+
+**Audit log.** None added. The LMS writes its own events while the tests run (client created and deleted, users suspended, passwords reset, certificates and nodes deleted), all on the invented clients.
+
+**Texts.** None.
+
+**Go-live.** Nothing to deploy. Run only against a local or test site. While running, `.env` has `APP_INSTANCE=cloud` and, for two tests, `USE_SINGLE_DOMAIN=false` and `APP_ENV=production`; the old values are put back, also after a crash (checked after every run).
+
+**Tested.** Three complete runs from a clean start with the same results; `.env` unchanged afterwards; nothing of the test clients left in the database or the message folder. **Not tested:** see section 8 of the report (main-site sub-admins, issued certificates, learning objects, forums, other plugins, most of the API, SQL Server, load, security scanning, phones and browsers).
+
 ## 2026-11-29 — Tenant isolation tests: two invented clients try to reach each other's data
 
 **What.** A test kit in `tests/tenant-isolation/`. It creates two invented clients (tenants) with the LMS's own code, then signs in as client A's admin and learner through the real web pages and tries to read or change client B's records by id. Each test first does the same action on A's own record (the control), so "blocked" means the client boundary held, not that the admin lacks the right. First results on the local site, with the code of today's master:

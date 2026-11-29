@@ -18,6 +18,25 @@ try {
     // first, while the test users still exist: the links of the test admins to their course and group (setup.php)
     ti_db()->query("DELETE FROM core_admin_course WHERE idst_user IN (SELECT idst FROM core_user WHERE userid LIKE '%" . TI_PREFIX . "%')");
     ti_db()->query("DELETE FROM core_admin_tree WHERE idstAdmin IN (SELECT idst FROM core_user WHERE userid LIKE '%" . TI_PREFIX . "%')");
+    // the course roles given to the test admins as a workaround (setup.php), and the roles setup.php had to create
+    ti_db()->query("DELETE FROM core_role_members WHERE idstMember IN (SELECT idst FROM core_user WHERE userid LIKE '%" . TI_PREFIX . "%')");
+    ti_db()->query("DELETE FROM core_role WHERE description = '" . TI_PREFIX . " workaround'");
+
+    // the records setup.php made for the tests that the tenant deletion may not remove (found by their names)
+    $tenantList = "SELECT orgId FROM core_domain_configs WHERE domain LIKE '" . TI_PREFIX . "%'";
+    ti_db()->query("DELETE FROM dashboard_permission WHERE id_dashboard IN (SELECT id FROM (SELECT id FROM dashboard_layouts WHERE name LIKE '" . TI_PREFIX . "%') x)");
+    ti_db()->query("DELETE FROM dashboard_layouts WHERE name LIKE '" . TI_PREFIX . "%' OR name LIKE 'zzcopy_%'");
+    ti_db()->query("DELETE FROM learning_certificate WHERE code LIKE 'ZZTT%'");
+    ti_db()->query("DELETE FROM core_setting WHERE param_name = 'tenant_unmanaged' AND extra_info = '" . TI_PREFIX . "'");
+    ti_db()->query("DELETE FROM core_tenant_subscriptions WHERE tenant_id IN (SELECT orgId FROM core_domain_configs WHERE domain LIKE '" . TI_PREFIX . "%')");
+    ti_db()->query("DELETE FROM learning_report_filter WHERE filter_name LIKE 'zz Tenant %'");
+    ti_db()->query("DELETE FROM core_message_user WHERE idMessage IN (SELECT idMessage FROM core_message WHERE title LIKE 'zz Tenant %')");
+    ti_db()->query("DELETE FROM core_message WHERE title LIKE 'zz Tenant %'");
+    ti_db()->query("DELETE FROM knowledge_chat_conversations WHERE title LIKE 'zz Tenant %'");
+    ti_db()->query("DELETE FROM learning_catalogue_entry WHERE idEntry IN (SELECT idCourse FROM learning_course WHERE code LIKE '" . strtoupper(TI_PREFIX) . "%') AND type_of_entry = 'course'");
+    foreach (glob(TI_ROOT . '/files/appLms/*/zz_tt_*_secret.txt') ?: [] as $file) {
+        unlink($file);
+    }
 
     $orgIds = [];
     $r = ti_db()->query("SELECT orgId FROM core_domain_configs WHERE domain LIKE '" . TI_PREFIX . "%'");

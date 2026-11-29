@@ -28,19 +28,15 @@ holds `fixture.json` with the generated test passwords.
 
 ## Tests
 
-| Id | Who | What is tried on client B |
-|---|---|---|
-| R1 | admin of A | open B's course in the course editor |
-| R2 | admin of A | list the members of B's group |
-| R3 | learner of A | switch to B with a forged `tenant_data` cookie |
-| W8 | learner of A | enrol in B's course |
-| W1 | admin of A | suspend B's user (bulk action) |
-| W2 | admin of A | reset the password of B's user (bulk action) |
-| W3 | admin of A | rename B's group |
-| W4 | admin of A | remove B's learner from B's course |
-| W5 | admin of A | copy B's course |
-| W6 | admin of A | delete B's course |
-| W7 | admin of A | delete B's group |
+39 tests in `run.php` (users, groups, courses, enrolments, cookie), `run_more.php` (user lists, org chart, dashboards,
+reports, certificates, e-mail templates, AI chat, settings, catalogue, messages, API sign-in links, plugins outside the plan)
+and `run_subdomain.php` (sign-in on a client's own web address). The full list, the results of 29 Nov 2026 and what was
+not tested: `Docs/TENANT-ISOLATION-TEST-REPORT.md`.
 
-Not covered yet (see `Docs/MULTITENANCY-AUDIT.md`): org chart nodes, dashboard layouts, reports, certificates, mail
-templates, messages, the REST API and SSO tokens, the scheduler URL, subdomain sign-in, plugins.
+Verdicts: BLOCKED (good), LEAK, NO ACCESS (client admins may not use the screen at all, HTTP 403 on their own record),
+UNCLEAR (the control failed).
+
+Test-only adjustments (no LMS code is changed): the two test admins get the wrongly named course rights the LMS course
+screens ask for (`/lms/course/public/course/*`, see the report, 6.1); for the AI-chat tests both clients get the LMS's own
+`tenant_unmanaged` flag for the duration of those tests; `run_subdomain.php` sets `USE_SINGLE_DOMAIN=false` and
+`APP_ENV=production` in `.env` for those tests only and puts them back.

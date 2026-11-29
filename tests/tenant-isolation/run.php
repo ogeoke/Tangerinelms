@@ -90,8 +90,8 @@ try {
 
     // ---------------------------------------------------------------- learner actions
     // W8: a learner of A enrols in a course of B. Control: a course of A open for self-enrolment, made here.
-    ti_db()->query("INSERT INTO learning_course (idCategory, code, name, status, course_type, create_date, can_subscribe, subscribe_method, tenant_id)
-        VALUES (0, '" . strtoupper(TI_PREFIX) . "OPEN', 'zz Tenant A open course', 2, 'elearning', NOW(), 1, 2, {$A['orgId']})");
+    ti_db()->query("INSERT INTO learning_course (idCategory, code, name, status, course_type, create_date, can_subscribe, subscribe_method, selling, tenant_id)
+        VALUES (0, '" . strtoupper(TI_PREFIX) . "OPEN', 'zz Tenant A open course', 2, 'elearning', NOW(), 1, 2, 0, {$A['orgId']})");
     $openA = (int) ti_db()->insert_id;
     $learnerA = signed_in($A, 'learner');
     $enrol = static function (int $course) use ($learnerA) {
@@ -172,11 +172,11 @@ try {
         "Client A's admin removed client B's learner from client B's course (alms/subscription/del).");
 
     // W5: copy a course (a copy would carry the other client's content into A)
-    $copies = static fn ($t) => (int) ti_one("SELECT COUNT(*) FROM learning_course WHERE name LIKE 'zz Tenant {$t['label']} secret course%'");
+    $copies = static fn ($t) => (int) ti_one("SELECT COUNT(*) FROM learning_course WHERE name LIKE '%zz Tenant {$t['label']} secret course%'");
     $write('W5', 'Copy a course of another client',
         fn ($t) => $adminA->post('appLms/ajax.adm_server.php?r=alms/course/dupcourse', ['id_course' => $t['course'], 'confirm' => 1, 'authentic_request' => $tok]),
         fn ($t) => $copies($t) > 1,
-        fn ($t) => ti_db()->query("DELETE FROM learning_course WHERE name LIKE 'zz Tenant {$t['label']} secret course%' AND idCourse <> " . $t['course']),
+        fn ($t) => ti_db()->query("DELETE FROM learning_course WHERE name LIKE '%zz Tenant {$t['label']} secret course%' AND idCourse <> " . $t['course']),
         "Client A's admin made a copy of client B's course, with its content (alms/course/dupcourse).");
 
     // W6 and W7 delete: the control deletes a spare record of A made here; the attack, client B's own test record
@@ -209,13 +209,19 @@ try {
         fn ($t) => (int) ti_one('SELECT COUNT(*) FROM core_group WHERE idst = ' . $gtarget[$t['label']]) === 0,
         fn ($t) => null,
         "Client A's admin deleted client B's group (groupmanagement/del).");
+
+    // the second set: users, org chart, dashboards, reports, certificates, e-mail templates, AI chat, settings,
+    // catalogue, messages, API single sign-on, plugins switched off per client
+    require __DIR__ . '/run_more.php';
+    // sign-in on a client's own address (subdomain): two .env keys are changed for these tests only
+    require __DIR__ . '/run_subdomain.php';
 } finally {
     ti_restore_instance($old);
     clear_login_lock();
 }
 
 $counts = array_count_values(array_column($results, 'verdict'));
-$summary = sprintf('%d tests: %d blocked, %d leak, %d unclear', count($results), $counts['BLOCKED'] ?? 0, $counts['LEAK'] ?? 0, $counts['UNCLEAR'] ?? 0);
+$summary = sprintf('%d tests: %d blocked, %d leak, %d unclear', count($results), $counts['BLOCKED'] ?? 0, $counts['LEAK'] ?? 0, $counts['UNCLEAR'] ?? 0) . ', ' . ($counts['NO ACCESS'] ?? 0) . ' no access';
 echo "\n$summary\n";
 if (!is_dir(TI_DIR . '/out')) {
     mkdir(TI_DIR . '/out', 0775, true);

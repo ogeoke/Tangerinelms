@@ -7,6 +7,29 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-29 — Local copy brought up to date with new-ui-qa and lms-prod (ProctorPro replaces the old Proctoring)
+
+**What.** Everything new in `mssql/new-ui-qa` (379 commits) and `mssql/lms-prod` merged into master. The new UI is on for every instance (`useNewUi()` is always true), and ProctorPro comes in. 49 files were changed on both sides and were settled one by one:
+- *Proctoring.* new-ui-qa removed the old Proctoring plugin and replaced it with **ProctorPro** (ID check, room scan, gaze, appeals, risk chips in the grade book). The owner chose to follow the LMS. The old plugin's files, its three scheduler tasks (merge, retention, summary) and its bell item are gone. The bell now collects plugin items through the event `core.notifications.collect`. Our older Proctoring work stays in the git history (and the tag `proctoring-legacy-final` upstream).
+- *Taken from new-ui-qa:* the grade book (it already carries our redesign and the SCORM work of PR #1146), the report builder and the report queue (rebuilt upstream), the test result page (new design), the action bars of admin rules, functional roles and languages, TinyMCE settings, moment.js, My certificates, the communication page header (translated, with breadcrumbs).
+- *Kept from our side:* announcements, the three course statistics pages (now behind `useNewUi()`), the people selector with its Levels tab, the communication form, the Knowledge Assistant settings styles, the Word converter and the question upload on the test pages, the empty-score fix of question scores, the Learning object properties wrapper, the Talent plan summary task.
+- *Put together:* the "Take the test again" button now sits in new-ui-qa's new result page; the report audit events `report.schedule_sent` and `report.send_requested` were added back into the rebuilt report code.
+- *Style sheet:* where both sides changed the same lines of `style_override.css`, new-ui-qa's rules were used (readable theme text colours); our settings grid rules (`.ut-fields`, dark panels) were added back. new-ui-qa's copy has a stray `=======` line that breaks the rule after it. It was removed here and is still in new-ui-qa.
+
+**Where.** The merge commits on branch `update-2026-11-29`. Notable files: `scheduler/Kernel.php`, `lib/layout/lib.layout.php`, `appLms/modules/test/do.test.php` (`showResult()`), `appLms/admin/modules/report/report.php` (`send_email()`), `cron/cron.report.php`, `templates/standard/static/style_override.css`.
+
+**Database.** The 20 new migrations up to `Version20261127000003`, including `Version20261118000001`, which removes the old Proctoring tables, test columns and registrations (it cannot be undone). Six tables that only our local Proctoring plugin had (`proctoring_consent`, `_limits`, `_media`, `_notices`, `_review`, `_summary`) are left in the local database, unused. A backup taken before the migrations: `C:\laragon\backups\tangerinelms-before-update-2026-11-29.sql`.
+
+**Audit log.** No new event types. `report.viewed` (report opened or previewed) is no longer written: the rebuilt report page has no single place for it yet.
+
+**Texts.** None added here.
+
+**Go-live.** Nothing to deploy: this only updates the local copy and `origin`. Locally: install ProctorPro in the Plugin manager to use proctoring.
+
+**Found, not fixed.** 37 of our own older migrations still have the namespace `Formalms\Migrations`, so the migrator no longer registers them. They already ran on this database, but on a fresh database they would not run.
+
+**Tested.** All 388 changed PHP files pass `php -l` (only deprecation notices from upstream code); all 62 changed Twig files parse; the CSS has balanced braces; the migrations ran with no errors; the sign-in page of tangerinelms.test loads with no PHP errors. **Not tested:** pages behind the sign-in, ProctorPro (not installed yet), SQL Server.
+
 ## 2026-11-20 — Test page: tick boxes drawn clearly, and saved answers drawn ticked when the page opens
 
 **What.** (1) *Wrong box seems ticked.* When a test page opens with an answer that was saved earlier (Previous/Next, or the attempt was opened again), the real tick box was ticked but the drawn box stayed empty. The start-up code of the page (`$(document).on('ready', …)` in `do.test.php`) does not run with jQuery 3.7.1, which the site uses. A click on such a box then **unticked** it, and the code that redraws the boxes showed the other, hidden tick instead: "I clicked the 3rd box and the 4th was ticked". Now the start-up code runs (`$(function () …)`: it also enables the Next button at once when a required answer is already there), and the drawn state follows the real state of the input in CSS (`:has(input:checked)`), so the two cannot differ. (2) *Clearer boxes.* The tick boxes and round options are 24px (were 20px, with a pale 1px border), with a firm grey border and rounded corners (round for single choice), green with a white tick or dot when chosen, a ring on hover and on keyboard focus, and dimmed with a grey answer text when they cannot be chosen (for example when the number of right answers is reached in a test that requires an answer). Each row has a minimum height of 30px (a row clips its content) and each box a width of at least 66px before the text, so the bigger box does not cover the first letters of the answer on a small window.

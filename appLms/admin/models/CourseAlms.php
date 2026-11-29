@@ -17,6 +17,12 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class CourseAlms extends Model
 {
+    /** Extensions accepted by the course mask's document fields (course_logo, course_demo). */
+    public const UPLOAD_EXTENSIONS = [
+        'course_logo' => ['jpg', 'jpeg', 'png'],
+        'course_demo' => ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'jpg', 'jpeg', 'png', 'mp4', 'mp3'],
+    ];
+
     protected $acl_man;
     public $course_man;
     public $classroom_man;

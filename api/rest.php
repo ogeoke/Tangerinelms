@@ -153,9 +153,28 @@ while ($i < count($rest_params)) {//$numparams) {
     ++$i;
 }
 
+// routes of api/routes.php come first; any other path stays on the module/method handling above, so existing URLs keep working
+$routes = require __DIR__ . '/routes.php';
+$route = RestAPI::matchRoute($rest_method, $_GET[_REST_PARAM_NAME], $routes);
+if ($route !== null) {
+    [$rest_module, $rest_function, $rest_subparams] = $route;
+}
+// a route called with another verb: 405, not the module/method handling (which looked for a module named after the path)
+$allowedMethods = $route === null ? RestAPI::allowedMethods($_GET[_REST_PARAM_NAME], $routes) : [];
+
 try {
-    $res = API::Execute($auth_code, $idst, $userid, $rest_module, $rest_function, $rest_subparams);
+    if ($allowedMethods) {
+        http_response_code(405);
+        header('Allow: ' . implode(', ', $allowedMethods));
+        $res = ['success' => false, 'message' => 'Method not allowed. Use ' . implode(' or ', $allowedMethods) . '.'];
+    } else {
+        $res = API::Execute($auth_code, $idst, $userid, $rest_module, $rest_function, $rest_subparams);
+    }
     if (!$res['success']) {
+        // a route answers with a real status; legacy URLs keep their 200
+        if ($route !== null && http_response_code() === 200) {
+            http_response_code(400);
+        }
         if (!isset($res['error'])) {
             $res['error'] = !empty($res['message'])
                 ? $res['message']
@@ -168,6 +187,9 @@ try {
     }
 
 } catch (\Throwable $e) {
+    if ($route !== null) {
+        http_response_code(500);
+    }
     rest_cout(RestAPI::HandleError('An unexpected error occurred. Please try again later.', $GLOBALS['REST_API_ACCEPT']));
 }
 

@@ -4,6 +4,12 @@
 
 	{% import "helper/helper.html.twig" as helper %}
 	<div class=" {{ helper.column_class(block.type)|trim }}">
+        {% if Util_use1GovBranding() %}
+        {# 1Gov: title and media in one panel; the media and its click-to-play script are unchanged #}
+        <section class="og-panel og-dash-banner" aria-labelledby="og-dash-banner-title">
+			<header class="og-panel__head"><div><h2 class="og-panel__title" id="og-dash-banner-title">{{ block.data.title is empty ? Lang_translate('_DASHBOARDBLOCKBANNERLMS','dashboard') : block.data.title }}</h2></div></header>
+			<div class="og-dash-banner__media">
+        {% else %}
         <div class="box bg-transparent no-shadow mb-20">
 			<div class="box-header no-border pb-0">
 				<h4 class="box-title">
@@ -17,10 +23,11 @@
 		</div>
 		<div class="box">
 			<div class="box-body">
+        {% endif %}
 				{# <div class="d-video js-dashboard-video" style="background-image: url('{{ (block.data.cover is not empty) ? block.data.cover : 'https://kluppy.com/wp-content/plugins/tutor/assets/images/placeholder-course.svg' }} ');" data-video-id="{{ block.data.video_uuid }}" data-video-data-video-url="{{ block.data.video_id }}" data-video-type="{{ block.data.video_type }}"></div> #}
 
                 {% if block.data.video_id is not empty and block.data.video_type is not empty %}
-                    <div class="embed-responsive videoplayer"
+                    <div class="embed-responsive videoplayer"{% if Util_use1GovBranding() %} role="button" tabindex="0" aria-label="Play video"{% endif %}
                         style="padding-bottom:27.33%; background:url('{{ block.data.cover is not empty ? block.data.cover : 'https://kluppy.com/wp-content/plugins/tutor/assets/images/placeholder-course.svg' }}') center center / cover no-repeat; cursor:pointer;"
                         data-type="{{ block.data.video_type }}"
                         data-id="{{ block.data.video_id }}">
@@ -39,6 +46,10 @@
         <script>
             document.addEventListener("DOMContentLoaded", function() {
                 document.querySelectorAll(".videoplayer").forEach(function(wrapper) {
+                    // keyboard: Enter / Space play the video like a click (1Gov makes the cover focusable)
+                    wrapper.addEventListener("keydown", function(e) {
+                        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.click(); }
+                    });
                     wrapper.addEventListener("click", function() {
                         let type = this.getAttribute("data-type");
                         let id = this.getAttribute("data-id");
@@ -59,7 +70,7 @@
         </script>
 
             </div>
-		</div>
+		{% if Util_use1GovBranding() %}</section>{% else %}</div>{% endif %}
 	</div>
 	{% if block.data.video_id is not empty and block.data.video_type is not empty %}
 		{% include 'base/videomodal.html.twig' with {'videoref': block.data.video_type ~ "-" ~ block.data.video_id,'videoUuid': block.data.video_uuid  } %}

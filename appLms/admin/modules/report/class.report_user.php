@@ -398,19 +398,27 @@ class Report_User extends Report
                 $opt_type[$fd['key']] = $fd['type'];
             }
 
-            if (isset($_REQUEST['courses_filter'])) {
-                foreach ($_REQUEST['courses_filter'] as $ind => $filter_data) {
-                    if ($opt_type[$filter_data['option']] == _FILTER_DATE) {
-                        $_REQUEST['courses_filter'][$ind]['value'] = Format::dateDb($filter_data['value'], 'date');
-                    }
+            // keep only known filter options, comparison signs and plain-text values: they are printed back into the form
+            $sub_filters = [];
+            foreach ((array) ($_REQUEST['courses_filter'] ?? []) as $ind => $filter_data) {
+                $option = is_array($filter_data) ? (string) ($filter_data['option'] ?? '') : '';
+                $sign = is_array($filter_data) ? (string) ($filter_data['sign'] ?? '') : '';
+                if (!preg_match('/^i?\d+$/D', (string) $ind) || !isset($opt_type[$option]) || !in_array($sign, ['<', '<=', '=', '>=', '>'], true)) {
+                    continue;
                 }
+                $value = strip_tags((string) ($filter_data['value'] ?? ''));
+                $sub_filters[$ind] = [
+                    'option' => $option,
+                    'sign' => $sign,
+                    'value' => $opt_type[$option] == _FILTER_DATE ? Format::dateDb($value, 'date') : $value,
+                ];
             }
 
             $temp = [
                 'org_chart_subdivision' => (isset($_POST['org_chart_subdivision']) ? 1 : 0),
                 'all_courses' => ($_POST['all_courses'] == 1 ? true : false),
                 'selected_courses' => $selector->getSelection(),
-                'sub_filters' => (isset($_REQUEST['courses_filter']) ? $_REQUEST['courses_filter'] : []),
+                'sub_filters' => $sub_filters,
                 'filter_exclusive' => (isset($_POST['filter_exclusive']) ? $_POST['filter_exclusive'] : false),
                 'showed_columns' => (isset($_POST['cols']) ? $_POST['cols'] : []),
                 'order_by' => (isset($_POST['order_by']) ? $_POST['order_by'] : 'userid'),
@@ -608,6 +616,10 @@ class Report_User extends Report
 
         if (is_array($temp)) {
             foreach ($temp as $key => $value) { //create filters html
+                // reports saved before keys were checked may hold anything here, and the key is printed into HTML and JS
+                if (!preg_match('/^i?\d+$/D', (string) $key) || !is_array($value)) {
+                    continue;
+                }
                 $value['value'] = substr($value['value'], 0, 10); //make sure that the date format is yyyy-mm-dd
 
                 $index = str_replace('i', '', $key);
@@ -652,7 +664,7 @@ class Report_User extends Report
 
                 $already .= '<input class="align_right" type="text" style="width: ' .
                     ($type == _FILTER_DATE ? '7' : '9') . 'em;" ' .
-                    'name="courses_filter[' . $key . '][value]" value="' . ($type == _FILTER_DATE ? Format::date($value['value'], 'date') : $value['value']) . '"' .
+                    'name="courses_filter[' . $key . '][value]" value="' . htmlspecialchars((string) ($type == _FILTER_DATE ? Format::date($value['value'], 'date') : $value['value']), ENT_QUOTES, 'UTF-8') . '"' .
                     ' id="courses_filter_' . $index . '_value" />';
 
                 if ($type == _FILTER_DATE) {
@@ -667,7 +679,7 @@ class Report_User extends Report
 
                 //generate hidden index
                 $already .= '<input type="hidden" name="courses_filter[' . $key . '][option]" ' .
-                    'value="' . $value['option'] . '" /></span>';
+                    'value="' . htmlspecialchars((string) $value['option'], ENT_QUOTES, 'UTF-8') . '" /></span>';
 
                 //generate remove link
                 $already .= '<a href="javascript:courses_removefilter(' . $index . ');">' .

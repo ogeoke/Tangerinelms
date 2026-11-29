@@ -461,15 +461,15 @@ class VersionChecker
     }
 
     /**
-     * Parse sub-versioning from migration file
+     * Sub-version of a migration file name: its date and its revision, Version20261106000004 -> 26.11.06.4,
+     * so two migrations of the same day can be told apart (older names hold a time there: Version20230510172238 -> 23.05.10.172238)
      *
      * @return string
      */
-
     public static function getVersionFromFilename(string $filename): string
     {
 
-        return substr($filename, 9, 2) . '.' . substr($filename, 11, 2) . '.' . substr($filename, 13, 2);
+        return substr($filename, 9, 2) . '.' . substr($filename, 11, 2) . '.' . substr($filename, 13, 2) . '.' . (int) substr($filename, 15, 6);
     }
 
     /**
@@ -482,11 +482,9 @@ class VersionChecker
 
         $response = trim(\Tangerine365\lib\Database\Tangerine365Migrator::getInstance()->executeCommand('uptodate'));
 
-        if (preg_match("/^\[OK\]/", $response)) {
-            return false;
-        } else {
-            return true;
-        }
+        // "[ERROR]" alone: the migrations table cannot be read yet. Other [ERROR] lines, such as executed migrations
+        // whose files are gone, do not mean there is something to run: only "Out-of-date" does.
+        return $response === '[ERROR]' || stripos($response, 'Out-of-date') !== false;
 
     }
 
@@ -517,6 +515,12 @@ class VersionChecker
 
             } else {
                 $compareResult = VersionChecker::getUpgradeFileVersion();
+
+                // the newest migration has run, but an older one may not have (added later, or skipped): Doctrine's
+                // up-to-date check counts every migration file that has not run, so the upgrade is offered for those too
+                if (0 === $compareResult && static::needsUpgrade()) {
+                    $compareResult = -1;
+                }
 
                 if (0 > $compareResult) {
                     //ok the upgrade is possible

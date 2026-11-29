@@ -50,6 +50,9 @@ class SettingAdmController extends AdmController
         $regroup = $model->getRegroupUnit();
 
         $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        if (!isset($regroup[$active_tab]) && !empty($regroup)) {
+            $active_tab = array_key_first($regroup); // the requested tab is hidden (e.g. an empty Main Options)
+        }
         $this->render('show', [
                 'model' => $model,
                 'regroup' => $regroup,
@@ -208,7 +211,7 @@ class SettingAdmController extends AdmController
 
         $parentId = isset($this->queryString['parent_id']) ? $this->queryString['parent_id'] : '0';
 
-        if (empty($_FILES['csv_file']['tmp_name'])) {
+        if (empty($_FILES['csv_file']['tmp_name']) || !is_uploaded_file($_FILES['csv_file']['tmp_name'])) {
             $response['message'] = 'No file uploaded. Please select a CSV file.';
             echo json_encode($response);
             return;
@@ -277,7 +280,22 @@ class SettingAdmController extends AdmController
             } else {
                 Util::jump_to('index.php?r=adm/setting/show&active_tab=' . $active_tab);
             }
-        } elseif ($model->saveElement($active_tab)) {
+        }
+
+        // settings upload only images (logos, favicon, backgrounds): refuse the whole save, before anything is written, if one is not
+        foreach ($_FILES['option']['name'] ?? [] as $field => $name) {
+            if ($_FILES['option']['error'][$field] == UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $rejection = $_FILES['option']['error'][$field] != UPLOAD_ERR_OK ? 'The file could not be uploaded'
+                : Validator::imageUploadRejection($_FILES['option']['tmp_name'][$field], $name);
+            if ($rejection !== null) {
+                Notification::error('"' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '" cannot be uploaded. ' . $rejection . '.', 'Upload rejected');
+                Util::jump_to($plugin ? 'index.php?r=adm/pluginmanager/showSettings&plugin=' . $plugin : 'index.php?r=adm/setting/show&active_tab=' . $active_tab);
+            }
+        }
+
+        if ($model->saveElement($active_tab)) {
             if ($plugin) {
                 Util::jump_to('index.php?r=adm/pluginmanager/showSettings&plugin=' . $plugin . '&result=ok');
             } else {
@@ -653,7 +671,7 @@ class SettingAdmController extends AdmController
 
     private function getBulkImportTemplates(): array
     {
-        return [
+        $templates = [
             'users' => [
                 'name' => 'User Creation Template',
                 'filename' => 'users_import.csv',
@@ -673,6 +691,12 @@ class SettingAdmController extends AdmController
                 'description' => "Use this CSV template to enroll multiple existing users into a course. Enter each user's username in the userid column, with one user per row.",
             ],
         ] + $this->getQuestionTemplates();
+        // 1Gov accounts come from 1Gov SSO, never created in the LMS: no user creation template there
+        if (is1Gov()) {
+            unset($templates['users']);
+        }
+
+        return $templates;
     }
 
     /** one CSV template for every type of test question (made by QuestionSheetImport, so it is always the one the import reads) */

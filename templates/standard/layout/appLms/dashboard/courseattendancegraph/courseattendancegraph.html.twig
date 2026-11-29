@@ -8,7 +8,13 @@
             <h4 class="dashboard-section-title">Course progress</h4>
             <div class="box h-p100">
                 <div class="box-body">
+                    {% if Util_use1GovBranding() %}
+                    {# 1Gov: a titled panel head; the chart also gets its numbers as text for screen readers #}
+                    <div class="og-panel__head og-dash-chart__head"><div><h2 class="og-panel__title">Course status</h2><p class="og-panel__sub">{{ block.coursesInfo.total }} {{ block.coursesInfo.total == 1 ? 'course' : 'courses' }}</p></div></div>
+                    <ul class="visually-hidden">{% for label in block.coursesInfo.labels %}<li>{{ label }}: {{ block.coursesInfo.data[loop.index0] ?? 0 }}</li>{% endfor %}</ul>
+                    {% else %}
                     <p class="text-fade d-flex align-items-center">Total Courses:<span class="fs-3 fw-bold ms-3">{{ block.coursesInfo.total }} </span> </p>
+                    {% endif %}
                     <div id="course_stat_chart"></div>
                 </div>
             </div>
@@ -17,8 +23,12 @@
         <h4 class="dashboard-section-title">Learning time</h4>
         <div class="box h-p100">
             <div class="box-body">
+            {% if Util_use1GovBranding() %}
+            <div class="og-panel__head og-dash-chart__head"><div><h2 class="og-panel__title">Hours spent</h2><p class="og-panel__sub og-dash-chart__total">{{ block.coursesInfo.time_spent_data.total_time }}</p></div></div>
+            {% else %}
             <p class="text-fade">Hours spent this week</p>
             <h3 class="mt-0 mb-20">{{ block.coursesInfo.time_spent_data.total_time }} </h3>
+            {% endif %}
             <div id="time_spent_chart"></div>
             </div>
         </div>

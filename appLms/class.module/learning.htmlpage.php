@@ -227,6 +227,30 @@ class Learning_Htmlpage extends Learning_Object
             }
         }
 
+        if (use1GovBranding()) {
+            // 1Gov: the same page, attachments and completion step (htmlpage.js relies on #scrollableContent,
+            // #agreeCheckbox and #markAsCompleted, kept as they are), without the "<< Back" links and bare title
+            require_once _lms_ . '/lib/lib.lo_ui.php';
+            $back = str_replace('&', '&amp;', $this->back_url);
+            $out = ogLoOpen('Page', 'file-text', $title, $back)
+                . '<div class="og-lo__content textof" id="scrollableContent">' . $textof . '</div>';
+            if ($attachments) {
+                $out .= '<div class="og-lo__attachments"><h3 class="og-lo__index-title">' . Lang::t('_ATTACH_TITLE', 'htmlpage', 'lms') . ' <span class="og-count">' . count($attachments) . '</span></h3><ul>';
+                foreach ($attachments as $attachment) {
+                    $out .= '<li><a id="' . (int) $attachment['id'] . '" href="' . ogLoE($attachment['file']) . '" target="_blank" rel="noopener"><i data-lucide="paperclip" aria-hidden="true"></i> ' . ogLoE($attachment['title']) . '</a></li>';
+                }
+                $out .= '</ul></div>';
+            }
+            $out .= '<div class="og-lo__complete">'
+                . '<label class="og-lo__confirm"><input type="checkbox" id="agreeCheckbox"> <span>I confirm I have completed the required material. I understand that falsely claiming completion may result in penalties or other consequences as outlined by organizational policies.</span></label>'
+                . '<a class="btn btn-primary disabled" href="index.php?modname=organization&amp;op=mark_item_as_completed&amp;id_item=' . (int) $idReference . '" id="markAsCompleted"><i data-lucide="circle-check" aria-hidden="true"></i> Mark as Completed</a>'
+                . '</div>' . ogLoClose();
+            $GLOBALS['page']->add($out, 'content');
+            Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/htmlpage/htmlpage.js', true, true);
+
+            return;
+        }
+
         $atts = '';
         foreach ($attachments as $attachment) {
             $atts .= '<a id="' . $attachment['id'] . '" href="' . $attachment['file'] . '" target="_blank">' . $attachment['title'] . '</a><br/>';

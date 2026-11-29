@@ -251,6 +251,11 @@ function getTrackingTable($id_user, $id_org)
         ' ORDER BY t1.idscorm_item ';
 
     $res = sql_query($qry);
+    if (use1GovBranding()) {
+        ogTrackingTable($res, $lessons_status, (int) $id_user, (int) $id_org, $lang);
+
+        return;
+    }
     while ($row = sql_fetch_assoc($res)) {
         $line = [];
 
@@ -294,6 +299,73 @@ function getTrackingTable($id_user, $id_org)
     cout($back, 'content');
     cout('</div>', 'content');
 } //end function
+
+/**
+ * 1Gov view of the SCORM tracking details (getTrackingTable): same rows, links and back destinations,
+ * as a header + status badges + responsive table, with an empty state instead of a bare table.
+ */
+function ogTrackingTable($res, array $lessons_status, int $id_user, int $id_org, $lang): void
+{
+    $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8', false);
+    $back_url = !empty($_GET['back']) ? 'index.php?modname=course&amp;op=mycourses&amp;sop=unregistercourse' : 'index.php?r=lms/lo/show';
+    $back_label = !empty($_GET['back']) ? 'My Courses' : 'Learning Objects';
+
+    $lo_title = '';
+    $id_course = (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $re = sql_query("SELECT title FROM %lms_organization WHERE idResource = $id_org AND objectType = 'scormorg'" . ($id_course ? " AND idCourse = $id_course" : ''));
+    if ($re && ($r = sql_fetch_row($re))) {
+        $lo_title = strip_tags((string) $r[0]);
+    }
+
+    $badge = static function ($status) use ($e) {
+        $map = [
+            'completed' => ['success', Lang::t('_COMPLETED', 'standard')],
+            'passed' => ['success', Lang::t('_PASSED', 'standard')],
+            'incomplete' => ['warning', Lang::t('_INCOMPLETE', 'standard')],
+            'failed' => ['danger', Lang::t('_FAILED', 'standard')],
+        ];
+        [$tone, $label] = $map[$status] ?? ['info', $status !== '' ? $status : 'Not started'];
+
+        return '<span class="og-badge og-badge--' . $tone . '">' . $e(ucfirst((string) $label)) . '</span>';
+    };
+
+    $rows = '';
+    while ($row = sql_fetch_assoc($res)) {
+        $links = [];
+        if ($row['attempts'] > 1) {
+            $links[] = '<a class="btn btn-default btn-sm" href="index.php?modname=organization&amp;op=scorm_history&amp;id_user=' . $id_user . '&amp;id_org=' . $id_org . '&amp;id_obj=' . (int) $row['item'] . '"><i data-lucide="history" aria-hidden="true"></i> ' . $lang->def('_HISTORY') . '</a>';
+        }
+        if ($row['score_raw'] != '') {
+            $links[] = '<a class="btn btn-default btn-sm" href="index.php?modname=organization&amp;op=scorm_interactions&amp;id_user=' . $id_user . '&amp;id_org=' . $id_org . '&amp;id_track=' . (int) $row['id_track'] . '"><i data-lucide="list-checks" aria-hidden="true"></i> ' . $lang->def('_SHOW_INTERACTIONS') . '</a>';
+        }
+        $rows .= '<tr>'
+            . '<th scope="row" class="og-track__name">' . $e(strip_tags((string) $row['title'])) . '</th>'
+            . '<td data-label="' . $e($lang->def('_STATUS')) . '">' . $badge((string) ($lessons_status[$row['item']] ?? '')) . '</td>'
+            . '<td data-label="' . $e($lang->def('_SCORE')) . '">' . ($row['score_raw'] !== null && $row['score_raw'] !== '' ? $e($row['score_raw']) . ($row['score_max'] != '' ? ' <span class="og-track__muted">/ ' . $e($row['score_max']) . '</span>' : '') : '<span class="og-track__muted">&mdash;</span>') . '</td>'
+            . '<td data-label="' . $e($lang->def('_DATE_LAST_ACCESS')) . '">' . $e(Format::date($row['last_access'])) . '</td>'
+            . '<td data-label="' . $e($lang->def('_TIME')) . '">' . $e(decodeSessionTime((string) $row['session_time'])) . '</td>'
+            . '<td data-label="' . $e($lang->def('_ATTEMPTS')) . '">' . (int) $row['attempts'] . '</td>'
+            . '<td class="og-track__links">' . implode(' ', $links) . '</td>'
+            . '</tr>';
+    }
+
+    $body = $rows !== ''
+        ? '<div class="table-responsive"><table class="table table-hover align-middle og-track__table">'
+            . '<caption class="screenreader">Tracking for each part of this learning object</caption><thead><tr>'
+            . '<th scope="col">' . $lang->def('_NAME') . '</th><th scope="col">' . $lang->def('_STATUS') . '</th>'
+            . '<th scope="col">' . $lang->def('_SCORE') . '</th><th scope="col">' . $lang->def('_DATE_LAST_ACCESS') . '</th>'
+            . '<th scope="col">' . $lang->def('_TIME') . '</th><th scope="col">' . $lang->def('_ATTEMPTS') . '</th>'
+            . '<th scope="col"><span class="screenreader">Details</span></th></tr></thead><tbody>' . $rows . '</tbody></table></div>'
+        : '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="activity" aria-hidden="true"></i></span>'
+            . '<p class="og-empty__title">No tracking recorded yet</p>'
+            . '<p class="og-empty__text">Progress, scores and time appear here once this learning object has been opened.</p></div>';
+
+    cout(getContentHeader('Learning object tracking',
+            [], // the course header above already carries the breadcrumb
+            $lo_title !== '' ? 'Your progress in ' . html_entity_decode($lo_title, ENT_QUOTES, 'UTF-8') : null,
+            [['label' => 'Back to ' . $back_label, 'url' => $back_url, 'class' => 'btn btn-default', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+        . '<div class="std_block og-track">' . ($rows !== '' ? '<section class="og-panel og-track__panel">' . $body . '</section>' : $body) . '</div>', 'content');
+}
 
 function getHistoryTable($id_user, $id_obj)
 {

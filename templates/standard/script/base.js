@@ -830,7 +830,10 @@ $(document).ready(function () {
         }
     };
 
-    if (targetDiv) {
+    // 1Gov shows the wait inside the list panel instead (OneGovTheme.listLoading in custom/1gov/js/1gov-theme.js)
+    const panelLoading = document.body.classList.contains('theme-1gov') && targetDiv
+        && targetDiv.closest('.fv-is-teacher-area, .fv-is-student-area');
+    if (targetDiv && !panelLoading) {
         new MutationObserver(toggleModal).observe(targetDiv, {childList: true, subtree: true});
         toggleModal();
     }

@@ -118,12 +118,18 @@ class Tangerine365
 
     public static function usePlugins()
     {
-        return empty($GLOBALS['notuse_plugin']) && empty(\Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('notuse_plugin'));
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+
+        // the ?notuse_plugin switch only counts on the way to the login page; after that only a godadmin's session flag does
+        return (empty($GLOBALS['notuse_plugin']) || $session->get('logged_in')) && empty($session->get('notuse_plugin'));
     }
 
     public static function useCustomScripts()
     {
-        return Get::cfg('enable_customscripts', false) && empty($GLOBALS['notuse_customscript']) && empty(Session\SessionManager::getInstance()->getSession()->get('notuse_customscript'));
+        $session = Session\SessionManager::getInstance()->getSession();
+
+        return Get::cfg('enable_customscripts', false) && (empty($GLOBALS['notuse_customscript']) || $session->get('logged_in'))
+            && empty($session->get('notuse_customscript'));
     }
 
     /**

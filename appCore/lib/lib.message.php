@@ -77,6 +77,75 @@ class MessageModule implements Accessible
         return [$img_priority, $text_priority, $color_priority];
     }
 
+    // 1Gov mailbox ------------------------------------------------------
+    // 1Gov renders the same data, routes and form fields through
+    // appLms/views/message/message_mailbox.html.twig; other clients keep the markup below.
+
+    private function isOneGovMailbox(): bool
+    {
+        return $this->mvc_urls && class_exists('Layout') && Layout::use1GovBranding();
+    }
+
+    private function isMessageAdmin(): bool
+    {
+        return in_array(
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(),
+            [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN]
+        );
+    }
+
+    private function renderMailbox(string $folder, array $data): void
+    {
+        $unread = 0;
+        $re = sql_query(getQUery('MessageModule', 'getCountUnreaded', [
+            'id_user' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
+        ]));
+        while ($re && ($row = sql_fetch_row($re))) {
+            $unread += (int) $row[1];
+        }
+
+        $data += [
+            'folder' => $folder,
+            'inbox_url' => 'index.php?r=message/show',
+            'sent_url' => 'index.php?r=message/outbox',
+            // composing stays an admin action, as in the list markup below
+            'compose_url' => $this->isMessageAdmin() ? 'index.php?r=adm/userselector/show&instance=message&tab_filters[]=user' : null,
+            'unread' => $unread,
+            'result' => Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, ''),
+        ];
+
+        cout(\Tangerine365\appCore\Template\TwigManager::getInstance()->render(
+            'message_mailbox.html.twig',
+            $data,
+            _lms_ . '/views/message'
+        ), 'content');
+    }
+
+    /** Plain text of a stored (entity-encoded, HTML) title or body, optionally cut to $length characters. */
+    private function mailText($html, int $length = 0): string
+    {
+        $text = str_replace(['<br', '</p>', '</div>', '</li>'], [' <br', ' </p>', ' </div>', ' </li>'], (string) $html);
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = trim(preg_replace('/\s+/u', ' ', $text));
+        if ($length > 0 && mb_strlen($text) > $length) {
+            $text = rtrim(mb_substr($text, 0, $length)) . '…';
+        }
+
+        return $text;
+    }
+
+    private function mailDate($posted): array
+    {
+        return ['short' => Format::date($posted, 'date'), 'full' => Format::date($posted)];
+    }
+
+    private function mailUserName($user_info, $acl_man): string
+    {
+        $name = trim($user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME]);
+
+        return html_entity_decode($name !== '' ? $name : $acl_man->relativeId($user_info[ACL_INFO_USERID]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
     //operations functions
 
     public function saveMessageAttach($attach)
@@ -357,6 +426,20 @@ class MessageModule implements Accessible
 
             list($tot_message) = $this->db->fetch_row(sql_query($query));
 
+        if ($this->isOneGovMailbox()) {
+            $this->renderMailbox('inbox', [
+                'view' => 'list',
+                'rows' => $mail_rows,
+                'limit' => (int) Tangerine365\lib\Get::sett('visuItem', 25),
+                'form_open' => Form::openForm('inbox_tab_advice', $form_url),
+                'form_close' => Form::closeForm(),
+                'del_prefix' => '_del_inbox_',
+                'title_prefix' => '_title_inbox_',
+            ]);
+
+            return;
+        }
+
 
         $is_admin_level = in_array($lg_user_level, $admin_Arr);
         $output .= '<div class="msg-page">'
@@ -457,7 +540,7 @@ class MessageModule implements Accessible
         $outox_url = $this->mvc_urls ? 'index.php?r=message/outbox' : $um->getUrl('op=outbox');
 
         $query = "
-		SELECT m.idMessage, m.posted, m.attach, m.title, m.priority
+		SELECT m.idMessage, m.posted, m.attach, m.title, m.priority, m.textof
 		FROM %adm_message AS m JOIN
 			%adm_message_user AS muser
             ON m.idMessage = muser.idMessage
@@ -546,6 +629,20 @@ class MessageModule implements Accessible
                 . '<span class="msg-actions">' . $del_msg . '</span>'
                 . '</div>';
         }
+        if ($this->isOneGovMailbox()) {
+            $this->renderMailbox('outbox', [
+                'view' => 'list',
+                'rows' => $mail_rows,
+                'limit' => (int) Tangerine365\lib\Get::sett('visuItem', 25),
+                'form_open' => Form::openForm('outbox_tab_advice', $form_url),
+                'form_close' => Form::closeForm(),
+                'del_prefix' => '_del_outbox_',
+                'title_prefix' => '_title_outbox_',
+            ]);
+
+            return;
+        }
+
         if ($rows === 0) {
             $output .= '<div class="msg-empty"><i data-lucide="send" aria-hidden="true"></i><p>You have not sent any message.</p></div>';
         }
@@ -1084,9 +1181,9 @@ class MessageModule implements Accessible
                 Lang::t('_SEND'), ], 'message')
             . '<div class="std_block msg-page msg-compose">';
 
+        $validation_errors = [];
         if (isset($_POST['send'])) {
             // Validate required fields server-side
-            $validation_errors = [];
 
             if (empty($_POST['message']['subject']) || trim($_POST['message']['subject']) === '') {
                 $validation_errors[] = Lang::t('_MUST_INS_SUBJECT');
@@ -1250,6 +1347,11 @@ class MessageModule implements Accessible
 //                ? 'index.php?r=message/write'
 //                : $um->getUrl('op=writemessage');
             $write_url = 'index.php?r=message/show';
+            if ($this->isOneGovMailbox()) {
+                $this->renderMailbox('compose', ['view' => 'compose_empty', 'error' => Lang::t('_NO_RECIPIENTS_SELECTED')]);
+
+                return;
+            }
             $output .=
                 '<span class="text_bold">' . Lang::t('_NO_RECIPIENTS_SELECTED') . '</span><br>
                   <a href="'.$write_url.'" class="forma-button mt-5">'.Lang::t('_BACK').'</a>';
@@ -1333,30 +1435,7 @@ class MessageModule implements Accessible
             ? 'index.php?r=message/write'
             : $um->getUrl('op=writemessage');
 
-        $output .=
-            '</div><br />'
-            . Form::openForm('message', $write_url, false, false, 'multipart/form-data')
-            . Form::getHidden('out', 'out', $from)
-            . Form::getHidden('msg_course_filter', 'msg_course_filter', array_key_exists('msg_course_filter', $_POST) ? $_POST['msg_course_filter'] : 0)
-            . Form::getHidden('message_recipients', 'message[recipients]', $recipients)
-
-            . Form::getTextfield(Lang::t('_SUBJECT'), 'message_subject', 'message[subject]', 255,
-                (isset($_POST['message']['subject']) ? $_POST['message']['subject'] : "$title"))
-
-            . Form::getDropdown(ucfirst(Lang::t('_PRIORITY')), 'message_priority', 'message[priority]', $prio_arr,
-                (isset($_POST['message']['priority']) ? $_POST['message']['priority'] : 3))
-
-            . Form::getTextarea('Message', 'message_textof', 'message_textof',
-                (isset($_POST['message_textof']) ? $_POST['message_textof'] : "$text_message"))
-
-            . Form::getFilefield(Lang::t('_ATTACHMENT'), 'message_attach', 'message[attach]', 255)
-            . Form::openButtonSpace()
-            . Form::getButton('sendbtn', 'send', Lang::t('_SEND'))
-            . Form::getButton('back_recipients', 'back_recipients', Lang::t('_BACK'), 'forma-button forma-button-v1')
-            . Form::getButton('undo', 'undo', Lang::t('_UNDO'), 'forma-button forma-button-v1')
-            . Form::closeButtonSpace()
-            . Form::closeForm()
-            . '<script type="text/javascript">
+        $validation_js = '<script type="text/javascript">
                 YAHOO.util.Event.onDOMReady(function() {
                     var form = document.getElementById("message");
                     if (form) {
@@ -1428,7 +1507,64 @@ class MessageModule implements Accessible
                         });
                     }
                 });
-            </script>'
+            </script>';
+
+        if ($this->isOneGovMailbox()) {
+            $recipient_names = [];
+            foreach ((is_array($only_groups) ? $only_groups : []) as $group_info) {
+                $recipient_names[] = html_entity_decode(substr($group_info[ACL_INFO_GROUPID], strrpos($group_info[ACL_INFO_GROUPID], '/') + 1), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+            foreach ((is_array($only_users) ? $only_users : []) as $user_info) {
+                $recipient_names[] = $this->mailUserName($user_info, $acl_man);
+            }
+            $max_mb = min(iniSizeToMb(ini_get('post_max_size')), iniSizeToMb(ini_get('upload_max_filesize')));
+
+            $this->renderMailbox('compose', [
+                'view' => 'compose',
+                'compose' => [
+                    'form_open' => Form::openForm('message', $write_url, false, false, 'multipart/form-data')
+                        . Form::getHidden('out', 'out', $from)
+                        . Form::getHidden('msg_course_filter', 'msg_course_filter', array_key_exists('msg_course_filter', $_POST) ? $_POST['msg_course_filter'] : 0)
+                        . Form::getHidden('message_recipients', 'message[recipients]', $recipients),
+                    'form_close' => Form::closeForm(),
+                    'recipients' => $recipient_names,
+                    'subject' => html_entity_decode((string) (isset($_POST['message']['subject']) ? $_POST['message']['subject'] : $title), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    'priorities' => $prio_arr,
+                    'priority' => (string) (isset($_POST['message']['priority']) ? $_POST['message']['priority'] : 3),
+                    'editor' => loadHtmlEditor('message', 'message_textof', 'message_textof', isset($_POST['message_textof']) ? $_POST['message_textof'] : "$text_message", 'textarea', false, false),
+                    'max_mb' => $max_mb,
+                    'errors' => $validation_errors,
+                    'script' => $validation_js,
+                ],
+            ]);
+
+            return;
+        }
+
+        $output .=
+            '</div><br />'
+            . Form::openForm('message', $write_url, false, false, 'multipart/form-data')
+            . Form::getHidden('out', 'out', $from)
+            . Form::getHidden('msg_course_filter', 'msg_course_filter', array_key_exists('msg_course_filter', $_POST) ? $_POST['msg_course_filter'] : 0)
+            . Form::getHidden('message_recipients', 'message[recipients]', $recipients)
+
+            . Form::getTextfield(Lang::t('_SUBJECT'), 'message_subject', 'message[subject]', 255,
+                (isset($_POST['message']['subject']) ? $_POST['message']['subject'] : "$title"))
+
+            . Form::getDropdown(ucfirst(Lang::t('_PRIORITY')), 'message_priority', 'message[priority]', $prio_arr,
+                (isset($_POST['message']['priority']) ? $_POST['message']['priority'] : 3))
+
+            . Form::getTextarea('Message', 'message_textof', 'message_textof',
+                (isset($_POST['message_textof']) ? $_POST['message_textof'] : "$text_message"))
+
+            . Form::getFilefield(Lang::t('_ATTACHMENT'), 'message_attach', 'message[attach]', 255)
+            . Form::openButtonSpace()
+            . Form::getButton('sendbtn', 'send', Lang::t('_SEND'))
+            . Form::getButton('back_recipients', 'back_recipients', Lang::t('_BACK'), 'forma-button forma-button-v1')
+            . Form::getButton('undo', 'undo', Lang::t('_UNDO'), 'forma-button forma-button-v1')
+            . Form::closeButtonSpace()
+            . Form::closeForm()
+            . $validation_js
             . '</div>';
 
         cout($output, 'content');
@@ -1460,23 +1596,20 @@ class MessageModule implements Accessible
                 //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
             }
 
-            $query = "
-			SELECT idMessage
+            // only this user's copy is deleted; the message and its attachment go once nobody keeps one
+            // (same rule as MessageLms::deleteMessage)
+            list($kept) = $this->db->fetch_row(sql_query("
+			SELECT COUNT(*)
 			FROM %adm_message_user
-			WHERE idMessage = '" . (int) $_GET['id_message'] . "'";
-            if (!$this->db->num_rows(sql_query($query))) {
+			WHERE idMessage = $idMessage AND (deleted = '" . _MESSAGE_VALID . "' OR deleted IS NULL)"));
+            if ((int) $kept === 0) {
                 list($attach) = $this->db->fetch_row(sql_query("
 				SELECT attach
 				FROM %adm_message
 				WHERE idMessage = $idMessage"));
                 if ($attach != '') {
-                    if (!deleteAttach($attach)) {
-                        if ($from === 'out') {
-                            Util::jump_to('index.php?r=message/show&active_tab=outbox&result=err');
-                        }
-                        Util::jump_to('index.php?r=message/show&active_tab=inbox&result=err');
-                        //Util::jump_to('index.php?r=message/show $from == 'out' ? '&active_tab=outbox' : '').'&result=err'));
-                    }
+                    // a file that is already gone must not keep the message rows alive
+                    $this->deleteAttach($attach);
                 }
                 if (!sql_query("
 				DELETE FROM %adm_message_user
@@ -1544,7 +1677,8 @@ class MessageModule implements Accessible
                                 true,
                                 // $um->getUrl('op=delmessage&id_message=' . $_GET['id_message']
                                 // $um->getUrl(($from == 'out' ? '&active_tab=outbox' : ''))
-                                'index.php?r=message/delete_message&id_message=' . $_GET['id_message']
+                                // back through delmessage() (deleteTask); message/delete_message is the list's JSON endpoint
+                                'index.php?r=message/delete&id_message=' . (int) $_GET['id_message']
                                     . ($from == 'out' ? '&out=out' : '') . '&confirm=1' . $add_filter,
                                 'index.php?r=message/show'.($from == 'out' ? '&active_tab=outbox' : '')
                             )
@@ -1624,6 +1758,52 @@ class MessageModule implements Accessible
                     : $um->getUrl('op=writemessage&reply_recipients=' . urlencode(Util::serialize($sender_arr)));
             $reply_button = '<a href="' . $reply_url . '" class="forma-button" title="Write a reply to ' . htmlspecialchars($author, ENT_QUOTES, 'UTF-8') . '"><i data-lucide="reply" aria-hidden="true"></i> ' . Lang::t('_REPLY') . '</a>';
         }
+        if ($this->isOneGovMailbox()) {
+            $is_mine = $sender == $idUser;
+            $recipients = [];
+            if ($is_mine) {
+                // only the sender sees who else received the message
+                $re_recipients = sql_query("
+                    SELECT idUser FROM %adm_message_user
+                    WHERE idMessage = $idMessage AND idUser <> $idUser");
+                while ($re_recipients && (list($id_recipient) = sql_fetch_row($re_recipients))) {
+                    $recipient_info = $acl_man->getUser($id_recipient, false);
+                    if ($recipient_info) {
+                        $recipients[] = $this->mailUserName($recipient_info, $acl_man);
+                    }
+                }
+            }
+            list(, $priority_label, $priority_tone) = self::decodePriority($priority);
+            $sender_name = $sender_info ? $this->mailUserName($sender_info, $acl_man) : '';
+
+            $this->renderMailbox($is_mine ? 'outbox' : 'inbox', [
+                'view' => 'read',
+                'message' => [
+                    'id' => $idMessage,
+                    'subject' => $this->mailText($title),
+                    'sender' => $sender_name,
+                    'is_mine' => $is_mine,
+                    'recipients' => $recipients,
+                    'date' => $this->mailDate($posted),
+                    'priority' => $priority >= 4 ? ['label' => $priority_label, 'tone' => $priority_tone] : null,
+                    'body' => $textof,
+                    'attach' => $attach != '' ? [
+                        'name' => preg_replace('/^\d*_\d*_\d*_(.*)/is', '$1', $attach),
+                        'url' => $download_url,
+                    ] : null,
+                    'reply_url' => $reply_url,
+                    // a message you sent reopens in compose with its text quoted (id_forward)
+                    'reply_label' => $is_mine ? 'Forward' : Lang::t('_REPLY'),
+                    'back_url' => $is_mine ? 'index.php?r=message/outbox' : 'index.php?r=message/show',
+                    'del_url' => $this->isMessageAdmin()
+                        ? 'index.php?r=message/delete&id_message=' . $idMessage . ($is_mine ? '&out=out' : '')
+                        : null,
+                ],
+            ]);
+
+            return;
+        }
+
         $output .=
             $this->messageGetTitleArea($page_title, 'message')
             . '<div class="std_block msg-page">'

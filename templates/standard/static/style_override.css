@@ -1671,9 +1671,10 @@ section.content:has(#global_conf) :is(.content-header, .tab-content) {
 /* Sidebar items – hover & active states (mirrors 1gov) */
 
 /* --- Inactive items --- */
-.theme-primary.light-skin .sidebar-menu > li:not(.header) {
-  margin: 2px 12px !important;
-  padding: 0 !important;
+/* Sizes for both themes: dark mode (theme.css) only changes colours. */
+.theme-primary:is(.light-skin, .dark-skin) .sidebar-menu > li:not(.header) {
+    margin: 2px 12px !important;
+    padding: 0 !important;
 }
 
 .theme-primary.light-skin .sidebar-menu > li:hover, .theme-primary.light-skin .sidebar-menu > li:active, .theme-primary.light-skin .sidebar-menu > li.active {
@@ -1685,20 +1686,20 @@ section.content:has(#global_conf) :is(.content-header, .tab-content) {
   border: unset !important;
 }
 
-/* --- Base link reset --- */
-.theme-primary.light-skin .sidebar-menu > li > a,
-.theme-primary.light-skin .treeview-menu > li > a {
-  min-height: 38px !important;
-  padding: 0 5px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  background: transparent;
-  border: 0 !important;
-  border-radius: 6px !important;
-  line-height: 1.35 !important;
-  white-space: normal;
-  transition: background-color 0.18s ease, color 0.18s ease;
+/* --- Base link reset (both themes) --- */
+.theme-primary:is(.light-skin, .dark-skin) .sidebar-menu > li > a,
+.theme-primary:is(.light-skin, .dark-skin) .treeview-menu > li > a {
+    min-height: 38px !important;
+    padding: 0 5px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    background: transparent;
+    border: 0 !important;
+    border-radius: 6px !important;
+    line-height: 1.35 !important;
+    white-space: normal;
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 /* --- Hover: all sidebar items --- */
@@ -3936,6 +3937,50 @@ h1.section-coourse__title {
   color: #ffffff !important;
   border-color: var(--color-primary) !important;
   font-weight: 600 !important;
+}
+
+/* Catalogue empty state (appLms/views/catalog/courselist.html.twig): an empty
+   catalogue, or no course matching the filters. The 1Gov theme restyles it. */
+.catalog-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 48px 16px;
+    border: 1px dashed #d0d5dd;
+    border-radius: 12px;
+    background: #fff;
+    color: #667085;
+    text-align: center;
+}
+
+.catalog-empty > svg {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 4px;
+}
+
+.catalog-empty__title {
+    margin: 0;
+    color: #101828;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.catalog-empty__text {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+body.dark-skin .catalog-empty,
+html[data-theme="dark"] .catalog-empty {
+    border-color: var(--dark-border, #1f2937);
+    background: var(--dark-surface, #111827);
+}
+
+body.dark-skin .catalog-empty__title,
+html[data-theme="dark"] .catalog-empty__title {
+    color: #f3f4f6;
 }
 
 /* Welcome card: the admin dashboard greeting, also used on the learner dashboard. */
@@ -11031,3 +11076,309 @@ html[data-theme="dark"] .ut-card, body.dark-skin .ut-card { background: var(--th
 .cr-bell-off {
     color: var(--theme-text-muted) !important;
 }
+
+/* My certificates, the meta-certificates and the profile photo page in the new look */
+.cert-head { margin: 12px 0 18px; }
+.cert-heading { margin: 0 0 4px; font-size: 36px; font-weight: 700; line-height: 1.15; color: var(--color-primary); }
+.cert-subtitle { margin: 0; font-size: 16px; color: #6b7280; }
+
+.cert-page .nav-tabs.cert-tabs { display: flex; gap: 28px; margin: 0 0 22px; padding: 0; border: 0; border-bottom: 1px solid #e5e7eb; background: transparent; }
+.cert-page .cert-tabs > li { float: none; margin: 0; list-style: none; }
+.cert-page .cert-tabs > li > a { display: inline-flex; align-items: center; gap: 10px; padding: 14px 6px 12px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: #6b7280; font-size: 17px; font-weight: 500; text-decoration: none; margin-bottom: -1px; }
+.cert-page .cert-tabs > li > a em { font-style: normal; }
+.cert-page .cert-tabs > li > a svg { width: 22px; height: 22px; }
+.cert-page .cert-tabs > li.active > a, .cert-page .cert-tabs > li > a:hover { color: var(--color-primary); border-bottom-color: var(--color-primary); background: transparent; }
+
+.cert-page .cert-card { position: relative; padding: 24px; margin-bottom: 18px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+.cert-page .cert-card-title { margin: 0 0 18px; font-size: 26px; font-weight: 700; color: #0f172a; }
+.cert-page .cert-card-title span { color: #0f172a; }
+.cert-page .cert-card .dataTables_filter, .cert-page .cert-card .dt-search { position: absolute; top: 18px; right: 24px; margin: 0; }
+.cert-page .cert-card .dataTables_filter label, .cert-page .cert-card .dt-search label { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: 15px; font-weight: 500; color: #1f2937; text-align: left; }
+.cert-page .cert-card .dataTables_filter input, .cert-page .cert-card .dt-search input { width: 310px; max-width: 100%; height: 40px; margin: 0; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 15px; box-shadow: none; }
+.cert-page .cert-card .dataTables_filter input:focus, .cert-page .cert-card .dt-search input:focus { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, #fff); }
+.cert-page .cert-card .dataTables_wrapper, .cert-page .cert-card .dt-container { padding-top: 14px; }
+
+.cert-page table.cert-table { width: 100% !important; margin: 0; border: 1px solid #e5e7eb; border-collapse: separate; border-spacing: 0; border-radius: 10px; overflow: hidden; background: #fff; }
+.cert-page table.cert-table thead th { padding: 16px 14px; border: 0; border-bottom: 1px solid #e5e7eb; background: #f3f4f6; color: #111827; font-size: 15px; font-weight: 700; }
+.cert-page table.cert-table tbody td { padding: 16px 14px; border: 0; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #eef0f2; background: #fff; color: #1f2937; font-size: 15px; vertical-align: middle; }
+.cert-page table.cert-table tbody td:last-child { border-right: 0; }
+.cert-page table.cert-table tbody tr:last-child td { border-bottom: 0; }
+.cert-page table.cert-table tbody tr:hover td { background: #f9fbf9; }
+.cert-page .dataTables_info, .cert-page .dt-info { padding: 14px 2px 0; color: #4b5563; font-size: 15px; }
+.cert-page .dataTables_paginate, .cert-page .dt-paging { padding-top: 10px; }
+.cert-page .cert-note { margin: 4px 0 0; color: #6b7280; font-size: 15px; }
+
+/* the buttons: PDF and PNG, then LinkedIn; all the same outlined green */
+.cert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.cert-actions + .cert-actions { margin-top: 8px; }
+.cert-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: var(--color-primary); font-size: 15px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s; }
+.cert-btn svg { width: 20px; height: 20px; flex: none; }
+.cert-btn:hover, .cert-btn:focus { background: color-mix(in srgb, var(--color-primary) 8%, #fff); border-color: var(--color-primary); color: var(--color-primary); text-decoration: none; outline: 0; }
+.cert-btn--share { height: 34px; padding: 0 12px; font-size: 13.5px; font-weight: 500; }
+.cert-btn--share svg { width: 17px; height: 17px; }
+
+@media (max-width: 760px) {
+  .cert-heading { font-size: 30px; }
+  .cert-page .cert-card { padding: 16px; }
+  .cert-page .cert-card .dataTables_filter, .cert-page .cert-card .dt-search { position: static; margin-bottom: 12px; }
+  .cert-page .cert-card .dataTables_filter input, .cert-page .cert-card .dt-search input { width: 100%; }
+  .cert-page .cert-tabs { gap: 14px; }
+  .cert-page .cert-tabs > li > a { font-size: 15px; }
+}
+
+/* the tabs of My certificates must win over the older pill tabs of the theme */
+.std_block.cert-page ul.nav-tabs.cert-tabs { display: flex !important; gap: 28px; margin: 0 0 22px !important; padding: 0 !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; background: transparent !important; }
+.std_block.cert-page ul.cert-tabs > li { float: none !important; margin: 0 !important; background: transparent !important; border: 0 !important; }
+.std_block.cert-page ul.cert-tabs > li > a { display: inline-flex !important; align-items: center; gap: 10px; padding: 14px 6px 12px !important; border: 0 !important; border-bottom: 3px solid transparent !important; border-radius: 0 !important; background: transparent !important; color: #6b7280 !important; font-size: 17px !important; font-weight: 500 !important; text-transform: none !important; letter-spacing: 0 !important; font-style: normal !important; box-shadow: none !important; }
+.std_block.cert-page ul.cert-tabs > li > a em { font-style: normal !important; text-transform: none !important; }
+.std_block.cert-page ul.cert-tabs > li.active > a, .std_block.cert-page ul.cert-tabs > li > a:hover { color: var(--color-primary) !important; border-bottom-color: var(--color-primary) !important; background: transparent !important; }
+.std_block.cert-page ul.cert-tabs > li > a svg { width: 22px; height: 22px; }
+.cert-page table.cert-table td:last-child, .cert-page table.cert-table th:last-child { min-width: 250px; }
+.cert-page .cert-actions:not(.cert-share) { flex-wrap: nowrap; }
+.cert-page .cert-table_wrapper, .cert-page .cert-card .dataTables_wrapper { overflow-x: auto; }
+.cert-page .cert-card .dataTables_wrapper { position: static; padding-top: 0; }
+.cert-page .cert-card .dataTables_filter { top: 22px; right: 24px; }
+.cert-page .cert-card-title { min-height: 52px; }
+.cert-page .dataTables_processing { display: none !important; }
+.cert-page .cert-card .dataTables_wrapper .row, .cert-page .cert-card .dataTables_wrapper > div { margin-left: 0; margin-right: 0; }
+
+/* the certificate tables use exactly the type and spacing of the other tables of the LMS (course statistics): 15px, 700 in the headings, 400 in the cells */
+.cert-page .cert-card-title { font-size: 22px; font-weight: 700; color: #0f172a; }
+.cert-page table.cert-table thead th { padding: 14px 16px; font-size: 15px; font-weight: 700; color: #111827; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: left; vertical-align: middle; }
+.cert-page table.cert-table thead th:last-child { border-right: 0; }
+.cert-page table.cert-table tbody td { padding: 12px 16px; font-size: 15px; font-weight: 400; color: #111827; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; }
+.cert-page table.cert-table tbody td:last-child { border-right: 0; }
+.cert-page .cert-btn { font-size: 15px; font-weight: 600; }
+.cert-page .cert-btn--share { height: 36px; font-size: 15px; font-weight: 600; padding: 0 12px; }
+.cert-page .cert-card .dataTables_filter label { font-size: 15px; font-weight: 400; }
+.cert-page .cert-card .dataTables_filter input { font-size: 15px; font-weight: 400; }
+.cert-page .dataTables_info { font-size: 15px; font-weight: 400; color: #111827; }
+.cert-page .cert-tabs > li > a, .std_block.cert-page ul.cert-tabs > li > a { font-size: 16px !important; }
+.cert-page .cert-note, .cert-subtitle { font-size: 16px; font-weight: 400; }
+
+/* Settings tabs: the same look as the Utilities tab (tinted group panel, white card, icon). */
+.ut-main.settings-groups {
+  background: transparent;
+}
+.ut-group.tone-0 {
+  background: #f3f9f5;
+}
+.ut-group.tone-1 {
+  background: #f1f5fa;
+}
+.ut-group.tone-2 {
+  background: #fdf8ee;
+}
+html[data-theme="dark"] .ut-group,
+body.dark-skin .ut-group {
+  background: var(--theme-surface-alt, rgba(255, 255, 255, .04));
+}
+html[data-theme="dark"] .ut-card,
+body.dark-skin .ut-card {
+  background: var(--theme-surface, #1d2430);
+  border-color: var(--theme-border, rgba(255, 255, 255, .12));
+}
+.ut-fields {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px 28px;
+  align-items: start;
+  padding: 18px 20px;
+}
+.ut-fields > * {
+  min-width: 0;
+}
+.ut-fields > .form_line_l,
+.ut-fields > .form_line_l.mb-10 {
+  margin: 0 !important;
+}
+.ut-fields .form_line_l > p {
+  margin: 0 0 6px;
+}
+.ut-fields .form_line_l label {
+  font-weight: 600;
+  font-size: .9rem;
+}
+.ut-fields .form-control,
+.ut-fields select {
+  width: 100%;
+  max-width: 100%;
+}
+.ut-fields .form_line_l p,
+.ut-fields .form_line_l label {
+  float: none;
+  width: auto;
+  display: block;
+}
+@media (max-width: 575px) {
+  .ut-fields {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .ut-group {
+    padding: 12px;
+  }
+}
+
+/* A button that belongs to a field stays on the field's line, to its right. Headings and standalone buttons take a full row. */
+.ut-fields > br {
+  display: none;
+}
+.ut-fields > h4,
+.ut-fields > a.forma-button,
+.ut-fields > #ldap_test_result {
+  grid-column: 1 / -1;
+}
+.ut-fields > a.forma-button {
+  justify-self: start;
+}
+.ut-fields .form_line_l:has(> button) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ut-fields .form_line_l:has(> button) > p {
+  flex: 0 0 100%;
+  margin: 0 0 6px;
+}
+.ut-fields .form_line_l:has(> button) > select,
+.ut-fields .form_line_l:has(> button) > input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.ut-fields .form_line_l:has(> button) > small {
+  flex: 0 0 100%;
+}
+
+/* Settings tabs: the groups sit in two columns in the order of the classic layout (row by row, General settings | Appearance, Homepage | Logo, ...).
+   The rows are dense: the label on the left, the field on the right, checkboxes on one line. */
+.ut-main.settings-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+  align-items: start;
+}
+.ut-main.settings-groups > .ut-group {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+}
+
+/* the background image is part of the homepage column, under it: placed after the other groups, in the left column */
+.ut-main.settings-groups > .ut-group[data-pack="background_sett"] {
+  order: 1;
+  grid-column: 1;
+}
+.ut-main.settings-groups > .ut-group > .ut-group-title {
+  margin: 0 0 8px;
+  padding: 0 2px;
+  font-size: 1rem;
+}
+.ut-main.settings-groups > .ut-group > .ut-fields {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > p {
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > input,
+.ut-main.settings-groups .form_line_l:has(> input:not([type="checkbox"]):not([type="radio"]), > select) > select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> textarea) > p {
+  margin: 0 0 4px;
+}
+.ut-main.settings-groups .form_line_l:has(> textarea) > textarea {
+  width: 100%;
+  margin: 0;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  column-gap: 14px;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) > p {
+  margin: 0;
+  padding-top: 2px;
+}
+.ut-main.settings-groups .grouping > .form_line_l {
+  margin: 0;
+  line-height: 1.7em;
+}
+
+/* getRadioSet puts the radios and their labels straight in .grouping: each label sits beside its radio, the <br> ends the line */
+.ut-main.settings-groups .form_line_l:has(> .grouping) > .grouping > label {
+  display: inline;
+  vertical-align: middle;
+}
+.ut-main.settings-groups .form_line_l:has(> .grouping) > .grouping > input[type="radio"] {
+  vertical-align: middle;
+}
+@media (max-width: 991px) {
+  .ut-main.settings-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A checkbox or radio and its label stay on one line; the block rule above is for text fields and selects */
+.ut-fields .form_line_l:has(> input[type="checkbox"]) label,
+.ut-fields .form_line_l:has(> input[type="radio"]) label {
+  display: inline;
+  vertical-align: middle;
+}
+.ut-fields .form_line_l:has(> input[type="checkbox"]) > input[type="checkbox"],
+.ut-fields .form_line_l:has(> input[type="radio"]) > input[type="radio"] {
+  vertical-align: middle;
+}
+
+/* Keeps a field's button on the field's row. The grid rule for input and select lines would otherwise win and move the button below. */
+.ut-fields .form_line_l:has(> button) {
+  display: flex !important;
+}
+
+/* A radio button and its label stay on one line. The block rule for form labels would stack them. */
+.ut-fields input[type="radio"] + label {
+  display: inline;
+  vertical-align: middle;
+}
+
+/* A group title may wrap inside its column. The core label width would run it into the radio or checkbox column. */
+.ut-fields .form_line_l:has(> .grouping) > p .label_effect {
+  width: auto;
+  max-width: 100%;
+}
+
+/* Video learning object: its icon in the "Create new" menu, beside the other types (main.min.css .bg-fv-is-*) */
+.bg-fv-is-video {
+  background-image: url("images/folderView/icon-video.svg");
+}
+
+/* PDF learning object: its icon in the "Create new" menu (main.min.css .bg-fv-is-*). icon-pdf.svg is the uploaded File icon. */
+.bg-fv-is-pdf {
+  background-image: url("images/folderView/icon-lo-pdf.svg");
+}
+
+/* Keyword views of the Link, FAQ and Glossary learning objects (do.link.php, do.faq.php, do.glossary.php): the legacy
+   YUI grid (yui-gf: a third for the word list, the rest for the results) had no grid CSS, so the results floated loose */
+.yui-gf { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: 1.25rem; align-items: start; margin: 0 0 1rem; }
+.yui-gf > .yui-u { float: none; width: auto; margin: 0; min-width: 0; }
+.yui-gf .boxinfo_title { padding: .625rem .875rem; border: 1px solid #e5e7eb; border-bottom: 0; border-radius: 8px 8px 0 0; background: #f3f4f6; font-weight: 600; }
+.yui-gf .boxinfo_container { margin-bottom: .75rem; padding: .75rem .875rem; border: 1px solid #e5e7eb; border-radius: 0 0 8px 8px; overflow-wrap: anywhere; }
+.yui-gf .link_list { margin: 0; padding: 0; list-style: none; }
+.yui-gf .link_list li + li { margin-top: .25rem; }
+.yui-gf > .yui-u:not(.first):not(:has(.boxinfo_title)) { padding: .75rem .875rem; border: 1px dashed #d1d5db; border-radius: 8px; color: #6b7280; }
+@media (max-width: 640px) { .yui-gf { grid-template-columns: 1fr; } }
+/* Link learning object editor: the URL column holds long addresses */
+td.link-url, th.link-url { width: 45%; text-align: left; overflow-wrap: anywhere; word-break: break-all; }

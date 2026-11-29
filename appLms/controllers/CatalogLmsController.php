@@ -24,6 +24,9 @@ class CatalogLmsController extends LmsController
 
     protected $showAllCategory = false;
 
+    /** Courses per catalogue page on 1Gov (four rows of four on wide screens). */
+    private const ONEGOV_PAGE_SIZE = 16;
+
     /** @var CatalogLms */
     public $model;
     public $json;
@@ -112,6 +115,11 @@ class CatalogLmsController extends LmsController
             'catalogue' => $catalogue,
         ]);
 
+        // 1Gov catalogue tabs: course count on the active tab (same query as the paged list, unfiltered)
+        if (count($user_catalogue) > 1 && function_exists('is1Gov') && is1Gov()) {
+            $data['og_catalogue_total'] = $this->model->getCatalogCoursePage('', $starting_catalogue, 0, '', 1, 1)['total'];
+        }
+
         $this->render('catalog', [
             'data' => $data,
         ]);
@@ -125,6 +133,24 @@ class CatalogLmsController extends LmsController
         $id_catalogue = Tangerine365\lib\Get::req('id_catalogue', DOTY_INT, 0);
         $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
+        // 1Gov: the catalogue asks for one page at a time (custom/1gov/js/1gov-catalog.js
+        // sends `page`); everyone else, and any request without `page`, keeps the full list.
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 0);
+        if ($page > 0 && function_exists('is1Gov') && is1Gov()) {
+            $result = $this->model->getCatalogCoursePage($typeCourse, $id_catalogue, $id_category, $filter_text, $page, self::ONEGOV_PAGE_SIZE);
+
+            $data = array_merge($this->getBaseData(), [
+                'courses' => $result['courses'],
+                'id_catalogue' => $id_catalogue,
+                'pagination' => $this->buildPagination($result),
+                // an empty result with no filter means the catalogue itself is empty
+                'filtered' => trim($filter_text) !== '' || $typeCourse !== '' || $id_category > 0,
+            ]);
+
+            $this->render('courselist', ['data' => $data]);
+
+            return;
+        }
 
         $courses = $this->model->getCatalogCourseList($typeCourse, 1, $id_catalogue, $id_category,$filter_text);
 
@@ -138,9 +164,43 @@ class CatalogLmsController extends LmsController
 
         $data = $this->getBaseData();
 
-        $data = array_merge($data, compact('courses', 'id_catalogue'));
+        $data = array_merge($data, compact('courses', 'id_catalogue'), [
+            // an empty result with no filter means the catalogue itself is empty
+            'filtered' => trim($filter_text) !== '' || $typeCourse !== '' || $id_category > 0,
+        ]);
 
         $this->render('courselist', ['data' => $data]);
+    }
+
+    /**
+     * Pager data for the 1Gov catalogue: counts for the result summary and the
+     * page numbers to show, with null standing for an ellipsis
+     * (1 … 4 5 6 … 12).
+     */
+    private function buildPagination(array $result)
+    {
+        $page = $result['page'];
+        $pages = $result['pages'];
+        $total = $result['total'];
+        $size = $result['page_size'];
+
+        $numbers = [];
+        foreach (range(1, $pages) as $n) {
+            if ($n === 1 || $n === $pages || abs($n - $page) <= 1) {
+                $numbers[] = $n;
+            } elseif (end($numbers) !== null) {
+                $numbers[] = null;
+            }
+        }
+
+        return [
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+            'from' => $total === 0 ? 0 : ($page - 1) * $size + 1,
+            'to' => min($page * $size, $total),
+            'numbers' => $numbers,
+        ];
     }
 
     public function newCourse()

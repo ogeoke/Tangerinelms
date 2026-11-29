@@ -2,10 +2,18 @@
 
 <div class="row">
     <div class="col-sm-3 {% if data.total_category == 0 %}hidden{% endif %}">
+        {% if Util_use1GovBranding() %}
+            {# 1Gov: titled card around the tree; the mobile drawer (1gov-theme.js) attaches to this wrapper #}
+            <div class="og-catalog-cats">
+                <h2 class="og-catalog-cats__title">Categories</h2>
+                <div id="treeview1" class="aside"></div>
+            </div>
+        {% else %}
         <div class="cat-card">
             <h3 class="cat-card-title">{{ Lang_translate('_BROWSE_CATEGORIES', 'catalogue') }}</h3>
             <div id="treeview1" class="aside"></div>
         </div>
+        {% endif %}
     </div>
     <div class="{% if data.total_category > 0 %}col-sm-9{% else %}col-sm-12 {% endif %}" id="div_course"><br>
         <p align="center"><img src='{{ Layout_getPath() }}images/standard/loadbar.gif'></p>
@@ -13,11 +21,27 @@
     <div>
         {% if not data.show_empty_catalogue_tab %}
 
+            {% if Util_use1GovBranding() %}
+                {# 1Gov: paged catalogue with one request path for category, type, search and page #}
+                <script type="text/javascript" src="{{ Layout_getPath() }}custom/1gov/js/1gov-catalog.js?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/1gov/js/1gov-catalog.js') }}"></script>
+                <script type="text/javascript">
+                    window.OneGovCatalog.init({
+                        ajaxUrl: '{{ Get_currentSiteUrl() }}appLms/ajax.server.php',
+                        endpoint: '{{ data.endpoint }}',
+                        catalogueId: {{ data.starting_catalogue }}
+                    });
+                </script>
+            {% endif %}
             <script type="text/javascript">
                 window.catalog = {};
                 var $treeview = $("#treeview1");
                 window.catalog.selectedCategory = null;
 
+                {% if Util_use1GovBranding() %}
+                function callAjaxCatalog(id_category) {
+                    window.OneGovCatalog.selectCategory(id_category);
+                }
+                {% else %}
                 function callAjaxCatalog(id_category) {
 
                     window.catalog.selectedCategory = id_category;
@@ -41,6 +65,20 @@
                         $("#div_course").html('course catalogue load failed')
                     })
                 }
+
+                // "Reset filters" in the empty state (courselist.html.twig): clear the
+                // search and course type, back to all courses.
+                $(document).on('click', '#div_course [data-og-reset]', function (event) {
+                    event.preventDefault();
+                    $('#course_search_filter_text').val('');
+                    setCookie('catalog[' + current_catalogue + '].type_course', '', 60);
+                    $('#typeCourse').val('');
+                    if ($treeview.data('treeview')) {
+                        $treeview.treeview('selectNode', [0, {silent: true}]);
+                    }
+                    callAjaxCatalog(0);
+                });
+                {% endif %}
 
                 function checkSticky() {
                     var windowHeight = $(window).height();

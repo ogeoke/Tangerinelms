@@ -50,3 +50,4 @@ tests/*
 /Docs/
 /plugins/Gamification/tests/vendor/
 /bin/config-secret-check.php
+.opencode/

@@ -30,6 +30,22 @@ class TenantUtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('TenantUtil_useSingleDomain', function () {
                 return useSingleDomain();
             }),
+            // The current tenant's organisation name (core_domain_configs.title),
+            // or '' outside a tenant. Read by orgId rather than from the session
+            // copy so a rename shows without signing in again. Titles are stored
+            // entity-encoded (sanitizeData); decode so Twig escapes them once.
+            new TwigFunction('TenantUtil_currentTenantTitle', function (): string {
+                if (!class_exists('TenantContext')) {
+                    return '';
+                }
+                $tenantId = (int)(\TenantContext::id() ?? 0);
+                if ($tenantId <= 0) {
+                    return '';
+                }
+                $tenant = \TenantContext::getTenantByOrgId($tenantId);
+
+                return trim(strip_tags(html_entity_decode((string)($tenant['title'] ?? ''), ENT_QUOTES, 'UTF-8')));
+            }),
         ];
     }
 }

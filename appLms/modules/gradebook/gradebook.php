@@ -280,6 +280,26 @@ function showgrade($return=false)
         ];
         return $output;
     }
+    if (use1GovBranding()) {
+        // 1Gov (Gov Knowledge learner design, page 11): same table and export links, in a panel
+        $exports = '';
+        foreach (['csv' => 'Export CSV', 'xls' => 'Export XLS', 'pdf' => 'Export PDF'] as $type => $label) {
+            $exports .= '<a class="btn btn-default btn-sm" href="index.php?modname=gradebook&amp;op=export&amp;dltype=' . $type . '"><i data-lucide="' . ($type === 'pdf' ? 'file-text' : 'file-spreadsheet') . '" aria-hidden="true"></i> ' . $label . '</a>';
+        }
+        $out->add(
+            '<div class="std_block og-panel og-gradebook">'
+            . '<header class="og-panel__head"><div><h2 class="og-panel__title">Grade book</h2><p class="og-panel__sub">Your scores for the activities in this course.</p></div>'
+            . '<div class="og-panel__actions">' . $exports . '</div></header>'
+            . (empty($records)
+                ? '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="chart-no-axes-column" aria-hidden="true"></i></span>'
+                  . '<p class="og-empty__title">No scores yet</p><p class="og-empty__text">Scores appear here once you complete a graded activity in this course.</p>'
+                  . '<a class="btn btn-primary" href="index.php?modname=organization&amp;op=organization">Go to course documents <i data-lucide="arrow-right" aria-hidden="true"></i></a></div>'
+                : '<div class="table-responsive">' . $table->getTable() . '</div>')
+            . '</div>');
+
+        return;
+    }
+
     $out->add(
         getTitleArea($lang->def('_GRADEBOOK_AREATITLE'), 'gradebook')
         . '<div class="std_block">'

@@ -15,6 +15,65 @@
 {% endfor %}
 
 <div class="row section-coourse">
+    {% if Util_use1GovBranding() %}
+    {#
+      1Gov course header (Gov Knowledge learner design, pages 8-11). Continue learning / Report card link to the
+      course's own menu items, so they only show when the learner has those areas.
+    #}
+    {% set og_items = [] %}
+    {% for dm in dropdown %}{% for sm in dm.slider_menu %}{% set og_items = og_items|merge([sm]) %}{% endfor %}{% endfor %}
+    {% set og_current = og_items|filter(i => i.selected)|first %}
+    {% set og_continue = og_items|filter(i => 'modname=organization' in i.link or 'lo/show' in i.link)|first ?: og_items|first %}
+    {% set og_report = og_items|filter(i => 'gradebook' in i.link)|first %}
+    {# pages 9-11: on the other tabs the header is compact (thumbnail, title, progress) #}
+    {% set og_compact = og_current and og_continue and og_current.link != og_continue.link %}
+    <div class="section-coourse__header col-xs-12 og-course-head">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.php?r=lms/dashboard/show&amp;sop=unregistercourse">Overview</a></li>
+                <li class="breadcrumb-item"><a href="index.php?r=lms/mycourses/show&amp;sop=unregistercourse">My Courses</a></li>
+                {% if og_current and og_continue and og_current.link != og_continue.link %}
+                    <li class="breadcrumb-item"><a href="{{ og_continue.link }}">{{ stripslashes(course_name) }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ og_current.name }}</li>
+                {% else %}
+                    <li class="breadcrumb-item active" aria-current="page">{{ stripslashes(course_name) }}</li>
+                {% endif %}
+            </ol>
+        </nav>
+        <div class="og-course-head__card{% if og_compact %} og-course-head__card--compact{% endif %}">
+            <img src="{{ course_img }}" class="og-course-head__img" alt="">
+            <div class="og-course-head__body">
+                {% if user_status and not og_compact %}
+                    <div class="og-course-head__badges">
+                        <span class="og-badge og-badge--{{ user_status.code == 2 ? 'success' : (user_status.code == 1 ? 'warning' : 'info') }}">{{ user_status.label }}</span>
+                    </div>
+                {% endif %}
+                <h1 class="og-course-head__title">{{ stripslashes(course_name) }}</h1>
+                {% if show_progress %}
+                    <div class="og-course-head__progress">
+                        <div class="d-flex justify-content-between"><span>Course progress</span><span>{{ stats.perc_completed }}% complete</span></div>
+                        <div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ stats.perc_completed }}">
+                            <div class="progress-bar" style="width: {{ stats.perc_completed }}%"></div>
+                        </div>
+                    </div>
+                {% endif %}
+                {% if not og_compact %}
+                <div class="og-course-head__actions">
+                    {% if og_continue %}
+                        <a class="btn btn-primary" href="{{ og_continue.link }}"><i data-lucide="play" aria-hidden="true"></i> Continue learning</a>
+                    {% endif %}
+                    {% if og_report %}
+                        <a class="btn btn-default" href="{{ og_report.link }}"><i data-lucide="chart-no-axes-column" aria-hidden="true"></i> Report card</a>
+                    {% endif %}
+                    {% if show_progress %}
+                        <button type="button" class="btn btn-default" data-bs-toggle="modal" data-bs-target="#formaModal"><i data-lucide="signal" aria-hidden="true"></i> Statistics</button>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
     <!-- Course Header Card -->
     <div class="section-coourse__header col-xs-12">
         <div class="section-coourse__header-card">
@@ -34,13 +93,15 @@
         </div>
     </div>
     
+    {% endif %}
+
     <!-- Pill Menu Bar -->
     <div class="section-coourse__menu col-xs-12">
         <div class="section-coourse__nav-bar">
             <!-- Dropdown area -->
             <div class="section-coourse__dropdown-container">
                 <div class="dropdown section-coourse__dropdown-wrapper" id="corse_menu_button">
-                    <button type="button" class="btn dropdown-toggle section-coourse__dropdown-btn has-icon icon--coourse-menu text-white" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="color: white;">
+                    <button type="button" class="btn dropdown-toggle section-coourse__dropdown-btn has-icon icon--coourse-menu text-white og-area-{{ selectedAreaSlug }}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="color: white;">
                         {{ selectedArea }} 
                     </button>
                     <ul class="dropdown-menu">
@@ -81,6 +142,58 @@
 		{#{{ dump(modal_stats.course_stats) }}#}
 	{#</pre>#}
 
+	{% if Util_use1GovBranding() %}
+	{#
+	  1Gov course statistics: same values as the legacy dialog below (lib.layout.php modal_stats / stats).
+	  The legacy "failed" tile showed materials_incomplete (total minus completed), so it is labelled as such here.
+	#}
+	{% set og_us = modal_stats.user_stats ?? {} %}
+	{% set og_cs = modal_stats.course_stats ?? null %}
+	<div id="formaModal" class="modal fade og-stats-modal" tabindex="-1" role="dialog" aria-labelledby="og-stats-title" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div>
+						<h2 class="modal-title" id="og-stats-title">Course statistics</h2>
+						<p class="og-stats-modal__sub">{{ stripslashes(course_name) }}</p>
+					</div>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ Lang_translate('_CLOSE', 'standard') }}"></button>
+				</div>
+				<div class="modal-body">
+					{% if og_cs %}
+					<section class="og-stats-modal__group" aria-labelledby="og-stats-materials">
+						<h3 class="og-stats-modal__label" id="og-stats-materials">Learning materials</h3>
+						<div class="og-stats-modal__progress">
+							<div class="d-flex justify-content-between"><span>Course progress</span><strong>{{ stats.perc_completed }}%</strong></div>
+							<div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ stats.perc_completed }}">
+								<div class="progress-bar" style="width: {{ stats.perc_completed }}%"></div>
+							</div>
+						</div>
+						<ul class="og-stats-modal__grid">
+							<li class="og-stats-modal__card"><span class="og-stats-modal__icon"><i data-lucide="layers" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_cs.materials }}</span><span class="og-stats-modal__name">Total materials</span></li>
+							<li class="og-stats-modal__card og-stats-modal__card--success"><span class="og-stats-modal__icon"><i data-lucide="circle-check" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_cs.materials_complete }}</span><span class="og-stats-modal__name">Completed</span></li>
+							<li class="og-stats-modal__card og-stats-modal__card--warning"><span class="og-stats-modal__icon"><i data-lucide="circle-dashed" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_cs.materials_incomplete }}</span><span class="og-stats-modal__name">Still to complete</span></li>
+						</ul>
+					</section>
+					{% endif %}
+					<section class="og-stats-modal__group" aria-labelledby="og-stats-activity">
+						<h3 class="og-stats-modal__label" id="og-stats-activity">Your activity</h3>
+						<ul class="og-stats-modal__grid">
+							{% if og_us.show_time is defined and og_us.show_time != null %}
+							<li class="og-stats-modal__card"><span class="og-stats-modal__icon"><i data-lucide="timer" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_us.show_time.partial_time }}</span><span class="og-stats-modal__name">This session</span></li>
+							<li class="og-stats-modal__card"><span class="og-stats-modal__icon"><i data-lucide="clock" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_us.show_time.total_time }}</span><span class="og-stats-modal__name">Total time in course</span></li>
+							{% endif %}
+							<li class="og-stats-modal__card"><span class="og-stats-modal__icon"><i data-lucide="users" aria-hidden="true"></i></span><span class="og-stats-modal__value">{{ og_us.who_is_online.user_online ?? 0 }}</span><span class="og-stats-modal__name">{{ Lang_translate('_WHOIS_ONLINE', 'course') }}</span></li>
+						</ul>
+					</section>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" data-bs-dismiss="modal">{{ Lang_translate('_CLOSE', 'standard') }}</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% else %}
 	<div id="formaModal" class="modal fade section-coourse-modal" role="dialog">
 		<div class="modal-dialog">
 			<!-- Modal content-->
@@ -186,6 +299,7 @@
 
 		</div>
 	</div>
+	{% endif %}
 
 	<script>
 		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";

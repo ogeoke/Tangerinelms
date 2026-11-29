@@ -2,7 +2,7 @@
 
 
 
-namespace Formalms\Entity;
+namespace Tangerine365\Entity;
 
 use Tangerine365\Entity\Timestamps;
 use Doctrine\ORM\Mapping as ORM;

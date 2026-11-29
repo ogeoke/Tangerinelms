@@ -108,11 +108,19 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
                 valid = false;
               }
 
-              if (!valid) return false;
+              // form-utils.js (data-encrypt) also listens for submit and posts the
+              // encrypted password; it must not post an invalid form, and this
+              // handler must not post the cleartext one ahead of it.
+              if (!valid) {
+                event.stopImmediatePropagation();
+                return false;
+              }
 
               loginBtn.value = "Signing in...";
               loginBtn.disabled = true;
-              this.submit();
+              if (!this.__encryptOnSubmitBound) {
+                this.submit();
+              }
             });
 
                 ["login_userid", "login_pwd", "org_code"].forEach(id => {

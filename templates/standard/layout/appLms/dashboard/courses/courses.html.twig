@@ -2,6 +2,100 @@
 
 {% block content %}
 {% import "helper/helper.html.twig" as helper %}
+{% if Util_use1GovBranding() %}
+{# 1Gov "My Courses" card (Gov Knowledge learner design, page 1) #}
+<div class="{{ helper.column_class(block.type)|trim }}">
+	<section class="og-panel og-dash-courses" data-og-view="grid">
+		<header class="og-panel__head">
+			<h2 class="og-panel__title">{{ block.data.title is empty ? 'My Courses' : block.data.title }}</h2>
+			<div class="og-panel__actions">
+				<div class="og-segmented" role="group" aria-label="Layout">
+					<button type="button" class="is-active" data-og-view-set="grid" aria-pressed="true">Grid</button>
+					<button type="button" data-og-view-set="list" aria-pressed="false">List</button>
+				</div>
+				<a href="index.php?r=lms/mycourses/show" class="btn btn-default btn-sm">View All</a>
+			</div>
+		</header>
+		<div class="og-dash-courses__view og-dash-courses__view--grid">
+			{# One row per page, columns filled by courses first; the discovery card comes once, after the last course (paged in the browser, see 1gov-theme.js pageList) #}
+			<div class="og-dash-courses__grid" data-og-paged data-og-per-page="row">
+				{% set isAdmin = block.isAdmin %}
+				{% for course in block.courses %}
+					{% set canAccessCourse = not course.showStartDate or isAdmin %}
+					<article class="og-dcourse" data-og-page-item>
+						<span class="og-badge og-badge--{{ course.userStatus == 1 ? 'warning' : 'success' }}">{{ course.userStatusString }}</span>
+						<h3 class="og-dcourse__title">
+							{% if canAccessCourse %}<a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ course.id }}">{{ course.title }}</a>{% else %}{{ course.title }}{% endif %}
+						</h3>
+						<p class="og-dcourse__type">{{ course.type == 'elearning' ? 'eLearning' : course.type|capitalize }}</p>
+						<div class="og-dcourse__meta">
+							<span class="og-ring" style="--og-ring: {{ course.progress ?? 0 }}" role="img" aria-label="{{ course.progress ?? 0 }}% complete">{{ course.progress ?? 0 }}%</span>
+							<span class="og-dcourse__fact"><strong>{{ course.timeSpent ?? '0h 0m' }}</strong><small>Time spent</small></span>
+							<span class="og-dcourse__fact"><strong class="text-muted">{{ course.userStatusString }}</strong><small>Status</small></span>
+						</div>
+					</article>
+				{% endfor %}
+				<a class="og-dcourse og-dcourse--next" href="index.php?r=lms/catalog/show" data-og-page-last>
+					<span class="og-dcourse__plus"><i data-lucide="plus" aria-hidden="true"></i></span>
+					<strong>Find your next course</strong>
+					<span class="og-link">Browse the Course Catalogue</span>
+				</a>
+			</div>
+		</div>
+		{# List view (table rows); same courses, same access rule and course link as the grid #}
+		<div class="og-dash-courses__view og-dash-courses__view--list">
+			<div class="og-ctable" role="table" aria-label="My courses">
+				<div class="og-ctable__row og-ctable__row--head" role="row">
+					<span role="columnheader">#</span>
+					<span role="columnheader">Course</span>
+					<span role="columnheader">Status</span>
+					<span role="columnheader">Progress</span>
+					<span role="columnheader">Time Spent</span>
+					<span role="columnheader">Last Activity</span>
+					<span role="columnheader">Action</span>
+				</div>
+				<div class="og-ctable__body" data-og-paged data-og-per-page="4">
+					{% for course in block.courses %}
+						{% set canAccessCourse = not course.showStartDate or block.isAdmin %}
+						{% set courseUrl = 'index.php?modname=course&op=aula&idCourse=' ~ course.id %}
+						{% set progress = course.progress ?? 0 %}
+						<div class="og-ctable__row" role="row" data-og-page-item>
+							<span class="og-ctable__num" role="cell">{{ loop.index }}</span>
+							<span class="og-ctable__course" role="cell">
+								<span class="og-ctable__thumb og-ctable__thumb--{{ loop.index0 % 4 }}">
+									{% if course.img %}<img src="{{ course.img }}" alt="" loading="lazy">{% else %}<i data-lucide="{{ course.type == 'classroom' ? 'presentation' : 'book-open' }}" aria-hidden="true"></i>{% endif %}
+								</span>
+								<span class="og-ctable__name">
+									{% if canAccessCourse %}<a href="{{ courseUrl }}">{{ course.title }}</a>{% else %}{{ course.title }}{% endif %}
+									<small>{{ course.type == 'elearning' ? 'eLearning' : course.type|capitalize }}</small>
+								</span>
+							</span>
+							<span role="cell" data-label="Status">
+								<span class="og-badge og-badge--{{ course.userStatus == 1 ? 'warning' : 'success' }}">
+									<i data-lucide="{{ course.userStatus == 1 ? 'loader' : 'circle-check' }}" aria-hidden="true"></i>{{ course.userStatusString }}
+								</span>
+							</span>
+							<span class="og-ctable__progress" role="cell" data-label="Progress">
+								<span class="og-ctable__bar" role="progressbar" aria-label="{{ course.title }} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}"><span style="width: {{ progress }}%"></span></span>
+								<strong>{{ progress }}%</strong>
+							</span>
+							<span class="og-ctable__fact" role="cell" data-label="Time Spent"><i data-lucide="clock" aria-hidden="true"></i>{{ course.timeSpent ?? '0h 0m' }}</span>
+							<span class="og-ctable__fact" role="cell" data-label="Last Activity"><i data-lucide="calendar" aria-hidden="true"></i>{{ course.lastActivity ? course.lastActivity|date('M j, Y') : '—' }}</span>
+							<span class="og-ctable__action" role="cell">
+								{% if canAccessCourse %}
+									<a href="{{ courseUrl }}" class="btn btn-sm {{ course.userStatus == 0 ? 'og-btn-outline' : 'btn-primary' }}"><i data-lucide="play" aria-hidden="true"></i> Continue Learning</a>
+								{% else %}
+									<span class="btn btn-sm og-btn-outline disabled" aria-disabled="true">Starts {{ course.startDateString }}</span>
+								{% endif %}
+							</span>
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+{% else %}
 <div class="{{ helper.column_class(block.type)|trim}}">
 	<div class="row gy-3 mb-20">
 	<div class="col-12">
@@ -54,4 +148,5 @@
 	{% endif %}
 </div>
 </div>
+{% endif %}
 {% endblock %}

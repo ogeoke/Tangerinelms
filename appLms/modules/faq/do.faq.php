@@ -60,6 +60,87 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 	FROM ' . $GLOBALS['prefix_lms'] . "_faq_cat 
 	WHERE idCategory = '" . (int) $idCategory . "'"));
 
+        if (use1GovBranding()) {
+            // 1Gov: the same FAQ (questions in sequence, or browsed by keyword), search and links, in the course's
+            // visual language (lib.lo_ui.php). Tracking above is unchanged.
+            require_once _lms_ . '/lib/lib.lo_ui.php';
+            $back = Util::str_replace_once('&', '&amp;', $back_filtered);
+            $help = $mode == 'help';
+            $out = ogLoOpen('FAQ', 'circle-help', $title, $back)
+                . '<nav class="og-segmented og-lo__modes" aria-label="FAQ view">'
+                . '<a href="' . $link . '&amp;mode=faq"' . (!$help ? ' class="is-active" aria-current="page"' : '') . '>Questions</a>'
+                . '<a href="' . $link . '&amp;mode=help"' . ($help ? ' class="is-active" aria-current="page"' : '') . '>Keywords</a>'
+                . '</nav>';
+            $hidden = ['idCategory' => $idCategory, 'id_param' => $id_param, 'back_url' => $back_coded];
+            if ($help) {
+                $link .= '&amp;mode=help';
+                $letter = importVar('letter', true, '');
+                $search = urldecode(importVar('search'));
+                $searching = $search != '' && !isset($_POST['empty']);
+                $res = sql_query('SELECT keyword FROM ' . $GLOBALS['prefix_lms'] . "_faq WHERE idCategory = '" . (int) $idCategory . "'"
+                    . ($searching ? " AND ( question LIKE '%" . sql_escape_string($search) . "%' OR answer LIKE '%" . sql_escape_string($search) . "%' ) " : ''));
+                $keyword_help = [];
+                while (list($keyword) = sql_fetch_row($res)) {
+                    foreach (explode(',', (string) $keyword) as $value) {
+                        $value = trim($value);
+                        if ($value !== '' && ($letter == 0 || substr($value, 0, 1) == chr($letter))) {
+                            $keyword_help[$value] = ($keyword_help[$value] ?? 0) + 1;
+                        }
+                    }
+                }
+                ksort($keyword_help);
+                $word = isset($_GET['word']) ? (string) $_GET['word'] : '';
+                $out .= ogLoSearch('faq_play', 'index.php?modname=faq&amp;op=play', $hidden + ['mode' => 'help'], $searching ? $search : '', 'Search questions and answers')
+                    . ogLoLetters(static fn ($c) => $link . '&amp;letter=' . $c, $letter, $link)
+                    . '<div class="og-lo__split"><div class="og-lo__index"><h3 class="og-lo__index-title">Keywords <span class="og-count">' . count($keyword_help) . '</span></h3>';
+                if ($keyword_help) {
+                    $out .= '<ul class="og-lo__index-list">';
+                    foreach ($keyword_help as $key => $count) {
+                        $active = $word !== '' && $word === (string) $key;
+                        $out .= '<li><a class="og-lo__index-link' . ($active ? ' is-active' : '') . '"' . ($active ? ' aria-current="true"' : '')
+                            . ' href="' . $link . '&amp;letter=' . (int) $letter . '&amp;search=' . urlencode($search) . '&amp;word=' . urlencode((string) $key) . '">'
+                            . ogLoE($key) . ' <span class="og-lo__index-count">' . (int) $count . '</span></a></li>';
+                    }
+                    $out .= '</ul>';
+                } else {
+                    $out .= '<p class="og-lo__none">No keywords' . ($searching || $letter ? ' match this filter' : ' in this FAQ') . '.</p>';
+                }
+                $out .= '</div><div class="og-lo__detail">';
+                if ($word !== '') {
+                    $re = sql_query('SELECT title, answer FROM ' . $GLOBALS['prefix_lms'] . "_faq WHERE keyword LIKE '%" . sql_escape_string($word) . "%' AND idCategory = '" . (int) $idCategory . "' ORDER BY title");
+                    while (list($q_title, $answer) = sql_fetch_row($re)) {
+                        $out .= '<article class="og-lo__entry"><h3 class="og-lo__entry-title">' . ogLoE(strip_tags((string) $q_title)) . '</h3>'
+                            . '<div class="og-lo__entry-body">' . ($searching ? ogLoHighlight((string) $answer, $search) : $answer) . '</div></article>';
+                    }
+                } else {
+                    $out .= '<div class="og-empty og-empty--compact"><span class="og-empty__icon"><i data-lucide="mouse-pointer-click" aria-hidden="true"></i></span><p class="og-empty__text">Choose a keyword to read the answers that use it.</p></div>';
+                }
+                $out .= '</div></div>';
+            } else {
+                $searching = isset($_POST['search']) && !isset($_POST['empty']) && $search != '';
+                $res = sql_query('SELECT question, answer FROM ' . $GLOBALS['prefix_lms'] . "_faq WHERE idCategory = '" . (int) $idCategory . "' "
+                    . ($searching ? " AND ( question LIKE '%" . sql_escape_string($search) . "%' OR answer LIKE '%" . sql_escape_string($search) . "%' ) " : '')
+                    . 'ORDER BY sequence');
+                $out .= ogLoSearch('faq_play', 'index.php?modname=faq&amp;op=play', $hidden, $searching ? $search : '', 'Search questions and answers');
+                $items = '';
+                $n = 0;
+                while (list($question, $answer) = sql_fetch_row($res)) {
+                    ++$n;
+                    $items .= '<details class="og-faq__item"' . ($searching || $n === 1 ? ' open' : '') . '><summary class="og-faq__question"><span>'
+                        . ($searching ? ogLoHighlight(ogLoE(strip_tags((string) $question)), $search) : ogLoE(strip_tags((string) $question)))
+                        . '</span></summary><div class="og-faq__answer">' . ($searching ? ogLoHighlight((string) $answer, $search) : $answer) . '</div></details>';
+                }
+                $out .= $n
+                    ? '<p class="og-lo__count" aria-live="polite">' . $n . ' ' . ($n === 1 ? 'question' : 'questions') . ($searching ? ($n === 1 ? ' matches' : ' match') . ' your search' : '') . '</p><div class="og-faq">' . $items . '</div>'
+                    : '<div class="og-empty og-empty--compact"><span class="og-empty__icon"><i data-lucide="circle-help" aria-hidden="true"></i></span><p class="og-empty__title">'
+                        . ($searching ? 'No questions match your search' : 'No questions yet') . '</p><p class="og-empty__text">'
+                        . ($searching ? 'Try another word or reset the search.' : 'This FAQ does not have any questions.') . '</p></div>';
+            }
+            $GLOBALS['page']->add($out . ogLoClose(), 'content');
+
+            return;
+        }
+
         //$GLOBALS['page']->add('<div id="top" class="std_block">', 'content');
 
         cout('<div class="yui-navset yui-navset-top tab_block">

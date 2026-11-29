@@ -370,13 +370,14 @@ class DashboardAdm extends Model
         return (int)$count;
     }
 
-    public function getRecentUsers($limit = 5)
+    /** The latest registered users, or with $byAccess the users who accessed most recently */
+    public function getRecentUsers($limit = 5, bool $byAccess = false)
     {
-        $query = "SELECT u.idst, u.userid, u.firstname, u.lastname, u.email, u.register_date, u.valid
-            FROM %adm_user u WHERE u.userid <> 'Anonymous'";
+        $query = "SELECT u.idst, u.userid, u.firstname, u.lastname, u.email, u.register_date, u.lastenter, u.valid
+            FROM %adm_user u WHERE u.userid <> 'Anonymous'" . ($byAccess ? ' AND u.lastenter IS NOT NULL' : '');
         $query .= getTenantQuery('%adm_user', 'u');
         $query = $this->appendDashboardScope($query, 'u.idst');
-        $query .= ' ORDER BY u.register_date DESC';
+        $query .= $byAccess ? ' ORDER BY u.lastenter DESC' : ' ORDER BY u.register_date DESC';
 
         $result = sql_limit_query($query, 0, (int)$limit);
         $users = [];
@@ -730,8 +731,10 @@ class DashboardAdm extends Model
         return ['x_axis' => $json->encode($outputDates), 'y_axis' => $json->encode($outputCounts)];
     }
 
-    public function getUsersChartRegisterDataJS($how_many_days)
+    /** Users per day by register_date, or by lastenter (each user counted once, on their latest access) */
+    public function getUsersChartRegisterDataJS($how_many_days, string $dateField = 'register_date')
     {
+        $dateField = $dateField === 'lastenter' ? 'lastenter' : 'register_date';
         require_once _base_ . '/lib/lib.json.php';
         $json = new Services_JSON();
         $output = [];
@@ -744,9 +747,9 @@ class DashboardAdm extends Model
         }
         $last_date = date('Y-m-d', strtotime('-' . ((int)$how_many_days - 1) . ' days'));
 
-        $query = 'SELECT register_date FROM %adm_user '
-            . " WHERE register_date>'" . $last_date . " 00:00:00' "
-            . " AND register_date<='" . $today . " 23:59:59' ";
+        $query = 'SELECT ' . $dateField . ' FROM %adm_user '
+            . ' WHERE ' . $dateField . ">'" . $last_date . " 00:00:00' "
+            . ' AND ' . $dateField . "<='" . $today . " 23:59:59' ";
         $query .= getTenantQuery('%adm_user');
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
@@ -757,7 +760,7 @@ class DashboardAdm extends Model
                 }
             }
         }
-        $query .= ' ORDER BY register_date DESC';
+        $query .= ' ORDER BY ' . $dateField . ' DESC';
         $res = sql_query($query);
         while (list($last_access) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($last_access));

@@ -2674,6 +2674,10 @@ class UsermanagementAdm extends Model implements Accessible
         $users = $acl->getUsersFromMixedIdst($users);
         $common = array_intersect($users, $old_users); //search common users by intersection
         $users_to_add = array_diff($users, $common); //users to add
+        if (is1Gov() && isBaseSuperAdmin()) {
+            // 1Gov: assigning a user to a node of another tenant moves them to that tenant
+            $users_to_add = $this->moveUsersToNodeTenant((int)$idOrg, $users_to_add);
+        }
         $users_to_rem = array_diff($old_users, $common); //users to remove
         if (count($users_to_add) > 0) {
             $acl->addToGroup($groupidst, $users_to_add);
@@ -2685,6 +2689,74 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         return true;
+    }
+
+    /**
+     * Moves users into the tenant of the given node: tenant id, the tenant's org code in the userid, and out of
+     * the nodes of any other tenant. Users whose new userid is already taken are left where they are.
+     *
+     * @return array the users that can be assigned to the node
+     */
+    private function moveUsersToNodeTenant(int $idOrg, array $idsts): array
+    {
+        $tenantOrg = TenantContext::getTenantIdFromOrgTree($idOrg);
+        $orgCode = $tenantOrg ? (TenantContext::getTenantByOrgId($tenantOrg)['orgCode'] ?? '') : '';
+        $idsts = array_values(array_filter(array_map('intval', $idsts)));
+        if (!$orgCode || empty($idsts) || !sql_column_exists('core_user', 'tenant_id')) {
+            return $idsts;
+        }
+        $res = sql_query('SELECT iLeft, iRight FROM core_org_chart_tree WHERE idOrg = ' . (int)$tenantOrg);
+        $tenant = $res ? sql_fetch_assoc($res) : null;
+        if (empty($tenant)) {
+            return $idsts;
+        }
+
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
+        $res = sql_query('SELECT idst, userid FROM core_user WHERE idst IN (' . implode(',', $idsts) . ')'
+            . ' AND (tenant_id IS NULL OR tenant_id <> ' . (int)$tenantOrg . ')');
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $idst = (int)$row['idst'];
+            // "/username" or "/OTHERCODE/username" -> "/CODE/username"
+            $parts = explode('/', trim((string)$row['userid'], '/'));
+            $newUserid = '/' . $orgCode . '/' . end($parts);
+            $taken = sql_query("SELECT idst FROM core_user WHERE userid = '" . sql_escape_string($newUserid) . "' AND idst <> " . $idst);
+            if ($taken && sql_fetch_row($taken)) {
+                $idsts = array_diff($idsts, [$idst]);
+                continue;
+            }
+
+            sql_query("UPDATE core_user SET tenant_id = " . (int)$tenantOrg . ", userid = '" . sql_escape_string($newUserid) . "' WHERE idst = " . $idst);
+            $groups = sql_query('SELECT DISTINCT gm.idst FROM core_group_members gm'
+                . ' JOIN core_org_chart_tree t ON (t.idst_oc = gm.idst OR t.idst_ocd = gm.idst)'
+                . ' WHERE gm.idstMember = ' . $idst . ' AND t.idOrg <> 0'
+                . ' AND (t.iLeft < ' . (int)$tenant['iLeft'] . ' OR t.iRight > ' . (int)$tenant['iRight'] . ')');
+            while ($groups && ($group = sql_fetch_row($groups))) {
+                $acl->removeFromGroup((int)$group[0], $idst);
+            }
+
+            if ($acl->getUserLevelId($idst) === ADMIN_GROUP_ADMIN) {
+                $this->makeTenantAdmin($idst, $newUserid, (int)$tenantOrg);
+            }
+        }
+
+        return array_values($idsts);
+    }
+
+    /** Same tenant admin setup as a 1Gov sign-in (OneGovAuthService::importUser): node, groups and admin profile on the tenant. */
+    private function makeTenantAdmin(int $idst, string $userid, int $tenantOrg): void
+    {
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
+        $org = sql_fetch_assoc(sql_query('SELECT path, code FROM core_org_chart_tree WHERE idOrg = ' . $tenantOrg)) ?: [];
+        $setup = TenantHelper::setupAdminProfile($acl, $idst, [
+            'orgchart' => $org['path'] ?? '',
+            'reg_code' => $org['code'] ?? '',
+            'reg_code_type' => 'tree_man',
+            'language' => Lang::get(),
+        ]);
+        $assign = !empty($setup['success']) ? TenantHelper::assignAdminProfile($userid, '', $tenantOrg, $idst) : $setup;
+        if (empty($assign['success'])) {
+            error_log('Moved user ' . $idst . ' not set up as tenant admin of ' . $tenantOrg . ': ' . ($assign['message'] ?? ''));
+        }
     }
 
     public function searchUsersByUserid($query, $limit = false, $filter = false)

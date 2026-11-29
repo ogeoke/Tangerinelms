@@ -332,8 +332,8 @@ class Boot
 
 
         // UTF8 Support
-        \Patchwork\Utf8\Bootup::initAll();
-        \Patchwork\Utf8\Bootup::filterRequestInputs();
+        self::initUtf8();
+        self::normalizeRequestInputs();
 
         // filter input
         self::log("Load filter input library.");
@@ -568,6 +568,9 @@ class Boot
     {
         $step_report = [];
 
+        // on the raw values: FilterInput below would already have encoded or stripped the brackets
+        self::rejectMarkupInPlainFields();
+
         // todo: check if we can do in other way the same thing
         // save login password from modification
         $ldap_used = Tangerine365\lib\Get::sett("ldap_used");
@@ -637,6 +640,169 @@ class Boot
             // If this is a post or a ajax request then we must have a signature attached
             Util::checkSignature();
         }
+
+        self::rejectDoubleExtensionUploads();
+    }
+
+    /**
+     * Refuse the whole request, before any screen handles it, when an uploaded file name has more than
+     * one extension (photo.php.jpg). Every upload form and endpoint is covered, so nothing is saved.
+     */
+    /** Run PHP's string, regex and EXIF functions in UTF-8 (what patchwork/utf8's Bootup::initAll() did). */
+    private static function initUtf8(): void
+    {
+        ini_set('default_charset', 'UTF-8');
+        mb_internal_encoding('UTF-8');
+        mb_regex_encoding('UTF-8');
+        mb_substitute_character('none');
+        mb_http_output('pass');
+        mb_language('uni');
+        foreach (['exif.encode_unicode', 'exif.encode_jis'] as $setting) {
+            if (ini_get($setting)) {
+                ini_set($setting, 'UTF-8');
+            }
+        }
+        // basename() mangles multibyte names under a non-UTF-8 locale
+        if (basename('§') === '') {
+            setlocale(LC_ALL, 'C.UTF-8', 'C');
+            setlocale(LC_CTYPE, 'en_US.UTF-8', 'fr_FR.UTF-8', 'es_ES.UTF-8', 'de_DE.UTF-8', 'ru_RU.UTF-8', 'pt_BR.UTF-8', 'it_IT.UTF-8', 'ja_JP.UTF-8', 'zh_CN.UTF-8', '0');
+        }
+    }
+
+    /**
+     * Make every request value well-formed UTF-8 (what patchwork/utf8's Bootup::filterRequestInputs() did).
+     * Values are walked, keys are not; uploads only have their name and type cleaned.
+     */
+    private static function normalizeRequestInputs(): void
+    {
+        $walk = function (&$values) use (&$walk) {
+            foreach ($values as &$value) {
+                if (is_array($value)) {
+                    $walk($value);
+                } elseif (is_string($value)) {
+                    $value = self::normalizeUtf8($value);
+                }
+            }
+        };
+        foreach ($_FILES as &$file) {
+            foreach (['name', 'type'] as $part) {
+                if (isset($file[$part])) {
+                    is_array($file[$part]) ? $walk($file[$part]) : $file[$part] = self::normalizeUtf8((string) $file[$part]);
+                }
+            }
+        }
+        unset($file);
+        foreach ([&$_ENV, &$_GET, &$_POST, &$_COOKIE, &$_SERVER, &$_REQUEST] as &$values) {
+            $walk($values);
+        }
+    }
+
+    /**
+     * Line endings become \n; non-ASCII text becomes NFD, and text that is not valid UTF-8 is read as Windows-1252.
+     * NFD, not NFC: patchwork asked for form 4, which it called NFC but PHP's Normalizer reads as FORM_D, so every
+     * value saved so far (passwords included) is decomposed and has to stay that way.
+     * A value starting with a combining mark gets a leading ◌ so it cannot merge into whatever it is appended to.
+     * Byte-for-byte what patchwork/utf8 produced, so stored passwords keep matching: see tests/utf8_input_check.php.
+     */
+    public static function normalizeUtf8(string $s): string
+    {
+        if (strpos($s, "\r") !== false) {
+            $s = strtr(str_replace("\r\n", "\n", $s), "\r", "\n");
+        }
+        if (!preg_match('/[\x80-\xFF]/', $s)) {
+            return $s;
+        }
+        $wasUtf8 = true;
+        if (!\Normalizer::isNormalized($s, \Normalizer::FORM_D)) {
+            $normalized = \Normalizer::normalize($s, \Normalizer::FORM_D);
+            $wasUtf8 = is_string($normalized) && $normalized !== '';
+            $s = $wasUtf8 ? $normalized : mb_convert_encoding($s, 'UTF-8', 'Windows-1252');
+        }
+        if ($wasUtf8 && $s[0] >= "\x80" && preg_match('/^\p{Mn}/u', $s)) {
+            $s = '◌' . $s;
+        }
+
+        return $s;
+    }
+
+    private static function rejectDoubleExtensionUploads(): void
+    {
+        $bad = null;
+        foreach ($_FILES as $field) {
+            // a multi-file field nests its names: $_FILES[field]['name'][i]
+            $names = (array) ($field['name'] ?? []);
+            array_walk_recursive($names, function ($name) use (&$bad) {
+                $name = basename(str_replace('\\', '/', (string) $name));
+                if ($bad === null && substr_count($name, '.') > 1) {
+                    $bad = $name;
+                }
+            });
+        }
+        if ($bad === null) {
+            return;
+        }
+
+        self::rejectRequest('"' . htmlspecialchars($bad, ENT_QUOTES, 'UTF-8') . '" cannot be uploaded. The file name must have only one extension.', 'Upload rejected');
+    }
+
+    /**
+     * Refuse a POST, before any screen saves it, when a plain field holds < or > (markup or script).
+     * Rich text editors and HTML settings register their fields with Validator::allowMarkup() when rendered.
+     * Passwords may hold any character and are left out, as are the comparison operators of report filters.
+     */
+    private static function rejectMarkupInPlainFields(): void
+    {
+        if (defined('IS_API') || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            return;
+        }
+        $bad = null;
+        $walk = function (array $values, string $prefix) use (&$walk, &$bad) {
+            foreach ($values as $key => $value) {
+                $name = $prefix === '' ? (string) $key : $prefix . '[' . $key . ']';
+                if (is_array($value)) {
+                    $walk($value, $name);
+                } elseif ($bad === null && is_string($value) && strpbrk($value, '<>') !== false
+                    && !preg_match('/pass|pwd/i', $name) && !preg_match('/^\s*(<|>|<=|>=|<>)\s*$/', $value)
+                    && !Validator::markupAllowed($name)) {
+                    $bad = $name;
+                }
+            }
+        };
+        $walk($_POST, '');
+        if ($bad === null) {
+            return;
+        }
+
+        // name the field after its base name (name[english] -> Name), or its last part when the base only groups
+        // fields (option[site_title] -> Site title, settings[0][settings][title] -> Title)
+        $parts = array_values(array_filter(preg_split('/[\[\]]+/', $bad), fn ($part) => $part !== '' && !ctype_digit($part)));
+        $label = in_array($parts[0] ?? '', ['option', 'options', 'settings', 'setting', 'data', 'field', 'fields', 'values', 'params', 'form'], true)
+            ? end($parts) : ($parts[0] ?? 'This field');
+        $readable = ['msg' => 'Message', 'oggetto' => 'Subject', 'telefono' => 'Phone number', 'course_box_descr' => 'Course box description',
+            'descr' => 'Description', 'userid' => 'Username', 'groupid' => 'Group name', 'firstname' => 'First name', 'lastname' => 'Last name'];
+        $label = $readable[$label] ?? ucfirst(str_replace('_', ' ', $label));
+        self::rejectRequest(htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . ' cannot contain the characters < or >.', 'Validation Error');
+    }
+
+    /** Stop the request: AJAX gets a 422 JSON error, a form goes back to its page with the message. */
+    private static function rejectRequest(string $message, string $title): void
+    {
+        $ajax = defined('IS_AJAX') || defined('IS_API')
+            || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest'
+            || stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'json') !== false;
+        if ($ajax) {
+            http_response_code(422);
+            header('Content-Type: application/json');
+            // "rejected" lets script/field-check.js show the message whatever the screen does with the error
+            echo json_encode(['success' => false, 'rejected' => true, 'title' => $title, 'error' => $message, 'message' => $message]);
+            exit();
+        }
+
+        Notification::error($message, $title);
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+        $sameHost = parse_url($referer, PHP_URL_HOST) === parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+        header('Location: ' . ($referer !== '' && $sameHost ? $referer : Tangerine365\lib\Get::abs_path() . 'index.php'));
+        exit();
     }
 
     /**

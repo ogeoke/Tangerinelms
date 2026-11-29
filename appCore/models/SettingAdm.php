@@ -47,8 +47,22 @@ class SettingAdm extends Model
     // Main options sections that customise the look of a tenant: appearance, homepage, logo and favicon
     private const CUSTOMIZATION_PACKS = ['appearace_settings', 'appearance_settings', 'homepage_settings', 'background_sett', 'logo_and_favicon', 'logo_favicon'];
 
+    // logo settings shown as preview cards (Change / Remove); login_page_bg keeps its plain file field
+    private const BRAND_IMAGES = ['main_logo', 'secondary_logo', 'favicon'];
+
+    private static $brandingAssetsPrinted = false;
+
     // User options packs that make no sense on 1Gov: password rules and self-registration
     private const ONEGOV_HIDDEN_USER_PACKS = ['password', 'register'];
+
+    // 1Gov tenant admins: users sign in through 1Gov SSO and are managed there, so profile editing, login lockout,
+    // inactive-user locking and the login hint are not theirs to set; nor are server file paths or super-admin options
+    private const ONEGOV_ADMIN_HIDDEN_PARAMS = [
+        'User' => ['profile_modify', 'profile_modify_url', 'request_mandatory_fields_compilation', 'register_deleted_user',
+            'max_log_attempt', 'save_log_attempt', 'lock_inactive_users', 'inactive_user_lock_days', 'login_hint'],
+        'Advanced' => ['htmledit_image_godadmin', 'report_storage_folder'],
+    ];
+    private const ONEGOV_ADMIN_HIDDEN_ADVANCED_PACKS = ['path', 'twig_cache'];
 
     /**
      * 1Gov: Videoconference and Ecommerce are not in use for anyone; Utilities, SSO/API, LDAP and 2FA
@@ -124,7 +138,8 @@ class SettingAdm extends Model
 
         //$group['suite_man'] = 'suite_man';
 
-        return array_filter($group, fn($name, $id) => !$this->isRegroupHidden($id), ARRAY_FILTER_USE_BOTH);
+        return array_filter($group, fn($name, $id) => !$this->isRegroupHidden($id)
+            && ((int) $id === MANUAL_UTILS_GROUP || (int) $id === SMS_GROUP || $this->hasVisibleSettings((int) $id)), ARRAY_FILTER_USE_BOTH);
     }
 
     public function server_info()
@@ -292,11 +307,6 @@ class SettingAdm extends Model
     }
 
     /**
-     * REturnes the displayable information for a selected group.
-     *
-     * @return string
-     */
-    /**
      * Icon (lucide name) of a settings group, chosen from the words of its title.
      */
     private function settingsGroupIcon(string $title): string
@@ -318,6 +328,11 @@ class SettingAdm extends Model
         return 'settings';
     }
 
+    /**
+     * REturnes the displayable information for a selected group.
+     *
+     * @return string
+     */
     public function printPageWithElement($regroup, $includeDisabledPlugins = false)
     {
         if ($this->isRegroupHidden($regroup)) {
@@ -348,7 +363,7 @@ class SettingAdm extends Model
                 ? Lang::t('_' . strtoupper($groupPack), 'configuration')
                 : Lang::t('MAIN_SET_' . strtoupper($regroup), 'configuration');
             // the same look as the Utilities tab: a tinted panel with an icon and a title, the settings in a white card
-            echo '<section class="ut-group tone-' . ($groupIndex++ % 3) . '">'
+            echo '<section class="ut-group tone-' . ($groupIndex++ % 3) . '" data-pack="' . htmlspecialchars((string) $groupPack, ENT_QUOTES, 'UTF-8') . '">'
                 . '<h4 class="ut-group-title"><i data-lucide="' . $this->settingsGroupIcon($groupTitle) . '"></i> ' . htmlspecialchars($groupTitle, ENT_QUOTES) . '</h4>'
                 . '<div class="ut-card stack ut-fields">';
 
@@ -365,10 +380,14 @@ class SettingAdm extends Model
                 $max_size = $row['max_size'];
                 $extra_info = $row['extra_info'];
                 $i_param = ($var_name === 'client_id' && !isSpecialUser()) ? ' readonly = "readonly" ' : '';
-                if ($var_name == 'client_id' && !isSpecialUser()) {
+                if (($var_name == 'client_id' && !isSpecialUser()) || $this->isParamHidden((int) $regroup, (string) $var_name)) {
                     continue;
                 }
 
+                // settings that store markup: html (saved through strip_tags) and the analytics snippet
+                if ($value_type === 'html' || $var_name === 'google_stat_code') {
+                    Validator::allowMarkup('option[' . $var_name . ']');
+                }
                 //while (list($pack, $var_name, $var_value, $value_type, $max_size) = sql_fetch_row($reSetting)) {
                 switch ($value_type) {
                     case 'register_type':
@@ -672,7 +691,7 @@ class SettingAdm extends Model
                         echo '<div class="form_line_l"><p><b>' .
                             Lang::t('_LANDING_PAGE') . '</b></p>';
                         echo Form::getInputDropdown('dropdown', $var_name, $var_name, $tab_list, $var_value, '')
-                            . '</div><p>&nbsp;</p>';
+                            . '</div>';
                         break;
                     // Common types
                     case 'password':
@@ -685,6 +704,32 @@ class SettingAdm extends Model
                             $i_after,
                             '',
                             $var_value
+                        );
+                        break;
+                    // a list of choices kept in extra_info as "value=Label|value=Label"
+                    case 'select':
+                        $choices = [];
+                        foreach (explode('|', (string)$extra_info) as $choice) {
+                            [$choiceValue, $choiceLabel] = array_pad(explode('=', $choice, 2), 2, '');
+                            if ($choiceValue !== '') {
+                                $choices[$choiceValue] = $choiceLabel !== '' ? $choiceLabel : $choiceValue;
+                            }
+                        }
+                        echo Form::getDropdown(Lang::t('_' . strtoupper($var_name), 'configuration'), $var_name, 'option[' . $var_name . ']', $choices, $var_value, $i_after);
+                        break;
+                    // a password or key: stored encrypted, never sent back to the page; left empty, the saved value is kept
+                    case 'secret':
+                        $hint = $var_value !== '' && $var_value !== null ? Lang::t('_SECRET_SAVED', 'configuration', [], false, 'Saved. Leave empty to keep it, or type a new value to replace it.') : '';
+                        echo Form::getPassword(
+                            Lang::t('_' . strtoupper($var_name), 'configuration'),
+                            $var_name,
+                            'option[' . $var_name . ']',
+                            $max_size,
+                            '',
+                            $i_after,
+                            '',
+                            '',
+                            'autocomplete="new-password" placeholder="' . htmlspecialchars($hint, ENT_QUOTES, 'UTF-8') . '"'
                         );
                         break;
                     case 'textarea':
@@ -789,6 +834,10 @@ class SettingAdm extends Model
                         );
                         break;
                     case 'color':
+                        if ($pack === 'appearace_settings' || $pack === 'appearance_settings') {
+                            echo $this->colorField(Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins), $var_name, (string) $var_value);
+                            break;
+                        }
                         echo Form::getTextfield(
                             Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins),
                             $var_name,
@@ -803,6 +852,10 @@ class SettingAdm extends Model
                         break;
                     case 'logo':
                         $extra_info = !empty($extra_info) ? (int)$extra_info : 5;
+                        if (in_array($var_name, self::BRAND_IMAGES, true)) {
+                            echo $this->brandImageCard(Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins), $var_name, (string) $var_value, $extra_info);
+                            break;
+                        }
                         $other_param = ($var_name == 'login_page_bg' ? 'accept=".jpg,.jpeg,.png"' : 'accept=".png"');
                         $other_after = '<br><p style="color:red;">The allowed file extensions are: <strong>(' . ($var_name == 'login_page_bg' ? '*.jpg, *.jpeg, *.png' : '*.png') . ')</strong></p>';
                         echo Form::getFilefield2(
@@ -837,7 +890,7 @@ class SettingAdm extends Model
                                   <button type="button" class="btn-sm forma-button ms-2" data-bs-toggle="modal" data-bs-target="#welcome_layout_modal">
                 	               Preview
                 				  </button>
-                                </div><p>&nbsp;</p>';
+                                </div>';
                         break;
                     case 'login_form_position':
                         $layout_list = [];
@@ -848,7 +901,7 @@ class SettingAdm extends Model
                         echo '<div class="form_line_l">
                             <p><label class="floating" for="' . $var_name . '">' . Lang::t('_' . strtoupper($var_name), 'configuration', [], false, false, $includeDisabledPlugins) . '</label></p>';
                         echo Form::getInputDropdown('dropdown', $var_name, 'option[' . $var_name . ']', $layout_list, $var_value, '')
-                            . '</div><p>&nbsp;</p>';
+                            . '</div>';
                         break;
                     default:
                         //string or int
@@ -886,19 +939,20 @@ class SettingAdm extends Model
                             placeholder="john.doe"
                         />
             
+                        <button
+                            type="button"
+                            id="ldap_test_btn"
+                            class="forma-button forma-button-secondary"
+                        >
+                            Test LDAP Connection
+                        </button>
+
                         <small class="text-muted">
                             Used only for testing LDAP user lookup. Not saved.
                         </small>
                     </div>
             
-                    <button
-                        type="button"
-                        id="ldap_test_btn"
-                        class="forma-button forma-button-secondary mt-2"
-                    >
-                        Test LDAP Connection
-                    </button>
-            
+                                
                     <div id="ldap_test_result" class="mt-3"></div>
                 
                     <script>
@@ -1009,7 +1063,7 @@ class SettingAdm extends Model
         $auditFailed = [];
         while (list($var_name, $value_type, $extra_info, $param_value, $pack) = sql_fetch_row($reSetting)) {
             // a hidden section is not posted: leave its values untouched instead of blanking them
-            if ($this->isPackHidden((int)$regroup, (string)$pack)) {
+            if ($this->isPackHidden((int)$regroup, (string)$pack) || $this->isParamHidden((int)$regroup, (string)$var_name)) {
                 continue;
             }
             $skip = false;
@@ -1105,6 +1159,24 @@ class SettingAdm extends Model
                 case 'int':
                     $new_value = (int)$_POST['option'][$var_name];
                     break;
+                case 'select':
+                    $allowed = array_map(static function ($choice) {
+                        return explode('=', $choice, 2)[0];
+                    }, explode('|', (string)$extra_info));
+                    $new_value = (string)($_POST['option'][$var_name] ?? '');
+                    if (!in_array($new_value, $allowed, true)) {
+                        $skip = true;
+                    }
+                    break;
+                case 'secret':
+                    $new_value = trim((string)($_POST['option'][$var_name] ?? ''));
+                    if ($new_value === '') {
+                        $skip = true;
+                    } else {
+                        require_once _lms_ . '/lib/lib.certificate_storage.php';
+                        $new_value = CertificateStorage::encryptSecret($new_value);
+                    }
+                    break;
                 //if is enum switch value to on or off
                 case 'on_usercourse_empty':
                 case 'enum':
@@ -1142,6 +1214,19 @@ class SettingAdm extends Model
                     $new_value = $this->uploadLogo($var_name);
                     if ($new_value === false || empty($new_value)) {
                         $skip = true;
+                        // Remove on the settings page clears the setting only: the file may still be linked elsewhere (Tangerinelive)
+                        if ($new_value === '' && !empty($_POST['remove_logo'][$var_name]) && in_array($var_name, self::BRAND_IMAGES, true)) {
+                            $skip = false;
+                        }
+                    }
+                    break;
+                case 'color':
+                    $new_value = self::validColor((string) ($_POST['option'][$var_name] ?? ''));
+                    if ($new_value === null) {
+                        // never written to the page's CSS unchecked: keep the saved color
+                        $skip = true;
+                        $re = false;
+                        $auditFailed[] = $var_name;
                     }
                     break;
                 default:
@@ -1160,7 +1245,7 @@ class SettingAdm extends Model
                     // only changed parameters are audited; secrets never keep their values
                     $change = \Tangerine365\lib\Audit\AuditLog::diff([$var_name => $param_value], [$var_name => stripslashes((string)$new_value)], [
                         'labels' => [$var_name => $var_name],
-                        'sensitive' => $value_type === 'password' ? [$var_name] : [],
+                        'sensitive' => in_array($value_type, ['password', 'secret'], true) ? [$var_name] : [],
                     ]);
                     $auditChanges += $change;
                 }
@@ -1184,6 +1269,103 @@ class SettingAdm extends Model
         return $re;
     }
 
+    /**
+     * A color setting is written straight into the page's CSS (Layout::getVariablesDef), so only
+     * empty, hex (#abc, #aabbcc, #aabbccdd, with or without #) and rgb()/rgba() values are accepted.
+     *
+     * @return string|null the trimmed value, or null when it is not a color
+     */
+    public static function validColor(string $value): ?string
+    {
+        $value = trim($value);
+        if ($value === '' || preg_match('/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value)) {
+            return $value;
+        }
+        if (!preg_match('/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d*\.?\d+)\s*)?\)$/i', $value, $m)) {
+            return null;
+        }
+
+        return max($m[1], $m[2], $m[3]) <= 255 && (!isset($m[4]) || (float) $m[4] <= 1) ? $value : null;
+    }
+
+    /** Script, stylesheet and color picker library of the Appearance and Logo & Favicon sections, printed once. */
+    private function brandingAssets(): string
+    {
+        if (self::$brandingAssetsPrinted) {
+            return '';
+        }
+        self::$brandingAssetsPrinted = true;
+        $version = static function (string $file): string {
+            $path = _templates_ . '/' . getDefaultTemplate() . '/' . $file;
+
+            return is_file($path) ? (string) filemtime($path) : '1';
+        };
+
+        return '<link rel="stylesheet" href="' . Layout::path() . 'style/settings-branding.css?v=' . $version('style/settings-branding.css') . '">'
+            // iro.js 5.5.2 (MPL 2.0), kept in addons/iro
+            . '<script src="' . \Tangerine365\lib\Get::rel_path('base') . '/addons/iro/iro.min.js?v=5.5.2"></script>'
+            . '<script src="' . Layout::path() . 'script/settings-branding.js?v=' . $version('script/settings-branding.js') . '"></script>';
+    }
+
+    /** One Appearance row: swatch, value (HEX or RGBA display), picker button and opacity; option[...] always posts rgba(). */
+    private function colorField(string $label, string $name, string $value): string
+    {
+        $e = static fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+        $id = 'color_' . $e($name);
+
+        return $this->brandingAssets()
+            . '<div class="color-row" data-color-row data-css-var="--' . $e(str_replace('_', '-', $name)) . '">'
+            . '<label class="color-row__label" for="' . $id . '_text">' . $label . '</label>'
+            . '<div class="color-row__controls">'
+            . '<button type="button" class="color-row__swatch" data-color-open aria-label="' . $e(strip_tags($label)) . ': open color picker"><span></span></button>'
+            . '<input type="text" class="form-control color-row__text" id="' . $id . '_text" autocomplete="off" spellcheck="false" placeholder="Not set" aria-describedby="' . $id . '_err">'
+            . '<input type="hidden" name="option[' . $e($name) . ']" value="' . $e($value) . '" data-color-value>'
+            . '<span class="color-row__alpha" data-color-alpha title="Opacity">100%</span>'
+            . '<button type="button" class="color-row__pick" data-color-open aria-label="' . $e(strip_tags($label)) . ': open color picker"><i data-lucide="pipette"></i></button>'
+            . '</div>'
+            . '<div class="color-row__error" id="' . $id . '_err" role="alert"></div>'
+            . '</div>';
+    }
+
+    /** One Logo & Favicon card: saved image or placeholder, Change (picked file previewed until saved) and Remove. */
+    private function brandImageCard(string $label, string $name, string $value, int $maxMb): string
+    {
+        $e = static fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+        // the same limit the plain file field shows (Form::getFilefield2)
+        $maxMb = min(array_filter([intval(ini_get('post_max_size')), intval(ini_get('upload_max_filesize')), $maxMb])) ?: $maxMb;
+
+        $src = '';
+        if ($value !== '' && basename($value) === $value) {
+            if (fsMethod()) {
+                $src = \Tangerine365\lib\Get::cfg('fsfilepath') . '/common/brands/' . $value;
+            } elseif (is_file(_files_ . '/common/brands/' . $value)) {
+                // same file name on every upload: the modification time keeps the browser from showing the old one
+                $src = \Tangerine365\lib\Get::rel_path('base') . '/' . _folder_files_ . '/common/brands/' . rawurlencode($value) . '?v=' . filemtime(_files_ . '/common/brands/' . $value);
+            }
+        }
+        $plainLabel = $e(strip_tags($label));
+
+        return $this->brandingAssets()
+            . '<div class="brand-card" data-brand-card data-label="' . $plainLabel . '" data-max-mb="' . $maxMb . '">'
+            . '<div class="brand-card__meta">'
+            . '<strong>' . $label . '</strong>'
+            . '<span>(Max. ' . $maxMb . ' Mb)</span>'
+            . '<span class="brand-card__allowed">Allowed: *.png</span>'
+            . '<span class="brand-card__status" data-brand-status role="status"></span>'
+            . '</div>'
+            . '<div class="brand-card__preview' . ($name === 'favicon' ? ' brand-card__preview--icon' : '') . '">'
+            . '<img src="' . $e($src) . '" alt="' . $plainLabel . ' preview" data-brand-img data-saved="' . $e($src) . '"' . ($src === '' ? ' hidden' : '') . '>'
+            . '<span class="brand-card__empty" data-brand-empty' . ($src === '' ? '' : ' hidden') . '><i data-lucide="image-off"></i>No image</span>'
+            . '</div>'
+            . '<div class="brand-card__actions">'
+            . '<button type="button" class="brand-btn brand-btn--change" data-brand-change><i data-lucide="pencil"></i> Change</button>'
+            . '<button type="button" class="brand-btn brand-btn--remove" data-brand-remove' . ($value === '' ? ' hidden' : '') . '><i data-lucide="trash-2"></i> Remove</button>'
+            . '</div>'
+            . '<input type="file" name="option[' . $e($name) . ']" accept=".png" data-brand-file hidden>'
+            . '<input type="hidden" name="remove_logo[' . $e($name) . ']" value="" data-brand-remove-flag>'
+            . '</div>';
+    }
+
     public function uploadLogo($logotype)
     {
         require_once _base_ . '/lib/lib.upload.php';
@@ -1203,8 +1385,8 @@ class SettingAdm extends Model
 
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
         if (!empty($logoFile)) {
-            // the stored name drops the original one, so check it (danger.exe.png) before it is lost
-            if (($rejection = Validator::uploadRejection($_FILES['option']['tmp_name'][$logotype], $_FILES['option']['name'][$logotype])) !== null) {
+            // the stored name drops the original one, so check it (danger.exe.png) before it is lost; logos are images only
+            if (($rejection = Validator::imageUploadRejection($_FILES['option']['tmp_name'][$logotype], $_FILES['option']['name'][$logotype])) !== null) {
                 \Tangerine365\lib\Tangerine365::addError("Error: The file type is not allowed. Please upload a valid file. ($rejection)");
                 return false;
             }
@@ -1594,7 +1776,7 @@ class SettingAdm extends Model
 
     private function isBaseSuperAdmin(): bool
     {
-        return isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser();
+        return isBaseSuperAdmin();
     }
 
     /**
@@ -1620,6 +1802,11 @@ class SettingAdm extends Model
 
     private function isPackHidden(int $groupId, string $pack): bool
     {
+        // certificate storage (target, Google service-account key, API token) is platform-wide: base Super Administrator only
+        if ($pack === 'cert_storage' && !$this->isBaseSuperAdmin()) {
+            return true;
+        }
+
         return $this->isPackHiddenOnOneGov($groupId, $pack) || $this->isCustomizationPackHidden($groupId, $pack);
     }
 
@@ -1637,12 +1824,35 @@ class SettingAdm extends Model
             if ($pack === 'google') {
                 return true;
             }
-            if (in_array($pack, ['security', 'debug'], true)) {
+            if (in_array($pack, ['security', 'debug'], true) || in_array($pack, self::ONEGOV_ADMIN_HIDDEN_ADVANCED_PACKS, true)) {
                 return !$this->isBaseSuperAdmin();
             }
         }
 
         return $group === 'User' && in_array($pack, self::ONEGOV_HIDDEN_USER_PACKS, true) && !isSuperAdmin();
+    }
+
+    private function isParamHidden(int $groupId, string $param): bool
+    {
+        return is1Gov() && !$this->isBaseSuperAdmin()
+            && in_array($param, self::ONEGOV_ADMIN_HIDDEN_PARAMS[self::NAMES[$groupId] ?? ''] ?? [], true);
+    }
+
+    // a tab is listed only when at least one of its settings would be shown
+    private function hasVisibleSettings(int $groupId): bool
+    {
+        $tenantConditions = getTenantSettingsQuery('core_setting');
+        $rows = sql_query("SELECT pack, param_name FROM " . $this->table . " WHERE regroup = '" . $groupId . "' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) $tenantConditions");
+        foreach ($rows as $row) {
+            if ($row['param_name'] === 'client_id' && !isSpecialUser()) {
+                continue;
+            }
+            if (!$this->shouldExcludePackForTenant($groupId, (string) $row['pack']) && !$this->isParamHidden($groupId, (string) $row['param_name'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function shouldExcludePackForTenant(int $groupId, string $pack): bool

@@ -268,7 +268,13 @@
     // RIMUOVE BLOCCO
     $(document).on('click', '.js-remove-block', function () {
     const blockToRemove = $(this).attr('data-block');
-    $('#' + blockToRemove).remove();
+    const title = $('#' + blockToRemove).find('.dashboard__title').first().text().trim();
+    confirmDelete({
+        text: 'Remove "' + title + '" from this dashboard? The change is saved when you click Save changes.',
+        onConfirm: function () {
+            $('#' + blockToRemove).remove();
+        }
+    });
     // initSortable(true);
     });
 

@@ -53,7 +53,7 @@
                             <td><?php echo $package['admin_accounts_limit'] == -1 ? 'Unlimited' : (int)$package['admin_accounts_limit']; ?></td>
                             <td><?php echo $package['course_limit'] == -1 ? 'Unlimited' : (int)$package['course_limit']; ?></td>
                             <td>
-                                <?php echo $package['is_active'] ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Inactive</span>'; ?>
+                                <?php echo $package['is_active'] ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>'; ?>
                             </td>
                             <td>
                                 <a href="index.php?r=adm/multitenancy/edit_package&id=<?php echo $package['id']; ?>" class="btn-sm forma-button"><i data-lucide="pencil"></i> Edit</a>

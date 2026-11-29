@@ -34,10 +34,13 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  */
 function createLO($objectType, $id_resource = false, $environment = false)
 {
+    if (!isValidLoType($objectType)) {
+        return false;
+    }
     $query = "SELECT className, fileName FROM %lms_lo_types WHERE objectType='" . $objectType . "'";
     $rs = sql_query($query);
     [$class_name, $fileName] = sql_fetch_row($rs);
-    if (empty($fileName) || (!empty($fileName) && trim($fileName) == '')) {
+    if (!isValidLoFile($fileName)) {
         return false;
     }
 
@@ -49,12 +52,28 @@ function createLO($objectType, $id_resource = false, $environment = false)
     return $lo;
 }
 
+/** Learning object types are plain identifiers (test, scormorg, ...); anything else never reaches SQL. */
+function isValidLoType($objectType): bool
+{
+    return is_string($objectType) && preg_match('/^[A-Za-z0-9_]+$/D', $objectType) === 1;
+}
+
+/** Only a file directly inside appLms/class.module may be loaded, whatever lo_types holds. */
+function isValidLoFile($fileName): bool
+{
+    return is_string($fileName) && preg_match('/^[A-Za-z0-9_.]+\.php$/D', $fileName) === 1
+        && is_file(_lms_ . '/class.module/' . $fileName);
+}
+
 function createLOTrack($idTrack, $objectType, $idResource, $idParams, $back_url)
 {
+    if (!isValidLoType($objectType)) {
+        return false;
+    }
     $query = "SELECT classNameTrack, fileNameTrack FROM %lms_lo_types WHERE objectType='" . $objectType . "'";
     $rs = sql_query($query);
     [$className, $fileName] = sql_fetch_row($rs);
-    if (empty($fileName) || (!empty($fileName) && trim($fileName) == '')) {
+    if (!isValidLoFile($fileName)) {
         return false;
     }
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.object.php');

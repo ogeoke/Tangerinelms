@@ -137,6 +137,12 @@ class ElearningLmsController extends LmsController
         $_select_year = str_replace('class="form-control "', 'class="selectpicker"  data-selected-text-format="count > 1" data-width=""  data-actions-box="true"', $_select_year);
 
 
+        require_once _lms_ . '/lib/lib.ecms_task.php';
+        $recommendations = EcmsTask::recommendationsFor((int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        if (!empty($recommendations)) {
+            $this->render('_ecms_recommendations', ['recommendations' => $recommendations]);
+        }
+
         if ($tb_label) {
             require_once _lms_ . '/admin/models/LabelAlms.php';
             $label_model = new LabelAlms();
@@ -244,6 +250,9 @@ class ElearningLmsController extends LmsController
             $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
             $courselist[$k] = $course;
         }
+        if (is1Gov() && $courselist) {
+            $courselist = $this->withOneGovListData($courselist, $params[':id_user']);
+        }
         switch ($filter_type) {
             case 'elearning':
                 $ft = Lang::t('_ELEARNING', 'catalogue');
@@ -259,6 +268,15 @@ class ElearningLmsController extends LmsController
         }
 
         $recentlyViewedCourses = $this->getRecentlyViewedCourses();
+        if (is1Gov() && $recentlyViewedCourses) {
+            // 1Gov Recently Viewed cards show the course category as a chip
+            require_once _lms_ . '/lib/lib.onegov_learner.php';
+            $categories = OneGovLearner::categoryNames(array_column($recentlyViewedCourses, 'idCategory'));
+            foreach ($recentlyViewedCourses as &$recent) {
+                $recent['og_category'] = $categories[(int) ($recent['idCategory'] ?? 0)] ?? '';
+            }
+            unset($recent);
+        }
 
         require_once _lms_ . '/lib/lib.middlearea.php';
         $this->render('courselist', [
@@ -272,6 +290,28 @@ class ElearningLmsController extends LmsController
             'current_user' => $params[':id_user'],
             'recentlyViewedCourses' => $recentlyViewedCourses
         ]);
+    }
+
+    /**
+     * 1Gov My Courses List view: progress, status label and last activity per course.
+     * Read-only; the list itself (filters, order, access) is unchanged.
+     */
+    private function withOneGovListData(array $courselist, int $idUser): array
+    {
+        require_once _lms_ . '/lib/lib.onegov_learner.php';
+        $activity = OneGovLearner::activityPerCourse($idUser, array_column($courselist, 'idCourse'));
+        $courseAlms = new CourseAlms();
+        $subscribe = new CourseSubscribe_Manager();
+        foreach ($courselist as &$course) {
+            // ponytail: progress is a few queries per course, as in Recently Viewed; batch it if lists grow past ~100 courses
+            $stats = $courseAlms->getCourseCompletedPercentage($course['idCourse'], $idUser);
+            $course['og_progress'] = isset($stats['complete_percentage']) ? (float) $stats['complete_percentage'] : null;
+            $course['og_status'] = $subscribe->getUserStatusTr((int) ($course['user_status'] ?? 0)) ?? '';
+            $course['og_last_activity'] = $activity[(int) $course['idCourse']]['last'] ?? null;
+        }
+        unset($course);
+
+        return $courselist;
     }
 
     public function allLabelTask()

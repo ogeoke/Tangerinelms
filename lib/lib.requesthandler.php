@@ -88,7 +88,7 @@ class RequestHandler
                 $mvc_name = $this->mvc_name;
                 $task = $this->task;
 
-                if ($this->isBlockedAnonymous()) {
+                if ($this->isBlockedAnonymous() || is1GovDisabledModule($mvc_name)) {
                     http_response_code(403);
                     exit("You can't access");
                 }

@@ -101,9 +101,9 @@
                                     <td>
                                         <span class="fw-bold"><?php echo $subscription['package_name']; ?></span>
                                         <?php if ($isTrial): ?>
-                                            <span class="badge bg-warning ms-2">Trial (<?php echo (int)$subscription['trial_days_remaining']; ?> days left)</span>
+                                            <span class="badge bg-info ms-2">Trial (<?php echo (int)$subscription['trial_days_remaining']; ?> days left)</span>
                                         <?php elseif ($subscription['min_users'] !== null && $subscription['max_users'] !== null): ?>
-                                            <span class="badge bg-warning ms-2">
+                                            <span class="badge bg-secondary ms-2">
                                                 <?php echo (int)$subscription['min_users']; ?> - <?php echo (int)$subscription['max_users']; ?> users
                                             </span>
                                         <?php endif; ?>

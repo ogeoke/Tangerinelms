@@ -93,8 +93,8 @@ if ($timezoneAbbreviation !== '') {
             <header class="dashboard-panel__header">
                 <div class="dashboard-title-group"><span class="dashboard-icon"><i
                                 data-lucide="user-round-plus"></i></span>
-                    <div><h2>User Registration Trend</h2>
-                        <p>Registered users during the selected period</p></div>
+                    <div><h2><?php echo $by_access ? "User Access Trend" : "User Registration Trend"; ?></h2>
+                        <p><?php echo $by_access ? "Users by their last access date in the selected period" : "Registered users during the selected period"; ?></p></div>
                 </div>
                 <label class="dashboard-period"><span class="sr-only">Registration period</span><select
                             id="registration-period">
@@ -104,7 +104,7 @@ if ($timezoneAbbreviation !== '') {
                         <option value="365" selected>Last 12 months</option>
                     </select></label></header>
             <div class="dashboard-chart">
-                <canvas id="registration-chart" aria-label="User registration trend"></canvas>
+                <canvas id="registration-chart" aria-label="<?php echo $by_access ? "User access trend" : "User registration trend"; ?>"></canvas>
             </div>
         </section>
         <section class="dashboard-card dashboard-panel">
@@ -190,7 +190,7 @@ if ($timezoneAbbreviation !== '') {
             <header class="dashboard-panel__header">
                 <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="users"></i></span>
                     <div><h2>Recent Users</h2>
-                        <p>Latest registered users</p></div>
+                        <p><?php echo $by_access ? "Users who accessed most recently" : "Latest registered users"; ?></p></div>
                 </div>
                 <a href="index.php?r=adm/usermanagement/show">View all</a></header>
             <div class="dashboard-table-wrap">
@@ -200,7 +200,7 @@ if ($timezoneAbbreviation !== '') {
                         <th>#</th>
                         <th>Name</th>
                         <th>Email</th>
-                        <th>Registration Date</th>
+                        <th><?php echo $by_access ? "Access Date" : "Registration Date"; ?></th>
                         <th>Status</th>
                     </tr>
                     </thead>
@@ -210,7 +210,7 @@ if ($timezoneAbbreviation !== '') {
                         <td><?php echo $index + 1; ?></td>
                         <td><strong><?php echo $escape($name); ?></strong></td>
                         <td><?php echo $escape($user['email']); ?></td>
-                        <td><?php echo $escape(Format::date($user['register_date'], 'date')); ?></td>
+                        <td><?php echo $escape(Format::date($by_access ? $user["lastenter"] : $user["register_date"], "date")); ?></td>
                         <td>
                             <span class="status-badge status-badge--<?php echo $user['valid'] ? 'active' : 'suspended'; ?>"><?php echo $user['valid'] ? 'Active' : 'Suspended'; ?></span>
                         </td></tr><?php } ?><?php if (empty($recent_users)) { ?>
@@ -440,7 +440,7 @@ $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dyna
                 data: {
                     labels: data.labels,
                     datasets: [{
-                        label: 'Registrations',
+                        label: <?php echo json_encode($by_access ? "Users" : "Registrations"); ?>,
                         data: data.values,
                         borderColor: primary,
                         backgroundColor: primaryTint(.08),

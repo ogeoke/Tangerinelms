@@ -140,6 +140,10 @@ class Layout
 
     public static function getRobotsMeta(?string $requestUri = null, ?string $scriptName = null): string
     {
+        if (defined('_verifycert_') && ($_GET['r'] ?? '') === _verifycert_) {
+            return 'noindex,nofollow,noarchive';
+        }
+
         return self::isIndexableSeoRoute($requestUri, $scriptName) ? 'index,follow' : 'noindex,follow';
     }
 
@@ -706,8 +710,23 @@ class Layout
                     'perc_failed' => $courseStats['failed_percentage'],
                 ],
                 'modal_stats' => $stats,
+                // 1Gov course header: the learner's status on the course (courseuser.status)
+                'user_status' => use1GovBranding() ? self::courseUserStatus((int) $sessionIdCourse) : null,
             ];
         }
+    }
+
+    /** ['code' => courseuser.status, 'label' => its translated name], or null when not enrolled. */
+    private static function courseUserStatus(int $idCourse): ?array
+    {
+        $row = sql_fetch_row(sql_query('SELECT status FROM %lms_courseuser WHERE idCourse = ' . $idCourse
+            . ' AND idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()));
+        if (!$row) {
+            return null;
+        }
+        require_once _lms_ . '/lib/lib.subscribe.php';
+
+        return ['code' => (int) $row[0], 'label' => (new CourseSubscribe_Manager())->getUserStatusTr((int) $row[0])];
     }
 
     public static function copyright()
@@ -1162,7 +1181,14 @@ class Layout
         }
     }
 
-        $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute" style="right:10px;"></span>' : '';
+        $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute"></span>' : '';
+
+        // 1Gov: with nothing to show the menu used to open as a tall empty panel; say so instead
+        $emptyNotification = '';
+        if ($totalNotifications === 0 && function_exists('use1GovBranding') && use1GovBranding()) {
+            $emptyNotification = '<li class="og-notify-empty"><span class="og-notify-empty__icon"><i data-lucide="bell-off" aria-hidden="true"></i></span>'
+                . '<strong>You are all caught up</strong><span>Certificates ready to download and course approvals will appear here.</span></li>';
+        }
 
         return <<<HTML
       <li class="dropdown notifications-menu">
@@ -1189,6 +1215,7 @@ class Layout
               {$certNotification}
               {$courseApprovalNotification}
               {$proctoringNotification}
+              {$emptyNotification}
             </ul>
           </li>
           <!-- <li class="footer">
@@ -1208,6 +1235,10 @@ class Layout
     {
         if (in_array($task, ['landing', 'privacy_policy', 'terms'])) {
             return 'home_landing';
+        }
+        // 1Gov: the certificate verification page is a single centred page (home_onegov), not the split login screen
+        if ($task === 'verifycert' && self::use1GovBranding()) {
+            return 'home_onegov';
         }
 
         $layoutType = \Tangerine365\lib\Get::sett('welcome_layout', 'split');
@@ -1237,7 +1268,7 @@ class Layout
      * true when the instance is 1Gov AND the request either originates from
      * the 1Gov portal, or we're in a local/dev environment (no gateway header).
      */
-    private static function use1GovBranding(): bool
+    public static function use1GovBranding(): bool
     {
         return \Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()
             && (is1GovSource() || self::isDev());

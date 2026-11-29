@@ -95,9 +95,11 @@ class CertificateSubs_Course extends CertificateSubstitution
 
             $subs['[course_code]'] = $man_course->getValue('code');
             $subs['[course_name]'] = $man_course->getValue('name');
-            $certnumber = $this->generateCertificateNumber($this->id_user,$this->id_course);
+            // replaced by the saved number in Certificate::getSubstitutionArray() when the certificate is known
+            require_once _lms_ . '/lib/lib.certificate.php';
+            $certnumber = Certificate::generateCertificateNumberValue();
             $subs['[cert_number]'] = $certnumber;
-            $subs['[cert_verification_url]'] = rtrim(getSiteUrl(), '/') . '/index.php?r=' . _verifycert_ . '&cert_number=' . rawurlencode($certnumber);
+            $subs['[cert_verification_url]'] = Certificate::buildVerificationUrl($certnumber);
             $subs['[date_begin]'] = Format::date($man_course->getValue('date_begin'), 'date');
             $subs['[date_end]'] = Format::date($man_course->getValue('date_end'), 'date');
 
@@ -226,15 +228,5 @@ class CertificateSubs_Course extends CertificateSubstitution
         }
 
         return $subs;
-    }
-
-    private function generateCertificateNumber($user_id, $course_id) {
-        $input = $user_id . '-' . $course_id . '-' . time();
-
-        $hash = hash('sha256', $input);
-        $base36 = base_convert(substr($hash, 0, 12), 16, 36);
-        $cert_number = strtoupper($base36);
-
-        return $cert_number;
     }
 }

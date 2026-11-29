@@ -249,11 +249,7 @@ class ImportUser extends Tangerine365Import_Destination
 
     public function _convert_char($text)
     {
-        if (function_exists('mb_convert_encoding')) {
-            return mb_convert_encoding($text, 'UTF-8', $this->charset);
-        } else {
-            return utf8_encode($text);
-        }
+        return mb_convert_encoding($text, 'UTF-8', $this->charset);
     }
 
     private function canCreateImportedUser()
@@ -835,11 +831,7 @@ class ImportGroupUser extends Tangerine365Import_Destination
 
     public function _convert_char($text)
     {
-        if (function_exists('mb_convert_encoding')) {
-            return mb_convert_encoding($text, 'UTF-8', $this->charset);
-        } else {
-            return utf8_encode($text);
-        }
+        return mb_convert_encoding($text, 'UTF-8', $this->charset);
     }
 
     /**

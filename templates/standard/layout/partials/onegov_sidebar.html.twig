@@ -15,27 +15,27 @@
             </div>
 
             {% if onegov_toggles is not empty %}
+                {# As in Gov ECMS and Gov InMail: the other 1Gov apps (not this one), a divider, then Gov Workspace (adminUI). #}
+                {% set onegov_apps = (onegov_toggles.appsToggle ?? [])|filter(app => (app.name|lower|trim) not in ['gov lms', 'gov knowledge']) %}
                 <div class="onegov-apps-sidebar-grid">
-                    {% for app in onegov_toggles.appsToggle %}
-                        <a href="{{ app.url }}" class="onegov-apps-sidebar-item {% if app.name == 'Gov LMS' or app.name == 'Gov Lms' %}active{% endif %}" title="{{ app.name }}" rel="noopener noreferrer">
-                            <div class="onegov-apps-sidebar-icon-box">
-                                <img src="{{ app.logo }}" alt="{{ app.name }}" class="onegov-apps-sidebar-logo">
-                            </div>
+                    {% for app in onegov_apps %}
+                        <a href="{{ app.url }}" class="onegov-apps-sidebar-item" title="{{ app.name }}" rel="noopener noreferrer">
+                            {% if app.logo is not empty %}
+                                <div class="onegov-apps-sidebar-icon-box"><img src="{{ app.logo }}" alt="" class="onegov-apps-sidebar-logo"></div>
+                            {% else %}
+                                <div class="onegov-apps-sidebar-icon-box onegov-apps-sidebar-icon-box--icon"><i data-lucide="calendar-days" aria-hidden="true"></i></div>
+                            {% endif %}
                             <span class="onegov-apps-sidebar-name">{{ app.name }}</span>
                         </a>
                     {% endfor %}
 
-                    {% if onegov_toggles.adminUI is not empty %}
+                    {% if onegov_toggles.adminUI.url is defined and onegov_toggles.adminUI.url is not empty %}
                         <div class="onegov-sidebar-divider"></div>
-                        <a href="{{ onegov_toggles.adminUI.url }}" class="onegov-apps-sidebar-item onegov-admin-sidebar-item" title="{{ onegov_toggles.adminUI.name }}" rel="noopener noreferrer">
-                            <div class="onegov-apps-sidebar-icon-box shield-box">
-                                <img
-                                        src="https://res.cloudinary.com/dmwoafliu/image/upload/v1791397175/Gov_Workspace_isbxw0.png"
-                                        alt="Gov Workspace"
-                                        style="width: 40px; height: 40px; transform: scale(1.5); object-fit: contain;"
-                                >
+                        <a href="{{ onegov_toggles.adminUI.url }}" class="onegov-apps-sidebar-item onegov-workspace-sidebar-item" title="Gov Workspace" rel="noopener noreferrer">
+                            <div class="onegov-apps-sidebar-icon-box onegov-workspace-box">
+                                <img src="https://res.cloudinary.com/dmwoafliu/image/upload/v1791397175/Gov_Workspace_isbxw0.png" alt="" class="onegov-apps-sidebar-logo">
                             </div>
-                            <span class="onegov-apps-sidebar-name">{{ onegov_toggles.adminUI.name }}</span>
+                            <span class="onegov-apps-sidebar-name">Gov Workspace</span>
                         </a>
                     {% endif %}
                 </div>

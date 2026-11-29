@@ -724,7 +724,8 @@ class TreeView
         $this->extendedParsing($arrayState, $arrayExpand, $arrayCompress);
 
         if (isset($arrayState[$this->_getStateId()])) {
-            $this->posTree = unserialize(stripslashes($arrayState[$this->_getStateId()]));
+            // the state is nested arrays of folder ids posted back by the page; never let it build objects
+            $this->posTree = unserialize(stripslashes((string) $arrayState[$this->_getStateId()]), ['allowed_classes' => false]);
             // root is always expanded
             if (!is_array($this->posTree[0])) {
                 $childrensRoot = $this->_getChildrens(0);
@@ -900,15 +901,15 @@ class TreeView
         $ot = '<input type="hidden"'
             . ' id="' . $this->_getSelectedId() . '"'
             . ' name="' . $this->_getSelectedId() . '"'
-            . ' value="' . $this->selectedFolder . '" />' . "\n";
+            . ' value="' . htmlspecialchars((string) $this->selectedFolder, ENT_QUOTES, 'UTF-8') . '" />' . "\n";
         $ot .= '<input type="hidden"'
             . ' id="' . $this->_getIdPlayItemId() . '"'
             . ' name="' . $this->_getIdPlayItemId() . '"'
-            . ' value="' . $this->getItemToPlay() . '" />' . "\n";
+            . ' value="' . htmlspecialchars((string) $this->getItemToPlay(), ENT_QUOTES, 'UTF-8') . '" />' . "\n";
         $ot .= '<input type="hidden"'
             . ' id="' . $this->_getStateId() . '"'
             . ' name="' . $this->_getStateId() . '"'
-            . ' value="' . addslashes(serialize($this->posTree)) . '" />' . "\n";
+            . ' value="' . htmlspecialchars(addslashes(serialize($this->posTree)), ENT_QUOTES, 'UTF-8') . '" />' . "\n";
 
         return $ot;
     }

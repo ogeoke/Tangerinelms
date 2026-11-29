@@ -22,8 +22,11 @@ class Module_Tangerinelive extends LmsModule
 {
     public function loadBody()
     {
-        $pg = new \PluginManager('videoconference');
-        $jitsiPlugin = $pg->get_plugin("tangerinelive");
+        // The plugin is registered as "Tangerinelive" (core_plugin.name) and its category file is Videoconference.php:
+        // the lowercase names never matched (is_plugin_active() compares names exactly, and the include path is
+        // case-sensitive on Linux), so get_plugin() returned false and the course page stayed empty.
+        $pg = new \PluginManager('Videoconference');
+        $jitsiPlugin = $pg->get_plugin('Tangerinelive');
         if($jitsiPlugin !== false){
             $jitsiPlugin->dispatchOperation($GLOBALS['op']);
         }

@@ -166,14 +166,16 @@ class AuthenticationManager
         $user->setLastEnter(date('Y-m-d H:i:s'));
         //////////////////////////////////
 
-        // force_standard mode
-        if (isset($_REQUEST['notuse_plugin'])) {
+        // force_standard mode is a recovery switch for a broken plugin, template or script: only a godadmin
+        // may keep it for the session, otherwise any learner could turn plugins like Proctoring off
+        $canForceStandard = $user->getUserLevelId() == ADMIN_GROUP_GODADMIN;
+        if ($canForceStandard && isset($_REQUEST['notuse_plugin'])) {
             $session->set('notuse_plugin', true);
         }
-        if (isset($_REQUEST['notuse_customscript'])) {
+        if ($canForceStandard && isset($_REQUEST['notuse_customscript'])) {
             $session->set('notuse_customscript', true);
         }
-        if (isset($_REQUEST['notuse_template'])) {
+        if ($canForceStandard && isset($_REQUEST['notuse_template'])) {
             $session->set('notuse_template', true);
         }
 

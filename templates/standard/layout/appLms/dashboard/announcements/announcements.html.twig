@@ -2,6 +2,30 @@
 
 {% block content %}
 {% import "helper/helper.html.twig" as helper %}
+	{% if Util_use1GovBranding() %}
+	{# 1Gov: one panel; the same course announcements, each linking to its course #}
+	{% set og_title = block.data.title is empty ? Lang_translate('_DASHBOARDBLOCKANNOUNCEMENTSLMS','dashboard') : block.data.title %}
+	<div class="{{ helper.column_class(block.type)|trim }}">
+		<section class="og-panel og-dash-list" aria-labelledby="og-dash-adv-title">
+			<header class="og-panel__head"><div><h2 class="og-panel__title" id="og-dash-adv-title">{{ og_title }}{% if block.courseAdvices %} <span class="og-count">{{ block.courseAdvices|length }}</span>{% endif %}</h2></div></header>
+			{% if block.courseAdvices and block.courseAdvices|length > 0 %}
+				<ul class="og-dash-list__items">
+				{% for advise in block.courseAdvices %}
+					<li class="og-dash-list__item og-dash-list__item--text">
+						<div class="og-dash-list__body">
+							<p class="og-dash-list__meta"><time>{{ advise.date }}</time> <span class="og-dash-list__course"><i data-lucide="book-open" aria-hidden="true"></i> {{ advise.courseName }}</span></p>
+							<p class="og-dash-list__title"><a href="index.php?modname=course&amp;op=aula&amp;idCourse={{ advise.idCourse }}">{{ advise.title }}</a></p>
+							<p class="og-dash-list__text">{{ advise.description }}</p>
+						</div>
+					</li>
+				{% endfor %}
+				</ul>
+			{% else %}
+				<div class="og-empty og-empty--compact"><span class="og-empty__icon"><i data-lucide="megaphone" aria-hidden="true"></i></span><p class="og-empty__title">No announcements</p><p class="og-empty__text">{{ Lang_translate('_NO_ANNOUNCEMENTS', 'dashboard') }}</p></div>
+			{% endif %}
+		</section>
+	</div>
+	{% else %}
 	<div class="{{  helper.column_class(block.type)|trim }}">
 		<div class="box bg-transparent no-shadow mb-20">
 			<div class="box-header no-border pb-0">
@@ -35,4 +59,5 @@
 			</div>
 		{% endif %}
 	</div>
+	{% endif %}
 {% endblock %}

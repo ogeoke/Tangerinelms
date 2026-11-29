@@ -101,7 +101,7 @@ function openreport($idrep = false)
   $query_report = "
 	 SELECT class_name, file_name, report_name
 	 FROM %lms_report
-	 WHERE id_report = '" . $id_report . "'";
+	 WHERE id_report = '" . (int) $id_report . "'";
   $re_report = sql_query($query_report);
 
   if (sql_num_rows($re_report) == 0) {
@@ -113,6 +113,13 @@ function openreport($idrep = false)
   list($class_name, $file_name, $report_name) = sql_fetch_row($re_report);
   //when file name set use old style
   if ($file_name) {
+    // only the report classes shipped in this folder may be loaded, whatever the table holds
+    $file_name = basename($file_name);
+    if (!preg_match('/^class\.report[a-z_]*\.php$/D', $file_name) || !is_file(_lms_ . '/admin/modules/report/' . $file_name)) {
+      reportlist();
+
+      return;
+    }
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $file_name);
 
     $obj_report = new $class_name($id_report);

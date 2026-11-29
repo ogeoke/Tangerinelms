@@ -19,7 +19,7 @@
                 </ul>
             </nav>
         </aside>
-        <main class="folderViewContent folderViewContent--two-third">
+        {% set og_main_tag = Util_use1GovBranding() ? 'div' : 'main' %}{# 1Gov: the layout already provides the main landmark #}<{{ og_main_tag }} class="folderViewContent folderViewContent--two-third">
             {% if tab.edit %}
                 <style>
                 /* Inline on purpose: style_override.css is cached under an unchanged ?v= URL, so new rules would not reach returning users. Widens the create-new column so the folder name field has room to show what is typed. */
@@ -30,8 +30,8 @@
                 </div>
             {% endif %}
             <div class="folderView"></div>
-            {% include 'lo/empty_state.html.twig' with { variant: 'teacher' } %}
-        </main>
+            {% include 'lo/empty_state.html.twig' with { variant: 'teacher', og_tab: tab.type, og_can_create: tab.edit } %}
+        </{{ og_main_tag }}>
     </section>
     {{ Form_closeForm() }}
 </div>

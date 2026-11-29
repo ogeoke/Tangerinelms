@@ -1,0 +1,241 @@
+{#
+ # 1Gov Messages (Gov InMail layout). Rendered by MessageModule in appCore/lib/lib.message.php
+ # for the inbox and sent lists, a message, and compose. Other clients keep the legacy markup.
+ # Routes, form fields and the delete dialog (views/message/_events.php) are the module's own.
+ #}
+{% set folder_label = folder == 'outbox' ? 'Sent' : 'Inbox' %}
+
+{{ Template_getContentHeader('Messages', [{'label': 'Messages'}], 'Messages between you and your organisation.') }}
+
+<div class="og-mail" data-view="{{ view }}">
+    <aside class="og-mail__nav" aria-label="Message folders">
+        {% if compose_url %}
+            <a class="btn btn-primary og-mail__compose" href="{{ compose_url }}">
+                <i data-lucide="square-pen" aria-hidden="true"></i>
+                <span>Compose</span>
+            </a>
+        {% endif %}
+        <nav class="og-mail__folders">
+            <a class="og-mail__folder{{ folder == 'inbox' ? ' is-active' }}" href="{{ inbox_url }}"{% if folder == 'inbox' %} aria-current="page"{% endif %}>
+                <i data-lucide="inbox" aria-hidden="true"></i>
+                <span class="og-mail__folder-label">Inbox</span>
+                {% if unread > 0 %}
+                    <span class="og-mail__count"><span class="visually-hidden">Unread: </span>{{ unread }}</span>
+                {% endif %}
+            </a>
+            <a class="og-mail__folder{{ folder == 'outbox' ? ' is-active' }}" href="{{ sent_url }}"{% if folder == 'outbox' %} aria-current="page"{% endif %}>
+                <i data-lucide="send" aria-hidden="true"></i>
+                <span class="og-mail__folder-label">Sent</span>
+            </a>
+        </nav>
+    </aside>
+
+    <section class="og-mail__main">
+        {% if result == 'ok' %}
+            <div class="og-mail__alert og-mail__alert--success" role="status"><i data-lucide="circle-check" aria-hidden="true"></i><span>Message sent.</span></div>
+        {% elseif result == 'ok_del' %}
+            <div class="og-mail__alert og-mail__alert--success" role="status"><i data-lucide="circle-check" aria-hidden="true"></i><span>Message deleted.</span></div>
+        {% elseif result == 'err' %}
+            <div class="og-mail__alert og-mail__alert--error" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><span>That didn't work. Please try again.</span></div>
+        {% endif %}
+
+        {% if view == 'list' %}
+            {{ form_open|raw }}
+            <header class="og-mail__toolbar">
+                <h2 class="og-mail__title">{{ folder_label }}</h2>
+                <span class="og-mail__meta">
+                    {{ rows|length }} {{ rows|length == 1 ? 'message' : 'messages' }}{% if folder == 'inbox' and unread > 0 %} · {{ unread }} unread{% endif %}
+                </span>
+            </header>
+
+            {% if rows is empty %}
+                <div class="og-mail__empty" role="status">
+                    <span class="og-mail__empty-icon"><i data-lucide="{{ folder == 'outbox' ? 'send' : 'inbox' }}" aria-hidden="true"></i></span>
+                    {% if folder == 'outbox' %}
+                        <h3 class="og-mail__empty-title">No sent messages</h3>
+                        <p class="og-mail__empty-text">Messages you send will appear here.</p>
+                    {% else %}
+                        <h3 class="og-mail__empty-title">Your inbox is empty</h3>
+                        <p class="og-mail__empty-text">Messages sent to you will appear here.</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <ul class="og-mail__list">
+                    {% for row in rows %}
+                        {% set initials = row.name ? row.name|split(' ')|slice(0, 2)|map(p => p|first|upper)|join : '?' %}
+                        <li class="og-mail__row{{ row.unread ? ' is-unread' }}">
+                            <a class="og-mail__row-link" href="{{ row.read_url }}">
+                                {% if folder == 'outbox' and row.recipient_count > 1 %}
+                                    <span class="og-mail__avatar" aria-hidden="true"><i data-lucide="users"></i></span>
+                                {% else %}
+                                    <span class="og-mail__avatar" aria-hidden="true">{{ initials }}</span>
+                                {% endif %}
+                                <span class="og-mail__row-body">
+                                    <span class="og-mail__row-top">
+                                        <span class="og-mail__from">
+                                            {% if row.unread %}<span class="og-mail__dot"><span class="visually-hidden">Unread</span></span>{% endif %}
+                                            {% if folder == 'outbox' %}<span class="og-mail__to">To</span>{% endif %}
+                                            {% if folder == 'outbox' and row.recipient_count > 2 %}
+                                                {{ row.name|split(', ')|slice(0, 2)|join(', ') }} +{{ row.recipient_count - 2 }}
+                                            {% else %}
+                                                {{ row.name ?: 'Unknown' }}
+                                            {% endif %}
+                                        </span>
+                                        <time class="og-mail__date" title="{{ row.date.full }}">{{ row.date.short }}</time>
+                                    </span>
+                                    <span class="og-mail__subject" id="{{ title_prefix ~ row.id }}">{{ row.subject ?: '(No subject)' }}</span>
+                                    {% if row.preview %}<span class="og-mail__preview">{{ row.preview }}</span>{% endif %}
+                                    {% if row.priority or row.course or row.attach %}
+                                        <span class="og-mail__tags">
+                                            {% if row.priority %}<span class="og-mail__tag og-mail__tag--{{ row.priority.tone }}">{{ row.priority.label }}</span>{% endif %}
+                                            {% if row.course %}<span class="og-mail__tag">{{ row.course }}</span>{% endif %}
+                                            {% if row.attach %}<span class="og-mail__tag"><i data-lucide="paperclip" aria-hidden="true"></i>Attachment</span>{% endif %}
+                                        </span>
+                                    {% endif %}
+                                </span>
+                            </a>
+                            {% if row.del_url %}
+                                <a id="{{ del_prefix ~ row.id }}" class="og-mail__row-delete" href="{{ row.del_url }}" title="Delete" aria-label="Delete “{{ row.subject ?: '(No subject)' }}”">
+                                    <i data-lucide="trash-2" aria-hidden="true"></i>
+                                </a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if rows|length >= limit %}
+                    <p class="og-mail__more">Showing the latest {{ limit }} messages.</p>
+                {% endif %}
+            {% endif %}
+            {{ form_close|raw }}
+
+        {% elseif view == 'read' %}
+            {% set m = message %}
+            <header class="og-mail__toolbar og-mail__toolbar--read">
+                <a class="og-mail__back" href="{{ m.back_url }}">
+                    <i data-lucide="arrow-left" aria-hidden="true"></i>
+                    <span>{{ folder_label }}</span>
+                </a>
+                <div class="og-mail__actions">
+                    <a class="btn btn-outline-secondary" href="{{ m.reply_url }}">
+                        <i data-lucide="{{ m.is_mine ? 'forward' : 'reply' }}" aria-hidden="true"></i>
+                        <span>{{ m.reply_label }}</span>
+                    </a>
+                    {% if m.del_url %}
+                        <a class="btn btn-outline-danger" href="{{ m.del_url }}">
+                            <i data-lucide="trash-2" aria-hidden="true"></i>
+                            <span>Delete</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <article class="og-mail__message">
+                <div class="og-mail__message-title">
+                    <h2 class="og-mail__message-subject">{{ m.subject ?: '(No subject)' }}</h2>
+                    {% if m.priority %}<span class="og-mail__tag og-mail__tag--{{ m.priority.tone }}">{{ m.priority.label }} priority</span>{% endif %}
+                </div>
+
+                <div class="og-mail__message-head">
+                    <span class="og-mail__avatar og-mail__avatar--lg" aria-hidden="true">{{ m.sender ? m.sender|split(' ')|slice(0, 2)|map(p => p|first|upper)|join : '?' }}</span>
+                    <div class="og-mail__people">
+                        <span class="og-mail__sender">{{ m.sender ?: 'Unknown sender' }}</span>
+                        <span class="og-mail__recipients" {% if m.recipients|length > 3 %}title="{{ m.recipients|join(', ') }}"{% endif %}>
+                            {% if not m.is_mine %}
+                                To you
+                            {% elseif m.recipients is empty %}
+                                To you only
+                            {% else %}
+                                To {{ m.recipients|slice(0, 3)|join(', ') }}{% if m.recipients|length > 3 %} and {{ m.recipients|length - 3 }} more{% endif %}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <time class="og-mail__message-date">{{ m.date.full }}</time>
+                </div>
+
+                <div class="og-mail__message-body">{{ m.body|raw }}</div>
+
+                {% if m.attach %}
+                    <a class="og-mail__attachment" href="{{ m.attach.url }}">
+                        <span class="og-mail__attachment-icon"><i data-lucide="paperclip" aria-hidden="true"></i></span>
+                        <span class="og-mail__attachment-name">{{ m.attach.name }}</span>
+                        <i data-lucide="download" aria-hidden="true"></i>
+                    </a>
+                {% endif %}
+            </article>
+
+        {% elseif view == 'compose' %}
+            {% set c = compose %}
+            {{ c.form_open|raw }}
+            <header class="og-mail__toolbar">
+                <h2 class="og-mail__title">New message</h2>
+            </header>
+
+            <div class="og-mail__composer">
+                {% for error in c.errors %}
+                    <div class="og-mail__alert og-mail__alert--error" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><span>{{ error }}</span></div>
+                {% endfor %}
+
+                <div class="og-mail__field og-mail__field--inline">
+                    <span class="og-mail__label">To</span>
+                    <ul class="og-mail__chips">
+                        {% for name in c.recipients|slice(0, 12) %}<li class="og-mail__chip">{{ name }}</li>{% endfor %}
+                        {% if c.recipients|length > 12 %}<li class="og-mail__chip og-mail__chip--more">+{{ c.recipients|length - 12 }} more</li>{% endif %}
+                    </ul>
+                    <button type="submit" class="og-mail__link-btn" name="back_recipients" value="1">Change</button>
+                </div>
+
+                <div class="og-mail__field-row">
+                    <div class="og-mail__field og-mail__field--grow">
+                        <label class="og-mail__label" for="message_subject">Subject</label>
+                        <input class="form-control" type="text" id="message_subject" name="message[subject]" maxlength="255" value="{{ c.subject }}" autocomplete="off">
+                    </div>
+                    <div class="og-mail__field">
+                        <label class="og-mail__label" for="message_priority">Priority</label>
+                        <select class="form-select" id="message_priority" name="message[priority]">
+                            {% for value, label in c.priorities %}
+                                <option value="{{ value }}"{{ (value ~ '') == c.priority ? ' selected' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="og-mail__field og-mail__field--editor">
+                    <label class="og-mail__label" for="message_textof">Message</label>
+                    {{ c.editor|raw }}
+                </div>
+
+                <div class="og-mail__field">
+                    <label class="og-mail__label" for="message_attach">Attachment <span class="og-mail__hint">optional, up to {{ c.max_mb }} MB</span></label>
+                    <input class="form-control" type="file" id="message_attach" name="message[attach]">
+                </div>
+            </div>
+
+            <footer class="og-mail__compose-footer">
+                <a class="btn btn-outline-secondary" href="{{ inbox_url }}">Cancel</a>
+                <button type="submit" class="btn btn-primary" id="sendbtn" name="send" value="Send">
+                    <i data-lucide="send" aria-hidden="true"></i>
+                    <span>Send</span>
+                </button>
+            </footer>
+            {{ c.form_close|raw }}
+            {{ c.script|raw }}
+            <script>
+                // Enter in the subject must not submit the form through its first button (Change recipients)
+                document.getElementById('message_subject').addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') { e.preventDefault(); }
+                });
+            </script>
+
+        {% else %}
+            <div class="og-mail__empty" role="alert">
+                <span class="og-mail__empty-icon"><i data-lucide="users" aria-hidden="true"></i></span>
+                <h3 class="og-mail__empty-title">{{ error }}</h3>
+                <p class="og-mail__empty-text">Choose at least one person to send your message to.</p>
+                <div class="og-mail__empty-actions">
+                    <a class="btn btn-outline-secondary" href="{{ inbox_url }}">Back to inbox</a>
+                    {% if compose_url %}<a class="btn btn-primary" href="{{ compose_url }}">Choose recipients</a>{% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </section>
+</div>

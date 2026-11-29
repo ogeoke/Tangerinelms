@@ -1,5 +1,7 @@
 <?php
 include __DIR__ . "/partials/_view.php";
+// rich text editors below; knowledgerepo.admin.js posts them to saveblock as content and faq_items[i][answer]
+Validator::allowMarkup('content', 'faq_items[][answer]');
 $badgeLabels = ['html' => 'Rich Text', 'file' => 'File', 'faq' => 'FAQ', 'link' => 'Link', 'video' => 'Video'];
 $blockIcons = ['html' => 'type', 'file' => 'file-text', 'faq' => 'circle-help', 'link' => 'link', 'video' => 'video'];
 $attachments = $attachments ?? [];

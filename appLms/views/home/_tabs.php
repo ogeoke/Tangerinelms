@@ -1,3 +1,7 @@
+<?php if (use1GovBranding() && ($activetab ?? 'home') === 'home') {
+    // 1Gov: page header with breadcrumb for Recommendations (r=lms/home/show)
+    echo getContentHeader('Recommendations', [['label' => 'Recommendations']], 'Courses suggested for you.');
+} ?>
 <!-- welcome page (main tab) -->
 <div class="row">
 

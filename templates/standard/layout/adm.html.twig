@@ -17,7 +17,7 @@
     <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/style.css">
     <link rel="stylesheet" type="text/css" href="{{ Get_relPath('base') }}/templates/modern/assets/css/skin_color.css">
     <link rel="stylesheet" type="text/css"
-          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}.{{ "now"|date("Ymd") }}"/>
+          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getFileVersion('static/style_override.css') }}"/>
 {% endblock %}
 
 
@@ -158,7 +158,8 @@ $(function () {
                 <!-- feedback popup -->
                 {{ Layout_getZone('feedback') }}
                 <!-- Main content -->
-                <section class="content">
+                {% set og_lo_edit = Util_ogLoEditPage() %}{# 1Gov: a learning object's Manage access page #}
+                <section class="content{% if og_lo_edit %} og-loedit og-loedit--{{ og_lo_edit }}{% endif %}">
                     {{ Layout_getZone('content') }}
                 </section>
                 <!-- /.content -->

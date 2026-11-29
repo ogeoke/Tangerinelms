@@ -80,6 +80,7 @@
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/base.css?v={{ Template_getVersion() }}"/>
     <link rel="stylesheet" type="text/css"
           href="{{ Layout_getPath() }}style/responsive.css?v={{ Template_getVersion() }}"/>
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/help-tip.css?v={{ Template_getVersion() }}"/>
 
     <!-- to be eliminated -->
     {{ Yui_load() }}
@@ -100,6 +101,9 @@
     <!-- Custom Javascripts area -->
 
     <script type="text/javascript" src="{{ Layout_getPath() }}script/tabnav.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/help-tip.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/file-name-check.js?v={{ Template_getFileVersion('script/file-name-check.js') }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/field-check.js?v={{ Template_getVersion() }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getVersion() }}"></script>
 
     {% block javascript %}
@@ -126,14 +130,14 @@
           href="{{ Get_relPath('base') }}/addons/flag-icon/css/flag-icons.min.css?v={{ Template_getVersion() }}"/>
 
     <link rel="stylesheet" type="text/css"
-          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}.{{ "now"|date("Ymd") }}"/>
+          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getFileVersion('static/style_override.css') }}"/>
     {% if Util_getTourDriver() == 'enjoyhint' %}
         <link rel="stylesheet" type="text/css"
               href="{{ Layout_getPath() }}static/enjoyhint-overrides.css?v={{ Template_getVersion() }}"/>
     {% endif %}
 
     {% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}{{ Util_use1GovBranding() ? '.' ~ Template_getFileVersion('custom/1gov.css') }}">
     {% endif %}
     {% if Util_is1Gov() %}
         <style>:root { --onegov-header-height: 3.25rem; }</style>
@@ -141,9 +145,10 @@
 
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/theme.css?v={{ Template_getVersion() }}"/>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/theme.js?v={{ Template_getVersion() }}"></script>
+    {% include 'partials/onegov_theme_assets.html.twig' %}
 
 </head>
-<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}">
+<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}{% if Util_use1GovBranding() %} theme-1gov{% endif %}">
 <script>
     if (window.FormaTheme && (
         document.body.classList.contains('light-skin') ||
@@ -178,17 +183,30 @@
         // Check if this is the 1Gov instance or modern LMS menu sidebar is present
         const hasModernSidebar = !!document.querySelector('.onegov-general-sidebar, .onegov-lms-menu-sidebar, .lms-general-sidebar') || !!document.querySelector('link[href*="1gov.css"]');
         if (hasModernSidebar) {
-            // Function to synchronize sidebar collapsed state on mobile/tablet viewports
+            // Function to synchronize sidebar collapsed state on mobile/tablet viewports.
+            // The collapse added for the narrow layout is undone on the way back to desktop: the sidebar returns as it
+            // was there (it stayed collapsed, an empty column, until the page was reloaded).
+            let wasDesktop = window.innerWidth >= 992;
+            let desktopCollapsed = document.body.classList.contains('sidebar-collapse');
             function syncSidebarState() {
-                if (window.innerWidth < 992) {
+                const body = document.body;
+                const desktop = window.innerWidth >= 992;
+                if (!desktop) {
+                    if (wasDesktop) {
+                        desktopCollapsed = body.classList.contains('sidebar-collapse');
+                    }
                     // On mobile/tablet, off-canvas drawer is closed unless explicitly opened
-                    if (!document.body.classList.contains('sidebar-open')) {
-                        document.body.classList.add('sidebar-collapse');
+                    if (!body.classList.contains('sidebar-open')) {
+                        body.classList.add('sidebar-collapse');
                     }
                 } else {
                     // On desktop, remove mobile open class
-                    document.body.classList.remove('sidebar-open');
+                    body.classList.remove('sidebar-open');
+                    if (!wasDesktop) {
+                        body.classList.toggle('sidebar-collapse', desktopCollapsed);
+                    }
                 }
+                wasDesktop = desktop;
             }
             syncSidebarState();
             window.addEventListener('resize', syncSidebarState);

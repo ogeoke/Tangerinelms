@@ -22,6 +22,14 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
         $mod_name = $GLOBALS['modname'];
     }
 
+    // hides the module from the course menu and blocks index.php?modname=... on 1Gov
+    if (is1GovDisabledModule($mod_name)) {
+        if ($return_value) {
+            return false;
+        }
+        exit("You can't access");
+    }
+
     switch ($mode) {
         case 'OP' :
         case 'view' :

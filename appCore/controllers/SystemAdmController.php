@@ -93,8 +93,12 @@ class SystemAdmController extends AdmController
         }
 
         $fileName = (string)$this->request->query->get('file', '');
+        if (!preg_match('/^migration\d+\.sql$/D', $fileName)) {
+            http_response_code(404);
+            exit('File not found');
+        }
         $path = _base_ . '/files/logs/' . $fileName;
-        if (!preg_match('/^migration\d+\.sql$/D', $fileName) || !is_file($path)) {
+        if (!is_file($path)) {
             http_response_code(404);
             exit('File not found');
         }

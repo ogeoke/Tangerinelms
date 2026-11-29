@@ -94,6 +94,7 @@
                 {# Footer with CTA button #}
                 {% block courseCardCta %}
                     <div class="course-card__cta _course-box__cta">
+                {% set og_card_cta %}
                 {% if card_type == 'catalog' %}
                     {% if logged_in %}
                         {% if catalogueType == 'catalog' or catalogueType == 'homecatalogue' %}
@@ -136,6 +137,9 @@
                         </a>
                     {% endif %}
                 {% endif %}
+                {% endset %}
+                {# 1Gov catalogue: the enrol rules render nothing once enrolment has closed (end date passed); say so #}
+                {% if og_card_cta|trim or card_type != 'catalog' or not Util_use1GovBranding() %}{{ og_card_cta }}{% else %}<span class="og-ctab__closed"><i data-lucide="lock" aria-hidden="true"></i> Enrolment closed</span>{% endif %}
             </div>
         {% endblock %}
         </div>

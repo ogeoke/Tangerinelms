@@ -75,7 +75,7 @@
                                        min="1" max="999999" step="1" placeholder="Enter value">
                             </div>
                             <div class="col-md-6">
-                                <label for="interval_unit" class="form-label">Unit</label>
+                                <label for="interval_unit" class="form-label"><?= help_tip_label('Unit', 'The unit for the interval value. Choose minutes, days, weeks or months, or custom to count the value in minutes.') ?></label>
                                 <select id="interval_unit" name="interval_unit" class="form-select">
                                     <option value="minutes">Minutes</option>
                                     <option value="daily">Day(s)</option>

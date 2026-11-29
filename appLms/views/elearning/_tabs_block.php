@@ -1,3 +1,10 @@
+<?php if (use1GovBranding()) {
+    // 1Gov page head (Gov Knowledge learner design, page 2); breadcrumb follows the sidebar group
+    echo getContentHeader('My Courses', [['label' => 'Courses'], ['label' => 'My Courses']], 'Pick up where you left off, or find something new to learn.', [
+        ['label' => 'Recommendations', 'url' => 'index.php?r=lms/home/show', 'class' => 'btn og-btn-link', 'icon' => '<i data-lucide="sparkles" aria-hidden="true"></i>'],
+        ['label' => 'Course Catalogue', 'url' => 'index.php?r=lms/catalog/show', 'icon' => '<i data-lucide="library" aria-hidden="true"></i>'],
+    ]);
+} ?>
 <div class="row">
   <div class="col-md-12">
     <?php

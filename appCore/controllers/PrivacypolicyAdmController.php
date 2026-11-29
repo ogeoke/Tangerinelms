@@ -25,6 +25,7 @@ class PrivacypolicyAdmController extends AdmController
     public function init()
     {
         parent::init();
+        $this->requireBaseSuperAdmin(); // privacy policies are platform-wide, not for tenant admins
         require_once _base_ . '/lib/lib.json.php';
         $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->model = new PrivacypolicyAdm();

@@ -57,10 +57,10 @@
 	<!-- Restyling -->
 	<link rel="stylesheet" type="text/css"
 		href="{{ Layout_getPath() }}static/main.{{ Layout_getHighContrastCss() }}min.css?v={{ Template_getVersion() }}" />
-	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getFileVersion('static/style_override.css') }}"/>
 	{{ Layout_getCssVariables() }}
 	{% if Layout_getClientStyle() is not empty %}
-	<link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
+	<link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}{{ Util_use1GovBranding() ? '.' ~ Template_getFileVersion('custom/1gov.css') }}">
 	{% endif %}
 	<!-- Scripts -->
 	{% if Layout_getClientScript() is not empty %}

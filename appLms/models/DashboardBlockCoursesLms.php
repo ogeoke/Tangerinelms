@@ -70,6 +70,22 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
         $data['courses'] = $this->getCourses();
         $data['isAdmin'] = isadmin();
 
+        if (is1Gov() && $data['courses']) {
+            // progress and time per card for the 1Gov course cards; bounded by the block's course count
+            require_once _lms_ . '/lib/lib.onegov_learner.php';
+            // ponytail: progress costs a few queries per course, so the cards stop at 12; "View All" opens My Courses
+            $data['courses'] = array_slice($data['courses'], 0, 12);
+            $idUser = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+            $activity = OneGovLearner::activityPerCourse($idUser, array_column($data['courses'], 'id'));
+            $courseAlms = new CourseAlms();
+            foreach ($data['courses'] as &$course) {
+                $course['timeSpent'] = OneGovLearner::duration($activity[(int) $course['id']]['seconds'] ?? 0);
+                $course['lastActivity'] = $activity[(int) $course['id']]['last'] ?? null;
+                $course['progress'] = (int) round($courseAlms->getCourseCompletedPercentage($course['id'], $idUser)['complete_percentage'] ?? 0);
+            }
+            unset($course);
+        }
+
         return $data;
     }
 

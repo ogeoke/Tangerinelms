@@ -29,6 +29,7 @@ function loadHtmlEditor($id_form, $id, $name, $value, $css_text, $extra_param_fo
 
     $ht = Tangerine365\lib\Get::sett('hteditor');
     $value = (!empty($value)) ? htmlspecialchars($value, ENT_COMPAT) : '';
+    Validator::allowMarkup($name); // rich text: may hold markup, every plain field may not
 
     switch ($ht) {
         //using tiny_mce

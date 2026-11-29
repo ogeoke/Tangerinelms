@@ -35,7 +35,8 @@ $htmlData = '';
     // Documents upload: one file control (same field/checkbox/hidden names Form::getExtendedFileField used)
     $docPath = '/appLms/' . trim(Tangerine365\lib\Get::sett('pathcourse'), '/\\') . '/';
     $docMaxMb = min(iniSizeToMb(ini_get('post_max_size')), iniSizeToMb(ini_get('upload_max_filesize')));
-    $docField = function ($label, $id, $stored, $exts) use ($docPath, $docMaxMb) {
+    $docField = function ($label, $id, $stored) use ($docPath, $docMaxMb) {
+        $exts = CourseAlms::UPLOAD_EXTENSIONS[$id];
         $esc = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         $name = $meta = '';
         $thumb = '<span class="t365-doc__ph" data-doc-ph><i data-lucide="image-off" aria-hidden="true"></i></span>';
@@ -62,13 +63,13 @@ $htmlData = '';
         $btn = $empty ? 'Upload file' : 'Replace file';
         $out = '<div class="t365-doc" data-doc data-empty="' . ($empty ? '1' : '0') . '">'
             . '<h3 class="t365-doc__label">' . $label . '</h3>'
-            . '<p class="t365-doc__hint">Accepted formats: ' . $esc($exts) . ' (Max. ' . (int) $docMaxMb . ' MB)</p>'
+            . '<p class="t365-doc__hint">Accepted formats: ' . strtoupper(implode(', ', $exts)) . ' (Max. ' . (int) $docMaxMb . ' MB)</p>'
             . '<div class="t365-doc__box"><div class="t365-doc__thumb" data-doc-thumb>' . $thumb . '</div>'
             . '<div class="t365-doc__info">'
             . '<div class="t365-doc__name" data-doc-name title="' . $esc($name) . '">' . ($empty ? 'No file uploaded' : $esc($name)) . '</div>'
             . '<div class="t365-doc__meta" data-doc-meta>' . ($empty ? 'Nothing uploaded yet' : $meta) . '</div>'
             . '<input type="file" class="t365-doc__input" id="' . $id . '" name="' . $id . '"'
-            . ($exts !== 'Any file type' ? ' accept=".jpg,.jpeg,.png"' : '') . '>'
+            . ' accept=".' . implode(',.', $exts) . '">'
             . '<label for="' . $id . '" class="t365-doc__btn"><i data-lucide="upload" aria-hidden="true"></i> <span data-doc-btn>' . $btn . '</span></label>'
             . '</div></div>';
         if (!$empty) {
@@ -271,10 +272,10 @@ $htmlData = '';
         //. Form::getExtendedFilefield(Lang::t('_OTHER_USER_MATERIAL', 'course'), 'course_otheruser_material', 'course_otheruser_material', $course["img_othermaterial"])
         // . Form::getTextfield(Lang::t('_SPONSOR_LINK', 'course'), 'course_sponsor_link', 'course_sponsor_link', '255', $course['linkSponsor'])
         // . Form::getExtendedFilefield(Lang::t('_PATHSPONSOR', 'configuration'), 'course_sponsor_logo', 'course_sponsor_logo', $course['imgSponsor'])
-        . $docField(Lang::t('_COURSE_LOGO', 'course'), 'course_logo', $course['img_course'], 'JPG, JPEG, PNG')
+        . $docField(Lang::t('_COURSE_LOGO', 'course'), 'course_logo', $course['img_course'])
         . '<div class="t365-doc__extra">' . Form::getCheckbox(Lang::t('_USE_LOGO_IN_COURSELIST', 'course'), 'use_logo_in_courselist', 'use_logo_in_courselist', 1, $course['use_logo_in_courselist']) . '</div>'
         . '</div><div class="t365-cf-col">'
-        . $docField(Lang::t('_COURSE_DEMO', 'course'), 'course_demo', $course['course_demo'], 'Any file type')
+        . $docField(Lang::t('_COURSE_DEMO', 'course'), 'course_demo', $course['course_demo'])
         . '</div></div>'
         . $closeCard);
 

@@ -1,0 +1,1436 @@
+/*
+ * 1Gov components: the ECMS (shadcn/ui) recipes applied to the markup the LMS
+ * actually renders (Bootstrap 5, AdminLTE, YUI, DataTables, select2,
+ * bootstrap-select, jQuery toast, SweetAlert).
+ *
+ * Selectors start with body.theme-1gov so they outrank the
+ * `.theme-primary .x` rules in shared stylesheets without !important.
+ */
+
+/* ======================================================================
+   Buttons: 30px, radius-lg, 13.125px/500. ECMS variants: default (primary),
+   outline, secondary, ghost, destructive, link.
+   ====================================================================== */
+body.theme-1gov :is(.btn, .button, input[type="submit"], input[type="button"], input[type="reset"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: var(--og-control-h);
+  min-height: var(--og-control-h);
+  padding: 0 0.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--og-radius);
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+body.theme-1gov :is(.btn, .button) :is(svg, i):not([class*="size-"]) {
+  font-size: var(--og-icon);
+}
+
+body.theme-1gov :is(.btn, .button):focus-visible {
+  outline: none;
+  border-color: var(--og-ring);
+  box-shadow: var(--og-focus-ring);
+}
+
+body.theme-1gov :is(.btn, .button):disabled,
+body.theme-1gov :is(.btn, .button).disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* default: solid primary */
+body.theme-1gov :is(.btn-primary, .btn-theme, .btn-success, .btn-info, input[type="submit"]),
+body.theme-1gov .button.btn-primary {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary);
+  border-color: var(--og-primary);
+}
+
+body.theme-1gov :is(.btn-primary, .btn-theme, .btn-success, .btn-info, input[type="submit"]):hover,
+body.theme-1gov :is(.btn-primary, .btn-theme, .btn-success, .btn-info):active {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary-hover);
+  border-color: var(--og-primary-hover);
+}
+
+/* Hover / focus / pressed = the darker primary, never the template's blue.
+   Override of shared !important rules: modern/assets/css/color_theme.css (imported by style.css)
+   `.theme-primary .btn-primary:hover, …:active, …:focus, .btn-primary.active { background-color: #003e99 !important; border-color: #003e99 !important }`
+   and the same pattern for .btn-info (#0095cc) and .btn-success (#036e60). */
+body.theme-1gov :is(.btn-primary, .btn-theme, .btn-success, .btn-info):is(:hover, :focus, :active, .active):not(:disabled, .disabled) {
+  color: var(--og-primary-foreground) !important;
+  background-color: var(--og-primary-hover) !important;
+  border-color: var(--og-primary-hover) !important;
+}
+
+/* color_theme.css: `.theme-primary .btn-primary-light:hover, … { background-color: var(--color-primary) !important; color: #ffffff !important }`
+   (and -info-light, -success-light); 1Gov keeps these as the secondary button. */
+body.theme-1gov :is(.btn-primary-light, .btn-success-light, .btn-info-light):is(:hover, :focus, :active, .active):not(:disabled, .disabled) {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-accent) !important;
+  border-color: transparent !important;
+}
+
+/* outline: the most common ECMS button (Quick Actions, Reset, Sync, Filters) */
+body.theme-1gov :is(.btn-default, .btn-outline, .btn-light, .btn-white, .btn-secondary,
+  .btn-outline-primary, .btn-outline-secondary, .btn-outline-success, .btn-outline-dark,
+  .btn-outline-info, input[type="button"], input[type="reset"]) {
+  color: var(--og-foreground);
+  background-color: transparent;
+  border-color: var(--og-input);
+}
+
+body.theme-1gov :is(.btn-default, .btn-outline, .btn-light, .btn-white, .btn-secondary,
+  .btn-outline-primary, .btn-outline-secondary, .btn-outline-success, .btn-outline-dark,
+  .btn-outline-info, input[type="button"], input[type="reset"]):hover {
+  color: var(--og-accent-foreground);
+  background-color: var(--og-accent);
+  border-color: var(--og-input);
+}
+
+/* Legacy Forma forms submit Cancel/Undo too: keep those secondary. */
+body.theme-1gov :is(input, button)[type="submit"]:is([name="undo"], [name="cancel"], [name*="undo"], [name*="cancel"], [name="back"]) {
+  color: var(--og-foreground);
+  background-color: transparent;
+  border-color: var(--og-input);
+}
+
+/* AdminLTE's tinted primary (dashboard widgets) maps to the ECMS secondary button. */
+body.theme-1gov :is(.btn-primary-light, .btn-success-light, .btn-info-light) {
+  color: var(--og-secondary-foreground);
+  background-color: var(--og-secondary);
+  border-color: transparent;
+}
+
+body.theme-1gov :is(.btn-primary-light, .btn-success-light, .btn-info-light):hover {
+  color: var(--og-foreground);
+  background-color: var(--og-accent);
+}
+
+body.theme-1gov :is(.btn-ghost, .btn-flat, .btn-transparent) {
+  color: var(--og-foreground);
+  background-color: transparent;
+  border-color: transparent;
+}
+
+body.theme-1gov :is(.btn-ghost, .btn-flat, .btn-transparent):hover {
+  background-color: var(--og-accent);
+}
+
+body.theme-1gov :is(.btn-danger, .btn-delete, .btn-outline-danger) {
+  color: var(--og-destructive);
+  background-color: var(--og-destructive-soft);
+  border-color: transparent;
+}
+
+body.theme-1gov :is(.btn-danger, .btn-delete, .btn-outline-danger):hover {
+  color: #fff;
+  background-color: var(--og-destructive);
+}
+
+body.theme-1gov :is(.btn-warning, .btn-outline-warning) {
+  color: var(--og-foreground);
+  background-color: var(--og-warning-soft);
+  border-color: transparent;
+}
+
+body.theme-1gov .btn-link {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  color: var(--og-primary-text);
+  background: transparent;
+  border: 0;
+  text-underline-offset: 4px;
+}
+
+body.theme-1gov .btn-link:hover {
+  text-decoration: underline;
+}
+
+body.theme-1gov :is(.btn-sm, .btn-xs, .btn-group-sm > .btn) {
+  height: var(--og-control-h-sm);
+  min-height: var(--og-control-h-sm);
+  padding: 0 0.5rem;
+  font-size: var(--og-text-xs);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov :is(.btn-lg, .btn-group-lg > .btn) {
+  height: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 1rem;
+}
+
+body.theme-1gov .btn-block,
+body.theme-1gov .w-100.btn {
+  width: 100%;
+}
+
+/* ======================================================================
+   Form controls: 30px, radius-lg, 1px input border, 3px ring on focus.
+   ====================================================================== */
+body.theme-1gov :is(.form-control, .form-select, .custom-select, select,
+  input[type="text"], input[type="email"], input[type="password"], input[type="search"],
+  input[type="number"], input[type="tel"], input[type="url"], input[type="date"],
+  input[type="datetime-local"], input[type="time"], input[type="month"]):not(.select2-search__field) {
+  height: var(--og-control-h);
+  min-height: var(--og-control-h);
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+  line-height: 1.4;
+  color: var(--og-foreground);
+  background-color: transparent;
+  box-shadow: var(--og-shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.theme-1gov :is(select, .form-select, .custom-select) {
+  padding-right: 1.75rem;
+  background-color: var(--og-background);
+}
+
+body.theme-1gov :is(textarea, textarea.form-control) {
+  height: auto;
+  min-height: 4rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  background-color: transparent;
+}
+
+body.theme-1gov :is(.form-control, .form-select, select, textarea, input):focus {
+  outline: none;
+  border-color: var(--og-ring);
+  box-shadow: var(--og-focus-ring);
+}
+
+body.theme-1gov :is(.form-control, input, textarea)::placeholder {
+  color: var(--og-muted-foreground);
+  opacity: 1;
+}
+
+body.theme-1gov :is(.form-control, .form-select, select, input, textarea):disabled,
+body.theme-1gov .form-control[readonly] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: var(--og-muted);
+}
+
+body.theme-1gov :is(label, .form-label, .control-label, .col-form-label, .label_effect, .label_normal, .label_bold) {
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov :is(.form-text, .help-block, .form-help, small.text-muted) {
+  font-size: var(--og-text-xs);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov :is(.invalid-feedback, .text-danger.error, .has-error .help-block) {
+  font-size: var(--og-text-xs);
+  color: var(--og-destructive);
+}
+
+body.theme-1gov :is(.is-invalid, .has-error .form-control) {
+  border-color: var(--og-destructive);
+}
+
+body.theme-1gov input[type="checkbox"],
+body.theme-1gov input[type="radio"],
+body.theme-1gov input[type="range"],
+body.theme-1gov progress {
+  accent-color: var(--og-primary);
+}
+
+body.theme-1gov .form-check-input {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius-sm);
+  background-color: transparent;
+}
+
+body.theme-1gov .form-check-input[type="radio"] {
+  border-radius: 50%;
+}
+
+body.theme-1gov .form-check-input:checked {
+  background-color: var(--og-primary);
+  border-color: var(--og-primary);
+}
+
+/* ECMS switch: 1.15rem x 2rem pill, primary when on */
+body.theme-1gov .form-switch .form-check-input {
+  width: 2rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  background-color: var(--og-input);
+  border-color: transparent;
+}
+
+body.theme-1gov .form-switch .form-check-input:checked {
+  background-color: var(--og-primary);
+}
+
+/* bootstrap-select wraps its trigger in a .form-control div: only the inner
+ * button draws the field, or the control gets a double border. */
+/* .btn-group lifts this above the generic field rule above, whose
+ * :not(.select2-search__field) gives it the same specificity. */
+body.theme-1gov .btn-group.bootstrap-select.form-control {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+body.theme-1gov .bootstrap-select > .dropdown-toggle {
+  height: var(--og-control-h);
+  padding: 0 1.75rem 0 0.625rem;
+  font-weight: var(--og-weight-normal);
+  background-color: transparent;
+}
+
+body.theme-1gov .input-group > :is(.form-control, .form-select) {
+  box-shadow: none;
+}
+
+body.theme-1gov .input-group-text,
+body.theme-1gov .input-group-addon {
+  height: var(--og-control-h);
+  padding: 0 0.625rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+  background-color: var(--og-muted);
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+}
+
+/* ======================================================================
+   Surfaces: cards, AdminLTE boxes, panels. Bordered, no shadow.
+   ====================================================================== */
+body.theme-1gov :is(.card, .box, .panel, .well, .widget, .info-box) {
+  color: var(--og-foreground);
+  background-color: var(--og-card);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+  box-shadow: none;
+}
+
+body.theme-1gov :is(.card-header, .box-header, .panel-heading) {
+  padding: 0.75rem 1rem;
+  background-color: transparent;
+  border-bottom: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl) var(--og-radius-xl) 0 0;
+}
+
+body.theme-1gov :is(.card-title, .box-title, .panel-title) {
+  margin: 0;
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-medium);
+  line-height: 1.3;
+  color: var(--og-foreground);
+  border: 0;
+}
+
+body.theme-1gov :is(.card-body, .box-body, .panel-body) {
+  padding: 1rem;
+}
+
+body.theme-1gov :is(.card-footer, .box-footer, .panel-footer) {
+  padding: 0.75rem 1rem;
+  background-color: transparent;
+  border-top: 1px solid var(--og-border);
+}
+
+body.theme-1gov hr {
+  border-color: var(--og-border);
+  opacity: 1;
+}
+
+/* ======================================================================
+   Tables: 38px header on the page background, 13.125px cells, 1px row rules.
+   ====================================================================== */
+body.theme-1gov :is(.table, table.dataTable, .yui-dt table, table.table-view, table.styled) {
+  --bs-table-bg: transparent;
+  width: 100%;
+  margin-bottom: 0;
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  border-collapse: collapse;
+  border-color: var(--og-border);
+}
+
+/* Table header tokens (static/theme.css): ECMS tables have neutral headers, so 1Gov's
+   "filled" header is neutral too, in both themes (the og tokens switch with the theme). */
+body.theme-1gov {
+  --table-head-bg: var(--og-background);
+  --table-head-fg: var(--og-foreground);
+  --table-head-border: var(--og-border);
+  --table-head-neutral-bg: var(--og-background);
+  --table-head-neutral-fg: var(--og-foreground);
+  --table-head-sorted-bg: var(--og-accent);
+}
+
+body.theme-1gov :is(.table, table.dataTable, .yui-dt table, table.table-view, table.styled) > thead > tr > :is(th, td),
+body.theme-1gov .yui-dt th {
+  height: 2.5rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold); /* 600 in both themes (dark rules force it anyway) */
+  color: var(--og-foreground);
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+  background-color: var(--og-background);
+  border-top: 0;
+  border-bottom: 1px solid var(--og-border);
+}
+
+body.theme-1gov :is(.table, table.dataTable, .yui-dt table, table.table-view, table.styled) > tbody > tr > :is(td, th),
+body.theme-1gov .yui-dt td {
+  padding: 0.5rem;
+  vertical-align: middle;
+  color: var(--og-foreground);
+  background-color: transparent;
+  border-top: 0;
+  border-bottom: 1px solid var(--og-border);
+  box-shadow: none;
+}
+
+body.theme-1gov :is(.table, table.dataTable, .yui-dt table) > tbody > tr:hover > :is(td, th),
+body.theme-1gov .yui-dt tr:hover td {
+  background-color: color-mix(in srgb, var(--og-muted) 60%, transparent);
+}
+
+body.theme-1gov .table-striped > tbody > tr:nth-of-type(odd) > * {
+  --bs-table-accent-bg: transparent;
+  box-shadow: none;
+}
+
+/* modern style.css: `.table-bordered > tbody > tr > td` draws every cell edge
+ * (!important). ECMS tables keep only the horizontal row rules. */
+body.theme-1gov .table-bordered {
+  border: 0 !important;
+}
+
+body.theme-1gov .table-bordered > :is(thead, tbody, tfoot) > tr > :is(td, th) {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--og-border) !important;
+}
+
+/* Row-level action menus inside tables are quiet outline buttons, not
+ * solid primary ones (reports, admin lists). */
+body.theme-1gov table .forma-button.dropdown-toggle:not(.course-card__btn):not(.thin) {
+  min-height: var(--og-control-h-sm);
+  padding: 0 0.5rem;
+  font-size: var(--og-text-xs);
+  color: var(--og-foreground);
+  background: transparent;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov table .forma-button.dropdown-toggle:not(.course-card__btn):not(.thin):hover,
+body.theme-1gov table .show > .forma-button.dropdown-toggle {
+  color: var(--og-foreground);
+  background: var(--og-accent);
+  border-color: var(--og-input);
+}
+
+body.theme-1gov :is(.table-responsive, .dataTables_wrapper, .yui-dt) {
+  border-radius: var(--og-radius-xl);
+}
+
+/* sort indicators */
+body.theme-1gov table.dataTable thead :is(.sorting, .sorting_asc, .sorting_desc)::before,
+body.theme-1gov table.dataTable thead :is(.sorting, .sorting_asc, .sorting_desc)::after {
+  color: var(--og-muted-foreground);
+}
+
+/* ======================================================================
+   Badges: ECMS pill, 1px border, 11.25px/500.
+   ====================================================================== */
+body.theme-1gov :is(.badge, .label:not(label), .tag) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.25rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--og-border);
+  border-radius: 9999px;
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  line-height: 1;
+  color: var(--og-foreground);
+  background-color: transparent;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+body.theme-1gov :is(.badge, .label:not(label)):is(.bg-primary, .badge-primary, .label-primary, .bg-success, .badge-success, .label-success, .bg-theme) {
+  color: var(--og-primary-text);
+  background-color: var(--og-primary-soft);
+  border-color: transparent;
+}
+
+body.theme-1gov :is(.badge, .label:not(label)):is(.bg-danger, .badge-danger, .label-danger) {
+  color: var(--og-destructive);
+  background-color: var(--og-destructive-soft);
+  border-color: transparent;
+}
+
+body.theme-1gov :is(.badge, .label:not(label)):is(.bg-warning, .badge-warning, .label-warning) {
+  color: #a16207;
+  background-color: var(--og-warning-soft);
+  border-color: transparent;
+}
+
+body.theme-1gov :is(.badge, .label:not(label)):is(.bg-info, .badge-info, .label-info) {
+  color: var(--og-info);
+  background-color: var(--og-info-soft);
+  border-color: transparent;
+}
+
+body.theme-1gov :is(.badge, .label:not(label)):is(.bg-secondary, .badge-secondary, .label-default, .bg-light) {
+  color: var(--og-secondary-foreground);
+  background-color: var(--og-secondary);
+  border-color: transparent;
+}
+
+/* ======================================================================
+   Alerts: bordered, soft-tinted, foreground text (ECMS Alert).
+   ====================================================================== */
+body.theme-1gov .alert {
+  display: block;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  background-color: var(--og-card);
+  box-shadow: none;
+}
+
+body.theme-1gov .alert-success { border-color: color-mix(in srgb, var(--og-success) 35%, transparent); background-color: var(--og-success-soft); }
+body.theme-1gov .alert-danger  { border-color: color-mix(in srgb, var(--og-destructive) 35%, transparent); background-color: var(--og-destructive-soft); color: var(--og-destructive); }
+body.theme-1gov .alert-warning { border-color: color-mix(in srgb, var(--og-warning) 40%, transparent); background-color: var(--og-warning-soft); }
+body.theme-1gov .alert-info    { border-color: color-mix(in srgb, var(--og-info) 35%, transparent); background-color: var(--og-info-soft); }
+
+/* ======================================================================
+   Dropdown menus: popover surface, 1px border, radius-lg, 30px items.
+   ====================================================================== */
+body.theme-1gov .dropdown-menu {
+  min-width: 10rem;
+  padding: 0.25rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  background-color: var(--og-popover);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  box-shadow: var(--og-shadow-popover);
+}
+
+body.theme-1gov .dropdown-menu .dropdown-item,
+body.theme-1gov .dropdown-menu > li > a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--og-control-h);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--og-radius-md);
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  background-color: transparent;
+}
+
+body.theme-1gov .dropdown-menu .dropdown-item:is(:hover, :focus),
+body.theme-1gov .dropdown-menu > li > a:is(:hover, :focus) {
+  color: var(--og-accent-foreground);
+  background-color: var(--og-accent);
+}
+
+body.theme-1gov .dropdown-menu :is(.dropdown-item.active, .dropdown-item:active) {
+  color: var(--og-primary-text);
+  background-color: var(--og-primary-soft);
+}
+
+body.theme-1gov .dropdown-header {
+  padding: 0.375rem 0.5rem;
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-muted-foreground);
+  text-transform: none;
+}
+
+body.theme-1gov .dropdown-divider {
+  margin: 0.25rem -0.25rem;
+  border-top-color: var(--og-border);
+}
+
+/* ======================================================================
+   Dialogs: 15px radius, 1px foreground/10 ring, 10% black blurred backdrop.
+   ====================================================================== */
+body.theme-1gov .modal-content {
+  color: var(--og-foreground);
+  background-color: var(--og-background);
+  border: 0;
+  border-radius: var(--og-radius-dialog);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--og-foreground) 10%, transparent), var(--og-shadow-popover);
+}
+
+body.theme-1gov .modal-header {
+  padding: 1rem 1rem 0.5rem;
+  border-bottom: 0;
+}
+
+body.theme-1gov .modal-title {
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-medium);
+}
+
+body.theme-1gov .modal-body {
+  padding: 0.5rem 1rem 1rem;
+}
+
+body.theme-1gov .modal-footer {
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background-color: color-mix(in srgb, var(--og-muted) 50%, transparent);
+  border-top: 1px solid var(--og-border);
+  border-radius: 0 0 var(--og-radius-dialog) var(--og-radius-dialog);
+}
+
+body.theme-1gov .modal-footer > * {
+  margin: 0;
+}
+
+body.theme-1gov .modal-backdrop {
+  background-color: #000;
+}
+
+body.theme-1gov .modal-backdrop.show {
+  opacity: 0.1;
+}
+
+body.theme-1gov .modal-backdrop {
+  backdrop-filter: blur(4px);
+}
+
+/* SweetAlert / SweetAlert2 confirmations follow the dialog recipe */
+body.theme-1gov :is(.swal2-popup, .sweet-alert) {
+  padding: 1.25rem;
+  color: var(--og-foreground);
+  background-color: var(--og-background);
+  border-radius: var(--og-radius-dialog);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--og-foreground) 10%, transparent), var(--og-shadow-popover);
+  font-family: var(--og-font-sans);
+}
+
+body.theme-1gov :is(.swal2-title, .sweet-alert h2) {
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-semibold);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov :is(.swal2-html-container, .sweet-alert p) {
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov :is(.swal2-styled, .sweet-alert button) {
+  height: var(--og-control-h);
+  padding: 0 0.75rem;
+  border-radius: var(--og-radius);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  box-shadow: none;
+}
+
+body.theme-1gov :is(.swal2-confirm, .sweet-alert button.confirm) {
+  background-color: var(--og-primary);
+}
+
+body.theme-1gov :is(.swal2-cancel, .sweet-alert button.cancel) {
+  color: var(--og-foreground);
+  background-color: transparent;
+  border: 1px solid var(--og-input);
+}
+
+body.theme-1gov .swal2-container.swal2-backdrop-show {
+  background: var(--og-overlay);
+  backdrop-filter: blur(4px);
+}
+
+/* ======================================================================
+   Tabs: ECMS "line" tabs (muted 13.125px/500, primary active underline).
+   ====================================================================== */
+body.theme-1gov :is(.nav-tabs, .nav-underline) {
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--og-border);
+}
+
+body.theme-1gov :is(.nav-tabs, .nav-underline) .nav-link,
+body.theme-1gov :is(.nav-tabs, .nav-underline) > li > a {
+  position: relative;
+  margin-bottom: -1px;
+  padding: 0.5rem 0.5rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-muted-foreground);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+body.theme-1gov :is(.nav-tabs, .nav-underline) .nav-link:hover,
+body.theme-1gov :is(.nav-tabs, .nav-underline) > li > a:hover {
+  color: var(--og-foreground);
+  background: transparent;
+}
+
+body.theme-1gov :is(.nav-tabs, .nav-underline) :is(.nav-link.active, .nav-item.show .nav-link),
+body.theme-1gov :is(.nav-tabs, .nav-underline) > li.active > a {
+  color: var(--og-primary-text);
+  background: transparent;
+  border-bottom-color: var(--og-primary);
+}
+
+/* pill/segmented tabs (ECMS Grid/List toggle) */
+body.theme-1gov .nav-pills {
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  background-color: var(--og-muted);
+  border-radius: var(--og-radius);
+}
+
+body.theme-1gov .nav-pills .nav-link {
+  padding: 0.125rem 0.625rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-muted-foreground);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .nav-pills .nav-link.active {
+  color: var(--og-foreground);
+  background-color: var(--og-background);
+  box-shadow: var(--og-shadow-sm);
+}
+
+/* ======================================================================
+   Pagination: 30px square ghost buttons; current page outlined.
+   ====================================================================== */
+body.theme-1gov .pagination {
+  gap: 0.25rem;
+}
+
+body.theme-1gov :is(.page-link, .paginate_button, .yui-pg-page, .yui-pg-first, .yui-pg-previous, .yui-pg-next, .yui-pg-last) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--og-control-h);
+  height: var(--og-control-h);
+  margin: 0;
+  padding: 0 0.5rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--og-radius);
+  box-shadow: none;
+}
+
+body.theme-1gov :is(.page-link, .paginate_button, .yui-pg-page):hover {
+  color: var(--og-foreground);
+  background-color: var(--og-accent);
+  border-color: transparent;
+}
+
+body.theme-1gov :is(.page-item.active .page-link, .paginate_button.current, .yui-pg-current-page) {
+  color: var(--og-foreground);
+  background-color: transparent;
+  border-color: var(--og-input);
+}
+
+body.theme-1gov :is(.page-item.disabled .page-link, .paginate_button.disabled) {
+  opacity: 0.5;
+}
+
+/* ======================================================================
+   Breadcrumbs: muted 13.125px, current page in foreground.
+   ====================================================================== */
+body.theme-1gov .breadcrumb {
+  margin: 0;
+  padding: 0;
+  font-size: var(--og-text-sm);
+  background: transparent;
+}
+
+body.theme-1gov .breadcrumb-item,
+body.theme-1gov .breadcrumb-item a {
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .breadcrumb-item a:hover {
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .breadcrumb-item.active {
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--og-muted-foreground);
+}
+
+/* ======================================================================
+   Tooltips and popovers
+   ====================================================================== */
+body.theme-1gov .tooltip-inner {
+  padding: 0.375rem 0.625rem;
+  font-size: var(--og-text-xs);
+  color: var(--og-background);
+  background-color: var(--og-foreground);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .popover {
+  font-family: var(--og-font-sans);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  background-color: var(--og-popover);
+  box-shadow: var(--og-shadow-popover);
+}
+
+/* ======================================================================
+   Progress, list groups, accordions
+   ====================================================================== */
+body.theme-1gov .progress {
+  height: 0.5rem;
+  background-color: color-mix(in srgb, var(--og-primary) 20%, transparent);
+  border-radius: 9999px;
+  box-shadow: none;
+}
+
+body.theme-1gov .progress-bar {
+  background-color: var(--og-primary);
+}
+
+body.theme-1gov .list-group-item {
+  color: var(--og-foreground);
+  background-color: transparent;
+  border-color: var(--og-border);
+}
+
+body.theme-1gov .list-group-item.active {
+  color: var(--og-primary-text);
+  background-color: var(--og-primary-soft);
+  border-color: var(--og-border);
+}
+
+body.theme-1gov .accordion-item {
+  background-color: transparent;
+  border-color: var(--og-border);
+}
+
+body.theme-1gov .accordion-button {
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* ======================================================================
+   Third-party widgets: select2, bootstrap-select, datepicker, DataTables
+   ====================================================================== */
+body.theme-1gov .select2-container--default .select2-selection--single,
+body.theme-1gov .select2-container--default .select2-selection--multiple,
+body.theme-1gov .select2-container--bootstrap4 .select2-selection,
+body.theme-1gov .bootstrap-select > .dropdown-toggle {
+  min-height: var(--og-control-h);
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  background-color: transparent;
+  box-shadow: var(--og-shadow-sm);
+}
+
+body.theme-1gov .select2-container--default .select2-selection--single .select2-selection__rendered {
+  line-height: calc(var(--og-control-h) - 2px);
+  padding-left: 0.625rem;
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: calc(var(--og-control-h) - 2px);
+}
+
+body.theme-1gov .select2-dropdown {
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  background-color: var(--og-popover);
+  box-shadow: var(--og-shadow-popover);
+}
+
+body.theme-1gov .select2-results__option {
+  margin: 0 0.25rem;
+  padding: 0.375rem 0.5rem;
+  font-size: var(--og-text-sm);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .select2-container--default .select2-results__option--highlighted[aria-selected],
+body.theme-1gov .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+  color: var(--og-accent-foreground);
+  background-color: var(--og-accent);
+}
+
+body.theme-1gov .select2-container--default .select2-selection--multiple .select2-selection__choice {
+  font-size: var(--og-text-xs);
+  color: var(--og-secondary-foreground);
+  background-color: var(--og-secondary);
+  border: 0;
+  border-radius: var(--og-radius-sm);
+}
+
+body.theme-1gov :is(.datepicker, .ui-datepicker) {
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  background-color: var(--og-popover);
+  box-shadow: var(--og-shadow-popover);
+}
+
+body.theme-1gov :is(.datepicker td.active, .datepicker td span.active, .ui-datepicker .ui-state-active) {
+  color: var(--og-primary-foreground);
+  background: var(--og-primary);
+  border-color: var(--og-primary);
+  border-radius: var(--og-radius-md);
+  text-shadow: none;
+}
+
+body.theme-1gov .dataTables_wrapper :is(.dataTables_filter input, .dataTables_length select) {
+  height: var(--og-control-h);
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+  background-color: transparent;
+}
+
+body.theme-1gov .dataTables_wrapper :is(.dataTables_info, .dataTables_length, .dataTables_filter) {
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+/* ======================================================================
+   Notifications: jQuery toast and toastr follow the ECMS (sonner) toast.
+   ====================================================================== */
+body.theme-1gov :is(.jq-toast-single, #toast-container > div) {
+  padding: 0.75rem 1rem;
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  background-color: var(--og-popover);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  box-shadow: var(--og-shadow-popover);
+  opacity: 1;
+}
+
+body.theme-1gov :is(.jq-toast-single h2, .toast-title) {
+  margin: 0 0 0.125rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .jq-toast-single :is(.close-jq-toast-single) {
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .jq-toast-loader {
+  background-color: var(--og-primary);
+}
+
+/* ======================================================================
+   Loading and empty states
+   ====================================================================== */
+body.theme-1gov :is(.skeleton, .skeleton-title, .skeleton-text, .skeleton-card) {
+  background: var(--og-muted);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov :is(.spinner-border, .spinner-grow) {
+  color: var(--og-primary);
+}
+
+body.theme-1gov :is(.empty-state, .no-data, .no_data, .noData, .dataTables_empty) {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+/* ======================================================================
+   Text helpers used across the LMS
+   ====================================================================== */
+body.theme-1gov :is(.text-muted, .text-fade, .text-mute) {
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov :is(.text-primary, .text-theme) {
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .text-success { color: var(--og-success); }
+body.theme-1gov .text-danger  { color: var(--og-destructive); }
+body.theme-1gov .text-warning { color: #b45309; }
+body.theme-1gov .text-info    { color: var(--og-info); }
+
+body.theme-1gov :is(.bg-primary, .bg-theme) {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary);
+}
+
+body.theme-1gov .border,
+body.theme-1gov :is(.border-top, .border-bottom, .border-start, .border-end, .b-1) {
+  border-color: var(--og-border);
+}
+
+/* ======================================================================
+   Overrides of shared !important rules
+   Each rule beats an !important declaration that static/style_override.css
+   or static/theme.css applies for every client, so it needs !important
+   itself. The shared rule is quoted so the exception can be removed once
+   that rule is scoped.
+   ====================================================================== */
+
+/* style_override.css: .form-control { border-color: rgb(183 183 183) !important } */
+body.theme-1gov .form-control {
+  border-color: var(--og-input) !important;
+}
+
+body.theme-1gov .form-control:focus {
+  border-color: var(--og-ring) !important;
+}
+
+/* style_override.css: .theme-primary .alert-{info,success,danger} use
+ * Bootstrap 4's fixed palette (#cce5ff, #f5c6cb, ...) with !important. */
+body.theme-1gov .alert-info {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-info-soft) !important;
+  border-color: color-mix(in srgb, var(--og-info) 35%, transparent) !important;
+}
+
+body.theme-1gov .alert-success {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-success-soft) !important;
+  border-color: color-mix(in srgb, var(--og-success) 35%, transparent) !important;
+}
+
+body.theme-1gov .alert-danger {
+  color: var(--og-destructive) !important;
+  background-color: var(--og-destructive-soft) !important;
+  border-color: color-mix(in srgb, var(--og-destructive) 35%, transparent) !important;
+}
+
+/* theme.css: .alert.alert-info.bg-theme.dashboard-empty-state is a tinted
+ * primary box. ECMS empty states are neutral: muted text, dashed outline. */
+body.theme-1gov .alert.alert-info.bg-theme.dashboard-empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  font-weight: var(--og-weight-normal);
+  color: var(--og-muted-foreground) !important;
+  background-color: transparent !important;
+  border: 1px dashed var(--og-border) !important;
+}
+
+/* style_override.css: .forma-button.btn-sm { padding: 7px 14px; font-size: 13px;
+ * border-radius: 8px } all !important. */
+body.theme-1gov .forma-button.btn-sm {
+  padding: 0 0.5rem !important;
+  font-size: var(--og-text-xs) !important;
+  border-radius: var(--og-radius-md) !important;
+}
+
+/* style_override.css: course-card CTAs are font-weight 600 !important.
+ * ECMS buttons are 500. */
+body.theme-1gov .course-card :is(.forma-button, .forma-button .forma-button__label) {
+  font-weight: var(--og-weight-medium) !important;
+}
+
+/* style/base.css: .quick_search_form { background-color: var(--color-primary-light) !important }
+ * paints admin search panels with the primary tint. ECMS filter panels are neutral. */
+body.theme-1gov .quick_search_form:not(nav) {
+  background-color: var(--og-card) !important;
+}
+
+/* style_override.css: h1.section-coourse__title is 22-28px in --color-primary
+ * (!important). ECMS page titles are compact and in the foreground colour. */
+body.theme-1gov h1.section-coourse__title {
+  margin: 0 0 0.5rem !important;
+  font-size: var(--og-text-xl) !important;
+  font-weight: var(--og-weight-bold) !important;
+  line-height: 1.3 !important;
+  color: var(--og-foreground) !important;
+}
+
+/* style_override.css: .section-coourse__nav-bar is a solid primary bar and
+ * .slider-menu__item links are white on it (!important). ECMS section
+ * navigation is a line-tab row on the page background. */
+body.theme-1gov .section-coourse__nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--og-border);
+  border-radius: 0 !important;
+}
+
+body.theme-1gov .slider-menu__item a {
+  padding: 0.5rem !important;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium) !important;
+  color: var(--og-muted-foreground) !important;
+  border-bottom: 2px solid transparent !important;
+}
+
+body.theme-1gov .slider-menu__item a:hover {
+  color: var(--og-foreground) !important;
+}
+
+body.theme-1gov .slider-menu__item.is-selected a {
+  font-weight: var(--og-weight-medium) !important;
+  color: var(--og-primary-text) !important;
+  border-bottom-color: var(--og-primary) !important;
+}
+
+/* style_override.css: .section-coourse__dropdown-btn is a tinted primary pill
+ * with white text (!important). ECMS uses an outline button for menus. */
+body.theme-1gov .section-coourse__dropdown-btn {
+  height: var(--og-control-h);
+  padding: 0 0.625rem 0 2rem !important;
+  font-size: var(--og-text-sm) !important;
+  font-weight: var(--og-weight-medium) !important;
+  color: var(--og-foreground) !important;
+  background-color: transparent !important;
+  border: 1px solid var(--og-input) !important;
+  border-radius: var(--og-radius) !important;
+  box-shadow: none !important;
+}
+
+/* style_override.css repeats the white text under the menu's id:
+ * #corse_menu_button .section-coourse__dropdown-btn.has-icon.icon--coourse-menu */
+body.theme-1gov #corse_menu_button .section-coourse__dropdown-btn.has-icon.icon--coourse-menu,
+body.theme-1gov .has-icon.icon--coourse-menu:not(.forma-dropdown__selected.forma-button) {
+  color: var(--og-foreground) !important;
+}
+
+/* ======================================================================
+   Charts (ApexCharts). Series colours are SVG `fill` attributes, which any
+   CSS `fill` outranks, so the dashboard's hard-coded legacy green and its
+   #f0f0f0 track bars follow the tokens in both modes.
+   ====================================================================== */
+body.theme-1gov .apexcharts-backgroundBar {
+  fill: var(--og-muted);
+}
+
+body.theme-1gov .apexcharts-bar-area[fill="rgba(0,109,67,1)"],
+body.theme-1gov .apexcharts-bar-area[fill="#006d43"],
+body.theme-1gov .apexcharts-bar-area[fill="#006D43"] {
+  fill: var(--og-chart-1);
+}
+
+body.theme-1gov :is(.apexcharts-gridline, .apexcharts-xaxis-tick, .apexcharts-xaxis line) {
+  stroke: var(--og-border);
+}
+
+body.theme-1gov :is(.apexcharts-text, .apexcharts-legend-text) {
+  fill: var(--og-muted-foreground);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .apexcharts-tooltip {
+  font-family: var(--og-font-sans);
+  color: var(--og-foreground);
+  background: var(--og-popover);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  box-shadow: var(--og-shadow-popover);
+}
+
+/* theme.css (dark): `body.dark-skin .btn-primary-light` becomes solid primary
+ * (!important). Keep the ECMS secondary button in both modes. */
+html[data-theme="dark"] body.theme-1gov .btn-primary-light,
+body.theme-1gov.dark-skin .btn-primary-light {
+  color: var(--og-secondary-foreground) !important;
+  background-color: var(--og-secondary) !important;
+  border-color: transparent !important;
+}
+
+/* theme.css (dark): .dashboard-welcome gets a surface background
+ * (!important). The ECMS greeting sits on the page. */
+html[data-theme="dark"] body.theme-1gov .dashboard-welcome,
+body.theme-1gov.dark-skin .dashboard-welcome {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* theme.css (dark): `body.dark-skin .content-header` becomes a surface card and
+ * its .page-title switches colour (!important). The ECMS page header stays on
+ * the page background with the title in the foreground colour. */
+html[data-theme="dark"] body.theme-1gov .content-header,
+body.theme-1gov.dark-skin .content-header {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body.theme-1gov .content-header .page-title,
+body.theme-1gov.dark-skin .content-header .page-title {
+  color: var(--og-foreground) !important;
+}
+
+/* ======================================================================
+   Forma buttons (static/main.min.css), used across legacy pages, the
+   forum, tests and admin toolbars: .forma-button is the primary button,
+   .forma-button-v1 its outline variant.
+   ====================================================================== */
+body.theme-1gov :is(.forma-button, a.forma-button, .forma-button__action):not(.course-card__btn):not(.thin) {
+  gap: 0.375rem;
+  min-height: var(--og-control-h);
+  padding: 0.3125rem 0.625rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  line-height: 1.2;
+  border-radius: var(--og-radius);
+  box-shadow: none;
+}
+
+body.theme-1gov .forma-button > * {
+  font-size: inherit;
+}
+
+body.theme-1gov :is(.forma-button, a.forma-button):not(.forma-button-v1):not(.forma-button--disabled):hover {
+  background: var(--og-primary-hover);
+  border-color: var(--og-primary-hover);
+}
+
+/* main.min.css: `.forma-button-v1, a.forma-button-v1 { color: var(--color-primary) !important }`
+ * and its hover `color: var(--color-primary-text) !important`. ECMS outline
+ * buttons use the foreground colour, an input border and an accent hover. */
+body.theme-1gov :is(.forma-button-v1, a.forma-button-v1) {
+  color: var(--og-foreground) !important;
+  background: transparent;
+  border: 1px solid var(--og-input);
+}
+
+body.theme-1gov :is(.forma-button-v1, a.forma-button-v1):not([data-hover-effect="none"]):hover {
+  color: var(--og-accent-foreground) !important;
+  background: var(--og-accent);
+  border-color: var(--og-input);
+}
+
+body.theme-1gov .forma-button--disabled {
+  color: var(--og-muted-foreground);
+  background: var(--og-muted);
+  border-color: transparent;
+}
+
+/* AdminLTE pill buttons (.btn-rounded, e.g. admin "More Actions") take the ECMS radius. */
+body.theme-1gov .btn.btn-rounded {
+  border-radius: var(--og-radius);
+}
+
+/* style_override.css: `#preloader { background: var(--color-white) !important }`.
+ * The page-load overlay should match the ECMS page background (and dark mode). */
+body.theme-1gov #preloader {
+  background-color: var(--og-background) !important;
+}
+
+/* ======================================================================
+   Guided tours (driver.js): ECMS popover surface and buttons
+   ====================================================================== */
+body.theme-1gov .driver-popover {
+  font-family: var(--og-font-sans);
+  color: var(--og-foreground);
+  background-color: var(--og-popover);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  box-shadow: var(--og-shadow-popover);
+}
+
+body.theme-1gov .driver-popover-title {
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .driver-popover-description,
+body.theme-1gov .driver-popover-progress-text {
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .driver-popover-footer button {
+  height: var(--og-control-h-sm);
+  padding: 0 0.625rem;
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  text-shadow: none;
+  color: var(--og-foreground);
+  background-color: transparent;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .driver-popover-footer .driver-popover-next-btn {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary);
+  border-color: var(--og-primary);
+}
+
+/* main.min.css: `.primary-bg { background-color: var(--color-primary) !important }`.
+ * Used as a coloured dialog header (`.modal-header.primary-bg.secondary-text`,
+ * ~15 admin and plugin dialogs) and as the forum search banner
+ * (`.p-20.primary-bg`). ECMS dialogs have plain headers and its search sits on
+ * a neutral panel. Badges that use .primary-bg are left alone. */
+body.theme-1gov .modal-header.primary-bg {
+  color: var(--og-foreground);
+  background-color: transparent !important;
+}
+
+body.theme-1gov .modal-header.primary-bg :is(.modal-title, h4, h5, .secondary-text),
+body.theme-1gov .modal-header.primary-bg.secondary-text {
+  color: var(--og-foreground) !important;
+}
+
+body.theme-1gov .modal-header.primary-bg .btn-close {
+  filter: none;
+}
+
+body.theme-1gov div.p-20.primary-bg {
+  padding: 0.75rem 1rem;
+  color: var(--og-foreground);
+  background-color: var(--og-card) !important;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+}
+
+body.theme-1gov div.p-20.primary-bg :is(h4, .secondary-text) {
+  margin-bottom: 0.5rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground) !important;
+}
+
+/* modern/assets/css/color_theme.css: `.theme-primary .nav-pills > li > a.active`
+ * fills the active pill with primary (!important). ECMS segmented controls
+ * raise the active item on the muted track instead (catalogue, profile, ...). */
+body.theme-1gov .nav-pills > li > a.active,
+body.theme-1gov .nav-pills .nav-link.active {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-background) !important;
+  box-shadow: var(--og-shadow-sm);
+}
+
+body.theme-1gov .nav-pills {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* style_override.css: `.tabs-wrapper ul.nav-pills li.tab-link a` (white items,
+ * #555 text) and `.tabs-wrapper ul.nav-pills li.tab-link.active a` (solid
+ * primary) are !important. Same ECMS segmented control as elsewhere
+ * (teacher-area My / Course / Shared objects). */
+body.theme-1gov .tabs-wrapper ul.nav-pills li.tab-link a {
+  color: var(--og-muted-foreground) !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body.theme-1gov .tabs-wrapper ul.nav-pills li.tab-link.active a {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-background) !important;
+  box-shadow: var(--og-shadow-sm) !important;
+}
+
+/* style_override.css: `.course-calendar-daynames .day-wrapper { color: var(--color-primary) !important }`.
+ * ECMS calendars label weekdays in the muted colour. */
+body.theme-1gov .course-calendar-daynames .day-wrapper {
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-muted-foreground) !important;
+}
+
+/* A search panel already inside a card (`.std_block` / `.box`) would draw a
+ * card within a card; there it is a plain row. Background needs !important
+ * for the same style/base.css rule quoted above. */
+body.theme-1gov :is(.std_block, .box) .quick_search_form:not(nav) {
+  min-height: 0;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  background-color: transparent !important;
+  border: 0;
+  border-radius: 0;
+}
+
+/* The Student Area menu's icon glyph sits at left 15px, 22px wide, over the
+ * label; ECMS puts a 15px icon 8px in from the edge. */
+body.theme-1gov #corse_menu_button .section-coourse__dropdown-btn.has-icon::before {
+  top: 50%;
+  left: 0.5rem;
+  width: var(--og-icon);
+  height: var(--og-icon);
+  transform: translateY(-50%);
+  /* the glyph is a mask filled with white (style_override.css, !important):
+   * invisible on a light button, and repeated vertically */
+  background-color: var(--og-muted-foreground) !important;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* style_override.css: `.slider-menu__item:not(:last-child)::after { content: "›" !important }`
+ * draws breadcrumb chevrons between the course tabs; line tabs have none. */
+body.theme-1gov .slider-menu__item:not(:last-child)::after {
+  content: none !important;
+}
+
+/* theme.css (dark): `.section-coourse__header-card` gets --theme-surface
+ * (!important). The course title block sits on the page background. */
+html[data-theme="dark"] body.theme-1gov .section-coourse__header-card,
+body.theme-1gov.dark-skin .section-coourse__header-card {
+  background-color: transparent !important;
+}

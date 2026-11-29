@@ -29,7 +29,10 @@ $GLOBALS['dbhost'] = \Tangerine365\lib\Get::cfg('db_host') ?: ($cfg['db_host'] ?
 $GLOBALS['dbuser'] = \Tangerine365\lib\Get::cfg('db_user') ?: ($cfg['db_user'] ?? false);
 $GLOBALS['dbpass'] = \Tangerine365\lib\Get::cfg('db_pass') ?: ($cfg['db_pass'] ?? false);
 $GLOBALS['dbname'] = \Tangerine365\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? false);
-$GLOBALS['backup_path']= _base_ . '/db/backups/';
+// Dumps hold the whole database: set BACKUP_PATH in .env (or backup_path in config.php) to a folder outside the
+// web root. The default db/backups is blocked by .htaccess/web.config and gets its own deny files below.
+$GLOBALS['backup_path'] = rtrim((string) (\EnvUtil::getEnv('BACKUP_PATH') ?: \Tangerine365\lib\Get::cfg('backup_path', _base_ . '/db/backups')), '/\\') . '/';
+const DB_BACKUPS_TO_KEEP = 3;
 if (!function_exists('addLog')) {
     function addLog($message, $echo = false)
     {
@@ -50,65 +53,95 @@ if (!is_dir($GLOBALS['backup_path'])) {
     die();
 }
 
+// a backup folder inside the web root must never be served, whatever the server config says
+if (strpos(realpath($GLOBALS['backup_path']) . '/', realpath(_base_) . '/') === 0) {
+    if (!is_file($GLOBALS['backup_path'] . '.htaccess')) {
+        file_put_contents($GLOBALS['backup_path'] . '.htaccess', "Require all denied\n<IfModule !mod_authz_core.c>\n  Order Allow,Deny\n  Deny from all\n</IfModule>\n");
+    }
+    if (!is_file($GLOBALS['backup_path'] . 'web.config')) {
+        file_put_contents($GLOBALS['backup_path'] . 'web.config', "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration><system.webServer><authorization><deny users=\"*\" /></authorization></system.webServer></configuration>\n");
+    }
+}
+
+if (!function_exists('backupFileName')) {
+    /** db_driver_date_time.ext: SQL Server's native backup is a .bak file, every other dump is .sql */
+    function backupFileName(string $extension = 'sql'): string
+    {
+        return $GLOBALS['backup_path'] . $GLOBALS['dbname'] . '_' . strtolower($GLOBALS['dbtype']) . '_' . date('Y-m-d_H-i-s') . '.' . $extension;
+    }
+}
+
+if (!function_exists('runBackupTool')) {
+    /**
+     * Run a dump tool without a shell; the password goes through the environment so it never shows in the process list.
+     * Returns [exit code, output].
+     */
+    function runBackupTool(array $command, array $env): array
+    {
+        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, array_merge(getenv(), $env));
+        if (!is_resource($process)) {
+            return [1, 'Unable to start ' . $command[0]];
+        }
+        $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        return [proc_close($process), trim($output)];
+    }
+}
+
 if (!function_exists('backupWithCommand')) {
     function backupWithCommand()
     {
         $dbtype = $GLOBALS['dbtype'];
-        $backuppath = $GLOBALS['backup_path'];
-        $dbhost = $GLOBALS['dbhost'];
-        $dbuser = $GLOBALS['dbuser'];
-        $dbpass = $GLOBALS['dbpass'];
         $dbname = $GLOBALS['dbname'];
-        $response = ['status' => false, 'message' => 'Error processing request'];
+        $response = ['success' => false, 'message' => 'Error processing request'];
+        $isMysql = $dbtype === 'mysql' || $dbtype === 'mysqli';
+        $backupFile = backupFileName($isMysql ? 'sql' : 'bak');
         try {
-            if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
-                $checkCmd = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') ? "where mysqldump" : "which mysqldump";
-            } elseif ($dbtype === 'mssql') {
-                $checkCmd = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') ? "where sqlcmd" : "which sqlcmd";
-            } else {
+            if (!$isMysql && $dbtype !== 'mssql') {
                 throw new Exception("Unsupported database type: " . $dbtype);
             }
-
-            exec($checkCmd, $cmdOutput, $cmdReturn);
+            $tool = $isMysql ? 'mysqldump' : 'sqlcmd';
+            exec((strtoupper(substr(PHP_OS, 0, 3)) === 'WIN' ? 'where ' : 'which ') . $tool, $cmdOutput, $cmdReturn);
             if ($cmdReturn !== 0 || empty($cmdOutput)) {
-                throw new Exception("Required command-line tool not found: " . ($dbtype === 'mysql' ? 'mysqldump' : 'sqlcmd'));
+                throw new Exception("Required command-line tool not found: " . $tool);
             }
 
-            $backupFile = $backuppath . $dbname . '_' . strtolower($dbtype) . '_' . date('Y-m-d_H-i-s') . '.sql';
-
-            if ($dbtype === 'mysql' || $dbtype === 'mysqli') {
-                $command = sprintf(
-                    'mysqldump --host=%s --user=%s --password=%s %s > %s',
-                    escapeshellarg($dbhost),
-                    escapeshellarg($dbuser),
-                    escapeshellarg($dbpass),
-                    escapeshellarg($dbname),
-                    escapeshellarg($backupFile)
+            if ($isMysql) {
+                // --result-file instead of a shell redirect: no shell, and no empty file left behind on failure
+                [$code, $output] = runBackupTool(
+                    ['mysqldump', '--host=' . $GLOBALS['dbhost'], '--user=' . $GLOBALS['dbuser'], '--result-file=' . $backupFile, $dbname],
+                    ['MYSQL_PWD' => (string) $GLOBALS['dbpass']]
                 );
-            } elseif ($dbtype === 'mssql') {
-                $command = sprintf(
-                    'sqlcmd -S %s -U %s -P %s -Q %s',
-                    escapeshellarg($dbhost),
-                    escapeshellarg($dbuser),
-                    escapeshellarg($dbpass),
-                    escapeshellarg("BACKUP DATABASE [$dbname] TO DISK='$backupFile'")
+            } else {
+                // BACKUP DATABASE writes on the SQL Server machine; -b makes sqlcmd exit non-zero when it fails
+                $target = str_replace("'", "''", $backupFile);
+                [$code, $output] = runBackupTool(
+                    ['sqlcmd', '-S', $GLOBALS['dbhost'], '-U', $GLOBALS['dbuser'], '-b', '-Q', "BACKUP DATABASE [$dbname] TO DISK = N'$target' WITH INIT"],
+                    ['SQLCMDPASSWORD' => (string) $GLOBALS['dbpass']]
                 );
-
             }
 
-            exec($command, $output, $returnVar);
-            if ($returnVar !== 0) {
-                throw new Exception("Backup failed for database: {$dbname} using command line. Command output: " . implode("\n", $output));
+            if ($code !== 0) {
+                throw new Exception("Backup failed for database: {$dbname} using command line. Command output: " . $output);
+            }
+            if ($isMysql && (!is_file($backupFile) || filesize($backupFile) === 0)) {
+                throw new Exception("Backup failed for database: {$dbname}: mysqldump wrote an empty file");
             }
 
             addLog("Backup successful for database: {$dbname}", true);
-            $response['status'] = true;
+            cleanupOldBackups();
+            $response['success'] = true;
             $response['message'] = "Backup successful for database: {$dbname}";
         } catch (Exception $e) {
+            if (is_file($backupFile)) {
+                unlink($backupFile);
+            }
             addLog("Error: " . $e->getMessage(), true);
-            $response['status'] = false;
             $response['message'] = $e->getMessage();
         }
+
         return $response;
     }
 }
@@ -120,8 +153,8 @@ if (!function_exists('processMysqlBackup')) {
         $backuppath = $GLOBALS['backup_path'];
         $dbhost = $GLOBALS['dbhost'];
         $dbname = $GLOBALS['dbname'];
-        $response = ['status' => false, 'message' => 'Error processing request'];
-        $backupFile = $backuppath . $dbname . '_' . strtolower($dbtype) . '_' . date('Y-m-d_H-i-s') . '.sql';
+        $response = ['success' => false, 'message' => 'Error processing request'];
+        $backupFile = backupFileName();
         $handle = fopen($backupFile, 'w');
 
         if (!$handle) {
@@ -210,9 +243,12 @@ if (!function_exists('processMysqlBackup')) {
             }
 
             fwrite($handle, "COMMIT;\n");
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            if (is_resource($handle)) {
+                fclose($handle);
+            }
+            unlink($backupFile);
             addLog("Error: " . $e->getMessage());
-            $response['status'] = false;
             $response['message'] = $e->getMessage();
             return $response;
         } finally {
@@ -223,7 +259,7 @@ if (!function_exists('processMysqlBackup')) {
 
         cleanupOldBackups();
         addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
-        $response['status'] = true;
+        $response['success'] = true;
         $response['message'] = "Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}";
         return $response;
     }
@@ -236,15 +272,16 @@ if (!function_exists('processMssqlBackup')) {
         $dbtype = $GLOBALS['dbtype'];
         $backuppath = $GLOBALS['backup_path'];
         $dbname = $GLOBALS['dbname'];
-        $response = ['status' => false, 'message' => 'Error processing request'];
+        $response = ['success' => false, 'message' => 'Error processing request'];
+        $totalTables = $successfulBackups = $failedBackups = 0;
         try {
-            $backupFile = $backuppath . $dbname . '_' . strtolower($dbtype) . '_' . date('Y-m-d_H-i-s') . '.sql';
+            $backupFile = backupFileName();
             $handle = fopen($backupFile, 'w');
 
             if (!$handle) {
                 $error = error_get_last();
                 addLog("Error: Unable to open file for writing: {$backupFile}. PHP Error: " . ($error['message'] ?? 'Unknown'), true);
-                return false;
+                return $response;
             }
 
             fwrite($handle, "-- MSSQL Database Backup\n-- Database: `{$dbname}`\n-- Generated on: " . date('Y-m-d H:i:s') . "\n\nSET XACT_ABORT ON;\nBEGIN TRANSACTION;\n\n");
@@ -382,41 +419,47 @@ if (!function_exists('processMssqlBackup')) {
 
             fwrite($handle, "COMMIT;\n");
             fclose($handle);
-
-        } catch (Exception $e) {
-            addLog("Error: " . $e->getMessage(), true);
-            fclose($handle);
-            $response['status'] = true;
-            $response['message'] = $e->getMessage();
-            return $response;
-        } finally {
+        } catch (Throwable $e) {
             if (isset($handle) && is_resource($handle)) {
                 fclose($handle);
             }
-
-            cleanupOldBackups();
-            addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
-            $response['status'] = true;
-            $response['message'] = "Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}";
+            if (isset($backupFile) && is_file($backupFile)) {
+                unlink($backupFile);
+            }
+            addLog("Error: " . $e->getMessage(), true);
+            $response['message'] = $e->getMessage();
             return $response;
         }
+
+        cleanupOldBackups();
+        addLog("Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}", true);
+        $response['success'] = true;
+        $response['message'] = "Backup completed for database: {$dbname}. Total tables: {$totalTables}, Successful: {$successfulBackups}, Failed: {$failedBackups}";
+        return $response;
     }
 }
 
 if (!function_exists('cleanupOldBackups')) {
+    /** Keep the newest DB_BACKUPS_TO_KEEP backups of this database; empty files from failed runs always go. */
     function cleanupOldBackups()
     {
-        $files = glob($GLOBALS['backup_path'] . $GLOBALS['dbname'] . '_' . strtolower($GLOBALS['dbtype']) . '_*.sql');
-        if (count($files) > 3) {
-            usort($files, function ($a, $b) {
-                return filemtime($b) - filemtime($a);
-            });
+        $prefix = $GLOBALS['backup_path'] . $GLOBALS['dbname'] . '_' . strtolower($GLOBALS['dbtype']) . '_';
+        $files = array_merge(glob($prefix . '*.sql') ?: [], glob($prefix . '*.bak') ?: []);
 
-            $filesToDelete = array_slice($files, 3);
-            foreach ($filesToDelete as $file) {
+        $kept = [];
+        foreach ($files as $file) {
+            clearstatcache(true, $file);
+            if (filesize($file) === 0) {
                 unlink($file);
-                addLog("Deleted old backup: " . basename($file), true);
+            } else {
+                $kept[] = $file;
             }
+        }
+        // the date and time in the name sort in creation order, unlike mtime after a copy or restore
+        rsort($kept, SORT_STRING);
+        foreach (array_slice($kept, DB_BACKUPS_TO_KEEP) as $file) {
+            unlink($file);
+            addLog("Deleted old backup: " . basename($file), true);
         }
     }
 }

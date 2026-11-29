@@ -53,8 +53,8 @@ class DashboardsettingsAdmController extends AdmController
             'add_course' => checkPerm('add', true, 'course', 'lms'),
             'mod_course' => checkPerm('mod', true, 'course', 'lms'),
             'del_course' => checkPerm('del', true, 'course', 'lms'),
-            'view_communications' => checkPerm('view', true, 'communication', 'lms'),
-            'add_communications' => checkPerm('add', true, 'communication', 'lms'),
+            'view_communications' => checkPerm('view', true, 'communication', 'lms') && !is1GovDisabledModule('communication'),
+            'add_communications' => checkPerm('add', true, 'communication', 'lms') && !is1GovDisabledModule('communication'),
             'view_games' => checkPerm('view', true, 'games', 'lms'),
             'add_games' => checkPerm('add', true, 'games', 'lms'),
             'subscribe' => checkPerm('subscribe', true, 'course', 'lms'),
@@ -115,6 +115,8 @@ class DashboardsettingsAdmController extends AdmController
             'dashboardId' => $dashboardId,
         ];
 
+        // block textareas are rich text editors; DashboardBlockForm::validate keeps the text fields plain
+        Validator::allowMarkup('settings[][settings][*]');
         // the old view of the page stays available: index.php?r=adm/dashboardsettings/edit&dashboard=ID&legacy=1
         $this->render(Tangerine365\lib\Get::req('legacy', DOTY_INT, 0) ? 'edit_old' : 'edit', $data);
     }

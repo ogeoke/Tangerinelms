@@ -1,3 +1,103 @@
+{% if Util_use1GovBranding() %}
+{#
+  1Gov Help Desk (Gov Knowledge learner design, page 5). Same form, ids and field names as the
+  markup below, so helpdesk_modal.js and HelpdeskLmsController handle it unchanged.
+#}
+<div class="modal fade og-helpdesk" tabindex="-1" role="dialog" id="modal_helpdesk" aria-labelledby="og-helpdesk-title">
+	<div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+		<form id="contact" name="contact" action="#" method="post" enctype="multipart/form-data" class="modal-content" novalidate>
+			<div class="modal-header">
+				<span class="og-helpdesk__icon"><i data-lucide="circle-help" aria-hidden="true"></i></span>
+				<div class="og-helpdesk__heading">
+					<h2 class="modal-title" id="og-helpdesk-title">Help Desk</h2>
+					<p>Tell us what you need and the support team will get back to you.</p>
+				</div>
+				<button type="button" class="og-helpdesk__close" data-bs-dismiss="modal" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button>
+			</div>
+			<div class="modal-body">
+				<div class="alert alert-danger alert-dismissible fade show mb-3 hidden" id="msgDiv" role="alert">
+					<span id="msgAlert"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+				{% if email %}
+					<input type="hidden" id="sendto" name="sendto" value="{{ email }}" readonly>
+					<input type="hidden" id="authentic_request_helpdesk" name="authentic_request" value="{{ Util_getSignature() }}"/>
+					<input type="hidden" id="username_2" name="username" value="{{ user.getIdst() }}">
+					<input type="hidden" id="help_req_resolution" name="help_req_resolution">
+					<div class="og-helpdesk__grid">
+						<div class="og-field">
+							<label for="username">User</label>
+							<div class="og-input-icon"><i data-lucide="user" aria-hidden="true"></i>
+								<input class="form-control" type="text" id="username" name="username" value="{{ username }}" readonly>
+							</div>
+						</div>
+						<div class="og-field">
+							<label for="email">Email</label>
+							<div class="og-input-icon"><i data-lucide="mail" aria-hidden="true"></i>
+								<input class="form-control" type="email" id="email" name="email" value="{{ user.getEmail() }}" readonly>
+							</div>
+						</div>
+						<div class="og-field">
+							<label for="oggetto">Subject <span class="text-danger" aria-hidden="true">*</span></label>
+							<div class="og-input-icon"><i data-lucide="file-text" aria-hidden="true"></i>
+								<input class="form-control" type="text" id="oggetto" name="oggetto" placeholder="What do you need help with?" required aria-required="true">
+							</div>
+						</div>
+						<div class="og-field">
+							<label for="telefono">Phone number <small>Optional</small></label>
+							<div class="og-input-icon"><i data-lucide="phone" aria-hidden="true"></i>
+								<input class="form-control" type="tel" inputmode="numeric" pattern="[0-9]{4,20}" maxlength="20" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="telefono" name="telefono" placeholder="e.g. 08030000000">
+							</div>
+						</div>
+						<div class="og-field og-field--wide">
+							<label for="msg">Message <span class="text-danger" aria-hidden="true">*</span></label>
+							<textarea id="msg" class="form-control" name="msg" rows="5" placeholder="Describe the problem or request in as much detail as you can." required aria-required="true"></textarea>
+						</div>
+						<div class="og-field og-field--wide">
+							<span class="og-field__label">Attach screenshots</span>
+							<label for="screenshots" class="og-dropzone">
+								<span class="og-dropzone__icon"><i data-lucide="paperclip" aria-hidden="true"></i></span>
+								<span><strong>Choose images</strong><span id="screenshots-count" class="d-block text-muted">No images selected</span></span>
+							</label>
+							<input type="file" id="screenshots" name="screenshots[]" accept="image/*" multiple hidden>
+							<div id="screenshots-preview" class="d-flex flex-wrap mt-2" style="gap: 10px;"></div>
+						</div>
+						<fieldset class="og-field og-field--wide og-helpdesk__options">
+							<legend>Options</legend>
+							<div class="form-check">
+								<input class="form-check-input" id="send_cc" name="send_cc" type="checkbox" checked>
+								<label class="form-check-label" for="send_cc">Put me in CC</label>
+							</div>
+							<div class="form-check">
+								{# The server reads priorita=on as NORMAL priority (HelpdeskLmsController); this box marks HIGH, so it clears that field. #}
+								<input type="hidden" name="priorita" value="on" id="priorita">
+								<input class="form-check-input" id="og_mark_priority" type="checkbox" onchange="document.getElementById('priorita').disabled = this.checked">
+								<label class="form-check-label" for="og_mark_priority">Mark as priority</label>
+							</div>
+							<div class="form-check">
+								<input class="form-check-input" id="disclaimer" name="disclaimer" type="checkbox">
+								<label class="form-check-label" for="disclaimer">I authorize the sending of technical information to assistance useful for resolving my request (Privacy)</label>
+							</div>
+						</fieldset>
+					</div>
+				{% else %}
+					<div id="no_helpdesk" class="og-empty og-empty--plain">
+						<span class="og-empty__icon"><i data-lucide="life-buoy" aria-hidden="true"></i></span>
+						<p class="og-empty__text">{{ Lang_translate('_NO_HELP_DESK', 'customer_help') }}</p>
+					</div>
+				{% endif %}
+			</div>
+			<div class="modal-footer">
+				<div id="loading_div" class="dialog_loading_msg hidden me-auto" role="status">Sending, please wait&hellip;</div>
+				<button type="button" class="btn btn-default" id="close_request" data-bs-dismiss="modal">Cancel</button>
+				{% if email %}
+					<button type="submit" class="btn btn-primary" id="send_request">Submit request <i data-lucide="send" aria-hidden="true"></i></button>
+				{% endif %}
+			</div>
+		</form>
+	</div>
+</div>
+{% else %}
 <div class="modal fade" tabindex="-1" role="dialog" id="modal_helpdesk">
 	<div class="modal-dialog modal-lg" role="document">
 		<form id="contact" name="contact" action="#" method="post" enctype="multipart/form-data" tabindex="0" novalidate>
@@ -57,7 +157,7 @@
 									<label for="telefono">{{ Lang_translate('_PHONE', 'classroom') }}</label>
 									<div class="hd-input">
 										<i data-lucide="phone" aria-hidden="true"></i>
-										<input type="tel" inputmode="tel" pattern="\+?[0-9 \(\)\-]{4,20}" maxlength="20" id="telefono" name="telefono" placeholder="Optional" title="{{ Lang_translate('_PHONE', 'classroom') }}">
+										<input type="tel" inputmode="numeric" pattern="[0-9]{4,20}" maxlength="20" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="telefono" name="telefono" placeholder="Optional" title="{{ Lang_translate('_PHONE', 'classroom') }}">
 									</div>
 								</div>
 								<div class="hd-field">
@@ -122,3 +222,4 @@
 </div>
 {#<link rel="stylesheet" href="{{ Layout_getPath() }}layout/appLms/helpdesk_modal.css?v={{ Template_getVersion() }}">#}
 <script src="{{ Layout_getPath() }}layout/appLms/helpdesk_modal.js?v={{ Template_getVersion() }}&t={{ "now"|date("U") }}"></script>
+{% endif %}

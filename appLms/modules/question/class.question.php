@@ -68,6 +68,7 @@ class Question
     public function __construct($id)
     {
         $this->db = \Tangerine365\db\DbConn::getInstance();
+        Validator::allowMarkup('title_quest'); // the question text is a rich text editor in question_form.html.twig
         if ($id !== null) {
             $this->id = $id;
             $res = sql_query("SELECT idTest, idCategory, type_quest, title_quest, difficult FROM %lms_testquest WHERE idQuest = '" . (int)$id . "'");

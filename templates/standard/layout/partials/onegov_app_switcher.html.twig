@@ -1,6 +1,8 @@
 {% if Util_use1GovBranding() %}
 	{% set onegov_toggles = Util_get1GovToggles() %}
 	{% if onegov_toggles is not empty %}
+		{# As in Gov ECMS and Gov InMail: the other 1Gov apps (not this one), then Gov Workspace (adminUI). #}
+		{% set onegov_apps = (onegov_toggles.appsToggle ?? [])|filter(app => (app.name|lower|trim) not in ['gov lms', 'gov knowledge']) %}
 		<li class="dropdown onegov-app-switcher">
 			<a href="#" class="waves-effect waves-light bg-theme nav-link dropdown-toggle onegov-header-toggle" data-bs-toggle="dropdown" title="1Gov Apps" aria-label="1Gov Apps" aria-expanded="false">
 				<i data-lucide="layout-grid" class="onegov-switcher-icon header-icon" aria-hidden="true"></i>
@@ -10,26 +12,23 @@
 					<span class="onegov-app-switcher-title">Your 1Gov Applications</span>
 				</div>
 				<div class="onegov-apps-grid">
-					{% for app in onegov_toggles.appsToggle %}
+					{% for app in onegov_apps %}
 						<a href="{{ app.url }}" class="onegov-app-item" rel="noopener noreferrer">
-							<div class="onegov-app-logo-box">
-								<img src="{{ app.logo }}" alt="{{ app.name }}" class="onegov-app-logo">
-							</div>
+							{% if app.logo is not empty %}
+								<span class="onegov-app-logo-box"><img src="{{ app.logo }}" alt="" class="onegov-app-logo"></span>
+							{% else %}
+								{# Gov Calendar has no image in the 1Gov apps either: a calendar icon on a green tile #}
+								<span class="onegov-app-logo-box onegov-app-logo-box--icon"><i data-lucide="calendar-days" aria-hidden="true"></i></span>
+							{% endif %}
 							<span class="onegov-app-name">{{ app.name }}</span>
 						</a>
 					{% endfor %}
-					{% if onegov_toggles.adminUI is not empty %}
-						<div class="onegov-admin-btn-wrapper">
-							<div class="onegov-app-switcher-divider"></div>
-							<a href="{{ onegov_toggles.adminUI.url }}" class="onegov-admin-btn" rel="noopener noreferrer">
-								<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-									 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-									 stroke-linejoin="round" class="lucide lucide-shield onegov-admin-icon" aria-hidden="true">
-									<path d="M20 13c0 5-3.5 7.5-8 8.5-4.5-1-8-3.5-8-8.5V6a1 1 0 0 1 1-1c2 0 4.5-1.2 7-3 2.5 1.8 5 3 7 3a1 1 0 0 1 1 1z"></path>
-								</svg>
-								{{ onegov_toggles.adminUI.name }}
-							</a>
-						</div>
+					{% if onegov_toggles.adminUI.url is defined and onegov_toggles.adminUI.url is not empty %}
+						<div class="onegov-app-switcher-divider" role="presentation"></div>
+						<a href="{{ onegov_toggles.adminUI.url }}" class="onegov-admin-btn" rel="noopener noreferrer">
+							<span class="onegov-admin-btn__icon"><img src="https://res.cloudinary.com/dmwoafliu/image/upload/v1791397175/Gov_Workspace_isbxw0.png" alt=""></span>
+							Gov Workspace
+						</a>
 					{% endif %}
 				</div>
 			</div>

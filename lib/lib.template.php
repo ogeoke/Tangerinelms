@@ -753,6 +753,29 @@ function humanizePageName(string $pageRef, string $route = '')
   return $name;
 }
 
+/**
+ * A field name with an "i" beside it. Hover, keyboard focus or a tap shows the explanation.
+ * Styled by style/help-tip.css and driven by script/help-tip.js, both loaded in layout/base.html.twig.
+ * Put the result inside the field's <label>, before the input, and keep the input inside the label.
+ *
+ * @param string $label the field name, as shown
+ * @param string $text  the explanation, plain text
+ *
+ * @return string HTML
+ */
+function help_tip_label(string $label, string $text): string
+{
+    static $count = 0;
+    $id = 'help-tip-' . (++$count);
+    $e = static function (string $s): string {
+        return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    };
+
+    return '<span class="help-tip-title"><span>' . $e($label) . '</span>'
+        . '<span role="button" tabindex="0" class="help-tip" aria-describedby="' . $id . '" aria-label="' . $e('What is this field for? ' . $label) . '"><span aria-hidden="true">i</span></span>'
+        . '<span role="tooltip" id="' . $id . '" class="help-tip__bubble">' . $e($text) . '</span></span>';
+}
+
 function getContentHeader(
     string  $title,
     array   $breadcrumbs = [],
@@ -767,7 +790,7 @@ function getContentHeader(
                     <nav>
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item">
-                                <a href="index.php">Dashboard</a>
+                                <a href="index.php">' . (function_exists('use1GovBranding') && use1GovBranding() ? 'Overview' : 'Dashboard') . '</a>
                             </li>';
 
         foreach ($breadcrumbs as $index => $crumb) {

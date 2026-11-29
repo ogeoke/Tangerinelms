@@ -1,8 +1,17 @@
 <?php
 class ProctoringLogger {
+    /** One log line per entry: request values may hold anything, so keep only token characters, and flatten messages. */
+    private static function clean($value, bool $token = true): string
+    {
+        $value = (string) $value;
+
+        return $token ? preg_replace('/[^A-Za-z0-9_-]/', '', $value) : str_replace(["\r", "\n"], ' ', $value);
+    }
+
     public function  logChunkUpload(string $sessionToken, int $chunkIndex, float $uploadTime) {
         $file_size = $_FILES['chunk']['size'] ?? 0;
         $date = date("Y-m-d H:i:s");
+        $sessionToken = self::clean($sessionToken);
         $content = "date: $date, sessionToken: {$sessionToken}, chunkIndex: {$chunkIndex}, message: Chunk uploaded, uploadTime: {$uploadTime}, fileSize: {$file_size}\n";
         $logDir = _base_ . '/plugins/Proctoring/Logs';
         $logFile = $logDir . '/upload.log';
@@ -15,7 +24,11 @@ class ProctoringLogger {
 
     public function logError($message, $arr){
         $date = date("Y-m-d H:i:s");
-       $content = "date: $date, sessionToken: {$arr['session']}, chunkIndex: {$arr['chunk']},  message: {$message}, error: {$arr['error']}\n";
+        $session = self::clean($arr['session'] ?? '');
+        $chunk = self::clean($arr['chunk'] ?? '');
+        $message = self::clean($message, false);
+        $error = self::clean($arr['error'] ?? '', false);
+        $content = "date: $date, sessionToken: {$session}, chunkIndex: {$chunk},  message: {$message}, error: {$error}\n";
 
         $logDir = _base_ . '/plugins/Proctoring/Logs';
         $logFile = $logDir . '/error.log';

@@ -80,12 +80,12 @@
 </style>
 
 <div class="mus{% if showSelectAll and selectAllValue == 1 %} is-everyone{% endif %}" id="mus">
-<header class="mus-head">
+{% if og_header is defined and og_header %}{{ og_header|raw }}{% else %}<header class="mus-head">
   <div>
     <h1 class="mus-title">{{ Lang_translate('_MULTIUSERSELECTOR_TITLE')|trim(': ') }}</h1>
     <p class="mus-sub">{{ m.t('_MULTIUSERSELECTOR_SUBTITLE', 'Choose who can see and join.') }}</p>
   </div>
-</header>
+</header>{% endif %}
 
 {{ Form_openForm('form_tabs', 'index.php?r=adm/userselector/associate', false, 'post', 'multipart/form-data') }}
 

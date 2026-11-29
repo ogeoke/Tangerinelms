@@ -88,6 +88,13 @@ class DashboardBlockForm
                         }
                         break;
                     case DashboardBlockForm::FORM_TYPE_TEXT:
+                        if (!Validator::isValidField($value, 'plain_text')) {
+                            $errors[] = [
+                                'field' => $formItem->getField(),
+                                'error' => Validator::fieldError('This field', 'plain_text'),
+                            ];
+                        }
+                        break;
                     case DashboardBlockForm::FORM_TYPE_TEXTAREA:
                     default:
                         break;

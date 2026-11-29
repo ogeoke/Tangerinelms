@@ -8,6 +8,14 @@
         <lang_browsercode>en</lang_browsercode>
         <lang_direction>ltr</lang_direction>
         <platform id="all">
+            <module id="dashboardsetting">
+                <key id="dashboardsetting&amp;_DASHBOARDBLOCKGAMIFICATIONLMS" attributes="" save_date="2026-11-11 00:00:00">
+                    <![CDATA[Gamification: achievements and leaderboard]]>
+                </key>
+                <key id="dashboardsetting&amp;_DASHBOARDBLOCKGAMIFICATIONLMS_DESCRIPTION" attributes="" save_date="2026-11-11 00:00:00">
+                    <![CDATA[The learner's points, level, badges and progress to the next level, with the top of the leaderboard. Replaces the TIGA widget.]]>
+                </key>
+            </module>
             <module id="menu">
                 <key id="gamification&amp;_LMS_GAMIFICATION" attributes="" save_date="2026-09-22 00:00:00">
                     <![CDATA[Gamification]]>

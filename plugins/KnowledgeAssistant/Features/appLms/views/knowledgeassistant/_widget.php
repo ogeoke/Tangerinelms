@@ -35,7 +35,7 @@ $kaWidgetEscape = static function ($value): string {
                 <button type="button" class="ka-widget__archive-view" data-status="archived"><i data-lucide="archive" aria-hidden="true"></i><span><?= $tr('Archived Chats') ?></span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
             </aside>
             <div class="ka-widget__sidebar-scrim" aria-hidden="true"></div>
-            <main class="ka-widget__chat">
+            <?php $kaChatTag = use1GovBranding() ? 'div' : 'main'; /* 1Gov: not <main>, the layout provides the page landmark */ ?><<?php echo $kaChatTag; ?> class="ka-widget__chat">
                 <div class="ka-widget__chat-toolbar">
                     <button type="button" class="ka-widget__toolbar-new" aria-label="<?= $ta('Start a new chat') ?>"><i data-lucide="plus" aria-hidden="true"></i><span><?= $tr('New Chat') ?></span></button>
                 </div>
@@ -72,7 +72,7 @@ $kaWidgetEscape = static function ($value): string {
                 <?php if (!empty($widget['course']) && preg_match('#^https?://#i', (string)($widget['course']['privacyUrl'] ?? ''))): ?>
                     <p class="ka-widget__privacy"><?= $tr('Your questions are sent to an AI service to be answered.') ?> <a href="<?= $kaWidgetEscape($widget['course']['privacyUrl']) ?>" target="_blank" rel="noopener noreferrer"><?= $tr('How your questions are used') ?></a></p>
                 <?php endif; ?>
-            </main>
+            </<?php echo $kaChatTag; ?>>
             <div class="ka-widget__confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-confirm-title"><div><strong id="ka-widget-confirm-title"><?= $tr('Archive this chat?') ?></strong><p><?= $tr('You can restore it later from Archived Chats.') ?></p><span><button type="button" class="ka-widget__confirm-archive"><?= $tr('Archive') ?></button><button type="button" class="ka-widget__confirm-cancel"><?= $tr('Cancel') ?></button></span></div></div>
             <div class="ka-widget__rename" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-rename-title"><form><strong id="ka-widget-rename-title"><?= $tr('Rename chat') ?></strong><label for="ka-widget-rename-input"><?= $tr('Chat title') ?></label><input id="ka-widget-rename-input" maxlength="150" required><p class="ka-widget__rename-error" role="alert"></p><span><button type="submit" class="ka-widget__rename-save"><?= $tr('Save') ?></button><button type="button" class="ka-widget__rename-cancel"><?= $tr('Cancel') ?></button></span></form></div>
         </div>

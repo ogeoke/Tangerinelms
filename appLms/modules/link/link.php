@@ -56,7 +56,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         '<img src="' . getPathImage() . 'standard/up.png" alt="' . $lang->def('_UP') . '" title="' . $lang->def('_MOVE_UP') . '" />',
         '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" title="' . $lang->def('_MOD') . '" />',
         '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" title="' . $lang->def('_DEL') . '" />', ];
-        $typeH = ['', 'image', 'image', 'image', 'image', 'image'];
+        // title and URL are text; only the four action columns are icon columns
+        $typeH = ['', 'link-url', 'image', 'image', 'image', 'image'];
         $tableCat->setColsStyle($typeH);
         $tableCat->addHead($contentH);
 

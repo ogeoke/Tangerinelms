@@ -87,9 +87,11 @@ $this->widget('table', [
     ],
     'rel_actions' => [
         '<a id="enrollrules_add_over" href="index.php?r=alms/enrollrules/add"><i data-lucide="file-plus-2" class="me-5"></i><span>' . Lang::t('_ADD', 'enrollrules') . '</span></a>'
-        . '<a href="index.php?r=alms/enrollrules/showlog"><i data-lucide="file-text" class="me-5"></i><span>' . Lang::t('_SHOW_LOGS', 'enrollrules') . '</span></a>',
+        . '<a href="index.php?r=alms/enrollrules/showlog"><i data-lucide="file-text" class="me-5"></i><span>' . Lang::t('_SHOW_LOGS', 'enrollrules') . '</span></a>'
+        . '<a href="index.php?r=alms/enrollrules/approvals"><i data-lucide="check-circle-2" class="me-5"></i><span>' . Lang::t('_ER_APPROVALS', 'enrollrules', [], false, 'Approvals') . '</span></a>',
         '<a id="enrollrules_add_below" href="index.php?r=alms/enrollrules/add"><i data-lucide="file-plus-2" class="me-5"></i><span>' . Lang::t('_ADD', 'enrollrules') . '</span></a>'
-        . '<a href="index.php?r=alms/enrollrules/showlog"><i data-lucide="file-text" class="me-5"></i><span>' . Lang::t('_SHOW_LOGS', 'enrollrules') . '</span></a>',
+        . '<a href="index.php?r=alms/enrollrules/showlog"><i data-lucide="file-text" class="me-5"></i><span>' . Lang::t('_SHOW_LOGS', 'enrollrules') . '</span></a>'
+        . '<a href="index.php?r=alms/enrollrules/approvals"><i data-lucide="check-circle-2" class="me-5"></i><span>' . Lang::t('_ER_APPROVALS', 'enrollrules', [], false, 'Approvals') . '</span></a>',
     ],
 ]);
 

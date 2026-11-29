@@ -27,6 +27,7 @@
             <option value="inactive">Inactive</option>
             <option value="available">Not installed</option>
             <option value="attention">Needs attention</option>
+            <option value="update">Needs update</option>
         </select>
         <select id="plugin-category" aria-label="Filter by category">
             <option value="all">All categories</option>
@@ -37,9 +38,9 @@
             <option value="status">Sort by: Status</option>
         </select>
         <div class="plugin-view-toggle" aria-label="View style">
-            <button type="button" class="is-active" data-view="grid" aria-label="Grid view"><i
+            <button type="button" class="is-active" data-view="grid" aria-label="Grid view" aria-pressed="true"><i
                         data-lucide="layout-grid"></i></button>
-            <button type="button" data-view="list" aria-label="List view"><i data-lucide="list"></i></button>
+            <button type="button" data-view="list" aria-label="List view" aria-pressed="false"><i data-lucide="list"></i></button>
         </div>
     </section>
 
@@ -129,6 +130,18 @@
             return String(plugin.active) === '1' ? 'active' : 'inactive';
         }
 
+        // Installed plugins with a newer version in their folder or online (PluginmanagerAdm::getPlugins
+        // sets `update`). A version mismatch it can't resolve is `version_error`, i.e. "Needs attention".
+        function needsUpdate(plugin) {
+            return !!plugin.plugin_id && !!plugin.update && !plugin.version_error;
+        }
+
+        function matchesStatus(plugin, status) {
+            if (status === 'all') return true;
+            if (status === 'update') return needsUpdate(plugin);
+            return statusOf(plugin) === status;
+        }
+
         function addDependencies(card, plugin) {
             var dependencies = Array.isArray(plugin.dependency_statuses) ? plugin.dependency_statuses : [];
             if (!dependencies.length) return;
@@ -166,7 +179,10 @@
             if (plugin.category) meta.appendChild(el('span', '', plugin.category));
             identity.appendChild(meta);
             top.appendChild(identity);
-            top.appendChild(el('span', 'plugin-version', 'v' + text(plugin.version)));
+            var versionBox = el('div', 'plugin-card__version');
+            versionBox.appendChild(el('span', 'plugin-version', 'v' + text(plugin.version)));
+            if (needsUpdate(plugin)) versionBox.appendChild(el('span', 'plugin-update-badge', 'Update available'));
+            top.appendChild(versionBox);
             card.appendChild(top);
             card.appendChild(el('p', 'plugin-card__description', plugin.description || 'No description provided.'));
             addDependencies(card, plugin);
@@ -225,7 +241,7 @@
             var query = search.value.trim().toLowerCase(), status = statusFilter.value, category = categoryFilter.value;
             var plugins = allPlugins.filter(function (plugin) {
                 var haystack = [plugin.title, plugin.name, plugin.author, plugin.category, plugin.description].map(text).join(' ').toLowerCase();
-                return (!query || haystack.indexOf(query) !== -1) && (status === 'all' || statusOf(plugin) === status) && (category === 'all' || text(plugin.category) === category);
+                return (!query || haystack.indexOf(query) !== -1) && matchesStatus(plugin, status) && (category === 'all' || text(plugin.category) === category);
             });
             plugins.sort(function (a, b) {
                 if (sortFilter.value === 'status') return statusOf(a).localeCompare(statusOf(b));
@@ -255,9 +271,9 @@
         document.querySelectorAll('.plugin-view-toggle button').forEach(function (button) {
             button.addEventListener('click', function () {
                 document.querySelectorAll('.plugin-view-toggle button').forEach(function (item) {
-                    item.classList.remove('is-active');
+                    item.classList.toggle('is-active', item === button);
+                    item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
                 });
-                button.classList.add('is-active');
                 grid.classList.toggle('plugin-grid--list', button.dataset.view === 'list');
             });
         });
@@ -444,11 +460,23 @@
         color: var(--plugin-input-color);
     }
 
+    /* Drawn chevron instead of the native arrow, which sits against the edge whatever the padding */
     .plugin-toolbar select {
-        padding: 0 34px 0 12px;
+        -webkit-appearance: none;
+        appearance: none;
+        padding: 0 38px 0 12px;
         color: var(--plugin-input-color);
         background-color: var(--plugin-input-bg);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362748c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px 16px;
         cursor: pointer;
+    }
+
+    body.dark-skin .plugin-toolbar select,
+    html[data-theme="dark"] .plugin-toolbar select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     }
 
     .plugin-toolbar select option {
@@ -482,40 +510,78 @@
         color: var(--plugin-muted);
     }
 
+    /* Segmented control. The active segment takes the instance's primary colour and the text
+       colour primary buttons use on it (layout/tenant settings: --color-primary, --color-primary-text). */
     .plugin-view-toggle {
-        display: flex;
-        background: var(--plugin-input-bg);
+        display: inline-flex;
+        justify-self: start; /* hug the two buttons when the toolbar wraps into a wide cell */
+        align-items: center;
+        gap: 2px;
+        height: 42px;
+        padding: 3px;
+        background: var(--plugin-surface-raised);
         border: 1px solid var(--plugin-border);
         border-radius: 7px;
-        overflow: hidden;
     }
 
     .plugin-view-toggle button {
-        width: 42px;
-        border: 0;
-        background: var(--plugin-input-bg);
-        color: var(--plugin-muted);
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
+        width: 36px;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--plugin-muted);
         cursor: pointer;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .plugin-view-toggle button svg {
+        width: 17px;
+        height: 17px;
     }
 
     .plugin-view-toggle button:hover {
+        background: var(--plugin-surface);
         color: var(--plugin-heading);
-        background: var(--plugin-surface-raised);
     }
 
-    .plugin-view-toggle button.is-active {
-        background: #e9f2ff;
-        color: #1769ce;
+    .plugin-view-toggle button:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 1px;
     }
 
-    body.dark-skin .plugin-view-toggle button.is-active,
-    html[data-theme="dark"] .plugin-view-toggle button.is-active {
-        background: color-mix(in srgb, var(--color-primary) 26%, var(--dark-surface-elevated, #252525));
-        color: var(--color-primary-contrast, #ffffff);
+    .plugin-view-toggle button.is-active,
+    .plugin-view-toggle button.is-active:hover {
+        background: var(--color-primary);
+        color: var(--color-primary-text, #ffffff);
+    }
+
+    .plugin-card__version {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        flex: 0 0 auto;
+    }
+
+    .plugin-update-badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+        color: var(--color-primary);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    body.dark-skin .plugin-update-badge,
+    html[data-theme="dark"] .plugin-update-badge {
+        background: color-mix(in srgb, var(--color-primary) 26%, transparent);
+        color: var(--plugin-heading);
     }
 
     .plugin-grid {
@@ -567,7 +633,7 @@
         flex: 0 0 44px;
         height: 44px;
         border-radius: 8px;
-        color: #fff;
+        color: var(--color-primary-text, #ffffff);
         background: var(--color-primary);
     }
 
@@ -601,8 +667,8 @@
         flex: 0 0 auto;
         padding: 3px 7px;
         border-radius: 4px;
-        background: #397132;
-        color: #fff;
+        background: var(--color-primary);
+        color: var(--color-primary-text, #ffffff);
         font-size: 11px;
         font-weight: 700;
     }
@@ -956,6 +1022,11 @@
 
         .plugin-toolbar select {
             min-width: 0
+        }
+
+        /* the third select would sit alone at half width and cut its label */
+        .plugin-toolbar #plugin-sort {
+            grid-column: 1/-1
         }
 
         .plugin-grid {

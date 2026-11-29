@@ -140,6 +140,24 @@ class LabelAlmsController extends AlmsController
         echo $this->json->encode($res);
     }
 
+    /** Send the user back to the form, before anything is saved or deleted, if the chosen image is not acceptable. */
+    private function requireValidLabelImage(string $formUrl): void
+    {
+        $file = $_FILES['label_image'];
+        if ($file['error'] == 0 && ($rejection = Validator::imageUploadRejection($file['tmp_name'], $file['name'])) !== null) {
+            UIFeedback::error("Error: The file type is not allowed. Please upload a valid file. ($rejection)");
+            Util::jump_to($formUrl);
+        }
+    }
+
+    private function failLabelUpload(string $formUrl): void
+    {
+        sl_close_fileoperations();
+        \Tangerine365\lib\Tangerine365::removeErrors(); // reported here, must not resurface on a later page
+        UIFeedback::error(Lang::t('_ERROR_UPLOAD', 'standard'));
+        Util::jump_to($formUrl);
+    }
+
     public function add()
     {
         if (!$this->permissions['add']) {
@@ -160,6 +178,8 @@ class LabelAlmsController extends AlmsController
         $res = true;
 
         if (isset($_POST['insert'])) {
+            $this->requireValidLabelImage('index.php?r=alms/label/add');
+
             $id_common_label = $this->model->getNewIdCommon();
             $file_name = '';
 
@@ -180,7 +200,9 @@ class LabelAlmsController extends AlmsController
                 } else {
                     echo 'not writable';
                 }
-                sl_upload($_FILES['label_image']['tmp_name'], $path . $file_name);
+                if (!sl_upload($_FILES['label_image']['tmp_name'], $path . $file_name)) {
+                    $this->failLabelUpload('index.php?r=alms/label/add');
+                }
 
                 sl_close_fileoperations();
             }
@@ -238,8 +260,12 @@ class LabelAlmsController extends AlmsController
         if (isset($_POST['update'])) {
             require_once _base_ . '/lib/lib.upload.php';
             $path = '/appLms/label/';
+            $form_url = 'index.php?r=alms/label/mod&id_common_label=' . (int) $id_common_label;
 
-            if (isset($_POST['del_label_image'])) {
+            $this->requireValidLabelImage($form_url);
+
+            // a new image replaces the old one below, and only once it has been stored
+            if (isset($_POST['del_label_image']) && $_FILES['label_image']['error'] != 0) {
                 $file_name = $this->model->getLabelFile($id_common_label);
 
                 if ($file_name !== '' && sl_file_exists($path . $file_name)) {
@@ -259,13 +285,15 @@ class LabelAlmsController extends AlmsController
 
                 sl_open_fileoperations();
 
-                $file_name_del = $this->model->getLabelFile($id_common_label);
-
-                if ($file_name_del !== '' && sl_file_exists($path . $file_name_del)) {
-                    sl_unlink($path . $file_name_del);
+                if (!sl_upload($_FILES['label_image']['tmp_name'], $path . $file_name)) {
+                    $this->failLabelUpload($form_url);
                 }
 
-                sl_upload($_FILES['label_image']['tmp_name'], $path . $file_name);
+                $file_name_del = $this->model->getLabelFile($id_common_label);
+
+                if ($file_name_del !== '' && $file_name_del !== $file_name && sl_file_exists($path . $file_name_del)) {
+                    sl_unlink($path . $file_name_del);
+                }
 
                 sl_close_fileoperations();
             }

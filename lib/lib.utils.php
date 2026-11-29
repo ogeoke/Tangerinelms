@@ -1344,6 +1344,10 @@ function getHiddenMenuItems()
     if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         $hidden[] = '_MOBILE_APP_SETTINGS';
     }
+    if (is1Gov()) {
+        $hidden[] = '_MANAGEMENT_COMMUNICATION'; // Contents > Communications
+        $hidden[] = '_CONTEST'; // Contents > Contests
+    }
     return $hidden;
 }
 
@@ -1402,6 +1406,12 @@ function isSuperAdmin()
 {
     $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
     return $currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN;
+}
+
+// the platform's own Super Administrator, not a superadmin bound to a tenant
+function isBaseSuperAdmin(): bool
+{
+    return isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser();
 }
 
 function isAdmin()
@@ -1728,9 +1738,9 @@ class Validator
         'person_name' => "/^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u",
         // usernames: letters, digits, the separators of e-mail style ids and the tenant / prefix
         'username' => '/^[\p{L}\p{M}\p{N}._@\/-]+$/u',
-        'phone' => '/^\+?[0-9 ()-]{4,20}$/',
-        // short codes: letters, digits, dot, underscore, hyphen, slash
-        'code' => '/^[\p{L}\p{N}._\/-]+$/u',
+        'phone' => '/^[0-9]{4,20}$/',
+        // short codes: letters, digits, dot, underscore, hyphen, slash and space (TRN 101)
+        'code' => '/^[\p{L}\p{N} ._\/-]+$/u',
         // titles and labels: letters, digits, space and everyday punctuation only
         'label' => "/^[\p{L}\p{M}\p{N} _.,:;'()&\/+-]+$/u",
         // free plain text (descriptions, messages): anything but markup brackets and control characters
@@ -1746,18 +1756,98 @@ class Validator
         return $value === '' || preg_match(self::FIELD_PATTERNS[$kind], $value) === 1;
     }
 
-    public static function fieldError(string $label, string $kind): string
+    /**
+     * Let these request fields hold markup when the controller that rendered them saves them: rich text
+     * editors and the few settings that store HTML. Every other posted field is refused if it contains
+     * < or > (Boot::rejectMarkupInPlainFields). Kept in the session, so a client cannot widen it.
+     * In a name, [] matches any numeric index and * matches any text (faq_items[][answer], kr_content_*).
+     */
+    public static function allowMarkup(string ...$names): void
     {
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $allowed = $session->get('markup_fields', []);
+        // the page that renders the field, and the module its form posts to when that is another one
+        // (a learning object's editor is shown in modname=storage but posts to modname=htmlpage, faq, ...)
+        foreach (array_unique(array_filter([self::requestScope(), self::$formScope])) as $scope) {
+            $allowed[$scope] = array_values(array_unique(array_merge($allowed[$scope] ?? [], $names)));
+        }
+        $session->set('markup_fields', $allowed);
+        $session->save();
+    }
+
+    /** True when allowMarkup() registered this posted field for the current controller. */
+    public static function markupAllowed(string $field): bool
+    {
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $field = preg_replace('/\[\d+\]/', '[]', $field);
+        foreach ($session->get('markup_fields', [])[self::requestScope()] ?? [] as $name) {
+            $pattern = str_replace('\*', '.*', preg_quote(preg_replace('/\[\d+\]/', '[]', $name), '/'));
+            if (preg_match('/^' . $pattern . '$/', $field) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The scope the form being rendered posts to (set by Form::openForm, cleared by Form::closeForm). */
+    private static ?string $formScope = null;
+
+    /** Form::openForm: remember where this form posts, so its rich text fields are allowed there too. */
+    public static function setFormAction(?string $action): void
+    {
+        self::$formScope = null;
+        $action = html_entity_decode(trim((string) $action), ENT_QUOTES);
+        if ($action === '' || $action[0] === '#') {
+            return; // posts back to this page: the request scope already covers it
+        }
+        $params = [];
+        parse_str((string) parse_url($action, PHP_URL_QUERY), $params);
+        self::$formScope = self::scopeOf($params, basename((string) parse_url($action, PHP_URL_PATH)));
+    }
+
+    /** The controller (r=platform/mvc) or legacy module (modname) of this request: a form is rendered and saved within one. */
+    private static function requestScope(): string
+    {
+        return self::scopeOf($_GET + $_POST, basename($_SERVER['SCRIPT_NAME'] ?? ''));
+    }
+
+    private static function scopeOf(array $params, string $script): string
+    {
+        $route = is_string($params['r'] ?? null) ? $params['r'] : '';
+        if ($route !== '') {
+            return strtolower(implode('/', array_slice(explode('/', $route), 0, 2)));
+        }
+
+        return 'modname:' . strtolower(is_string($params['modname'] ?? null) ? $params['modname'] : $script);
+    }
+
+    /** With the rejected $value, the message also names the characters that were refused (users rarely spot them). */
+    public static function fieldError(string $label, string $kind, $value = null): string
+    {
+        $found = '';
+        if ($value !== null && $kind !== 'person_name') { // person_name's rule depends on position, not per character
+            $value = trim(html_entity_decode(stripslashes((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $bad = array_unique(array_filter(preg_split('//u', $value, -1, PREG_SPLIT_NO_EMPTY), static function ($ch) use ($kind) {
+                return preg_match(self::FIELD_PATTERNS[$kind], $ch) !== 1;
+            }));
+            if ($bad) {
+                $found = ' (found: ' . implode(' ', array_map(static function ($ch) {
+                    return $ch === ' ' ? 'space' : '"' . htmlspecialchars($ch, ENT_QUOTES, 'UTF-8') . '"';
+                }, $bad)) . ')';
+            }
+        }
+
         $allowed = [
             'person_name' => 'letters, spaces, apostrophes, dots and hyphens',
             'username' => 'letters, numbers, dots, underscores, hyphens, @ and /',
-            'phone' => 'digits, spaces, brackets, hyphens and a leading +',
-            'code' => 'letters, numbers, dots, underscores, hyphens and slashes',
+            'phone' => 'digits (4 to 20)',
+            'code' => 'letters, numbers, spaces, dots, underscores, hyphens and slashes',
             'label' => 'letters, numbers, spaces and the punctuation . , : ; \' ( ) & / + - _',
             'plain_text' => 'any text except < and >',
         ];
 
-        return $label . ' contains characters that are not allowed. Use only ' . $allowed[$kind] . '.';
+        return $label . ' contains characters that are not allowed' . $found . '. Use only ' . $allowed[$kind] . '.';
     }
 
     public static function validateNumber($input)
@@ -2129,6 +2219,38 @@ class Validator
         }
 
         return null;
+    }
+
+    /**
+     * uploadRejection() for screens that accept images only. Pass the name the user sent:
+     * these uploads build their own stored name, so the inner extensions are gone by the time sl_upload runs.
+     *
+     * @return string|null reason the file must be rejected, or null when it is acceptable
+     */
+    public static function imageUploadRejection(string $srcFile, string $fileName): ?string
+    {
+        $rejection = self::strictUploadRejection($srcFile, $fileName);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+        $extension = strtolower(pathinfo(basename(str_replace('\\', '/', $fileName)), PATHINFO_EXTENSION));
+
+        return self::validateFileExtension($extension, ['jpg', 'jpeg', 'png', 'gif']) ? null : 'Only image files can be uploaded here';
+    }
+
+    /**
+     * uploadRejection() that also refuses any name with more than one extension (photo.v2.jpg).
+     *
+     * @return string|null reason the file must be rejected, or null when it is acceptable
+     */
+    public static function strictUploadRejection(string $srcFile, string $fileName): ?string
+    {
+        $rejection = self::uploadRejection($srcFile, $fileName);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+
+        return substr_count(basename(str_replace('\\', '/', $fileName)), '.') > 1 ? 'The file name must have only one extension' : null;
     }
 
     /**
@@ -3300,6 +3422,45 @@ if (!function_exists('logOutOfCourse')) {
         $session->set('is_ghost', true);
 
         $session->save();
+    }
+}
+
+if (!function_exists('isMainAreaPage')) {
+    /**
+     * True for a page of the LMS main area (side menu, tabs menu, profile, messages, certificates) that is not also a
+     * course menu module. Menu links leave the course with sop=unregistercourse, but the same pages reached any other
+     * way (top bar, logo, dashboard cards, bookmarks, back button) kept the last course and showed its header.
+     */
+    function isMainAreaPage(string $route, string $modname, string $op): bool
+    {
+        static $mainArea = null;
+        if ($mainArea === null) {
+            require_once _lib_ . '/lib.coremenu.php';
+            $pages = ['lms/profile/show', 'message/show', 'lms/mycertificate/show'];
+            $walk = function ($items) use (&$walk, &$pages) {
+                foreach ((array) $items as $item) {
+                    if (!empty($item->mvc_path)) {
+                        $pages[] = $item->mvc_path;
+                    } elseif (!empty($item->module_name)) {
+                        $pages[] = $item->module_name . ':' . $item->default_op;
+                    }
+                    $walk($item->submenu ?? []);
+                }
+            };
+            $walk(CoreMenu::getList('lms'));
+            $walk(CoreMenu::getTabsMenu());
+
+            // pages a course menu actually opens stay inside the course
+            $inCourse = [];
+            $res = sql_query('SELECT DISTINCT m.module_name, m.default_op, m.mvc_path FROM %lms_module AS m'
+                . ' JOIN %lms_menucourse_under AS u ON u.idModule = m.idModule');
+            while ($res && ($row = sql_fetch_assoc($res))) {
+                $inCourse[] = $row['mvc_path'] !== '' && $row['mvc_path'] !== null ? $row['mvc_path'] : $row['module_name'] . ':' . $row['default_op'];
+            }
+            $mainArea = array_fill_keys(array_diff($pages, $inCourse), true);
+        }
+
+        return $route !== '' ? isset($mainArea[$route]) : ($modname !== '' && isset($mainArea[$modname . ':' . $op]));
     }
 }
 

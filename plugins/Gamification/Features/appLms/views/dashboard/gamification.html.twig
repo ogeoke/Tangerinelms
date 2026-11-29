@@ -1,0 +1,117 @@
+{% extends "base/base.html.twig" %}
+
+{# Gamification dashboard block (DashboardBlockGamificationLms): My Achievements + Leaderboard Ranking. #}
+{% block content %}
+    {% import "helper/helper.html.twig" as helper %}
+    {% set g = block.gamification %}
+    {# full width: the two cards side by side; half width: stacked #}
+    {% set inner = block.type == "2-col" ? "col-12" : "col-lg-6 col-12" %}
+    <div class="{{ helper.column_class(block.type)|trim }} gmf-dash" id="gamification-block">
+        <div class="row">
+            <div class="{{ inner }}">
+                <div class="box gmf-dash__card">
+                    <div class="box-body">
+                        <h4 class="box-title mb-0">{{ block.data.title is not empty ? block.data.title : 'My Achievements' }}</h4>
+                        {% if g %}
+                            <p class="gmf-dash__sub text-muted mb-15">Gamification progress as of {{ g.asOf }}</p>
+                            <div class="gmf-dash__stats">
+                                <div class="gmf-dash__stat"><strong>{{ g.xp }}</strong><span>{{ g.xpLabel }}</span></div>
+                                <div class="gmf-dash__stat"><strong>{{ g.level ? g.level.number : 0 }}</strong><span>Level{% if g.level and g.level.name %} &middot; {{ g.level.name }}{% endif %}</span></div>
+                                <div class="gmf-dash__stat"><strong>{{ g.badges }}</strong><span>Badges</span></div>
+                            </div>
+                            <div class="gmf-dash__progress">
+                                {% if g.next %}
+                                    <div class="d-flex justify-content-between">
+                                        <span>Progress to Level {{ g.next.number }}</span>
+                                        <span class="text-muted">{{ g.remainingLabel }} needed</span>
+                                    </div>
+                                {% else %}
+                                    <div>Highest level reached</div>
+                                {% endif %}
+                                <div class="progress" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ g.percent }}">
+                                    <div class="progress-bar" style="width: {{ g.percent }}%"></div>
+                                </div>
+                            </div>
+                            <a href="index.php?r=lms/gamification/guide" class="btn btn-primary btn-sm">How to collect points</a>
+                        {% else %}
+                            <div class="dashboard-empty-state text-center text-muted p-20">Gamification progress is not available right now.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="{{ inner }}">
+                <div class="box gmf-dash__card">
+                    <div class="box-body">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div>
+                                <h4 class="box-title mb-0">Leaderboard Ranking</h4>
+                                <p class="gmf-dash__sub text-muted mb-15">Top learners, ranked by {{ g ? g.xpLabel : 'points' }}</p>
+                            </div>
+                            {% if g and g.leaderboardVisible and g.leaders is not empty %}
+                                <div class="nav nav-pills gmf-dash__metric" role="tablist" aria-label="Value shown">
+                                    <button type="button" class="nav-link active" data-gmf-metric="xp" aria-pressed="true">Points</button>
+                                    <button type="button" class="nav-link" data-gmf-metric="level" aria-pressed="false">Levels</button>
+                                    <button type="button" class="nav-link" data-gmf-metric="badges" aria-pressed="false">Badges</button>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if g and g.leaderboardVisible and g.leaders is not empty %}
+                            <ul class="gmf-dash__board list-unstyled mb-0">
+                                {% for row in g.leaders %}
+                                    <li class="gmf-dash__row{% if row.is_you %} is-you{% endif %}">
+                                        <span class="gmf-dash__rank">{{ row.rank ?: '–' }}</span>
+                                        <span class="gmf-dash__name">{{ row.name }}{% if row.is_you %} <small class="text-muted">(you)</small>{% endif %}</span>
+                                        <span class="gmf-dash__value" data-xp="{{ row.xp_label }}" data-level="Level {{ row.level }}" data-badges="{{ row.badges }} {{ row.badges == 1 ? 'badge' : 'badges' }}">{{ row.xp_label }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            <a href="index.php?r=lms/gamification/leaderboard" class="gmf-dash__more">View full leaderboard</a>
+                        {% else %}
+                            <div class="dashboard-empty-state text-center text-muted p-20">
+                                {{ g and not g.leaderboardVisible ? 'The leaderboard is not shown to learners.' : 'No one is on the leaderboard yet.' }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <style>
+        /* structure only; colours come from the active theme (1Gov: css/1gov-learner.css) */
+        .gmf-dash__card { height: calc(100% - 20px); }
+        .gmf-dash__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: .75rem; }
+        .gmf-dash__stat { display: flex; flex-direction: column; padding: .75rem; border: 1px solid rgba(0,0,0,.1); border-radius: .5rem; }
+        .gmf-dash__stat strong { font-size: 1.5rem; line-height: 1.2; }
+        .gmf-dash__stat span, .gmf-dash__sub { font-size: .8rem; }
+        .gmf-dash__progress { padding: .75rem; margin-bottom: .75rem; border: 1px solid rgba(0,0,0,.1); border-radius: .5rem; font-size: .85rem; }
+        .gmf-dash__progress .progress { height: .4rem; margin-top: .5rem; }
+        .gmf-dash__metric .nav-link { padding: .2rem .6rem; font-size: .8rem; border: 0; background: none; }
+        .gmf-dash__board { border: 1px solid rgba(0,0,0,.1); border-radius: .5rem; }
+        .gmf-dash__row { display: flex; align-items: center; gap: .6rem; padding: .55rem .75rem; font-size: .9rem; }
+        .gmf-dash__row + .gmf-dash__row { border-top: 1px solid rgba(0,0,0,.08); }
+        .gmf-dash__row.is-you { font-weight: 600; }
+        .gmf-dash__rank { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; border-radius: 50%; font-size: .75rem; background: rgba(245,159,10,.15); }
+        .gmf-dash__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .gmf-dash__value { padding: 0 .5rem; border-radius: 999px; font-size: .75rem; white-space: nowrap; background: rgba(23,114,72,.1); }
+        .gmf-dash__more { display: inline-block; margin-top: .6rem; font-size: .85rem; }
+    </style>
+    <script>
+        (function () {
+            var root = document.getElementById('gamification-block');
+            if (!root) { return; }
+            root.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-gmf-metric]');
+                if (!btn) { return; }
+                var metric = btn.getAttribute('data-gmf-metric');
+                root.querySelectorAll('[data-gmf-metric]').forEach(function (b) {
+                    b.classList.toggle('active', b === btn);
+                    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+                });
+                root.querySelectorAll('.gmf-dash__value').forEach(function (v) {
+                    v.textContent = v.getAttribute('data-' + metric);
+                });
+            });
+        })();
+    </script>
+{% endblock %}

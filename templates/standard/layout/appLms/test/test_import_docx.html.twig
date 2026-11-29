@@ -1,0 +1,71 @@
+{# Result of the conversion of a Word document to CSV #}
+<div class="test-import-container">
+    <a href="{{ import_url }}" class="test-back-nav d-inline-flex align-items-center gap-2 mb-3 text-decoration-none">
+        <i data-lucide="arrow-left" class="icon-sm"></i>
+        <span>Back to the import</span>
+    </a>
+
+    <div class="test-import-header-card d-flex align-items-center justify-content-between p-4 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="test-import-icon-box">
+                <i data-lucide="file-text" class="icon-lg text-primary-var"></i>
+            </div>
+            <div>
+                <h1 class="test-import-title mb-1">Word document converted</h1>
+                <p class="test-import-subtitle mb-0">{{ file_name }}: {{ found }} question{{ found == 1 ? '' : 's' }} converted{% if problems|length %}, {{ problems|length }} not converted{% endif %}.</p>
+            </div>
+        </div>
+    </div>
+
+    {% if downloads|length %}
+        <div class="import-section mb-4">
+            <h2 class="step-title mb-3">Download the CSV files</h2>
+            <p class="text-muted">Open each file in Excel and check it. Then upload it on the Import screen: choose the same question type and upload the file. Nothing has been added to the test yet.</p>
+            <div class="d-flex flex-column gap-2">
+                {% for d in downloads %}
+                    <div class="d-flex align-items-center justify-content-between p-3" style="border: 1px solid var(--bs-border-color, #e2e8f0); border-radius: 10px;">
+                        <span><strong>{{ d.label }}</strong> &middot; {{ d.count }} question{{ d.count == 1 ? '' : 's' }}</span>
+                        <a href="{{ d.url }}" class="forma-button forma-button-v1 btn-sm"><i data-lucide="download" class="icon-sm"></i> <span>Download CSV</span></a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="import-section mb-4">
+            <p class="text-muted">No question could be converted from this document. See the list below and the rules on the Import screen.</p>
+        </div>
+    {% endif %}
+
+    {% if notes|length %}
+        <div class="import-section mb-4">
+            <h2 class="step-title mb-2">Notes</h2>
+            <ul class="text-muted mb-0">
+                {% for n in notes %}<li>{{ n }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if problems|length %}
+        <div class="import-section mb-4">
+            <h2 class="step-title mb-2">Not converted</h2>
+            <p class="text-muted">These questions were left out. Fix them in the document and convert it again, or add them in the test.</p>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th style="width: 40%;">Question</th><th>Reason</th></tr></thead>
+                    <tbody>
+                        {% for p in problems %}
+                            <tr><td>{{ p.question }}</td><td>{{ p.reason }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+
+    <a href="{{ import_url }}" class="forma-button btn-sm">Go to the Import screen</a>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (typeof lucide !== 'undefined' && lucide.createIcons) { lucide.createIcons(); }
+});
+</script>

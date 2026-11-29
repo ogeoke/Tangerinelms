@@ -48,7 +48,7 @@
                   </div>
               </div>
               <div class="form-group row align-items-center">
-                  <label for="maintenance_mode" class="col-sm-2 col-form-label">Maintenance Mode</label>
+                  <label for="maintenance_mode" class="col-sm-2 col-form-label"><?= help_tip_label('Maintenance Mode', 'While this is on, only the main administrator can use the LMS. Everyone else is blocked.') ?></label>
                   <div class="col-sm-8 col-md-6 col-lg-5">
                     <label class="switch">
                           <input type="checkbox" value="true" name="maintenance_mode"

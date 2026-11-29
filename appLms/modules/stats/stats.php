@@ -273,20 +273,28 @@ function statuserfilter()
 
     $GLOBALS['module_assigned_name'][$GLOBALS['modname']] = $lang->def('_STATFORUSER');
 
-    $out->add(getTitleArea($lang->def('_STATFORUSER'), 'stats'));
-    $out->add('<div class="std_block">');
+    $og = use1GovBranding();
+    $out->add($og
+        ? getContentHeader('User stats', [], 'Progress of each learner on this course\'s learning objects.')
+        : getTitleArea($lang->def('_STATFORUSER'), 'stats'));
+    $out->add($og ? '<div class="std_block og-cstats">' : '<div class="std_block">');
 
     $group_filter = Tangerine365\lib\Get::req('group_filter', DOTY_INT, STATFILTER_ALL_GROUP);
     $status_filter = Tangerine365\lib\Get::req('status_filter', DOTY_INT, STATFILTER_ALL_STATUS);
     $editions_filter = Tangerine365\lib\Get::req('editions_filter', DOTY_INT, STATFILTER_ALL_EDITION);
     $date_filter = Tangerine365\lib\Get::req('date_filter', DOTY_INT, STATFILTER_ALL_EDITION);
     $user_filter = Tangerine365\lib\Get::req('user_filter', DOTY_MIXED, '');
+    $user_filter_sql = sql_escape_string((string) $user_filter); // the name filter goes into LIKE clauses: a quote used to break the query
 
     $cs = new CourseSubscribe_Manager();
     /*
      * Print form for group and status selection
      */
-    $out->add(Form::openForm('statuserfilter', 'index.php?modname=stats&amp;op=statuser'));
+    $out->add(Form::openForm('statuserfilter', 'index.php?modname=stats&amp;op=statuser', $og ? 'og-cstats__form' : false));
+    if ($og) {
+        // filter card: the same Form:: fields as below, laid out label-on-top by 1gov-pages.css (.og-cstats__filters)
+        $out->add('<section class="og-panel og-cstats__filters" aria-label="Filters"><h2 class="og-panel__title">Filter learners</h2><div class="og-cstats__filter-grid">');
+    }
 
     // ------- Filter on group
     $arr_idst = $aclManager->getBasePathGroupST('/lms/course/' . (int)$idCourse . '/group');
@@ -317,7 +325,7 @@ function statuserfilter()
     $arr_status = [STATFILTER_ALL_STATUS => $lang->def('_FILTERSTATUSSELECTONEOPTION')];
     $arr_status = $arr_status + $cs->getUserStatus();
     $out->add(Form::getDropdown(
-        $lang->def('_ORDER_BY'),
+        ($og ? Lang::t('_STATUS', 'standard') : $lang->def('_ORDER_BY')) /* it filters by status */,
         'status_filter',
         'status_filter',
         $arr_status,
@@ -412,9 +420,14 @@ function statuserfilter()
         $out->add(Form::getCheckBox($lang->def('_FILTEROBJECTFINISHED'), 'start_filter', 'start_filter', '1'));
     }
 
-    $out->add('<br/>');
-
-    $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'forma-button my-4'));
+    if ($og) {
+        $out->add('</div><div class="og-cstats__filter-actions">'
+            . '<button type="submit" class="btn btn-primary" id="gofilter" name="gofilter" value="1"><i data-lucide="filter" aria-hidden="true"></i> ' . $lang->def('_SEARCH') . '</button>'
+            . '<a class="btn btn-default" href="index.php?modname=stats&amp;op=statuser">Reset</a></div></section>');
+    } else {
+        $out->add('<br/>');
+        $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'forma-button my-4'));
+    }
 
     /*
      * Get all students of course that is contained in selected group
@@ -450,8 +463,8 @@ function statuserfilter()
         . ($user_filter !== '' ? ' JOIN ' . $GLOBALS['prefix_fw'] . '_user AS u ON u.idst = cu.idUser' : '')
         . ' WHERE cu.idCourse = ' . (int)$idCourse
         . ($status_filter != STATFILTER_ALL_STATUS ? " AND cu.status = '" . $status_filter . "'" : '')
-        . ($user_filter !== '' ? " AND (u.firstname LIKE '%" . $user_filter . "%' OR u.lastname LIKE '%" . $user_filter . "%' OR u.userid LIKE '%" . $user_filter . "%')" : '')
-        . ($group_all_members !== false ? ' AND c.idUser IN (' . implode(',', $group_all_members) . ')' : '');
+        . ($user_filter !== '' ? " AND (u.firstname LIKE '%" . $user_filter_sql . "%' OR u.lastname LIKE '%" . $user_filter_sql . "%' OR u.userid LIKE '%" . $user_filter_sql . "%')" : '')
+        . ($group_all_members !== false ? ' AND cu.idUser IN (' . implode(',', array_map('intval', $group_all_members ?: [0])) . ')' : ''); // was "c.idUser": no such alias, the query failed whenever a group was chosen
 
     [$total_user] = sql_fetch_row(sql_query($query));
 
@@ -478,6 +491,12 @@ function statuserfilter()
         $lang->def('_PROGRESS'),
     ];
     $type_h = ['', '', 'image', 'image', 'image'];
+    if ($og) {
+        $tabStat = new Table(Tangerine365\lib\Get::sett('visuItem'), '', $lang->def('_STATS_USERS'), 'table-hover align-middle og-cstats__table');
+        $tabStat->initNavBar('ini', 'button');
+        $content_h = [$lang->def('_USERNAME'), $lang->def('_STATS_FULLNAME'), $lang->def('_STATUS'), 'Completed', 'Failed', 'Learning objects', $lang->def('_PROGRESS')];
+        $type_h = ['', '', '', 'align_center', 'align_center', 'align_center', ''];
+    }
 
     $tabStat->setColsStyle($type_h);
     $tabStat->addHead($content_h);
@@ -519,6 +538,35 @@ function statuserfilter()
                     ['failed']
                 );
                 $stat_status = $cs->getUserStatusTr($user_course_info['status']);
+                if ($og) {
+                    // same rows and links as below (incl. the "only learners who have started" filter);
+                    // completed / failed / total counts and their progress bar, plus counters for the tiles
+                    if (isset($_POST['start_filter']) && !$totComplete) {
+                        continue;
+                    }
+                    $og_n = ($og_n ?? 0) + 1;
+                    $og_status_count[(int) $user_course_info['status']] = ($og_status_count[(int) $user_course_info['status']] ?? 0) + 1;
+                    $og_pct_sum = ($og_pct_sum ?? 0) + ($totItems > 0 ? $totComplete / $totItems : 0);
+                    $pc = $totItems > 0 ? round($totComplete / $totItems * 100) : 0;
+                    $pf = $totItems > 0 ? round($totFailed / $totItems * 100) : 0;
+                    $tone = (int) $user_course_info['status'] === _CUS_END ? 'success' : ((int) $user_course_info['status'] === _CUS_BEGIN ? 'warning' : 'info');
+                    $tabStat->addBody([
+                        '<a href="index.php?modname=stats&amp;op=statoneuser&amp;idUser=' . $idst . '">' . $aclManager->relativeId($user_info[ACL_INFO_USERID]) . '</a>',
+                        $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME],
+                        '<a class="og-badge og-badge--' . $tone . '" href="index.php?modname=stats&amp;op=modstatus&amp;idUser=' . $idst . '" title="Change status">' . $stat_status . '</a>',
+                        '<span class="og-count og-count--threads">' . (int) $totComplete . '</span>',
+                        '<span class="og-count og-count--posts">' . (int) $totFailed . '</span>',
+                        (int) $totItems,
+                        $totItems > 0
+                            ? '<div class="og-cstats__bar" title="' . (int) $totComplete . ' completed, ' . (int) $totFailed . ' failed of ' . (int) $totItems . '">'
+                                . '<div class="progress" role="progressbar" aria-label="Learning objects completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $pc . '">'
+                                . '<div class="progress-bar" style="width:' . $pc . '%"></div><div class="progress-bar bg-danger" style="width:' . $pf . '%"></div></div>'
+                                . '<span>' . $pc . '%</span></div>'
+                            : '<span class="og-forum__last-meta">No learning objects</span>',
+                    ]);
+
+                    continue;
+                }
 
                 if (isset($_POST['start_filter']) && $_POST['start_filter'] = 1) {
                     if ($totComplete) {
@@ -551,6 +599,26 @@ function statuserfilter()
             }
         }
     }
+    if ($og) {
+        $og_n = $og_n ?? 0;
+        $c = $og_status_count ?? [];
+        $out->add('<ul class="og-cstats__tiles">'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . (int) $total_user . '</span><span class="og-cstats__tile-label">Learners matching</span></li>'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . (int) ($c[_CUS_END] ?? 0) . '</span><span class="og-cstats__tile-label">Completed (this page)</span></li>'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . (int) ($c[_CUS_BEGIN] ?? 0) . '</span><span class="og-cstats__tile-label">In progress (this page)</span></li>'
+            . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . ($og_n ? round(($og_pct_sum ?? 0) / $og_n * 100) . '%' : '&mdash;') . '</span><span class="og-cstats__tile-label">Average objects completed</span></li>'
+            . '</ul>'
+            . '<section class="og-panel og-cstats__panel"><header class="og-panel__head"><div><h2 class="og-panel__title">' . $lang->def('_STATS_USERS') . '</h2>'
+            . '<p class="og-panel__sub">Open a username for the learner\'s object-by-object report; open a status to change it.</p></div></header>'
+            . ($og_n > 0
+                ? '<div class="table-responsive">' . $tabStat->getTable() . '</div>' . $tabStat->getNavBar($limit, $total_user)
+                : '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="users" aria-hidden="true"></i></span><p class="og-empty__title">No learners match these filters</p><p class="og-empty__text">Change or reset the filters.</p></div>')
+            . '</section>');
+        $out->add(Form::closeForm());
+        $out->add('</div>');
+
+        return;
+    }
     $out->add($tabStat->getTable());
     $out->add($tabStat->getNavBar($limit, $total_user));
     $out->add(Form::closeForm());
@@ -567,8 +635,11 @@ function statoneuser()
     $idCourse = $session->get('idCourse');
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_STATFORUSER'), 'stats', false, true));
-    $out->add('<div class="std_block">');
+    $og = use1GovBranding();
+    if (!$og) {
+        $out->add(getTitleArea($lang->def('_STATFORUSER'), 'stats', false, true));
+        $out->add('<div class="std_block">');
+    }
 
     $idst = (int)$_GET['idUser'];
     $user_info = $aclManager->getUser($idst, false);
@@ -579,18 +650,31 @@ function statoneuser()
     $treeView->parsePositionData($_POST, $_POST, $_POST);
 
     // print container div and form
-    $out->add(getBackUi('index.php?modname=stats&amp;op=statuser', $lang->def('_BACK')));
-    $out->add('<div class="title">'
-        . $lang->def('_STATFORUSER') . ' ' . $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME]
-        . '</div>');
+    if ($og) {
+        // 1Gov: learner report = the course's learning-object tree with this learner's status on each item (same tree,
+        // same POST navigation), then the selected object's report as before
+        $og_name = trim($user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME]) ?: $aclManager->relativeId($user_info[ACL_INFO_USERID]);
+        $out->add(getContentHeader('Learner report', [], 'Learning objects of ' . strip_tags((string) $og_name) . ' in this course.',
+                [['label' => 'User stats', 'class' => 'btn btn-default', 'url' => 'index.php?modname=stats&amp;op=statuser', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+            . '<div class="std_block og-cstats og-cstats--tree">'
+            . '<section class="og-panel og-cstats__panel og-cstats__tree"><header class="og-panel__head"><div><h2 class="og-panel__title">Learning objects</h2>'
+            . '<p class="og-panel__sub">Status for this learner; open an object for its detailed report.</p></div></header>');
+    } else {
+        $out->add(getBackUi('index.php?modname=stats&amp;op=statuser', $lang->def('_BACK')));
+        $out->add('<div class="title">'
+            . $lang->def('_STATFORUSER') . ' ' . $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME]
+            . '</div>');
+    }
     $out->add('<form name="orgshow" method="post"'
         . ' action="index.php?modname=stats&amp;op=statoneuser&amp;idUser=' . $idst . '"'
         . ' >' . "\n"
         . '<input type="hidden" id="authentic_request_org" name="authentic_request" value="' . Util::getSignature() . '" />');
 
     $out->add($treeView->load());
-
     $out->add('</form>');
+    if ($og) {
+        $out->add('</section>');
+    }
     // print form for import action
 
     // display track if exists
@@ -616,7 +700,10 @@ function statoneuser()
 
         if ($lo !== false) {
             $GLOBALS['wrong_way_to_pass_parameter'] = $lo->idReference; //$values[REPOFIELDIDRESOURCE];
-            $out->add($lo->loadReport($treeView->stat_idUser));
+            $out->add($og
+                ? '<section class="og-panel og-cstats__panel og-cstats__report"><header class="og-panel__head"><div><h2 class="og-panel__title">' . strip_tags((string) ($values[REPOFIELDTITLE] ?? 'Selected learning object')) . '</h2></div></header>'
+                    . $lo->loadReport($treeView->stat_idUser) . '</section>'
+                : $lo->loadReport($treeView->stat_idUser));
         }
     }
     $out->add('</div>');
@@ -654,9 +741,15 @@ function statcourse()
     }
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea(lang::t('_STATCOURSE', 'menu_course')));
-    $out->add('<div class="std_block">');
-    $out->add(Form::openForm('orgshow', 'index.php?modname=stats&amp;op=statcourse'));
+    $og = use1GovBranding();
+    $out->add($og
+        ? getContentHeader('Learning object stats', [], 'Open a learning object to see how learners did on it.')
+        : getTitleArea(lang::t('_STATCOURSE', 'menu_course')));
+    $out->add($og ? '<div class="std_block og-cstats og-cstats--tree">' : '<div class="std_block">');
+    $out->add(Form::openForm('orgshow', 'index.php?modname=stats&amp;op=statcourse', $og ? 'og-cstats__form' : false));
+    if ($og) {
+        $out->add('<section class="og-panel og-cstats__filters" aria-label="Filters"><h2 class="og-panel__title">Filter learners</h2><div class="og-cstats__filter-grid">');
+    }
 
     /*
      * Print form for group selection
@@ -684,9 +777,15 @@ function statcourse()
         $arr_groups,
         $group_filter));
 
-    $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'forma-button my-4'));
-
-    $out->add($treeView->load());
+    if ($og) {
+        // same tree widget (it posts its own position data in this form); restyled by 1gov-pages.css
+        $out->add('</div><div class="og-cstats__filter-actions"><button type="submit" class="btn btn-primary" id="gofilter" name="gofilter" value="1"><i data-lucide="filter" aria-hidden="true"></i> ' . $lang->def('_SEARCH') . '</button></div></section>'
+            . '<section class="og-panel og-cstats__panel og-cstats__tree"><header class="og-panel__head"><div><h2 class="og-panel__title">Learning objects</h2>'
+            . '<p class="og-panel__sub">The course\'s learning objects in course order.</p></div></header>' . $treeView->load() . '</section>');
+    } else {
+        $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH'), 'forma-button my-4'));
+        $out->add($treeView->load());
+    }
 
     $out->add(Form::closeForm());
     // print form for import action
@@ -752,6 +851,7 @@ function statitem()
     $group_filter = Tangerine365\lib\Get::req('group_filter', DOTY_INT, -1);
     $status_filter = Tangerine365\lib\Get::req('status_filter', DOTY_INT, -1);
     $user_filter = Tangerine365\lib\Get::req('user_filter', DOTY_MIXED, '');
+    $user_filter_sql = sql_escape_string((string) $user_filter); // the name filter goes into LIKE clauses: a quote used to break the query
     $editions_filter = 0;
 
 
@@ -785,8 +885,8 @@ function statitem()
         . ($user_filter !== '' ? ' JOIN ' . $GLOBALS['prefix_fw'] . '_user AS u ON u.idst = cu.idUser' : '')
         . ' WHERE cu.idCourse = ' . (int)$idCourse
         . ($status_filter != -1 ? " AND cu.status = '" . $status_filter . "'" : '')
-        . ($user_filter !== '' ? " AND (u.firstname LIKE '%" . $user_filter . "%' OR u.lastname LIKE '%" . $user_filter . "%' OR u.userid LIKE '%" . $user_filter . "%')" : '')
-        . ($group_all_members !== false ? ' AND c.idUser IN (' . implode(',', $group_all_members) . ')' : '');
+        . ($user_filter !== '' ? " AND (u.firstname LIKE '%" . $user_filter_sql . "%' OR u.lastname LIKE '%" . $user_filter_sql . "%' OR u.userid LIKE '%" . $user_filter_sql . "%')" : '')
+        . ($group_all_members !== false ? ' AND cu.idUser IN (' . implode(',', array_map('intval', $group_all_members ?: [0])) . ')' : ''); // was "c.idUser" (no such alias), as in statuserfilter
 
     [$total_user] = sql_fetch_row(sql_query($query));
 
@@ -820,10 +920,18 @@ function statitem()
     }
 
     $out->setWorkingZone('content');
-    $out->add(getTitleArea($lang->def('_STATSITEM') . $titleLO, 'stats'));
-    $out->add('<div class="std_block">'
-        . getBackUi('index.php?modname=stats&amp;op=statcourse', $lang->def('_BACK')));
-    $out->add(Form::openForm('orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem));
+    $og = use1GovBranding();
+    if ($og) {
+        $out->add(getContentHeader(strip_tags((string) $titleLO), [], 'How the learners of this course did on this learning object (' . htmlspecialchars((string) $objectType, ENT_QUOTES) . ').',
+                [['label' => 'Learning object stats', 'class' => 'btn btn-default', 'url' => 'index.php?modname=stats&amp;op=statcourse', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+            . '<div class="std_block og-cstats">');
+        $out->add(Form::openForm('orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem, 'og-cstats__form'));
+    } else {
+        $out->add(getTitleArea($lang->def('_STATSITEM') . $titleLO, 'stats'));
+        $out->add('<div class="std_block">'
+            . getBackUi('index.php?modname=stats&amp;op=statcourse', $lang->def('_BACK')));
+        $out->add(Form::openForm('orgshow', 'index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem));
+    }
     if (isset($_POST['view_open_quest'])) {
         $query_resource = 'SELECT idResource' .
             ' FROM %lms_organization' .
@@ -883,6 +991,9 @@ function statitem()
 
         $aclManager->setContext($std_content);
 
+        if ($og) {
+            $out->add('<section class="og-panel og-cstats__filters" aria-label="Filters"><h2 class="og-panel__title">Filter learners</h2><div class="og-cstats__filter-grid">');
+        }
         $out->add(Form::getTextField(Lang::t('_FULLNAME', 'standard'), 'user_filter', 'user_filter', 255, $user_filter));
 
         $out->add(Form::getDropdown(
@@ -906,7 +1017,13 @@ function statitem()
             $arr_status,
             $status_filter));
 
-        $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH')), 'forma-button my-4');
+        if ($og) {
+            // the legacy call below passes the button class as the page *zone*, so its Search button is never shown
+            $out->add('</div><div class="og-cstats__filter-actions"><button type="submit" class="btn btn-primary" id="gofilter" name="gofilter" value="1"><i data-lucide="filter" aria-hidden="true"></i> ' . $lang->def('_SEARCH') . '</button>'
+                . '<a class="btn btn-default" href="index.php?modname=stats&amp;op=statitem&amp;idItem=' . $idItem . '">Reset</a></div></section>');
+        } else {
+            $out->add(Form::getButton('gofilter', 'gofilter', $lang->def('_SEARCH')), 'forma-button my-4');
+        }
 
         //-----------------------------------------
         $content_h = [
@@ -916,7 +1033,13 @@ function statitem()
             $lang->def('_PROGRESS'),
         ];
         $type_h = ['', '', 'image', 'image', ''];
-
+        if ($og) {
+            $tabStat = new Table(Tangerine365\lib\Get::sett('visuItem'), '', $lang->def('_STATSITEM') . $titleLO, 'table-hover align-middle og-cstats__table');
+            $tabStat->initNavBar('ini', 'button');
+            $content_h = [$lang->def('_USERNAME'), $lang->def('_STATS_FULLNAME'), 'Course status', 'Status on this object'];
+            $type_h = ['', '', '', ''];
+            $og_count = ['done' => 0, 'failed' => 0, 'progress' => 0, 'none' => 0];
+        }
         $tabStat->setColsStyle($type_h);
         $tabStat->addHead($content_h);
 
@@ -932,6 +1055,19 @@ function statitem()
                         $idst);
                     // NOTE: How to get stat_status for users?
                     $stat_status = $cs->getUserStatusTr($user_course_info['status']);
+                    if ($og) {
+                        $k = in_array($status, ['completed', 'passed'], true) ? 'done' : ($status === 'failed' ? 'failed' : ($status === 'not attempted' ? 'none' : 'progress'));
+                        ++$og_count[$k];
+                        $tone = ['done' => 'success', 'failed' => 'danger', 'progress' => 'warning', 'none' => 'muted'][$k];
+                        $tabStat->addBody([
+                            '<a href="index.php?modname=stats&amp;op=statoneuseroneitem&amp;idUser=' . $idst . '&amp;idItem=' . $idItem . '">' . $aclManager->relativeId($user_info[ACL_INFO_USERID]) . '</a>',
+                            $user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME],
+                            $stat_status,
+                            '<span class="og-badge og-badge--' . $tone . '">' . strip_tags(printReport($status, true)) . '</span>',
+                        ]);
+
+                        continue;
+                    }
                     $tabStat->addBody(
                         ['<a href="index.php?modname=stats&amp;op=statoneuseroneitem&amp;idUser=' . $idst . '&amp;idItem=' . $idItem . '" >'
                             . $aclManager->relativeId($user_info[ACL_INFO_USERID]) . '</a>',
@@ -943,8 +1079,25 @@ function statitem()
                 }
             }
         }
-        $out->add($tabStat->getTable());
-        $out->add($tabStat->getNavBar($limit, $total_user));
+        if ($og) {
+            $og_rows = array_sum($og_count);
+            $out->add('<ul class="og-cstats__tiles">'
+                . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . (int) $total_user . '</span><span class="og-cstats__tile-label">Learners matching</span></li>'
+                . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $og_count['done'] . '</span><span class="og-cstats__tile-label">Completed or passed (this page)</span></li>'
+                . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $og_count['progress'] . '</span><span class="og-cstats__tile-label">In progress (this page)</span></li>'
+                . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $og_count['failed'] . '</span><span class="og-cstats__tile-label">Failed (this page)</span></li>'
+                . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . $og_count['none'] . '</span><span class="og-cstats__tile-label">Not attempted (this page)</span></li>'
+                . '</ul>'
+                . '<section class="og-panel og-cstats__panel"><header class="og-panel__head"><div><h2 class="og-panel__title">Learners</h2>'
+                . '<p class="og-panel__sub">Open a username for that learner\'s attempts on this object.</p></div></header>'
+                . ($og_rows > 0
+                    ? '<div class="table-responsive">' . $tabStat->getTable() . '</div>' . $tabStat->getNavBar($limit, $total_user)
+                    : '<div class="og-empty"><span class="og-empty__icon"><i data-lucide="users" aria-hidden="true"></i></span><p class="og-empty__title">No learners match these filters</p><p class="og-empty__text">Change or reset the filters.</p></div>')
+                . '</section>');
+        } else {
+            $out->add($tabStat->getTable());
+            $out->add($tabStat->getNavBar($limit, $total_user));
+        }
 
         $query = 'SELECT idResource' .
             ' FROM %lms_organization' .
@@ -1252,6 +1405,15 @@ function exportTxt()
     sendStrAsFile($txt, $filename);
 }
 
+
+// the course stats are staff pages: learning-object stats need view_course, everything else (user stats, a learner's
+// report, status changes, exports) needs view_user. The menu hides them from learners, this blocks reaching them by URL.
+// a course page opened with no course selected (only a superadmin gets this far; checkPerm stops everyone else) used
+// to end in fatal errors on the course-scoped code below: go to My Courses instead
+if ((int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') <= 0) {
+    Util::jump_to('index.php?r=lms/mycourses/show');
+}
+checkPerm(in_array($GLOBALS['op'], ['statcourse', 'statitem'], true) ? 'view_course' : 'view_user');
 
 switch ($GLOBALS['op']) {  // ---------------------------------------------------------------------
     case 'statuser':

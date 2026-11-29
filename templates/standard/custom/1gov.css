@@ -37,98 +37,6 @@
   --onegov-sidebar-width: calc(var(--onegov-govapps-width) + var(--onegov-lmsmenu-width)); /* 337.2px */
 }
 
-html {
-  font-size: 15px;
-}
-
-*,
-*::before,
-*::after {
-  font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-body {
-  font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  font-size: 0.875rem !important; /* 14px standard font size */
-  line-height: 1.5;
-}
-
-h1 {
-  font-size: 32px;
-}
-
-h2 {
-  font-size: 24px;
-}
-
-h3 {
-  font-size: 20px;
-}
-
-h4 {
-  font-size: 18px;
-}
-
-h5 {
-  font-size: 16px;
-}
-
-h6 {
-  font-size: 14px;
-}
-
-/* Standard font size 0.875rem (14px) across Tangerine LMS elements */
-p,
-span,
-label,
-input,
-select,
-textarea,
-button,
-table,
-.table,
-.form-control,
-.btn,
-.nav-link,
-.sidebar-menu > li > a {
-  font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 0.875rem;
-}
-
-p {
-  font-size: 0.875rem !important;
-}
-
-/* Submenu font size: 13px */
-.treeview-menu,
-.treeview-menu > li > a,
-.treeview-menu li a,
-.treeview-menu a,
-.treeview-menu span,
-.sidebar-menu .treeview-menu > li > a,
-.onegov-general-sidebar .treeview-menu > li > a,
-.dropdown-menu,
-.dropdown-menu > li > a,
-.dropdown-menu .dropdown-item,
-.submenu,
-.sub-menu {
-  font-size: 13px !important;
-}
-
-/* Earlier stylesheets set other families on these; keep the 1Gov font on them */
-h1, h2, h3, h4, h5, h6,
-.h1, .h2, .h3, .h4, .h5, .h6,
-.box-title,
-.box-controls li > a.btn {
-  font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-/* ApexCharts writes inline font-family styles, so these need !important */
-.apexcharts-text,
-.apexcharts-legend-text {
-  font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-}
-
 .theme-primary .text-success,
 .text-success {
   color: var(--color-positive);
@@ -193,12 +101,12 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active > a.nav-link {
 }
 
 body.dark-skin .tabs-wrapper > ul.nav-underline > li.active > a.nav-link {
-  color: #34d399 !important;
-  border-bottom-color: #34d399 !important;
+  color: var(--og-primary-text) !important;
+  border-bottom-color: var(--og-primary-text) !important;
 }
 
 body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
-  border-bottom-color: #34d399;
+  border-bottom-color: var(--og-primary-text);
 }
 
 #global_conf .tab-content .tab-pane h3 {
@@ -261,9 +169,6 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   margin-bottom: 16px;
 }
 
-.forma-quick-search-form.filterBar.quick_search_form.navbar.nav {
-    background-color: var(--color-primary) !important;
-}
 
 .box-title {
   border-bottom: 1px solid var(--color-primary)
@@ -297,7 +202,7 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 
 .onegov-error-card {
   background: var(--color-white);
-  border-radius: 8px;
+  border-radius: var(--og-radius);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   border: 1px solid var(--color-ui-grey);
   width: 100%;
@@ -324,13 +229,13 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   width: 80px;
   height: 80px;
   margin: 0 auto 24px;
-  /*background: rgba(0, 109, 67, 0.08); !* var(--color-primary) with opacity *!*/
+  /*background: color-mix(in srgb, var(--og-primary) 8%, transparent); !* var(--color-primary) with opacity *!*/
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--color-primary);
-  box-shadow: 0 0 0 8px rgba(0, 109, 67, 0.03);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--og-primary) 3%, transparent);
 }
 
 .onegov-error-icon-box i {
@@ -357,7 +262,7 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 .onegov-error-details {
   background: var(--color-ui-riverstone);
   border-left: 3px solid var(--color-negative);
-  border-radius: 6px;
+  border-radius: var(--og-radius-md);
   padding: 16px;
   text-align: left;
   margin-bottom: 30px;
@@ -367,7 +272,7 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 .onegov-error-details-label {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--color-wolf-grey);
   margin-bottom: 4px;
   letter-spacing: 0.5px;
@@ -389,12 +294,12 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   font-size: 15px;
   font-weight: 600;
   padding: 14px 28px;
-  border-radius: 8px;
+  border-radius: var(--og-radius);
   text-decoration: none;
   transition: all 0.2s ease-in-out;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 109, 67, 0.2);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--og-primary) 20%, transparent);
   width: 100%;
   box-sizing: border-box;
 }
@@ -402,7 +307,7 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 .onegov-error-btn:hover {
   background-color: var(--color-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 109, 67, 0.3);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--og-primary) 30%, transparent);
 }
 
 .onegov-error-btn:active {
@@ -459,12 +364,16 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   transform: scale(1.05);
 }
 
+/* 1Gov apps menu, measured from Gov ECMS / Gov InMail: 270px popover, two
+   columns of bare app icons (45px boxes, the image cropped at 160% because the
+   artwork carries its own padding), then a hairline and an outlined
+   Gov Workspace button. */
 .onegov-app-switcher-menu {
-  width: 288px !important; /* beats AdminLTE's .main-header .navbar-nav > li.dropdown > .dropdown-menu { width: auto } */
-  padding: 10px;
+  width: 18rem !important; /* 270px; beats AdminLTE's .main-header .navbar-nav > li.dropdown > .dropdown-menu { width: auto } */
+  padding: 0.625rem;
   border: 0 !important;
-  border-radius: 8px;
-  background: var(--color-white);
+  border-radius: var(--og-radius);
+  background: var(--og-popover);
   transform-origin: top right;
   left: auto !important;
   right: 0 !important;
@@ -473,19 +382,19 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 
 /* Beats .theme-primary.light-skin .main-header .dropdown-menu (border + shadow) */
 .theme-primary.light-skin .main-header .dropdown-menu.onegov-app-switcher-menu {
-  border: 0 !important;
-  box-shadow: 0 0 0 1px rgba(50, 51, 56, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid var(--og-border-subtle) !important;
+  box-shadow: var(--og-shadow-popover) !important;
 }
 
 .dropdown-menu.onegov-app-switcher-menu {
-  padding: 10px !important;
-  font-size: 14px !important;
+  padding: 0.625rem !important;
+  font-size: var(--og-text-sm) !important;
 }
 
 .onegov-apps-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .onegov-app-item {
@@ -493,87 +402,114 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--og-radius);
   text-align: center;
   text-decoration: none !important;
-  color: var(--color-dark) !important;
-  transition: transform 0.2s ease, background-color 0.2s ease;
-  padding: 0;
-  border-radius: 8px;
+  color: var(--og-foreground) !important;
 }
 
-.onegov-app-item:hover {
-  /* transform: translateY(-2px);
-  background-color: var(--color-ui-riverstone); */
+.onegov-app-item:focus-visible,
+.onegov-admin-btn:focus-visible {
+  outline: 2px solid var(--og-ring);
+  outline-offset: 2px;
 }
 
 .onegov-app-logo-box {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  overflow: hidden;
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 109, 67, 0.1); /* var(--color-primary) at 10% */
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--og-radius-xl);
+  overflow: hidden;
+  background: transparent;
 }
 
 .onegov-app-logo {
-  width: 40px;
-  height: 40px;
+  flex: 0 0 auto;
+  width: 160%;
+  height: 160%;
+  max-width: none;
   object-fit: contain;
-  transform: scale(1.25);
+}
+
+/* Gov Calendar: no artwork, a calendar icon on a green tile */
+.onegov-app-logo-box--icon {
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+.onegov-app-logo-box--icon svg {
+  width: 1.875rem;
+  height: 1.875rem;
 }
 
 .onegov-app-name {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  color: var(--color-dark);
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--og-muted-foreground);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.onegov-app-item:hover .onegov-app-name {
+  color: var(--og-foreground);
 }
 
 .onegov-app-switcher-divider {
-  height: 1px;
-  background-color: var(--color-ui-grey);
-  margin: 0;
-}
-
-.onegov-admin-btn-wrapper {
   grid-column: 1 / -1;
-  display: grid;
-  gap: 16px;
+  height: 1px;
+  margin: 0;
+  background-color: var(--og-border);
 }
 
 .onegov-admin-btn {
+  grid-column: 1 / -1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  border: 1px solid var(--color-primary);
-  color: var(--color-white) !important;
-  background-color: var(--color-primary);
-  height: 36px;
-  padding: 0 10px;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: 8px;
-  text-decoration: none !important;
-  transition: all 0.2s ease;
+  gap: 0.375rem;
   width: 100%;
-  text-align: center;
-  box-sizing: border-box;
-}
-
-.onegov-admin-btn .onegov-admin-icon {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  background: transparent;
+  color: var(--og-foreground) !important;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  text-decoration: none !important;
+  transition: background-color 0.15s ease;
 }
 
 .onegov-admin-btn:hover {
-  background-color: var(--color-primary-dark, #006d43);
-  color: var(--color-white) !important;
-  box-shadow: 0 4px 12px rgba(0, 109, 67, 0.15);
+  background: var(--og-accent);
+  color: var(--og-foreground) !important;
+}
+
+.onegov-admin-btn__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  overflow: hidden;
+}
+
+.onegov-admin-btn__icon img {
+  flex: 0 0 auto;
+  width: 160%;
+  height: 160%;
+  max-width: none;
+  object-fit: contain;
 }
 
 /*----- 1Gov LMS/Admin Shell: Header + Sidebar -----*/
@@ -589,7 +525,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header {
   min-height: var(--onegov-header-height);
   height: var(--onegov-header-height);
-  background: var(--color-white) !important;
+  background: var(--og-background) !important;
   border-bottom: 1px solid var(--color-ui-grey);
   border-right: 1px solid var(--color-ui-grey);
   /*box-shadow: 0 2px 12px rgba(31, 41, 55, 0.06);*/
@@ -604,7 +540,7 @@ body.theme-primary.light-skin.fixed .wrapper {
   height: var(--onegov-header-height);
   flex: 1 1 auto;
   margin-left: 0 !important;
-  background: var(--color-white) !important;
+  background: var(--og-background) !important;
   padding: 0 18px 0 24px;
   padding: 0px;
 }
@@ -665,7 +601,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 }
 
 .theme-primary.light-skin .main-header .push-btn {
-  border-radius: 8px;
+  border-radius: var(--og-radius);
   color: var(--color-primary) !important;
 }
 
@@ -719,15 +655,15 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .main-header .btn-group > a:hover,
 .theme-primary.light-skin .main-header .btn-group > a:focus,
 .theme-primary.light-skin .main-header .btn-group > a:active {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
-  max-width: 32px !important;
-  max-height: 32px !important;
+  width: var(--og-control-h) !important;
+  height: var(--og-control-h) !important;
+  min-width: var(--og-control-h) !important;
+  min-height: var(--og-control-h) !important;
+  max-width: var(--og-control-h) !important;
+  max-height: var(--og-control-h) !important;
   padding: 0 !important;
   margin: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--og-radius) !important;
   border: 1px solid var(--color-ui-grey) !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -761,7 +697,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .onegov-header-toggle i,
 .theme-primary.light-skin .onegov-header-toggle svg:not(.network-menu svg) {
-  color: #212529 !important;
+  color: var(--og-foreground) !important;
   transition: color 0.2s ease-in-out;
 }
 
@@ -771,7 +707,7 @@ body.theme-primary.light-skin.fixed .wrapper {
 .theme-primary.light-skin .onegov-header-toggle.show svg:not(.network-menu svg),
 .theme-primary.light-skin .onegov-header-toggle.open i,
 .theme-primary.light-skin .onegov-header-toggle.open svg:not(.network-menu svg) {
-  color: #212529 !important;
+  color: var(--og-foreground) !important;
 }
 
 
@@ -806,12 +742,12 @@ body.theme-primary.light-skin.fixed .wrapper {
   width: auto !important;
   min-width: 0 !important;
   max-width: 260px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
+  height: var(--og-control-h) !important;
+  min-height: var(--og-control-h) !important;
+  max-height: var(--og-control-h) !important;
   padding: 0 4px !important;
   margin: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--og-radius) !important;
   border: 1px solid var(--color-ui-grey) !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -915,9 +851,9 @@ body.theme-primary.light-skin.fixed .wrapper {
   min-width: 0 !important;
   /* .main-header-toggle (style_override.css:4504) clamps this to a 32px square */
   max-width: none !important;
-  height: 32px !important;
+  height: var(--og-control-h) !important;
   padding: 0 8px !important;
-  border-radius: 8px !important;
+  border-radius: var(--og-radius) !important;
   border: 1px solid var(--color-ui-grey) !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -979,7 +915,7 @@ body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-t
 
 .theme-primary.light-skin .main-header .dropdown-menu {
   border: 1px solid var(--color-ui-grey) !important;
-  border-radius: 8px !important;
+  border-radius: var(--og-radius) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
 }
 
@@ -1050,27 +986,15 @@ body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-t
   align-items: center;
   background: transparent !important;
   letter-spacing: 0;
-  text-transform: uppercase !important;
+  text-transform: none !important;
   opacity: 1 !important;
 }
 
-.theme-primary.light-skin .sidebar-menu > li:not(.header) {
-  margin: 0px 12px !important;
-  padding: 0 !important;
-}
-
+/* Item sizes for both themes: "Sidebar navigation" in 1gov/css/1gov-layout.css */
 .theme-primary.light-skin .sidebar-menu > li > a,
 .theme-primary.light-skin .treeview-menu > li > a {
-  min-height: 38px;
-  padding: 0 5px !important;
-  display: flex !important;
-  align-items: center;
-  gap: 10px;
-  /* color: var(--color-white) !important; */
   background: transparent !important;
   border: 0 !important;
-  border-radius: 6px !important;
-  line-height: 1.35;
   white-space: normal;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
@@ -1082,10 +1006,8 @@ body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-t
 }
 
 .theme-primary.light-skin .treeview-menu > li > a {
-  min-height: 42px;
-  color: var(--color-dark) !important;
-  opacity: 0.7 !important;
-  border-radius: 0 !important;
+  color: var(--og-sidebar-foreground) !important;
+  opacity: 1 !important;
   background: transparent !important;
 }
 
@@ -1113,7 +1035,7 @@ html body.theme-primary.dark-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
 }
 
 html body .sidebar-menu > li > a:hover {
-  background: rgba(0, 0, 0, 0.04) !important;
+  background: var(--og-sidebar-accent) !important;
 }
 
 html body .treeview-menu > li > a:hover {
@@ -1125,9 +1047,9 @@ html body .treeview-menu > li > a:hover {
 .theme-primary.light-skin .treeview-menu > li.active:not(.treeview) > a {
   background-color: var(--color-primary-color-light) !important;
   color: var(--color-primary) !important;
-  border-radius: 8px !important;
+  border-radius: var(--og-radius-md) !important;
   opacity: 1 !important;
-  font-weight: 600 !important;
+  font-weight: var(--og-weight-normal) !important;
 }
 
 /* Ensure all active submenu elements (including nested parents) have green text */
@@ -1147,7 +1069,7 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
 .theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--color-primary-color-light) !important;
   color: var(--color-primary) !important;
-  border-radius: 6px !important;
+  border-radius: var(--og-radius-md) !important;
   position: relative;
 }
 
@@ -1278,7 +1200,7 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
 .theme-primary.light-skin .content-wrapper {
   min-height: calc(100vh - var(--onegov-header-height)) !important;
   padding-top: var(--onegov-header-height) !important;
-  background: var(--color-ui-riverstone) !important;
+  background: var(--og-background) !important;
 }
 
 @media (min-width: 992px) {
@@ -1400,7 +1322,7 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
     color: var(--color-primary) !important;
     width: 40px !important;
     height: 40px !important;
-    border-radius: 8px !important;
+    border-radius: var(--og-radius) !important;
     margin: 0 auto !important;
   }
 
@@ -1423,9 +1345,9 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
   color: var(--color-wolf-grey) !important;
   font-family: "Inter", "Inter Fallback" !important;
   font-weight: 500 !important;
-  height: 32px !important;
+  height: var(--og-control-h) !important;
   padding: 4px 8px !important;
-  border-radius: 6px !important;
+  border-radius: var(--og-radius-md) !important;
   outline: none !important;
   cursor: pointer !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
@@ -1435,7 +1357,7 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
 .theme-primary.light-skin .main-header .gtel select.goog-te-combo:hover,
 .theme-primary.light-skin .main-header .gtel select.goog-te-combo:focus {
   border-color: var(--color-primary) !important;
-  box-shadow: 0 0 0 2px rgba(0, 109, 67, 0.15) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--og-primary) 15%, transparent) !important;
 }
 
 @media (max-width: 1199px) {
@@ -1451,39 +1373,6 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
   to {
     opacity: 1;
   }
-}
-
-/* Merging content-header with the main page card/box */
-.theme-primary.light-skin .content-header {
-  background: var(--color-white) !important;
-  margin-bottom: 24px !important;
-  padding: 16px 20px !important;
-  border-radius: 10px !important;
-  box-shadow: 0 0 30px 0 rgba(82, 63, 105, 0.05) !important;
-}
-
-@media (min-width: 768px) {
-  .theme-primary.light-skin .content-header {
-    padding: 24px 30px !important;
-  }
-}
-
-.theme-primary.light-skin .content-header + .box,
-.theme-primary.light-skin .content-header + .std_block.box,
-.theme-primary.light-skin .content-header + .card {
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: 0 !important;
-  margin-top: 0 !important;
-  box-shadow: 0 10px 30px 0 rgba(82, 63, 105, 0.05) !important;
-  border-top: none !important;
-}
-
-.theme-primary.light-skin .content-header:has(+ .box),
-.theme-primary.light-skin .content-header:has(+ .std_block.box),
-.theme-primary.light-skin .content-header:has(+ .card) {
-  margin-bottom: 0 !important;
-  border-radius: 10px 10px 0 0 !important;
-  border-bottom: 1px solid var(--color-ui-riverstone) !important;
 }
 
 @media (max-width: 991px) {
@@ -1573,7 +1462,6 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
   .theme-primary.light-skin .main-sidebar .sidebar {
     height: calc(100% - 70px) !important;
     min-height: calc(100% - 70px) !important;
-    padding: 10px !important;
   }
 
   /* Reset collapsed sidebar inner elements on mobile/tablet so drawer is always full layout */
@@ -1810,7 +1698,7 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
 
 #div_course > #container {
   padding: 10px;
-  border-radius: 8px;
+  border-radius: var(--og-radius);
 }
 
 .row.course-box__last-visited-container {
@@ -1820,7 +1708,7 @@ html body.theme-primary.light-skin .sidebar-menu > li.active > a:active {
 .mycourses-list.catalog_courselist {
   background: var(--color-white);
   padding: 20px 10px;
-  border-radius: 8px;
+  border-radius: var(--og-radius);
 }
 
 html body .sidebar-menu > li.active > a > span,
@@ -1839,11 +1727,6 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
   }
   .row > #div_course.col-sm-9 {
     width: 66.66666667% !important;
-  }
-
-  /* Prevent vertical single-letter wrapping on the catalog category tree */
-  #treeview1 .list-group-item {
-    padding: 10px 12px !important;
   }
 
   /* Adjust certificates table to avoid compression overflows */
@@ -1865,7 +1748,7 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
   background-color: #ffffff !important;
   background: #ffffff !important;
   color: #000000 !important;
-  border: 1px solid #d1d5db !important;
+  border: 1px solid var(--og-border) !important;
   border-radius: 20px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
   font-family: "Inter", "Inter Fallback", sans-serif !important;
@@ -1888,10 +1771,10 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
 .enjoyhint_prev_btn:hover,
 .enjoyhint_close_btn:hover,
 .enjoyhint_btn:hover {
-  background-color: #f3f4f6 !important;
-  background: #f3f4f6 !important;
+  background-color: var(--og-muted) !important;
+  background: var(--og-muted) !important;
   color: #000000 !important;
-  border-color: #9ca3af !important;
+  border-color: var(--og-muted-foreground) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
 }
 
@@ -1900,15 +1783,15 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
 .enjoyhint_prev_btn:active,
 .enjoyhint_close_btn:active,
 .enjoyhint_btn:active {
-  background-color: #e5e7eb !important;
-  background: #e5e7eb !important;
+  background-color: var(--og-border) !important;
+  background: var(--og-border) !important;
   color: #000000 !important;
 }
 
 .enjoyhint_close_btn {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
+  width: var(--og-control-h) !important;
+  height: var(--og-control-h) !important;
+  min-width: var(--og-control-h) !important;
   padding: 0 !important;
   border-radius: 50% !important;
   position: absolute !important;
@@ -1975,7 +1858,7 @@ html body.theme-violet.light-skin.sidebar-mini.sidebar-collapse .sidebar-menu > 
   right: 0;
   left: var(--onegov-sidebar-width) !important;
   height: var(--onegov-header-height) !important;
-  background-color: var(--color-white) !important;
+  background-color: var(--og-background) !important;
   border-bottom: 1px solid var(--onegov-border-color) !important;
   border-right: none !important;
   z-index: 999;
@@ -2097,18 +1980,18 @@ body.sidebar-collapse {
   border-bottom: 1px solid var(--onegov-border-color);
 }
 .onegov-apps-toggle-box .push-btn {
-  color: #333 !important;
+  color: var(--og-secondary-foreground) !important;
   background: transparent !important;
   border: none !important;
   font-size: 20px !important;
   cursor: pointer;
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
+  width: var(--og-control-h) !important;
+  height: var(--og-control-h) !important;
+  min-width: var(--og-control-h) !important;
+  min-height: var(--og-control-h) !important;
   margin: 0 !important;
   padding: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--og-radius) !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -2116,7 +1999,7 @@ body.sidebar-collapse {
 .onegov-apps-toggle-box .push-btn > svg {
   width: 16px;
   height: 16px;
-  color: #333 !important;
+  color: var(--og-secondary-foreground) !important;
   flex: 0 0 auto;
 }
 .onegov-apps-toggle-box .push-btn:hover {
@@ -2126,7 +2009,7 @@ body.sidebar-collapse {
   color: var(--color-primary) !important;
 }
 .onegov-apps-toggle-box .push-btn span.icon-Align-left span::before {
-  color: #333 !important;
+  color: var(--og-secondary-foreground) !important;
 }
 
 /* Column 1: Gov Apps Sidebar */
@@ -2161,7 +2044,7 @@ body.sidebar-collapse {
   width: 100%;
   gap: 8px;
   overflow: hidden;
-  color: #555 !important;
+  color: var(--og-secondary-foreground) !important;
   text-decoration: none !important;
   transition: color 0.2s ease;
 }
@@ -2172,14 +2055,15 @@ body.sidebar-collapse {
 }
 
 .onegov-apps-sidebar-icon-box {
-  width: 44px;
-  height: 44px;
+  flex: 0 0 auto;
+  width: 2.75rem; /* 41px, as in the Gov ECMS rail */
+  height: 2.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 12px;
   overflow: hidden;
-  /*background: rgba(0, 109, 67, 0.1); !* var(--color-primary) at 10% *!*/
+  /*background: color-mix(in srgb, var(--og-primary) 10%, transparent); !* var(--color-primary) at 10% *!*/
   transition: transform 0.2s ease;
 }
 
@@ -2187,7 +2071,7 @@ body.sidebar-collapse {
 /*.onegov-apps-sidebar-icon-box.shield-box {*/
 /*    width: 24px;*/
 /*    height: 24px;*/
-/*    border-radius: 6px;*/
+/*    border-radius: var(--og-radius-md);*/
 /*}*/
 /*.onegov-apps-sidebar-icon-box.shield-box svg {*/
 /*    width: 15px;*/
@@ -2208,10 +2092,33 @@ body.sidebar-collapse {
 }
 
 .onegov-apps-sidebar-logo {
-  width: 48px;
-  height: 48px;
+  flex: 0 0 auto;
+  width: 160%;
+  height: 160%;
+  max-width: none;
   object-fit: contain;
-  transform: scale(1.5);
+}
+
+/* Gov Calendar: no artwork, a calendar icon on a green tile */
+.onegov-apps-sidebar-icon-box--icon {
+  background: var(--og-primary-soft);
+  color: var(--og-primary-text);
+}
+
+.onegov-apps-sidebar-icon-box--icon svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* Gov Workspace: its artwork on a grey tile (ECMS rail) */
+.onegov-apps-sidebar-icon-box.onegov-workspace-box {
+  border-radius: var(--og-radius-md);
+  background: var(--og-muted);
+}
+
+.onegov-workspace-box .onegov-apps-sidebar-logo {
+  width: 136%;
+  height: 136%;
 }
 
 .onegov-apps-sidebar-name {
@@ -2220,11 +2127,16 @@ body.sidebar-collapse {
   -webkit-line-clamp: 2;
   overflow: hidden;
   max-width: 100%;
-  font-size: 0.7rem;
+  color: var(--og-muted-foreground);
+  font-size: 0.8rem; /* 12px */
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
   overflow-wrap: break-word;
+}
+
+.onegov-apps-sidebar-item:hover .onegov-apps-sidebar-name {
+  color: var(--og-foreground);
 }
 
 .onegov-apps-sidebar-top-group {
@@ -2272,7 +2184,7 @@ body.sidebar-collapse {
 
 .onegov-apps-sidebar-footer .onegov-apps-sidebar-icon-box i {
   font-size: 18px;
-  color: #555;
+  color: var(--og-secondary-foreground);
 }
 .onegov-apps-sidebar-footer .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box i {
   color: white;
@@ -2374,7 +2286,7 @@ html body .sidebar-menu > li.active:not(.treeview) {
 
   body.sidebar-collapse.theme-primary.light-skin .main-sidebar .sidebar-menu > li.active:not(.treeview) > a {
     background-color: var(--color-primary-color-light) !important;
-    border-radius: 6px !important;
+    border-radius: var(--og-radius-md) !important;
   }
 }
 
@@ -2618,7 +2530,7 @@ html body .sidebar-menu > li.active:not(.treeview) {
     align-items: center !important;
   }
   .onegov-header-logo-box .main_logo {
-    max-height: 32px !important;
+    max-height: var(--og-control-h) !important;
     width: auto !important;
     object-fit: contain !important;
   }
@@ -2681,7 +2593,7 @@ html, body.fixed, body.fixed .wrapper, body.fixed .content-wrapper {
   max-width: 260px !important;
   height: 36px !important;
   padding: 0 4px !important;
-  border-radius: 8px !important;
+  border-radius: var(--og-radius) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   background: rgba(255, 255, 255, 0.05) !important;
   box-shadow: none !important;
@@ -2768,32 +2680,24 @@ html, body.fixed, body.fixed .wrapper, body.fixed .content-wrapper {
 
 /* 1Gov LMS Menu Sidebar & Dark Mode */
 .theme-primary.dark-skin .onegov-lms-menu-sidebar {
-  background-color: #171b1e !important;
+  background-color: var(--og-sidebar) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
+/* Dark mode changes colours only; the sidebar's sizes are set once for both
+   themes (see the "Sidebar navigation" section in 1gov/css/1gov-layout.css). */
 .theme-primary.dark-skin .sidebar-menu li.header {
-  color: #9ca3af !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.05em !important;
-  text-transform: uppercase !important;
-  padding: 16px 16px 6px 16px !important;
-}
-
-.theme-primary.dark-skin .sidebar-menu > li:not(.header) {
-  margin: 2px 12px !important;
+  color: var(--og-muted-foreground) !important;
 }
 
 .theme-primary.dark-skin .sidebar-menu > li > a {
-  color: #d1d5db !important;
-  border-radius: 8px !important;
+  color: var(--og-border) !important;
 }
 
 .theme-primary.dark-skin .sidebar-menu > li > a i,
 .theme-primary.dark-skin .sidebar-menu > li > a svg {
-  color: #9ca3af !important;
-  stroke: #9ca3af !important;
+  color: var(--og-muted-foreground) !important;
+  stroke: var(--og-muted-foreground) !important;
 }
 
 .theme-primary.dark-skin .sidebar-menu > li:hover > a {
@@ -2816,32 +2720,32 @@ html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) {
 
 .theme-primary.dark-skin .sidebar-menu > li.active:not(.treeview) > a,
 html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a {
-  background-color: rgba(16, 185, 129, 0.15) !important;
-  color: #34d399 !important;
-  border-radius: 6px !important;
+  background-color: var(--og-primary-soft) !important;
+  color: var(--og-primary-text) !important;
+  border-radius: var(--og-radius-md) !important;
 }
 
 .theme-primary.dark-skin .sidebar-menu > li.active > a i,
 .theme-primary.dark-skin .sidebar-menu > li.active > a svg,
 html[data-theme="dark"] .sidebar-menu > li.active > a i,
 html[data-theme="dark"] .sidebar-menu > li.active > a svg {
-  color: #34d399 !important;
-  stroke: #34d399 !important;
+  color: var(--og-primary-text) !important;
+  stroke: var(--og-primary-text) !important;
 }
 
 .theme-primary.dark-skin .treeview-menu > li.active > a,
 html[data-theme="dark"] .treeview-menu > li.active > a {
-  background-color: rgba(16, 185, 129, 0.15) !important;
-  color: #34d399 !important;
-  border-radius: 6px !important;
+  background-color: var(--og-primary-soft) !important;
+  color: var(--og-primary-text) !important;
+  border-radius: var(--og-radius-md) !important;
 }
 
 .theme-primary.dark-skin .treeview-menu > li.active > a i,
 .theme-primary.dark-skin .treeview-menu > li.active > a svg,
 html[data-theme="dark"] .treeview-menu > li.active > a i,
 html[data-theme="dark"] .treeview-menu > li.active > a svg {
-  color: #34d399 !important;
-  stroke: #34d399 !important;
+  color: var(--og-primary-text) !important;
+  stroke: var(--og-primary-text) !important;
 }
 
 /* 1Gov Sidebar Logout item */
@@ -2852,8 +2756,8 @@ html[data-theme="dark"] .treeview-menu > li.active > a svg {
 .sidebar-menu li a .text-danger,
 .sidebar-menu li a i.text-danger,
 .sidebar-menu li a svg.text-danger {
-  color: #ef4444 !important;
-  stroke: #ef4444 !important;
+  color: var(--og-destructive) !important;
+  stroke: var(--og-destructive) !important;
 }
 
 .sidebar-menu li.onegov-logout-item a:hover {
@@ -2868,7 +2772,7 @@ html[data-theme="dark"] .treeview-menu > li.active > a svg {
   color: #000000 !important;
   padding: 16px 20px !important;
   border-radius: 12px !important;
-  border: 1px solid #d1d5db !important;
+  border: 1px solid var(--og-border) !important;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18) !important;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   font-size: 14px !important;
@@ -2901,8 +2805,8 @@ html[data-theme="dark"] .onegov-sidebar-divider {
 body.dark-skin .onegov-apps-toggle-box .push-btn svg,
 body.dark-skin .onegov-apps-toggle-box .push-btn i,
 body.dark-skin .onegov-apps-toggle-box .push-btn span {
-  color: #d4d4d4 !important;
-  stroke: #d4d4d4 !important;
+  color: var(--og-border) !important;
+  stroke: var(--og-border) !important;
 }
 
 body.dark-skin .onegov-apps-sidebar-name,
@@ -2924,7 +2828,7 @@ html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-na
   height: 28px !important;
   min-width: 28px !important;
   min-height: 28px !important;
-  border-radius: 6px !important;
+  border-radius: var(--og-radius-md) !important;
   color: #ffffff !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -2966,7 +2870,7 @@ html[data-theme="dark"] .enjoyhint-active-element {
   outline: 2px solid #ffffff !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 16px rgba(16, 185, 129, 0.8) !important;
-  border-radius: 6px;
+  border-radius: var(--og-radius-md);
 }
 
 /* 1Gov Mobile/Tablet Header & Sidebar Trigger */
@@ -2977,7 +2881,7 @@ html[data-theme="dark"] .enjoyhint-active-element {
   min-width: 28px !important;
   min-height: 28px !important;
   padding: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--og-radius-md) !important;
   border: 1px solid transparent !important;
   background: transparent !important;
   display: inline-flex !important;
@@ -3031,7 +2935,7 @@ html[data-theme="dark"] .enjoyhint-active-element {
 /* Dark Mode Overrides for 1Gov Mobile Header and Sidebar */
 body.dark-skin .onegov-main-header,
 html[data-theme="dark"] .onegov-main-header {
-  background-color: #171b1e !important;
+  background-color: var(--og-sidebar) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
@@ -3144,7 +3048,7 @@ html[data-theme="dark"] .onegov-sidebar-mobile-footer {
 #logout.text-danger:hover,
 #logout.text-danger:focus,
 #logout.text-danger:active {
-  color: #ef4444 !important;
+  color: var(--og-destructive) !important;
 }
 
 .onegov-logout-item a i,
@@ -3154,8 +3058,8 @@ html[data-theme="dark"] .onegov-sidebar-mobile-footer {
 .dropdown-menu .dropdown-item.text-danger svg,
 #logout.text-danger i,
 #logout.text-danger svg {
-  color: #ef4444 !important;
-  stroke: #ef4444 !important;
+  color: var(--og-destructive) !important;
+  stroke: var(--og-destructive) !important;
 }
 
 .onegov-logout-item a:hover,
@@ -3178,7 +3082,7 @@ html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger,
 html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger:hover,
 html[data-theme="dark"] #logout.text-danger,
 html[data-theme="dark"] #logout.text-danger:hover {
-  color: #ef4444 !important;
+  color: var(--og-destructive) !important;
 }
 
 body.dark-skin .onegov-logout-item a i,
@@ -3195,8 +3099,8 @@ html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger i,
 html[data-theme="dark"] .dropdown-menu .dropdown-item.text-danger svg,
 html[data-theme="dark"] #logout.text-danger i,
 html[data-theme="dark"] #logout.text-danger svg {
-  color: #ef4444 !important;
-  stroke: #ef4444 !important;
+  color: var(--og-destructive) !important;
+  stroke: var(--og-destructive) !important;
 }
 
 body.dark-skin .onegov-logout-item a:hover,
@@ -3214,7 +3118,7 @@ body.sidebar-open .sidebar-menu .treeview-menu,
 .onegov-general-sidebar .sidebar-menu .treeview-menu {
   margin: 4px 0 6px 17px !important;
   padding: 2px 0 2px 10px !important;
-  border-left: 1px solid var(--theme-border, #e5e7eb) !important;
+  border-left: 1px solid var(--theme-border, var(--og-border)) !important;
   background: transparent !important;
   list-style: none !important;
 }
@@ -3262,46 +3166,23 @@ html[data-theme="light"] {
    1Gov App Switcher Dropdown Header & Dark Mode Support
    ========================================================================== */
 .onegov-app-switcher-header {
-  margin-bottom: 18px; /* gap 10px + space-y-2 8px */
+  margin-bottom: 0.5rem;
 }
 
 .onegov-app-switcher-title {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  color: var(--color-dark, #1f2937);
   display: block;
+  color: var(--og-foreground);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  line-height: 1.25rem;
 }
 
+/* dark mode: the --og-* tokens flip with the theme; only the popover frame
+   needs answering the shared dark dropdown rules */
 body.dark-skin .onegov-app-switcher-menu,
 html[data-theme="dark"] .onegov-app-switcher-menu {
-  background-color: #1f2428 !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4) !important;
-}
-
-body.dark-skin .onegov-app-switcher-header,
-html[data-theme="dark"] .onegov-app-switcher-header {
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-body.dark-skin .onegov-app-switcher-title,
-html[data-theme="dark"] .onegov-app-switcher-title,
-body.dark-skin .onegov-app-name,
-html[data-theme="dark"] .onegov-app-name,
-body.dark-skin .onegov-app-item,
-html[data-theme="dark"] .onegov-app-item {
-  color: #f3f4f6 !important;
-}
-
-body.dark-skin .onegov-app-item:hover,
-html[data-theme="dark"] .onegov-app-item:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-body.dark-skin .onegov-app-switcher-divider,
-html[data-theme="dark"] .onegov-app-switcher-divider {
-  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: var(--og-border) !important;
+  background-color: var(--og-popover) !important;
 }
 
 /* ==========================================================================
@@ -3322,16 +3203,16 @@ body.theme-primary.light-skin .main-header .user-menu > a.main-header-toggle {
   width: auto !important;
   min-width: 46px !important;
   max-width: none !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
+  height: var(--og-control-h) !important;
+  min-height: var(--og-control-h) !important;
+  max-height: var(--og-control-h) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
   padding: 0 6px 0 4px !important;
   overflow: visible !important;
-  border-radius: 8px !important;
+  border-radius: var(--og-radius) !important;
   box-sizing: border-box !important;
 }
 
@@ -3368,8 +3249,8 @@ body.dark-skin .user-menu > a.dropdown-toggle > i.dropdown-arrow,
 body.dark-skin .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
 body.dark-skin .user-menu > a.main-header-toggle > i.dropdown-arrow,
 body.dark-skin .user-menu > a.main-header-toggle > svg.dropdown-arrow {
-  color: #9ca3af !important;
-  stroke: #9ca3af !important;
+  color: var(--og-muted-foreground) !important;
+  stroke: var(--og-muted-foreground) !important;
 }
 
 body.dark-skin .user-menu > a.dropdown-toggle:hover > i.dropdown-arrow,
@@ -3407,18 +3288,18 @@ body.dark-skin .user-menu > a.main-header-toggle:hover > svg.dropdown-arrow {
     padding: 6px !important;
     align-items: center !important;
     justify-content: center !important;
-    color: var(--color-wolf-grey, #6b7280) !important;
-    border-radius: 6px !important;
+    color: var(--color-wolf-grey, var(--og-muted-foreground)) !important;
+    border-radius: var(--og-radius-md) !important;
   }
 
   .onegov-sidebar-logo-box .sidebar-close-btn:hover {
-    color: var(--color-primary, #008751) !important;
+    color: var(--color-primary, var(--og-primary)) !important;
     background-color: rgba(0, 0, 0, 0.05) !important;
   }
 
   body.dark-skin .onegov-sidebar-logo-box .sidebar-close-btn,
   html[data-theme="dark"] .onegov-sidebar-logo-box .sidebar-close-btn {
-    color: #9ca3af !important;
+    color: var(--og-muted-foreground) !important;
   }
 
   body.dark-skin .onegov-sidebar-logo-box .sidebar-close-btn:hover,
@@ -3499,11 +3380,8 @@ body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu > li {
 .onegov-lms-menu-sidebar .sidebar-menu li.header,
 body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu li.header {
   display: block !important;
-  padding: 12px 16px 6px 16px !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  color: #6b7280 !important;
-  text-transform: uppercase !important;
+  color: color-mix(in srgb, var(--og-sidebar-foreground) 70%, transparent) !important;
+  text-transform: none !important;
 }
 
 /* AdminLTE's .sidebar-mini.sidebar-collapse rule (templates/modern style.css, min-width 768px) zeroes section
@@ -3525,9 +3403,7 @@ body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu > li > a {
   width: 100% !important;
   min-width: 0 !important;
   height: auto !important;
-  padding: 8px 16px !important;
-  color: #374151 !important;
-  font-size: 13px !important;
+  color: var(--og-sidebar-foreground) !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
@@ -3539,8 +3415,7 @@ body.sidebar-collapse.theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar
   display: inline-flex !important;
   visibility: visible !important;
   opacity: 1 !important;
-  color: #374151 !important;
-  margin-left: 8px !important;
+  color: var(--og-sidebar-foreground) !important;
 }
 
 .light-skin .onegov-lms-menu-sidebar .sidebar-menu > li > a > i,
@@ -3552,7 +3427,7 @@ body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu > li > a > svg {
   display: inline-flex !important;
   visibility: visible !important;
   opacity: 1 !important;
-  color: #4b5563 !important;
+  color: var(--og-sidebar-foreground) !important;
   flex: 0 0 auto !important;
 }
 
@@ -3568,7 +3443,7 @@ body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu .pull-right-contain
 .theme-primary.light-skin .onegov-lms-menu-sidebar .treeview-menu > li > a {
   display: flex !important;
   align-items: center !important;
-  color: #4b5563 !important;
+  color: var(--og-muted-foreground) !important;
   padding: 6px 12px !important;
 }
 
@@ -3577,7 +3452,7 @@ body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu .pull-right-contain
   display: inline-flex !important;
   visibility: visible !important;
   opacity: 1 !important;
-  color: #4b5563 !important;
+  color: var(--og-muted-foreground) !important;
 }
 
 /* ==========================================================================
@@ -3628,8 +3503,8 @@ body.dark-skin.theme-primary .main-header .user-menu > a.dropdown-toggle > i.dro
 /* Dark mode user caret colors */
 body.dark-skin .main-header .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
 html[data-theme="dark"] .main-header .user-menu > a.dropdown-toggle > svg.dropdown-arrow {
-  color: #9ca3af !important;
-  stroke: #9ca3af !important;
+  color: var(--og-muted-foreground) !important;
+  stroke: var(--og-muted-foreground) !important;
 }
 
 body.dark-skin .main-header .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
@@ -3642,15 +3517,15 @@ body.dark-skin .main-header .user-menu.open > a.dropdown-toggle > svg.dropdown-a
 /* Light mode user caret colors */
 body.light-skin .main-header .user-menu > a.dropdown-toggle > svg.dropdown-arrow,
 html[data-theme="light"] .main-header .user-menu > a.dropdown-toggle > svg.dropdown-arrow {
-  color: #6b7280 !important;
-  stroke: #6b7280 !important;
+  color: var(--og-muted-foreground) !important;
+  stroke: var(--og-muted-foreground) !important;
 }
 
 body.light-skin .main-header .user-menu > a.dropdown-toggle:hover > svg.dropdown-arrow,
 body.light-skin .main-header .user-menu.show > a.dropdown-toggle > svg.dropdown-arrow,
 body.light-skin .main-header .user-menu.open > a.dropdown-toggle > svg.dropdown-arrow {
-  color: #111827 !important;
-  stroke: #111827 !important;
+  color: var(--og-foreground) !important;
+  stroke: var(--og-foreground) !important;
 }
 
 /* 2. Light Mode Hamburger Menu Submenus - Inline Tree Accordion (Parity with Dark Mode) */
@@ -3673,7 +3548,7 @@ body.light-skin.sidebar-mini:not(.sidebar-mini-expand-feature).sidebar-collapse 
   bottom: auto !important;
   margin: 4px 0 6px 17px !important;
   padding: 2px 0 2px 10px !important;
-  border-left: 1px solid var(--theme-border, #e5e7eb) !important;
+  border-left: 1px solid var(--theme-border, var(--og-border)) !important;
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -3696,7 +3571,7 @@ body.light-skin .sidebar-menu .treeview-menu .treeview-menu,
 .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu .treeview-menu {
   margin: 4px 0 6px 12px !important;
   padding: 2px 0 2px 10px !important;
-  border-left: 1px solid var(--theme-border, #e5e7eb) !important;
+  border-left: 1px solid var(--theme-border, var(--og-border)) !important;
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -3718,16 +3593,16 @@ html[data-theme="dark"] .sidebar-menu .treeview-menu .treeview-menu {
 body.light-skin .sidebar-menu .treeview-menu > li > a,
 .theme-primary.light-skin .sidebar-menu .treeview-menu > li > a,
 .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu > li > a {
-  min-height: 32px !important;
+  min-height: var(--og-control-h) !important;
   padding: 5px 10px !important;
   display: flex !important;
   align-items: center !important;
-  border-radius: 6px !important;
+  border-radius: var(--og-radius-md) !important;
   font-size: 13px !important;
   line-height: 1.4 !important;
   white-space: normal !important;
   background: transparent !important;
-  color: #4b5563 !important;
+  color: var(--og-muted-foreground) !important;
   opacity: 1 !important;
   transition: background-color 0.15s ease, color 0.15s ease !important;
 }
@@ -3736,14 +3611,14 @@ body.light-skin .sidebar-menu .treeview-menu > li:not(.active) > a:hover,
 .theme-primary.light-skin .sidebar-menu .treeview-menu > li:not(.active) > a:hover,
 .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu > li:not(.active) > a:hover {
   background-color: rgba(0, 0, 0, 0.04) !important;
-  color: var(--color-primary, #008751) !important;
+  color: var(--color-primary, var(--og-primary)) !important;
 }
 
 body.light-skin .sidebar-menu .treeview-menu > li.active > a,
 .theme-primary.light-skin .sidebar-menu .treeview-menu > li.active > a,
 .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu > li.active > a {
-  background-color: var(--color-primary-color-light, rgba(0, 135, 81, 0.1)) !important;
-  color: var(--color-primary, #008751) !important;
+  background-color: var(--color-primary-color-light, color-mix(in srgb, var(--og-primary) 10%, transparent)) !important;
+  color: var(--color-primary, var(--og-primary)) !important;
   font-weight: 500 !important;
 }
 
@@ -3755,12 +3630,12 @@ body.light-skin .sidebar-menu .treeview-menu > li.active > a,
 
 /* Ensure Light Mode mobile drawer header and footer mirror dark mode layout */
 body.light-skin .onegov-sidebar-logo-box {
-  border-bottom: 1px solid var(--theme-border, #e5e7eb) !important;
+  border-bottom: 1px solid var(--theme-border, var(--og-border)) !important;
   background: hsl(var(--sidebar-background) / var(--bg-opacity, 1)) !important;
 }
 
 body.light-skin .onegov-sidebar-mobile-footer {
-  border-top: 1px solid var(--theme-border, #e5e7eb) !important;
+  border-top: 1px solid var(--theme-border, var(--og-border)) !important;
   background: hsl(var(--sidebar-background) / var(--bg-opacity, 1)) !important;
 }
 
@@ -3790,13 +3665,13 @@ body.light-skin .onegov-sidebar-mobile-footer {
 }
 
 body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu > li.active:not(.treeview) > a {
-  background-color: rgba(16, 185, 129, 0.15) !important;
+  background-color: var(--og-primary-soft) !important;
 }
 
 body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu li.active > a,
 body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu li.active > a :is(span, i, svg) {
-  color: #34d399 !important;
-  stroke: #34d399 !important;
+  color: var(--og-primary-text) !important;
+  stroke: var(--og-primary-text) !important;
 }
 
 /* --- Small screens mirror the ECMS header: 48px tall, 32px icon buttons with 16px icons

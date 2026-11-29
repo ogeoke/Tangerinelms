@@ -9,7 +9,7 @@
 @import url(../vendor_components/gallery/css/animated-masonry-gallery.css);
 @import url(../vendor_components/sweetalert/sweetalert.css);
 @import url(../vendor_components/dropzone/dropzone.css);
-@import url(../vendor_components/select2/dist/css/select2.min.css);
+@import url(../../../../addons/jquery/select2/select2.min.css);
 @import url(../vendor_components/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css);
 @import url(../vendor_components/bootstrap-select/dist/css/bootstrap-select.css);
 @import url(../vendor_components/bootstrap-touchspin/dist/jquery.bootstrap-touchspin.css);

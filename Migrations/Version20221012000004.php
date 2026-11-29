@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Formalms\Migrations;
+namespace Tangerine365\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Tangerine365\lib\Helpers\HelperTool;

@@ -88,6 +88,10 @@ HTML;
         $plugin_name = strtolower($key['name']);
         $tab['tb_' . $plugin_name] = Lang::t('_' . strtoupper($key['name']), 'middlearea');
     }
+    // 1Gov: no switch for a tab whose module is off there (Contests, Communications); the loop below skips unknown ids
+    $tab = array_filter($tab, static function ($id) {
+        return !is1GovDisabledModule(substr($id, 3));
+    }, ARRAY_FILTER_USE_KEY);
 
     $query_menu = "SELECT obj_index, is_home from %lms_middlearea where obj_index like 'tb_%' ORDER BY sequence";
     $re_tablist = sql_query($query_menu);

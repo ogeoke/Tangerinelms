@@ -185,7 +185,13 @@ class CatalogLms extends Model
         return $result;
     }
 
-    public function getNewCourseList($type = '', $page = 1, $idCatalog = 0, $idCategory = 0, $filterText='')
+    /**
+     * WHERE conditions (without the WHERE keyword) for the catalogue course
+     * list: catalogue membership, subscription window, type, category,
+     * hidden categories, search text and tenant scope.
+     * Returns null when a tenant has no courses in its catalogue.
+     */
+    private function getCatalogCourseConditions($type, $idCatalog, $idCategory, $filterText)
     {
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
@@ -241,12 +247,10 @@ class CatalogLms extends Model
 
         //return empty course for tenant that doesnt have course in their catalog
         if (isCloudInstance() && isTenantInstance() && (empty($filter) || ($idCatalog > 0 && empty($catalogCourseListFilter)))) {
-            return [];
+            return null;
         }
 
-        $query = 'SELECT *'
-            . ' FROM %lms_course'
-            . ' WHERE status NOT IN (' . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ')'
+        $conditions = 'status NOT IN (' . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ')'
             . " AND course_type <> 'assessment'"
             . " AND (
 						(can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND
@@ -259,7 +263,21 @@ class CatalogLms extends Model
             . $hiddenCategoryFilter
             . $searchFilter;
 
-        $query .= getTenantQuery('learning_course');
+        $conditions .= getTenantQuery('learning_course');
+
+        return $conditions;
+    }
+
+    public function getNewCourseList($type = '', $page = 1, $idCatalog = 0, $idCategory = 0, $filterText='')
+    {
+        $conditions = $this->getCatalogCourseConditions($type, $idCatalog, $idCategory, $filterText);
+        if ($conditions === null) {
+            return [];
+        }
+
+        $query = 'SELECT *'
+            . ' FROM %lms_course'
+            . ' WHERE ' . $conditions;
 
         $query .= ' ORDER BY name';
 
@@ -268,10 +286,58 @@ class CatalogLms extends Model
         return $response;
     }
 
+    /**
+     * One page of the catalogue (used by the 1Gov catalogue, see
+     * CatalogLmsController::allCourseForma): the same conditions as
+     * getNewCourseList(), plus the show_rules = 3 exclusion that
+     * allCourseForma() otherwise applies in PHP, counted and paged in SQL.
+     * Ordered by name then idCourse so equal names never repeat across pages.
+     *
+     * @return array{courses: array, total: int, page: int, pages: int, page_size: int}
+     */
+    public function getCatalogCoursePage($type, $idCatalog, $idCategory, $filterText, $page, $pageSize)
+    {
+        $pageSize = max(1, (int) $pageSize);
+        $result = ['courses' => [], 'total' => 0, 'page' => 1, 'pages' => 1, 'page_size' => $pageSize];
+
+        $conditions = $this->getCatalogCourseConditions($type, $idCatalog, $idCategory, $filterText);
+        if ($conditions === null) {
+            return $result;
+        }
+        $conditions .= ' AND (show_rules IS NULL OR show_rules <> 3)';
+
+        list($total) = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_course WHERE ' . $conditions));
+        $total = (int) $total;
+        $pages = max(1, (int) ceil($total / $pageSize));
+        $page = min(max(1, (int) $page), $pages);
+
+        $result['total'] = $total;
+        $result['page'] = $page;
+        $result['pages'] = $pages;
+
+        if ($total === 0) {
+            return $result;
+        }
+
+        $query = 'SELECT * FROM %lms_course WHERE ' . $conditions
+            . ' ORDER BY name, idCourse'
+            . ' LIMIT ' . (($page - 1) * $pageSize) . ', ' . $pageSize;
+
+        $response = \Tangerine365\lib\Tangerine365::db()->query($query);
+        $result['courses'] = $this->parseCatalogCourses($response);
+
+        return $result;
+    }
+
     public function getCatalogCourseList($type, $page, $idCatalog, $idCategory, $filterText='')
     {
+        return $this->parseCatalogCourses($this->getNewCourseList($type, $page, $idCatalog, $idCategory, $filterText));
+    }
+
+    /** Course rows to the card data the catalogue templates expect. */
+    private function parseCatalogCourses($response)
+    {
         $courses = [];
-        $response = $this->getNewCourseList($type, $page, $idCatalog, $idCategory, $filterText);
         if(!empty($response) && $response !==false){
             foreach ($response as $course) {
                 $course = CourseLms::getCourseParsedData($course);

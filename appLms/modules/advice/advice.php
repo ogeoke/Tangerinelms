@@ -99,18 +99,6 @@ function adviceArchivedIds()
 
 function adviceList()
 {
-    require_once _base_ . '/lib/lib.navbar.php';
-    require_once _base_ . '/lib/lib.table.php';
-    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = Tangerine365Language::createInstance('advice');
-    $mod_perm = checkPerm('mod', true);
-    $out = $GLOBALS['page'];
-    $out->setWorkingZone('content');
-
-    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0);
-    $nav_bar->setLink('index.php?modname=advice&amp;op=advice&amp;tab=advice');
-    $ini = $nav_bar->getSelectedElement();
-
     $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(); // $acl->getUserGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $query_my_advice = 'SELECT DISTINCT idAdvice FROM %lms_adviceuser
@@ -402,6 +390,7 @@ function addadvice()
 function insadvice()
 {
     checkPerm('mod');
+    useFilteredRequest(['title', 'description']);
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if ($_REQUEST['title'] == '') {
         $_REQUEST['title'] = Lang::t('_NOTITLE');
@@ -571,6 +560,7 @@ function modadvice()
 function upadvice()
 {
     checkPerm('mod');
+    useFilteredRequest(['title', 'description']);
 
     if ($_REQUEST['title'] == '') {
         $_REQUEST['title'] = Lang::t('_NOTITLE');

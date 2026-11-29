@@ -6,6 +6,71 @@
     or (recommended_based_on_subscribed_users is not empty and recommended_based_on_subscribed_users.courselist is not empty)
     or (recommended_by_supervisors is not empty and recommended_by_supervisors.courselist is not empty)
 %}
+{% if Util_use1GovBranding() %}
+{#
+  1Gov Recommendations: the same five sources, cards (partials/course-card via the existing course boxes) and
+  subscribe flow (confirmDialog below); each source is a titled section that says why the courses are suggested.
+#}
+{% set og_sections = [
+    { 'key': 'enrolled', 'data': recommended_based_on_enrollment, 'title': 'Related to your courses', 'icon': 'book-open', 'why': 'enrolled in', 'box': 'elearning/partials/recommended-course-box.html.twig' },
+    { 'key': 'completed', 'data': recommended_based_on_completed, 'title': 'Next steps after a completed course', 'icon': 'circle-check', 'why': 'completed', 'box': 'elearning/partials/recommended-course-box.html.twig' },
+    { 'key': 'popular', 'data': recommended_based_on_subscribed_users, 'title': 'Popular with other learners', 'icon': 'users', 'why': '', 'box': 'elearning/partials/recommended-course-box.html.twig' },
+    { 'key': 'supervisor', 'data': recommended_by_supervisors, 'title': 'Recommended by your supervisors', 'icon': 'user-check', 'why': '', 'box': 'elearning/partials/supervisor-recommendation-course-box.html.twig' },
+] %}
+<div class="std_block og-reco">
+    {% if not hasRecommendations %}
+        <div class="og-empty">
+            <span class="og-empty__icon"><i data-lucide="lightbulb" aria-hidden="true"></i></span>
+            <p class="og-empty__title">No course recommendations yet</p>
+            <p class="og-empty__text">Recommendations are based on your learning activity. Start a course or explore the catalogue to get personalised suggestions.</p>
+            <div class="og-reco__empty-actions">
+                <a href="index.php?r=lms/mycourses/show&amp;sop=unregistercourse" class="btn btn-default">My Courses</a>
+                <a href="index.php?r=lms/catalog/show&amp;sop=unregistercourse" class="btn btn-primary">Browse the catalogue <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if recentlyViewedCourses is not empty %}
+        <section class="og-panel og-reco__section" aria-labelledby="og-reco-recent">
+            <header class="og-panel__head"><div>
+                <h2 class="og-panel__title" id="og-reco-recent"><i data-lucide="history" aria-hidden="true"></i> Pick up where you left off</h2>
+                <p class="og-panel__sub">Courses you opened recently.</p>
+            </div></header>
+            <div class="mycourses-list course-box__last-visited-container">
+                {% for course in recentlyViewedCourses %}
+                    {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'recently_viewed' } %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% for sec in og_sections %}
+        {% if sec.data is not empty and sec.data.courselist is not empty %}
+            <section class="og-panel og-reco__section" aria-labelledby="og-reco-{{ sec.key }}">
+                <header class="og-panel__head"><div>
+                    <h2 class="og-panel__title" id="og-reco-{{ sec.key }}"><i data-lucide="{{ sec.icon }}" aria-hidden="true"></i> {{ sec.title }}</h2>
+                    <p class="og-panel__sub">
+                        {% if sec.why and sec.data.recommend_by_course_id %}
+                            Suggested because you {{ sec.why }}
+                            <a class="og-link" href="index.php?modname=course&amp;op=aula&amp;idCourse={{ sec.data.recommend_by_course_id }}">{{ sec.data.recommend_by_course_name }}</a>.
+                        {% elseif sec.key == 'popular' %}
+                            Courses other learners are taking.
+                        {% else %}
+                            Courses your supervisors suggested for you.
+                        {% endif %}
+                        {{ sec.data.courselist|length }} {{ sec.data.courselist|length == 1 ? 'course' : 'courses' }}.
+                    </p>
+                </div></header>
+                <div class="og-reco__grid mycourses-list">
+                    {% for course in sec.data.courselist %}
+                        {% include sec.box with { 'course': course } %}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    {% endfor %}
+</div>
+{% else %}
 {% if not hasRecommendations %}
     <div class="d-flex align-items-center justify-content-center" style="min-height: 70vh;">
         <div class="text-center col-md-6 col-lg-5">
@@ -139,13 +204,15 @@
     </div>
 </div>
 
+{% endif %}
+
 <script type="text/javascript">
     function confirmDialog(dialog_title, dialog_body, op, id_course, overbooking) {
         confirmAction({
             type: 'question',
             title: dialog_title,
             message: 'Do you wish to subscribe to ' + dialog_body + '?',
-            confirmText: '{{ Lang_translate('_CONFIRM','standard') }}',
+            confirmText: '{{ Util_use1GovBranding() ? 'Subscribe' : Lang_translate('_CONFIRM','standard') }}', {# 1Gov: name the action instead of "Submit" #}
             cancelText: '{{ Lang_translate('_UNDO','standard') }}',
             onConfirm: function () {
                 showLoadingModal('Processing... Please wait.');

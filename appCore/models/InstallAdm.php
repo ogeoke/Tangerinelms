@@ -1775,9 +1775,9 @@ class InstallAdm extends Model
 
         if ($creationTable) {
             $versions = [
-                'Formalms\\Migrations\\Version20220815000001',
-                'Formalms\\Migrations\\Version20220815000002',
-                'Formalms\\Migrations\\Version20220815000003'
+                'Tangerine365\\Migrations\\Version20220815000001',
+                'Tangerine365\\Migrations\\Version20220815000002',
+                'Tangerine365\\Migrations\\Version20220815000003'
             ];
 
             foreach ($versions as $version) {

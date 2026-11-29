@@ -196,71 +196,9 @@
 
 
 
-/*  TABELLA CORSI - AMMINISTRAZIONE     */
-    @media
-    only screen and (max-width: 870px),
-    (min-device-width: 870px) and (max-device-width: 1024px)  {
-
-         #yuievtautoid-0 table,  #yuievtautoid-0 thead,  #yuievtautoid-0 tbody, #yuievtautoid-0  th, #yuievtautoid-0  td, #yuievtautoid-0  tr {
-            display: block;
-        }
-
-        /* nascondi la prima riga */
-        #yuievtautoid-0  thead tr {
-            position: absolute;
-            top: -9999px;
-            left: -9999px;
-        }
-
-
-       #yuievtautoid-0   tr { border: 1px solid #ccc!important; }
-
-        #yuievtautoid-0  td {
-
-            border: none!important;
-            border-bottom: 1px solid #eee!important;
-            position: relative!important;
-            padding-left: 50%!important;
-        }
-
-        #yuievtautoid-0  td:before {
-
-            position: absolute!important;
-
-            top: 6px!important;
-            left: 6px!important;
-            width: 45%!important;
-            padding-right: 10px!important;
-            white-space: nowrap!important;
-        }
-
-
-                          /*
-                                  @media
-                            only screen and (max-width: 870px),
-                            (min-device-width: 870px) and (max-device-width: 1024px)  {
-
-                                        #yuievtautoid-0 td:nth-of-type(1):before { content: "Code"; }
-                                        #yuievtautoid-0 td:nth-of-type(2):before { content: "Name"; }
-                                        #yuievtautoid-0 td:nth-of-type(3):before { content: "Type"; }
-                                        #yuievtautoid-0 td:nth-of-type(4):before { content: "Students"; }
-                                        #yuievtautoid-0 td:nth-of-type(5):before { content: "Pending"; }
-                                        #yuievtautoid-0 td:nth-of-type(6):before { content: "Class/Edition"; }
-                                        #yuievtautoid-0 td:nth-of-type(7):before { content: "Assignment of Certificates"; }
-                                        #yuievtautoid-0 td:nth-of-type(8):before { content: "Skills"; }
-                                        #yuievtautoid-0 td:nth-of-type(9):before { content: "Assign a new menu to the course"; }
-                                        #yuievtautoid-0 td:nth-of-type(10):before { content: "Create a copy"; }
-                                        #yuievtautoid-0 td:nth-of-type(11):before { content: "Edit"; }
-                                        #yuievtautoid-0 td:nth-of-type(12):before { content: "Cancel"; }
-                                        }
-                                     */
-
-        /* lms_main_container*/
-        #lms_main_container {
-            margin: 0px;
-        }
-
-    }
+/*  TABELLA CORSI - AMMINISTRAZIONE: removed. It targeted #yuievtautoid-0, an id YUI
+    generates for whichever element first gets an event listener, so on phones it stacked
+    unrelated tables (e.g. Admin > User Management) into unlabeled half-width cells. */
 
 
 /*  TABELLA PAGELLA */

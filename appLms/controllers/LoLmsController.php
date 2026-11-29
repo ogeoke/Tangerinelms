@@ -74,7 +74,35 @@ class LoLmsController extends LmsController
                 'data' => $this->getFolders($this->idCourse, false),
                 'type' => 'organization',
             ],
+            'og_lo' => use1GovBranding() ? $this->oneGovLoMap() : null,
         ]);
+    }
+
+    /**
+     * 1Gov course documents: per item its title, the items it requires (prerequisites "id" or "id=status")
+     * and whether it is attendance-only, so js/1gov-theme.js can say why a locked item is locked and
+     * which items unlock others. One read of the course's organization rows; no per-user data.
+     */
+    private function oneGovLoMap(): array
+    {
+        $map = [];
+        $re = sql_query('SELECT idOrg, title, prerequisites, publish_for FROM %lms_organization WHERE idCourse = ' . (int) $this->idCourse);
+        while ($re && ($row = sql_fetch_assoc($re))) {
+            $required = [];
+            foreach (explode(',', ltrim((string) $row['prerequisites'], ',')) as $token) {
+                $id = (int) explode('=', $token)[0];
+                if ($id > 0 && $id !== (int) $row['idOrg']) {
+                    $required[] = $id;
+                }
+            }
+            $map[(int) $row['idOrg']] = [
+                't' => html_entity_decode(strip_tags((string) $row['title']), ENT_QUOTES),
+                'req' => $required,
+                'att' => (string) $row['publish_for'] === '-1', // PF_ATTENDANCE (orglib.php)
+            ];
+        }
+
+        return $map;
     }
 
     private function formatLoData($loData)

@@ -149,7 +149,7 @@ function instest()
     INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
     ( author, title, description, obj_type)
         VALUES
-    ( '" . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . sanitizeData($_REQUEST['title']) . "', '" . sanitizeData($_REQUEST['textof']) . "', '" . $_REQUEST['obj_type'] . "' )";
+    ( '" . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . sanitizeData($_REQUEST['title']) . "', '" . sanitizeData($_REQUEST['textof']) . "', '" . sanitizeData((string) ($_REQUEST['obj_type'] ?? '')) . "' )";
 
     if (!sql_query($ins_query)) {
         \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
@@ -852,7 +852,7 @@ function updatemodality()
         if (isset($_REQUEST['question_random_category']) && is_array($_REQUEST['question_random_category'])) {
             foreach ($_REQUEST['question_random_category'] as $key => $value) {
                 if ((int)$value > 0) {
-                    $arr[] = ['id_category' => $key, 'selected' => (int)$value];
+                    $arr[] = ['id_category' => (int)$key, 'selected' => (int)$value];
                 }
             }
         }
@@ -865,7 +865,7 @@ function updatemodality()
         if (isset($_REQUEST['question_random_customfield']) && is_array($_REQUEST['question_random_customfield'])) {
             foreach ($_REQUEST['question_random_customfield'] as $key => $value) {
                 if ((int)$value > 0) {
-                    $arr[] = ['id_cf_son' => $key, 'selected' => (int)$value];
+                    $arr[] = ['id_cf_son' => (int)$key, 'selected' => (int)$value];
                 }
             }
         }
@@ -876,7 +876,7 @@ function updatemodality()
     $pg = new PluginManager('Proctoring');
     $proctoringQuery = "";
     if ($pg::is_plugin_active("Proctoring")) {
-        $proctoringQuery = isset($_REQUEST['enable_proctoring']) ? " ,enable_proctoring = '" . $_REQUEST['enable_proctoring'] . "' " : '';
+        $proctoringQuery = isset($_REQUEST['enable_proctoring']) ? " ,enable_proctoring = '" . (int)$_REQUEST['enable_proctoring'] . "' " : '';
     }
 
     $queryString = '
@@ -884,7 +884,7 @@ function updatemodality()
     SET display_type = '" . ($_REQUEST['display_type'] ? 1 : 0) . "',
         order_type = '" . sanitizeData($_REQUEST['order_type']) . "',
         shuffle_answer = '" . ($_REQUEST['shuffle_answer'] ? 1 : 0) . "',
-        question_random_number = '" . ($_REQUEST['order_type'] == 2 ? $_REQUEST['question_random_number'] : 0) . "',
+        question_random_number = '" . ($_REQUEST['order_type'] == 2 ? (int)$_REQUEST['question_random_number'] : 0) . "',
         save_keep = '" . ($_REQUEST['save_keep'] ? 1 : 0) . "',
         hide_info = '" . ($_REQUEST['mod_hide_info'] ? 1 : 0) . "',
         order_info = '" . $order_info . "',
@@ -1102,7 +1102,7 @@ function modassigntime()
             foreach ($_REQUEST['new_difficult_quest'] as $idQuest => $difficult) {
                 $re = sql_query("
                 UPDATE %lms_testquest
-                SET difficult = '" . $difficult . "',
+                SET difficult = '" . (int)$difficult . "',
                     time_assigned = '" . sanitizeData($_REQUEST["new_time_quest"][$idQuest]) . "'
                 WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int)$idQuest . "'");
             }
@@ -1159,8 +1159,8 @@ function modassigntime()
     while (list($idQuest, $type_quest, $title_quest, $difficult, $time_assigned) = sql_fetch_row($re_quest)) {
         if (isset($_REQUEST['new_difficult_quest'][$idQuest])) {
             //loading new time form previous page
-            $difficult = $_REQUEST['new_difficult_quest'][$idQuest];
-            $new_time = $_REQUEST['new_time_quest'][$idQuest];
+            $difficult = (int) $_REQUEST['new_difficult_quest'][$idQuest];
+            $new_time = (int) ($_REQUEST['new_time_quest'][$idQuest] ?? 0);
         } elseif (isset($_GET['point_assignement'])) {
             //calculate new time from deftime page
             switch ($_GET['point_assignement']) {
@@ -1214,9 +1214,9 @@ function modassigntime()
     $GLOBALS['page']->add($tab_quest->getTable(), 'content');
     //command for this page---------------------------------------------
     if (isset($_GET['new_time'])) {
-        $previous_time = $_GET['new_time'];
+        $previous_time = (int) $_GET['new_time'];
     } else {
-        $previous_time = $previous_time = $_REQUEST['previous_time'];
+        $previous_time = (int) ($_REQUEST['previous_time'] ?? 0);
     }
     $time_difference = $effective_time - $previous_time;
     $GLOBALS['page']->add('</fieldset>'
@@ -1299,7 +1299,7 @@ function updatepoint()
     if (!sql_query('
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET point_required = '" . sanitizeData($_REQUEST['point_required']) . "',
-        point_type = '" . ($_REQUEST['point_type'] ? $_REQUEST['point_type'] : 0) . "' ,
+        point_type = '" . (int)($_REQUEST['point_type'] ?? 0) . "' ,
         score_max = " . (int)$max_score . "
     WHERE idTest = '$idTest'")) {
         UIFeedback::error($lang->def('_OPERATION_FAILURE'));
@@ -1410,7 +1410,7 @@ function modassignpoint()
 
         if (isset($_REQUEST['new_score_quest'][$idQuest])) {
             //loading new time form previous page
-            $difficult = $_REQUEST['new_difficult_quest'][$idQuest];
+            $difficult = (int) ($_REQUEST['new_difficult_quest'][$idQuest] ?? 0);
             $quest_score = $quest_obj->getRealMaxScore($_REQUEST['new_score_quest'][$idQuest], true);
         } elseif (isset($_REQUEST['point_assignement'])) {
             //calculate new time from deftime page
@@ -1549,6 +1549,7 @@ function importquest()
     $header_data = getTestHeaderData($idTest, $back_url, 'importquest');
 
     require_once _lms_ . '/lib/lib.question_sheet_import.php';
+    require_once _lms_ . '/lib/lib.question_docx_convert.php';
     $question_types = [];
     foreach (QuestionSheetImport::types() as $key => $def) {
         $question_types[] = [
@@ -1568,6 +1569,8 @@ function importquest()
         'back_url_encoded' => $back_coded,
         'test_return_url' => 'index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded,
         'question_types' => $question_types,
+        'docx_rules' => QuestionDocxConverter::rules(),
+        'docx_convert_url' => 'index.php?modname=test&op=convertdocx',
         'selected_type' => in_array(importVar('type', false, ''), array_column($question_types, 'key'), true) ? importVar('type', false, '') : 'single',
         'authentic_request' => Util::getSignature(),
     ]);
@@ -2152,6 +2155,81 @@ function deleteAllQuestions()
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
+function convertDocx()
+{
+    checkPerm('view', false, 'storage');
+    require_once _lms_ . '/lib/lib.question_docx_convert.php';
+
+    $idTest = importVar('idTest', true, 0);
+    $back_url = urldecode(importVar('back_url'));
+    $back_coded = htmlentities(urlencode($back_url));
+    $again = 'index.php?modname=test&op=importquest&idTest=' . $idTest . '&back_url=' . $back_coded;
+
+    if (!isset($_FILES['docx_file']) || $_FILES['docx_file']['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($_FILES['docx_file']['tmp_name'])) {
+        \Tangerine365\lib\Tangerine365::addError('Please select a Word (.docx) file to convert.');
+        Util::jump_to($again);
+    }
+    if (strtolower(pathinfo($_FILES['docx_file']['name'], PATHINFO_EXTENSION)) !== 'docx') {
+        \Tangerine365\lib\Tangerine365::addError('Only Word files saved as .docx can be converted.');
+        Util::jump_to($again);
+    }
+    try {
+        $result = (new QuestionDocxConverter())->convert($_FILES['docx_file']['tmp_name']);
+    } catch (\Throwable $e) {
+        \Tangerine365\lib\Tangerine365::addError(htmlspecialchars($e->getMessage()));
+        Util::jump_to($again);
+    }
+
+    // the CSV files wait in the session until they are downloaded (nothing is stored on the server)
+    $token = bin2hex(random_bytes(8));
+    $files = [];
+    $downloads = [];
+    $types = QuestionDocxConverter::types();
+    foreach ($types as $type => $def) {
+        if ($result['counts'][$type] > 0) {
+            $files[$type] = QuestionDocxConverter::csv($type, $result['questions']);
+            $downloads[] = [
+                'label' => $def['label'],
+                'count' => $result['counts'][$type],
+                'url' => 'index.php?modname=test&op=download_converted&type=' . $type . '&token=' . $token . '&idTest=' . $idTest . '&back_url=' . $back_coded,
+            ];
+        }
+    }
+    $_SESSION['question_docx'] = ['token' => $token, 'files' => $files, 'name' => preg_replace('/[^A-Za-z0-9_-]+/', '_', pathinfo($_FILES['docx_file']['name'], PATHINFO_FILENAME))];
+
+    $header_data = getTestHeaderData($idTest, $back_url, 'importquest');
+    $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
+        'test_import_docx.html.twig',
+        array_merge($header_data, [
+            'file_name' => $_FILES['docx_file']['name'],
+            'found' => count($result['questions']),
+            'problems' => $result['problems'],
+            'notes' => $result['notes'],
+            'downloads' => $downloads,
+            'import_url' => $again,
+        ]),
+        _templates_ . '/standard/layout/appLms/test'
+    );
+
+    $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
+}
+
+function downloadConverted()
+{
+    checkPerm('view', false, 'storage');
+    require_once _lms_ . '/lib/lib.question_docx_convert.php';
+    require_once _base_ . '/lib/lib.download.php';
+
+    $type = importVar('type', false, '');
+    $token = importVar('token', false, '');
+    $saved = $_SESSION['question_docx'] ?? null;
+    if (!is_array($saved) || !hash_equals((string)($saved['token'] ?? ''), (string)$token) || !isset($saved['files'][$type])) {
+        http_response_code(404);
+        exit('The converted file is no longer available. Convert the document again.');
+    }
+    sendStrAsFile($saved['files'][$type], 'from_word_' . $type . '_' . $saved['name'] . '.csv', 'UTF-8');
+}
+
 function downloadQuestionTemplate()
 {
     checkPerm('view', false, 'storage');
@@ -2357,6 +2435,14 @@ switch ($GLOBALS['op']) {
 
     case 'download_questiontemplate':
         downloadQuestionTemplate();
+        break;
+
+    case 'convertdocx':
+        convertDocx();
+        break;
+
+    case 'download_converted':
+        downloadConverted();
         break;
 
 

@@ -622,14 +622,16 @@ var UserManagement = {
                     }
                 });
 
-                items.push({
-                    id: "reset_pass",
-                    text: L.get('_RESET_PASSWORD'),
-                    handler: function (e) {
-                        e.preventDefault();
-                        multiModifyEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/modmultiuser&reset_pwd=1");
-                    }
-                });
+                if (U.perms.reset_pwd) { // off on 1Gov: passwords live in 1Gov SSO
+                    items.push({
+                        id: "reset_pass",
+                        text: L.get('_RESET_PASSWORD'),
+                        handler: function (e) {
+                            e.preventDefault();
+                            multiModifyEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/modmultiuser&reset_pwd=1");
+                        }
+                    });
+                }
             }
 
             if (U.perms.del_user) {
@@ -850,7 +852,54 @@ var UserManagement = {
         YAHOO.util.Event.purgeElement(elList);
     },
 
+    // Marks suspended rows (theme.css writes them in red) and labels every cell with its
+    // column header, which the phone layout shows as label/value pairs (td[data-label]).
+    decorateRows: function () {
+        var table = YAHOO.util.Dom.get('usertable');
+        if (!table || !window.DataTable_usertable) {
+            return;
+        }
+
+        var labels = {};
+        table.querySelectorAll('thead th').forEach(function (th) {
+            var key = (th.className.match(/yui-dt-col-(\S+)/) || [])[1];
+            if (!key) {
+                return;
+            }
+            var select = th.querySelector('select');
+            labels[key] = select && select.selectedIndex >= 0
+                ? select.options[select.selectedIndex].text
+                : th.textContent.replace(/\s+/g, ' ').trim();
+        });
+
+        table.querySelectorAll('tbody.yui-dt-data > tr').forEach(function (tr) {
+            tr.querySelectorAll('td').forEach(function (td) {
+                var key = (td.className.match(/yui-dt-col-(\S+)/) || [])[1];
+                if (key && labels[key]) {
+                    td.setAttribute('data-label', labels[key]);
+                }
+            });
+
+            var record = DataTable_usertable.getRecord(tr);
+            var suspended = !!record && Number(record.getData('valid')) === 0;
+            tr.classList.toggle('user-row--suspended', suspended);
+
+            var liner = tr.querySelector('td.yui-dt-col-userid .yui-dt-liner');
+            var note = liner && liner.querySelector('.user-row__status');
+            if (suspended && liner && !note) {
+                note = document.createElement('span');
+                note.className = 'user-row__status visually-hidden';
+                note.textContent = 'Suspended'; // the badge's wording; shown on phones, read out on desktop
+                liner.appendChild(note);
+            } else if (!suspended && note) {
+                note.remove();
+            }
+        });
+    },
+
     postRenderEvent: function () {
+        UserManagement.decorateRows();
+
         var slist = YAHOO.util.Selector.query('select[id^=_dyn_field_selector_]');
         var blist = YAHOO.util.Selector.query('a[id^=_dyn_field_sort_]');
         var i;

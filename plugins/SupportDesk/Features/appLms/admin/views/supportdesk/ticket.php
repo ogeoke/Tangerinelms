@@ -500,7 +500,8 @@
                         <input type="hidden" name="ticket_id" value="<?php echo $ticket['ticket_id']; ?>"/>
                         <div class="sd-reply-field">
                             <label for="description" class="sd-field-label">Response</label>
-                            <?php echo Form::getInputTextarea('description', 'description', '', 'sd-deferred-editor', 7, 52); ?>
+                            <?php Validator::allowMarkup('description'); // turned into a rich text editor by supportdesk.js
+                            echo Form::getInputTextarea('description', 'description', '', 'sd-deferred-editor', 7, 52); ?>
                         </div>
                         <div class="sd-reply-field">
                             <label for="status" class="sd-field-label">Status <span class="required">*</span></label>

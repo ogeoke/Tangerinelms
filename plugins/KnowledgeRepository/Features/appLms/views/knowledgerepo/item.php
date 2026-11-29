@@ -10,7 +10,7 @@ echo getContentHeader($item['title'], $breadcrumbs, 'Knowledge article', $header
 ?>
 <div class="kr-user-page kr-user-detail">
     <div class="kr-user-detail-layout">
-        <main class="kr-preview-main"><?php include _plugins_ . '/KnowledgeRepository/Features/appCore/views/knowledgerepo/partials/_knowledge_article.php'; ?></main>
+        <?php $og_main_tag = use1GovBranding() ? 'div' : 'main'; /* 1Gov: the layout already provides the main landmark */ ?><<?php echo $og_main_tag; ?> class="kr-preview-main"><?php include _plugins_ . '/KnowledgeRepository/Features/appCore/views/knowledgerepo/partials/_knowledge_article.php'; ?></<?php echo $og_main_tag; ?>>
         <aside class="kr-user-sidebar">
             <?php if (!empty($item['related'])) : ?>
                 <section class="kr-user-sidebar-card"><h2>Related Knowledge</h2>

@@ -1,3 +1,7 @@
+<?php if (use1GovBranding()) {
+    // 1Gov: page header with breadcrumb (sidebar group Courses)
+    echo getContentHeader('Curricula', [['label' => 'Courses'], ['label' => 'Curricula']], 'The learning paths you are enrolled on.');
+} ?>
     <div class="row">
         <div class="col-md-12">
                  <?php
@@ -22,6 +26,42 @@
                 $inline_filters = $html;
 
 
+                if (use1GovBranding()) {
+                    // 1Gov: search + the status filter the backend already supports (filter_status), wired to the
+                    // same callbacks and element ids as the tablefilter widget below
+                    ?>
+                    <div class="og-panel og-cpath-filters" role="search">
+                        <label class="og-cpath-filters__search">
+                            <span class="screenreader">Search curricula</span>
+                            <i data-lucide="search" aria-hidden="true"></i>
+                            <input type="search" class="form-control" id="coursepath_search_filter_text" name="filter_text" placeholder="Search curricula by name" autocomplete="off">
+                        </label>
+                        <div class="og-segmented og-cpath-filters__status" role="group" aria-label="Status">
+                            <?php foreach ($statusFilters as $key => $value) { ?>
+                                <button type="button" class="js-label-menu-filter<?php echo $key === 'all' ? ' selected' : ''; ?>" data-value="<?php echo $key; ?>" aria-pressed="<?php echo $key === 'all' ? 'true' : 'false'; ?>"><?php echo $key === 0 ? 'Not started' : $value; ?></button>
+                            <?php } ?>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="coursepath_search_filter_set2">Apply filter</button>
+                        <button type="button" class="btn btn-default" id="coursepath_search_filter_reset">Reset</button>
+                    </div>
+                    <script>
+                        $(function () {
+                            $('#coursepath_search_filter_text').on('keydown', function (e) {
+                                if (e.which === 13) { e.preventDefault(); coursepath_search_callback_set(); }
+                            });
+                            $('#coursepath_search_filter_set2').on('click', function () { coursepath_search_callback_set(); });
+                            $('#coursepath_search_filter_reset').on('click', function () {
+                                $('.og-cpath-filters .js-label-menu-filter').removeClass('selected').attr('aria-pressed', 'false')
+                                    .filter('[data-value="all"]').addClass('selected').attr('aria-pressed', 'true');
+                                coursepath_search_callback_reset();
+                            });
+                            $('.og-cpath-filters .js-label-menu-filter').on('click', function () {
+                                $(this).attr('aria-pressed', 'true').siblings().attr('aria-pressed', 'false');
+                            });
+                        });
+                    </script>
+                    <?php
+                } else {
                 $this->widget('tablefilter', [
                     'id' => 'coursepath_search',
                     'filter_text' => '',
@@ -31,6 +71,7 @@
                     'css_class' => 'nav',
                     'fullwidth' => true
                 ]);
+                }
 
                 ?>
          </div>
@@ -90,6 +131,8 @@
 
         posting.done(function(responseText){
             $("#div_course").html(responseText);
+            if (window.renderLucideIcons) { window.renderLucideIcons(document.getElementById('div_course')); }
+            if (window.OneGovTheme && window.OneGovTheme.initLists) { window.OneGovTheme.initLists(document.getElementById('div_course')); }
         });
     }
 

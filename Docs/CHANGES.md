@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-29 — Announcements page opens again (learner side of a course)
+
+**What.** Announcements in a course gave a server error ("Call to a member function get() on null"). Our redesigned announcement list had lost its opening lines (session, texts, rights, page and paging). It was already broken before today's update. Found while checking the pages after the update.
+
+**Where.** `appLms/modules/advice/advice.php`, `adviceList()`.
+
+**Database.** None. **Audit log.** None. **Texts.** None.
+
+**Tested.** Signed in as the administrator on tangerinelms.test: the Not read and History tabs of Announcements open with no errors. In the same check: the grade book of course 4013 (13 SCORM items, english 22 passed, Detail tab shows "-" instead of "null", final score 7.69), course statistics, the course documents page and the start page of test 1354 open with no errors, and ProctorPro installs, activates and its settings page opens. **Not tested:** taking a test to the end (it would add an attempt), a proctored test.
+
 ## 2026-11-29 — Local copy brought up to date with new-ui-qa and lms-prod (ProctorPro replaces the old Proctoring)
 
 **What.** Everything new in `mssql/new-ui-qa` (379 commits) and `mssql/lms-prod` merged into master. The new UI is on for every instance (`useNewUi()` is always true), and ProctorPro comes in. 49 files were changed on both sides and were settled one by one:

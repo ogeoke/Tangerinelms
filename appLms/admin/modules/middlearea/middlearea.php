@@ -354,7 +354,7 @@ function select_permission()
         Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
-    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => $lang->def('_MIDDLE_AREA'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
+    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => Lang::t('_MIDDLE_AREA', 'menu'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
         . '<div class="std_block">');
     $user_select->addFormInfo(Form::getHidden('obj_index', 'obj_index', $obj_index));
     $user_select->loadSelector('index.php?modname=middlearea&amp;op=select_permission&of_platform=lms',
@@ -425,7 +425,7 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
         Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
-    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => $lang->def('_MIDDLE_AREA'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
+    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => Lang::t('_MIDDLE_AREA', 'menu'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
         . '<div class="std_block">');
     $user_select->addFormInfo(Form::getHidden('id', 'id', $id));
     $user_select->addFormInfo(Form::getRadioHoriz(Lang::t('_SELECT'), 'all', 'all', [Lang::t('_ALL') => 1, Lang::t('_MANUAL') => 0], (int) $all));

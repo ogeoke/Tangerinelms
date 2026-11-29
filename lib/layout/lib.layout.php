@@ -532,6 +532,28 @@ class Layout
         return $retArray;
     }
 
+    /** Whether request route $r ("lms/lo/show") is the menu item's mvc path, written with or without the "lms/" prefix. */
+    private static function sameRoute(string $r, string $mvcPath): bool
+    {
+        $strip = static function (string $route): string {
+            return preg_replace('#^lms/#', '', strtolower(trim($route, '/')));
+        };
+
+        return $r !== '' && $strip($r) === $strip($mvcPath);
+    }
+
+    /**
+     * Controller of a route ("lms/coursereport/testvote" -> "coursereport"), with the pages a plugin adds to a menu
+     * item's screen counted as that item's: the proctoring review is opened from the grade book.
+     */
+    private static function routeController(string $route): string
+    {
+        $parts = explode('/', preg_replace('#^lms/#', '', strtolower(trim($route, '/'))));
+        $controller = $parts[0] ?? '';
+
+        return ['proctorpro' => 'coursereport'][$controller] ?? $controller;
+    }
+
     public static function courseMenu()
     {
         $sessionIdCourse = SessionManager::getInstance()->getSession()->get('idCourse');
@@ -584,6 +606,17 @@ class Layout
                             'id_submenu' => $obj->id,
                             'name' => $GLOBALS['module_assigned_name'][$obj->module_name],
                             'selected' => ($obj->id === '' . SessionManager::getInstance()->getSession()->get('sel_module_id') ? true : false),
+                            // the page shown is this item's module: 'selected' alone stays on the last item clicked, also
+                            // on pages outside the menu (course info, tracking), so the breadcrumb only names a current item
+                            'current' => $obj->mvc_path != ''
+                                ? self::sameRoute((string) \Tangerine365\lib\Get::req('r', DOTY_STRING, ''), (string) $obj->mvc_path)
+                                : \Tangerine365\lib\Get::req('modname', DOTY_STRING, '') === $obj->module_name,
+                            // the page shown belongs to this item's screen (another task of its controller, another op of its
+                            // module): its area is the one to show, whatever link led here
+                            'owns' => $obj->mvc_path != ''
+                                ? self::routeController((string) \Tangerine365\lib\Get::req('r', DOTY_STRING, '')) === self::routeController((string) $obj->mvc_path)
+                                    && (string) \Tangerine365\lib\Get::req('r', DOTY_STRING, '') !== ''
+                                : \Tangerine365\lib\Get::req('modname', DOTY_STRING, '') === $obj->module_name,
                             'link' => ($obj->mvc_path != ''
                                 ? 'index.php?r=' . $obj->mvc_path . '&id_module_sel=' . $obj->id . '&id_main_sel=' . $obj->id_main
                                 : 'index.php?modname=' . $obj->module_name . '&op=' . $obj->default_op . '&id_module_sel=' . $obj->id . '&id_main_sel=' . $obj->id_main),
@@ -608,7 +641,53 @@ class Layout
                 }
             }
 
-            if (SessionManager::getInstance()->getSession()->get('current_main_menu') === 0) {
+            // the area follows the page shown: the menu item that is this page (or whose screen it belongs to) selects its
+            // area and itself, also when the link that led here carried no id_main_sel (redirects, the proctoring
+            // review, a report's sub-pages). Pages outside every menu keep the last area chosen.
+            // several items can be pages of one module (stats: User stats and Learning object stats): the one whose op
+            // is the page shown wins, then the item last clicked (an op that is no menu item, e.g. one learning object),
+            // then the first
+            // a sub-page names the menu op it belongs to (stats: one learner belongs to User stats, one object to
+            // Learning object stats); a menu page is its own op
+            $op = (string) ($GLOBALS['course_menu_op'] ?? \Tangerine365\lib\Get::req('op', DOTY_STRING, ''));
+            $lastClicked = (string) SessionManager::getInstance()->getSession()->get('sel_module_id');
+            $owner = null;
+            foreach (['current', 'owns'] as $match) {
+                $candidates = [];
+                foreach ($dropdown_menu as $m => $main) {
+                    foreach ($main['slider_menu'] as $i => $item) {
+                        if (!empty($item[$match])) {
+                            $candidates[] = [$m, $i, $item];
+                        }
+                    }
+                }
+                foreach ([
+                    function ($item) use ($op) { return $op !== '' && strpos($item['link'], '&op=' . $op . '&') !== false; },
+                    function ($item) use ($lastClicked) { return $lastClicked !== '' && (string) $item['id_submenu'] === $lastClicked; },
+                    function () { return true; },
+                ] as $prefer) {
+                    foreach ($candidates as [$m, $i, $item]) {
+                        if ($owner === null && $prefer($item)) {
+                            $owner = [$m, $i];
+                        }
+                    }
+                }
+                if ($owner !== null) {
+                    break;
+                }
+            }
+            if ($owner !== null) {
+                [$m, $i] = $owner;
+                foreach ($dropdown_menu as $k => $main) {
+                    $dropdown_menu[$k]['selected'] = ($k === $m);
+                    foreach ($main['slider_menu'] as $j => $item) {
+                        $dropdown_menu[$k]['slider_menu'][$j]['selected'] = ($k === $m && $j === $i);
+                    }
+                }
+                SessionManager::getInstance()->getSession()->set('current_main_menu', (int) $dropdown_menu[$m]['id_menu']);
+                SessionManager::getInstance()->getSession()->set('sel_module_id', (int) $dropdown_menu[$m]['slider_menu'][$i]['id_submenu']);
+                SessionManager::getInstance()->getSession()->save();
+            } elseif (SessionManager::getInstance()->getSession()->get('current_main_menu') === 0) {
                 $dropdown_menu[0]['selected'] = true;
             }
             // horizontal menu
@@ -711,7 +790,7 @@ class Layout
                 ],
                 'modal_stats' => $stats,
                 // 1Gov course header: the learner's status on the course (courseuser.status)
-                'user_status' => use1GovBranding() ? self::courseUserStatus((int) $sessionIdCourse) : null,
+                'user_status' => useNewUi() ? self::courseUserStatus((int) $sessionIdCourse) : null,
             ];
         }
     }
@@ -885,6 +964,16 @@ class Layout
             'secondary' => $path . ($is1Gov ? 'images/onegov_logo_white.png' : 'images/company_logo-white.png'),
             'favicon' => $path . ($is1Gov ? 'images/onegov_favicon.png' : 'images/favicon.png'),
         ];
+
+        // Client default logos (custom/images/<client>/logo.png, logo-white.png) replace the stock ones
+        $client = strtolower((string)getClientName());
+        if (!$is1Gov && $client !== '') {
+            foreach (['main' => 'logo.png', 'secondary' => 'logo-white.png'] as $type => $file) {
+                if (is_file(self::path() . 'custom/images/' . $client . '/' . $file)) {
+                    $logo[$type] = $path . 'custom/images/' . $client . '/' . $file;
+                }
+            }
+        }
 
         // Custom logo settings (unless 1Gov, where we use defaults)
         if (!$is1Gov) {
@@ -1170,22 +1259,16 @@ class Layout
         $totalNotifications++;
     }
 
-    // proctored attempts that are flagged and wait for a review (administrators only; nothing when the plugin is not active)
-    $proctoringNotification = '';
-    $proctoringLib = _plugins_ . '/Proctoring/Features/lib/ProctoringNotify.php';
-    if (is_file($proctoringLib)) {
-        require_once $proctoringLib;
-        $proctoringNotification = \ProctoringNotify::bellItem();
-        if ($proctoringNotification !== '') {
-            $totalNotifications++;
-        }
-    }
+    // plugins add their own items (<li> markup) and how many of them are unread
+    $pluginNotifications = Events::trigger('core.notifications.collect', ['html' => '', 'count' => 0]);
+    $pluginNotificationHtml = (string) ($pluginNotifications['html'] ?? '');
+    $totalNotifications += (int) ($pluginNotifications['count'] ?? 0);
 
         $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute"></span>' : '';
 
         // 1Gov: with nothing to show the menu used to open as a tall empty panel; say so instead
         $emptyNotification = '';
-        if ($totalNotifications === 0 && function_exists('use1GovBranding') && use1GovBranding()) {
+        if ($totalNotifications === 0 && useNewUi()) {
             $emptyNotification = '<li class="og-notify-empty"><span class="og-notify-empty__icon"><i data-lucide="bell-off" aria-hidden="true"></i></span>'
                 . '<strong>You are all caught up</strong><span>Certificates ready to download and course approvals will appear here.</span></li>';
         }
@@ -1214,7 +1297,7 @@ class Layout
             <ul class="menu sm-scrol">
               {$certNotification}
               {$courseApprovalNotification}
-              {$proctoringNotification}
+              {$pluginNotificationHtml}
               {$emptyNotification}
             </ul>
           </li>
@@ -1259,7 +1342,7 @@ class Layout
 
     public static function getTabClass()
     {
-        return self::use1GovBranding() ? 'nav nav-underline' : 'nav nav-pills';
+        return self::useNewUi() ? 'nav nav-underline' : 'nav nav-pills';
     }
 
     /**
@@ -1268,6 +1351,12 @@ class Layout
      * true when the instance is 1Gov AND the request either originates from
      * the 1Gov portal, or we're in a local/dev environment (no gateway header).
      */
+    /** Redesigned screens on every instance: see useNewUi() in lib/lib.utils_ext.php. */
+    public static function useNewUi(): bool
+    {
+        return useNewUi();
+    }
+
     public static function use1GovBranding(): bool
     {
         return \Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()

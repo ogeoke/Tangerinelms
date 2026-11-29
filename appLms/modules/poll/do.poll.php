@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit('You can\'t access');
+    accessDenied();
 }
 
 function retriveTrack($id_reference, $id_poll, $id_user)
@@ -58,7 +58,7 @@ function intro($object_poll, $id_param)
     $play_man = new PlayPollManagement($id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_track, $poll_man);
     $poll_info = $poll_man->getPollAllInfo();
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: the same introduction, state and "begin" form (same fields, same next step), as a course panel
         require_once _lms_ . '/lib/lib.lo_ui.php';
         $score_status = $play_man->getStatus();

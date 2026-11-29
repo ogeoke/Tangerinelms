@@ -196,7 +196,7 @@ class LomanagerLmsController extends LmsController
         $id = Tangerine365\lib\Get::req('id', DOTY_INT, false);
         $responseData = [];
         $responseData['data'] = $this->getFolders($this->idCourse, $id);
-        if (use1GovBranding() && Tangerine365\lib\Get::req('og', DOTY_INT, 0) === 1) {
+        if (useNewUi() && Tangerine365\lib\Get::req('og', DOTY_INT, 0) === 1) {
             // 1Gov toolbar (lomanager/show.html.twig): search, filters, sort and page applied to this same listing
             [$responseData['data'], $responseData['og']] = $this->ogList((int) $id, $responseData['data']);
         }

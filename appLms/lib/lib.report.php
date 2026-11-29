@@ -49,19 +49,58 @@ function load_categories()
     }
 }
 
+/**
+ * Escapes a value for a quoted SQL string literal, on MSSQL (double the quote) and on MySQL.
+ */
+function report_sql_escape($value)
+{
+    $value = (string) $value;
+    if (isMssql()) {
+        return str_replace("'", "''", $value);
+    }
+
+    return sql_escape_string($value);
+}
+
+/**
+ * The Data Aggregated report and the delay, communications and games user reports: special users, super admins and
+ * the scheduled run only.
+ */
+function report_can_use_restricted_reports(): bool
+{
+    return (isset($_SESSION['iscron']) && $_SESSION['iscron'] === true) || isSpecialUser() || isSuperAdmin();
+}
+
+/** the CSRF token for a link that changes data (a GET request carries no form token) */
+function report_action_token(): string
+{
+    return 'authentic_request=' . urlencode(Util::getSignature());
+}
+
+/** stops a changing GET request that does not carry report_action_token() */
+function report_check_action_token(): void
+{
+    $sent = (string) \Tangerine365\lib\Get::req('authentic_request', DOTY_STRING, '');
+    if ($sent === '' || !hash_equals((string) Util::getSignature(), $sent)) {
+        Util::jump_to('index.php?modname=report&op=reportlist');
+    }
+}
+
 function report_save($report_id, $filter_name, &$filter_data, $is_public = false)
 {
-    // $data = sanitizeData(serialize($filter_data)); //put serialized data in DB
-    $data = serialize($filter_data); //put serialized data in DB
+    $report_id = (int) $report_id;
+    $data = report_sql_escape(serialize($filter_data));
+    $name = report_sql_escape($filter_name);
     $query = 'INSERT INTO %lms_report_filter ' .
         '(id_report, author, creation_date, filter_data, filter_name, is_public) VALUES ' .
-        "($report_id, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ", NOW(), '$data', '$filter_name', " . ($is_public ? '1' : '0') . ')';
+        "($report_id, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ", NOW(), '$data', '$name', " . ($is_public ? '1' : '0') . ')';
 
     if (!sql_query($query)) {
         return false;
     } else {
         $row = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
-        updateTenantIdAfterInsert('%lms_report_filter', $row[0], 'id_filter');
+        // the tenant of the site, also when a platform admin makes it there (updateTenantIdAfterInsert skips them)
+        report_set_tenant($row[0]);
         report_audit_event('Report Creation', 'Report created', 'report.created', 'report', $row[0], $filter_name, true, ['Report Type ID' => $report_id, 'Public' => $is_public ? 'Yes' : '']);
 
         return $row[0];
@@ -74,16 +113,17 @@ function report_update($report_id, $filter_name, &$filter_data, $is_public = fal
     $public_value = ($is_public !== false
         ? (int) $is_public > 0 ? '1' : '0'
         : false);
-    // $data = sanitizeData(serialize($filter_data)); //put serialized data in DB
-    $data = serialize($filter_data); //put serialized data in DB
+    $report_id = (int) $report_id;
+    $data = report_sql_escape(serialize($filter_data));
+    $name = report_sql_escape($filter_name);
     $query = 'UPDATE %lms_report_filter SET ' .
-        "creation_date=NOW(), filter_data='$data', filter_name='$filter_name'" .
+        "creation_date=NOW(), filter_data='$data', filter_name='$name'" .
         ($public_value !== false ? ', is_public=' . $public_value : '') . ' ' .
         "WHERE id_filter=$report_id";
 
     $old_filter = sql_fetch_assoc(sql_query('SELECT filter_name, is_public FROM %lms_report_filter WHERE id_filter=' . (int) $report_id)) ?: [];
     $output = sql_query($query);
-    $new_values = ['filter_name' => stripslashes((string) $filter_name)];
+    $new_values = ['filter_name' => (string) $filter_name];
     if ($public_value !== false) {
         $new_values['is_public'] = $public_value;
     }
@@ -94,10 +134,11 @@ function report_update($report_id, $filter_name, &$filter_data, $is_public = fal
 
 function report_save_schedulation($id_rep, $name, $period, $time, &$recipients)
 {
-    //TO DO : try to use transation for this
+    $id_rep = (int) $id_rep;
+    $recipients = array_map('intval', (array) $recipients);
     $query = 'INSERT INTO %lms_report_schedule ' .
         '(id_report_filter, id_creator, name, period, time, creation_date) VALUES ' .
-        "($id_rep, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ",'" . trim($name) . "', '$period', '$time', NOW())";
+        "($id_rep, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ",'" . report_sql_escape(trim($name)) . "', '" . report_sql_escape($period) . "', '" . report_sql_escape($time) . "', NOW())";
 
     if (!sql_query($query)) {
         return false;
@@ -198,9 +239,10 @@ function report_update_schedulation($id_sched, $name, $period, $time, &$recipien
 
 function report_update_schedulation_rows($id_sched, $name, $period, $time, &$recipients)
 {
-    $output = true;
+    $id_sched = (int) $id_sched;
+    $recipients = array_map('intval', (array) $recipients);
     $qry = 'UPDATE %lms_report_schedule ' .
-        "SET name='$name', period='$period', time='$time', last_execution=null " .
+        "SET name='" . report_sql_escape(trim($name)) . "', period='" . report_sql_escape($period) . "', time='" . report_sql_escape($time) . "', last_execution=null " .
         "WHERE id_report_schedule=$id_sched";
     $output = sql_query($qry);
 
@@ -386,6 +428,7 @@ function getCommunicationsTable($selected = false)
     $query = 'SELECT c.id_comm, c.title, c.description, c.publish_date, c.type_of, id_resource, COUNT(ca.id_comm) as access_entity '
             . ' FROM %lms_communication AS c '
             . ' LEFT JOIN %lms_communication_access AS ca ON (c.id_comm = ca.id_comm)'
+            . ' WHERE 1 ' . getTenantQuery('%lms_communication', 'c') // this site's communications only
             . ' GROUP BY c.id_comm'
             . ' ORDER BY c.publish_date DESC, c.title ASC';
     $db = \Tangerine365\db\DbConn::getInstance();
@@ -440,6 +483,7 @@ function getGamesTable($selected = false)
             . ' c.type_of, id_resource, COUNT(ca.id_game) as access_entity '
             . ' FROM %lms_games AS c '
             . ' LEFT JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game)'
+            . ' WHERE 1 ' . getTenantQuery('%lms_games', 'c') // this site's contests only
             . ' GROUP BY c.id_game'
             . ' ORDER BY c.title';
     $db = \Tangerine365\db\DbConn::getInstance();
@@ -467,15 +511,66 @@ function getGamesTable($selected = false)
     return $table->getTable();
 }
 
-function checkReport($id_filter)
+/**
+ * Stops the request unless the current user may use this saved report:
+ * - it belongs to the current tenant (a tenant sees only its own reports; the main site only those of no tenant),
+ * - it is the user's own or shared (super admins see every report of their scope),
+ * - with $edit (edit, delete, share, schedule): the user may also change reports.
+ * Every page and call that takes a report id goes through here.
+ */
+function checkReport($id_filter, $edit = false)
 {
-    $qry = sql_query("SELECT r.id_report FROM %lms_report_filter rf JOIN %lms_report r ON rf.id_report = r.id_report WHERE id_filter=$id_filter");
+    $id = (int) $id_filter;
+    $row = $id > 0 ? sql_fetch_assoc(sql_query(
+        'SELECT rf.author, rf.is_public FROM %lms_report_filter rf JOIN %lms_report r ON rf.id_report = r.id_report'
+        . ' WHERE rf.id_filter = ' . $id . getTenantQuery('%lms_report_filter', 'rf')
+    )) : null;
 
-    if (sql_num_rows($qry) == 0) {
-        Util::jump_to('index.php?modname=report&op=reportlist&err=plugin');
+    if (empty($row)) {
+        // missing, or another tenant's: the same answer, so ids of other tenants cannot be probed
+        if (!defined('IS_AJAX') && empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+            Util::jump_to('index.php?modname=report&op=reportlist&err=plugin');
+        }
+        accessDenied();
+    }
+
+    if (!report_user_can($row, $edit)) {
+        accessDenied();
     }
 
     return true;
+}
+
+/** a schedule is reached through its report: the same rules as checkReport() */
+function checkSchedule($id_sched, $edit = false)
+{
+    $row = sql_fetch_row(sql_query('SELECT id_report_filter FROM %lms_report_schedule WHERE id_report_schedule = ' . (int) $id_sched));
+    checkReport($row ? (int) $row[0] : 0, $edit);
+
+    return true;
+}
+
+/** whether the current user may see ($edit: change) a report row holding author and is_public */
+function report_user_can(array $row, $edit = false): bool
+{
+    $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+    $me = (int) $user->getIdst();
+    $god = $user->getUserLevelId($me) == ADMIN_GROUP_GODADMIN;
+    $canMod = checkPerm('mod', true, 'report', 'lms');
+
+    if ($edit) {
+        return $god || $canMod;
+    }
+
+    return $god || (int) $row['author'] === $me || (int) $row['is_public'] === 1;
+}
+
+/** the tenant a new report belongs to: the tenant of the site it is made on (none on the main site) */
+function report_set_tenant($id_filter): void
+{
+    if (function_exists('isCloudInstance') && isCloudInstance() && isTenantInstance() && ($tenantId = getCurrentTenantId())) {
+        sql_query('UPDATE %lms_report_filter SET tenant_id = ' . (int) $tenantId . ' WHERE id_filter = ' . (int) $id_filter);
+    }
 }
 
 function report_delete_filters($id_filters) {

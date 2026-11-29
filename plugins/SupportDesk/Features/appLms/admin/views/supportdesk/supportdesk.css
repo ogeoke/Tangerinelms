@@ -77,11 +77,13 @@
 
 .supportdesk-kpi-card {
     align-items: center;
+    align-content: center;
     color: var(--supportdesk-text);
     display: grid;
     grid-template-columns: 56px 1fr;
+    row-gap: 16px;
     min-height: 154px;
-    padding: 23px 20px 15px;
+    padding: 20px;
     position: relative;
     transition: box-shadow .2s ease, transform .2s ease;
 }
@@ -138,12 +140,18 @@
 }
 
 .supportdesk-kpi-link {
-    bottom: 15px;
+    align-items: center;
     color: var(--supportdesk-green);
+    display: inline-flex;
     font-size: 12px;
     font-weight: 600;
-    left: 20px;
-    position: absolute;
+    gap: 4px;
+    grid-column: 1 / -1;
+}
+
+.supportdesk-kpi-link svg {
+    height: 14px;
+    width: 14px;
 }
 
 .supportdesk-kpi-card--blue .supportdesk-kpi-link {
@@ -254,7 +262,7 @@
 }
 
 .supportdesk-status-label--resolved::before {
-    background: var(--supportdesk-green);
+    background: #276b1e; /* matches the donut's resolved slice */
 }
 
 .supportdesk-status-label--closed::before {
@@ -420,13 +428,13 @@
 
 .supportdesk-actions a:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary) !important;
+    color: var(--theme-primary-text, var(--color-primary)) !important;
     background: color-mix(in srgb, var(--color-primary) 8%, white);
 }
 
 .supportdesk-actions a:hover svg,
 .supportdesk-actions a:hover i {
-    color: var(--color-primary) !important;
+    color: var(--theme-primary-text, var(--color-primary)) !important;
     stroke: var(--color-primary) !important;
 }
 
@@ -437,7 +445,7 @@
             color-mix(in srgb, var(--color-primary) 82%, black)
     );
     border-color: color-mix(in srgb, var(--color-primary) 82%, black);
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
@@ -453,7 +461,7 @@
             color-mix(in srgb, var(--color-primary) 96%, white),
             color-mix(in srgb, var(--color-primary) 88%, black)
     );
-    color: #fff;
+    color: var(--color-primary-text, #fff);
 }
 
 .supportdesk-ticket-list {
@@ -471,8 +479,16 @@
     font-size: 19px;
 }
 
-.supportdesk-ticket-list__header .fa {
-    margin-right: 10px;
+.supportdesk-ticket-list__header h2 {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+}
+
+.supportdesk-ticket-list__header h2 svg {
+    flex-shrink: 0;
+    height: 22px;
+    width: 22px;
 }
 
 .supportdesk-ticket-list__filters {
@@ -486,9 +502,11 @@
     align-items: center;
 }
 
-.supportdesk-filter-controls .form-select,
-.supportdesk-filter-controls .form-control {
-    height: 46px;
+.supportdesk-dashboard .supportdesk-ticket-list__filters .supportdesk-filter-controls .form-select,
+.supportdesk-dashboard .supportdesk-ticket-list__filters .supportdesk-filter-controls .form-control {
+    height: 40px;
+    min-height: 40px;
+    min-width: 0;
 }
 
 .supportdesk-search-field {
@@ -496,10 +514,11 @@
     margin: 0;
 }
 
-.supportdesk-search-field .form-control {
-    padding-right: 42px;
+.supportdesk-dashboard .supportdesk-ticket-list__filters .supportdesk-search-field .form-control {
+    padding-right: 40px;
 }
 
+.supportdesk-search-field svg,
 .supportdesk-search-field i {
     position: absolute;
     right: 16px;
@@ -561,7 +580,7 @@
     font-size: 12px;
     font-weight: 600;
     gap: 7px;
-    height: 36px;
+    height: 40px;
     justify-content: center;
     padding: 0 15px;
     white-space: nowrap;
@@ -600,6 +619,17 @@
     overflow-x: auto;
 }
 
+/* DataTables' Bootstrap .row gutters overhang the scroll box and force a horizontal scrollbar */
+.supportdesk-table-wrap .dataTables_wrapper > .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.supportdesk-table-wrap .dataTables_wrapper > .row > .col-sm-12 {
+    padding-left: 0;
+    padding-right: 0;
+}
+
 .supportdesk-dashboard .support-table {
     border-collapse: separate;
     border-spacing: 0;
@@ -616,7 +646,7 @@
             color-mix(in srgb, var(--color-primary) 82%, black)
     );
     border: 0;
-    color: #fff;
+    color: var(--color-primary-text, #fff);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .04em;
@@ -670,10 +700,10 @@
     white-space: nowrap;
 }
 
-.sd-rt-cell--ticket {
-    align-items: flex-start;
+/* Stack the children, not the <td>: a flex <td> leaves table layout and breaks row heights/borders */
+.sd-rt-cell.sd-rt-cell--ticket > * {
     display: flex;
-    flex-direction: column;
+    width: fit-content;
 }
 
 .sd-rt-id {
@@ -899,9 +929,23 @@
         box-shadow: 0 6px 16px -6px rgba(15, 46, 74, .18);
     }
 
-    .supportdesk-dashboard .support-table tbody td {
-        border: 0;
-        padding: 4px 0;
+    /* theme table rules force cell borders/padding (!important, 0,5,5), nowrap and max-content widths; the ID outranks them */
+    .supportdesk-dashboard #support-table tbody td {
+        border: 0 !important;
+        padding: 4px 0 !important;
+        white-space: normal;
+    }
+
+    .supportdesk-dashboard .support-table .sd-rt-subject {
+        display: -webkit-box;
+        width: auto;
+    }
+
+    /* theme responsive.css zeroes .row margins here, so drop the column gutters to keep edges flush */
+    .supportdesk-dashboard .supportdesk-kpis .row > [class*="col-"],
+    .supportdesk-dashboard .supportdesk-analytics > [class*="col-"] {
+        padding-left: 0;
+        padding-right: 0;
     }
 
     .supportdesk-dashboard .support-table tbody tr:nth-child(even) td {
@@ -936,10 +980,10 @@
         text-align: left;
     }
 
-    .sd-rt-cell--actions .sd-rt-view {
+    .supportdesk-dashboard .support-table .sd-rt-cell--actions .sd-rt-view {
         border-radius: 999px;
         margin: 4px 0 0;
-        width: 100%;
+        width: 100% !important; /* theme's icon-only-link rule sets max-content at higher specificity */
     }
 
     .sd-rt-person {
@@ -1077,7 +1121,7 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    background:#F2FAF2;
+    background: var(--sd-green-light);
     border-right:1px solid #E5E7EB;
     color: var(--sd-green-dark);
     font-size:22px;
@@ -1123,6 +1167,47 @@
     padding-right:42px;
 }
 
+/* The shared body.og-ui :is(.form-control, select, input[type=date], ...) rule (0,3,1)
+   shrinks controls to 28px and adds its own border; these 4-class selectors win on every instance. */
+.sd-create-page .box-body .sd-input-group .sd-select,
+.sd-create-page .box-body .sd-input-group .sd-control {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    padding: 0 16px;
+    border: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: #fff;
+    font-size: 14px;
+}
+
+.sd-create-page .box-body .sd-input-group .sd-select {
+    padding-right: 42px;
+}
+
+.sd-create-page .box-body .sd-field > .sd-control {
+    height: 45px;
+    min-height: 45px;
+    padding: 0 16px;
+    border-radius: 6px;
+    box-shadow: none;
+    background-color: #fff;
+    font-size: 14px;
+}
+
+.sd-create-page .box-body .sd-field > .sd-control:focus {
+    border-color: var(--sd-green) !important;
+    box-shadow: 0 0 0 3px var(--sd-green-ring);
+}
+
+.sd-create-page .box-body .sd-description label {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
 
 .sd-field__help {
     color: var(--sd-muted);
@@ -1372,7 +1457,19 @@
     }
 
     .sd-form-actions {
+        align-items: stretch;
         flex-direction: column-reverse;
+    }
+
+    .sd-form-actions > .forma-button {
+        justify-content: center;
+        min-height: 40px;
+        width: 100%;
+    }
+
+    /* the toolbar wraps to ~5 rows here; keep a usable typing area below it */
+    .sd-description .tox-tinymce {
+        min-height: 420px;
     }
 }
 
@@ -1792,6 +1889,22 @@
     gap: 4px;
     margin-bottom: 24px;
     overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.sd-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    .sd-tabs .sd-tab {
+        flex: 1 1 auto;
+        font-size: 13px;
+        gap: 6px;
+        justify-content: center;
+        padding: 12px 6px;
+        white-space: nowrap;
+    }
 }
 
 .sd-tab {
@@ -2171,34 +2284,45 @@
 }
 
 /* ---- Reply modal ---- */
-.sd-ticket-view .modal-content {
+.sd-ticket-view .modal-content,
+#replyTicketModal .modal-content {
     border: 1px solid var(--sd-border);
     border-radius: 18px;
     box-shadow: 0 20px 60px rgba(16, 24, 40, .18);
     overflow: hidden;
 }
 
-.sd-ticket-view .modal-header {
+.sd-ticket-view .modal-header,
+#replyTicketModal .modal-header {
     align-items: center;
     display: flex;
     justify-content: space-between;
 }
 
-.sd-ticket-view .modal-title {
+.sd-ticket-view .modal-title,
+#replyTicketModal .modal-title {
     font-size: 16px;
     font-weight: 700;
 }
 
-.sd-ticket-view .modal-header .btn-close {
+.sd-ticket-view .modal-header .btn-close,
+#replyTicketModal .modal-header .btn-close {
     filter: brightness(0) invert(1);
     opacity: .9;
 }
 
-.sd-ticket-view .modal-body {
+/* og-ui renders modal headers transparent, so the white (inverted) close icon would vanish */
+body.og-ui :is(#replyTicketModal, .sd-ticket-view, #categoryModal, #supportEmailModal) .modal-header .btn-close {
+    filter: none;
+}
+
+.sd-ticket-view .modal-body,
+#replyTicketModal .modal-body {
     padding: 32px;
 }
 
-.sd-ticket-view .modal-footer {
+.sd-ticket-view .modal-footer,
+#replyTicketModal .modal-footer {
     border-top: 1px solid var(--sd-border);
     display: flex;
     flex-wrap: wrap;
@@ -2207,28 +2331,34 @@
     padding: 20px 32px;
 }
 
-.sd-ticket-view #replyTicketModal .tox-tinymce {
+#replyTicketModal .tox-tinymce {
     min-height: 220px;
 }
 
 /* ---- Reply modal form layout ---- */
-.sd-ticket-view #replyTicketModal .sd-reply-field {
+#replyTicketModal .sd-reply-field {
     display: flex;
     flex-direction: column;
 }
 
-.sd-ticket-view #replyTicketModal .sd-reply-field + .sd-reply-field {
+#replyTicketModal .sd-reply-field + .sd-reply-field {
     margin-top: 24px;
 }
 
-.sd-ticket-view #replyTicketModal .sd-reply-field .sd-field-label {
-    margin-bottom: 16px;
+#replyTicketModal .sd-reply-field .sd-field-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
 }
 
-.sd-ticket-view #replyTicketModal .sd-select {
+#replyTicketModal .sd-select {
     border-radius: 6px;
+    box-shadow: none;
     flex: none;
+    font-size: 14px;
     height: 45px;
+    min-height: 45px;
+    padding: 0 42px 0 16px;
     width: 100%;
 }
 
@@ -2597,15 +2727,18 @@
         margin-left: 0;
     }
 
-    .sd-ticket-view .modal-dialog {
+    .sd-ticket-view .modal-dialog ,
+    #replyTicketModal .modal-dialog  {
         padding: 16px;
     }
 
-    .sd-ticket-view .modal-body {
+    .sd-ticket-view .modal-body ,
+    #replyTicketModal .modal-body  {
         padding: 20px;
     }
 
-    .sd-ticket-view .modal-footer .sd-btn {
+    .sd-ticket-view .modal-footer .sd-btn ,
+    #replyTicketModal .modal-footer .sd-btn  {
         flex: 1 1 100%;
     }
 }
@@ -2691,20 +2824,24 @@
     padding: 24px 24px 20px;
 }
 
-.supportdesk-settings-card .sd-field-label {
+.supportdesk-settings .supportdesk-settings-card .sd-field-label {
     font-size: 16px;
     font-weight: 700;
     margin-bottom: 16px;
 }
 
-.supportdesk-settings-card .sd-control {
+/* ID: outranks body.og-ui's 28px control rule */
+.supportdesk-settings-card #supportcc {
     border: 1px solid #D1D5DB !important;
     border-radius: 8px;
+    box-shadow: none;
+    font-size: 14px;
     height: 46px;
+    min-height: 46px;
     padding: 0 18px;
 }
 
-.supportdesk-settings-card .sd-control:focus {
+.supportdesk-settings-card #supportcc:focus {
     border-color: var(--sd-green) !important;
     box-shadow: 0 0 0 4px var(--sd-green-ring);
     outline: none;
@@ -2751,7 +2888,7 @@
     background: #f2f5f7;
     border: 1px solid #e4e9ee;
     border-radius: 50%;
-    color: #64707d;
+    color: #64707d !important; /* theme rule table.dataTable td a { color: primary } wins otherwise */
     display: inline-flex;
     height: 34px;
     justify-content: center;
@@ -2761,7 +2898,7 @@
 
 .sd-rt-action:hover {
     box-shadow: 0 4px 10px rgba(16, 42, 67, .18);
-    color: #fff;
+    color: #fff !important;
     transform: translateY(-1px);
 }
 
@@ -2776,58 +2913,73 @@
 }
 
 /* ---- Category / email modal ---- */
-.supportdesk-categories .modal-content,
-.supportdesk-settings .modal-content {
+#categoryModal .modal-content,
+#supportEmailModal .modal-content {
     border: 1px solid var(--sd-border);
     border-radius: 18px;
     box-shadow: 0 20px 60px rgba(16, 24, 40, .18);
     overflow: hidden;
 }
 
-.supportdesk-categories .modal-header,
-.supportdesk-settings .modal-header {
+#categoryModal .modal-header,
+#supportEmailModal .modal-header {
     align-items: center;
     display: flex;
     justify-content: space-between;
 }
 
-.supportdesk-categories .modal-title,
-.supportdesk-settings .modal-title {
+#categoryModal .modal-title,
+#supportEmailModal .modal-title {
     font-size: 16px;
     font-weight: 700;
 }
 
-.supportdesk-categories .modal-header .btn-close,
-.supportdesk-settings .modal-header .btn-close {
+#categoryModal .modal-header .btn-close,
+#supportEmailModal .modal-header .btn-close {
     filter: brightness(0) invert(1);
     opacity: .9;
 }
 
-.supportdesk-categories .modal-body,
-.supportdesk-settings .modal-body {
+#categoryModal .modal-body,
+#supportEmailModal .modal-body {
     padding: 28px 32px;
 }
 
-.supportdesk-categories .modal-body > .row,
-.supportdesk-settings .modal-body > .row {
+#categoryModal .modal-body > .row,
+#supportEmailModal .modal-body > .row {
     margin-top: 22px;
 }
 
-.supportdesk-categories .sd-cat-field,
-.supportdesk-settings .sd-cat-field {
+#categoryModal .sd-cat-field,
+#supportEmailModal .sd-cat-field {
     display: flex;
     flex-direction: column;
 }
 
-.supportdesk-categories #categoryModal .sd-select {
+/* IDs: these modals are moved to <body>, and must outrank body.og-ui's 28px controls and labels */
+:is(#categoryModal, #supportEmailModal) .sd-field-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+:is(#categoryModal, #supportEmailModal) .sd-control {
     border-radius: 6px;
+    box-shadow: none;
     flex: none;
+    font-size: 14px;
     height: 45px;
+    min-height: 45px;
+    padding: 0 16px;
     width: 100%;
 }
 
-.supportdesk-categories .modal-footer,
-.supportdesk-settings .modal-footer {
+:is(#categoryModal, #supportEmailModal) .sd-select {
+    padding-right: 42px;
+}
+
+#categoryModal .modal-footer,
+#supportEmailModal .modal-footer {
     border-top: 1px solid var(--sd-border);
     display: flex;
     flex-wrap: wrap;
@@ -2868,12 +3020,31 @@
 .supportdesk-settings .dataTables_wrapper .dataTables_info {
     color: #6B7280;
     font-size: 12px;
-    padding: 6px 20px 16px;
+    padding: 0 20px;
 }
 
 .supportdesk-categories .dataTables_wrapper .dataTables_paginate,
 .supportdesk-settings .dataTables_wrapper .dataTables_paginate {
-    padding: 0 20px 16px;
+    padding: 0 20px;
+}
+
+/* info + pagination row: centre both on one line */
+.supportdesk-categories .dataTables_wrapper > .row:last-child,
+.supportdesk-settings .dataTables_wrapper > .row:last-child {
+    align-items: center;
+    padding: 12px 0;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .pagination,
+.supportdesk-settings .dataTables_wrapper .dataTables_paginate .pagination {
+    margin: 0;
+}
+
+.supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button,
+.supportdesk-settings .dataTables_wrapper .dataTables_paginate .paginate_button {
+    height: auto;
+    min-height: 0;
+    padding: 0 !important; /* theme style_override.css sets 7px 12px !important */
 }
 
 .supportdesk-categories .dataTables_wrapper .dataTables_paginate .paginate_button a,
@@ -2931,7 +3102,46 @@
     .supportdesk-settings .dataTables_wrapper .dataTables_length,
     .supportdesk-settings .dataTables_wrapper .dataTables_filter {
         float: none;
-        padding-left: 20px;
-        padding-right: 20px;
+        margin: 0;
+        padding-left: 17px;
+        padding-right: 17px;
+        text-align: left;
+        width: auto;
+    }
+
+    /* line the Show/Search controls up with the card content */
+    .supportdesk-categories .dataTables_wrapper > .row > [class*="col-"],
+    .supportdesk-settings .dataTables_wrapper > .row > [class*="col-"] {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .supportdesk-categories .dataTables_wrapper :is(.dataTables_length, .dataTables_filter) label,
+    .supportdesk-settings .dataTables_wrapper :is(.dataTables_length, .dataTables_filter) label {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        margin: 0;
+        width: 100%;
+    }
+
+    .supportdesk-categories .dataTables_wrapper :is(.dataTables_length, .dataTables_filter) :is(select, input),
+    .supportdesk-settings .dataTables_wrapper :is(.dataTables_length, .dataTables_filter) :is(select, input) {
+        flex: 1;
+        margin: 0;
+        min-width: 0;
+    }
+
+    /* theme table rules force cell borders/padding (!important, 0,5,5); the ID outranks them */
+    #support-categories-table tbody td {
+        border: 0 !important;
+        padding: 4px 0 !important;
+        text-align: left;
+        white-space: normal;
+    }
+
+    #support-categories-table .sd-rt-activity {
+        justify-content: flex-start;
+        margin: 0; /* theme centres lone cell children with margin: 0 auto */
     }
 }

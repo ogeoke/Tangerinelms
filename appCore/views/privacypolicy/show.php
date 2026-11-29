@@ -1,26 +1,25 @@
 
-<?php echo getTitleArea(Lang::t('_PRIVACYPOLICIES', 'privacypolicies')); ?>
-<div class="std_block">
-
- <?php if (isset($_GET['res']) && intval($_GET['res']) > 0) {  ?>
-<div class="alert alert-success alert-dismissible">
-  <a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a>
-  <strong> <?php echo Lang::t('_OPERATION_SUCCESSFUL', 'standard'); ?>  </strong>
-</div>
 <?php
- }
-
-if (isset($_GET['res']) && intval($_GET['res']) == 0) {  ?>                         
-<div class="alert alert-danger alert-dismissible">
-  <a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a>
-  <strong><?php echo Lang::t('_LABEL_ALERT', 'field'); ?></strong> <?php echo Lang::t('_OPERATION_FAILURE', 'standard'); ?>
-</div>
-
-
-<?php
- }
+$_add = !empty($permissions['add']) ? [[
+    'label' => 'New policy',
+    'url' => 'index.php?r=adm/privacypolicy/add',
+    'icon' => '<i data-lucide="plus" aria-hidden="true"></i>',
+]] : [];
+echo getContentHeader(
+    Lang::t('_PRIVACYPOLICIES', 'privacypolicies'),
+    [['label' => Lang::t('_PRIVACYPOLICIES', 'privacypolicies')]],
+    'Policies users must accept, and the org chart nodes each one applies to.',
+    $_add
+);
 ?>
-
+<div class="box p-10 std_block">
+<?php if (isset($_GET['res'])): ?>
+    <?php $_ok = intval($_GET['res']) > 0; ?>
+    <div class="alert alert-<?php echo $_ok ? 'success' : 'danger'; ?> alert-dismissible fade show" role="<?php echo $_ok ? 'status' : 'alert'; ?>">
+        <?php echo $_ok ? Lang::t('_OPERATION_SUCCESSFUL', 'standard') : Lang::t('_OPERATION_FAILURE', 'standard'); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif; ?>
 <?php
 
 if (isset($result_message)) {
@@ -28,13 +27,11 @@ if (isset($result_message)) {
 }
 
 //--- SEARCH FILTER -------
-
-$this->widget('tablefilter', [
-    'id' => 'privacypolicies',
-    'filter_text' => $filter_text,
-    'js_callback_set' => 'PrivacyPolicis.setFilter',
-    'js_callback_reset' => 'PrivacyPolicies.resetFilter',
-]);
+echo Form::getInputGroup(
+    Form::getInputTextfield('search_t', 'privacypolicies_filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search policies" aria-label="Search policies"'),
+    Form::getButton('privacypolicies_filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b hidden')
+    . Form::getButton('privacypolicies_filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+);
 
 //--- TABLE -------
 
@@ -42,18 +39,14 @@ $columns = [
     ['key' => 'name', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true],
 ];
 if ($permissions['mod']) {
-    $columns[] = ['key' => 'assign', 'label' => Tangerine365\lib\Get::sprite('subs_elem', Lang::t('_ASSIGN', 'standard')), 'formatter' => 'PrivacyPolicies.assignformatter', 'className' => 'img-cell'];
-}
-
-//if ($permissions['mod']) $columns[] = array('key' => 'mod', 'label' => Tangerine365\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')), 'formatter' => 'doceboModify', 'className' => 'img-cell');
-if ($permissions['mod']) {
-    $columns[] = ['key' => 'mod', 'label' => Tangerine365\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')), 'className' => 'img-cell'];
+    $columns[] = ['key' => 'assign', 'label' => '<i data-lucide="network" title="' . Lang::t('_ASSIGN_POLICY', 'privacypolicy') . '"></i>', 'formatter' => 'PrivacyPolicies.assignformatter', 'className' => 'img-cell'];
+    $columns[] = ['key' => 'mod', 'label' => '<i data-lucide="pencil" title="' . Lang::t('_MOD', 'standard') . '"></i>', 'className' => 'img-cell'];
 }
 if ($permissions['del']) {
-    $columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::sprite('subs_del', Lang::t('_DEL', 'standard')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
+    $columns[] = ['key' => 'del', 'label' => '<i data-lucide="trash-2" title="' . Lang::t('_DEL', 'standard') . '"></i>', 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
 }
 
-$params = [
+$this->widget('table', [
     'id' => 'policies_table',
     'ajaxUrl' => 'ajax.adm_server.php?r=adm/privacypolicy/gettabledata',
     'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
@@ -61,46 +54,20 @@ $params = [
     'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'name',
     'dir' => 'asc',
-    //'checkableRows' => true,
     'columns' => $columns,
     'fields' => ['id', 'name', 'is_assigned', 'mod', 'del'],
     'generateRequest' => 'PrivacyPolicies.requestBuilder',
-    'stdModifyRenderEvent' => 'PrivacyPolicies.dialogRenderEvent',
     'delDisplayField' => 'name',
     'events' => [
         'beforeRenderEvent' => 'PrivacyPolicies.beforeRenderEvent',
         'postRenderEvent' => 'PrivacyPolicies.postRenderEvent',
     ],
-];
-
-if ($permissions['add']) {
-    $add_link_title = Lang::t('_ADD', 'standard');
-    //$add_link_1 = '<a id="add_policy_link_1" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=adm/privacypolicy/add" title="'.$add_link_title.'"><span>'.$add_link_title.'</span></a>';
-    $add_link_1 = '<a id="add_policy_link_1" class="ico-wt-sprite subs_add" href="index.php?r=adm/privacypolicy/add" title="' . $add_link_title . '"><span>' . $add_link_title . '</span></a>';
-    //$add_link_2 = '<a id="add_policy_link_2" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=adm/privacypolicy/add" title="'.$add_link_title.'"><span>'.$add_link_title.'</span></a>';
-    $add_link_2 = '<a id="add_policy_link_2" class="ico-wt-sprite subs_add" href="index.php?r=adm/privacypolicy/add" title="' . $add_link_title . '"><span>' . $add_link_title . '</span></a>';
-    $params['rel_actions'] = [$add_link_1, $add_link_2];
-
-    $this->widget('dialog', [
-        //'id' => 'add_policy_dialog',
-        //'dynamicContent' => true,
-        //'ajaxUrl' => 'ajax.adm_server.php?r=adm/privacypolicy/add',
-        //'renderEvent' => 'PrivacyPolicies.dialogRenderEvent',
-        //'callback' => 'function() { this.destroy(); DataTable_policies_table.refresh(); }',
-        'callEvents' => [
-            ['caller' => 'add_policy_link_1', 'event' => 'click'],
-            ['caller' => 'add_policy_link_2', 'event' => 'click'],
-        ],
-    ]);
-}
-
-$this->widget('table', $params);
+]);
 
 $this->widget('tree', [
     'id' => 'assign_orgchart_tree',
     'ajaxUrl' => 'ajax.adm_server.php?r=adm/usermanagement/gettreedata_create',
     'treeClass' => 'DialogOrgFolderTree',
-    //'treeFile' => Tangerine365\lib\Get::rel_path('adm').'/views/usermanagement/orgchartfoldertree.js',
     'languages' => [
         '_ROOT' => Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
     ],
@@ -113,16 +80,7 @@ $this->widget('tree', [
     'runtime' => true,
 ]);
 
-?>      
-
-    <!-- Just be careful that you give correct path to your tinymce.min.js file, above is the default example -->
-    <script>
-        tinymce.init({selector:'textarea'});
-    </script>
-
-
-
-
+?>
 </div>
 <script type="text/javascript">
 
@@ -160,33 +118,28 @@ var PrivacyPolicies = {
 				"&startIndex=" + startIndex +
 				"&sort=" + sort +
 				"&dir=" + dir+
-				"&filter_text=" + PrivacyPolicies.filterText;
+				"&filter=" + encodeURIComponent(PrivacyPolicies.filterText);
 	},
 
 	setFilter: function() {
-		PrivacyPolicies.filterText = $("input[id$='_filter_text']").val();
-        alert(PrivacyPolicies.filterText)
+		PrivacyPolicies.filterText = document.getElementById("privacypolicies_filter_text").value;
 		DataTable_policies_table.refresh();
 	},
 
 	resetFilter: function() {
-		this.value = "";
+		document.getElementById("privacypolicies_filter_text").value = "";
 		PrivacyPolicies.filterText = "";
 		DataTable_policies_table.refresh();
-	},
-
-	dialogRenderEvent: function() {
-		var tabView = new YAHOO.widget.TabView("policy_langs_tab");
 	},
 
 	assignformatter: function(elLiner, oRecord, oColumn, oData) {
 		var id = oRecord.getData("id");
 		var url = 'ajax.adm_server.php?r=adm/privacypolicy/assign&id=' + id;
 		var str = PrivacyPolicies.oLangs.get('_ASSIGN');
-		var style = !oRecord.getData("is_assigned") ? 'subs_notice' : 'subs_elem';
+		var style = !oRecord.getData("is_assigned") ? 'subs_notice' : 'subs_elem'; var icon = !oRecord.getData("is_assigned") ? 'triangle-alert' : 'list';
 		elLiner.innerHTML = '<a href="' + url + '" title="' + str
-			+ '" class="ico-sprite ' + style + '" id="assign_orgchart_' + id + '">'
-			+ '<span>'+str+'</span></a>';
+			+ '" class="ico-only ' + style + '" id="assign_orgchart_' + id + '"><i data-lucide="' + icon + '" aria-hidden="true"></i><span class="ico-label">'
+			+ str + '</span></a>';
 	},
 
 	beforeRenderEvent: function() {
@@ -247,12 +200,18 @@ var PrivacyPolicies = {
 };
 
 PrivacyPolicies.init({
-	filterText: "<?php echo $filter_text; ?>",
+	filterText: <?php echo json_encode((string) $filter_text); ?>,
 	langs: {
 		_ASSIGN: "<?php echo Lang::t('_ASSIGN_POLICY', 'privacypolicy'); ?>"
 	}
 });
 
+(function () {
+	var input = document.getElementById("privacypolicies_filter_text");
+	input.addEventListener("keydown", function (e) {
+		if (e.key === "Enter") { e.preventDefault(); PrivacyPolicies.setFilter(); }
+	});
+	document.getElementById("privacypolicies_filter_set").addEventListener("click", function (e) { e.preventDefault(); PrivacyPolicies.setFilter(); });
+	document.getElementById("privacypolicies_filter_reset").addEventListener("click", function (e) { e.preventDefault(); PrivacyPolicies.resetFilter(); });
+})();
 </script>
-
-

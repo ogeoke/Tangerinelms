@@ -4,7 +4,6 @@
 	<div class="table-actions">
 		<?php echo is_array($rel_actions) ? $rel_actions[0] : '' . $rel_actions; ?>
 	</div>
-	<div id="<?php echo $id; ?>_pag_over"></div>
 	<div class="nofloat"></div>
 </div>
 <?php } ?>

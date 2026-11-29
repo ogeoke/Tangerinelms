@@ -1,4 +1,4 @@
-<?php echo getTitleArea(Lang::t('_CONFIGURATION', 'configuration')); ?>
+<?php echo getContentHeader('System Variables', [['label' => 'System Configuration'], ['label' => 'System Variables']]); ?>
 <div class="std_block">
 	<div id="global_conf" class="tabs-wrapper">
 		<ul class="<?php echo Layout::getTabClass();?>"><?php
@@ -41,9 +41,7 @@
                     <!-- <input type="hidden" class="form-control" id="id" name="id" placeholder="id" readonly>
                     <input type="hidden" class="form-control" id="parent_id" name="parent_id" placeholder="parent_id" readonly> -->
                     <p class="pcontainer-feedback hidden" id="alertDiv">
-                        <span class="ico-sprite fd_info">
-                            <span>Details</span>
-                        </span>
+                        <span class="ico-only fd_info"><i data-lucide="info" aria-hidden="true"></i><span class="ico-label">Details</span></span>
                         <span id="msgDiv">successfully completed: bakyhexa</span>
                     </p>
                     <div class="form-group">
@@ -81,9 +79,7 @@
                     . Form::openElementSpace(); ?>
             <div class="modal-body">
                 <p class="pcontainer-feedback hidden" id="importAlertDiv">
-                    <span class="ico-sprite fd_info">
-                        <span>Details</span>
-                    </span>
+                    <span class="ico-only fd_info"><i data-lucide="info" aria-hidden="true"></i><span class="ico-label">Details</span></span>
                     <span id="importMsgDiv">successfully completed</span>
                 </p>
                 <div class="form-group">

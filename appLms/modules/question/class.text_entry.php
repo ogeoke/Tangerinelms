@@ -115,7 +115,7 @@ class TextEntry_Question extends Question
             }
         }
 
-        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js?v=' . filemtime(_base_ . '/addons/tiny_mce/forma.js'), true, true);
         Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
         //category form
@@ -282,7 +282,7 @@ class TextEntry_Question extends Question
             }
         }
 
-        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js?v=' . filemtime(_base_ . '/addons/tiny_mce/forma.js'), true, true);
         Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
         //finding categories
@@ -484,9 +484,8 @@ class TextEntry_Question extends Question
         }
 
         list($id_answer, $answer) = sql_fetch_row($re_answer);
-        $num_char = strlen($answer);
         $text = '<input class="test_te_input" type="text" id="quest_' . $id_quest . '" name="quest[' . $id_quest . ']" '
-                . 'maxlength="' . strlen($answer) . '" autocomplete="off" placeholder="' . str_repeat($lang->def('_QUEST_TE_ANSWERHERE'), $num_char) . '" '
+                . 'maxlength="' . strlen($answer) . '" autocomplete="off" placeholder="' . $lang->def('_QUEST_TE_ANSWERHERE') . '" '
                 . 'value="' . ($find_prev ? $answer_do : '') . '"'
                 . ($find_prev && $freeze ? ' disabled="disabled"' : '')
                 . ' />';

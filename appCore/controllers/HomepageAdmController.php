@@ -29,113 +29,10 @@ class HomepageAdmController extends AdmController
         $this->json = new Services_JSON();
     }
 
+    // The marketing landing page now lives on tangerinelms.com; old links land on the login page
     public function landing()
     {
-        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
-        $excludedInstances = ['humanmanager', '1gov'];
-
-        if (in_array($instance, $excludedInstances, true)) {
-            self::redirect();
-        }
-
-        $multitenancyModel = new MultitenancyAdm();
-        $packages = $multitenancyModel->getAllPackages(true, true);
-        $currencyIcon = $multitenancyModel->getCurrencyIcon();
-        $courseLibrary = $multitenancyModel->getCourseLibrary();
-        $params = [
-            'packages' => $packages,
-            'currencyIcon' => $currencyIcon,
-            'multitenancyModel' => $multitenancyModel,
-            'exchangeRate' => $this->fetchExchangeRate(),
-            'isNigeria' => $this->isVisitorFromNigeria(),
-            'courseLibrary' => $courseLibrary
-        ];
-
-        $this->render('landing', $params);
-    }
-
-    private function isVisitorFromNigeria(): bool
-    {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-        if (!$ip) {
-            return false;
-        }
-
-        $url = 'https://free.freeipapi.com/api/json/' . urlencode($ip);
-
-        $ch = curl_init($url);
-
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 5,
-            CURLOPT_CONNECTTIMEOUT => 3,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_HTTPHEADER => [
-                'Accept: application/json'
-            ]
-        ]);
-
-        $response = curl_exec($ch);
-
-        if ($response === false) {
-            curl_close($ch);
-            return false;
-        }
-
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        curl_close($ch);
-
-        if ($httpCode !== 200) {
-            return false;
-        }
-
-        $data = json_decode($response, true);
-
-        return isset($data['countryCode'])
-            && strtoupper($data['countryCode']) === 'NG';
-    }
-
-    private function fetchExchangeRate(): float
-    {
-        $url = 'https://open.er-api.com/v6/latest/USD';
-
-        $ch = curl_init($url);
-
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 5,
-            CURLOPT_CONNECTTIMEOUT => 3,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_HTTPHEADER => [
-                'Accept: application/json'
-            ]
-        ]);
-
-        $response = curl_exec($ch);
-
-        if ($response === false) {
-            curl_close($ch);
-            return 1;
-        }
-
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        curl_close($ch);
-
-        if ($httpCode !== 200) {
-            return 1;
-        }
-
-        $data = json_decode($response, true);
-
-        if (!isset($data['rates']['NGN'])) {
-            return 1;
-        }
-
-        return (float) $data['rates']['NGN'];
+        self::redirect();
     }
 
     public function privacy_policy()
@@ -765,8 +662,20 @@ class HomepageAdmController extends AdmController
         return $msg_output;
     }
 
+    /**
+     * 1Gov: accounts and passwords live in 1Gov SSO and instances are not created here, so the self-registration,
+     * password reset and new instance pages are closed (create_instance/store_instance check is1Gov() themselves).
+     */
+    private function refuseOn1Gov(): void
+    {
+        if (is1Gov()) {
+            self::redirect();
+        }
+    }
+
     public function register()
     {
+        $this->refuseOn1Gov();
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || (isCloudInstance() && !isTenantInstance())) {
             self::redirect();
         }
@@ -855,6 +764,7 @@ class HomepageAdmController extends AdmController
 
     public function lostPwd()
     {
+        $this->refuseOn1Gov();
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
@@ -977,6 +887,7 @@ class HomepageAdmController extends AdmController
 
     public function newpwd()
     {
+        $this->refuseOn1Gov();
         $code = Tangerine365\lib\Get::req('code', DOTY_STRING, '');
 
         $params = [];
@@ -1094,6 +1005,7 @@ class HomepageAdmController extends AdmController
 
     public function signup()
     {
+        $this->refuseOn1Gov();
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
@@ -1761,6 +1673,7 @@ class HomepageAdmController extends AdmController
 
     public function verify_instance()
     {
+        $this->refuseOn1Gov();
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
             self::redirect();
         }
@@ -1780,6 +1693,7 @@ class HomepageAdmController extends AdmController
 
     public function resend_verification()
     {
+        $this->refuseOn1Gov();
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $default_message = "If your email is registered and unverified, a new link has been sent.";
         $token = \Tangerine365\lib\Get::req('token', DOTY_STRING, '');

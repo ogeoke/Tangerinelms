@@ -79,6 +79,11 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
 
             // Otherwise, continue to the normal Tangerine365 login page.
         }
+
+        // a designated Super Administrator switches between their tenant and the platform (base site)
+        if (isset($_GET['onegov_scope'])) {
+            \Tangerine365\lib\OneGov\OneGovAuthService::switchScope((string) $_GET['onegov_scope'], (string) ($_GET['authentic_request'] ?? ''));
+        }
     }
 }
 // --- End 1Gov SSO Integration ---

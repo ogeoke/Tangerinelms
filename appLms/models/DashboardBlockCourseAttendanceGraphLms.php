@@ -94,8 +94,16 @@ class DashboardBlockCourseAttendanceGraphLms extends DashboardBlockLms
         $resultQuery = sql_query($query);
 
         $result['total'] = 0;
+        $result['waiting'] = 0;
+        // a learner with no courses still gets arrays: a null series breaks the chart (ApexCharts throws on every resize)
+        $result['data'] = $result['labels'] = $result['colors'] = [];
         foreach ($resultQuery as $data) {
-            $result['total'] += (int) $data['cnt'];
+            // Waiting users are not enrolled yet. They keep their slice but stay out of the total, which matches the Total Courses card.
+            if ((int) $data['status'] === _CUS_WAITING_LIST) {
+                $result['waiting'] += (int) $data['cnt'];
+            } else {
+                $result['total'] += (int) $data['cnt'];
+            }
             $result['data'][] = (int) $data['cnt'];
             $result['labels'][] = $defaultLabels[$data['status']];
             $result['colors'][] = '#' . self::COLORS[$data['status']];

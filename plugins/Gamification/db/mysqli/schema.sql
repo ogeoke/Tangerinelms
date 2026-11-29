@@ -577,6 +577,54 @@ CREATE TABLE IF NOT EXISTS learning_gamification_streak_log (
     KEY gmf_streak_log_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- learning_gamification_badge_shares: Public share links of earned badges (Badge sharing). token is the unguessable id of the public page (share-badge.php); user_badge_id is the grant shown, and a revoked grant shows as revoked. stopped_at is set when the learner stops sharing: the link stops working, and sharing again makes a new token. Rows are kept.
+CREATE TABLE IF NOT EXISTS learning_gamification_badge_shares (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    user_id INT NOT NULL,
+    badge_id INT NOT NULL,
+    user_badge_id INT NOT NULL,
+    token CHAR(64) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    stopped_at DATETIME NULL,
+    UNIQUE KEY gmf_badge_shares_token (token),
+    KEY gmf_badge_shares_user (tenant_id, user_id, badge_id),
+    KEY gmf_badge_shares_tenant (tenant_id),
+    CONSTRAINT gmf_fk_badge_shares_grant FOREIGN KEY (user_badge_id) REFERENCES learning_gamification_user_badges (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- learning_gamification_ob_keys: Open Badges 3.0 signing keys of a tenant (OpenBadges\KeyStore). One active key (retired_at IS NULL) signs new credentials; retired keys stay published so older credentials keep verifying. private_key is encrypted (sodium secretbox), never stored in clear.
+CREATE TABLE IF NOT EXISTS learning_gamification_ob_keys (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    kid VARCHAR(64) NOT NULL,
+    algorithm VARCHAR(16) NOT NULL DEFAULT 'RS256',
+    public_jwk TEXT NOT NULL,
+    private_key TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    retired_at DATETIME NULL,
+    UNIQUE KEY gmf_ob_keys_kid (kid),
+    KEY gmf_ob_keys_tenant (tenant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- learning_gamification_ob_credentials: Open Badges 3.0 credentials (OpenBadgeCredential, signed as a VC-JWT) issued for a learner's badge grant. credential_uuid is the public id of the credential; a revoked grant puts the credential on the tenant's revocation list. Rows are kept.
+CREATE TABLE IF NOT EXISTS learning_gamification_ob_credentials (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    credential_uuid VARCHAR(64) NOT NULL,
+    user_id INT NOT NULL,
+    badge_id INT NOT NULL,
+    user_badge_id INT NOT NULL,
+    key_id INT NOT NULL,
+    issued_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    jwt TEXT NOT NULL,
+    UNIQUE KEY gmf_ob_cred_uuid (credential_uuid),
+    KEY gmf_ob_cred_user (tenant_id, user_id, badge_id),
+    KEY gmf_ob_credentials_tenant (tenant_id),
+    CONSTRAINT gmf_fk_ob_cred_grant FOREIGN KEY (user_badge_id) REFERENCES learning_gamification_user_badges (id),
+    CONSTRAINT gmf_fk_ob_cred_key FOREIGN KEY (key_id) REFERENCES learning_gamification_ob_keys (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- learning_gamification_leaderboard_cache: Optional materialised standings. scope_id = 0 for the global scope.
 CREATE TABLE IF NOT EXISTS learning_gamification_leaderboard_cache (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

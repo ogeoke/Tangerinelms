@@ -49,7 +49,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             }
         }
         $GLOBALS['page']->add(
-        getTitleArea($lang->def('_MYGROUP'), 'mygroup')
+        getContentHeader('My Groups', [['label' => 'My Groups']])
         . '<div class="std_block">'
         . Form::openForm('group_subscription', 'index.php?modname=mygroup&amp;op=group')
         . Form::getHidden('working', 'working', 1)
@@ -128,7 +128,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $extra_field = new FieldList();
 
         $GLOBALS['page']->add(
-        getTitleArea($lang->def('_MYGROUP'), 'mygroup')
+        getContentHeader('My Groups', [['label' => 'My Groups']])
         . '<div class="std_block">', 'content');
 
         $selected = [];

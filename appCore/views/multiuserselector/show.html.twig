@@ -112,7 +112,8 @@
   <section class="mus-card mus-pick">
    <div class="mus-pick-body">
     <div id="multiuserselector_tab" class="tabs-wrapper">
-      <ul class="nav nav-pills">
+      {# a single tab (e.g. only Users) has nothing to switch to: no tab bar #}
+      <ul class="nav nav-pills"{% if tabs|filter(t => t)|length < 2 %} hidden{% endif %}>
         {% for tabValue,tab in tabs %}
           {% if tab %}
             {% set tabname = '_' ~ tabValue|upper ~ '_TAB' %}

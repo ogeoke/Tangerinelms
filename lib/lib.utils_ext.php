@@ -523,25 +523,6 @@ if (!function_exists('computeEmailRateLimitData')) {
     }
 }
 
-if (!function_exists("sessionFingerprint")) {
-    /**
-     * Fingerprint bound to the session. It identifies the browser family and major version, not the device:
-     * switching device emulation or resizing/rotating a window changes platform text, the "Mobile" token and
-     * wrapper tokens in the User-Agent, and that must not look like a new device.
-     */
-    function sessionFingerprint(): string
-    {
-        $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
-        $browser = $ua;
-        // order matters: Edge/Opera/Chrome also say "Safari", Chrome-based apps also say "Chrome"
-        if (preg_match('/\b(Firefox|Edg|OPR|Chrome|Version)\/(\d+)/', $ua, $m)) {
-            $browser = $m[1] . '/' . $m[2];
-        }
-
-        return hash('sha256', $browser);
-    }
-}
-
 if (!function_exists("updateUserSessionToken")) {
     function updateUserSessionToken(?int $userIdst = null)
     {
@@ -564,10 +545,8 @@ if (!function_exists("updateUserSessionToken")) {
 
         $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $sessionToken = bin2hex(random_bytes(32));
-        $fingerprint = sessionFingerprint();
 
         $session->set("session_token", $sessionToken);
-        $session->set("fingerprint", $fingerprint);
         $session->save();
 
         sql_query("UPDATE core_user SET session_token = '" . sanitizeData($sessionToken) . "' WHERE idst = " . (int)$userIdst);
@@ -577,6 +556,11 @@ if (!function_exists("updateUserSessionToken")) {
 }
 
 if (!function_exists("validateUserSession")) {
+    /**
+     * One live session per account: the session must hold the token written to core_user at its login, so signing
+     * in elsewhere ends this one. The User-Agent is deliberately not compared: device emulation and browser updates
+     * change it, and anyone holding a stolen session cookie can send the same User-Agent anyway.
+     */
     function validateUserSession()
     {
         if (isMobileAppRequest()) {
@@ -590,10 +574,7 @@ if (!function_exists("validateUserSession")) {
         $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
-        $sessionHasToken = $session->has('session_token');
-        $sessionHasFingerprint = $session->has('fingerprint');
-
-        if (!$sessionHasToken || !$sessionHasFingerprint) {
+        if (!$session->has('session_token')) {
             if ($user && (int)$user->getIdSt()) {
                 return false;
             }
@@ -620,24 +601,8 @@ if (!function_exists("validateUserSession")) {
         $dbToken = $row['session_token'];
 
         $storedToken = $session->get("session_token");
-        $storedFingerprint = $session->get("fingerprint");
-        $currentFingerprint = sessionFingerprint();
-        // sessions opened before the normalised fingerprint hold the raw User-Agent hash
-        $legacyFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
 
-        if (!$dbToken) {
-            return false;
-        }
-
-        if ($dbToken !== $storedToken) {
-            return false;
-        }
-
-        if ($storedFingerprint !== $currentFingerprint && $storedFingerprint !== $legacyFingerprint) {
-            return false;
-        }
-
-        return true;
+        return $dbToken && hash_equals((string)$dbToken, (string)$storedToken);
     }
 }
 
@@ -1276,6 +1241,18 @@ if (!function_exists('use1GovBranding')) {
     }
 }
 
+if (!function_exists('useNewUi')) {
+    /**
+     * The redesigned learner and admin screens (first built for 1Gov), on every instance. The 1Gov shell, menu, logo,
+     * palette and Geist font stay behind use1GovBranding(); everyone else keeps their own menu and gets Inter.
+     * One switch so the old markup (still in each else branch) can be brought back in one place.
+     */
+    function useNewUi(): bool
+    {
+        return true;
+    }
+}
+
 if (!function_exists('ogLoEditPage')) {
     /**
      * 1Gov: which learning-object editing page of the Teacher Area this request shows, for the page class that the
@@ -1285,7 +1262,7 @@ if (!function_exists('ogLoEditPage')) {
      */
     function ogLoEditPage(): string
     {
-        if (!use1GovBranding()) {
+        if (!useNewUi()) {
             return '';
         }
         $route = strtolower((string) ($_GET['r'] ?? ''));
@@ -1457,4 +1434,100 @@ function getCourseDates($id_course)
             WHERE idCourse = ' . (int) $id_course;
 
     return sql_fetch_row(sql_query($query)) ?: ['', ''];
+}
+
+if (!function_exists('accessDenied')) {
+    /**
+     * Stops the request with a 403: a branded "access denied" page for a browser, JSON for an AJAX call,
+     * plain text on the command line. Discards anything already rendered for the page.
+     *
+     * @param string $message what to tell the user; the default suits a failed permission check
+     */
+    function accessDenied(string $message = ''): void
+    {
+        $message = $message ?: "You don't have permission to view this page.";
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        if (PHP_SAPI === 'cli') {
+            exit("Access denied: $message\n");
+        }
+        if (!headers_sent()) {
+            http_response_code(403);
+        }
+
+        $ajax = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest'
+            || str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')
+            || !empty($_REQUEST['is_ajax'])
+            || defined('IS_AJAX'); // set by the ajax.server.php / ajax.adm_server.php entry points
+        if ($ajax) {
+            if (!headers_sent()) {
+                header('Content-Type: application/json; charset=utf-8');
+            }
+            exit(json_encode(['success' => false, 'error' => 'access_denied', 'message' => $message]));
+        }
+
+        try {
+            $anonymous = \Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous();
+        } catch (\Throwable $e) {
+            $anonymous = true;
+        }
+        try {
+            $brand = \Tangerine365\lib\Get::sett('color_primary', '') ?: \EnvUtil::getEnv('COLOR_PRIMARY');
+            $home = rtrim(\Tangerine365\lib\Get::rel_path('base'), '/') . '/index.php';
+        } catch (\Throwable $e) {
+            $brand = '';
+            $home = '/index.php';
+        }
+        // only a plain colour value goes into the CSS
+        $brand = preg_match('/^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%]+\))$/i', trim((string) $brand)) ? trim($brand) : '#177248';
+        $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $title = $anonymous ? 'Please sign in' : 'Access denied';
+        $text = $anonymous ? 'You need to be signed in to see this page.' : $message;
+
+        if (!headers_sent()) {
+            header('Content-Type: text/html; charset=utf-8');
+        }
+        exit('<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>' . $e($title) . '</title>
+<style>
+:root { --brand: ' . $brand . '; --fg: #18181b; --muted: #71717a; --border: #e4e4e7; --bg: #f8f8f7; --card: #fff; }
+@media (prefers-color-scheme: dark) { :root { --fg: #f4f4f5; --muted: #a1a1aa; --border: #27272a; --bg: #0f0f10; --card: #18181b; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: 100dvh; padding: 1rem; background: var(--bg); color: var(--fg); font: 400 1rem/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { width: 100%; max-width: 28rem; padding: 2.5rem 2rem 2rem; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .06); text-align: center; }
+.icon { display: grid; place-items: center; width: 4rem; height: 4rem; margin: 0 auto 1.25rem; border-radius: 50%; background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
+.icon svg { width: 1.875rem; height: 1.875rem; }
+.code { margin: 0 0 .25rem; color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+h1 { margin: 0 0 .5rem; font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
+p.text { margin: 0 auto 1.75rem; max-width: 22rem; color: var(--muted); font-size: .9375rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.btn { display: inline-flex; gap: .375rem; align-items: center; justify-content: center; min-height: 2.5rem; padding: 0 1.125rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--fg); font: inherit; font-size: .875rem; font-weight: 500; text-decoration: none; cursor: pointer; }
+.btn:hover { background: color-mix(in srgb, var(--fg) 5%, var(--card)); }
+.btn--primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+.btn--primary:hover { background: color-mix(in srgb, var(--brand) 88%, #000); }
+.btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.btn svg { width: 1rem; height: 1rem; }
+.help { margin: 1.5rem 0 0; color: var(--muted); font-size: .8125rem; }
+</style></head>
+<body><main role="main" aria-labelledby="t">
+<div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            . ($anonymous
+                ? '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>'
+                : '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>')
+            . '</svg></div>
+<p class="code">Error 403</p>
+<h1 id="t">' . $e($title) . '</h1>
+<p class="text">' . $e($text) . '</p>
+<div class="actions">
+<button type="button" class="btn" id="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Go back</button>
+<a class="btn btn--primary" href="' . $e($home) . '">' . ($anonymous ? 'Sign in' : 'Go to home') . '</a>
+</div>
+' . ($anonymous ? '' : '<p class="help">If you think you should have access, contact your administrator.</p>') . '
+</main>
+<script>var b=document.getElementById("back");if(history.length>1&&document.referrer){b.hidden=false;b.onclick=function(){history.back();};}</script>
+</body></html>');
+    }
 }

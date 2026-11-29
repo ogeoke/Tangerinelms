@@ -8,6 +8,7 @@
     ];
    
     echo getContentHeader(Lang::t("_COURSE", "course"),[
+            ['label' => 'E-learning'],
             ['label' => Lang::t("_COURSE", "course"), 'url' => 'index.php?r=adm/course/show']
         ]);
 ?>
@@ -276,7 +277,7 @@ $columns_arr = [
     ],
 ];
 
-if(isSuperAdmin() && isCloudInstance()){
+if(isBaseSuperAdmin() && isCloudInstance()){ // default courses: base Super Administrator only
     $columns_arr[] = [
         "key" => "is_default_course_btn",
         "label" => 'Default Course'

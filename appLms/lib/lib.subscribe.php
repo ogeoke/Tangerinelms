@@ -1607,6 +1607,11 @@ class CourseSubscribe_Management
 
     public function subscribeToCourse($id_user, $id_course, $id_date = 0)
     {
+        // self-enrolment from the catalogue: never into another tenant's course
+        if ((int) $id_course <= 0 || !isTenantAccessible('%lms_course', 'idCourse', (int) $id_course)) {
+            return false;
+        }
+
         //require_once (_lms_.'/admin/modules/subscribe/subscribe.php');
         require_once _lms_ . '/lib/lib.date.php';
         require_once _lms_ . '/lib/lib.course.php';

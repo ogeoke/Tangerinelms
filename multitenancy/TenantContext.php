@@ -4,6 +4,10 @@ class TenantContext
 {
     public static function resolve(): ?array
     {
+        if (self::isPlatformScope()) {
+            return null;
+        }
+
         $session = self::getSession();
 
         if ($session && $session->has('tenant')) {
@@ -13,12 +17,10 @@ class TenantContext
             }
         }
 
-        if (isset($_COOKIE['tenant_data'])) {
-            $cookieData = json_decode($_COOKIE['tenant_data'], true);
-            if (is_array($cookieData) && !empty($cookieData['tenant_id'])) {
-                if ($session) $session->set('tenant', $cookieData);
-                return array_merge($cookieData, ['source' => 'cookie']);
-            }
+        $cookieData = self::tenantFromCookie();
+        if ($cookieData) {
+            if ($session) $session->set('tenant', $cookieData);
+            return array_merge($cookieData, ['source' => 'cookie']);
         }
 
         $token = \Tangerine365\lib\Get::req('token', DOTY_MIXED, null);
@@ -44,6 +46,13 @@ class TenantContext
         }
 
         return null;
+    }
+
+    /** A designated 1Gov Super Administrator switched this session to the base site: no tenant applies. */
+    public static function isPlatformScope(): bool
+    {
+        return class_exists(\Tangerine365\lib\OneGov\OneGovAuthService::class)
+            && \Tangerine365\lib\OneGov\OneGovAuthService::isPlatformScope();
     }
 
     public static function setTenantData(int $tenantId): void
@@ -178,15 +187,41 @@ class TenantContext
             $session->set('tenant', $tenantData);
         }
 
-        setcookie(
-            'tenant_data',
-            json_encode($tenantData),
-            time() + 86400,
-            '/',
-            '',
-            true,
-            true
-        );
+        self::setTenantCookie($tenantData);
+    }
+
+    /**
+     * The tenant_data cookie remembers the tenant between requests. It holds only the tenant id with an HMAC, so a
+     * browser cannot pick another tenant by writing the cookie itself; the tenant is then loaded from the database.
+     */
+    public static function setTenantCookie(array $tenantData): void
+    {
+        $tenantId = (int) ($tenantData['tenant_id'] ?? $tenantData['orgId'] ?? 0);
+        if ($tenantId <= 0) {
+            return;
+        }
+
+        setcookie('tenant_data', $tenantId . '.' . self::cookieMac($tenantId), time() + 86400, '/', '', true, true);
+    }
+
+    /** The tenant named by a signed tenant_data cookie; an unsigned, old-format or altered cookie is ignored. */
+    public static function tenantFromCookie(): ?array
+    {
+        [$tenantId, $mac] = array_pad(explode('.', (string) ($_COOKIE['tenant_data'] ?? ''), 2), 2, '');
+        if (!ctype_digit($tenantId) || !hash_equals(self::cookieMac((int) $tenantId), $mac)) {
+            return null;
+        }
+
+        return self::getTenantByOrgId((int) $tenantId);
+    }
+
+    private static function cookieMac(int $tenantId): string
+    {
+        // server-side only: the config encryption key when set, else the database settings from config.php
+        $key = (string) (\EnvUtil::getEnv('CONFIG_ENCRYPTION_KEY')
+            ?: \Tangerine365\lib\Get::cfg('db_pass') . '|' . \Tangerine365\lib\Get::cfg('db_user') . '|' . \Tangerine365\lib\Get::cfg('db_name'));
+
+        return hash_hmac('sha256', 'tenant_data|' . $tenantId, $key);
     }
 
     /*
@@ -337,15 +372,25 @@ class TenantContext
             return rtrim(getSiteUrl(), '/');
         }
 
+        // 1Gov: a tenant (its 1Gov tenant id is its domain) lives at {domain}.{1Gov host}/lms, the address 1Gov sign-in uses
+        if (function_exists('is1Gov') && is1Gov()) {
+            $oneGovUrl = \Tangerine365\lib\OneGov\OneGovAuthService::getOneGovSiteUrl('lms', $domain);
+            if ($oneGovUrl !== null) {
+                return rtrim($oneGovUrl, '/');
+            }
+        }
+
         $siteUrl = getSiteUrl();
         $parsed = parse_url($siteUrl);
 
         $scheme = $parsed['scheme'] ?? 'http';
         $host = $parsed['host'] ?? 'localhost';
         $port = isset($parsed['port']) ? ':' . $parsed['port'] : '';
+        // keep the folder the LMS is installed in (e.g. /lms): only the host changes per tenant
+        $path = rtrim($parsed['path'] ?? '', '/');
 
         if (in_array($host, ['localhost', '127.0.0.1'])) {
-            return "{$scheme}://{$domain}.{$host}{$port}";
+            return "{$scheme}://{$domain}.{$host}{$port}{$path}";
         }
 
         if (str_starts_with($host, 'www.')) {
@@ -353,10 +398,10 @@ class TenantContext
         }
 
         if (strpos($domain, '.') !== false) {
-            return "{$scheme}://{$domain}{$port}";
+            return "{$scheme}://{$domain}{$port}{$path}";
         }
 
-        return "{$scheme}://{$domain}.{$host}{$port}";
+        return "{$scheme}://{$domain}.{$host}{$port}{$path}";
     }
 
     public static function isCloudInstance(): bool

@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20261118</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <module id="menu">
+                <key id="proctorpro&amp;_PROCTORPRO" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[ProctorPro]]></key>
+            </module>
+            <module id="standard">
+                <key id="proctorpro&amp;_PROCTORPRO" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[ProctorPro]]></key>
+            </module>
+            <module id="configuration">
+                <key id="configuration&amp;_PROCTORPRO" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[ProctorPro]]></key>
+                <key id="configuration&amp;_PROCTORPRO_RULES" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Rules shown to learners before a proctored test]]></key>
+                <key id="configuration&amp;_PROCTORPRO_FACE_MATCH_THRESHOLD" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Face match threshold (0.3-0.9, higher is stricter; 0.5 recommended)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_NOISE_THRESHOLD_DB" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Noise threshold in dBFS (-35 = normal speech nearby)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_FFMPEG_PATH" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[ffmpeg path (optional, faster seeking in long recordings; e.g. /usr/bin/ffmpeg)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_DEFAULT_DETECTORS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Default checks (comma separated)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_DEFAULT_AUTO_SUBMIT_AFTER" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Default auto-submit after this many medium or high violations (0 = never)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_PRIVACY_NOTICE" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Privacy notice shown to learners]]></key>
+                <key id="configuration&amp;_PROCTORPRO_RETENTION_DAYS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Delete recordings after (days, 0 = keep)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_NOTIFY_EMAIL" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Email alerts for flagged attempts (1 = on)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_NOTIFY_APP" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[In-app alerts for flagged attempts (1 = on)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_NOTIFY_MIN_VIOLATIONS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Flag an attempt from this many medium or high violations]]></key>
+                <key id="configuration&amp;_PROCTORPRO_BREAK_MINUTES" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Break time allowed per exam (minutes, 0 = no breaks)]]></key>
+                <key id="configuration&amp;_PROCTORPRO_MAX_AWAY_SECONDS" attributes="" save_date="2026-11-18 00:00:00"><![CDATA[Submit when out of camera view for (seconds, 0 = never)]]></key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

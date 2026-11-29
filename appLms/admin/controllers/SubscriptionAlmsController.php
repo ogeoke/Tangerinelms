@@ -4069,7 +4069,7 @@ class SubscriptionAlmsController extends AlmsController
   public function waitinguser()
   {
     if (!$this->permissions['moderate']) {
-      exit("You can't access");
+      accessDenied();
     }
 
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
@@ -4107,11 +4107,12 @@ class SubscriptionAlmsController extends AlmsController
     ];
 
     $page_title = [
+      'E-learning',
       'index.php?r=' . $this->link_course . '/show' => Lang::t('_COURSES', 'course'),
       Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name'],
     ];
     $GLOBALS['page']->add(
-      getTitleArea($page_title, 'subscribe')
+      getContentHeader($page_title)
       . '<div class="std_block">'
       . Form::openForm('approve users', 'index.php?r=' . $this->link . '/approveusers')
       . Form::getHidden('id_course', 'id_course', $id_course)
@@ -4330,7 +4331,7 @@ class SubscriptionAlmsController extends AlmsController
   public function approveusers()
   {
     if (!$this->permissions['moderate']) {
-      exit("You can't access");
+      accessDenied();
     }
 
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');

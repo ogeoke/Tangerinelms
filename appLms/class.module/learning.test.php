@@ -239,8 +239,7 @@ class Learning_Test extends Learning_Object
 
             return false;
         }
-
-
+        Events::trigger('lms.test.deleted', ['id_test' => (int) $id, 'id_tracks' => $id_tracks]);
 
         return $id;
     }

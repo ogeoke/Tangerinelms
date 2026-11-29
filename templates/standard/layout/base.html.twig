@@ -38,7 +38,7 @@
     {% if Util_getTourDriver() == 'enjoyhint' %}
         <script type="text/javascript" src="{{ Layout_getPath() }}script/enjoyhint-enhancements.js?v={{ Template_getVersion() }}"></script>
     {% endif %}
-    <script type="text/javascript" src="{{ Layout_getPath() }}script/tours.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/tours.js?v={{ Template_getFileVersion('script/tours.js') }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/lucide.min.js?v={{ Template_getVersion() }}" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -77,7 +77,7 @@
 
 
     <!-- specific stylesheet -->
-    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/base.css?v={{ Template_getVersion() }}"/>
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/base.css?v={{ Template_getVersion() }}.{{ Template_getFileVersion('style/base.css') }}"/>
     <link rel="stylesheet" type="text/css"
           href="{{ Layout_getPath() }}style/responsive.css?v={{ Template_getVersion() }}"/>
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}style/help-tip.css?v={{ Template_getVersion() }}"/>
@@ -104,7 +104,13 @@
     <script type="text/javascript" src="{{ Layout_getPath() }}script/help-tip.js?v={{ Template_getVersion() }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/file-name-check.js?v={{ Template_getFileVersion('script/file-name-check.js') }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/field-check.js?v={{ Template_getVersion() }}"></script>
-    <script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getVersion() }}"></script>
+    {# TinyMCE 8 (static/tinymce-license.md); main.js sets up the editors with it #}
+    <script type="text/javascript" src="{{ Layout_getPath() }}static/tinymce.min.js?v={{ Template_getFileVersion('static/tinymce.min.js') }}"></script>
+    <script type="text/javascript">tinymce.overrideDefaults({license_key: 'gpl', promotion: false, skin: 'tinymce-5', content_css: 'tinymce-5'});</script>
+    {# moment and axios for main.js (window.frontend.modules.Moment, window.frontend.helpers.Axios) #}
+    <script type="text/javascript" src="{{ Layout_getPath() }}static/moment.min.js?v={{ Template_getFileVersion('static/moment.min.js') }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}static/axios.min.js?v={{ Template_getFileVersion('static/axios.min.js') }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}static/main.js?v={{ Template_getFileVersion('static/main.js') }}"></script>
 
     {% block javascript %}
     {% endblock %}
@@ -137,18 +143,18 @@
     {% endif %}
 
     {% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}{{ Util_use1GovBranding() ? '.' ~ Template_getFileVersion('custom/1gov.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/' ~ Layout_getClientName()|lower ~ '.css') }}">
     {% endif %}
     {% if Util_is1Gov() %}
         <style>:root { --onegov-header-height: 3.25rem; }</style>
     {% endif %}
 
-    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/theme.css?v={{ Template_getVersion() }}"/>
+    <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/theme.css?v={{ Template_getFileVersion('static/theme.css') }}"/>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/theme.js?v={{ Template_getVersion() }}"></script>
     {% include 'partials/onegov_theme_assets.html.twig' %}
 
 </head>
-<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}{% if Util_use1GovBranding() %} theme-1gov{% endif %}">
+<body class="yui-skin-docebo yui-skin-sam {% block body_class %}{% endblock %}{% if Util_useNewUi() %} og-ui{% endif %}{% if Util_use1GovBranding() %} theme-1gov{% endif %}{% if not Util_is1Gov() %} og-tenant-palette{% endif %}">
 <script>
     if (window.FormaTheme && (
         document.body.classList.contains('light-skin') ||

@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
@@ -143,7 +143,7 @@ function outPageView($link)
 
         $chartData[$row['from_time']]['y_axis'] = $number;
     }
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogUsageChart($link, $for, $times, $chartData, $lang);
 
         return;
@@ -249,7 +249,7 @@ function statistic()
     }
 
     $users_list = $acl_man->getUsers($course_user);
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogUsageStatsPage($users_list, $lang, $acl_man);
 
         return;
@@ -419,7 +419,7 @@ function userdetails()
     }
     //$query_track .= " LIMIT " . $ini . ", " . Tangerine365\lib\Get::sett('visuItem');
     $re_tracks = sql_query($query_track);
-    $og = use1GovBranding();
+    $og = useNewUi();
     if ($og) {
         $og_name = strip_tags((string) end($page_title));
         $GLOBALS['page']->add(getContentHeader('Usage details', [], 'Sessions of ' . $og_name . ' in this course.',
@@ -479,7 +479,13 @@ function userdetails()
             $og_ops += (int) $num_op;
             $og_last = ($og_last === null || $last_action_at > $og_last) ? $last_action_at : $og_last;
         }
-        $cont = [
+        $cont = $og ? [
+            ogSortableDate($session_start_at, $start),
+            ogSortableDate($last_action_at, Format::date($last_action_at, false, true)),
+            $readable,
+            (int) $num_op,
+            ogActionLabel($last_module, $last_op, (array) $mods_names),
+        ] : [
             $start,
             Format::date($last_action_at, false, true),
             $readable,
@@ -589,7 +595,7 @@ function sessiondetails()
             : $acl_man->relativeId($user_info[ACL_INFO_USERID])),
         $lang->def('_VIEW_SESSION_DETAILS'),
     ];
-    $og = use1GovBranding();
+    $og = useNewUi();
     if ($og) {
         $GLOBALS['page']->add(getContentHeader('Session details', [], 'Pages opened by ' . strip_tags((string) $page_title['index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini]) . ' during one session.',
                 [['label' => 'Usage details', 'class' => 'btn btn-default', 'url' => 'index.php?modname=statistic&amp;op=userdetails&amp;id=' . $idst_user . '&amp;p_ini=' . $p_ini, 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
@@ -630,9 +636,10 @@ function sessiondetails()
 
             $readable = $hours . 'h ' . $minutes . 'm ' . $seconds . 's ';
             $cont = [
-                Format::date($read_previous['timeof'], false, true),
-                '<span class="text_bold">' . (isset($mods_names[$read_previous['function']]) ? $mods_names[$read_previous['function']] : $read_previous['function'])
-                . '</span> [' . $read_previous['type'] . ']',
+                $og ? ogSortableDate($read_previous['timeof'], Format::date($read_previous['timeof'], false, true)) : Format::date($read_previous['timeof'], false, true),
+                $og ? ogActionLabel($read_previous['function'], $read_previous['type'], (array) $mods_names)
+                    : '<span class="text_bold">' . (isset($mods_names[$read_previous['function']]) ? $mods_names[$read_previous['function']] : $read_previous['function'])
+                    . '</span> [' . $read_previous['type'] . ']',
                 $readable,
             ];
             $tb->addBody($cont);
@@ -671,9 +678,10 @@ function sessiondetails()
     }
 
     $cont = [
-        Format::date($read_previous['timeof']),
-        '<span class="text_bold">' . (isset($mods_names[$read_previous['function']]) ? $mods_names[$read_previous['function']] : $read_previous['function'])
-        . '</span> [' . $read_previous['type'] . ']',
+        $og ? ogSortableDate($read_previous['timeof'], Format::date($read_previous['timeof'])) : Format::date($read_previous['timeof']),
+        $og ? ogActionLabel($read_previous['function'], $read_previous['type'], (array) $mods_names)
+            : '<span class="text_bold">' . (isset($mods_names[$read_previous['function']]) ? $mods_names[$read_previous['function']] : $read_previous['function'])
+            . '</span> [' . $read_previous['type'] . ']',
         $readable,
     ];
     $tb->addBody($cont);
@@ -726,7 +734,7 @@ function ogUsageChart(string $link, string $for, array $times, array $chartData,
         . '<nav class="og-cstats__tabs" aria-label="Period">' . $tabs . '</nav></header>'
         . '<ul class="og-cstats__tiles">'
         . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . number_format($total) . '</span><span class="og-cstats__tile-label">Page views</span></li>'
-        . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . ($peak ? $e($peak[0]) : '&mdash;') . '</span><span class="og-cstats__tile-label">' . ($peak ? 'Busiest (' . number_format($peak[1]) . ' views)' : 'Busiest') . '</span></li>'
+        . '<li class="og-cstats__tile"><span class="og-cstats__tile-value">' . ($peak ? $e($peak[0]) : '&mdash;') . '</span><span class="og-cstats__tile-label">' . ($peak ? 'Busiest (' . number_format($peak[1]) . ((int) $peak[1] === 1 ? ' view)' : ' views)') : 'Busiest') . '</span></li>'
         . '</ul>'
         . ($total > 0
             ? '<div class="og-cstats__chart"><canvas id="statistic_chart" role="img" aria-label="' . $e($lang->def('_PAGE_VIEW')) . ': ' . $e(number_format($total)) . '"></canvas></div>'
@@ -769,6 +777,40 @@ function ogUsageStatsPage(array $users_list, $lang, $acl_man): void
         . '<p class="og-panel__sub">' . $n . ' ' . ($n === 1 ? 'person' : 'people') . ' on this course · open one to see their own activity.</p></div></header>'
         . ($n > 0 ? getTable($tb, null, 'stats_users_list') : '<div class="og-empty"><p class="og-empty__title">No learners yet</p></div>')
         . '</section></div>', 'content');
+}
+
+/**
+ * The page a tracked action was on, for people: the course's name for its module, the translation of a menu key
+ * (_COURSE_LIST), "—" when nothing was recorded; the routine view/home operation is left out.
+ */
+function ogActionLabel($module, $op, array $modsNames): string
+{
+    $module = trim((string) $module);
+    if ($module === '') {
+        return '&mdash;';
+    }
+    if (isset($modsNames[$module])) {
+        $name = (string) $modsNames[$module];
+    } elseif ($module[0] === '_') {
+        $name = (string) Lang::t($module, 'menu', [], false, '');
+        if ($name === '' || $name === $module) {
+            $name = ucfirst(strtolower(str_replace('_', ' ', trim($module, '_'))));
+        }
+    } else {
+        $name = ucfirst(str_replace('_', ' ', $module));
+    }
+    $op = trim((string) $op);
+    $suffix = ($op === '' || in_array($op, ['view', 'home'], true)) ? '' : ' <span class="text-muted">(' . htmlspecialchars(str_replace('_', ' ', $op), ENT_QUOTES, 'UTF-8') . ')</span>';
+
+    return '<span class="text_bold">' . htmlspecialchars(strip_tags($name), ENT_QUOTES, 'UTF-8') . '</span>' . $suffix;
+}
+
+/** a date cell that the table sorts by date, not by its dd-mm-yyyy text */
+function ogSortableDate($dbDate, $shown): string
+{
+    $t = strtotime((string) $dbDate);
+
+    return '<span hidden>' . ($t ? date('Y-m-d H:i:s', $t) : '') . '</span>' . $shown;
 }
 
 function statisticDispatch($op)

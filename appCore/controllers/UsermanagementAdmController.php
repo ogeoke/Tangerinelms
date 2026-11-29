@@ -41,8 +41,8 @@ class UsermanagementAdmController extends AdmController
         $this->permissions = [
             'view' => checkPerm('view', true, 'usermanagement'),                    //view the module
             'view_user' => checkPerm('view', true, 'usermanagement'),                    //view the users list
-            'view_deleted_user' => true,                    //view the users deleted list - default true per superadmin eventualmente viene resetato sotto
-            'add_user' => checkPerm('add', true, 'usermanagement'),                    //create users
+            'view_deleted_user' => !is1Gov(),                    //view the users deleted list (not on 1Gov) - default true per superadmin eventualmente viene resetato sotto
+            'add_user' => checkPerm('add', true, 'usermanagement') && !is1Gov(), //create and import users (not on 1Gov: accounts come from 1Gov SSO)
             'mod_user' => checkPerm('mod', true, 'usermanagement'),                    //edit users
             'del_user' => checkPerm('del', true, 'usermanagement') && (!is1Gov() || isBaseSuperAdmin()), //remove users (on 1Gov only the base Super Administrator: accounts belong to 1Gov SSO)
             'approve_waiting_user' => checkPerm('approve_waiting_user', true, 'usermanagement'),    //approve waiting users
@@ -172,6 +172,17 @@ class UsermanagementAdmController extends AdmController
             case 'err_assignuser':
                 $message = getErrorUi(Lang::t('_GROUP_USERASSIGN_ERROR', 'admin_directory'));
                 break;
+            case 'err_assignuser_tenant':
+                $message = getErrorUi('You can only assign users to the nodes of your own organization.');
+                break;
+            case 'err_import_tenant':
+                $message = getErrorUi('You can only import users into the nodes of your own organization.');
+                break;
+            case 'ok_assignuser_skipped':
+                $skipped = Tangerine365\lib\Get::req('skipped', DOTY_INT, 0);
+                $message = getResultUi(rtrim(Lang::t('_OPERATION_SUCCESSFUL', 'standard'), '. ') . '. '
+                    . $skipped . ($skipped === 1 ? ' user belongs' : ' users belong') . ' to another organization and ' . ($skipped === 1 ? 'was' : 'were') . ' not assigned.');
+                break;
             case 'no_file':
                 $message = getErrorUi(Lang::t('_NO_FILE', 'user_managment'));
                 break;
@@ -287,7 +298,7 @@ class UsermanagementAdmController extends AdmController
         $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
         $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
         $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $includeTenantName = isCloudInstance() && isSuperAdmin();
+        $includeTenantName = isCloudInstance() && isBaseSuperAdmin();
 
         $var_fields = Tangerine365\lib\Get::req('_dyn_field', DOTY_MIXED, []);
 
@@ -363,7 +374,7 @@ class UsermanagementAdmController extends AdmController
                 ];
 
                 if ($includeTenantName) {
-                    $record_row['tenant_name'] = Layout::highlight($record['tenant_name'] ?: Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')), $filter_text);
+                    $record_row['tenant_name'] = Layout::highlight(UsermanagementAdm::displayName($record['tenant_name'] ?: Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'))), $filter_text);
                 }
                 foreach ($var_fields as $i => $value) {
                     if (is_numeric($value)) {
@@ -590,16 +601,28 @@ class UsermanagementAdmController extends AdmController
         $userid = $rawUserId;
         $userOrgId = null;
         if (isCloudInstance()) {
-            $selectedOrgId = null;
-            $selectedArray = Tangerine365\lib\Get::req('sel', DOTY_MIXED, []);
-            if (!empty($selectedArray)) {
-                $selectedOrgId = key($selectedArray);
+            // the new user's organization comes from the nodes picked for them: an admin's own nodes only, one organization
+            $selectedNodes = array_values(array_filter(array_map('intval', (array)Tangerine365\lib\Get::req('sel', DOTY_MIXED, []))));
+            foreach ($selectedNodes as $node) {
+                if (!$this->model->mayUseNode($node)) {
+                    echo $this->echoResult(['success' => false, 'message' => 'You can only add users to the nodes of your own organization.']);
+
+                    return;
+                }
             }
+            $nodeTenants = array_values(array_unique(array_map(fn ($node) => (int)$this->model->nodeTenant($node), $selectedNodes)));
+            if (count($nodeTenants) > 1) {
+                echo $this->echoResult(['success' => false, 'message' => 'A user belongs to one organization: choose nodes of a single organization.']);
 
-            $userid = TenantContext::formatUserId($rawUserId, $selectedOrgId);
+                return;
+            }
+            $selectedTenant = !empty($nodeTenants[0]) ? $nodeTenants[0] : null;
 
-            if (isSuperAdmin()) {
-                $userOrgId = $selectedOrgId;
+            // the tenant of the node, not the node itself: a sub-node's id is no organization
+            $userid = TenantContext::formatUserId($rawUserId, $selectedTenant);
+
+            if (isBaseSuperAdmin()) {
+                $userOrgId = $selectedTenant;
             } else {
                 $tenantData = $this->session->get('tenant', null);
                 $userOrgId = $tenantData['orgId'] ?? null;
@@ -775,7 +798,8 @@ class UsermanagementAdmController extends AdmController
     /** the target user (or pending user) must belong to the current tenant, like the user lists */
     private function userInTenantScope($idst, string $table = '%adm_user'): bool
     {
-        return isTenantAccessible($table, 'idst', $idst);
+        // the base Super Administrator manages every tenant's users (the user list shows them all); others only their tenant's
+        return isBaseSuperAdmin() || isTenantAccessible($table, 'idst', $idst);
     }
 
     public function moduser()
@@ -838,14 +862,10 @@ class UsermanagementAdmController extends AdmController
             $new_password = $new_password_confirm = '';
         }
 
-        //handle user id by tenant admin
+        // the form shows the username without its organization code: put back the code of the user's own organization
+        // (not the editor's, nor a posted node: the base Super Administrator has no tenant, and editing never moves a user)
         if (isCloudInstance()) {
-            $selectedOrgId = null;
-            $selectedArray = Tangerine365\lib\Get::req('sel', DOTY_MIXED, []);
-            if (!empty($selectedArray)) {
-                $selectedOrgId = key($selectedArray);
-            }
-            $userid = TenantContext::formatUserId($userid, $selectedOrgId);
+            $userid = TenantContext::formatUserId($userid, TenantContext::getTenantIdForUser((int)$idst));
         }
 
         $output = [];
@@ -1524,7 +1544,11 @@ class UsermanagementAdmController extends AdmController
                         'message' => Lang::t('_INVALID_INPUT'),
                     ];
                 } else {
-                    if ($id == 0) {
+                    if ($id == 0 && !$this->canRenameRoot()) {
+                        echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                        return;
+                    } elseif ($id == 0) {
                         $root_name = Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'));
                         $body = Form::openForm('modfolder_form', 'ajax.adm_server.php?r=' . $this->link . '/modrootfolder')
                             . '<p id="addfolder_error_message"></p>'
@@ -1699,14 +1723,22 @@ class UsermanagementAdmController extends AdmController
             ];
         }
 
-        //rename action
+        //rename action (cloud: a tenant's base node keeps the code and name the tenant was created with)
         if ($this->permissions['mod_org']) {
-            $actions[] = [
-                'id' => 'mod_' . $id_action,
-                'command' => 'modify',
-                'icon' => 'lucide-pencil',
-                'alt' => Lang::t('_MOD', 'standard'),
-            ];
+            if ($is_root ? $this->canRenameRoot() : !$this->tenantNodeInfo((int)$id_action)[0]) {
+                $actions[] = [
+                    'id' => 'mod_' . $id_action,
+                    'command' => 'modify',
+                    'icon' => 'lucide-pencil',
+                    'alt' => Lang::t('_MOD', 'standard'),
+                ];
+            } else {
+                $actions[] = [
+                    'id' => 'mod_' . $id_action,
+                    'command' => false,
+                    'icon' => '',
+                ];
+            }
         }
 
         //delete action
@@ -1941,6 +1973,14 @@ class UsermanagementAdmController extends AdmController
 
         $output = [];
         $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
+
+        // cloud: a tenant's base node keeps the code and name the tenant was created with (users and settings rely on them)
+        if ($id > 0 && $this->tenantNodeInfo($id)[0]) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+
         $code = Tangerine365\lib\Get::req('org_code', DOTY_STRING, '');
         $template_id = Tangerine365\lib\Get::req('associated_template', DOTY_STRING, '0');
         $template_arr = getTemplateList(true);
@@ -2002,6 +2042,12 @@ class UsermanagementAdmController extends AdmController
         if (!$this->permissions['mod_org']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
             echo $this->json->encode($output);
+
+            return;
+        }
+
+        if (!$this->canRenameRoot()) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
             return;
         }
@@ -2449,6 +2495,12 @@ class UsermanagementAdmController extends AdmController
      *
      * @return array{0:bool,1:?int} [the node is a tenant node, the tenant node the given node belongs to]
      */
+    /** 1Gov: the chart root carries the tenant's name, so only the base Super Admin may rename it. */
+    private function canRenameRoot(): bool
+    {
+        return !is1Gov() || isBaseSuperAdmin();
+    }
+
     private function tenantNodeInfo(int $idOrg): array
     {
         if (!isCloudInstance() || $idOrg <= 0) {
@@ -2517,7 +2569,13 @@ class UsermanagementAdmController extends AdmController
         // a user cannot be removed from their tenant node, only from a sub-node (and then goes back to the tenant node)
         [$isTenantNode, $tenantOrg] = $this->tenantNodeInfo($id_org);
         if ($isTenantNode) {
-            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+            echo $this->json->encode(['success' => false, 'message' => 'Users can only be removed from a sub-node. Everyone stays in their organization\'s main node.']);
+
+            return;
+        }
+        // 1Gov: only a tenant's sub-node, never the root or a main node: everyone stays in their organization's main node
+        if (is1Gov() && empty($tenantOrg)) {
+            echo $this->json->encode(['success' => false, 'message' => 'Users can only be removed from a sub-node. Everyone stays in their organization\'s main node.']);
 
             return;
         }
@@ -2611,7 +2669,13 @@ class UsermanagementAdmController extends AdmController
         // a user cannot be removed from their tenant node, only from a sub-node (and then goes back to the tenant node)
         [$isTenantNode, $tenantOrg] = $this->tenantNodeInfo($id_org);
         if ($isTenantNode) {
-            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+            echo $this->json->encode(['success' => false, 'message' => 'Users can only be removed from a sub-node. Everyone stays in their organization\'s main node.']);
+
+            return;
+        }
+        // 1Gov: only a tenant's sub-node, never the root or a main node: everyone stays in their organization's main node
+        if (is1Gov() && empty($tenantOrg)) {
+            echo $this->json->encode(['success' => false, 'message' => 'Users can only be removed from a sub-node. Everyone stays in their organization\'s main node.']);
 
             return;
         }
@@ -2876,6 +2940,10 @@ class UsermanagementAdmController extends AdmController
         $idOrg = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($idOrg < 0) {
             return false;
+        }
+        // the node decides the organization the users are created and updated in: an admin's own nodes only
+        if (!$this->model->mayUseNode($idOrg)) {
+            Util::jump_to($base_url . '&res=err_import_tenant');
         }
         $step = Tangerine365\lib\Get::req('step', DOTY_INT, 1);
         $params = ['id_org' => $idOrg, 'step' => $step];
@@ -3358,8 +3426,20 @@ class UsermanagementAdmController extends AdmController
         ]);
     }
 
+    /**
+     * 1Gov: accounts come from 1Gov SSO, so the deleted users list, the incomplete profiles list and the LDAP password
+     * reset are not offered there. Back to User Management.
+     */
+    private function closedOn1Gov(): void
+    {
+        if (is1Gov()) {
+            Util::jump_to('index.php?r=' . $this->link . '/show');
+        }
+    }
+
     public function show_deletedTask()
     {
+        $this->closedOn1Gov();
         //check permissions
         if (!$this->permissions['view_deleted_user']) {
             Util::jump_to('index.php?r=' . $this->link . '/show');
@@ -3404,6 +3484,7 @@ class UsermanagementAdmController extends AdmController
 
     public function getdeleteduserstabledataTask()
     {
+        $this->closedOn1Gov();
         //check permissions
         if (!$this->permissions['view_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
@@ -4053,6 +4134,7 @@ class UsermanagementAdmController extends AdmController
 
     public function show_incompleteprofilesTask()
     {
+        $this->closedOn1Gov();
         Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
         Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/incompleteprofiles.js', true, true);
         $list = $this->model->getIncompleteProfileUsersList();
@@ -4064,6 +4146,7 @@ class UsermanagementAdmController extends AdmController
 
     public function getincompleteprofileuserstabledataTask()
     {
+        $this->closedOn1Gov();
         $op = Tangerine365\lib\Get::req('op', DOTY_STRING, '');
         if ($op == 'selectall') {
             $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
@@ -4132,6 +4215,7 @@ class UsermanagementAdmController extends AdmController
 
     public function remind_incompleteuserTask()
     {
+        $this->closedOn1Gov();
         $arr_users = [];
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user > 0) {
@@ -4163,6 +4247,7 @@ class UsermanagementAdmController extends AdmController
 
     public function restore_deletedTask()
     {
+        $this->closedOn1Gov();
         //check permissions
         if (!$this->permissions['del_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
@@ -4201,7 +4286,8 @@ class UsermanagementAdmController extends AdmController
 
     public function reset_ldap_passwords()
     {
-        if (isSuperAdmin()) {
+        $this->closedOn1Gov();
+        if (isBaseSuperAdmin()) {
             $sql = "UPDATE core_user SET pass = 'ldap' WHERE is_ldap = 1 AND pass <> 'ldap'";
             $query = sql_query($sql);
             \Tangerine365\lib\Audit\AuditLog::record('LDAP Passwords Reset', [

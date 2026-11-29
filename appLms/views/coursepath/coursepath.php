@@ -12,7 +12,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: learning-path cards (same data and rules, see _onegov_coursepath.php)
         include __DIR__ . '/_onegov_coursepath.php';
 
@@ -47,7 +47,7 @@
                 . '<div id="courses_link_' . $type . '_' . $id_path . '" class="coursepath_action">'
                 . '<a class="no_decoration" href="javascript:;" onclick="expandCourses(\'' . $id_path . '\',\'' . $type . '\');">'
                 . '<span class="expand_path_info"><strong>' . Lang::t('_EXPAND', 'coursepath') . '</strong></span> '
-                . Tangerine365\lib\Get::img('course/expand.png', Lang::t('_EXPAND', 'course'))
+                . Tangerine365\lib\Get::icon('chevron-down', Lang::t('_EXPAND', 'course'))
                 . '</a>'
                 . '</div>';
 
@@ -144,13 +144,13 @@
             }
 
             if ($course_info['status'] == _CUS_END) {
-                $ico_style = 'subs_actv';
+                $ico_style = 'subs_actv'; $ico_icon = 'circle-check';
                 $ico_text = '_COURSE_COMPLETED';
             } elseif (!$unlock) {
-                $ico_style = 'subs_locked';
+                $ico_style = 'subs_locked'; $ico_icon = 'lock';
                 $ico_text = '_COURSE_LOCKED';
             } else {
-                $ico_style = 'subs_noac';
+                $ico_style = 'subs_noac'; $ico_icon = 'circle-x';
                 $ico_text = '_COURSE_ACTIVE';
             }
 
@@ -171,7 +171,7 @@
             $type_assoc = ($course_info['course_type'] == 'elearning' ? Lang::t('_COURSE_TYPE_ELEARNING', 'course') : Lang::t('_CLASSROOM_COURSE', 'cart'));
             $course_access = Man_Course::canEnterCourse($accesso_control_info, $id_path);
             echo '<tr>'
-                    . '<td><span class="ico-sprite ' . $ico_style . '"><span>' . Lang::t($ico_text, 'coursepath') . '</span></span></td>'
+                    . '<td><span class="ico-only ' . $ico_style . '"><i data-lucide="' . $ico_icon . '" aria-hidden="true"></i><span class="ico-label">' . Lang::t($ico_text, 'coursepath') . '</span></span></td>'
                     . '<td class="course_type">' . $type_assoc . '</td>'
                     . '<td>' . ($course_access['can'] ? '<a class="std_link" href="index.php?modname=course&amp;op=aula&amp;idCourse=' . $course_info['idCourse'] . '">' : '') . $course_info['name'] . ($course_access['can'] ? '</a>' : '') . '</td>'
                     . '</tr>';

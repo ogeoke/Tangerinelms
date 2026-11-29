@@ -26,12 +26,11 @@
 <div class="gb-card">
     <div class="gb-toolbar">
         <p class="gb-lead">The tests and activities of this course, with their scores. Point at a heading or an icon to read what it means.</p>
-        <div class="button--add" title="Add an activity by hand, or the results of a SCORM item, to the grade book">
+        <div class="button--add" title="Add an activity by hand to the grade book. SCORM items are added by themselves.">
             <span>{{ Lang_translate('_ADD_ACTIVITY','coursereport') }}</span>
             <i data-lucide="chevron-down" class="button--add-icon" aria-hidden="true"></i>
             <ul class="dropdown">
                 <li><a href="index.php?r=lms/coursereport/addactivity" title="Add an activity that is not a test, and type in the scores yourself">{{ Lang_translate('_ADD_ACTIVITY_TITLE','coursereport') }}</a></li>
-                <li><a href="index.php?r=lms/coursereport/addscorm" title="Add the results of a SCORM item of the course">{{ Lang_translate('_ADD_SCORM_RESULTS','coursereport') }}</a></li>
             </ul>
         </div>
     </div>
@@ -47,7 +46,7 @@
             </tr>
             <tr>
                 <th class="gb-handle" title="{{ hint.handle }}"></th>
-                <th class="gb-name">Activity</th>
+                <th class="gb-name" title="The name of the test or activity">Test or activity</th>
                 <th title="{{ hint.type }}">{{ Lang_translate('_TYPE','standard') }}</th>
                 <th title="{{ hint.max }}">{{ Lang_translate('_TEST_QUEST_MAXTESTSCORE','test') }}</th>
                 <th title="{{ hint.required }}">{{ Lang_translate('_REQUIRED_SCORE','standard') }}</th>

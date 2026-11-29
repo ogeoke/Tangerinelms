@@ -38,6 +38,7 @@ var UnsubscribeRequests = {
 	},
 
 	postRenderEvent: function() {
+		if (window.lucide) { lucide.createIcons(); }
 
 		var elList = YAHOO.util.Selector.query('a[id^=unsubscribe_accept_]');
 		YAHOO.util.Event.addListener(elList, "click", CreateDialog("waitingtable_confirm_dialog", {
@@ -67,10 +68,10 @@ var UnsubscribeRequests = {
 	},
 
 	confirmFormatter: function(elLiner, oRecord, oColumn, oData) {
-		elLiner.innerHTML = '<a id="unsubscribe_accept_'+oRecord.getData("id")+'" class="ico-sprite subs_unassoc" '
+		elLiner.innerHTML = '<a id="unsubscribe_accept_'+oRecord.getData("id")+'" class="ico-only subs_unassoc" '
 				+' href="ajax.adm_server.php?r=' + UnsubscribeRequests.link + '/accept_unsubscribe_request&id='+oRecord.getData("id")+'" '
 				+' title="'+UnsubscribeRequests.oLangs.get('_CONFIRM')+': '+oRecord.getData("userid")+'">'
-				+'<span>'+UnsubscribeRequests.oLangs.get('_CONFIRM')+': '+oRecord.getData("userid")+'</span></a>';
+				+'<i data-lucide="check" aria-hidden="true"></i></a>';
 	},
 
 	labelFormatter: function(elLiner, oRecord, oColumn, oData) {

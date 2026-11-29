@@ -213,7 +213,7 @@ class Learning_Video extends Learning_Object
                 . '</p></div>';
         }
 
-        if (use1GovBranding()) {
+        if (useNewUi()) {
             require_once _lms_ . '/lib/lib.lo_ui.php';
             $out = ogLoOpen('Video', 'video', (string) ($row['title'] ?? ''), $back) . $player . ogLoClose();
         } else {

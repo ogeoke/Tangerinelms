@@ -1,4 +1,4 @@
-<?php echo getTitleArea(Lang::t('_TIME_PERIODS', 'time_periods')); ?>
+<?php echo getContentHeader(Lang::t('_TIME_PERIODS', 'time_periods'), [['label' => 'E-learning Configuration'], ['label' => Lang::t('_TIME_PERIODS', 'time_periods')]]); ?>
 <div class="std_block">
 <div class="quick_search_form search_form-flex">
 	<div>
@@ -25,11 +25,11 @@ $columns = [
 ];
 
 if ($permissions['mod']) {
-    $icon = Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'standard'));
+    $icon = Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'standard'));
     $columns[] = ['key' => 'mod', 'label' => $icon, 'formatter' => 'doceboModify', 'className' => 'img-cell'];
 }
 if ($permissions['del']) {
-    $icon = Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'standard'));
+    $icon = Tangerine365\lib\Get::icon('trash-2', Lang::t('_DEL', 'standard'));
     $columns[] = ['key' => 'del', 'label' => $icon, 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
 }
 
@@ -50,8 +50,8 @@ $params = [
 
 if ($permissions['add']) {
     $rel_actions = [
-        '<a id="add_over" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=alms/timeperiods/add"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
-        '<a id="add_bott" class="ico-wt-sprite subs_add" href="ajax.adm_server.php?r=alms/timeperiods/add"><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+        '<a id="add_over" class="ico-action subs_add" href="ajax.adm_server.php?r=alms/timeperiods/add"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
+        '<a id="add_bott" class="ico-action subs_add" href="ajax.adm_server.php?r=alms/timeperiods/add"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'standard') . '</span></a>',
     ];
     $params['rel_actions'] = $rel_actions;
 }

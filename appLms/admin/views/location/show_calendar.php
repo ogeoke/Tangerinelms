@@ -1,8 +1,19 @@
-<?php Tangerine365\lib\Get::title([
-    'index.php?r=alms/location/show' => Lang::t('_LOCATION', 'classroom'),
-    'index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id => Lang::t('_CLASSROOM', 'classroom'),
-    Lang::t('_CALENDAR', 'classroom'),
-]); ?>
+<?php
+// 1Gov: the same breadcrumb header as the other admin pages
+if (useNewUi()) {
+    echo getContentHeader(Lang::t('_CALENDAR', 'classroom'), [
+        ['label' => Lang::t('_LOCATION', 'classroom'), 'url' => 'index.php?r=alms/location/show'],
+        ['label' => Lang::t('_CLASSROOM', 'classroom'), 'url' => 'index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id],
+        ['label' => Lang::t('_CALENDAR', 'classroom')],
+    ]);
+} else {
+    Tangerine365\lib\Get::title([
+        'index.php?r=alms/location/show' => Lang::t('_LOCATION', 'classroom'),
+        'index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id => Lang::t('_CLASSROOM', 'classroom'),
+        Lang::t('_CALENDAR', 'classroom'),
+    ]);
+}
+?>
 <div class="std_block">
     <b><?php echo $classroomName; ?></b>
 	<?php echo getBackUi('index.php?r=alms/location/show_classroom&amp;id_location=' . $info->location_id, Lang::t('_BACK')); ?>
@@ -89,7 +100,7 @@ if ($date_list) {
 		modFormatter: function(elLiner, oRecord, oColumn, oData) {
 			var id = oRecord.getData("id_classroom");
 			elLiner.innerHTML = '<a href="index.php?r=alms/location/updateClassroom&amp;id_classroom='+id+'" '
-				+'class="ico-sprite subs_mod" title="<?php echo Lang::t('_MOD', 'standard'); ?>">'
+				+'class="ico-only subs_mod" title="<?php echo Lang::t('_MOD', 'standard'); ?>"><i data-lucide="pencil" aria-hidden="true"></i>'
 				+'<span><?php echo Lang::t('_MOD', 'standard'); ?></span></a>';
 		},
 
@@ -97,7 +108,7 @@ if ($date_list) {
 		SchedFormatter: function(elLiner, oRecord, oColumn, oData) {
 			var id = oRecord.getData("id_classroom");
 			elLiner.innerHTML = '<a href="index.php?r=alms/location/show_calendar&amp;id_classroom='+id+'" '
-				+'class="ico-sprite subs_mod" title="<?php echo Lang::t('_SCHEDULE', 'standard'); ?>">'
+				+'class="ico-only subs_mod" title="<?php echo Lang::t('_SCHEDULE', 'standard'); ?>"><i data-lucide="pencil" aria-hidden="true"></i>'
 				+'<span><?php echo Lang::t('_SCHEDULE', 'standard'); ?></span></a>';
 		},
 

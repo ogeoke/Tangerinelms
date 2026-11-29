@@ -17,7 +17,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 define('IS_META', 0);
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 function certificate()
@@ -98,7 +98,9 @@ function certificate()
 
     $tb->setColsStyle($type_h);
     $tb->addHead($cont_h);
+    $hasRows = false;
     while (list($id_certificate, $code, $name, $descr) = sql_fetch_row($re_certificate)) {
+        $hasRows = true;
         $title = strip_tags($name);
         $cont = [
             $code,
@@ -139,6 +141,9 @@ function certificate()
         $tb->addBody($cont);
     }
 
+    if (!$hasRows) {
+        $tb->addBodyCustom('<tr><td colspan="' . count($cont_h) . '" class="text-center py-4"><p class="text-muted">' . $lang->def('_NO_CERT_AVAILABLE') . '</p></td></tr>');
+    }
     require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.dialog.php');
     setupHrefDialogBox('a[href*=delcertificate]');
 
@@ -150,7 +155,7 @@ function certificate()
         );
     }
 
-    $out->add(getTitleArea($lang->def('_TITLE_CERTIFICATE'), 'certificate')
+    $out->add(getContentHeader($lang->def('_TITLE_CERTIFICATE'), [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE')]])
         . '<div class="std_block">'
         . $form->openForm('certificate_filter', 'index.php?modname=certificate&amp;op=certificate&of_platform=' . $currentPlatform)
         . '<div class="quick_search_form" style="float: none;">
@@ -203,7 +208,7 @@ function list_element_certificate()
         $lang->def('_STRUCTURE_CERTIFICATE'),
     ];
 
-    $out->add(getTitleArea($page_title, 'certificate')
+    $out->add(getContentHeader($page_title, [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&op=certificate&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
     );
@@ -363,7 +368,7 @@ function editcertificate($load = false)
         'index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms' => $lang->def('_TITLE_CERTIFICATE'),
         ($load ? $lang->def('_MOD') : $lang->def('_NEW_CERTIFICATE')),
     ];
-    $out->add(getTitleArea($page_title, 'certificate')
+    $out->add(getContentHeader($page_title, [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&op=certificate&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
 
@@ -1139,7 +1144,7 @@ function delcertificate()
             $lang->def('_DEL'),
         ];
         $GLOBALS['page']->add(
-            getTitleArea($page_title, 'certificate')
+            getContentHeader($page_title, [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&op=certificate&of_platform=lms'], ['label' => $page_title]])
             . '<div class="std_block">'
             . $form->openForm('del_certificate', 'index.php?modname=certificate&amp;op=delcertificate')
             . $form->getHidden('of_platform', 'of_platform', 'lms')
@@ -1219,7 +1224,7 @@ function report_certificate()
             . '</div>');
     } else {
         $out->add(
-            getTitleArea($lang->def('_CERTIFICATE_REPORT'), 'certificate')
+            getContentHeader($lang->def('_CERTIFICATE_REPORT'), [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => $lang->def('_TITLE_CERTIFICATE'), 'url' => 'index.php?modname=certificate&op=certificate&of_platform=lms'], ['label' => $lang->def('_CERTIFICATE_REPORT')]])
             . '<div class="std_block">'
         );
 

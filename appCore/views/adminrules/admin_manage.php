@@ -13,7 +13,7 @@
 
     $add_url = 'index.php?r=adm/adminrules/add_admin&amp;idst=' . $idst . '&amp;load=1';
 
-    $rel_action = '<a class="me-5" href="' . $add_url . '"><i data-lucide="file-plus-2" class="me-5"></i>' . Lang::t('_ADD', 'adminrules') . '</a>';
+    $rel_action = '<a class="ico-action subs_add" href="' . $add_url . '"><i data-lucide="plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'adminrules') . '</span></a>';
 
         echo $back_link;
 
@@ -29,7 +29,7 @@
                         ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'adminrules'), 'sortable' => true],
                         ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME', 'adminrules'), 'sortable' => true],
                         ['key' => 'lastname', 'label' => Lang::t('_LASTNAME', 'adminrules'), 'sortable' => true],
-                        ['key' => 'del', 'label' => Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'adminrules')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'],
+                        ['key' => 'del', 'label' => Tangerine365\lib\Get::icon('trash-2', Lang::t('_DEL', 'adminrules')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'],
                 ],
                 'fields' => ['id_user', 'userid', 'firstname', 'lastname', 'del'],
                 'stdSelection' => false,

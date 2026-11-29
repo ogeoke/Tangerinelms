@@ -251,7 +251,7 @@ function getTrackingTable($id_user, $id_org)
         ' ORDER BY t1.idscorm_item ';
 
     $res = sql_query($qry);
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         ogTrackingTable($res, $lessons_status, (int) $id_user, (int) $id_org, $lang);
 
         return;

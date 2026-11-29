@@ -26,6 +26,13 @@ class MultitenancyAdmController extends AdmController
     public function init()
     {
         $this->requireGodAdmin();
+        // 1Gov: Tenant Management only, for the base Super Administrator; no subscriptions, packages, plugin controls or payments
+        $task = strtolower((string)(explode('/', (string)Tangerine365\lib\Get::req('r', DOTY_STRING, ''))[2] ?? ''));
+        if (is1Gov() && (!isBaseSuperAdmin() || !in_array($task, self::ONEGOV_TASKS, true))) {
+            $this->auditDenied($task);
+            http_response_code(403);
+            accessDenied();
+        }
         $this->model = new MultitenancyAdm();
         $this->json = new Services_JSON();
         $this->requestObj = $this->request->request->all();
@@ -55,7 +62,7 @@ class MultitenancyAdmController extends AdmController
         $courseLibrary = $this->model->getCourseLibrary();
 
         $viewfile = 'packages';
-        if(isSuperAdmin()){
+        if(isBaseSuperAdmin()){
             $viewfile = 'show';
         }
 
@@ -122,6 +129,23 @@ class MultitenancyAdmController extends AdmController
         ]);
     }
 
+    /** The tenant management actions kept on 1Gov: the list, a tenant's details, deleting a tenant (every tenant has every active plugin). */
+    private const ONEGOV_TASKS = ['tenants', 'details', 'delete_tenant'];
+
+    /** A refused tenant-administration request, so attempts (a tenant deletion above all) leave a trace. */
+    private function auditDenied(string $task): void
+    {
+        $orgId = Tangerine365\lib\Get::req('orgId', DOTY_INT, 0);
+        \Tangerine365\lib\Audit\AuditLog::record($task === 'delete_tenant' ? 'Tenant Deletion Denied' : 'Tenant Administration Denied', [
+            'summary' => $task === 'delete_tenant' ? 'Attempt to delete a tenant refused' : 'Tenant administration page refused',
+            'event_type' => $task === 'delete_tenant' ? 'tenant.delete_denied' : 'tenant.access_denied',
+            'category' => 'tenant',
+            'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED,
+            'resource' => $orgId > 0 ? $this->auditTenantResource($orgId, (array)(new MultitenancyAdm())->getTenantDetails($orgId)) : null,
+            'context' => ['Action' => $task ?: 'tenants'],
+        ]);
+    }
+
     /**
      * Audit event for a tenant-administration action.
      */
@@ -150,7 +174,8 @@ class MultitenancyAdmController extends AdmController
 
     private function checkUserAccess($redirect='index.php?r=adm/multitenancy/packages',$isAjax=false)
     {
-        if(!isSuperAdmin()){
+        if(!isBaseSuperAdmin()){
+            $this->auditDenied(strtolower((string)(explode('/', (string)Tangerine365\lib\Get::req('r', DOTY_STRING, ''))[2] ?? '')));
             if($isAjax){
                 echo json_encode(['success' => false, 'message' => "You don't have permission to perform this operation."]);
                 exit;
@@ -374,7 +399,7 @@ class MultitenancyAdmController extends AdmController
         }
 
         $tenantId = null;
-        if(!isSuperAdmin()){
+        if(!isBaseSuperAdmin()){
             $tenantId = getCurrentTenantId();
         }
 
@@ -732,8 +757,12 @@ class MultitenancyAdmController extends AdmController
             Util::jump_to('index.php?r=adm/multitenancy/tenants');
         }
 
-        $this->render('tenant_details', [
-            'tenant' => $tenantDetails,
+        $view = ['tenant' => $tenantDetails, 'insights' => $this->model->getTenantInsights($orgId)];
+        if (is1Gov()) { // no subscriptions or plugin access there
+            $this->render('tenant_details', $view);
+            return;
+        }
+        $this->render('tenant_details', $view + [
             'availablePlugins' => $this->model->getAvailablePlugins([], false, false),
             'tenantPackagePlugins' => $this->model->getTenantPackagePlugins($orgId),
             'tenantExtraPlugins' => $this->model->getTenantExtraPlugins($orgId),
@@ -795,12 +824,34 @@ class MultitenancyAdmController extends AdmController
         }
 
         $tenantDetails = (array)$this->model->getTenantDetails($orgId); // read before it is deleted
+        // what the deletion removes, counted before it happens: the audit entry is the only record left of it
+        $count = static function (string $sql): int {
+            $res = sql_query($sql);
+            $row = $res ? sql_fetch_row($res) : false;
+
+            return $row ? (int)$row[0] : 0;
+        };
+        $deletion = array_filter([
+            'Tenant' => $tenantDetails['title'] ?? '',
+            'Code' => $tenantDetails['orgCode'] ?? '',
+            'Domain' => $tenantDetails['domain'] ?? '',
+            'Tenant Admin' => ltrim((string)($tenantDetails['admin_userid'] ?? ''), '/'),
+        ]) + [
+            'Users Deleted' => $count('SELECT COUNT(*) FROM core_user WHERE tenant_id = ' . (int)$orgId),
+            'Courses Deleted' => $count('SELECT COUNT(*) FROM learning_course WHERE tenant_id = ' . (int)$orgId),
+            'Catalogues Deleted' => $count('SELECT COUNT(*) FROM learning_catalogue WHERE tenant_id = ' . (int)$orgId),
+        ];
         try {
             $this->model->deleteTenant($orgId);
-            $this->auditTenant('Tenant Deletion', 'Tenant deleted', 'tenant.deleted', true, $this->auditTenantResource($orgId, $tenantDetails), array_filter([
-                'Domain' => $tenantDetails['domain'] ?? '',
-                'Tenant Admin' => ltrim((string)($tenantDetails['admin_userid'] ?? ''), '/'),
-            ]));
+            \Tangerine365\lib\Audit\AuditLog::record('Tenant Deletion', [
+                'summary' => 'Tenant ' . ($tenantDetails['title'] ?? $orgId) . ' deleted with its users, courses and settings',
+                'event_type' => 'tenant.deleted',
+                'category' => 'tenant',
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+                'severity' => 'warning', // irreversible: everything of the tenant is gone
+                'resource' => $this->auditTenantResource($orgId, $tenantDetails),
+                'context' => $deletion,
+            ]);
             if ($isAjax) {
                 echo json_encode(['success' => true, 'message' => 'Tenant deleted successfully']);
                 exit;
@@ -808,7 +859,14 @@ class MultitenancyAdmController extends AdmController
             Notification::success('Tenant deleted successfully.');
             Util::jump_to('index.php?r=adm/multitenancy/tenants');
         } catch (Exception $e) {
-            $this->auditTenant('Tenant Deletion', 'Tenant deleted', 'tenant.deleted', false, $this->auditTenantResource($orgId, $tenantDetails), ['Error' => $e->getMessage()]);
+            \Tangerine365\lib\Audit\AuditLog::record('Tenant Deletion Failed', [
+                'summary' => 'Tenant ' . ($tenantDetails['title'] ?? $orgId) . ' could not be deleted (its database changes were rolled back)',
+                'event_type' => 'tenant.delete_failed',
+                'category' => 'tenant',
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => $this->auditTenantResource($orgId, $tenantDetails),
+                'context' => $deletion + ['Error' => $e->getMessage()],
+            ]);
             if ($isAjax) {
                 echo json_encode(['success' => false, 'message' => $e->getMessage()]);
                 exit;

@@ -22,7 +22,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  */
 
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit('You can\'t access');
+    accessDenied();
 }
 
 require_once _lms_ . '/lib/lib.levels.php';
@@ -67,7 +67,7 @@ function mancustom()
 
     $out->setWorkingZone('content');
     $out->add(
-        getTitleArea($lang->def('_TITLE_MANMENU'), 'manmenu')
+        getContentHeader($lang->def('_TITLE_MANMENU'), [['label' => 'E-learning Configuration'], ['label' => $lang->def('_TITLE_MANMENU')]])
         . '<div class="std_block">');
     if (isset($_GET['result'])) {
         switch ($_GET['result']) {
@@ -176,7 +176,7 @@ function editcustom($load = false)
         $page_title[] = $lang->def('_MOD');
     }
     $out->add(
-        getTitleArea($page_title, 'manmenu')
+        getContentHeader($page_title, [['label' => 'E-learning Configuration'], ['label' => $lang->def('_TITLE_MANMENU'), 'url' => 'index.php?modname=amanmenu&op=mancustom&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . Form::openForm('addcustom_form', 'index.php?modname=amanmenu&of_platform=lms&amp;op=savecustom')
         . Form::openElementSpace()
@@ -465,7 +465,7 @@ function manmenu()
         $title_custom,
     ];
     $out->add(
-        getTitleArea($page_title, 'manmenu')
+        getContentHeader($page_title, [['label' => 'E-learning Configuration'], ['label' => $lang->def('_TITLE_MANMENU'), 'url' => 'index.php?modname=amanmenu&op=mancustom&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=amanmenu&amp;op=mancustom&of_platform=lms', $lang->def('_BACK')));
     if (isset($_GET['result'])) {
@@ -524,7 +524,7 @@ function editmenuvoice($load = false)
         ($load ? $lang->def('_MOD') : $lang->def('_NEW')),
     ];
     $out->add(
-        getTitleArea($page_title, 'manmenu')
+        getContentHeader($page_title, [['label' => 'E-learning Configuration'], ['label' => $lang->def('_TITLE_MANMENU'), 'url' => 'index.php?modname=amanmenu&op=mancustom&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu'
             . ($load == false ? '&amp;id_custom=' . $id_custom : '&amp;id_main=' . $id_main), $lang->def('_BACK'))
@@ -852,7 +852,7 @@ function manmodule()
     ];
     $out->setWorkingZone('content');
     $out->add(
-        getTitleArea($page_title, 'manmenu')
+        getContentHeader($page_title, [['label' => 'E-learning Configuration'], ['label' => $lang->def('_TITLE_MANMENU'), 'url' => 'index.php?modname=amanmenu&op=mancustom&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=amanmenu&of_platform=lms&amp;op=manmenu&amp;id_custom=' . $id_custom, $lang->def('_BACK')));
     if (isset($_GET['result'])) {
@@ -962,7 +962,7 @@ function editmodule($load = false)
 
     // Form
     $out->add(
-        getTitleArea($page_title, 'manmenu')
+        getContentHeader($page_title, [['label' => 'E-learning Configuration'], ['label' => $lang->def('_TITLE_MANMENU'), 'url' => 'index.php?modname=amanmenu&op=mancustom&of_platform=lms'], ['label' => $page_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=amanmenu&of_platform=lms&amp;op=manmodule&amp;id_main=' . $id_main, $lang->def('_BACK'))
 

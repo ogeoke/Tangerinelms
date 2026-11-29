@@ -2365,18 +2365,18 @@ class Course_API extends API
         return 'not-started';
     }
 
+    /** Whether the test behind this item is proctored with ProctorPro (false when the plugin is not installed). */
     private function isProctoringEnabledByItem($itemId)
     {
-        $query = "SELECT t.enable_proctoring
-              FROM learning_organization o
-              JOIN learning_test t ON t.idTest = o.idResource
-              WHERE o.idOrg = " . (int)$itemId;
-
-        $res = sql_query($query);
-        if ($res && $row = sql_fetch_assoc($res)) {
-            return (int)$row['enable_proctoring'] === 1;
+        if (!\PluginManager::is_plugin_active('ProctorPro')) {
+            return false;
         }
-        return false;
+        $res = sql_query("SELECT p.enabled
+              FROM %lms_organization o
+              JOIN proctorpro_test p ON p.id_test = o.idResource
+              WHERE o.objectType = 'test' AND o.idOrg = " . (int) $itemId);
+
+        return $res && ($row = sql_fetch_assoc($res)) && (int) $row['enabled'] === 1;
     }
 
 

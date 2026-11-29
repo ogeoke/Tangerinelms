@@ -89,12 +89,27 @@
     {#    ;#}
     {#}#}
 
+    /** True (after telling the learner) when the server refused the enrolment; the course list stays as it is. */
+    window.catalogEnrolRefused = function (jsonResponse) {
+        if (!jsonResponse || jsonResponse.success !== false) {
+            return false;
+        }
+        hideLoadingModal();
+        confirmAction({
+            type: 'error',
+            title: 'Enrolment not possible',
+            message: jsonResponse.message || 'You could not be enrolled in this course.',
+            confirmText: 'OK'
+        });
+        return true;
+    };
+
     function confirmDialog(dialog_title, dialog_body, op, id_course, overbooking) {
         confirmAction({
             type: 'question',
             title: dialog_title,
             message: 'Do you wish to subscribe to ' + dialog_body + '?',
-            confirmText: '{{ Util_use1GovBranding() ? 'Subscribe' : Lang_translate('_CONFIRM','standard') }}', {# 1Gov: name the action instead of "Submit" #}
+            confirmText: '{{ Util_useNewUi() ? 'Subscribe' : Lang_translate('_CONFIRM','standard') }}', {# 1Gov: name the action instead of "Submit" #}
             cancelText: '{{ Lang_translate('_UNDO','standard') }}',
             onConfirm: function () {
                 showLoadingModal('Processing... Please wait.');
@@ -115,6 +130,11 @@
                         jsonResponse = JSON.parse(responseText);
                     } catch (error) {
                         jsonResponse = null;
+                    }
+
+                    // a refused enrolment answers JSON: say why and keep the course list (it used to replace the list with the raw JSON)
+                    if (window.catalogEnrolRefused(jsonResponse)) {
+                        return;
                     }
 
                     if (jsonResponse && jsonResponse.subscribed && jsonResponse.course_id) {

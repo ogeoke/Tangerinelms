@@ -1525,7 +1525,7 @@ class UserProfileViewer
   
   private function getNewProfileView()
   {
-      if (function_exists('use1GovBranding') && use1GovBranding()) {
+      if (function_exists('useNewUi') && useNewUi()) {
           // 1Gov: complete profile page (lib/lib.onegov_profile.php), same data and edit actions
           require_once _base_ . '/lib/lib.onegov_profile.php';
           // the account may no longer exist (e.g. the author of an old forum post): say so instead of rendering a profile
@@ -1554,7 +1554,7 @@ class UserProfileViewer
       $header = $this->renderProfileHeader($username);
       $tabs = $this->renderTabs();
       // 1Gov: breadcrumb follows the sidebar group (Settings)
-      $og_up = function_exists('use1GovBranding') && use1GovBranding();
+      $og_up = function_exists('useNewUi') && useNewUi();
       $contentHeader = getContentHeader('User Profile',
         array_merge($og_up ? [['label' => 'Settings']] : [], [['label' => 'User Profile']]));
   
@@ -3134,7 +3134,7 @@ class UserProfileViewer
    */
   public function getUserInfoModUi()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -3149,7 +3149,7 @@ class UserProfileViewer
     $preference = new UserPreferences($this->_user_profile->getIdUser());
 
     $getContentHeader= getContentHeader('Edit Profile', array_merge(
-      function_exists('use1GovBranding') && use1GovBranding() ? [['label' => 'Settings']] : [], [
+      function_exists('useNewUi') && useNewUi() ? [['label' => 'Settings']] : [], [
       ['label' => 'User Profile', 'url' => 'index.php?r=lms/profile/show'],
       ['label' => 'Edit Profile'],
     ]));
@@ -3278,7 +3278,7 @@ class UserProfileViewer
 
   public function getProfileDetailGui()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -3524,7 +3524,7 @@ class UserProfileViewer
    */
   public function getUserPwdModUi()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -3659,7 +3659,7 @@ class UserProfileViewer
 
   public function modAvatarGui()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -3763,7 +3763,7 @@ class UserProfileViewer
 
   public function modUserPolicyGui()
   {
-    if (function_exists('use1GovBranding') && use1GovBranding()) {
+    if (function_exists('useNewUi') && useNewUi()) {
       // 1Gov page (lib/lib.onegov_profile.php): same form, fields and save action
       require_once _base_ . '/lib/lib.onegov_profile.php';
 
@@ -4453,10 +4453,10 @@ class UserProfileViewer
       Lang::t('_GAP', 'fncroles'),
     ], ['', '', 'img-cell', 'img-cell', 'img-cell', 'img-cell', 'img-cell']);
 
-    $icon_flag_ok = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MEET', 'competences') . '</span></span>';
-    $icon_flag_no = '<span class="ico-sprite subs_noac"><span>' . Lang::t('_NOT_SATISFIED', 'competences') . '</span></span>';
-    $icon_active = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MANDATORY', 'competences') . '</span></span>';
-    $icon_warn = '<span class="ico-sprite fd_notice"><span>' . Lang::t('_NOT_SATISFIED', 'competences') . '</span></span>';
+    $icon_flag_ok = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MEET', 'competences') . '</span></span>';
+    $icon_flag_no = '<span class="ico-only subs_noac"><i data-lucide="circle-x" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_NOT_SATISFIED', 'competences') . '</span></span>';
+    $icon_active = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MANDATORY', 'competences') . '</span></span>';
+    $icon_warn = '<span class="ico-only fd_notice"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_NOT_SATISFIED', 'competences') . '</span></span>';
 
     $cmodel = new CompetencesAdm();
     $_types = $cmodel->getCompetenceTypes();
@@ -4533,8 +4533,8 @@ class UserProfileViewer
       '<img src="' . Tangerine365\lib\Get::tmpl_path('base') . 'images/blank.png" />',
     ], ['', 'img-cell', 'img-cell']);
 
-    $icon_flag_ok = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MEET', 'fncroles') . '</span></span>';
-    $icon_flag_no = '<span class="ico-sprite fd_notice"><span>' . Lang::t('_NOT_SATISFIED', 'fncroles') . '</span></span>';
+    $icon_flag_ok = '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_MEET', 'fncroles') . '</span></span>';
+    $icon_flag_no = '<span class="ico-only fd_notice"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_NOT_SATISFIED', 'fncroles') . '</span></span>';
 
     if (count($fncroles_data) > 0) {
       foreach ($fncroles_data as $id_fncrole => $value) {

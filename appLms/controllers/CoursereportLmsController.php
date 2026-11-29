@@ -46,12 +46,6 @@ class CoursereportLmsController extends LmsController
         ]);
     }
 
-    /** the style sheet of the grade book, for the pages behind it (the address carries the version of the file, so that a change reaches the browsers at once) */
-    protected function gradebookCss()
-    {
-        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
-    }
-
     public function init()
     {
         $this->idCourse = (int) $this->session->get('idCourse');
@@ -64,11 +58,8 @@ class CoursereportLmsController extends LmsController
         // so a learner could open it and reach the write actions (scores, final grade, activities) by URL.
         if (!checkPerm('view', true, 'coursereport')) {
             http_response_code(403);
-            exit("You can't access");
+            accessDenied();
         }
-
-        // getSubscribed() and getSubscribedInfo() are used by most of the actions of the grade book; without this some of them stopped with a fatal error (a blank page)
-        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
         /* @var Services_JSON json */
         $this->json = new Services_JSON();
@@ -431,8 +422,10 @@ class CoursereportLmsController extends LmsController
 
                                     $trashLink = 'index.php?r=lms/coursereport/delactivity&type_filter=' . $type_filter . '&id_report=' . $info_report->getIdReport();
                                 }
+                                // a SCORM item follows the SCORM object of the course (it is added and removed with it), so it is not deleted here: to leave it out of the final score or hide it from the learners, edit it
+                                $trashLinkVisible = false;
 
-                                $scormItem = new ScormLms($info_report->getIdSource());
+                                $scormItem = new ScormLms($info_report->getIdSource(), false, $info_report->getRequiredScore());
 
                                 $results_activity[] = ['id' => $info_report->getSourceOf() . '_' . $scormItem->getIdSource(), 'name' => $name];
 
@@ -475,7 +468,7 @@ class CoursereportLmsController extends LmsController
                         'id' => $id,
                         'idReport' => $info_report->getIdReport(),
                         'name' => $name,
-                        'typeString' => ucfirst($type),
+                        'typeString' => $type === CoursereportLms::SOURCE_OF_SCOITEM ? 'SCORM' : ucfirst($type),
                         'type' => $type,
                         'max' => $info_report->getMaxScore(),
                         'required' => $info_report->getRequiredScore(),
@@ -539,11 +532,38 @@ class CoursereportLmsController extends LmsController
             'activities' => $results_activity,
         ];
 
-        // the version of the file in the address, so that a changed file reaches the browsers at once
-        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/coursereport.js?v=' . filemtime(_lms_ . '/views/coursereport/js/coursereport.js'), true, true);
-        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
+        // versioned by its modification time, so browsers pick up a changed file
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/coursereport.js?v=' . (int) @filemtime(_lms_ . '/views/coursereport/js/coursereport.js'), true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css', true, true);
 
         $this->render('coursereport', $ajaxResponse);
+    }
+
+    /**
+     * What one SCORM item adds to the final score of a learner, read from the tracking of the learner: the score the package wrote, brought to the
+     * scale of the row of the grade book (the package may score from 0 to 10 while the row says 100), times the weight. An item with no score yet adds 0
+     * and still counts in the highest possible final score, as a test the learner did not take does.
+     * An item saved with a maximum of 0 (the way "Add SCORM results" used to save it) has no maximum of its own: the maximum the package reports is used
+     * for the learner instead, as it always was.
+     *
+     * @return array [score, extra_max] extra_max is only used for an item whose row has no maximum
+     */
+    protected function scormShareOfFinal($info_report, $idUser): array
+    {
+        $weight = $info_report->getWeight();
+        $rowMax = (float) $info_report->getMaxScore();
+        $query = sql_query('SELECT score_raw, score_max FROM %lms_scorm_tracking WHERE idscorm_item = ' . (int) $info_report->getIdSource() . ' AND idUser = ' . (int) $idUser);
+        $row = $query ? sql_fetch_object($query) : null;
+        $raw = ($row && $row->score_raw !== null && $row->score_raw !== '') ? (float) $row->score_raw : null;
+        $trackMax = $row ? (float) $row->score_max : 0.0;
+
+        if ($rowMax > 0) {
+            $score = $raw === null ? 0.0 : (($trackMax > 0 ? $raw / $trackMax * $rowMax : $raw) * $weight);
+
+            return [$score, 0.0];
+        }
+
+        return [$raw === null ? 0.0 : $raw * $weight, $trackMax * $weight];
     }
 
     public function getDetailCourseReport() //ajax json
@@ -709,28 +729,6 @@ class CoursereportLmsController extends LmsController
 
                 $student = [];
                 $student['name'] = $user_name;
-
-                // the latest recording of the student in any test of the course (it used to look at the first test only, which is usually not the proctored one)
-                $videoTrack = 0;
-                foreach ($tests_score as $testScores) {
-                    if (!empty($testScores[$idst_user]['proctoring_video_path']) && (int) $testScores[$idst_user]['idTrack'] > $videoTrack) {
-                        $videoTrack = (int) $testScores[$idst_user]['idTrack'];
-                    }
-                }
-                if ($videoTrack > 0) {
-                    // the recording is served by the Proctoring controller, which checks who asks and records who watched
-                    $student['proctoring_video'] = 'index.php?r=lms/proctoring/video&idTrack=' . $videoTrack;
-                }
-
-                //get proctoring summary popup
-                $student['proctoring_summary_modal'] = '';
-                $pg = new PluginManager('Proctoring');
-                $proctoringPlugin = false;
-                if($pg::is_plugin_active("Proctoring")){
-                    $proctoringPlugin  = $pg->get_plugin("Proctoring");
-                    $student['proctoring_summary_modal'] = $proctoringPlugin->getProctoringSummaryModal();
-                }
-
 
                 $student['data'] = $tests_score;
 
@@ -933,18 +931,21 @@ class CoursereportLmsController extends LmsController
 
                                         $courseReportDetailValues[] = $value;
                                     }
-                                    // the camera (violations of the attempt) only for a proctored test that the learner has attempted
-                                    $attemptTrack = (int) ($tests_score[$info_report->getIdSource()][$idst_user]['idTrack'] ?? 0);
-                                    if ($proctoringPlugin !== false && $attemptTrack > 0 && $proctoringPlugin->isProctoringEnabledForTest($info_report->getIdSource())) {
-                                        $value = [
-                                            'icon' => 'proctoring-button',
-                                            'showIcon' => false,
-                                            'value' => '<button type="button" class="gb-camera btn-proctoring-summary" title="Proctoring: see the violations recorded during this attempt" aria-label="Proctoring violations of this attempt" data-idtrack=' . $attemptTrack . '><i data-lucide="camera" aria-hidden="true"></i></button>',
-                                            'link' => 'javascript:void(0)',
-                                            'active' => false,
-                                        ];
-                                        $courseReportDetailValues[] = $value;
-                                    }
+                                    // plugins add their own per-attempt actions (e.g. a proctoring review link) to this cell
+                                    $testCellEvent = Events::trigger('lms.coursereport.test.cell', [
+                                        'id_test' => (int) $info_report->getIdSource(),
+                                        'id_user' => (int) $idst_user,
+                                        'id_track' => (int) ($tests_score[$info_report->getIdSource()][$idst_user]['idTrack'] ?? 0),
+                                        'html' => '',
+                                    ]);
+                                    $value = [
+                                        'icon' => 'proctoring-button',
+                                        'showIcon' => false,
+                                        'value' => $testCellEvent['html'] ?? '', // empty unless a plugin adds an action
+                                        'link' => 'javascript:void(0)',
+                                        'active' => false,
+                                    ];
+                                    $courseReportDetailValues[] = $value;
 
                                     $student['activities_results'][] = $courseReportDetailValues;
 
@@ -958,10 +959,12 @@ class CoursereportLmsController extends LmsController
                                         $results_names[$key] = $info_report->getTitle();
                                     }
 
+                                    // no tracking yet (the learner has not opened the package): "-" like a test not taken, not "null"
+                                    $scoreRaw = $scormItem->getScoreRaw();
                                     $value = [
                                         'icon' => 'cr_not_check',
                                         'showIcon' => false,
-                                        'value' => $scormItem->getScoreRaw(),
+                                        'value' => ($scoreRaw === null || $scoreRaw === '') ? '-' : $scoreRaw,
                                         'link' => 'javascript:void(0)',
                                         'active' => false,
                                     ];
@@ -1148,12 +1151,9 @@ class CoursereportLmsController extends LmsController
 
                         break;
                     case CoursereportLms::SOURCE_OF_SCOITEM:
-                            $idscorm_item = $info_report->getIdSource();
-                            $query = sql_query("SELECT score_raw, score_max FROM %lms_scorm_tracking WHERE idscorm_item = $idscorm_item AND idUser = $id_user");
-                            if ($result = sql_fetch_object($query)) {
-                                $sum_max_score_scorm += $result->score_max * $info_report->getWeight();
-                                $user_score += $result->score_raw * $info_report->getWeight();
-                            }
+                            [$scormScore, $scormExtraMax] = $this->scormShareOfFinal($info_report, $id_user);
+                            $user_score += $scormScore;
+                            $sum_max_score_scorm += $scormExtraMax;
 
                         break;
                 }
@@ -1252,16 +1252,8 @@ class CoursereportLmsController extends LmsController
 
     public function setVisibleInDetail()
     {
-        checkPerm('mod', true, $this->_mvc_name);
-        $idReport = (int) Tangerine365\lib\Get::pReq('idReport');
+        $idReport = Tangerine365\lib\Get::pReq('idReport');
         $show_in_detail = Tangerine365\lib\Get::pReq('showInDetail', DOTY_INT, 0);
-        // only a line of the grade book of this course
-        [$own] = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_coursereport WHERE id_report = ' . $idReport . ' AND id_course = ' . (int) $this->idCourse));
-        if (!$own) {
-            echo $this->json->encode(['status' => 403, 'error' => 'Not a line of this grade book']);
-
-            return;
-        }
 
         $report = new ReportLms($idReport);
         $report->setShowInDetail(($show_in_detail === 1 ? true : false));
@@ -1327,19 +1319,43 @@ class CoursereportLmsController extends LmsController
         return hash_hmac('sha256', $idTest . '_' . $idUser . '_' . $numberTime, session_id());
     }
 
+    /** Delete button for one attempt: asks in the app's dialog, then POSTs to testdelete (see attemptDeleteScript). */
+    private function attemptDeleteButton($idTest, $idUser, $numberTime, $idTrack, string $label, bool $iconOnly): string
+    {
+        $text = ucfirst(Lang::t('_DELETE', 'standard'));
+
+        return '<button type="button" class="' . ($iconOnly ? 'ico-only subs_del gb-del' : 'btn btn-default gb-del') . ' js-gb-del-attempt"'
+            . ' data-token="' . $this->deleteTrackToken($idTest, $idUser, $numberTime) . '" data-test="' . (int) $idTest . '" data-user="' . (int) $idUser . '"'
+            . ' data-number="' . (int) $numberTime . '" data-track="' . (int) $idTrack . '" data-label="' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '" title="' . $text . '">'
+            . '<i data-lucide="trash-2" aria-hidden="true"></i><span class="' . ($iconOnly ? 'ico-label' : '') . '">' . $text . '</span></button>';
+    }
+
+    private function attemptDeleteScript(): string
+    {
+        return '<script>(function () {'
+            . 'var token = ' . json_encode((string) Util::getSignature()) . ';'
+            . 'document.addEventListener("click", function (e) {'
+            . '  var b = e.target.closest(".js-gb-del-attempt"); if (!b) { return; } e.preventDefault();'
+            . '  var d = b.dataset, post = function () { var f = document.createElement("form"); f.method = "post"; f.action = "index.php?r=lms/coursereport/testdelete";'
+            . '    [["authentic_request", token], ["delete_track", d.token], ["id_test", d.test], ["id_user", d.user], ["number_time", d.number], ["idTrack", d.track]].forEach(function (p) {'
+            . '      var i = document.createElement("input"); i.type = "hidden"; i.name = p[0]; i.value = p[1]; f.appendChild(i); });'
+            . '    document.body.appendChild(f); f.submit(); };'
+            . '  var text = "The attempt of " + d.label + " is deleted with its answers. This cannot be undone.";'
+            . '  if (typeof window.confirmAction === "function") {'
+            . '    window.confirmAction({ title: "Delete this attempt?", message: text, isDelete: true, confirmText: "Delete", onConfirm: post });'
+            . '  } else if (window.confirm(text)) { post(); }'
+            . '});'
+            . '})();</script>';
+    }
+
     public function testreport()
     {
-        // who may see the attempts of the learners: the people who may see the grade book (there was no check, and the numbers went into the query as sent)
-        checkPerm('view', true, $this->_mvc_name);
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
-        $idTrack = (int) Tangerine365\lib\Get::gReq('idTrack');
-        $idTest = (int) Tangerine365\lib\Get::gReq('idTest');
-
-        $testName = htmlspecialchars((string) Tangerine365\lib\Get::gReq('testName'), ENT_QUOTES, 'UTF-8');
-
-        $studentName = htmlspecialchars((string) Tangerine365\lib\Get::gReq('studentName'), ENT_QUOTES, 'UTF-8');
+        checkPerm('view', false, $this->_mvc_name);
+        $idTrack = (int) Tangerine365\lib\Get::gReq('idTrack', DOTY_INT, 0);
+        $idTest = (int) Tangerine365\lib\Get::gReq('idTest', DOTY_INT, 0);
 
         $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
@@ -1354,51 +1370,70 @@ class CoursereportLmsController extends LmsController
         $test_info = current($test_man->getTestInfo([$idTest]));
         $retainAnswersHistory = (bool) $test_info['retain_answers_history'];
 
-        $page_title = [
-            'index.php?r=coursereport/coursereport' => $lang->def('_TH_TEST_REPORT'),
-            strip_tags($testName),
-        ];
-        $out->add(
-            getTitleArea($page_title, 'coursereport')
-            . '<div class="std_block">'
-            . getBackUi('javascript:history.go(-1)', Lang::t('_BACK', 'standard'))
-        );
+        // names come from the database, not from the link
+        $testName = trim(strip_tags((string) ($test_info['title'] ?? '')));
+        $trackUser = (int) sql_fetch_row(sql_query('SELECT idUser FROM %lms_testtrack WHERE idTrack = ' . $idTrack))[0];
+        $studentName = ltrim((string) \Tangerine365\lib\Tangerine365::getAclManager()->getUserName($trackUser), '/');
+        $og = useNewUi();
+        $back = 'index.php?r=lms/coursereport/coursereport';
 
-        $tb = new Table(0, $testName . ' : ' . $studentName);
+        if ($og) {
+            Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . (int) @filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
+            $out->add(
+                getContentHeader($studentName, [], 'Attempts on “' . $testName . '”.' . ($retainAnswersHistory ? ' Open one to see the answers, or delete it.' : ''),
+                    [['label' => $lang->def('_COURSEREPORT', 'menu_course'), 'class' => 'btn btn-default', 'url' => $back, 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+                . (Tangerine365\lib\Get::gReq('deleted', DOTY_INT, 0) ? '<div class="alert alert-success" role="status">The attempt was deleted.</div>' : '')
+                . '<div class="std_block gb-edit"><section class="og-panel gb-edit__card"><div class="table-responsive">'
+            );
+        } else {
+            $page_title = [
+                'index.php?r=coursereport/coursereport' => $lang->def('_TH_TEST_REPORT'),
+                $testName,
+            ];
+            $out->add(
+                getTitleArea($page_title, 'coursereport')
+                . '<div class="std_block">'
+                . getBackUi($back, Lang::t('_BACK', 'standard'))
+            );
+        }
 
-        $tableHeaderArray = [
+        $tb = new Table(0, htmlspecialchars($testName . ' : ' . $studentName, ENT_QUOTES, 'UTF-8'));
+
+        $tableHeaderArray = array_values(array_filter([
             'N.',
             $lang->def('_DATE'),
             $lang->def('_SCORE'),
-            $lang->def('_STATISTICS'),
-            $lang->def('_DELETE'),
-        ];
+            $retainAnswersHistory ? $lang->def('_STATISTICS') : null,
+            ucfirst(Lang::t('_DELETE', 'standard')),
+        ]));
 
         $tb->addHead($tableHeaderArray, ['min-cell', '', '']);
 
         $i = 1;
         while (list($date_attempt, $score, $idTest, $idUser, $number_time) = sql_fetch_row($re_testreport)) {
-            $tableBodyArray = [
+            $tableBodyArray = array_values(array_filter([
                 $i++,
                 $date_attempt,
                 $score,
-                $retainAnswersHistory ? '<a class="ico-sprite subs_chart" href="index.php?r=lms/coursereport/testreview&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_STATISTICS') . '</span></a>' : '',
-                '<a class="ico-sprite subs_del" href="index.php?r=lms/coursereport/testreview&delete_track=' . $this->deleteTrackToken($idTest, $idUser, $number_time) . '&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_DELETE') . '</span></a>',
-            ];
+                $retainAnswersHistory ? '<a class="ico-only subs_chart" href="index.php?r=lms/coursereport/testreview&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><i data-lucide="chart-column" aria-hidden="true"></i><span class="ico-label">' . $lang->def('_STATISTICS') . '</span></a>' : null,
+                $this->attemptDeleteButton($idTest, $idUser, $number_time, $idTrack, $studentName . ' (attempt ' . ($i - 1) . ', ' . $date_attempt . ', score ' . $score . ')', true),
+            ], function ($v) { return $v !== null; }));
 
             $tb->addBody($tableBodyArray);
         }
 
         $out->add(
             $tb->getTable()
-            . '</div>',
+            . ($og ? '</div></section>' : '')
+            . '</div>'
+            . $this->attemptDeleteScript(),
             'content'
         );
     }
 
     public function scormreport()
     {
-        $idTest = (int) Tangerine365\lib\Get::gReq('idTest');
+        $idTest = Tangerine365\lib\Get::gReq('idTest');
         checkPerm('view', false, $this->_mvc_name); // enforced: with true the result was returned and ignored
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
@@ -1419,7 +1454,7 @@ class CoursereportLmsController extends LmsController
             'index.php?r=coursereport/coursereport' => $lang->def('_TH_TEST_REPORT'),
             strip_tags($testName),
         ];
-        $out->add(getTitleArea($page_title, 'coursereport') . '<div class="std_block">' . getBackUi('javascript:history.go(-1)', Lang::t('_BACK', 'standard')));
+        $out->add(getTitleArea($page_title, 'coursereport') . '<div class="std_block">' . getBackUi('index.php?r=lms/coursereport/coursereport', Lang::t('_BACK', 'standard')));
         $tb = new Table(0, $testName . ' : ' . $studentName);
         $tb->addHead([
             'N.',
@@ -1550,9 +1585,16 @@ class CoursereportLmsController extends LmsController
             'index.php?r=coursereport/coursereport' => $lang->def('_COURSEREPORT', 'menu_course'),
             strip_tags($test_info[$id_test]['title']),
         ];
+        $og = useNewUi();
+        if ($og) {
+            Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . (int) @filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
+        }
         $GLOBALS['page']->add(
-            getTitleArea($page_title, 'coursereport')
-            . '<div class="std_block">',
+            ($og
+                ? getContentHeader(strip_tags($test_info[$id_test]['title']), [], 'The settings of this test in the grade book, and the score of each learner.',
+                    [['label' => $lang->def('_COURSEREPORT', 'menu_course'), 'class' => 'btn btn-default', 'url' => 'index.php?r=lms/coursereport/coursereport', 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+                    . '<div class="std_block gb-edit">'
+                : getTitleArea($page_title, 'coursereport') . '<div class="std_block">'),
             'content'
         );
         //==========================================================================================
@@ -1637,7 +1679,7 @@ class CoursereportLmsController extends LmsController
             $lang->def('_SHOW_ANSWER'),
             $lang->def('_DATE'),
             $lang->def('_COMMENTS'),
-            '<img src="' . getPathImage('lms') . 'standard/delete.png" alt="Reset the attempt of a learner" title="Reset: deletes the attempt of a learner, so that they can take the test again" />',
+            $og ? '<span class="sr-only">' . $lang->def('_RESET') . '</span>' : '<img src="' . getPathImage('lms') . 'standard/delete.png" alt="' . $lang->def('_RESET') . '" title="' . $lang->def('_RESET') . '" />',
         ];
         $tb->setColsStyle($type_h);
         $tb->addHead($cont_h);
@@ -1649,8 +1691,9 @@ class CoursereportLmsController extends LmsController
 
         $out->add(
         // main form
-            Form::openElementSpace()
-            . Form::getOpenFieldSet($lang->def('_TEST_INFO'))
+            ($og ? '<section class="og-panel gb-edit__card"><header class="og-panel__head"><div><h2 class="og-panel__title">Test in the grade book</h2>'
+                . '<p class="og-panel__sub">How much it counts and who sees it. The scores come from the test.</p></div></header><div class="gb-edit__fields">'
+                : Form::openElementSpace() . Form::getOpenFieldSet($lang->def('_TEST_INFO')))
 
             . Form::getLinebox(
                 $lang->def('_TITLE_ACT'),
@@ -1683,8 +1726,7 @@ class CoursereportLmsController extends LmsController
                 ['true' => $lang->def('_YES'), 'false' => $lang->def('_NO')],
                 $info_report['use_for_final']
             )
-            . Form::getCloseFieldSet()
-            . Form::closeElementSpace()
+            . ($og ? '</div></section>' : Form::getCloseFieldSet() . Form::closeElementSpace())
         );
 
         // XXX: retrive scores
@@ -1755,9 +1797,10 @@ class CoursereportLmsController extends LmsController
                     default:
                         $cont[] = '-';
                 }
-                // the answers, the date, the comment and the reset only for an attempt that is finished (the test was compared with the misspelt 'not_comlete', so they showed for every attempt)
-                if (!in_array($tests_score[$id_test][$idst_user]['score_status'], ['not_complete', 'doing'], true)) {
-                    $cont[] = Form::getButton('view_anser_' . $idst_user, 'view_answer[' . $idst_user . ']', $lang->def('_SHOW_ANSWER'), 'button_nowh');
+                if ($tests_score[$id_test][$idst_user]['score_status'] != 'not_comlete') {
+                    $cont[] = $og
+                        ? '<button type="submit" class="btn btn-default btn-sm gb-edit__answers" id="view_anser_' . $idst_user . '" name="view_answer[' . $idst_user . ']" value="1"><i data-lucide="eye" aria-hidden="true"></i> ' . $lang->def('_SHOW_ANSWER') . '</button>'
+                        : Form::getButton('view_anser_' . $idst_user, 'view_answer[' . $idst_user . ']', $lang->def('_SHOW_ANSWER'), 'button_nowh');
 
                     if ($chart_options->use_charts) {
                         $img = '<img src="' . getPathImage('lms') . 'standard/stats22.gif" alt="' . $lang->def('_SHOW_CHART') . '" title="' . $lang->def('_SHOW_CHART_TITLE') . '" />';
@@ -1780,13 +1823,17 @@ class CoursereportLmsController extends LmsController
                         2
                     );
 
-                    $cont[] = '<input 	class="reset_track"
+                    // new UI: the reset asks in the app's dialog (script below) and posts confirm_reset itself
+                    $cont[] = $og
+                        ? '<button type="button" class="btn btn-default btn-sm gb-edit__reset js-gb-reset" data-user="' . (int) $idst_user . '" data-name="' . htmlspecialchars($user_name, ENT_QUOTES, 'UTF-8') . '" title="' . $lang->def('_RESET') . '">'
+                            . '<i data-lucide="rotate-ccw" aria-hidden="true"></i> ' . $lang->def('_RESET') . '</button>'
+                        : '<input 	class="reset_track"
 									type="image"
 									src="' . getPathImage('lms') . 'standard/delete.png"
-									alt="Reset the attempt of this learner"
+									alt="' . $lang->def('_RESET') . '"
 									id="reset_track_' . $idst_user . '"
 									name="reset_track[' . $idst_user . ']"
-									title="Reset: delete the attempt of this learner, so that they can take the test again" />';
+									title="' . $lang->def('_RESET') . '" />';
                 }
             } else {
                 $cont[] = '-'; //...
@@ -1799,6 +1846,36 @@ class CoursereportLmsController extends LmsController
             $tb->addBody($cont);
         }
 
+        if ($og) {
+            $testTitle = trim(strip_tags($test_info[$id_test]['title']));
+            $out->add(
+                '<section class="og-panel gb-edit__card"><header class="og-panel__head"><div><h2 class="og-panel__title">Learners\' scores</h2>'
+                . '<p class="og-panel__sub">Change a score, the date or a comment, then save. Reset deletes all of a learner\'s attempts.</p></div></header>'
+                . '<div class="table-responsive">' . $tb->getTable() . '</div></section>'
+                . '<div class="gb-edit__actions">'
+                . '<button type="submit" class="btn btn-primary" id="save" name="save" value="1">' . $lang->def('_SAVE') . '</button>'
+                . '<button type="submit" class="btn btn-default" id="undo" name="undo" value="1" formnovalidate>' . $lang->def('_UNDO') . '</button>'
+                . '</div>'
+                . Form::closeForm()
+                . '</div>'
+                . '<script>(function () {'
+                . 'var token = ' . json_encode((string) Util::getSignature()) . ', test = ' . (int) $id_test . ', title = ' . json_encode($testTitle, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';'
+                . 'document.addEventListener("click", function (e) {'
+                . '  var b = e.target.closest(".js-gb-reset"); if (!b) { return; } e.preventDefault();'
+                . '  var post = function () { var f = document.createElement("form"); f.method = "post"; f.action = "index.php?r=lms/coursereport/testvote&id_test=" + test;'
+                . '    [["authentic_request", token], ["id_test", test], ["id_user", b.dataset.user], ["confirm_reset", "1"]].forEach(function (p) {'
+                . '      var i = document.createElement("input"); i.type = "hidden"; i.name = p[0]; i.value = p[1]; f.appendChild(i); });'
+                . '    document.body.appendChild(f); f.submit(); };'
+                . '  var text = "All the attempts of " + b.dataset.name + " on \u201c" + title + "\u201d are deleted, and the learner can take the test again. This cannot be undone.";'
+                . '  if (typeof window.confirmAction === "function") {'
+                . '    window.confirmAction({ title: "Reset this learner\u2019s test?", message: text, isDelete: true, confirmText: "Reset", onConfirm: post });'
+                . '  } else if (window.confirm(text)) { post(); }'
+                . '});'
+                . '})();</script>'
+            );
+
+            return;
+        }
         $out->add(
             Form::openButtonSpace()
             . Form::getButton('save_top', 'save', $lang->def('_SAVE'))
@@ -1913,7 +1990,6 @@ class CoursereportLmsController extends LmsController
         // XXX: Initializaing
         $id_track = importVar('idTrack', true, 0);
         $number_time = importVar('number_time', true, null);
-        $delete = importVar('delete_track', false, null);
 
         $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = &$GLOBALS['page'];
@@ -1948,7 +2024,28 @@ class CoursereportLmsController extends LmsController
             'index.php?r=lms/coursereport/testvote&amp;id_test=' . $id_test => $test_info[$id_test]['title'],
             $user_name,
         ];
-        if (isset($_POST['view_answer'])) {
+        if (isset($_POST['view_answer']) && useNewUi()) {
+            Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . (int) @filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
+            $editUrl = 'index.php?r=lms/coursereport/testvote&id_test=' . (int) $id_test;
+            $out->add(
+                getContentHeader(ltrim((string) $user_name, '/'), [], 'Answers on “' . trim(strip_tags($test_info[$id_test]['title'])) . '”. You can give a new score to a question or a bonus, then save.',
+                    [['label' => trim(strip_tags($test_info[$id_test]['title'])), 'class' => 'btn btn-default', 'url' => $editUrl, 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+                . '<div class="std_block gb-edit">'
+                . Form::openForm('test_vote', 'index.php?r=lms/coursereport/testreview')
+                . Form::getHidden('id_test', 'id_test', $id_test)
+                . Form::getHidden('id_user', 'id_user', $id_user)
+                . '<section class="og-panel gb-edit__card gb-review">'
+            );
+            $test_man->editReview($id_test, $id_user, $number_time);
+            $out->add(
+                '</section><div class="gb-edit__actions">'
+                . '<button type="submit" class="btn btn-primary" name="save_new_scores" value="1">' . $lang->def('_SAVE') . '</button>'
+                . '<a class="btn btn-default" href="' . $editUrl . '">' . $lang->def('_UNDO') . '</a>'
+                . '</div>'
+                . Form::closeForm()
+                . '</div>'
+            );
+        } elseif (isset($_POST['view_answer'])) {
             $out->add(
                 getTitleArea($page_title, 'coursereport')
                 . '<div class="std_block">'
@@ -1966,63 +2063,37 @@ class CoursereportLmsController extends LmsController
                 . '</div>'
             );
         } else {
+            $attemptsUrl = 'index.php?r=lms/coursereport/testreport&idTest=' . (int) $id_test . '&idTrack=' . (int) $id_track;
+            if (useNewUi()) {
+                Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . (int) @filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
+                $out->add(
+                    getContentHeader(ltrim((string) $user_name, '/'), [], 'Answers given in this attempt on “' . trim(strip_tags($test_info[$id_test]['title'])) . '”.',
+                        [['label' => 'Attempts', 'class' => 'btn btn-default', 'url' => $attemptsUrl, 'icon' => '<i data-lucide="arrow-left" aria-hidden="true"></i>']])
+                    . '<div class="std_block gb-edit"><section class="og-panel gb-edit__card gb-review">'
+                );
+                $test_man->editReview($id_test, $id_user, $number_time, false);
+                $out->add('</section><div class="gb-edit__actions">'
+                    . $this->attemptDeleteButton($id_test, $id_user, $number_time, $id_track, ltrim((string) $user_name, '/'), false)
+                    . '<a class="btn btn-default" href="' . $attemptsUrl . '">' . Lang::t('_BACK', 'standard') . '</a>'
+                    . '</div></div>' . $this->attemptDeleteScript());
+
+                return;
+            }
             $out->add(
                 getTitleArea($page_title, 'coursereport')
                 . '<div class="std_block">'
-                . Form::openForm('test_vote', 'index.php?r=lms/coursereport/testreport&idTest=' . $id_test . '&idTrack=' . $id_track)
+                . Form::openForm('test_vote', $attemptsUrl)
             );
             $test_man->editReview($id_test, $id_user, $number_time, false);
             $out->add(
                 Form::openButtonSpace()
                 . Form::getButton('go_back', 'go_back', $lang->def('_UNDO'))
+                . $this->attemptDeleteButton($id_test, $id_user, $number_time, $id_track, ltrim((string) $user_name, '/'), false)
+                . Form::closeButtonSpace()
+                . Form::closeForm()
+                . '</div>'
+                . $this->attemptDeleteScript()
             );
-
-            $expected = $this->deleteTrackToken($id_test, $id_user, $number_time);
-
-            if (hash_equals($expected, $delete)) {
-                $out->add(Form::getButton('delete_track_button', $lang->def('_DELETE_TEST_TRACK'), $lang->def('_DELETE_TEST_TRACK'), 'btn btn-default', 'data-toggle="modal" data-target="#delete_test_track_modal"', false, false)
-                    . Form::closeButtonSpace()
-                    . Form::closeForm()
-                    . '</div></div>');
-
-                $modal = '<div class="modal fade" tabindex="-1" role="dialog" id="delete_test_track_modal">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                    <h4 class="modal-title">' . $lang->def('_DELETE_TEST_TRACK_MODAL_TITLE') . '</h4>
-                                </div>
-                                <div class="modal-body">
-                                    <p>' . $lang->def('_DELETE_TEST_TRACK_MODAL_BODY') . '</p>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="forma-button" data-dismiss="modal">' . $lang->def('_CLOSE') . '</button>
-                                    <button id="detele-test-track" type="button" class="forma-button">' . $lang->def('_DELETE') . '</button>
-                                </div>
-                            </div><!-- /.modal-content -->
-                      </div><!-- /.modal-dialog -->
-                  </div><!-- /.modal -->
-                  <script type="text/javascript">
-                           $( document ).ready(function() {
-
-                               $("#detele-test-track").on( "click", function(event) {
-
-                                   event.preventDefault();
-
-                                   window.location.href = "index.php?r=lms/coursereport/testdelete&delete_track=' . $this->deleteTrackToken($id_test, $id_user, $number_time) . '&id_test=' . $id_test . '&id_user=' . $id_user . '&number_time=' . $number_time . '&idTrack=' . $id_track . '";
-                               });
-
-
-                               $("#delete_test_track_modal").modal("show");
-                           });
-
-                    </script>';
-                $out->add($modal);
-            } else {
-                $out->add(Form::closeButtonSpace()
-                    . Form::closeForm()
-                    . '</div>');
-            }
         }
     }
 
@@ -2049,7 +2120,7 @@ class CoursereportLmsController extends LmsController
 
         $expected = $this->deleteTrackToken($id_test, $id_user, $number_time);
 
-        if (hash_equals($expected, $delete)) {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_string($delete) && hash_equals($expected, $delete)) {
             $test_man = new GroupTestManagement();
 
             $test_man->deleteReview($id_test, $id_user, $id_track, $number_time);
@@ -2059,18 +2130,9 @@ class CoursereportLmsController extends LmsController
                 'context' => ['Test ID' => $id_test, 'Track ID' => $id_track, 'Attempt number' => $number_time],
             ]);
 
-            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
-
-            $test_man = new GroupTestManagement();
-
-            $user_name = $acl_man->getUserName($id_user);
-
-            // XXX: Find test
-            $test_info = &$test_man->getTestInfo([$id_test]);
-
-            Util::jump_to('index.php?r=lms/coursereport/testreport&idTest=' . $id_test . '&idTrack=' . $id_track . '&testName=' . html_entity_decode(strip_tags(urldecode($test_info[$id_test]['title']))) . '&studentName=' . $user_name);
+            Util::jump_to('index.php?r=lms/coursereport/testreport&idTest=' . $id_test . '&idTrack=' . $id_track . '&deleted=1');
         } else {
-            exit("You can't access");
+            accessDenied();
         }
     }
 
@@ -2382,6 +2444,7 @@ class CoursereportLmsController extends LmsController
         $final_score = [];
         foreach ($id_students as $id_user) {
             $user_score = 0;
+            $sum_max_score_scorm = 0;
             foreach ($reports as $info_report) {
                 switch ($info_report->getSourceOf()) {
                     case CoursereportLms::SOURCE_OF_ACTIVITY:
@@ -2400,14 +2463,20 @@ class CoursereportLmsController extends LmsController
                             }
 
                         break;
+                    case CoursereportLms::SOURCE_OF_SCOITEM:
+                            [$scormScore, $scormExtraMax] = $this->scormShareOfFinal($info_report, $id_user);
+                            $user_score += $scormScore;
+                            $sum_max_score_scorm += $scormExtraMax;
+
+                        break;
                     default:
                         break;
                 }
             }
 
             // user final score
-            if ($sum_max_score != 0) {
-                $final_score[$id_user] = round(($user_score / $sum_max_score) * $info_final[0]->getMaxScore(), 2);
+            if (($sum_max_score + $sum_max_score_scorm) != 0) {
+                $final_score[$id_user] = round(($user_score / ($sum_max_score + $sum_max_score_scorm)) * $info_final[0]->getMaxScore(), 2);
             } else {
                 $final_score[$id_user] = 0;
             }
@@ -2480,11 +2549,6 @@ class CoursereportLmsController extends LmsController
             $this->model = new CoursereportLms($this->idCourse, $id_report, 'activity', '0');
 
             $info_report = $this->model->getCourseReports()[0];
-        }
-
-        // a report that does not exist (a wrong address) goes back to the grade book instead of stopping with a fatal error
-        if (empty($info_report)) {
-            Util::jump_to('index.php?r=lms/coursereport/coursereport');
         }
 
         $page_title = [
@@ -3634,7 +3698,7 @@ class CoursereportLmsController extends LmsController
 
         Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/testquestion.js', true, true);
         Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/testquestion.css', true, true);
-        $this->gradebookCss();
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css', true, true);
 
         $lang = Tangerine365Language::createInstance('coursereport', 'lms');
 
@@ -4141,15 +4205,6 @@ class CoursereportLmsController extends LmsController
 
     public function showchart()
     {
-        checkPerm('view', true, $this->_mvc_name);
-        // the charts need the pChart library; without it the page stopped with a fatal error (a blank page)
-        if (!is_file(_base_ . '/appCore/addons/pchart/pChart/pData.class')) {
-            $GLOBALS['page']->setWorkingZone('content');
-            $GLOBALS['page']->add('<div class="std_block gb-sub"><div class="gb-card"><p class="gb-empty">The charts cannot be shown: the chart library (pChart) is not installed on this server.</p><p><a href="index.php?r=lms/coursereport/coursereport">Back to the grade book</a></p></div></div>', 'content');
-            $this->gradebookCss();
-
-            return;
-        }
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/charts.test.php');
 
         $idTest = Tangerine365\lib\Get::req('id_test', DOTY_INT, -1);

@@ -143,7 +143,7 @@ class UserselectorAdmController extends AdmController
 
         // 1Gov: a learning object's access list says which object it is and how to get back to the course's list
         $ogHeader = '';
-        if (use1GovBranding() && $instanceId && in_array($instanceValue, ['organization', 'pubrepo', 'homerepo'], true)) {
+        if (useNewUi() && $instanceId && in_array($instanceValue, ['organization', 'pubrepo', 'homerepo'], true)) {
             $tables = ['organization' => ['%lms_organization', 'idOrg'], 'pubrepo' => ['%lms_repo', 'idRepo'], 'homerepo' => ['%lms_homerepo', 'idRepo']];
             [$table, $key] = $tables[$instanceValue];
             $row = sql_fetch_row(sql_query('SELECT title, objectType FROM ' . $table . ' WHERE ' . $key . ' = ' . (int) $instanceId));
@@ -151,6 +151,38 @@ class UserselectorAdmController extends AdmController
                 $ogHeader = ogLoEditContext('Manage access', (string) $row[0], (string) $row[1], '../appLms/index.php?r=lms/lomanager/show', 'h1')
                     . '<p class="og-loedit__intro">Choose the users and groups who can open this learning object, then save.</p>';
             }
+        }
+        // the report builder: the selector is its second step
+        if ($instanceValue === 'reportuser') {
+            require_once _lms_ . '/admin/modules/report/report_ui.php';
+            $reportData = (array) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('report_tempdata');
+            $isEdit = strpos((string) $instanceId, '_') !== false;
+            $backUrl = $isEdit
+                ? 'index.php?modname=report&amp;op=modify_name&amp;modid=' . (int) explode('_', (string) $instanceId)[1]
+                : 'index.php?modname=report&amp;op=report_category';
+            $ogHeader = report_ui_header(report_ui_step_title($reportData), 2, 'Choose who the report should include.', $isEdit, [
+                ['label' => 'Back', 'url' => $backUrl, 'class' => 'rb-btn', 'icon' => '<i data-lucide="arrow-left"></i>'],
+            ]);
+        }
+        // 1Gov: the selector's breadcrumb leads back through the pages that opened it, named as those pages name themselves
+        if (useNewUi() && $ogHeader === '') {
+            $title = Lang::t('_MULTIUSERSELECTOR_TITLE', 'standard');
+            $trail = [
+                'group' => [[Lang::t('_GROUPS', 'admin_directory'), 'index.php?r=adm/groupmanagement/show']],
+                'role' => [[Lang::t('_FUNCTIONAL_ROLE', 'fncroles'), 'index.php?r=adm/functionalroles/show']],
+                'competence' => [['Skills & Competencies', 'index.php?r=adm/competences/show']],
+                'multiplecoursesubscription' => [[Lang::t('_COURSE', 'course'), '../appCore/index.php?r=alms/course/show']],
+                'coursesubscription' => [[Lang::t('_COURSES', 'course'), '../appCore/index.php?r=alms/course/show']],
+                'coursepath' => [[Lang::t('_COURSEPATH', 'coursepath'), '../appCore/index.php?modname=coursepath&op=pathlist&of_platform=lms']],
+                'orgnode' => [['User Management', 'index.php?r=adm/usermanagement/show']],
+                'adminmanager' => [[Lang::t('_ADMIN_MANAGER', 'menu'), 'index.php?r=adm/adminmanager/show']],
+            ];
+            $crumbs = [];
+            foreach ($trail[$instanceValue] ?? [] as [$label, $url]) {
+                $crumbs[] = ['label' => $label, 'url' => $url];
+            }
+            $crumbs[] = ['label' => $title];
+            $ogHeader = getContentHeader($title, $crumbs);
         }
         $this->render('show', ['og_header' => $ogHeader, 'tabs' => $this->tabs,
                             'selection'=> $this->selection,

@@ -105,7 +105,7 @@ if (isset($json)) {
     }
     echo $this->json->encode($output);
 } else {
-    echo getTitleArea($title);
+    echo getContentHeader($title, [['label' => 'Users'], ['label' => 'User Management', 'url' => 'index.php?r=adm/usermanagement/show'], ['label' => $title]]);
     echo '<div class="std_block">';
     echo $body;
     echo '</div>';

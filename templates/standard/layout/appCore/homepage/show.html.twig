@@ -50,7 +50,9 @@
         {% endif %}
         <div class="auth-page__footer-links mw-100">
             <div class="login__footer">
-                {% if TenantUtil_isCloudInstance() %}
+                {# 1Gov: passwords live in 1Gov SSO, there is no password reset here #}
+                {% if Util_is1Gov() %}
+                {% elseif TenantUtil_isCloudInstance() %}
                     <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_lostpwd_') }}">Forgot Password?</a>
                 {% else %}
                     <a href="#" id="_FORGOT_PASSWORD" data-bs-toggle="modal" data-bs-target="#forgotpassword_modal">

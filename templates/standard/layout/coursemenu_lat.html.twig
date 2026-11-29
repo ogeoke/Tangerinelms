@@ -15,14 +15,15 @@
 {% endfor %}
 
 <div class="row section-coourse">
-    {% if Util_use1GovBranding() %}
+    {% if Util_useNewUi() %}
     {#
       1Gov course header (Gov Knowledge learner design, pages 8-11). Continue learning / Report card link to the
       course's own menu items, so they only show when the learner has those areas.
     #}
     {% set og_items = [] %}
     {% for dm in dropdown %}{% for sm in dm.slider_menu %}{% set og_items = og_items|merge([sm]) %}{% endfor %}{% endfor %}
-    {% set og_current = og_items|filter(i => i.selected)|first %}
+    {# the item of the page shown: the last item clicked stays selected on pages outside the menu #}
+    {% set og_current = og_items|filter(i => i.selected and i.current)|first %}
     {% set og_continue = og_items|filter(i => 'modname=organization' in i.link or 'lo/show' in i.link)|first ?: og_items|first %}
     {% set og_report = og_items|filter(i => 'gradebook' in i.link)|first %}
     {# pages 9-11: on the other tabs the header is compact (thumbnail, title, progress) #}
@@ -30,7 +31,7 @@
     <div class="section-coourse__header col-xs-12 og-course-head">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.php?r=lms/dashboard/show&amp;sop=unregistercourse">Overview</a></li>
+                <li class="breadcrumb-item"><a href="index.php?r=lms/dashboard/show&amp;sop=unregistercourse">{{ Util_use1GovBranding() ? 'Overview' : 'Dashboard' }}</a></li>
                 <li class="breadcrumb-item"><a href="index.php?r=lms/mycourses/show&amp;sop=unregistercourse">My Courses</a></li>
                 {% if og_current and og_continue and og_current.link != og_continue.link %}
                     <li class="breadcrumb-item"><a href="{{ og_continue.link }}">{{ stripslashes(course_name) }}</a></li>
@@ -142,7 +143,7 @@
 		{#{{ dump(modal_stats.course_stats) }}#}
 	{#</pre>#}
 
-	{% if Util_use1GovBranding() %}
+	{% if Util_useNewUi() %}
 	{#
 	  1Gov course statistics: same values as the legacy dialog below (lib.layout.php modal_stats / stats).
 	  The legacy "failed" tile showed materials_incomplete (total minus completed), so it is labelled as such here.

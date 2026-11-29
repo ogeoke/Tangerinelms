@@ -64,7 +64,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $termsQuery .= ' ORDER BY term';
         $reTerms = sql_query($termsQuery);
 
-        if (use1GovBranding()) {
+        if (useNewUi()) {
             // 1Gov: the same terms, search, letter filter and links (lib.lo_ui.php). The selected term must belong to
             // this glossary, and the search is highlighted as plain text (the legacy view used it as a regex pattern).
             require_once _lms_ . '/lib/lib.lo_ui.php';

@@ -250,14 +250,14 @@ class HomeRepo_DataRetriever extends DataRetriever
 
         // ------ move operation
         $arrData['move'] = '<div class="LVShowItem">'
-                            . '<input type="submit" class="LVMoveItem" value="'
-                            . '" name="' . $this->opMoveId . $arrData['idObject'] . '" id="' . $arrData['idObject'] . 'img_show" />'
+                            . '<button type="submit" class="LVMoveItem" value="'
+                            . '" name="' . $this->opMoveId . $arrData['idObject'] . '" id="' . $arrData['idObject'] . 'img_show"><i data-lucide="move" aria-hidden="true"></i></button>'
                             . '</div>';
 
         // ------ delete operation
         $arrData['delete'] = '<div class="LVShowItem">'
-                            . '<input type="submit" class="LVDeleteItem" value="'
-                            . '" name="' . $this->opDeleteId . $arrData['idObject'] . '" id="' . $arrData['idObject'] . 'img_show" />'
+                            . '<button type="submit" class="LVDeleteItem" value="'
+                            . '" name="' . $this->opDeleteId . $arrData['idObject'] . '" id="' . $arrData['idObject'] . 'img_show"><i data-lucide="trash-2" aria-hidden="true"></i></button>'
                             . '</div>';
 
         // ------ show operation
@@ -487,9 +487,9 @@ class HomeRepo_ListView extends ListView
         $colInfos[] = $this->_createColInfo(_HOMEREPO_TITLE, '', '', 'title', true, false);
         $colInfos[] = $this->_createColInfo('<input type="text" disabled class="LVShowItem" value="" name="showheader" id="showheader" />',
                         'image', 'image', 'show', true, false);
-        $colInfos[] = $this->_createColInfo('<input type="text" disabled class="LVDeleteItem" value="" name="deleteheader" id="deleteheader" />',
+        $colInfos[] = $this->_createColInfo('<button type="button" disabled class="LVDeleteItem" name="deleteheader" id="deleteheader"><i data-lucide="trash-2" aria-hidden="true"></i></button>',
                         'image', 'image', 'delete', true, false);
-        $colInfos[] = $this->_createColInfo('<input type="text" disabled class="LVMoveItem" value="" name="moveheader" id="moveheader" />',
+        $colInfos[] = $this->_createColInfo('<button type="button" disabled class="LVMoveItem" name="moveheader" id="moveheader"><i data-lucide="move" aria-hidden="true"></i></button>',
                         'image', 'image', 'move', true, false);
 
         return $colInfos;

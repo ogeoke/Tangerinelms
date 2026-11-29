@@ -109,7 +109,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function displayAsKey($idCategory, $link)
     {
         if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
-            exit("You can't access");
+            accessDenied();
         }
         $lang = Tangerine365Language::createInstance('link');
 

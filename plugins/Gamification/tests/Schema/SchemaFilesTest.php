@@ -13,7 +13,7 @@ use Plugin\Gamification\Tests\Support\SqlFile;
 final class SchemaFilesTest extends TestCase
 {
     private const DRIVERS = ['mysqli', 'mssql'];
-    private const EXPECTED_TABLES = 33;
+    private const EXPECTED_TABLES = 36; // 34th: badge_shares (badge sharing); 35th-36th: ob_keys, ob_credentials (Open Badges 3.0)
 
     public function testCoreImporterStillSplitsTheWayTheTestsAssume(): void
     {
@@ -102,7 +102,7 @@ final class SchemaFilesTest extends TestCase
     public function testBothDriversDeclareTheSameKeysAndIntegerWidths(): void
     {
         $this->assertSame(SqlFile::foreignKeys('mysqli'), SqlFile::foreignKeys('mssql'));
-        $this->assertCount(20, SqlFile::foreignKeys('mysqli')); // +4 reward tables (redemptions, gift awards x2, operations); 16th: challenge_progress -> challenges (Phase 5A)
+        $this->assertCount(23, SqlFile::foreignKeys('mysqli')); // +4 reward tables (redemptions, gift awards x2, operations); 16th: challenge_progress -> challenges (Phase 5A); 21st: badge_shares -> user_badges; 22nd-23rd: ob_credentials -> user_badges, ob_keys
         $types = ['mysqli' => SqlFile::columnTypes('mysqli'), 'mssql' => SqlFile::columnTypes('mssql')];
         foreach ($types['mysqli'] as $table => $columns) {
             foreach ($columns as $column => $type) {

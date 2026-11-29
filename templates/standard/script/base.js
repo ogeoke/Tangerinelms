@@ -13,7 +13,7 @@ function showAlertBox(text, parentdiv = "") {
         feedbackContainer.id = "container-feedback";
         feedbackContainer.className = "container-feedback";
         feedbackContainer.innerHTML =
-            '<span class="ico-sprite fd_info"><span>Details</span></span>' + text;
+            '<span class="ico-only fd_info"><i data-lucide="info" aria-hidden="true"></i><span class="ico-label">Details</span></span>' + text;
 
         // Append the feedback container to the alertdiv
         alertdiv.appendChild(feedbackContainer);
@@ -230,10 +230,39 @@ window.renderLucideIcons = function (root) {
     if (!window.MutationObserver) return;
     var timer = null;
     var pending = [];
+    // YUI calendars draw their month arrows as empty links, and data tables mark their editable cells. The Lucide
+    // icons for both are put into the markup here, as they used to be CSS backgrounds.
+    var addCalendarArrowIcons = function (root) {
+        var arrows = root.querySelectorAll ? Array.prototype.slice.call(root.querySelectorAll('.calnavleft, .calnavright')) : [];
+        if (root.matches && root.matches('.calnavleft, .calnavright')) arrows.push(root);
+        arrows.forEach(function (a) {
+            if (a.querySelector('i[data-lucide], svg')) return;
+            a.insertAdjacentHTML('afterbegin', '<i data-lucide="' + (a.classList.contains('calnavleft') ? 'chevron-left' : 'chevron-right') + '" aria-hidden="true"></i>');
+        });
+    };
+    var addEditableCellIcons = function (root) {
+        var cells = root.querySelectorAll ? Array.prototype.slice.call(root.querySelectorAll('td.yui-dt-editable')) : [];
+        if (root.matches && root.matches('td.yui-dt-editable')) cells.push(root);
+        cells.forEach(function (td) {
+            var liner = td.firstElementChild;
+            if (!liner || liner.querySelector('.yui-dt-edit-icon')) return;
+            liner.insertAdjacentHTML('beforeend', '<i class="yui-dt-edit-icon" data-lucide="pencil" aria-hidden="true"></i>');
+        });
+    };
+    // YUI sortable headers drew their sort arrow as a CSS background: the two arrows are put into the markup here.
+    var addSortArrowIcons = function (root) {
+        var liners = root.querySelectorAll ? Array.prototype.slice.call(root.querySelectorAll('th.yui-dt-sortable .yui-dt-liner')) : [];
+        if (root.matches && root.matches('th.yui-dt-sortable .yui-dt-liner')) liners.push(root);
+        liners.forEach(function (liner) {
+            if (liner.querySelector('.yui-sort-up')) return;
+            liner.insertAdjacentHTML('beforeend', '<i class="yui-sort-up" data-lucide="arrow-up" aria-hidden="true"></i><i class="yui-sort-down" data-lucide="arrow-down" aria-hidden="true"></i>');
+        });
+    };
     var draw = function () {
         timer = null;
         var roots = pending;
         pending = [];
+        roots.forEach(function (root) { if (root.isConnected) { addCalendarArrowIcons(root); addEditableCellIcons(root); addSortArrowIcons(root); } });
         if (!window.lucide || !window.lucide.createIcons) return;
         roots.forEach(function (root) {
             if (root.isConnected) window.lucide.createIcons({root: root});
@@ -244,7 +273,7 @@ window.renderLucideIcons = function (root) {
             mutations.forEach(function (mutation) {
                 Array.prototype.forEach.call(mutation.addedNodes, function (node) {
                     if (node.nodeType !== 1) return;
-                    if ((node.matches && node.matches('i[data-lucide]')) || (node.querySelector && node.querySelector('i[data-lucide]'))) {
+                    if ((node.matches && node.matches('i[data-lucide], .calnavleft, .calnavright, td.yui-dt-editable, th.yui-dt-sortable .yui-dt-liner')) || (node.querySelector && node.querySelector('i[data-lucide], .calnavleft, .calnavright, td.yui-dt-editable, th.yui-dt-sortable .yui-dt-liner'))) {
                         pending.push(node);
                     }
                 });
@@ -831,7 +860,7 @@ $(document).ready(function () {
     };
 
     // 1Gov shows the wait inside the list panel instead (OneGovTheme.listLoading in custom/1gov/js/1gov-theme.js)
-    const panelLoading = document.body.classList.contains('theme-1gov') && targetDiv
+    const panelLoading = document.body.classList.contains('og-ui') && targetDiv
         && targetDiv.closest('.fv-is-teacher-area, .fv-is-student-area');
     if (targetDiv && !panelLoading) {
         new MutationObserver(toggleModal).observe(targetDiv, {childList: true, subtree: true});

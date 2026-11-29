@@ -1,0 +1,5 @@
+# Face recognition library and models (~12 MB): versioned with the plugin, so browsers may keep them for 30 days
+# instead of asking the server again on every proctored test. Ignored where mod_headers is not available.
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=2592000"
+</IfModule>

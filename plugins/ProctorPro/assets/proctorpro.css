@@ -1,0 +1,272 @@
+/* ProctorPro: intro, pre-flight wizard, exam room, test pages inside the room, review */
+
+.proctorpro-intro {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--bs-border-color, #d0d5dd);
+  border-left: 4px solid var(--color-primary, #0b5cad);
+  border-radius: 8px;
+}
+.proctorpro-intro h3 { margin-top: 0; font-size: 1.15rem; }
+.proctorpro-note { margin: .5rem 0 0; font-size: .9rem; opacity: .8; }
+.proctorpro-required { outline: 2px solid #c62828; outline-offset: 4px; border-radius: 4px; }
+
+/* pre-flight wizard */
+.proctorpro-wizard {
+  margin: auto; /* the LMS stylesheet resets the margin <dialog> uses to centre itself */
+  width: min(560px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+}
+.proctorpro-wizard::backdrop { background: rgba(0, 0, 0, .55); }
+.proctorpro-wizard h2 { margin-top: 0; font-size: 1.25rem; }
+.proctorpro-steps { padding-left: 1.25rem; }
+.proctorpro-steps li { margin: .25rem 0; opacity: .6; }
+.proctorpro-steps li.current { opacity: 1; font-weight: 600; }
+.proctorpro-steps li.done { opacity: 1; }
+.proctorpro-steps li.done::after { content: " ✓"; color: #2e7d32; }
+.proctorpro-preview { width: 100%; max-height: 260px; border-radius: 8px; background: #000; transform: scaleX(-1); }
+.proctorpro-status { min-height: 1.5em; margin: .75rem 0; }
+.proctorpro-actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+
+/* exam room: covers the intro page; the test runs in the iframe */
+#proctorpro-room {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: var(--bs-body-bg, #fff);
+}
+#proctorpro-room iframe { width: 100%; height: 100%; border: 0; display: block; }
+html.proctorpro-in-room, html.proctorpro-in-room body { overflow: hidden; }
+
+.proctorpro-hud {
+  position: absolute;
+  left: 50%; /* centred at the bottom; the learner can drag it aside when it covers part of the test */
+  bottom: 16px;
+  transform: translateX(-50%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  max-width: calc(100% - 32px);
+  padding: .5rem .75rem;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(17, 24, 39, .88);
+  font-size: .85rem;
+}
+.proctorpro-hud.dragging { cursor: grabbing; }
+.proctorpro-hud:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.proctorpro-hud video { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; transform: scaleX(-1); background: #000; }
+.proctorpro-hud div { display: flex; flex-direction: column; min-width: 0; }
+.proctorpro-hud strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proctorpro-rec::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: proctorpro-pulse 1.2s infinite;
+}
+/* no camera bubble (camera not proctored): a compact card, the name over "Recording" and the violation count */
+.proctorpro-hud:not(:has(video)) { gap: 0; padding: .55rem .9rem; border-radius: 12px; line-height: 1.35; }
+.proctorpro-hud:not(:has(video)) > div { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .85rem; row-gap: .1rem; }
+.proctorpro-hud:not(:has(video)) strong, .proctorpro-hud:not(:has(video)) .proctorpro-break-btn { grid-column: 1 / -1; }
+.proctorpro-hud:not(:has(video)) .proctorpro-count { color: rgb(255 255 255 / .75); }
+@keyframes proctorpro-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .proctorpro-rec::before { animation: none; } }
+
+.proctorpro-toast {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  /* fully above the top edge, whatever its height (an empty toast left a red sliver showing), and hidden until shown */
+  transform: translate(-50%, calc(-100% - 20px));
+  visibility: hidden;
+  max-width: calc(100% - 32px);
+  padding: .6rem 1rem;
+  border-radius: 8px;
+  color: #fff;
+  background: #b71c1c;
+  transition: transform .2s, visibility 0s .2s;
+}
+.proctorpro-toast.show { transform: translate(-50%, 0); visibility: visible; transition: transform .2s, visibility 0s; }
+
+.proctorpro-block {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(17, 24, 39, .92);
+  color: #fff;
+  text-align: center;
+}
+.proctorpro-block[hidden] { display: none; }
+.proctorpro-block p { max-width: 32rem; margin: 0 auto 1.25rem; background: none; font-size: 1.1rem; line-height: 1.5; }
+.proctorpro-block-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+.proctorpro-block-actions [hidden] { display: none; }
+.proctorpro-block .proctorpro-block-alt { border: 1px solid rgb(255 255 255 / .55); background: transparent; color: #fff; }
+.proctorpro-block .proctorpro-block-alt:hover, .proctorpro-block .proctorpro-block-alt:focus-visible { background: rgb(255 255 255 / .12); color: #fff; }
+
+html.proctorpro-finished #proctorpro-room { position: fixed; }
+
+/* test pages inside the room: only the test, no LMS navigation */
+html.proctorpro-embedded .main-header,
+html.proctorpro-embedded .onegov-general-sidebar,
+html.proctorpro-embedded .main-sidebar,
+html.proctorpro-embedded #course-info-boot,
+html.proctorpro-embedded .ka-widget, /* AI assistant: not allowed during the exam */
+html.proctorpro-embedded footer { display: none !important; }
+/* the id outranks the theme's !important sidebar offsets */
+html.proctorpro-embedded #content-container.content-wrapper { margin-left: 0 !important; padding-top: 0 !important; } /* the space was for the hidden top bar */
+html.proctorpro-embedded body { padding-bottom: 96px; }
+.proctorpro-start-error { margin: .75rem 0; padding: .75rem 1rem; border: 1px solid #fca5a5; border-left: 4px solid #dc2626; border-radius: 8px; background: #fef2f2; color: #7f1d1d; }
+.proctorpro-outside-msg { padding: 2rem 16px; text-align: center; font-size: 1.1rem; }
+
+
+/* admin settings page */
+.proctorpro-card { margin: 1rem 0; padding: 1.25rem; border: 1px solid var(--bs-border-color, #d0d5dd); border-radius: 8px; }
+.proctorpro-card h2 { margin-top: 0; font-size: 1.1rem; }
+.proctorpro-narrow { max-width: 10rem; }
+.proctorpro-admin > fieldset, .proctorpro-admin form > fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+/* review: session list */
+.proctorpro-sessions td, .proctorpro-sessions th { white-space: nowrap; }
+.proctorpro-session-id { display: inline-flex; align-items: center; gap: .5rem; }
+.proctorpro-session-id img { border-radius: 4px; object-fit: cover; }
+.proctorpro-back { display: inline-flex; align-items: center; gap: .25rem; margin-bottom: .5rem; }
+.proctorpro-back svg { width: 1rem; height: 1rem; }
+
+/* review: session detail */
+.pp-detail { --pp-border: var(--og-border, #e4e7ec); --pp-muted: var(--og-muted-foreground, #667085); --pp-surface: var(--og-card, #fff); }
+.pp-head h1 { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin: .25rem 0; font-size: 1.5rem; }
+.pp-head h1 .badge { font-size: .8rem; font-weight: 600; }
+.pp-head p { margin: 0 0 1.25rem; color: var(--pp-muted); }
+.pp-card { margin-bottom: 1rem; padding: 1.25rem; border: 1px solid var(--pp-border); border-radius: 1rem; background: var(--pp-surface); }
+.pp-card h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 1rem; font-size: 1rem; font-weight: 600; }
+.pp-card h2 svg { width: 1.1rem; height: 1.1rem; color: var(--pp-muted); }
+.pp-empty, .pp-note { margin: 0; color: var(--pp-muted); font-size: .9rem; }
+.pp-note { margin-top: .75rem; }
+
+.pp-stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.pp-stage > .pp-card, .pp-stage__side > .pp-card { margin-bottom: 0; }
+.pp-stage__side { display: grid; gap: 1rem; }
+.pp-video { margin: 0 0 .75rem; }
+.pp-video:last-child { margin-bottom: 0; }
+.pp-video video { display: block; width: 100%; border-radius: .75rem; background: #000; }
+.pp-video figcaption { margin-top: .35rem; font-size: .8rem; color: var(--pp-muted); }
+@media (max-width: 991px) { .pp-stage { grid-template-columns: 1fr; } }
+
+.pp-thumb { display: inline-block; padding: 0; border: 0; border-radius: .5rem; overflow: hidden; background: none; cursor: zoom-in; line-height: 0; }
+.pp-thumb img { display: block; object-fit: cover; transition: transform .15s; }
+.pp-thumb:hover img { transform: scale(1.05); }
+.pp-thumb:focus-visible { outline: 3px solid var(--color-primary, #0b5cad); outline-offset: 2px; }
+
+.pp-timeline { margin-bottom: 1.25rem; }
+.pp-timeline__track { position: relative; height: 2rem; border-radius: 999px; background: var(--og-muted, #f2f4f7); }
+.pp-timeline__mark { position: absolute; top: 50%; width: .9rem; height: .9rem; padding: 0; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
+.pp-timeline__mark:hover, .pp-timeline__mark:focus-visible { width: 1.2rem; height: 1.2rem; outline: none; }
+.pp-sev-0 { background: #0ba5ec; } /* break */
+.pp-sev-1 { background: #98a2b3; }
+.pp-sev-2 { background: #f79009; }
+.pp-sev-3 { background: #d92d20; }
+.pp-timeline__scale { display: flex; justify-content: space-between; margin-top: .35rem; font-size: .75rem; color: var(--pp-muted); }
+
+.pp-violations { margin: 0; }
+.pp-violations th { font-size: .8rem; font-weight: 600; color: var(--pp-muted); text-transform: uppercase; letter-spacing: .02em; }
+.pp-time { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .55rem; border: 1px solid var(--pp-border); border-radius: 999px; background: none; font-variant-numeric: tabular-nums; font-size: .85rem; }
+.pp-time:hover { background: var(--og-muted, #f2f4f7); }
+.pp-time svg { width: .8rem; height: .8rem; }
+.pp-type { font-weight: 500; white-space: nowrap; }
+.pp-type svg { width: 1rem; height: 1rem; margin-right: .35rem; vertical-align: -0.15em; color: var(--pp-muted); }
+.pp-detail-text { color: var(--pp-muted); }
+
+/* image preview modal */
+.pp-lightbox { width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 0; border: 0; border-radius: 1rem; background: #111827; color: #fff; }
+.pp-lightbox::backdrop { background: rgb(0 0 0 / .7); }
+.pp-lightbox__bar { display: flex; align-items: center; gap: 1rem; padding: .75rem 1rem; }
+.pp-lightbox__bar p { flex: 1; margin: 0; font-weight: 500; }
+.pp-lightbox__count { font-size: .85rem; opacity: .7; }
+.pp-lightbox__body { display: flex; align-items: center; gap: .5rem; padding: 0 .5rem; }
+.pp-lightbox__body img { flex: 1; min-width: 0; max-height: calc(100vh - 200px); object-fit: contain; border-radius: .5rem; }
+.pp-lightbox__actions { display: flex; justify-content: flex-end; padding: .75rem 1rem 1rem; }
+.pp-lightbox__actions .forma-button { display: inline-flex; align-items: center; gap: .35rem; }
+.pp-lightbox__actions svg { width: 1rem; height: 1rem; }
+.pp-icon-btn { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .12); color: #fff; }
+.pp-icon-btn:hover, .pp-icon-btn:focus-visible { background: rgb(255 255 255 / .25); }
+.pp-icon-btn svg { width: 1.15rem; height: 1.15rem; }
+.pp-lightbox__nav[hidden] { display: none; }
+.pp-identity__row { display: flex; align-items: center; gap: 1rem; }
+.pp-identity__row .pp-note { margin: 0; }
+.pp-violations th, .pp-violations td { text-align: left; border-left: 0; border-right: 0; }
+/* page title icon, as on the other admin plugin pages */
+.pp-title-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: 10px; border-radius: 10px; vertical-align: middle; background: color-mix(in srgb, var(--color-primary, #0b5cad) 12%, transparent); color: var(--theme-primary-text, var(--color-primary, #0b5cad)); }
+.pp-title-icon svg { width: 20px; height: 20px; }
+
+/* intro: privacy notice, setup check */
+.proctorpro-privacy { margin: .75rem 0; }
+.proctorpro-privacy summary { cursor: pointer; font-weight: 600; }
+.proctorpro-privacy p { margin: .5rem 0 0; }
+.proctorpro-check { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .75rem; }
+#proctorpro-check-result { color: #067647; font-weight: 600; }
+
+/* wizard: live microphone level */
+.proctorpro-meter { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; font-size: .85rem; }
+.proctorpro-meter[hidden] { display: none; }
+.proctorpro-meter__bar { flex: 1; height: .5rem; border-radius: 999px; background: #eaecf0; overflow: hidden; }
+.proctorpro-meter__bar span { display: block; width: 0; height: 100%; background: #12b76a; transition: width .08s linear; }
+.proctorpro-meter.is-loud .proctorpro-meter__bar span { background: #f04438; }
+
+/* review: decision and appeals */
+.pp-decision__options { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; border: 0; padding: 0; }
+.pp-choice { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border: 1px solid var(--pp-border); border-radius: 999px; cursor: pointer; font-weight: 500; }
+.pp-choice:has(input:checked).pp-choice--success { border-color: #12b76a; background: #ecfdf3; }
+.pp-choice:has(input:checked).pp-choice--warning { border-color: #f79009; background: #fffaeb; }
+.pp-choice:has(input:checked).pp-choice--danger { border-color: #f04438; background: #fef3f2; }
+.pp-subtitle { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 .5rem; font-size: .95rem; font-weight: 600; }
+.pp-history { margin: 0; padding-left: 1.1rem; }
+.pp-history li { margin-bottom: .5rem; }
+.pp-history p { margin: .25rem 0 0; }
+.pp-appeal { margin-top: 1rem; padding: 1rem; border-radius: .75rem; background: var(--og-muted, #f9fafb); }
+.pp-appeal .pp-subtitle { margin-top: 0; }
+
+/* intro: the learner's review results */
+.proctorpro-outcomes { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--bs-border-color, #d0d5dd); }
+.proctorpro-outcomes h4 { font-size: 1rem; }
+.proctorpro-outcomes ul { list-style: none; padding: 0; margin: 0; }
+.proctorpro-outcomes li { margin-bottom: .75rem; }
+.proctorpro-outcomes li p { margin: 0 0 .25rem; }
+.proctorpro-appeal summary { cursor: pointer; font-weight: 600; }
+.proctorpro-appeal__status { display: block; margin-top: .25rem; color: #b42318; }
+
+/* exam room: break button in the status bubble (the bubble itself ignores the pointer) */
+.proctorpro-break-btn { pointer-events: auto; margin-top: .35rem; padding: .2rem .65rem; border: 1px solid rgb(255 255 255 / .45); border-radius: 999px; background: transparent; color: #fff; font-size: .8rem; }
+.proctorpro-break-btn:hover:not(:disabled), .proctorpro-break-btn:focus-visible { background: rgb(255 255 255 / .15); }
+.proctorpro-break-btn:disabled { opacity: .55; }
+.proctorpro-monitored ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+.proctorpro-monitored li { margin: .2rem 0; }
+.proctorpro-level { display: inline-block; margin-left: .35rem; padding: 0 .45rem; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.5; background: #e9ecef; color: #495057; }
+.proctorpro-level--2 { background: #fff3cd; color: #664d03; }
+.proctorpro-level--3 { background: #f8d7da; color: #842029; }
+
+/* rest of the recording still uploading behind the result page */
+.proctorpro-uploading {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: .6rem 1rem;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--og-primary, #1f2937);
+  box-shadow: 0 4px 16px rgb(0 0 0 / .2);
+  font-size: .9rem;
+}

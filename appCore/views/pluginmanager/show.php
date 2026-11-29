@@ -1,8 +1,5 @@
 <div class="plugin-page">
-    <header class="plugin-page__header">
-        <h1>Plugin List</h1>
-        <p>Manage and configure plugins available on this installation.</p>
-    </header>
+    <?php echo getContentHeader('Plugin List', [['label' => 'Settings'], ['label' => 'Plugin Manager']], 'Manage and configure plugins available on this installation.'); ?>
 
     <?php if ($feedback) {
         $feedbackIsSuccess = $res === 'ok';
@@ -21,22 +18,22 @@
         <label class="plugin-search"><i data-lucide="search"></i><span class="sr-only">Search plugins</span><input
                     type="search" id="plugin-search"
                     placeholder="Search plugins by name, description or author…"></label>
-        <select id="plugin-status" aria-label="Filter by status">
+        <span class="plugin-select"><select id="plugin-status" aria-label="Filter by status">
             <option value="all">All statuses</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
             <option value="available">Not installed</option>
             <option value="attention">Needs attention</option>
             <option value="update">Needs update</option>
-        </select>
-        <select id="plugin-category" aria-label="Filter by category">
+        </select><i data-lucide="chevron-down" aria-hidden="true"></i></span>
+        <span class="plugin-select"><select id="plugin-category" aria-label="Filter by category">
             <option value="all">All categories</option>
-        </select>
-        <select id="plugin-sort" aria-label="Sort plugins">
+        </select><i data-lucide="chevron-down" aria-hidden="true"></i></span>
+        <span class="plugin-select"><select id="plugin-sort" aria-label="Sort plugins">
             <option value="name-asc">Sort by: Name (A–Z)</option>
             <option value="name-desc">Sort by: Name (Z–A)</option>
             <option value="status">Sort by: Status</option>
-        </select>
+        </select><i data-lucide="chevron-down" aria-hidden="true"></i></span>
         <div class="plugin-view-toggle" aria-label="View style">
             <button type="button" class="is-active" data-view="grid" aria-label="Grid view" aria-pressed="true"><i
                         data-lucide="layout-grid"></i></button>
@@ -467,18 +464,19 @@
         padding: 0 38px 0 12px;
         color: var(--plugin-input-color);
         background-color: var(--plugin-input-bg);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362748c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 12px center;
-        background-size: 16px 16px;
         cursor: pointer;
     }
 
-    body.dark-skin .plugin-toolbar select,
-    html[data-theme="dark"] .plugin-toolbar select {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    
+    /* the chevron is a Lucide icon in the markup, inside the .plugin-select wrapper (it was a CSS background) */
+    .plugin-select { position: relative; display: block; }
+    .plugin-select > select { width: 100%; }
+    .plugin-select > i, .plugin-select > svg.lucide {
+        position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+        width: 16px; height: 16px; color: #62748c; pointer-events: none;
     }
-
+    body.dark-skin .plugin-select > i, body.dark-skin .plugin-select > svg.lucide,
+    html[data-theme="dark"] .plugin-select > i, html[data-theme="dark"] .plugin-select > svg.lucide { color: #9ca3af; }
     .plugin-toolbar select option {
         background-color: var(--plugin-surface);
         color: var(--plugin-input-color);

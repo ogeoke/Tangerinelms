@@ -10,7 +10,7 @@
   </div>
 
 
-    <a id="addlang_top" href="#" class="ico-wt-sprite subs_add" title="{{ Lang_translate('_ADD', 'standard') }}"><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
+    <a id="addlang_top" href="#" title="{{ Lang_translate('_ADD', 'standard') }}"><i data-lucide="plus"></i><span>{{ Lang_translate('_ADD', 'standard') }}</span></a>
     <br><br>
     <div class="search_form">
         {{ Form_openForm('lang_filters', 'index.php?r=adm/lang/list', false, false, '','','row') }}
@@ -23,7 +23,7 @@
             {{ Form_getInputDropdown("search_d", "lang_code_diff", "lang_code_diff", language_list, selected_language_diff, ' onchange="DataTable_lang_table.reload();"') }}
         </div>
         <div class="lang-confr-filter  col-xs-12 col-sm-4">
-            <label for="only_empty">{{ Lang_translate('_ONLY_EMPTY', 'admin_lang') }}</label>:<br>
+            <label for="only_empty">{{ Lang_translate('_ONLY_EMPTY', 'admin_lang') }}</label>:
             {{ Form_getInputCheckbox("only_empty", "only_empty", "true", only_empty, ' onchange="DataTable_lang_table.reload();"') }}
         </div>
         {{ Form_closeForm() }}
@@ -195,7 +195,7 @@
     var rows = [];
 
     body.forEach(function (item, k) {
-        link = '<a id="' + item.id + '" onclick="delFunc(' + item.id + ')" href="#" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+        link = '<a id="' + item.id + '" onclick="delFunc(' + item.id + ')" href="#" class="ico-only subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label"></span></a>'
         item.delete = link;
         rows.push(Object.assign({}, item));
     });
@@ -252,7 +252,7 @@
         DataTable_lang_table = $('#lang_table').on('xhr.dt', function (e, settings, json, xhr) {
             if (json.data.length > 0) {
                 json.data.forEach(function (item, index) {
-                    link = '<a id="' + item.id + '" href="#" onclick="delFunc(' + item.id + ')" class="ico-sprite subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><span></span></a>'
+                    link = '<a id="' + item.id + '" href="#" onclick="delFunc(' + item.id + ')" class="ico-only subs_del" title="{{ Lang_translate("_DEL", "admin_lang") }}"><i data-lucide="trash-2" aria-hidden="true"></i><span class="ico-label"></span></a>'
                     item.delete = link;
                 });
                 $($.fn.dataTable.tables(true)).DataTable().columns.adjust();

@@ -570,6 +570,7 @@
                         SELECT GROUP_CONCAT(CONCAT($aliasPrefix, COLUMN_NAME) ORDER BY ORDINAL_POSITION SEPARATOR ', ') AS columns_list
                         FROM INFORMATION_SCHEMA.COLUMNS
                         WHERE TABLE_NAME = '" . $tableName . "'
+                          AND TABLE_SCHEMA = DATABASE()
                         $excludeCondition
                     ";
 

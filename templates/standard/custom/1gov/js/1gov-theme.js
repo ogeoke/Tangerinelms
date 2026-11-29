@@ -8,10 +8,14 @@
 (function (window) {
     'use strict';
 
-    var FONT = 'Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    // 1Gov uses Geist and the ECMS green; other instances Inter and their own brand colour (:root --color-primary,
+    // readable here because the stylesheets above this script have loaded).
+    var oneGov = !!(document.currentScript && document.currentScript.getAttribute('data-onegov') === '1');
+    var FONT = (oneGov ? 'Geist' : 'Inter') + ', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    var brand = oneGov ? '' : getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
 
     // ECMS chart palette (--chart-1..5), plus the muted text and border colours.
-    var PALETTE = ['#177248', '#26bf79', '#ec9c13', '#e05269', '#8c4dcb'];
+    var PALETTE = [brand || '#177248', '#26bf79', '#ec9c13', '#e05269', '#8c4dcb'];
 
     // ApexCharts writes font-family inline on every SVG text node, so CSS cannot
     // reach it. Its documented global, window.Apex, supplies defaults that a
@@ -235,7 +239,7 @@
     // and shrink it back once a question is sent.
     function autoGrowWidgetQuestion() {
         var input = document.getElementById('ka-widget-question');
-        if (!input || !document.body.classList.contains('theme-1gov')) {
+        if (!input || !document.body.classList.contains('og-ui')) {
             return;
         }
         var resize = function () {
@@ -1001,12 +1005,98 @@
         }
     }
 
-    function initLists() {
-        if (!document.body.classList.contains('theme-1gov')) {
+    // Tree clicks in a form (the course catalogue's category tree: expand, collapse, select) post the form
+    // in the background and swap the new form in, so the page does not reload and keeps its scroll position.
+    // Any other submit, and any failure, goes the normal way.
+    function initFormTrees() {
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            var button = event.submitter;
+            if (!button || !/^treeview_/.test(button.name || '') || !form.id) {
+                return;
+            }
+            event.preventDefault();
+            if (form.getAttribute('aria-busy') === 'true') {
+                return; // one tree post at a time
+            }
+            form.setAttribute('aria-busy', 'true');
+            fetch(form.action, { method: 'POST', body: new FormData(form, button), credentials: 'same-origin' })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('tree post failed');
+                    }
+                    return response.text();
+                })
+                .then(function (html) {
+                    var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById(form.id);
+                    if (!fresh) {
+                        throw new Error('tree form missing from response');
+                    }
+                    // move the parsed nodes across rather than re-parsing an HTML string
+                    form.textContent = '';
+                    while (fresh.firstChild) {
+                        form.appendChild(document.adoptNode(fresh.firstChild));
+                    }
+                    // scripts inserted with innerHTML do not run, so run them again (the course checkboxes need them)
+                    form.querySelectorAll('script').forEach(function (old) {
+                        var script = document.createElement('script');
+                        script.textContent = old.textContent;
+                        old.replaceWith(script);
+                    });
+                    form.removeAttribute('aria-busy');
+                    if (window.renderLucideIcons) {
+                        window.renderLucideIcons(form);
+                    }
+                })
+                .catch(function () {
+                    // the normal post: the button's name goes in as a hidden field, since submit() drops it
+                    form.removeAttribute('aria-busy');
+                    var hidden = document.createElement('input');
+                    hidden.type = 'hidden';
+                    hidden.name = button.name;
+                    hidden.value = button.value;
+                    form.appendChild(hidden);
+                    form.submit();
+                });
+        });
+    }
+
+    // Card skeletons (1gov-pages.css .og-skeleton): 'cards' (catalogue) and 'courses' (wider, My Courses) have an image,
+    // 'panels' do not, 'list' is one panel per row.
+    function skeleton(kind, count, label) {
+        var media = kind === 'cards' || kind === 'courses';
+        var card = '<div class="og-skeleton-card">' + (media ? '<div class="og-skeleton-card__media"></div>' : '')
+            + '<div class="og-skeleton-card__line og-skeleton-card__line--title"></div><div class="og-skeleton-card__line"></div>'
+            + '<div class="og-skeleton-card__line og-skeleton-card__line--short"></div></div>';
+        return '<div class="og-skeleton og-skeleton--' + kind + '" role="status" aria-label="' + label + '">'
+            + new Array(count + 1).join(card) + '</div>';
+    }
+
+    // My Courses and Curricula put the old loadbar.gif into #div_course while their list loads (first load and every
+    // filter change); swap it for card skeletons shaped like the list.
+    function initCourseListSkeleton() {
+        var box = document.getElementById('div_course');
+        if (!box || !window.MutationObserver) {
             return;
         }
+        var list = /[?&]r=lms\/coursepath\//.test(window.location.search);
+        var swap = function () {
+            if (box.querySelector('img[src*="loadbar.gif"]')) {
+                box.innerHTML = list ? skeleton('list', 2, 'Loading curricula') : skeleton('courses', 8, 'Loading courses');
+            }
+        };
+        swap();
+        new MutationObserver(swap).observe(box, { childList: true });
+    }
+
+    function initLists() {
+        if (!document.body.classList.contains('og-ui')) {
+            return;
+        }
+        initCourseListSkeleton();
         initLoEditPages();
         initCourseDocuments();
+        initFormTrees();
         pageLists(document);
         document.addEventListener('click', viewToggle);
     }
@@ -1021,6 +1111,7 @@
         initLists: pageLists,
         loType: loType,
         listLoading: listLoading,
+        skeleton: skeleton,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

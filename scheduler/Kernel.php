@@ -3,10 +3,10 @@ require_once __DIR__ . '/TaskInterface.php';
 require_once __DIR__ . '/AbstractTask.php';
 require_once __DIR__ . '/Tasks/DBBackupTask.php';
 require_once __DIR__ . '/Tasks/ReportGenerationTask.php';
+// after ReportGenerationTask: cron.report.php relies on the LMS booted by cron.report_queue.php
+require_once __DIR__ . '/Tasks/ScheduledReportTask.php';
 require_once __DIR__ . '/Tasks/EmailDispatchTask.php';
-require_once __DIR__ . '/Tasks/ProctoringMergeTask.php';
-require_once __DIR__ . '/Tasks/ProctoringRetentionTask.php';
-require_once __DIR__ . '/Tasks/ProctoringSummaryTask.php';
+require_once __DIR__ . '/Tasks/ProctorProRetentionTask.php';
 require_once __DIR__ . '/Tasks/TalentPlanSummaryTask.php';
 require_once __DIR__ . '/Tasks/InactiveUserLockTask.php';
 require_once __DIR__ . '/Tasks/SubscriptionMaintenanceTask.php';
@@ -22,16 +22,15 @@ class Kernel {
 
     protected function registerTasks(): void {
         // Lightweight and frequent tasks first
-        $this->tasks[] = new ProctoringMergeTask();
         $this->tasks[] = new ReportGenerationTask();
+        $this->tasks[] = new ScheduledReportTask();
         $this->tasks[] = new EmailDispatchTask();
 
         // More data-intensive / maintenance tasks next
         $this->tasks[] = new InactiveUserLockTask();
+        $this->tasks[] = new ProctorProRetentionTask();
         $this->tasks[] = new SubscriptionMaintenanceTask();
         $this->tasks[] = new AiMaintenanceTask();
-        $this->tasks[] = new ProctoringRetentionTask();
-        $this->tasks[] = new ProctoringSummaryTask();
         $this->tasks[] = new TalentPlanSummaryTask();
         $this->tasks[] = new EnrollmentApprovalReminderTask();
 

@@ -1,4 +1,4 @@
-<?php if (use1GovBranding()) {
+<?php if (useNewUi()) {
     // 1Gov: page header with breadcrumb (sidebar group Courses)
     echo getContentHeader('Curricula', [['label' => 'Courses'], ['label' => 'Curricula']], 'The learning paths you are enrolled on.');
 } ?>
@@ -26,7 +26,7 @@
                 $inline_filters = $html;
 
 
-                if (use1GovBranding()) {
+                if (useNewUi()) {
                     // 1Gov: search + the status filter the backend already supports (filter_status), wired to the
                     // same callbacks and element ids as the tablefilter widget below
                     ?>
@@ -148,7 +148,7 @@
 
         $("#courses_"+id_path).css("display", "block");
 
-        a = '<a class="no_decoration" href="javascript:;" onclick="collapseCourses(\'' + id_path + '\',\'' + type + '\');"><span class="expand_path_info"><STRONG><?php echo Lang::t('_COLLAPSE', 'coursepath'); ?></STRONG></span> <?php echo Tangerine365\lib\Get::img('course/close.png', Lang::t('_COLLAPSE', 'coursepath')); ?></a>';
+        a = '<a class="no_decoration" href="javascript:;" onclick="collapseCourses(\'' + id_path + '\',\'' + type + '\');"><span class="expand_path_info"><STRONG><?php echo Lang::t('_COLLAPSE', 'coursepath'); ?></STRONG></span> <?php echo Tangerine365\lib\Get::icon('x', Lang::t('_COLLAPSE', 'coursepath')); ?></a>';
 
         $("#courses_link_" + type + "_" + id_path).html(a)
 
@@ -158,7 +158,7 @@
     function collapseCourses(id_path, type){
         $("#courses_"+id_path).css("display", "none");
 
-        a = '<a class="no_decoration" href="javascript:;" onclick="expandCourses(\'' + id_path + '\',\'' + type + '\');"><span class="expand_path_info"><strong><?php echo Lang::t('_EXPAND', 'coursepath'); ?></strong></span> <?php echo Tangerine365\lib\Get::img('course/expand.png', Lang::t('_EXPAND', 'coursepath')); ?></a>';
+        a = '<a class="no_decoration" href="javascript:;" onclick="expandCourses(\'' + id_path + '\',\'' + type + '\');"><span class="expand_path_info"><strong><?php echo Lang::t('_EXPAND', 'coursepath'); ?></strong></span> <?php echo Tangerine365\lib\Get::icon('chevron-down', Lang::t('_EXPAND', 'coursepath')); ?></a>';
 
         $("#courses_link_" + type + "_" + id_path).html(a)
 

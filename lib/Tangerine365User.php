@@ -393,7 +393,8 @@ class Tangerine365User
         $baseUrl  = \Tangerine365\lib\Get::sett('url');
         $basePath = \Tangerine365\lib\Get::rel_path('base');
         $photoPath = \Tangerine365\lib\Get::sett('pathphoto');
-        $defaultAvatar = $baseUrl . '/templates/standard/images/standard/default-avatar.png';
+        // served by this installation itself: the 'url' setting can name another host (and ends in '/')
+        $defaultAvatar = rtrim($basePath, '/') . '/templates/standard/images/standard/default-avatar.png';
         if (empty($this->avatar)) {
             return $defaultAvatar;
         }
@@ -679,7 +680,7 @@ class Tangerine365User
      */
     public function isTenantUser(): bool
     {
-        return $this->is_tenant_user;
+        return $this->is_tenant_user && !$this->inPlatformScope();
     }
 
     /**
@@ -687,7 +688,18 @@ class Tangerine365User
      */
     public function getTenantId(): ?int
     {
-        return $this->tenant_id;
+        return $this->inPlatformScope() ? null : $this->tenant_id;
+    }
+
+    /** The signed-in user is a 1Gov Super Administrator working on the base site (see OneGovAuthService::switchScope()). */
+    private function inPlatformScope(): bool
+    {
+        if (!$this->is_tenant_user) {
+            return false;
+        }
+        $session = Session\SessionManager::getInstance()->getSession();
+
+        return (int) $this->idst === (int) $session->get($this->sprefix . '_idst', 0) && \TenantContext::isPlatformScope();
     }
 
     /**

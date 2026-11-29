@@ -2,7 +2,7 @@
 
 <!-- Nav tabs -->
 <div class="col-lg-12 page-title">
-    <?php echo getTitleArea("BULK IMPORT TEMPLATE DOWNLOAD"); ?>
+    <?php echo getContentHeader("BULK IMPORT TEMPLATE DOWNLOAD", [['label' => 'E-learning Configuration'], ['label' => "BULK IMPORT TEMPLATE DOWNLOAD"]]); ?>
 </div>
 <br/>
 

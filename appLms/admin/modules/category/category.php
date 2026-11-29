@@ -29,5 +29,8 @@ function categoryDispatch($op, &$treeView)
         case 'deletefolder':
             $GLOBALS['page']->add($treeView->loadDeleteFolder(), 'content');
          break;
+        default:
+            $GLOBALS['page']->add($treeView->load(), 'content');
+         break;
     }
 }

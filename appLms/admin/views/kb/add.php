@@ -51,10 +51,10 @@ echo getTitleArea([
 
     function frm_categorize(elLiner, oRecord, oColumn, oData) {
         elLiner.innerHTML = '<a id="frm_edit_' + oRecord.getData("r_item_id") +
-            '" class="ico-sprite subs_categorize" ' +
+            '" class="ico-only subs_categorize" ' +
             ' href="index.php?r=alms/kb/categorize&amp;id=' + oRecord.getData("r_item_id") +
             '&amp;type=' + KbManagement.res_type + '&amp;env=' + oRecord.getData("env") +
-            '&amp;title=' + oRecord.getData("title") + '">' +
+            '&amp;title=' + oRecord.getData("title") + '"><i data-lucide="folder-tree" aria-hidden="true"></i>' +
             '<span><?php echo Lang::t('_CATEGORIZE', 'kb'); ?></span></a>';
     }
 
@@ -118,7 +118,7 @@ $my_cols_def = [
         ['key' => 'title', 'label' => Lang::t('_TITLE', 'kb'), 'sortable' => true],
         ['key' => 'r_type', 'label' => Lang::t('_TYPE', 'kb'), 'sortable' => true],
         ['key' => 'env', 'label' => Lang::t('_ENVIRONMENT', 'kb'), 'sortable' => true],
-        ['key' => 'edit', 'label' => '<span class="ico-sprite subs_categorize"><span>' . Lang::t('_CATEGORIZE', 'kb') . '</span></span>', 'formatter' => 'frm_categorize', 'className' => 'img-cell'],
+        ['key' => 'edit', 'label' => '<span class="ico-only subs_categorize"><i data-lucide="folder-tree" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_CATEGORIZE', 'kb') . '</span></span>', 'formatter' => 'frm_categorize', 'className' => 'img-cell'],
 ];
 
 if ($type == 'scoitem') {

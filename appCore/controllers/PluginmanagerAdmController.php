@@ -21,7 +21,7 @@ class PluginmanagerAdmController extends AdmController
 
     public function init()
     {
-        $this->requireGodAdmin();
+        $this->requireBaseSuperAdmin(); // plugins are installed for every tenant
         $this->model = new PluginmanagerAdm();
         $this->json = new Services_JSON();
     }
@@ -62,11 +62,7 @@ class PluginmanagerAdmController extends AdmController
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->installPlugin($plugin, 0);
         $this->auditPlugin('Plugin Installation', 'Plugin installed', 'plugin.installed', $pluginName, $res, []);
-        if ($res) {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
-        } else {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=err');
-        }
+        $this->finish($plugin, $res);
     }
 
     public function uninstall()
@@ -75,11 +71,7 @@ class PluginmanagerAdmController extends AdmController
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->uninstallPlugin($plugin);
         $this->auditPlugin('Plugin Uninstallation', 'Plugin uninstalled', 'plugin.uninstalled', $pluginName, $res, []);
-        if ($res) {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
-        } else {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=err');
-        }
+        $this->finish($plugin, $res);
     }
 
     public function update()
@@ -94,11 +86,7 @@ class PluginmanagerAdmController extends AdmController
         $previous = $this->model->getPluginFromDB($plugin, 'name');
         $res = $this->model->updatePlugin($plugin, $online);
         $this->auditPlugin('Plugin Update', 'Plugin updated', 'plugin.updated', $pluginName, $res, ['Source' => $online ? 'Online' : 'Local package', 'Previous Version' => (string)($previous['version'] ?? '')]);
-        if ($res) {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
-        } else {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=err');
-        }
+        $this->finish($plugin, $res);
     }
 
     public function activate()
@@ -107,11 +95,7 @@ class PluginmanagerAdmController extends AdmController
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->setupPlugin($plugin, 1);
         $this->auditPlugin('Plugin Activation', 'Plugin enabled', 'plugin.enabled', $pluginName, $res, []);
-        if ($res) {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
-        } else {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=err');
-        }
+        $this->finish($plugin, $res);
     }
 
     public function deactivate()
@@ -120,11 +104,20 @@ class PluginmanagerAdmController extends AdmController
         $pluginName = $this->auditPluginName($plugin);
         $res = $this->model->setupPlugin($plugin, 0);
         $this->auditPlugin('Plugin Deactivation', 'Plugin disabled', 'plugin.disabled', $pluginName, $res, []);
-        if ($res) {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
-        } else {
-            Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=err');
-        }
+        $this->finish($plugin, $res);
+    }
+
+    /**
+     * Back to the plugin list after install, uninstall, update, activate or deactivate. These add or remove menus and
+     * their permissions, and a user's permissions are read once at login and kept in the session: reload this admin's
+     * from the database so a new plugin's menu shows (or a removed one goes) without logging out and in again.
+     */
+    private function finish($plugin, $res): void
+    {
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $user->loadUserSectionST();
+        $user->saveInSession();
+        Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=' . ($res ? 'ok' : 'err'));
     }
 
     public function set_priority()

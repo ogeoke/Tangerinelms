@@ -63,7 +63,7 @@ class AdmController extends Controller
     private function denyAccess(): void
     {
         http_response_code(403);
-        exit("You can't access");
+        accessDenied();
     }
 
     public function templatePath()

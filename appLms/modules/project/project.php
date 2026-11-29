@@ -19,7 +19,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  */
 
 if ((\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) || (!checkPerm('view', true))) {
-    exit("You can't access!");
+    accessDenied();
 }
 
 define('_FPATH_INTERNAL', '/appLms/' . Tangerine365\lib\Get::sett('pathprj'));
@@ -611,7 +611,7 @@ function show_prj()
     $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     if (!in_array($id, $myprj)) {
-        exit("You can't access");
+        accessDenied();
     }
 
     $modimg = '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" />';
@@ -796,7 +796,7 @@ function manprjadmin()
                     true);
         }
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }
 
@@ -938,7 +938,7 @@ function edit_news($mode = 'edit')
 
         $out->add('<br /></div>');
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }
 
@@ -1060,7 +1060,7 @@ function edit_todo($mode = 'edit')
 
         $out->add('</div>');
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }
 
@@ -1192,7 +1192,7 @@ function edit_tasks($mode = 'edit')
 
         $out->add('</div>');
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }
 
@@ -1357,7 +1357,7 @@ function edit_files($mode = 'edit')
 
         $out->add('<br /></div>');
     } else {
-        $out->add("You can't access");
+        accessDenied();
     }
 }
 
@@ -1532,7 +1532,7 @@ function mod_prj()
 
         $out->add('</div>');
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }
 
@@ -1589,7 +1589,7 @@ function del_prj()
             $out->add("</div>\n");
         }
     } else {
-        exit("You can't access!");
+        accessDenied();
     }
 }
 
@@ -1722,7 +1722,7 @@ function del_item()
             $out->add("</div>\n");
         }
     } else {
-        exit("You can't access!");
+        accessDenied();
     }
 }
 
@@ -1809,7 +1809,7 @@ function read_item()
 
         $out->add('<br /></div>');
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }
 
@@ -1858,7 +1858,7 @@ function edit_progtot()
 
         $out->add('<br /></div>');
     } else {
-        exit("You can't access");
+        accessDenied();
     }
 }
 
@@ -1990,7 +1990,7 @@ function projectDispatch($op)
 
                         sendFile(_FPATH_INTERNAL, $fname, $expFileName[$totPart], $ftitle);
                     } else {
-                        exit('You can\'t access');
+                        accessDenied();
                     }
                  break;
             }

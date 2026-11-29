@@ -98,8 +98,10 @@ class Format
         return self::$_regset->databaseToTimestamp($date);
     }
 
-    public static function dateDistance($date)
+    public static function dateDistance($date, $ago = false)
     {
+        // Pass $ago = true for a relative time to get the "ago" suffix. Older dates are returned as a plain date.
+        $suffix = $ago ? ' ago' : '';
         // yyyy-mm-dd hh:mm:ss
         // 0123456789012345678
         $year = substr($date, 0, 4);
@@ -115,19 +117,19 @@ class Format
         $distance = (int) ($distance / 60);
         // < 1 hour print minutes
         if (($distance >= 0) && ($distance < 60)) {
-            return $distance . ' ' . Lang::t('_MINUTES', 'standard');
+            return $distance . ' ' . Lang::t('_MINUTES', 'standard') . $suffix;
         }
 
         //minutes -> hour
         $distance = (int) ($distance / 60);
         if (($distance >= 0) && ($distance < 48)) {
-            return $distance . ' ' . Lang::t('_HOURS', 'standard');
+            return $distance . ' ' . Lang::t('_HOURS', 'standard') . $suffix;
         }
 
         //hour -> day
         $distance = (int) ($distance / 24);
         if (($distance >= 0) && ($distance < 30)) {
-            return $distance . ' ' . Lang::t('_DAYS', 'standard');
+            return $distance . ' ' . Lang::t($distance == 1 ? '_DAY' : '_DAYS', 'standard') . $suffix;
         }
 
         //echo > 1 month

@@ -83,7 +83,7 @@ class MessageModule implements Accessible
 
     private function isOneGovMailbox(): bool
     {
-        return $this->mvc_urls && class_exists('Layout') && Layout::use1GovBranding();
+        return $this->mvc_urls && class_exists('Layout') && Layout::useNewUi();
     }
 
     private function isMessageAdmin(): bool
@@ -1033,7 +1033,7 @@ class MessageModule implements Accessible
         $send_all = true; // checkPerm('send_all', true);
         $send_upper = true; // checkPerm('send_upper', true);
         if (!$send_all && !$send_upper) {
-            exit("You can't access");
+            accessDenied();
         }
 
         require_once _base_ . '/lib/lib.userselector.php';
@@ -1138,7 +1138,7 @@ class MessageModule implements Accessible
         $send_all = true; // checkPerm('send_all', true);
         $send_upper = true; // checkPerm('send_upper', true);
         if (!$send_all && !$send_upper) {
-            exit("You can't access");
+            accessDenied();
         }
 
         require_once _base_ . '/lib/lib.userselector.php';

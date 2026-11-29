@@ -2,7 +2,7 @@
 
 {% block content %}
 {% import "helper/helper.html.twig" as helper %}
-{% if Util_use1GovBranding() %}
+{% if Util_useNewUi() %}
 {# 1Gov "My Courses" card (Gov Knowledge learner design, page 1) #}
 <div class="{{ helper.column_class(block.type)|trim }}">
 	<section class="og-panel og-dash-courses" data-og-view="grid">

@@ -75,6 +75,11 @@ var UserManagement = {
             // === Create User Callback ===
             var createUserCallback = function (o) {
                 U.showAlert(o.message || "", o.success);
+                if (o.success) {
+                    // the dialog keeps an earlier refusal under its title: clear it, the new user was created
+                    var dialogMessage = D.get("usertable_createDialog_dialog_message");
+                    if (dialogMessage) dialogMessage.innerHTML = "";
+                }
 
                 if (o.force_page_refresh) {
                     window.location.reload();
@@ -90,7 +95,7 @@ var UserManagement = {
             };
 
             // === Create User Dialog setup ===
-            var create_links = D.getElementsByClassName('ico-wt-sprite subs_add', 'a', 'usertable_table_container');
+            var create_links = D.getElementsByClassName('ico-action subs_add', 'a', 'usertable_table_container');
             var faCreateLinks = document.querySelectorAll('a:has([data-lucide="user-plus"])');
 
             function getCreateDialogConfig() {
@@ -810,8 +815,8 @@ var UserManagement = {
         output += '</select>';
 
         output += '<a id="_dyn_field_sort_' + index + '" href="javascript:;">';
-        output += '<img src="' + UserManagement.templatePath + 'images/standard/sort.png" ';
-        output += 'title="' + sort_str + '" alt="' + sort_str + '" />';
+        output += '<i data-lucide="arrow-up-down" ';
+        output += 'role="img" aria-label="' + sort_str + '" title="' + sort_str + '"></i>';
         output += '</a>';
 
         UserManagement.dynSelection[id] = selected;

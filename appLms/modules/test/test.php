@@ -15,7 +15,7 @@
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 require_once _adm_ . '/lib/lib.sessionsave.php';
 if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
-    exit("You can't access");
+    accessDenied();
 }
 
 // XXX: save status in session
@@ -795,14 +795,6 @@ function defmodality()
         ];
     }
 
-    //Handle proctoring plugin for individual test
-    $proctoring = null;
-    $pg = new PluginManager('Proctoring');
-    $proctoringPlugin = $pg->get_plugin("Proctoring");
-    if ($proctoringPlugin !== false) {
-        $proctoring = $proctoringPlugin->isProctoringEnabledForTest($idTest);
-    }
-
     $eventResult = Events::trigger('lms.defmodality.updating', ['idTest' => $idTest]);
 
     if (isset($_GET['mod_operation'])) {
@@ -815,7 +807,6 @@ function defmodality()
         'tot_quest' => count($arr_id_quest),
         'categories' => $categories,
         'custom_fields' => $custom_fields,
-        'proctoring' => $proctoring,
         'extra_html' => $eventResult['htmlData'] ?? '',
     ]);
 
@@ -872,13 +863,6 @@ function updatemodality()
         $cf_info = $json->encode($arr);
     }
 
-    //Handle proctoring plugin for individual test
-    $pg = new PluginManager('Proctoring');
-    $proctoringQuery = "";
-    if ($pg::is_plugin_active("Proctoring")) {
-        $proctoringQuery = isset($_REQUEST['enable_proctoring']) ? " ,enable_proctoring = '" . (int)$_REQUEST['enable_proctoring'] . "' " : '';
-    }
-
     $queryString = '
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET display_type = '" . ($_REQUEST['display_type'] ? 1 : 0) . "',
@@ -902,7 +886,7 @@ function updatemodality()
         " ,suspension_num_attempts = '" . Tangerine365\lib\Get::req('suspension_num_attempts', DOTY_INT, 0) . "' " .
         " ,suspension_num_hours = '" . Tangerine365\lib\Get::req('suspension_num_hours', DOTY_INT, 0) . "' " .
         ' ,suspension_prerequisites = ' . Tangerine365\lib\Get::req('suspension_prerequisites', DOTY_INT, 0) . ' ' .
-        ' ,mandatory_answer = ' . Tangerine365\lib\Get::req('mandatory_answer', DOTY_INT, 0) . $proctoringQuery .
+        ' ,mandatory_answer = ' . Tangerine365\lib\Get::req('mandatory_answer', DOTY_INT, 0) .
         " WHERE idTest = '$idTest'";
 
     Events::trigger('lms.defmodality.updated', ['idTest' => $idTest, 'tutorComment' => $_REQUEST['tutor_comment'], 'showTutorComment' => $_REQUEST['show_tutor_comment']]);

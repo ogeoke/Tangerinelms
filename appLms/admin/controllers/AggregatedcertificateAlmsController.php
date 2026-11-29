@@ -836,7 +836,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         $user_selection->show_fncrole_selector = false;
         $user_selection->multi_choice = true;
 
-        $user_selection->setPageTitle(getTitleArea(Lang::t('_TITLE_META_CERTIFICATE_ASSIGN', 'certificate'), 'certificate'));
+        $user_selection->setPageTitle(getContentHeader(Lang::t('_TITLE_META_CERTIFICATE_ASSIGN', 'certificate'), [['label' => 'E-learning'], ['label' => 'Certificates Management'], ['label' => Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), 'url' => 'index.php?r=alms/aggregatedcertificate/show'], ['label' => Lang::t('_TITLE_META_CERTIFICATE_ASSIGN', 'certificate')]]));
 
         $user_selection->addFormInfo('<input type="hidden" name="id_certificate" value=' . $this->id_certificate . ' />');
         $user_selection->addFormInfo('<input type="hidden" name="id_association" value=' . $this->id_association . ' />');
@@ -1304,7 +1304,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         $cont_h = [Lang::t('_FULLNAME'),
             Lang::t('_USERNAME'),
             Lang::t('_TITLE'),
-            Tangerine365\lib\Get::img('course/certificate.png', Lang::t('_TAKE_A_COPY', 'certificate')),
+            Tangerine365\lib\Get::icon('award', Lang::t('_TAKE_A_COPY', 'certificate')),
             '<img src="' . getPathImage('lms') . 'standard/delete.png" alt="' . Lang::t('_DEL') . ' : ' . strip_tags($certificate['name']) . '" />', ];
         $cert_name_caption = $this->cert_name;
         $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $cert_name_caption, $cert_name_caption);
@@ -1362,7 +1362,7 @@ class AggregatedcertificateAlmsController extends AlmsController
                     . '&amp;id_user=' . $the_cert['idst']
                     . '&amp;id_association=' . $the_cert['idAssociation']
                     . '">'
-                    . Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL')) . '</a>';
+                    . Tangerine365\lib\Get::icon('trash-2', Lang::t('_DEL')) . '</a>';
             } else {
                 $cell[$i][] = '';
             }

@@ -13,6 +13,7 @@
  */
 
 echo Form::openForm('assign_orgchart_form', 'ajax.adm_server.php?r=adm/privacypolicy/assign_action');
+echo '<p class="text-muted mb-2">Users in the ticked org chart nodes must accept this policy. Greyed-out nodes already use another policy.</p>';
 echo '<div class="folder_tree" id="assign_orgchart_container">';
 echo Form::getHidden('id_policy', 'id_policy', $id_policy);
 echo Form::getHidden('assign_orgchart_hidden_selection', 'selection', implode(',', $selection));

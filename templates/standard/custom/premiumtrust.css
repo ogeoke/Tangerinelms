@@ -65,7 +65,7 @@
   display: block;
   height: 100%;
   width: 170px;
-  background-image: url(../images/company_logo.png);
+  background-image: url(images/premiumtrust/logo.png);
   background-repeat: no-repeat;
   background-size: contain !important;
   background-position: left center;
@@ -226,5 +226,31 @@
   .auth-page__login-container {
     width: 100%;
     margin: 0;
+  }
+}
+
+/* Login labels: match the compact 13px labels of the PremiumTrust sign-in card */
+.auth-page__input-container > label.fs-4 {
+  font-size: 13px !important;
+}
+
+/* News ticker link: brand red was unreadable over the hero photo */
+.auth-page__login-footer-container a {
+  color: #fff !important;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Gallery cards: grow with their text instead of clipping the title */
+.auth-page__gallery-block {
+  height: auto;
+  min-height: 307px;
+}
+@media only screen and (min-width: 768px) and (max-width: 1199px) {
+  .auth-page__gallery-block-item > h3 {
+    font-size: 22px;
+  }
+  .auth-page__gallery-block-item > p {
+    font-size: 15px;
   }
 }

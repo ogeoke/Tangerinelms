@@ -168,17 +168,6 @@
             {{ ui.choice('show_doanswer', Lang_translate('_TEST_MM4_SHOWDOANSWER', 'test'), opts.show_doanswer, yes_no_passed) }}
             {{ ui.choice('show_solution', Lang_translate('_TEST_MM4_SHOWSOL', 'test'), opts.show_solution, yes_no_passed) }}
 
-            {% if proctoring is not null %}
-                <hr class="my-4 border-light-subtle">
-
-                <!-- Section 4: Proctoring (plugin) -->
-                <div class="form-section-header mb-3">
-                    <h4 class="form-section-title mb-1">4 - Test Proctoring</h4>
-                </div>
-
-                {{ ui.choice('enable_proctoring', 'Enable proctoring', proctoring ? 1 : 0, yes_no) }}
-            {% endif %}
-
             {{ extra_html|raw }}
 
             <div class="form-actions-row d-flex align-items-center gap-2 pt-3 border-top">

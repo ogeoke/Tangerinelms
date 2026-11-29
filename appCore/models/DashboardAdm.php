@@ -100,6 +100,22 @@ class DashboardAdm extends Model
         return ['view' => 'standard/view.png'];
     }
 
+    /**
+     * @return array|false ids of the users the current admin can see, false = all
+     */
+    public function getUsersFilter()
+    {
+        return $this->users_filter;
+    }
+
+    /**
+     * @return array|false ids of the courses the current admin can see, false = all
+     */
+    public function getCoursesFilter()
+    {
+        return $this->courses_filter;
+    }
+
     //----------------------------------------------------------------------------
     public function deactivateFeeds()
     {

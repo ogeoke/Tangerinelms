@@ -14,22 +14,28 @@ use Tangerine365\lib\Domain\DomainHandler;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-const CORE = true;
-const IN_TANGERINE365 = true;
-const _deeppath_ = '../';
-require dirname(__DIR__,1) . '/base.php';
+// run on its own (OS cron) it boots the LMS; from the scheduler the LMS is already booted
+$report_cron_standalone = !defined('IN_TANGERINE365');
+if ($report_cron_standalone) {
+    define('CORE', true);
+    define('IN_TANGERINE365', true);
+    define('_deeppath_', '../');
+    require dirname(__DIR__, 1) . '/base.php';
 
-// start buffer
-ob_start();
+    // start buffer
+    ob_start();
 
-// initialize
-require _base_ . '/lib/lib.bootstrap.php';
-Boot::init(BOOT_HOOKS);
+    // initialize
+    require _base_ . '/lib/lib.bootstrap.php';
+    Boot::init(BOOT_HOOKS);
+}
 
 if (!function_exists('report_log')) {
     function report_log($string)
     {
-        ob_end_flush();
+        if (ob_get_level() > 0) {
+            ob_end_flush();
+        }
         $curtime = date('d-m-Y G:i:s');
         echo "[$curtime] $string" . PHP_EOL . "\r\n" . "\n";
         ob_start();
@@ -81,6 +87,8 @@ function getReportRecipients($id_rep)
     $output = [];
     $selected_schedules = [];
     $current_time = date('H:i');
+    // date computed in PHP: CURDATE() is MySQL only
+    $today = date('Y-m-d');
 
     //check for daily
 
@@ -90,7 +98,7 @@ function getReportRecipients($id_rep)
 			AND id_report_filter=$id_rep
 			AND time < '$current_time'
 			AND enabled = 1
-			AND (last_execution is null OR last_execution < CURDATE())
+			AND (last_execution is null OR last_execution < '$today')
 		";
 
     $res = sql_query($qry);
@@ -121,9 +129,10 @@ function getReportRecipients($id_rep)
         $emails = getEmailForSchedule($schedule);
         if (count($emails) > 0) {
             array_push($output, ...$emails);
+            // one shot schedule: deleted once sent
             $selected_schedules[] = [
                 'id_report_schedule' => $schedule['id_report_schedule'],
-                'period' => 'day',
+                'period' => 'now',
             ];
         }
     }
@@ -137,7 +146,7 @@ function getReportRecipients($id_rep)
 				AND id_report_filter=$id_rep
 				AND time < '$current_time'
 				AND enabled = 1
-				AND (last_execution is null OR last_execution < CURDATE())
+				AND (last_execution is null OR last_execution < '$today')
 			";
     $res = sql_query($qry);
 
@@ -171,7 +180,7 @@ function getReportRecipients($id_rep)
 			AND id_report_filter=$id_rep
 			AND time < '$current_time'
 			AND enabled = 1
-			AND (last_execution is null OR last_execution < CURDATE())
+			AND (last_execution is null OR last_execution < '$today')
 		";
     $res = sql_query($qry);
 
@@ -187,7 +196,8 @@ function getReportRecipients($id_rep)
     }
 
     return [
-        'recipients' => array_unique($output),
+        // SORT_REGULAR: without it every recipient compares as "Array" and only the first one is kept
+        'recipients' => array_values(array_unique($output, SORT_REGULAR)),
         'schedules' => $selected_schedules,
     ];
 }
@@ -242,7 +252,7 @@ function update_schedules($schedules)
                 sql_query($qry);
                 break;
             default:
-                $qry = "UPDATE %lms_report_schedule SET last_execution = now() WHERE id_report_schedule = $id_report_schedule";
+                $qry = "UPDATE %lms_report_schedule SET last_execution = '" . date('Y-m-d H:i:s') . "' WHERE id_report_schedule = $id_report_schedule";
                 sql_query($qry);
                 break;
         }
@@ -251,78 +261,87 @@ function update_schedules($schedules)
 
 //******************************************************************************
 
-$report_persistence_days = Tangerine365\lib\Get::sett('report_persistence_days', 30);
-$report_max_email_size = Tangerine365\lib\Get::sett('report_max_email_size_MB', 0);
-$report_store_folder = Tangerine365\lib\Get::sett('report_storage_folder', '/' . _folder_files_ . '/common/report/');
-$base_url = getCurrentDomain(null, true);
+/**
+ * Sends the reports whose daily, weekly, monthly or one shot schedule is due.
+ *
+ * @return array scheduler task result: success and message
+ */
+function process_scheduled_reports(): array
+{
+    $sent = 0;
+    $report_persistence_days = Tangerine365\lib\Get::sett('report_persistence_days', 30);
+    // above this size the report is sent as a link instead of an attachment (not set: 10 MB, as the queued runs)
+    $report_max_email_size = (float) Tangerine365\lib\Get::sett('report_max_email_size_MB', 0) ?: 10;
+    $report_store_folder = Tangerine365\lib\Get::sett('report_storage_folder', '/' . _folder_files_ . '/common/report/');
+    $base_url = getCurrentDomain(null, true);
 
-$report_uuid_prefix = 'uuid';
+    $report_uuid_prefix = 'uuid';
 
-/**preg match remove eventually cron/ */
-$base_url = preg_replace('/\/cron\//', '', $base_url);
+    /**preg match remove eventually cron/ */
+    $base_url = preg_replace('/\/cron\//', '', $base_url);
 
-require_once _base_ . '/lib/lib.upload.php';
+    require_once _base_ . '/lib/lib.upload.php';
+    require_once _lms_ . '/lib/lib.reportqueue.php';
 
 $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
-require_once _base_ . '/lib/lib.json.php';
-$json = new Services_JSON();
+    require_once _base_ . '/lib/lib.json.php';
+    $json = new Services_JSON();
 
-$path = _files_ . '/tmp/';
-$qry = 'SELECT * FROM %lms_report_filter';
-$res = sql_query($qry);
+    $path = _files_ . '/tmp/';
+    $qry = 'SELECT * FROM %lms_report_filter';
+    $res = sql_query($qry);
 
-sl_open_fileoperations();
+    sl_open_fileoperations();
 
-$log_opened = false;
+    $log_opened = false;
 
-//apply an execution lock by occupying port 9999
-/** @var resource|bool $lock_stream */
-$lock_stream = !Tangerine365\lib\Get::cfg('CRON_SOCKET_SEMAPHORES', false) || @stream_socket_server('tcp://0.0.0.0:9999', $errno, $errmsg);
+    // one run at a time per installation, as the report queue: the built-in scheduler and an OS cron
+    // must not both send the same scheduled reports (the old port lock was off unless CRON_SOCKET_SEMAPHORES was set)
+    /** @var resource|bool $lock_stream */
+    $lock_stream = @fopen(sys_get_temp_dir() . '/tangerine_scheduled_reports_' . md5(_base_) . '.lock', 'c');
+    if (!$lock_stream) {
+        report_log('The scheduled report lock file could not be created: running without a lock');
+        $lock_stream = true;
+    } elseif (!flock($lock_stream, LOCK_EX | LOCK_NB)) {
+        fclose($lock_stream);
+        $lock_stream = false;
+    }
 
-if ($lock_stream) {
-    foreach ($res as $row) {
-        $recipients_data = getReportRecipients($row['id_filter']);
+    if ($lock_stream) {
+        foreach ($res as $row) {
+            $recipients_data = getReportRecipients($row['id_filter']);
 
-        $recipients = $recipients_data['recipients'];
+            $recipients = $recipients_data['recipients'];
 
-        if (count($recipients) > 0) {
-            if (!$log_opened) {
-                report_log('STARTING REPORT EXECUTION ...');
-                $log_opened = true;
-            }
-
-            $schedules = $recipients_data['schedules'];
-
-            $data = unserialize($row['filter_data']);
-
-            $query_report = 'SELECT class_name, file_name, report_name '
-                . ' FROM %lms_report '
-                . " WHERE id_report = '" . $data['id_report'] . "'";
-            $re_report = sql_query($query_report);
-            if ($re_report && sql_num_rows($re_report)) {
-                list($class_name, $file_name, $report_name) = sql_fetch_row($re_report);
-
-                if ($file_name) {
-                    if (file_exists(_base_ . '/customscripts/' . _folder_lms_ . '/admin/modules/report/' . $file_name) && Tangerine365\lib\Get::cfg('enable_customscripts', false) == true) {
-                        require_once _base_ . '/customscripts/' . _folder_lms_ . '/admin/modules/report/' . $file_name;
-                    } else {
-                        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $file_name);
-                    }
-                    $temp = new $class_name($data['id_report']);
-                } else {
-                    $pg = new PluginManager('Report');
-                    $temp = $pg->get_plugin(strtolower($class_name), [$data['id_report']]);
+            if (count($recipients) > 0) {
+                if (!$log_opened) {
+                    report_log('STARTING REPORT EXECUTION ...');
+                    $log_opened = true;
                 }
 
-                $temp->author = $row['author'];
+                $schedules = $recipients_data['schedules'];
 
-                $tmpfile = adaptFileName($row['filter_name']) . '.xls';
-
+                $tmpfile = adaptFileName($row['filter_name']) . '.xlsx';
                 $start_time = microtime(true);
-                $file = fopen($path . $tmpfile, 'w');
-                fwrite($file, $temp->getXLS($data['columns_filter_category'], $data));
-                fclose($file);
+                try {
+                    // the same generation as the queued runs: the report's tenant, a real workbook, a clean file when empty
+                    $details = getReportDetails($row['id_filter']);
+                    $xlsx_content = $details ? generateReportContent('xls', $details) : false;
+                    if ($xlsx_content === false || $xlsx_content === '') {
+                        throw new RuntimeException('The report could not be generated.');
+                    }
+                    if (file_put_contents($path . $tmpfile, $xlsx_content) === false) {
+                        throw new RuntimeException('The report file could not be written.');
+                    }
+                } catch (Throwable $e) {
+                    // one failing report must not stop the other schedules; it counts as run and waits for its next turn,
+                    // so it is not retried on every tick (a one-time schedule is dropped)
+                    report_log($row['filter_name'] . ': Report generation failed: ' . $e->getMessage());
+                    @unlink($path . $tmpfile);
+                    update_schedules($schedules);
+                    continue;
+                }
                 $execution_time_secs = round(microtime(true) - $start_time, 0);
                 $execution_time_secs = ltrim(sprintf('%02dh%02dm%02ds', floor($execution_time_secs / 3600), floor(($execution_time_secs / 60) % 60), ($execution_time_secs % 60)), '0hm');
                 if ($execution_time_secs == 's') {
@@ -339,8 +358,9 @@ if ($lock_stream) {
                 clearstatcache($path . $tmpfile);
                 $report_size = filesize($path . $tmpfile);
 
+                $sentBefore = $sent;
                 $attachment = $path . $tmpfile;
-                $attachmentName = $row['filter_name'] . '.xls';
+                $attachmentName = $row['filter_name'] . '.xlsx';
 
                 //Checks if report should be sent by link or attachment
                 $sent_as = $report_size > $report_max_email_size * 1048576 ? 'Link' : 'Attachment';
@@ -411,6 +431,7 @@ if ($lock_stream) {
                             report_log($row['filter_name'] . ': Mail sent to ' . implode(',', $recipient));
 
                             update_schedules($schedules);
+                            ++$sent;
 
                             report_log($row['filter_name'] . ': Schedule info updated');
                         }
@@ -426,7 +447,7 @@ if ($lock_stream) {
                             $subject, //recipients
                             $body, //subject
                             DomainHandler::getInstance()->getMailerField('sender_mail_system'), //body
-                            [$path . $tmpfile, $row['filter_name'] . '.xls'],
+                            [$path . $tmpfile, $row['filter_name'] . '.xlsx'],
                             [
                                 MAIL_REPLYTO => DomainHandler::getInstance()->getMailerField('replyto_mail'),
                                 MAIL_SENDER_ACLNAME => DomainHandler::getInstance()->getMailerField('sender_name_system'),
@@ -441,6 +462,7 @@ if ($lock_stream) {
                             report_log($row['filter_name'] . ': Mail sent to ' . implode(',', $recipient));
 
                             update_schedules($schedules);
+                            ++$sent;
 
                             report_log($row['filter_name'] . ': Schedule info updated');
                         }
@@ -454,23 +476,36 @@ if ($lock_stream) {
                         $sent_ok === 0 ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED : ($sent_failed > 0 ? \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS), 'scheduler');
                 }
 
+                // built but no email went out (mail server down): the schedule is retried on the next tick
+                if ($sent === $sentBefore) {
+                    report_log($row['filter_name'] . ': The report was generated but could not be emailed');
+                }
+
                 //delete temp file
                 unlink($path . $tmpfile . '');
             }
         }
+    } else {
+        report_log('There is an active lock, execution aborted');
     }
-} else {
-    report_log('There is an active lock, execution aborted');
+    sl_close_fileoperations();
+
+    //Removes lock, if set
+    if (is_resource($lock_stream)) {
+        flock($lock_stream, LOCK_UN);
+        fclose($lock_stream);
+    }
+
+    if (!$lock_stream) {
+        return ['success' => true, 'message' => 'There is an active lock, execution skipped'];
+    }
+
+    return ['success' => true, 'message' => $sent . ' scheduled report(s) sent'];
 }
-sl_close_fileoperations();
-//output log data
 
-//------------------------------------------------------------------------------
+if ($report_cron_standalone) {
+    process_scheduled_reports();
 
-// finalize
-Boot::finalize();
-
-//Removes lock file, if set
-if ($lock_stream) {
-    fclose($lock_stream);
+    // finalize
+    Boot::finalize();
 }

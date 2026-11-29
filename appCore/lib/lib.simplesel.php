@@ -98,6 +98,16 @@ class SimpleSelector
         $this->perm_list = $perm_list;
     }
 
+    /** Permission column icon: "lucide:name" draws a Lucide icon, anything else is an image path. */
+    public function _getPermIcon($val)
+    {
+        if (strpos($val['img'], 'lucide:') === 0) {
+            return '<i data-lucide="' . substr($val['img'], 7) . '" class="SelIcon" role="img" aria-label="' . $val['alt'] . '" title="' . $val['alt'] . '"></i>';
+        }
+
+        return '<img src="' . $val['img'] . '" alt="' . $val['alt'] . '" title="' . $val['alt'] . '" />';
+    }
+
     public function getPermList()
     {
         return $this->perm_list;
@@ -180,8 +190,7 @@ class SimpleSelector
 
         foreach ($this->getPermList() as $key => $val) {
             $head_type[] = 'image';
-            $img = '<img src="' . $val['img'] . '" alt="' . $val['alt'] . '" ';
-            $img .= 'title="' . $val['alt'] . '" />';
+            $img = $this->_getPermIcon($val);
             $head[] = $img;
         }
 
@@ -272,8 +281,7 @@ class SimpleSelector
 
         foreach ($this->getPermList() as $key => $val) {
             $head_type[] = 'image';
-            $img = '<img src="' . $val['img'] . '" alt="' . $val['alt'] . '" ';
-            $img .= 'title="' . $val['alt'] . '" />';
+            $img = $this->_getPermIcon($val);
             $head[] = $img;
         }
 

@@ -1,13 +1,13 @@
 <?php
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
-// Learner Challenges: Active, Upcoming and Completed sections on one page,
-// each a card grid (3 / 2 / 1 per row by the page's width - see
-// .gmf-challenges). Every value comes from the view models of
+// Learner Challenges: Active, Upcoming and Completed tabs (initTabs,
+// gamification-core.js), each a card grid (3 / 2 / 1 per row by the page's
+// width - see .gmf-challenges) of all its challenges. Every value comes from the view models of
 // ChallengeLearnerService::board() (Phase 5A, persisted data), including
 // each card's action (Join Challenge / View Progress / View Details).
-// initChallenges (gamification-learner.js) sorts the active cards, expands
-// "View All", joins through the server (POST op=join) and fills the details
-// dialog. Cards keep the gmf-challenge-<id> anchor the Hub links to.
+// initChallenges (gamification-learner.js) sorts the active cards, opens the
+// tab of a card the Hub links to (its gmf-challenge-<id> anchor), joins
+// through the server (POST op=join) and fills the details dialog.
 $gmfTitle = 'Challenges';
 $gmfSubtitle = 'Individual challenges you can join, track and complete.';
 include __DIR__ . '/partials/_page-open.php';
@@ -78,17 +78,28 @@ $card = static function (array $c, bool $hidden): void {
     <?php
 };
 ?>
+<?php
+// opens on Active, or on the first tab that has challenges when Active is empty
+$activeTab = 'active';
+if (!$sections['active']) {
+    $activeTab = $sections['upcoming'] ? 'upcoming' : ($sections['completed'] ? 'completed' : 'active');
+}
+$tabLabels = ['active' => 'Active', 'upcoming' => 'Upcoming', 'completed' => 'Completed'];
+?>
 <div class="gmf-challenges" data-gmf-challenges data-gmf-endpoint="index.php?r=lms/gamification/challenges" data-gmf-csrf="<?= gmf_e($csrfToken) ?>">
+    <div class="gmf-filter-pills" role="tablist" aria-label="Challenges" data-gmf-tabs="challenges">
+        <?php foreach ($tabLabels as $key => $label): $on = $key === $activeTab; ?>
+            <button type="button" role="tab" id="gmf-chl-tab-<?= $key ?>" class="gmf-filter-pill<?= $on ? ' is-active' : '' ?>" aria-selected="<?= $on ? 'true' : 'false' ?>" aria-controls="gmf-chl-panel-<?= $key ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-gmf-tab="<?= $key ?>">
+                <?= gmf_e($label) ?> <span class="gmf-filter-pill__count"><?= count($sections[$key]) ?></span>
+            </button>
+        <?php endforeach; ?>
+    </div>
     <?php foreach ($heads as $key => [$title, $subtitle, $empty]):
         $items = $sections[$key];
-        $limit = $key === 'active' ? PHP_INT_MAX : $previewLimit;
-        $more = count($items) > $limit; ?>
-        <section class="gmf-chl-section" aria-labelledby="gmf-chl-<?= gmf_e($key) ?>-title" data-gmf-challenge-section="<?= gmf_e($key) ?>">
+        $on = $key === $activeTab; ?>
+        <section role="tabpanel" id="gmf-chl-panel-<?= gmf_e($key) ?>" aria-labelledby="gmf-chl-tab-<?= gmf_e($key) ?>" class="gmf-chl-section<?= $on ? ' is-active' : '' ?>" data-gmf-challenge-section="<?= gmf_e($key) ?>" data-gmf-tab-panel="challenges" data-gmf-panel="<?= gmf_e($key) ?>"<?= $on ? '' : ' hidden' ?>>
             <div class="gmf-chl-section__head">
-                <div class="gmf-section-head">
-                    <h2 id="gmf-chl-<?= gmf_e($key) ?>-title"><?= gmf_e($title) ?></h2>
-                    <p><?= gmf_e($subtitle) ?></p>
-                </div>
+                <p class="gmf-chl-section__hint"><?= gmf_e($subtitle) ?></p>
                 <?php if ($key === 'active' && count($items) > 1): ?>
                     <div class="gmf-chl-section__tools">
                         <label class="gmf-sr-only" for="gmf-challenge-sort">Sort active challenges</label>
@@ -96,16 +107,12 @@ $card = static function (array $c, bool $hidden): void {
                             <?php foreach ($sorts as $value => $label): ?><option value="<?= gmf_e($value) ?>">Sort by: <?= gmf_e($label) ?></option><?php endforeach; ?>
                         </select>
                     </div>
-                <?php elseif ($more): ?>
-                    <button type="button" class="gmf-hub-link gmf-chl-section__more" data-gmf-challenge-more aria-expanded="false" aria-controls="gmf-chl-<?= gmf_e($key) ?>-grid">
-                        <span data-gmf-more-label>View All (<?= count($items) ?>)</span> <i data-lucide="arrow-right" aria-hidden="true"></i>
-                    </button>
                 <?php endif; ?>
             </div>
             <?php if ($items): ?>
                 <ul class="gmf-chl-grid" id="gmf-chl-<?= gmf_e($key) ?>-grid" data-gmf-challenge-grid>
-                    <?php foreach ($items as $i => $c) {
-                        $card($c, $i >= $limit);
+                    <?php foreach ($items as $c) {
+                        $card($c, false);
                     } ?>
                 </ul>
             <?php else: ?>

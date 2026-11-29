@@ -319,140 +319,10 @@ window.CourseReport = (function ($) {
     _student +=
       '<td class="student__total-result">' + student.total_result + "</td>";
 
-    if (student.proctoring_video) {
-      var id = 'vid_' + Math.random().toString(36).substring(2) + student.userid;
-      createVideoModal(id);
-      _student +=
-        `<td id="proctoringRow" class="student__total-result">
-        <button type="button" class="forma-button" title="View Proctoring Video" data-bs-toggle="modal" data-bs-target=#${id}><i data-lucide="eye" aria-hidden="true"></i></button>
-        </td>`;
-
-      document.getElementById("proctoringTH").removeAttribute("hidden");
-      var video = document.getElementById("proctoringVideo" + id);
-      video.src = student.proctoring_video;
-
-      var videoCloseButton = document.getElementById("videoCloseButton" + id);
-      videoCloseButton.addEventListener("click", () => {
-        video.pause();
-      });
-    }
     _student += "</tr>";
-    // the window of the violations is made once (it was added again for each learner and each time the table was filled, so there were many of them,
-    // and the click on the camera was handled many times)
-    if(student.proctoring_summary_modal && !document.getElementById('proctoringSummaryDiv')){
-      var proctoringSummaryDiv = document.createElement("div");
-      proctoringSummaryDiv.id = 'proctoringSummaryDiv';
-      proctoringSummaryDiv.innerHTML = student.proctoring_summary_modal;
-      document.body.appendChild(proctoringSummaryDiv);
-      var table = null;
-
-      setTimeout(function () {
-        if ($.fn.DataTable.isDataTable("#violations-table")) {
-          $("#violations-table").DataTable().destroy();
-        }
-
-        table = $("#violations-table").DataTable({
-          dom: 'lft<"custom-table-footer"ip>',
-          autoWidth: true,
-          lengthChange: true,
-        });
-        table.columns.adjust();
-      }, 2000);
-
-      $('body').off('click.gbviolations').on('click.gbviolations', '.btn-proctoring-summary', function(event) {
-        showLoadingModal('Loading proctoring violations.... please wait...');
-        const modal = $("#proctoringViolationSummaryModal");
-        var test_track = this.getAttribute('data-idtrack');
-        const tableBody = modal.find("#violationsBody");
-        //tableBody.empty();
-
-        table.clear().draw();
-
-        modal.find(".stat-box:contains('TAB SWITCHED') h4").text(0);
-        modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(0);
-        modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(0);
-        //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(0);
-        modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text("No");
-
-        fetch('ajax.server.php?r=lms/proctoring/getViolations', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ idTrack: test_track }),
-        })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    const violations = data.data?.violations || [];
-                    modal.find(".stat-box:contains('TAB SWITCHED') h4").text(data.data.tabSwitched || 0);
-                    modal.find(".stat-box:contains('NO FACE DETECTED') h4").text(data.data.noFaceDetected || 0);
-                    modal.find(".stat-box:contains('MULTIPLE FACES') h4").text(data.data.multipleFaces || 0);
-                    //modal.find(".stat-box:contains('EXITED FULL SCREEN') h4").text(data.data.exitedFullScreen || 0);
-                    modal.find(".stat-box:contains('MULTIPLE MONITORS') h4").text(data.data.multipleMonitors === 1 ? "Yes" : "No");
-
-                    if (violations.length > 0) {
-                        violations.forEach(violation => {
-                            table.row.add([violation.description,violation.occurredAt,]).draw(false);
-                        });
-                    }
-                }
-                // Hide loading modal and show the modal
-                hideLoadingModal();
-                modal.modal('show');
-            })
-            .catch(error => {
-                // Hide loading modal even if there's an error
-                hideLoadingModal();
-                modal.modal('show');
-            });
-    });
-
-
-    }
 
     return _student;
   };
-
-  function createVideoModal(id) {
-    var modalDiv = document.createElement("div");
-    modalDiv.className = "modal fade proctoring-video";
-    modalDiv.id = id;
-    modalDiv.setAttribute("tabindex", "-1");
-    modalDiv.setAttribute("role", "dialog");
-    modalDiv.setAttribute("aria-labelledby", "myLargeModalLabel");
-    modalDiv.setAttribute("aria-hidden", "true");
-
-    var modalDialogDiv = document.createElement("div");
-    modalDialogDiv.className = "modal-dialog modal-lg modal-dialog-centered";
-
-    var modalContentDiv = document.createElement("div");
-    modalContentDiv.className = "modal-content";
-    modalContentDiv.style.padding = "20px";
-
-    var videoElement = document.createElement("video");
-    videoElement.id = "proctoringVideo" + id;
-    videoElement.setAttribute("controls", "");
-    videoElement.setAttribute("width", "100%");
-
-    var modalFooterDiv = document.createElement("div");
-    modalFooterDiv.className = "modal-footer";
-
-    var closeButton = document.createElement("button");
-    closeButton.id = "videoCloseButton" + id;
-    closeButton.setAttribute("type", "button");
-    closeButton.className = "btn forma-login-button text-white";
-    closeButton.setAttribute("data-dismiss", "modal");
-    closeButton.textContent = "Close";
-
-    modalFooterDiv.appendChild(closeButton);
-    modalContentDiv.appendChild(videoElement);
-    modalContentDiv.appendChild(modalFooterDiv);
-    modalDialogDiv.appendChild(modalContentDiv);
-    modalDiv.appendChild(modalDialogDiv);
-
-    document.body.appendChild(modalDiv);
-  }
 
   var fillTable = function (data) {
     var _students = data.details["students"];
@@ -628,8 +498,6 @@ window.CourseReport = (function ($) {
    */
   var clearDetailTable = function () {
     $(".js-details-table").empty();
-    // the windows of the recordings are made again with the rows, so the old ones go
-    $(".modal.proctoring-video").remove();
 
     $(".js-user-level-filter").attr("disabled", true);
     $(".js-user-level-filter").addClass("is-disabled");
@@ -781,23 +649,39 @@ window.CourseReport = (function ($) {
       fillActivitiesFilter();
     });
 
+    // back from a proctoring review (index.php?r=lms/coursereport/coursereport#details): reopen the Detail tab
+    if (window.location.hash === "#details") {
+      $(".js-details").first().trigger("click");
+    }
+
     $(".js-finals-filter").on("click", function (event) {
-      var _selectedFilter;
-      var _question = $(this).hasClass("round-report")
-        ? "Round the final scores to whole numbers? The saved final scores are changed."
-        : "Calculate the final scores again from the scores and the weights of the activities? The saved final scores, also the ones typed by hand, are replaced.";
+      var _round = $(this).hasClass("round-report");
+      var _selectedFilter = (_round ? "a" : "r") + $(this).attr("data-reportid");
+      var _ask = _round
+        ? {
+            title: "Round the final scores?",
+            message: "The final scores are rounded to whole numbers. The saved final scores are changed.",
+            confirmText: "Round scores",
+          }
+        : {
+            title: "Calculate the final scores again?",
+            message: "The final scores are worked out again from the scores and the weights of the activities. The saved final scores, also the ones typed by hand, are replaced.",
+            confirmText: "Recalculate",
+          };
       event.preventDefault();
-      if (!window.confirm(_question)) {
-        return;
-      }
 
-      if ($(this).hasClass("round-report")) {
-        _selectedFilter = "a" + $(this).attr("data-reportid");
-      } else {
-        _selectedFilter = "r" + $(this).attr("data-reportid");
+      // the platform's confirmation dialog, like the other actions of the grade book; the browser's box if it is not loaded
+      if (typeof window.confirmAction === "function") {
+        window.confirmAction(
+          $.extend(_ask, {
+            onConfirm: function () {
+              recountTable(_selectedFilter);
+            },
+          })
+        );
+      } else if (window.confirm(_ask.title + "\n\n" + _ask.message)) {
+        recountTable(_selectedFilter);
       }
-
-      recountTable(_selectedFilter);
     });
 
     $(".js-user-level-filter").on("change", function () {

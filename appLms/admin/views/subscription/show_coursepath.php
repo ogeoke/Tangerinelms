@@ -6,8 +6,7 @@ echo getContentHeader($path_title, [
 ]);
 ?>
 <div class="std_block">
-    <p id="fast_subscribe_result" class="container-feedback" style="visibility:hidden;"><span
-            class="ico-wt-sprite fd_info"></span></p>
+    <p id="fast_subscribe_result" class="container-feedback" style="visibility:hidden;"><i data-lucide="info" aria-hidden="true"></i></p>
     <?php echo getBackUi($back_link, Lang::t('_BACK', 'standard')); ?>
     <!-- <div class="quick_search_form qsf_left">
 
@@ -57,9 +56,9 @@ $add_url = 'index.php?r=adm/userselector/show&amp;instance=coursepath&amp;id=' .
 $mod_url = 'ajax.adm_server.php?r=' . $this->link . '/multimod_dialog_coursepath&amp;id_path=' . (int) $id_path;
 $del_url = 'ajax.adm_server.php?r=' . $this->link . '/multidel_coursepath&amp;id_path=' . (int) $id_path;
 
-$rel_action = '<a class="ico-wt-sprite subs_add" href="' . $add_url . '"><span>' . Lang::t('_ADD', 'subscribe') . '</span></a>'
-    . '<a class="ico-wt-sprite subs_mod" href="' . $mod_url . '"><span>' . Lang::t('_MOD_SELECTED', 'subscribe') . '</span></a>'
-    . '<a class="ico-wt-sprite subs_del" href="' . $del_url . '"><span>' . Lang::t('_DEL_SELECTED', 'subscribe') . '</span></a>'
+$rel_action = '<a class="ico-action subs_add" href="' . $add_url . '"><i data-lucide="user-plus" aria-hidden="true"></i><span>' . Lang::t('_ADD', 'subscribe') . '</span></a>'
+    . '<a class="ico-action subs_mod" href="' . $mod_url . '"><i data-lucide="pencil" aria-hidden="true"></i><span>' . Lang::t('_MOD_SELECTED', 'subscribe') . '</span></a>'
+    . '<a class="ico-action subs_del" href="' . $del_url . '"><i data-lucide="trash-2" aria-hidden="true"></i><span>' . Lang::t('_DEL_SELECTED', 'subscribe') . '</span></a>'
     . '&nbsp;&nbsp;&nbsp;&nbsp;';
 
 $count_selected_over = '<span>'
@@ -70,8 +69,8 @@ $count_selected_bottom = '<span>'
     . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
     . '</span>';
 
-$icon_unset = '<span class="ico-sprite subs_cancel" title="' . Lang::t('_RESET_VALIDITY_DATES', 'subscribe') . '"><span>' . Lang::t('_RESET_VALIDITY_DATES', 'subscribe') . '</span></span>';
-$icon_delete = '<span class="ico-sprite subs_del"><span>' . Lang::t('_DEL', 'standard') . '</span></span>';
+$icon_unset = '<span class="ico-only subs_cancel" title="' . Lang::t('_RESET_VALIDITY_DATES', 'subscribe') . '"><i data-lucide="rotate-ccw" aria-hidden="true"></i></span>';
+$icon_delete = '<span class="ico-only subs_del" title="' . Lang::t('_DEL', 'standard') . '"><i data-lucide="trash-2" aria-hidden="true"></i></span>';
 
 $columns = [
         ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'subscribe'), 'sortable' => true, 'formatter' => 'Subscription.labelFormatter'],
@@ -123,7 +122,7 @@ YAHOO.util.Event.onDOMReady(function() {
 
 
     //multi delete
-    var multidel_links = YAHOO.util.Dom.getElementsByClassName('ico-wt-sprite subs_del');
+    var multidel_links = YAHOO.util.Dom.getElementsByClassName('ico-action subs_del');
     YAHOO.util.Event.addListener(multidel_links, "click", function(e) {
         YAHOO.util.Event.preventDefault(e);
 
@@ -302,7 +301,7 @@ var Subscription = {
             });
 
             //multi mod
-            var multimod_links = D.getElementsByClassName('ico-wt-sprite subs_mod');
+            var multimod_links = D.getElementsByClassName('ico-action subs_mod');
             E.addListener(multimod_links, "click", function(e) {
                 var oDs = DataTableSelector_subscribed_table;
                 var count_sel = oDs.num_selected;
@@ -393,6 +392,7 @@ var Subscription = {
     },
 
     postRenderEvent: function() {
+        if (window.lucide) { lucide.createIcons(); }
         var elList = YAHOO.util.Selector.query("a[id^=_reset_dates_]");
         YAHOO.util.Event.addListener(elList, "click", function(e) {
             YAHOO.util.Event.preventDefault(e);
@@ -468,9 +468,8 @@ var Subscription = {
         var url = 'ajax.adm_server.php?r=<?php echo $this->link; ?>/reset_validity_dates_coursepath&id_path=' +
             Subscription.idPath + "&id_user=" + oRecord.getData("id");
         var id = "_reset_dates_" + oRecord.getData("id");
-        elLiner.innerHTML = '<a href="' + url + '" id="' + id + '" class="ico-sprite subs_cancel" title="' +
-            Subscription.oLangs.get('_RESET_VALIDITY_DATES') + '"><span>' +
-            Subscription.oLangs.get('_RESET_VALIDITY_DATES') + '</span></a>';
+        elLiner.innerHTML = '<a href="' + url + '" id="' + id + '" class="ico-only subs_cancel" title="' +
+            Subscription.oLangs.get('_RESET_VALIDITY_DATES') + '"><i data-lucide="rotate-ccw" aria-hidden="true"></i></a>';
     },
 
     asyncSubmitter: function(callback, newData) {

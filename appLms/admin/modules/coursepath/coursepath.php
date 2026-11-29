@@ -143,6 +143,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         $out->setWorkingZone('content');
         $out->add(getContentHeader($lang->def('_COURSEPATH'), [
+            ['label' => 'E-learning'],
             ['label' => $lang->def('_COURSEPATH')]
         ])
         . '<div class="std_block">');
@@ -431,7 +432,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             $lang = Tangerine365Language::createInstance('coursepath', 'lms');
 
             $GLOBALS['page']->add(
-            getTitleArea($lang->def('_COURSEPATH'), 'coursepath')
+            getContentHeader(Lang::t('_DEL', 'standard'), [['label' => 'E-learning'], ['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&op=pathlist&of_platform=lms'], ['label' => Lang::t('_DEL', 'standard')]])
             . '<div class="std_block">'
             . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=deletepath&of_platform=lms')
             . Form::getHidden('id_path', 'id_path', $id_path)
@@ -515,11 +516,11 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $cont_h = [$lang->def('_CODE'), $lang->def('_COURSE_NAME'), $lang->def('_PREREQUISITES')];
         $type_h = ['coursepath_code', 'coursepath_name', '', 'image'];
         if ($mod_perm) {
-            $cont_h[] = Tangerine365\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::icon('arrow-down', Lang::t('_DOWN', 'coursepath'));
             $type_h[] = 'image';
-            $cont_h[] = Tangerine365\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::icon('arrow-up', Lang::t('_UP', 'coursepath'));
             $type_h[] = 'image';
-            $cont_h[] = Tangerine365\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath'));
+            $cont_h[] = Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'coursepath'));
             $type_h[] = 'image';
             $cont_h[] = '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" />';
             $type_h[] = 'image';
@@ -605,7 +606,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                             if ($i != $num_course - 1) {
                                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=downelem&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                         . 'title="' . $lang->def('_MOVE_DOWN') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                    . Tangerine365\lib\Get::img('standard/down.png', Lang::t('_DOWN', 'coursepath')) . '</a>';
+                                    . Tangerine365\lib\Get::icon('arrow-down', Lang::t('_DOWN', 'coursepath')) . '</a>';
                             } else {
                                 $cont[] = '';
                             }
@@ -613,14 +614,14 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                             if ($i != 0) {
                                 $cont[] = '<a href="index.php?modname=coursepath&amp;op=upelem&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                         . 'title="' . $lang->def('_MOVE_UP') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                    . Tangerine365\lib\Get::img('standard/up.png', Lang::t('_UP', 'coursepath')) . '</a>';
+                                    . Tangerine365\lib\Get::icon('arrow-up', Lang::t('_UP', 'coursepath')) . '</a>';
                             } else {
                                 $cont[] = '';
                             }
 
                             $cont[] = '<a href="index.php?modname=coursepath&amp;op=modprerequisites&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                     . 'title="' . $lang->def('_MOD') . ' : ' . $course_info[$id_item]['name'] . '">'
-                                . Tangerine365\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath') . ' : ' . $course_info[$id_item]['name']) . '</a>';
+                                . Tangerine365\lib\Get::icon('pencil', Lang::t('_MOD', 'coursepath') . ' : ' . $course_info[$id_item]['name']) . '</a>';
 
                             $cont[] = '<a href="index.php?modname=coursepath&amp;op=delcoursepath&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
                                     . getConfirmDialogAttrs(
@@ -645,8 +646,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             // add link
             if ($mod_perm) {
                 $tb_path->addActionAdd(
-                '<a class="ico-wt-sprite subs_import" href="index.php?modname=coursepath&amp;op=importcourse&of_platform=lms&amp;load=1&amp;id_path=' . $id_path . '&amp;id_slot=' . $id_slot . '" '
-                    . 'title="' . $lang->def('_IMPORT_COURSE') . '">'
+                '<a class="ico-action subs_import" href="index.php?modname=coursepath&amp;op=importcourse&of_platform=lms&amp;load=1&amp;id_path=' . $id_path . '&amp;id_slot=' . $id_slot . '" '
+                    . 'title="' . $lang->def('_IMPORT_COURSE') . '"><i data-lucide="upload" aria-hidden="true"></i>'
                 . '<span>' . $lang->def('_IMPORT_COURSE') . '</span>'
                 . '</a>');
             }
@@ -869,7 +870,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $course_info[$id_course]['name'] . ' - ' . $lang->def('_PREREQUISITES'),
     ];
         $out->setWorkingZone('content');
-        $out->add(getTitleArea($area_title, 'coursepath')
+        $out->add(getContentHeader($area_title, [['label' => 'E-learning'], ['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&op=pathlist&of_platform=lms'], ['label' => $area_title]])
         . '<div class="std_block">'
         . getBackUi('index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path, $lang->def('_BACK'))
 
@@ -990,7 +991,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         ];
 
             $GLOBALS['page']->add(
-            getTitleArea($title_area, 'coursepath')
+            getContentHeader($title_area, [['label' => 'E-learning'], ['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&op=pathlist&of_platform=lms'], ['label' => $title_area]])
             . '<div class="std_block">'
             . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=delcoursepath&amp;of_platform=lms')
             . Form::getHidden('id_path', 'id_path', $id_path)
@@ -1127,7 +1128,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         list($path_name) = sql_fetch_row(sql_query($query_pathlist));
 
         $GLOBALS['page']->add(
-        getTitleArea(['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'), $path_name], 'coursepath')
+        getContentHeader($path_name, [['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&amp;op=pathlist'], ['label' => $path_name]])
         . '<div class="std_block">'
         . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=waitingsubscription&amp;of_platform=lms')
         . Form::getHidden('id_path', 'id_path', $id_path)
@@ -1228,7 +1229,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             if (!empty($classroom) || !empty($edition)) {
                 $user_selected_post = urlencode(Util::serialize($user_selected));
 
-                cout(getTitleArea(['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'), $path_name], 'coursepath')
+                cout(getContentHeader($path_name, [['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&amp;op=pathlist'], ['label' => $path_name]])
                     . '<div class="std_block">'
                     . Form::openForm('edition_selection_form', 'index.php?modname=coursepath&amp;op=addsubscriptionedition&amp;of_platform=lms&amp;id_path=' . $id_path)
                     . Form::getHidden('users', 'users', $user_selected_post));
@@ -1314,7 +1315,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
             }
         } else {
-            $user_select->setPageTitle(getTitleArea(['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'), $path_name], 'coursepath'));
+            $user_select->setPageTitle(getContentHeader($path_name, [['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&amp;op=pathlist'], ['label' => $path_name]]));
             $user_select->loadSelector('index.php?modname=coursepath&amp;op=addsubscription&amp;id_path=' . $id_path,
                 $lang->def('_SUBSCRIBE'),
                 false,
@@ -1469,7 +1470,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $title_area['index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path] = $path['path_name'];
         $title_area[] = $lang->def('_MANAGE_SLOT');
         $out->add(
-        getTitleArea($title_area, 'coursepath')
+        getContentHeader($title_area, [['label' => 'E-learning'], ['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&op=pathlist&of_platform=lms'], ['label' => $title_area]])
         . '<div class="std_block">'
         . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=modslot&amp;of_platform=lms')
         . Form::openElementSpace()
@@ -1520,7 +1521,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $title_area[] = $lang->def('_DEL_SLOT');
 
         $GLOBALS['page']->add(
-            getTitleArea($title_area, 'coursepath')
+            getContentHeader($title_area, [['label' => 'E-learning'], ['label' => $lang->def('_COURSEPATH'), 'url' => 'index.php?modname=coursepath&op=pathlist&of_platform=lms'], ['label' => $title_area]])
             . '<div class="std_block">'
             . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=delslot&amp;of_platform=lms')
             . Form::getHidden('id_path', 'id_path', $id_path)

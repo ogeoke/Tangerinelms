@@ -250,7 +250,7 @@ class ElearningLmsController extends LmsController
             $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
             $courselist[$k] = $course;
         }
-        if (is1Gov() && $courselist) {
+        if (useNewUi() && $courselist) {
             $courselist = $this->withOneGovListData($courselist, $params[':id_user']);
         }
         switch ($filter_type) {
@@ -268,7 +268,7 @@ class ElearningLmsController extends LmsController
         }
 
         $recentlyViewedCourses = $this->getRecentlyViewedCourses();
-        if (is1Gov() && $recentlyViewedCourses) {
+        if (useNewUi() && $recentlyViewedCourses) {
             // 1Gov Recently Viewed cards show the course category as a chip
             require_once _lms_ . '/lib/lib.onegov_learner.php';
             $categories = OneGovLearner::categoryNames(array_column($recentlyViewedCourses, 'idCategory'));
@@ -486,7 +486,7 @@ class ElearningLmsController extends LmsController
                 ? $course_array['date_first_access']
                 : (!empty($course_array['date_inscr']) && $course_array['date_inscr'] !== '0000-00-00 00:00:00' ? $course_array['date_inscr'] : null);
             if (!empty($last_access) && strtotime($last_access) > 0) {
-                $course['last_viewed'] = Format::dateDistance($last_access) . ' ago';
+                $course['last_viewed'] = Format::dateDistance($last_access, true);
             } else {
                 $course['last_viewed'] = '';
             }

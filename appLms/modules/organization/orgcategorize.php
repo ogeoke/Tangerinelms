@@ -151,7 +151,7 @@ function organization_select_sco()
     $idItem = Tangerine365\lib\Get::req('idItem', DOTY_INT, 0);
     $scormorg_title = Tangerine365\lib\Get::req('scormorg_title', DOTY_STRING, '');
 
-    if (use1GovBranding()) {
+    if (useNewUi()) {
         // 1Gov: the Teacher Area's link does not send scormorg_title, which left the header empty: the package is
         // named from the course's own tree, in a bar with the way back
         if ($scormorg_title === '') {
@@ -175,7 +175,7 @@ function organization_select_sco()
     cout(Form::closeForm());
 
     $out = '<div class="align-right">';
-    $out .= '<a href="#" id="subcategorize_switch" class="ico-wt-sprite subs_del"><span>' .
+    $out .= '<a href="#" id="subcategorize_switch" class="ico-action subs_del"><i data-lucide="trash-2" aria-hidden="true"></i><span>' .
         Lang::t('_CATEGORIZE_WHOLE_OBJECT', 'kb') . '</span></a>';
     $out .= "</div>\n";
 
@@ -278,8 +278,8 @@ function getScoItemsTable($id_org, $scormorg_title, $idItem)
 				title="' . Lang::t('_CATEGORIZE', 'kb') . '" />';
             $line[] = '<a href="' . $row['url'] . '">' . $img . '</a>';
         } else {
-            $line[] = '<a class="ico-sprite fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
-				href="' . $row['url'] . '"><span>' .
+            $line[] = '<a class="ico-only fd_notice" title="' . Lang::t('_NOT_CATEGORIZED', 'kb') . '"
+				href="' . $row['url'] . '"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label">' .
                 Lang::t('_NOT_CATEGORIZED', 'kb') . '</span></a>';
         }
 

@@ -1,4 +1,4 @@
-<?php echo getContentHeader(Lang::t('_CONFIGURATION', 'configuration'), [['label' => Lang::t('_CONFIGURATION', 'configuration')]]); ?>
+<?php echo getContentHeader(Lang::t('_CONFIGURATION', 'configuration'), [['label' => 'System Configuration'], ['label' => Lang::t('_CONFIGURATION', 'configuration')]]); ?>
 <?php
 
 // Fallback to a human-readable label when a translation is missing.

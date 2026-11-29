@@ -359,30 +359,24 @@ class TenantHelper
 
     public static function getNextOrgCode(string $prefix = "TAN", int $length = 6)
     {
-        try {
+        $length = ($length > 0) ? $length : 6;
 
-            $query = 'SELECT MAX(path) FROM %adm_org_chart_tree';
-            $res = sql_query($query);
-            if ($res && sql_num_rows($res) > 0) {
-                [$path] = sql_fetch_row($res);
-
-                if (empty($path)) {
-                    $next_index = 1;
-                } else {
-                    $pathArray = explode('/', $path);
-                    $next_index = ((int)end($pathArray) + 1);
-                }
-            } else {
-                $next_index = 1;
-            }
-
-            $length = ($length > 0) ? $length : 6;
-            $nextID = str_pad((string)$next_index, $length, '0', STR_PAD_LEFT);
-
-            return $prefix . $nextID;
-        } catch (\Exception $e) {
-            return $prefix . str_pad("1", $length, '0', STR_PAD_LEFT);
+        // The tenant node goes under the root, so the next index follows the highest top-level node, compared as a
+        // number: MAX(path) compares text, and a nested path such as /root/00000019/00000001 sorts after
+        // /root/00000020 and gave an index already in use. Codes still taken are skipped, so two tenants never share one.
+        $next_index = 1;
+        $res = sql_query("SELECT path FROM %adm_org_chart_tree WHERE path LIKE '/root/%' AND path NOT LIKE '/root/%/%'");
+        while ($res && ([$path] = sql_fetch_row($res))) {
+            $next_index = max($next_index, (int) substr(strrchr((string) $path, '/'), 1) + 1);
         }
+
+        do {
+            $code = $prefix . str_pad((string) $next_index++, $length, '0', STR_PAD_LEFT);
+            $taken = sql_query("SELECT 1 FROM %adm_org_chart_tree WHERE code = '$code'"
+                . " UNION SELECT 1 FROM core_domain_configs WHERE orgCode = '$code'");
+        } while ($taken && sql_num_rows($taken) > 0);
+
+        return $code;
     }
 
     public static function createNode($orgName, $orgCode)

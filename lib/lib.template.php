@@ -393,15 +393,16 @@ function getTitleArea($text, $image = '', $alt_image = '', $ignore_glob = false)
   $last_key = array_key_last($text);
   $title = $text[$last_key] ?? '';
 
+  // a lone title has no trail; with a chain, the page itself is the last crumb (as getContentHeader shows it)
   $breadcrumbs = [];
   foreach ($text as $link => $label) {
-    if ($link === $last_key) {
-      continue;
-    }
     $breadcrumbs[] = [
       'label' => $label,
       'url' => is_int($link) ? null : $link
     ];
+  }
+  if (count($breadcrumbs) === 1) {
+    $breadcrumbs = [];
   }
 
   return getContentHeader($title, $breadcrumbs);
@@ -472,6 +473,14 @@ function getBackUi($link, $name, $type = 'link')
 
       break;
     default:
+      if (function_exists('useNewUi') && useNewUi()) {
+        // new UI: an outline button with an arrow, styled by 1gov-pages.css; the "<<" / ">>" in the old labels is dropped
+        $label = trim(preg_replace('/^(?:&lt;|&gt;|[<>«»]|\s)+/u', '', (string) $name));
+
+        return '<div class="container-back"><a class="og-back" href="' . $link . '"><i data-lucide="arrow-left" aria-hidden="true"></i>'
+          . ($label !== '' ? $label : $name) . '</a></div>' . "\n";
+      }
+
       return '<div class="container-back">' . "\n\t" . '<a href="' . $link . '" '
         . (Tangerine365\lib\Get::sett('use_accesskey') == 'on' ? 'accesskey="b">' . $name . ' (b)' : '>' . $name) . '</a>' . "\n"
         . '</div>' . "\n";
@@ -579,9 +588,9 @@ function getModifyUi(
     . '</p>'
     . '<p>';
   if ($command_is_link) {
-    $txt .= '<a class="ico-wt-sprite subs_confirm" href="' . $confirm_ref . '">'
+    $txt .= '<a class="ico-action subs_confirm" href="' . $confirm_ref . '"><i data-lucide="check" aria-hidden="true"></i>'
       . '<span>' . ($confirm_text == false ? Lang::t('_CONFIRM') : $confirm_text) . '</span></a>&nbsp;&nbsp;'
-      . '<a class="ico-wt-sprite subs_cancel" href="' . $undo_ref . '">'
+      . '<a class="ico-action subs_cancel" href="' . $undo_ref . '"><i data-lucide="rotate-ccw" aria-hidden="true"></i>'
       . '<span>' . ($undo_text == false ? Lang::t('_UNDO') : $undo_text) . '</span></a>';
   } else {
     $confirm_ref_id = str_replace(']', '', str_replace('[', '_', $confirm_ref));

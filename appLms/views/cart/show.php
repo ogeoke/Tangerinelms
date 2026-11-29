@@ -1,11 +1,11 @@
-<?php Tangerine365\lib\Get::title([Lang::t('_CART', 'cart')]); ?>
+<?php echo getContentHeader(Lang::t('_CART', 'cart'), [['label' => 'Courses'], ['label' => Lang::t('_CATALOGUE', 'catalogue'), 'url' => 'index.php?r=lms/catalog/show'], ['label' => Lang::t('_CART', 'cart')]]); ?>
 
 <div class="std_block">
 
 <?php
 
-$empty_cart = '<a class="ico-wt-sprite subs_cancel" href="javascript:;" onclick="emptyCart();"><span>' . Lang::t('_EMPTY_CART', 'cart') . '</span></a>';
-$del_sel = '<a class="ico-wt-sprite subs_del" href="javascript:;" onclick="delSelectedElement();"><span>' . Lang::t('_DEL_SELECTED_ELEMENT', 'cart') . '</span></a>';
+$empty_cart = '<a class="ico-action subs_cancel" href="javascript:;" onclick="emptyCart();"><i data-lucide="rotate-ccw" aria-hidden="true"></i><span>' . Lang::t('_EMPTY_CART', 'cart') . '</span></a>';
+$del_sel = '<a class="ico-action subs_del" href="javascript:;" onclick="delSelectedElement();"><i data-lucide="trash-2" aria-hidden="true"></i><span>' . Lang::t('_DEL_SELECTED_ELEMENT', 'cart') . '</span></a>';
 
 $rel_action = $empty_cart . ' ' . $del_sel;
 
@@ -38,7 +38,7 @@ $this->widget('table', [
 <div class="total_container">
 	<p class="total_price cart_right"><?php echo Lang::t('_TOTAL', 'cart'); ?> : <span id="price"><?php echo $total_price; ?></span> <?php echo Tangerine365\lib\Get::sett('currency_symbol') !== '' ? Tangerine365\lib\Get::sett('currency_symbol') : '&eur;'; ?></p>
 	<div class="nofloat"></div>
-	<a class="ico-wt-sprite subs_categorize cart_right" href="javascript:;" onclick="makeOrderPopup();"><span class="order_now"><?php echo Lang::t('_ORDER_NOW', 'cart'); ?></span></a>
+	<a class="ico-action subs_categorize cart_right" href="javascript:;" onclick="makeOrderPopup();"><i data-lucide="folder-tree" aria-hidden="true"></i><span class="order_now"><?php echo Lang::t('_ORDER_NOW', 'cart'); ?></span></a>
 </div>
 <div style="clear: both;"></div>
 
@@ -134,7 +134,7 @@ $this->widget('table', [
 	function makeOrderPopup()
 	{
 		var title = '<?php echo Lang::t('_PAYMENT_SELECT', 'cart'); ?>';
-		var body = '<?php	$body = '<a href="index.php?r=cart/makeOrder&amp;wire=1">' . Tangerine365\lib\Get::img('standard/wire_payment.png') . ' ' . Lang::t('_WIRE_PAYMENT', 'cart') . '</a>';
+		var body = '<?php	$body = '<a href="index.php?r=cart/makeOrder&amp;wire=1">' . Tangerine365\lib\Get::icon('banknote') . ' ' . Lang::t('_WIRE_PAYMENT', 'cart') . '</a>';
                             echo $body;
                     ?>';
 

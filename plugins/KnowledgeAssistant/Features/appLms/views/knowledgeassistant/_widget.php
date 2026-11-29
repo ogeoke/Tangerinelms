@@ -35,7 +35,7 @@ $kaWidgetEscape = static function ($value): string {
                 <button type="button" class="ka-widget__archive-view" data-status="archived"><i data-lucide="archive" aria-hidden="true"></i><span><?= $tr('Archived Chats') ?></span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
             </aside>
             <div class="ka-widget__sidebar-scrim" aria-hidden="true"></div>
-            <?php $kaChatTag = use1GovBranding() ? 'div' : 'main'; /* 1Gov: not <main>, the layout provides the page landmark */ ?><<?php echo $kaChatTag; ?> class="ka-widget__chat">
+            <?php $kaChatTag = useNewUi() ? 'div' : 'main'; /* 1Gov: not <main>, the layout provides the page landmark */ ?><<?php echo $kaChatTag; ?> class="ka-widget__chat">
                 <div class="ka-widget__chat-toolbar">
                     <button type="button" class="ka-widget__toolbar-new" aria-label="<?= $ta('Start a new chat') ?>"><i data-lucide="plus" aria-hidden="true"></i><span><?= $tr('New Chat') ?></span></button>
                 </div>

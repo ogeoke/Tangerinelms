@@ -232,6 +232,12 @@ a[href="#finish"] {
 }
 
 /* Modern database upgrade wizard */
+/* The page does not load the admin theme (style.css, html 14px), so the 10px root of tangerine.min.css shrank the
+   rem-sized text of the new UI to 7-9px. Same root as the admin pages; on 1Gov, html:has(> body.theme-1gov) (15px) wins. */
+html:has(.upgrade-shell) {
+    font-size: 14px;
+}
+
 .upgrade-shell {
     max-width: 1440px;
     margin: 24px auto 48px;

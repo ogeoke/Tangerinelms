@@ -4,13 +4,13 @@ var UserGapAnalisys = {
 
 	gotFormatter: function(elLiner, oRecord, oColumn, oData) {
 		elLiner.innerHTML = oRecord.getData("type") == 'flag'
-			? (oData > 0 ? '<span class="ico-sprite subs_actv"><span><?php echo Lang::t('_COMPETENCE_OBTAINED', 'competences'); ?></span></span>' : '')
+			? (oData > 0 ? '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label"><?php echo Lang::t('_COMPETENCE_OBTAINED', 'competences'); ?></span></span>' : '')
 			: oData;
 	},
 
 	reqFormatter: function(elLiner, oRecord, oColumn, oData) {
 		elLiner.innerHTML = oRecord.getData("type") == 'flag'
-			? '<span class="ico-sprite subs_actv"><span><?php echo Lang::t('_COMPETENCE_OBTAINED', 'competences'); ?></span></span>'
+			? '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label"><?php echo Lang::t('_COMPETENCE_OBTAINED', 'competences'); ?></span></span>'
 			: oData;
 	},
 
@@ -20,13 +20,13 @@ var UserGapAnalisys = {
 			return;
 		}
 		elLiner.innerHTML = oData <= 0
-			? '<b class="green">'+Math.abs(oData)+'</b>'//? '<span class="ico-sprite subs_actv"><span><?php ?></span></span>'
+			? '<b class="green">'+Math.abs(oData)+'</b>'//? '<span class="ico-only subs_actv"><i data-lucide="circle-check" aria-hidden="true"></i><span class="ico-label"><?php ?></span></span>'
 			: '<b class=red>- '+oData+'</b>';
 	},
 
 	expireFormatter: function(elLiner, oRecord, oColumn, oData) {
 		elLiner.innerHTML = (oRecord.getData("is_expired")
-			? '<span class="ico-sprite fd_notice"><span><?php ?></span></span>&nbsp;<b class="red">'+oData+'</b>'
+			? '<span class="ico-only fd_notice"><i data-lucide="triangle-alert" aria-hidden="true"></i><span class="ico-label"><?php ?></span></span>&nbsp;<b class="red">'+oData+'</b>'
 			: oData);
 	},
 
@@ -194,7 +194,7 @@ var UserGapAnalisys = {
         const options = {
             chart: {
                 type: 'bar',
-                height: Math.max(categories.length * 70, 200),
+                height: Math.max(categories.length * 60, 150),
                 stacked: true,
                 toolbar: { show: false },
                 animations: { enabled: true },
@@ -202,7 +202,7 @@ var UserGapAnalisys = {
             plotOptions: {
                 bar: {
                     horizontal: true,
-                    barHeight: categories.length <= 2 ? '55%' : '70%',
+                    barHeight: categories.length <= 2 ? '35%' : '70%',
                     borderRadius: 3,
                     distributed: false,
                     dataLabels: { position: 'center' }
@@ -230,7 +230,7 @@ var UserGapAnalisys = {
             },
             yaxis: {
                 labels: {
-                    style: { fontWeight: 600, fontSize: '13px' }
+                    style: { fontWeight: 600 }
                 }
             },
             tooltip: {
@@ -242,7 +242,7 @@ var UserGapAnalisys = {
             dataLabels: {
                 enabled: true,
                 formatter: val => val === 0 ? '' : Math.abs(val) + "%",
-                style: { fontSize: '12px', fontWeight: 600 }
+                style: { fontSize: '11px' }
             },
             grid: {
                 borderColor: '#eee',
@@ -277,7 +277,7 @@ YAHOO.util.Event.onDOMReady(function(e) {
 	<br />
 <?php
 
-$icon_history = '<span class="ico-sprite subs_elem"><span>' . Lang::t('_HISTORY', 'standard') . '</span></span>';
+$icon_history = '<span class="ico-only subs_elem"><i data-lucide="history" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_HISTORY', 'standard') . '</span></span>';
 //$icon_del = '<span class="ico-sprite subs_del"><span>'.Lang::t('_UNASSIGN', 'competences').'</span></span>';
 
 $columns = [];
@@ -288,17 +288,17 @@ $columns[] = ['key' => 'gap', 'label' => Lang::t('_GAP', 'fncroles'), 'sortable'
 $columns[] = ['key' => 'last_assign_date', 'label' => Lang::t('_DATE_OBTAINED', 'competences'), 'sortable' => true, 'className' => 'img-cell'];
 $columns[] = ['key' => 'date_expire', 'label' => Lang::t('_EXPIRATION_DATE', 'competences')/*, 'sortable' => true*/, 'formatter' => 'UserGapAnalisys.expireFormatter', 'className' => 'img-cell'];
 
-$rel_actions = '<a class="me-5" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
-    . 'href="javascript: UserGapAnalisys.exportCSV(this);">'
-    . '<i data-lucide="file-text" class="me-5"></i>' . Lang::t('_EXPORT_CSV', 'report') . '</a>'
-    . '<a class="me-5" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
-    . 'href="javascript: UserGapAnalisys.exportXLS(this);">'
-    . '<i data-lucide="file-spreadsheet" class="me-5"></i>' . Lang::t('_EXPORT_XLS', 'report') . '</a>'
+$rel_actions = '<a class="ico-action subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
+    . 'href="javascript: UserGapAnalisys.exportCSV(this);"><i data-lucide="file-text" aria-hidden="true"></i>'
+    . '<span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></a>'
+    . '<a class="ico-action subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
+    . 'href="javascript: UserGapAnalisys.exportXLS(this);"><i data-lucide="file-spreadsheet" aria-hidden="true"></i>'
+    . '<span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></a>'
 /*$rel_actions = '<a class="ico-wt-sprite subs_csv" title="'.Lang::t('_EXPORT_CSV', 'report').'" '
     .'href="index.php?r=adm/functionalroles/export_gap&id_fncrole='.(int)$id_fncrole.'&format=csv">'
     .'<span>'.Lang::t('_EXPORT_CSV', 'report').'</span></a>'
-    .'<a class="ico-wt-sprite subs_xls" title="'.Lang::t('_EXPORT_XLS', 'report').'" '
-    .'href="index.php?r=adm/functionalroles/export_gap&id_fncrole='.(int)$id_fncrole.'&format=xls">'
+    .'<a class="ico-action subs_xls" title="'.Lang::t('_EXPORT_XLS', 'report').'" '
+    .'href="index.php?r=adm/functionalroles/export_gap&id_fncrole='.(int)$id_fncrole.'&format=xls"><i data-lucide="file-spreadsheet" aria-hidden="true"></i>'
     .'<span>'.Lang::t('_EXPORT_XLS', 'report').'</span></a>'*/;
 
 $this->widget('table', [

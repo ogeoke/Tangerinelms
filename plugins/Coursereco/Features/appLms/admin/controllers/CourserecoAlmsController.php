@@ -345,12 +345,12 @@ class CourserecoAlmsController extends AlmsController
 
             require_once _adm_ . '/lib/lib.adminmanager.php';
 
-            foreach ($idst_admin as $id_user) {
+            foreach ($idst_admin as $id_admin) {
                 $adminManager = new AdminManager();
                 $acl_manager = &$acl_man;
 
                 // st = organization, get all orgs related to the user
-                $idst_associated = $adminManager->getAdminTree($id_user);
+                $idst_associated = $adminManager->getAdminTree($id_admin);
 
                 $array_user = $acl_manager->getAllUsersFromIdst($idst_associated);
 
@@ -363,7 +363,7 @@ class CourserecoAlmsController extends AlmsController
 
                 $query = 'SELECT COUNT(*)'
                     . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
-                    . " WHERE idst_user = '" . $id_user . "'"
+                    . " WHERE idst_user = '" . $id_admin . "'"
                     . " AND type_of_entry = 'course'"
                     . ' AND id_entry in (-1,0,' . $id_course . ')';
 
@@ -372,7 +372,7 @@ class CourserecoAlmsController extends AlmsController
 
                 $query = 'SELECT COUNT(*)'
                     . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
-                    . " WHERE idst_user = '" . $id_user . "'"
+                    . " WHERE idst_user = '" . $id_admin . "'"
                     . " AND type_of_entry = 'coursepath'"
                     . ' AND id_entry IN'
                     . ' ('
@@ -385,7 +385,7 @@ class CourserecoAlmsController extends AlmsController
 
                 $query = 'SELECT COUNT(*)'
                     . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
-                    . " WHERE idst_user = '" . $id_user . "'"
+                    . " WHERE idst_user = '" . $id_admin . "'"
                     . " AND type_of_entry = 'catalogue'"
                     . ' AND id_entry IN'
                     . ' ('
@@ -397,7 +397,7 @@ class CourserecoAlmsController extends AlmsController
                 list($control_catalogue) = sql_fetch_row(sql_query($query));
 
                 if ($control_user && ($control_course || $control_coursepath || $control_catalogue)) {
-                    $recipients[] = $id_user;
+                    $recipients[] = $id_admin;
                 }
             }
 

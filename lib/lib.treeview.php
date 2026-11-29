@@ -224,6 +224,12 @@ class TreeView
         return $this->lang->def('_CANCEL');
     }
 
+    /** Lucide icon used in place of the old PNG icons in the action and form rows. */
+    public function _getTreeIcon($name, $alt)
+    {
+        return '<i data-lucide="' . $name . '" class="TreeViewIcon" role="img" aria-label="' . $alt . '" title="' . $alt . '"></i>';
+    }
+
     public function _getCancelAlt()
     {
         return $this->lang->def('_CANCEL');
@@ -531,6 +537,22 @@ class TreeView
     }
 
     /**
+     * 1Gov: removes the folders the state lists but the query did not return (for example another tenant's),
+     * so that the state and the rows stay paired by position once a node is expanded.
+     */
+    public function _pruneTreeToRows(&$tree, $rows)
+    {
+        foreach (array_keys($tree) as $key) {
+            if (!isset($rows[$key])) {
+                unset($tree[$key]);
+            } elseif (is_array($tree[$key])) {
+                $this->_pruneTreeToRows($tree[$key], $rows);
+            }
+        }
+        reset($tree);
+    }
+
+    /**
      * Set treeview obj datas.
      *
      * retrieve data from array of elements
@@ -785,8 +807,18 @@ class TreeView
     public function load()
     {
         $isFirst = true;
-        $tree = $this->printState();
         $coll = $this->_retrieveData();
+        // the folders the query returned, by id
+        $rows = [];
+        if ($coll !== false) {
+            while ($row = $coll->getNext()) {
+                $rows[$row->id] = $row;
+            }
+        }
+        if (useNewUi() && is_array($this->posTree[0])) {
+            $this->_pruneTreeToRows($this->posTree[0], $rows);
+        }
+        $tree = $this->printState();
         $stack = [];
         $level = 0;
         $count = 0;
@@ -810,7 +842,17 @@ class TreeView
         ++$level;
 
         if ($coll !== false) {
-            while ($folder = $coll->getNext()) {
+            // rows are paired with the tree state by position, so in 1Gov they come in the state's order (posFlat)
+            $ordered = $rows;
+            if (useNewUi()) {
+                $ordered = [];
+                foreach ($this->posFlat as $id) {
+                    if (isset($rows[$id])) {
+                        $ordered[] = $rows[$id];
+                    }
+                }
+            }
+            foreach ($ordered as $folder) {
                 ++$count;
                 $key = key($stack[$level - 1]['childs']);
                 $val = current($stack[$level - 1]['childs']);
@@ -930,9 +972,13 @@ class TreeView
         for ($i = 0; $i <= $level; ++$i) {
             list($classImg, $imgFileName, $imgAlt) = $this->getImage($stack, $i, $level);
             if ($i != ($level - 1) || $stack[$level]['isLeaf']) {
-                $tree .= '<img src="' . getPathImage() . $imgFileName . '" '
+                if (strpos($imgFileName, 'lucide:') === 0) {
+                    $tree .= '<i data-lucide="' . substr($imgFileName, 7) . '" class="TreeViewIcon ' . $classImg . '" role="img" aria-label="' . $imgAlt . '" title="' . $imgAlt . '"></i>';
+                } else {
+                    $tree .= '<img src="' . getPathImage() . $imgFileName . '" '
                         . 'class="' . $classImg . '" alt="' . $imgAlt . '" '
                         . 'title="' . $imgAlt . '" />';
+                }
             } else {
                 $tree .= '<input type="submit" class="' . $classImg . '" value="'
                     . '" name="' . $id . '" id="seq_' . $stack[$level]['idSeq'] . 'img" />';
@@ -1087,22 +1133,22 @@ class TreeView
         // $tree = '<div class="TreeViewActionContainer">';
         $tree = '<td>';
         if ($this->canAdd()) {
-            $tree .= '<img src="' . $this->_getAddImage() . '" alt="' . $this->_getAddAlt() . '" /> '
+            $tree .= '' . $this->_getTreeIcon('folder-plus', $this->_getAddAlt()) . ' '
                 . '<input type="submit" class="TreeViewAction" value="' . $this->_getAddLabel() . '"'
                 . ' name="' . $this->_getAddUrl() . '" />';
         }
         if ($this->canRename()) {
-            $tree .= '<img src="' . $this->_getRenameImage() . '" alt="' . $this->_getRenameAlt() . '" /> '
+            $tree .= '' . $this->_getTreeIcon('pencil', $this->_getRenameAlt()) . ' '
                 . '<input type="submit" class="TreeViewAction" value="' . $this->_getRenameLabel() . '"'
                 . ' name="' . $this->_getRenameUrl() . '" />';
         }
         if ($this->canMove()) {
-            $tree .= '<img src="' . $this->_getMoveImage() . '" alt="' . $this->_getMoveAlt() . '" /> '
+            $tree .= '' . $this->_getTreeIcon('move', $this->_getMoveAlt()) . ' '
                 . '<input type="submit" class="TreeViewAction" value="' . $this->_getMoveLabel() . '"'
                 . ' name="' . $this->_getMoveUrl() . '" />';
         }
         if ($this->canDelete() && !Tangerine365\lib\Get::cfg('demo_mode')) {
-            $tree .= '<img src="' . $this->_getDeleteImage() . '" alt="' . $this->_getDeleteAlt() . '" /> '
+            $tree .= '' . $this->_getTreeIcon('trash-2', $this->_getDeleteAlt()) . ' '
                 . '<input type="submit" class="TreeViewAction" value="' . $this->_getDeleteLabel() . '"'
                 . ' name="' . $this->_getDeleteUrl() . '" />';
         }
@@ -1129,10 +1175,10 @@ class TreeView
         $tree .= '<label for="' . $this->_getFolderNameId() . '">' . $this->_getFolderNameLabel() . '</label>';
         $tree .= ' <input type="text" value="" name="' . $this->_getFolderNameId()
             . '" id="' . $this->_getFolderNameId() . '" />';
-        $tree .= ' <img src="' . $this->_getCreateImage() . '" alt="' . $this->_getCreateAlt() . '" /> '
+        $tree .= ' ' . $this->_getTreeIcon('check', $this->_getCreateAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $this->_getCreateLabel() . '"'
             . ' name="' . $this->_getCreateFolderId() . '" id="' . $this->_getCreateFolderId() . '" />';
-        $tree .= ' <img src="' . $this->_getCancelImage() . '" alt="' . $this->_getCancelAlt() . '" /> '
+        $tree .= ' ' . $this->_getTreeIcon('x', $this->_getCancelAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $this->_getCancelLabel() . '"'
             . ' name="' . $this->_getCancelId() . '" id="' . $this->_getCancelId() . '" />';
 
@@ -1147,10 +1193,10 @@ class TreeView
         $tree .= '<label for="' . $this->_getFolderNameId() . '">' . $this->_getFolderNameLabel() . '</label>';
         $tree .= ' <input type="text" value="' . $this->getFolderPrintName($folder) . '" name="' . $this->_getFolderNameId()
             . '" id="' . $this->_getFolderNameId() . '" />';
-        $tree .= ' <img src="' . $this->_getRenameImage() . '" alt="' . $this->_getRenameAlt() . '" /> '
+        $tree .= ' ' . $this->_getTreeIcon('pencil', $this->_getRenameAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $this->_getRenameLabel() . '"'
             . ' name="' . $this->_getRenameFolderId() . '" id="' . $this->_getRenameFolderId() . '" />';
-        $tree .= ' <img src="' . $this->_getCancelImage() . '" alt="' . $this->_getCancelAlt() . '" /> '
+        $tree .= ' ' . $this->_getTreeIcon('x', $this->_getCancelAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $this->_getCancelLabel() . '"'
             . ' name="' . $this->_getCancelId() . '" id="' . $this->_getCancelId() . '" />';
 
@@ -1170,10 +1216,10 @@ class TreeView
         $tree .= '<input type="hidden" value="' . $folderid . '" name="' . $this->_getFolderNameId() . '" />';
         $tree .= '<div>' . $this->_getMoveTargetLabel() . ' "' . $this->getFolderPrintName($folder) . '"</div>';
         $tree .= $this->load();
-        $tree .= ' <img src="' . $this->_getMoveImage() . '" alt="' . $this->_getMoveAlt() . '" /> '
+        $tree .= ' ' . $this->_getTreeIcon('move', $this->_getMoveAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $this->_getMoveLabel() . '"'
             . ' name="' . $this->_getMoveFolderId() . '" id="' . $this->_getMoveFolderId() . '" />';
-        $tree .= ' <img src="' . $this->_getCancelImage() . '" alt="' . $this->_getCancelAlt() . '" /> '
+        $tree .= ' ' . $this->_getTreeIcon('x', $this->_getCancelAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $this->_getCancelLabel() . '"'
             . ' name="' . $this->_getCancelId() . '" id="' . $this->_getCancelId() . '" />';
 
@@ -1186,10 +1232,10 @@ class TreeView
         $tdb = $this->tdb;
         $folder = $tdb->getFolderById($this->getSelectedFolderId());
         $tree .= $this->_getDeleteLabel() . ' ' . $this->getFolderPrintName($folder) . '?  ';
-        $tree .= ' <img src="' . $this->_getDeleteImage() . '" alt="' . $this->_getDeleteAlt() . '" /> '
+        $tree .= ' ' . $this->_getTreeIcon('trash-2', $this->_getDeleteAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $this->_getDeleteLabel() . '"'
             . ' name="' . $this->_getDeleteFolderId() . '" id="' . $this->_getDeleteFolderId() . '" />';
-        $tree .= ' <img src="' . $this->_getCancelImage() . '" alt="' . $this->_getCancelAlt() . '" /> '
+        $tree .= ' ' . $this->_getTreeIcon('x', $this->_getCancelAlt()) . ' '
             . '<input type="submit" class="TreeViewAction" value="' . $this->_getCancelLabel() . '"'
             . ' name="' . $this->_getCancelId() . '" id="' . $this->_getCancelId() . '" />';
 

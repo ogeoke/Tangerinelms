@@ -194,9 +194,6 @@ class CleanupHelper
              * ===================================================== */
             self::truncateIfExists("core_failed_emails");
 
-            // Proctoring
-            self::truncateIfExists("proctoring_violations");
-
             // TIGA (Gamification / Quizzes / Polls)
             self::truncateIfExists("learning_tiga_quiz");
             self::truncateIfExists("learning_tiga_quizquest");

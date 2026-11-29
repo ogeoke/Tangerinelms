@@ -18,7 +18,7 @@
     <link rel="stylesheet" type="text/css" href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getFileVersion('static/style_override.css') }}"/>
 
     {% if Layout_getClientStyle() is not empty %}
-        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}{{ Util_use1GovBranding() ? '.' ~ Template_getFileVersion('custom/1gov.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}.{{ Template_getFileVersion('custom/' ~ Layout_getClientName()|lower ~ '.css') }}">
     {% endif %}
 {% endblock %}
 
@@ -40,7 +40,6 @@ $(this).fadeOut(500);
 {% block layout_scripts %}
     <script src="{{ Get_relPath('base') }}/templates/modern/assets/js/vendors.min.js"></script>
     <script src="{{ Get_relPath('base') }}/templates/modern/assets/icons/feather-icons/feather.min.js"></script>
-    <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/moment/min/moment.min.js"></script>
     <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/fullcalendar/fullcalendar.js"></script>
 
     <!-- EduAdmin App -->

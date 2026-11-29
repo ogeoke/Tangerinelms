@@ -189,6 +189,9 @@ class CoursereportLms extends Model
 
         $report_man->updateTestReport($org_tests);
 
+        // the SCORM items of the course are kept in the grade book the same way, without anybody adding them by hand
+        (new CourseReportManager((int) $this->idCourse))->syncScormItems();
+
         $query_report = "SELECT id_report FROM %lms_coursereport WHERE id_course = '" . $this->idCourse . "'";
 
         if (!is_null($this->idReport)) {

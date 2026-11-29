@@ -34,7 +34,7 @@ class CoursestatsLmsController extends LmsController
         $can_view = checkPerm('view', true, 'coursestats');
         if (!$can_view) {
             http_response_code(403);
-            exit("You can't access");
+            accessDenied();
         }
         $this->permissions = [
             'view' => $can_view,
@@ -207,6 +207,12 @@ class CoursestatsLmsController extends LmsController
         $time = strtotime((string) $date);
 
         return $time ? date('j M Y H:i', $time) : (string) $date;
+    }
+
+    /** the kind of a learning object for people: the platform's own name of the type (scormorg => SCORM) */
+    public static function loTypeLabel($type): string
+    {
+        return (string) Lang::t('_LONAME_' . $type, 'storage', [], false, ucfirst((string) $type));
     }
 
     public function showTask()
@@ -396,6 +402,13 @@ class CoursestatsLmsController extends LmsController
                         }
                     } else {
                         $loCells[] = $this->_pill(Lang::t('_NOT_STARTED', 'standard'), 'muted');
+                    }
+                    if (useNewUi()) {
+                        // a coloured chip per status, as on the other stats pages (these cells are not edited inline)
+                        $state = (string) ($record->lo_status[$idOrg] ?? '');
+                        $tone = in_array($state, ['completed', 'passed'], true) ? 'success'
+                            : ($state === 'failed' ? 'danger' : ($state === '' || $state === 'not attempted' ? 'muted' : 'warning'));
+                        $row['lo_' . $idOrg] = '<span class="og-badge og-badge--' . $tone . '">' . $row['lo_' . $idOrg] . '</span>';
                     }
                 }
 

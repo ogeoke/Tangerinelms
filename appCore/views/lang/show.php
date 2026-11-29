@@ -1,12 +1,14 @@
-<?php Tangerine365\lib\Get::title(Lang::t('_LANGUAGE', 'admin_lang')); ?>
+<?php
+echo getContentHeader(Lang::t('_LANGUAGE', 'admin_lang'), [['label' => 'Settings'], ['label' => Lang::t('_LANGUAGE', 'admin_lang'), 'url' => 'index.php?r=adm/lang/show']]);
+?>
 
 <div class="lang-page lang-list">
 <div class="lang-card">
 <table class="table table-bordered display" style="width:100%" id="langlist"></table>
 </div>
 <div class="lang-actions">
-<a id="addlang_bottom" href="#" onclick="openAddFunc()" class="ico-wt-sprite subs_add" title="<?php echo Lang::t('_ADD', 'standard'); ?>"><span><?php echo Lang::t('_ADD', 'standard'); ?></span></a>
-<a href="index.php?r=adm/lang/import" class="ico-wt-sprite subs_import" title="<?php echo Lang::t('_IMPORT', 'standard'); ?>"><span><?php echo Lang::t('_IMPORT', 'standard'); ?></span></a>
+<a id="addlang_bottom" href="#" onclick="openAddFunc()" title="<?php echo Lang::t('_ADD', 'standard'); ?>"><i data-lucide="plus"></i><span><?php echo Lang::t('_ADD', 'standard'); ?></span></a>
+<a href="index.php?r=adm/lang/import" title="<?php echo Lang::t('_IMPORT', 'standard'); ?>"><i data-lucide="file-input"></i><span><?php echo Lang::t('_IMPORT', 'standard'); ?></span></a>
 </div>
 </div>
 
@@ -202,19 +204,17 @@
 
 		body.forEach(function(item, k) {
         link = '<a id="' + item.id + '" href="' + item.lang_translate +
-            '" class="ico-sprite subs_elem" title="<?php echo Lang::t('_TRANSLATELANG', 'admin_lang'); ?>"><span></span></a>'
+            '" class="lang-icon" title="<?php echo Lang::t('_TRANSLATELANG', 'admin_lang'); ?>"><i data-lucide="languages"></i></a>'
 			item.lang_translate = link;
         link = '<a id="' + item.id + '" href="' + item.lang_diff +
-            '" class="ico-sprite subs_diff" title="<?php echo Lang::t('_DIFF_LANG', 'admin_lang'); ?>"><span></span></a>'
+            '" class="lang-icon" title="<?php echo Lang::t('_DIFF_LANG', 'admin_lang'); ?>"><i data-lucide="git-compare"></i></a>'
 			item.lang_diff = link;
         link = '<a id="' + item.id + '" href="' + item.lang_export +
-            '" class="ico-sprite subs_download" title="<?php echo Lang::t('_EXPORT_XML', 'admin_lang'); ?>"><span></span></a>'
+            '" class="lang-icon" title="<?php echo Lang::t('_EXPORT_XML', 'admin_lang'); ?>"><i data-lucide="download"></i></a>'
 			item.lang_export = link;
-			link = '<a id="' + item.id + '" href="#" onclick="openModFunc(\'' + item.lang_code + '\')" class="ico-sprite subs_mod" title="<?php echo Lang::t('_MOD', 'admin_lang'); ?>"><span></span></a>'
-            '\')" class="ico-sprite subs_mod" title="<?php echo Lang::t('_MOD', 'admin_lang'); ?>"><span></span></a>'
+			link = '<a id="' + item.id + '" href="#" onclick="openModFunc(\'' + item.lang_code + '\')" class="lang-icon" title="<?php echo Lang::t('_MOD', 'admin_lang'); ?>"><i data-lucide="pencil"></i></a>'
 			item.lang_mod = link;
-			link = '<a id="' + item.id + '" href="#" onclick="delFunc(\'' + item.lang_code + '\')" class="ico-sprite subs_del" title="<?php echo Lang::t('_DEL', 'admin_lang'); ?>"><span></span></a>'
-            '\')" class="ico-sprite subs_del" title="<?php echo Lang::t('_DEL', 'admin_lang'); ?>"><span></span></a>'
+			link = '<a id="' + item.id + '" href="#" onclick="delFunc(\'' + item.lang_code + '\')" class="lang-icon lang-icon-del" title="<?php echo Lang::t('_DEL', 'admin_lang'); ?>"><i data-lucide="trash-2"></i></a>'
 			item.lang_del = link;
 
 			rows.push(Object.assign({}, item));

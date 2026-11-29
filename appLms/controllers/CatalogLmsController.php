@@ -116,7 +116,7 @@ class CatalogLmsController extends LmsController
         ]);
 
         // 1Gov catalogue tabs: course count on the active tab (same query as the paged list, unfiltered)
-        if (count($user_catalogue) > 1 && function_exists('is1Gov') && is1Gov()) {
+        if (count($user_catalogue) > 1 && useNewUi()) {
             $data['og_catalogue_total'] = $this->model->getCatalogCoursePage('', $starting_catalogue, 0, '', 1, 1)['total'];
         }
 
@@ -136,7 +136,7 @@ class CatalogLmsController extends LmsController
         // 1Gov: the catalogue asks for one page at a time (custom/1gov/js/1gov-catalog.js
         // sends `page`); everyone else, and any request without `page`, keeps the full list.
         $page = Tangerine365\lib\Get::req('page', DOTY_INT, 0);
-        if ($page > 0 && function_exists('is1Gov') && is1Gov()) {
+        if ($page > 0 && useNewUi()) {
             $result = $this->model->getCatalogCoursePage($typeCourse, $id_catalogue, $id_category, $filter_text, $page, self::ONEGOV_PAGE_SIZE);
 
             $data = array_merge($this->getBaseData(), [
@@ -477,12 +477,48 @@ class CatalogLmsController extends LmsController
         return $level;
     }
 
+    /**
+     * Whether a learner may enrol themselves in this course: it belongs to their tenant (or the main site) and the
+     * catalogue offers it for self-enrolment, the same rules the catalogue list and its buttons use. Courses for sale
+     * go through the cart, and courses only an admin can subscribe to are refused.
+     */
+    private function canSelfSubscribeToCourse(int $id_course): bool
+    {
+        if ($id_course <= 0 || !isTenantAccessible('%lms_course', 'idCourse', $id_course)) {
+            return false;
+        }
+
+        require_once _lms_ . '/lib/lib.course.php';
+        $today = date('Y-m-d');
+        $res = sql_query('SELECT 1 FROM %lms_course WHERE idCourse = ' . $id_course
+            . ' AND status NOT IN (' . CST_PREPARATION . ', ' . CST_CONCLUDED . ', ' . CST_CANCELLED . ')'
+            . ' AND selling = 0 AND subscribe_method IN (1, 2)'
+            . " AND (can_subscribe = 1 OR (can_subscribe = 2 AND (sub_end_date IS NULL OR sub_end_date >= '$today')"
+            . " AND (sub_start_date IS NULL OR sub_start_date <= '$today')))");
+
+        return $res && sql_num_rows($res) > 0;
+    }
+
+    private function refuseSubscription(): void
+    {
+        // plain text: UIFeedback::error() only queues a notification and returns '', and the catalogue shows this message
+        echo $this->json->encode([
+            'success' => false,
+            'message' => 'You cannot enrol yourself in this course. Enrolment may be closed, or only an administrator can enrol you.',
+        ]);
+        exit;
+    }
+
     public function subscribeToCourse()
     {
         $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
         $id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
         $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
         $overbooking = (Tangerine365\lib\Get::req('overbooking', DOTY_INT, 0) == 1);
+
+        if (!$this->canSelfSubscribeToCourse((int) $id_course)) {
+            $this->refuseSubscription();
+        }
 
         $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
@@ -558,12 +594,12 @@ class CatalogLmsController extends LmsController
 
             require_once _adm_ . '/lib/lib.adminmanager.php';
 
-            foreach ($idst_admin as $id_user) {
+            foreach ($idst_admin as $id_admin) {
                 $adminManager = new AdminManager();
                 $acl_manager = &$acl_man;
 
                 // st = organization, get all orgs related to the user
-                $idst_associated = $adminManager->getAdminTree($id_user);
+                $idst_associated = $adminManager->getAdminTree($id_admin);
 
                 $array_user = $acl_manager->getAllUsersFromIdst($idst_associated);
 
@@ -576,7 +612,7 @@ class CatalogLmsController extends LmsController
 
                 $query = 'SELECT COUNT(*)'
                     . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
-                    . " WHERE idst_user = '" . $id_user . "'"
+                    . " WHERE idst_user = '" . $id_admin . "'"
                     . " AND type_of_entry = 'course'"
                     . ' AND id_entry in (-1,0,' . $id_course . ')';
 
@@ -585,7 +621,7 @@ class CatalogLmsController extends LmsController
 
                 $query = 'SELECT COUNT(*)'
                     . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
-                    . " WHERE idst_user = '" . $id_user . "'"
+                    . " WHERE idst_user = '" . $id_admin . "'"
                     . " AND type_of_entry = 'coursepath'"
                     . ' AND id_entry IN'
                     . ' ('
@@ -598,7 +634,7 @@ class CatalogLmsController extends LmsController
 
                 $query = 'SELECT COUNT(*)'
                     . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
-                    . " WHERE idst_user = '" . $id_user . "'"
+                    . " WHERE idst_user = '" . $id_admin . "'"
                     . " AND type_of_entry = 'catalogue'"
                     . ' AND id_entry IN'
                     . ' ('
@@ -610,7 +646,7 @@ class CatalogLmsController extends LmsController
                 list($control_catalogue) = sql_fetch_row(sql_query($query));
 
                 if ($control_user && ($control_course || $control_coursepath || $control_catalogue)) {
-                    $recipients[] = $id_user;
+                    $recipients[] = $id_admin;
                 }
             }
 
@@ -710,6 +746,11 @@ class CatalogLmsController extends LmsController
         ORDER BY path_name ";
         list($path_name, $subscribe_method) = sql_fetch_row(sql_query($query_pathlist));
 
+        // only a curriculum of this tenant that the catalogue lets learners join (0 = admin only)
+        if ($path_name === null || (int) $subscribe_method === 0 || !isTenantAccessible('%lms_coursepath', 'id_path', $id_path)) {
+            $this->refuseSubscription();
+        }
+
         if ($subscribe_method == 1) {
             $waiting = 1;
         } else {
@@ -769,6 +810,10 @@ class CatalogLmsController extends LmsController
         $id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
         $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
 
+        if ($id_course <= 0 || !isTenantAccessible('%lms_course', 'idCourse', $id_course)) {
+            $this->refuseSubscription();
+        }
+
         $currentCart = $this->session->get('lms_cart');
         if ($id_edition != 0) {
             $currentCart[$id_course]['edition'][$id_edition] = $id_edition;
@@ -807,6 +852,7 @@ class CatalogLmsController extends LmsController
         require_once _base_ . '/lib/lib.download.php';
 
         $id = Tangerine365\lib\Get::gReq('course_id', DOTY_INT);
+        requireTenantAccess('%lms_course', 'idCourse', $id);
         $db = \Tangerine365\db\DbConn::getInstance();
 
         $qtxt = 'SELECT course_demo FROM %lms_course WHERE idCourse=' . $id;

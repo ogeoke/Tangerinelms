@@ -257,6 +257,10 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
                     'meeting_id' => $_POST['meeting_id'] ?? '',
                 ];
 
+                $existing = empty($meetingData['meeting_id']) ? null : $this->model->getMeetingByMeetingId($meetingData['meeting_id']);
+                if ($existing !== null && !$this->mayChange($existing)) {
+                    \Util::jump_to('index.php?modname=jitsimeet&op=show&res=upd_err');
+                }
                 $res = $this->model->saveMeeting($meetingData);
 
                 $redirectUrl = 'index.php?modname=jitsimeet&op=show&res=';
@@ -280,12 +284,20 @@ if (!class_exists('Plugin\Jitsimeet\jitsimeet')) {
             }
         }
 
+        /** Edit or delete an existing meeting: its managers, or a course moderator within the meeting's tenant. */
+        private function mayChange(array $meeting): bool
+        {
+            return $this->model->canManageMeeting($meeting)
+                || (checkPerm('mod', true) && $this->model->inMeetingTenant($meeting));
+        }
+
         private function delete_meeting(&$url)
         {
             $idMeeting = \Tangerine365\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
-            if (checkPerm('mod', true) & !empty($idMeeting)) {
-                $checkQuery = "DELETE FROM learning_jitsimeet WHERE meeting_id = '$idMeeting'";
+            $meeting = empty($idMeeting) ? null : $this->model->getMeetingByMeetingId($idMeeting);
+            if ($meeting !== null && $this->mayChange($meeting)) {
+                $checkQuery = "DELETE FROM learning_jitsimeet WHERE meeting_id = '" . sql_escape_string((string) $idMeeting) . "'";
                 $res = sql_query($checkQuery);
 
                 if ($res) {

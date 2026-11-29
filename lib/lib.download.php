@@ -186,6 +186,12 @@ function sendStrAsFile($string, $filename, $charset = false)
             $string = $meta . $string;
             $contentType = 'application/vnd.ms-excel';
             break;
+        case 'xlsx':
+            $contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+            break;
+        case 'pdf':
+            $contentType = 'application/pdf';
+            break;
         default:
             break;
     }

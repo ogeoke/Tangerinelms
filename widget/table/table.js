@@ -33,8 +33,8 @@ YAHOO.widget.DataTable.Formatter.dup = function(elLiner, oRecord, oColumn, oData
 YAHOO.widget.DataTable.Formatter.stdDialog = function(elLiner, oRecord, oColumn, oData) {
 	var key = oColumn.getKey();
 	var id = this.getTableEl().parentNode.id+'_frm_'+key+'_'+oRecord.getData("id");
-	var subClass = (this.stdDialogIcons && this.stdDialogIcons[key]) ? " "+this.stdDialogIcons[key] : "";
-	elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" class="ico-sprite'+subClass+'" title=""><span></span></a>';
+	var icon = (this.stdDialogIcons && this.stdDialogIcons[key]) ? '<i data-lucide="'+this.stdDialogIcons[key]+'" aria-hidden="true"></i>' : "";
+	elLiner.innerHTML = '<a id="'+id+'" href="'+oData+'" class="ico-only" title="">'+icon+'</a>';
 }
 
 //cell highlight

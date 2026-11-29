@@ -812,8 +812,9 @@ class CoursestatsLms extends Model
     private function timeToSec($time)
     {
         $seconds = 0;
-        [$time] = explode('.', $time); // Remove decimals
-        [$hour, $minute, $second] = explode(':', $time);
+        [$time] = explode('.', (string) $time); // Remove decimals
+        // "ss", "mm:ss" or "hh:mm:ss"
+        [$hour, $minute, $second] = array_pad(array_map('intval', explode(':', $time)), -3, 0);
         $seconds += $hour * 3600;
         $seconds += $minute * 60;
         $seconds += $second;

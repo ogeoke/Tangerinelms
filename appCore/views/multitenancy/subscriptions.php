@@ -1,300 +1,254 @@
-<div class="content-header">
-    <input type="hidden" id="subscription_authentic_request" value="<?php echo \Util::getSignature(); ?>" />
-</div>
-<div class="row">
-    <div class="col-12">
-        <div class="box">
-            <div class="box-header">
-                <div class="row align-items-center g-2">
-                    <div class="col">
-                        <h3 class="box-title border-0 primary-color fw-bold">Tenant Subscriptions</h3>
-                        <h6 class="box-subtitle text-muted">View and edit active tenant subscriptions.
-                        </h6>
-                    </div>
-                    <div class="col-auto">
-                        <button class="forma-button" data-bs-toggle="modal" data-bs-target="#addSubscriptionModal" title="Add New Subscription">
-                            <i data-lucide="plus"></i> Add Subscription
-                        </button>
-                    </div>
+<?php
+include_once __DIR__ . '/_ui.php';
+
+$e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+// the currency icon may be stored as an HTML entity: escape tags, keep entities
+$currencyIcon = htmlspecialchars((string) (($model->getPaymentSettings() ?: [])['currency_icon'] ?? ''), ENT_QUOTES, 'UTF-8', false);
+$money = static fn ($amount) => $currencyIcon . number_format((float) $amount, 2); // same output as $model->formatCurrency(), one settings query
+$fmtDate = static fn ($d) => !empty($d) ? date('M j, Y', strtotime($d)) : '';
+
+$subscriptions = $subscriptions ?? [];
+$statusCounts = array_count_values(array_map(static fn ($s) => (string) ($s['status'] ?? ''), $subscriptions));
+$stats = [
+    ['label' => 'Total subscriptions', 'value' => count($subscriptions), 'icon' => 'layers'],
+    ['label' => 'Active', 'value' => $statusCounts['active'] ?? 0, 'icon' => 'circle-check'],
+    ['label' => 'Pending', 'value' => $statusCounts['pending'] ?? 0, 'icon' => 'clock'],
+    ['label' => 'Suspended, canceled or expired', 'value' => ($statusCounts['suspended'] ?? 0) + ($statusCounts['canceled'] ?? 0) + ($statusCounts['expired'] ?? 0), 'icon' => 'circle-pause'],
+];
+$statusBadge = ['active' => 'mt-badge--success', 'pending' => 'mt-badge--warning', 'suspended' => 'mt-badge--danger', 'expired' => 'mt-badge--danger', 'canceled' => ''];
+?>
+<style>
+/* page-specific: modal + filter controls, scoped to this page */
+.mt-subs .mt-toolbar__filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.mt-subs .mt-toolbar__filters select.mt-input { width: auto; min-width: 10rem; }
+.mt-subs .mt-toolbar__count { width: 100%; margin: 0; color: var(--mt-muted-fg); font-size: var(--mt-xs); }
+.mt-subs .modal-content { border: 1px solid var(--mt-border); border-radius: var(--mt-radius-lg); background: var(--mt-card); color: var(--mt-fg); }
+.mt-subs .modal-header, .mt-subs .modal-footer { padding: 1rem 1.5rem; border-color: var(--mt-border); }
+.mt-subs .modal-body { padding: 1.25rem 1.5rem; }
+.mt-subs .modal-title { font-size: 1rem; font-weight: 600; }
+.mt-subs #subscriptionsNoMatch { margin: 1rem 1.5rem; }
+@media (max-width: 720px) { .mt-subs .mt-toolbar__filters, .mt-subs .mt-toolbar__filters select.mt-input { width: 100%; } }
+</style>
+
+<div class="mt mt-subs">
+    <input type="hidden" id="subscription_authentic_request" value="<?php echo $e(\Util::getSignature()); ?>" />
+
+    <?php echo getContentHeader('Tenant subscriptions', [['label' => 'Subscriptions'], ['label' => 'Tenant Subscriptions']], 'View and change the subscription each tenant is on.', [
+        ['label' => 'Add subscription', 'type' => 'button', 'class' => 'mt-btn mt-btn--primary', 'icon' => '<i data-lucide="plus" aria-hidden="true"></i>', 'attributes' => ['type' => 'button', 'data-bs-toggle' => 'modal', 'data-bs-target' => '#addSubscriptionModal']],
+    ]); ?>
+
+    <section class="mt-stats" aria-label="Subscription summary">
+        <?php foreach ($stats as $stat): ?>
+            <div class="mt-card mt-stat">
+                <span class="mt-stat__icon"><i data-lucide="<?php echo $e($stat['icon']); ?>" aria-hidden="true"></i></span>
+                <div>
+                    <div class="mt-stat__label"><?php echo $e($stat['label']); ?></div>
+                    <div class="mt-stat__value"><?php echo number_format((int) $stat['value']); ?></div>
                 </div>
             </div>
-            <div class="box-body">
-                <!-- Search and Filter Section -->
-                <div class="card mb-3" style="border: 1px solid #e0e0e0; background-color: #f9f9f9;">
-                    <div class="card-body p-3">
-                        <div class="row gy-3">
-                            <div class="col-md-4">
-                                <div class="input-group">
-                                    <span class="input-group-text"><i data-lucide="search"></i></span>
-                                    <input type="text" class="form-control" id="searchInput" placeholder="Search tenant or package...">
+        <?php endforeach; ?>
+    </section>
+
+    <section class="mt-card mt-card--flush" aria-label="Subscriptions">
+        <?php if (!empty($subscriptions)): ?>
+            <div class="mt-toolbar">
+                <div class="mt-search">
+                    <i data-lucide="search" aria-hidden="true"></i>
+                    <label for="searchInput" class="visually-hidden">Search tenant or package</label>
+                    <input type="search" class="mt-input" id="searchInput" placeholder="Search tenant or package...">
+                </div>
+                <div class="mt-toolbar__filters">
+                    <label for="statusFilter" class="visually-hidden">Status</label>
+                    <select class="mt-input" id="statusFilter">
+                        <option value="">All statuses</option>
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="suspended">Suspended</option>
+                        <option value="canceled">Canceled</option>
+                        <option value="expired">Expired</option>
+                    </select>
+                    <label for="billingCycleFilter" class="visually-hidden">Billing cycle</label>
+                    <select class="mt-input" id="billingCycleFilter">
+                        <option value="">All billing cycles</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                        <option value="annual">Annual</option>
+                    </select>
+                    <button type="button" class="mt-btn" id="clearFiltersBtn">
+                        <i data-lucide="x" aria-hidden="true"></i> Clear filters
+                    </button>
+                </div>
+                <p class="mt-toolbar__count" aria-live="polite">
+                    Showing <span id="filteredCount">0</span> of <span id="totalCount">0</span> subscriptions
+                </p>
+            </div>
+        <?php endif; ?>
+
+        <div class="mt-table-wrap">
+            <table class="mt-table" id="subscriptionsTable">
+                <thead>
+                <tr>
+                    <th scope="col">Tenant</th>
+                    <th scope="col">Package</th>
+                    <th scope="col">Billing cycle</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Start date</th>
+                    <th scope="col">End date</th>
+                    <th scope="col">Renewal date</th>
+                    <th scope="col" class="mt-num">Amount</th>
+                    <th scope="col" class="mt-col-actions"><span class="visually-hidden">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php if (!empty($subscriptions)): ?>
+                    <?php foreach ($subscriptions as $subscription):
+                        $status = (string) ($subscription['status'] ?? '');
+                        $cycle = (string) ($subscription['billing_cycle'] ?? '');
+                        $isTrial = !empty($subscription['is_trial']);
+                        $endDate = $fmtDate($subscription['end_date'] ?? null);
+                        $renewal = !empty($subscription['renewal_date']) ? ($subscription['renewal_date_formatted'] ?? '') : '';
+                        $search = mb_strtolower(($subscription['org_name'] ?? '') . ' ' . ($subscription['orgCode'] ?? '') . ' ' . ($subscription['package_name'] ?? ''));
+                        ?>
+                        <tr data-subscription-row data-search="<?php echo $e($search); ?>" data-status="<?php echo $e($status); ?>" data-cycle="<?php echo $e($cycle); ?>">
+                            <td>
+                                <div class="mt-strong"><?php echo $e($subscription['org_name'] ?? ''); ?></div>
+                                <?php if (!empty($subscription['orgCode'])): ?>
+                                    <div class="mt-muted"><?php echo $e($subscription['orgCode']); ?></div>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="mt-strong"><?php echo $e($subscription['package_name'] ?? ''); ?></div>
+                                <?php if ($isTrial): ?>
+                                    <span class="mt-badge mt-badge--info">Trial, <?php echo (int) ($subscription['trial_days_remaining'] ?? 0); ?> days left</span>
+                                <?php elseif (!empty($subscription['user_range'])): ?>
+                                    <div class="mt-muted"><?php echo $e($subscription['user_range']); ?> users</div>
+                                <?php endif; ?>
+                            </td>
+                            <td class="mt-nowrap">
+                                <?php echo $e(ucfirst($cycle)); ?>
+                                <?php if ($cycle === 'yearly'): ?>
+                                    <div class="mt-muted"><?php echo $e((float) ($subscription['package_annual_discount'] ?? 0)); ?>% discount</div>
+                                <?php endif; ?>
+                            </td>
+                            <td><span class="mt-badge <?php echo $statusBadge[$status] ?? ''; ?>"><?php echo $e(ucfirst($status)); ?></span></td>
+                            <td class="mt-nowrap"><?php echo $e($subscription['start_date_formatted'] ?? ''); ?></td>
+                            <td class="mt-nowrap"><?php echo $endDate !== '' ? $e($endDate) : '<span class="mt-muted">None</span>'; ?></td>
+                            <td class="mt-nowrap"><?php echo $renewal !== '' ? $e($renewal) : '<span class="mt-muted">None</span>'; ?></td>
+                            <td class="mt-num mt-nowrap"><?php echo $money($subscription['price_per_cycle'] ?? 0); ?></td>
+                            <td class="mt-col-actions">
+                                <div class="mt-actions">
+                                    <?php if ($status === 'active'): ?>
+                                        <button type="button" class="mt-icon-btn mt-icon-btn--danger js-sub-status"
+                                                data-subscription-id="<?php echo (int) $subscription['id']; ?>" data-status="suspended"
+                                                title="Suspend" aria-label="Suspend subscription for <?php echo $e($subscription['org_name'] ?? ''); ?>">
+                                            <i data-lucide="pause" aria-hidden="true"></i>
+                                        </button>
+                                    <?php elseif ($status === 'suspended'): ?>
+                                        <button type="button" class="mt-icon-btn js-sub-status"
+                                                data-subscription-id="<?php echo (int) $subscription['id']; ?>" data-status="active"
+                                                title="Reactivate" aria-label="Reactivate subscription for <?php echo $e($subscription['org_name'] ?? ''); ?>">
+                                            <i data-lucide="play" aria-hidden="true"></i>
+                                        </button>
+                                    <?php endif; ?>
                                 </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="9">
+                            <div class="mt-empty mt-empty--lg">
+                                <i data-lucide="package-open" aria-hidden="true"></i>
+                                <span>No subscriptions yet. Add one to put a tenant on a package.</span>
                             </div>
-                            <div class="col-md-3">
-                                <select class="form-select" id="statusFilter">
-                                    <option value="">All Statuses</option>
-                                    <option value="active">Active</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="suspended">Suspended</option>
-                                    <option value="canceled">Canceled</option>
-                                    <option value="expired">Expired</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <select class="form-select" id="billingCycleFilter">
-                                    <option value="">All Billing Cycles</option>
-                                    <option value="monthly">Monthly</option>
-                                    <option value="yearly">Yearly</option>
-                                    <option value="annual">Annual</option>
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <button type="button" class="forma-button forma-button-v1" id="clearFiltersBtn">
-                                    <i data-lucide="x"></i> Clear Filters
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-12">
-                                <small class="text-muted">
-                                    Showing <span id="filteredCount">0</span> of <span id="totalCount">0</span> subscriptions
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-striped m-0" id="subscriptionsTable">
-                    <thead>
-                    <tr style="background-color: #f0f0f0;">
-                        <th>Tenant</th>
-                        <th>Package</th>
-                        <th>Billing Cycle</th>
-                            <th>Start Date</th>
-                            <th>End Date</th>
-                            <th>Renewal Date</th>
-                        <th>Status</th>
-                            <th>Actions</th>
+                        </td>
                     </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        if (!empty($subscriptions)):
-                            foreach ($subscriptions as $subscription):
-                                $isTrial = !empty($subscription['is_trial']);
-                                $statusClass = [
-                                    'active' => 'success',
-                                    'pending' => 'warning',
-                                    'canceled' => 'secondary',
-                                    'expired' => 'danger',
-                                    'suspended' => 'danger'
-                                ][$subscription['status']] ?? 'secondary';
-                                ?>
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="ms-3">
-                                                <p class="fw-bold mb-0"><?php echo $subscription['org_name']; ?></p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold"><?php echo $subscription['package_name']; ?></span>
-                                        <?php if ($isTrial): ?>
-                                            <span class="badge bg-info ms-2">Trial (<?php echo (int)$subscription['trial_days_remaining']; ?> days left)</span>
-                                        <?php elseif ($subscription['min_users'] !== null && $subscription['max_users'] !== null): ?>
-                                            <span class="badge bg-secondary ms-2">
-                                                <?php echo (int)$subscription['min_users']; ?> - <?php echo (int)$subscription['max_users']; ?> users
-                                            </span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                    <span class="badge bg-<?php echo $subscription['billing_cycle'] == 'yearly' ? 'info' : 'primary'; ?>">
-                                        <?php echo ucfirst($subscription['billing_cycle']); ?>
-                                    </span>
-                                        <?php if ($subscription['billing_cycle'] == 'yearly'): ?>
-                                            <small class="text-muted d-block"><?php echo (float)$subscription['package_annual_discount']; ?>% discount</small>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td><?php echo $subscription['start_date_formatted']; ?></td>
-                                    <td>
-                                        <?php if (!empty($subscription['end_date'])): ?>
-                                            <?php echo date('M j, Y', strtotime($subscription['end_date'])); ?>
-                                        <?php else: ?>
-                                            <span class="text-muted">None</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td><?php echo $subscription['renewal_date_formatted']; ?></td>
-                                    <td>
-                                    <span class="badge bg-<?php echo $statusClass; ?>">
-                                        <?php echo ucfirst($subscription['status']); ?>
-                                    </span>
-                                    </td>
-                                    <td>
-                                        <div class="btn-group" role="group">
-                                            <?php if ($subscription['status'] == 'active'): ?>
-                                                <button class="btn btn-sm btn-warning"
-                                                        onclick="changeSubscriptionStatus(<?php echo (int)$subscription['id']; ?>, 'suspended')"
-                                                        title="Suspend">
-                                                    <i data-lucide="pause"></i>
-                                                </button>
-                                            <?php elseif ($subscription['status'] == 'suspended'): ?>
-                                                <button class="btn-sm forma-button"
-                                                        onclick="changeSubscriptionStatus(<?php echo (int)$subscription['id']; ?>, 'active')"
-                                                        title="Reactivate">
-                                                    <i data-lucide="play"></i>
-                                                </button>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php
-                            endforeach;
-                        else:
-                            ?>
-                            <tr>
-                                <td colspan="8" class="text-center py-4">
-                                    <div class="d-flex flex-column align-items-center">
-                                        <i data-lucide="package-open" class="lucide-5x text-muted mb-2"></i>
-                                        <p class="text-muted">No subscriptions found</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+                <?php endif; ?>
+                </tbody>
+            </table>
         </div>
+        <p class="mt-empty" id="subscriptionsNoMatch" hidden>No subscriptions match these filters.</p>
+    </section>
 
-
-    </div>
-
-</div>
-</div>
-<!-- Add Subscription Modal -->
-<div class="modal fade" id="addSubscriptionModal" tabindex="-1" aria-labelledby="addSubscriptionModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="addSubscriptionModalLabel">Add New Subscription</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form id="addSubscriptionForm" method="post">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group mb-3">
-                                <label for="tenantSelect" class="form-label">Tenant</label>
-                                <select class="form-select" id="tenantSelect" name="tenant_id" required>
-                                    <option value="">Select Tenant</option>
-                                    <?php
-                                    $tenants = $model->getAllTenants();
-                                    foreach ($tenants as $tenant) {
-                                        echo '<option value="' . $tenant['orgId'] . '">'
-                                            . $tenant['title'] . '</option>';
-                                    }
-                                    ?>
-                                </select>
-                            </div>
+    <!-- Add Subscription Modal -->
+    <div class="modal fade" id="addSubscriptionModal" tabindex="-1" aria-labelledby="addSubscriptionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="addSubscriptionModalLabel">Add subscription</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addSubscriptionForm" method="post" class="mt-form-grid">
+                        <div class="mt-field">
+                            <label for="tenantSelect">Tenant</label>
+                            <select class="mt-input" id="tenantSelect" name="tenant_id" required>
+                                <option value="">Select tenant</option>
+                                <?php foreach ($model->getAllTenants() as $tenant): ?>
+                                    <option value="<?php echo (int) $tenant['orgId']; ?>"><?php echo $e($tenant['title'] ?? ''); ?></option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group mb-3">
-                                <label for="packageSelect" class="form-label">Package</label>
-                                <select class="form-select" id="packageSelect" name="package_id" required>
-                                    <option value="">Select Package</option>
-                                    <?php
-                                    $packages = $model->getAllPackages();
-                                    foreach ($packages as $package) {
-                                        echo '<option value="' . $package['id'] . '">'
-                                            . htmlspecialchars($package['name']) . ' - '
-                                            . $model->formatCurrency($package['monthly_price']) . '</option>';
-                                    }
-                                    ?>
-                                </select>
-                            </div>
+                        <div class="mt-field">
+                            <label for="packageSelect">Package</label>
+                            <select class="mt-input" id="packageSelect" name="package_id" required>
+                                <option value="">Select package</option>
+                                <?php foreach ($model->getAllPackages() as $package): ?>
+                                    <option value="<?php echo (int) $package['id']; ?>"><?php echo $e($package['name'] ?? ''); ?> - <?php echo $money($package['monthly_price'] ?? 0); ?></option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group mb-3">
-                                <label for="billingCycle" class="form-label">Billing Cycle</label>
-                                <select class="form-select" id="billingCycle" name="billing_cycle" required>
-                                    <option value="monthly">Monthly</option>
-                                    <option value="yearly">Yearly (with discount)</option>
-                                </select>
-                            </div>
+                        <div class="mt-field">
+                            <label for="billingCycle">Billing cycle</label>
+                            <select class="mt-input" id="billingCycle" name="billing_cycle" required>
+                                <option value="monthly">Monthly</option>
+                                <option value="yearly">Yearly (with discount)</option>
+                            </select>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group mb-3">
-                                <label for="startDate" class="form-label">Start Date</label>
-                                <input type="date" class="form-control" id="startDate" name="start_date"
-                                       value="<?php echo date('Y-m-d'); ?>" required>
-                            </div>
+                        <div class="mt-field">
+                            <label for="startDate">Start date</label>
+                            <input type="date" class="mt-input" id="startDate" name="start_date" value="<?php echo date('Y-m-d'); ?>" required>
                         </div>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn-md forma-button" id="saveSubscriptionBtn">Save Subscription</button>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="mt-btn" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="mt-btn mt-btn--primary" id="saveSubscriptionBtn">Save Subscription</button>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Search and Filter Functionality
+    // Search and Filter Functionality (client-side, reads each row's data-* attributes)
     function applyFilters() {
-        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const searchInput = document.getElementById('searchInput');
+        if (!searchInput) return; // no subscriptions, no toolbar
+        const searchTerm = searchInput.value.toLowerCase().trim();
         const statusFilter = document.getElementById('statusFilter').value.toLowerCase();
         const billingCycleFilter = document.getElementById('billingCycleFilter').value.toLowerCase();
 
-        const tableBody = document.querySelector('#subscriptionsTable tbody');
-        const rows = tableBody.querySelectorAll('tr');
+        const rows = document.querySelectorAll('#subscriptionsTable tbody tr[data-subscription-row]');
         let visibleCount = 0;
 
         rows.forEach(row => {
-            // Skip the "no subscriptions" message row
-            if (row.querySelector('.d-flex.flex-column')) {
-                return;
-            }
-
-            // Extract row data
-            const tenantName = row.querySelector('td:nth-child(1)')?.textContent || '';
-            const packageName = row.querySelector('td:nth-child(2)')?.textContent || '';
-            const billingCycle = row.querySelector('td:nth-child(3)')?.textContent.toLowerCase() || '';
-            const status = row.querySelector('td:nth-child(7)')?.textContent.toLowerCase() || '';
-
-            // Apply search filter
-            const matchesSearch = !searchTerm ||
-                tenantName.toLowerCase().includes(searchTerm) ||
-                packageName.toLowerCase().includes(searchTerm);
-
-            // Apply status filter
-            const matchesStatus = !statusFilter || status.includes(statusFilter.trim());
-
-            // Apply billing cycle filter
-            const matchesBillingCycle = !billingCycleFilter ||
-                billingCycle.includes(billingCycleFilter.trim());
-
-            // Show or hide row
-            const isVisible = matchesSearch && matchesStatus && matchesBillingCycle;
+            const isVisible = (!searchTerm || row.dataset.search.includes(searchTerm)) &&
+                (!statusFilter || row.dataset.status === statusFilter) &&
+                (!billingCycleFilter || row.dataset.cycle === billingCycleFilter);
             row.style.display = isVisible ? '' : 'none';
-
-            if (isVisible) {
-                visibleCount++;
-            }
+            if (isVisible) visibleCount++;
         });
 
-        // Update counter
-        const totalCount = rows.length;
         document.getElementById('filteredCount').textContent = visibleCount;
-        document.getElementById('totalCount').textContent = totalCount;
+        document.getElementById('totalCount').textContent = rows.length;
+        document.getElementById('subscriptionsNoMatch').hidden = visibleCount > 0 || rows.length === 0;
     }
 
     function clearFilters() {
-        document.getElementById('searchInput').value = '';
+        const searchInput = document.getElementById('searchInput');
+        if (!searchInput) return;
+        searchInput.value = '';
         document.getElementById('statusFilter').value = '';
         document.getElementById('billingCycleFilter').value = '';
         applyFilters();
@@ -346,14 +300,20 @@
     }
 
     $(document).ready(function () {
+        if (window.lucide) window.lucide.createIcons();
+
         // Initialize filter counter
         applyFilters();
 
         // Add filter event listeners
-        document.getElementById('searchInput').addEventListener('keyup', applyFilters);
-        document.getElementById('statusFilter').addEventListener('change', applyFilters);
-        document.getElementById('billingCycleFilter').addEventListener('change', applyFilters);
-        document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
+        $('#searchInput').on('input', applyFilters);
+        $('#statusFilter, #billingCycleFilter').on('change', applyFilters);
+        $('#clearFiltersBtn').on('click', clearFilters);
+
+        // Suspend / reactivate buttons carry their id and target status as data attributes
+        $('#subscriptionsTable').on('click', '.js-sub-status', function () {
+            changeSubscriptionStatus(parseInt(this.dataset.subscriptionId, 10), this.dataset.status);
+        });
 
         $('#saveSubscriptionBtn').click(function () {
             const formData = $('#addSubscriptionForm').serialize() + '&authentic_request=' + encodeURIComponent($("#subscription_authentic_request").val());
@@ -364,7 +324,7 @@
                 data: formData,
                 dataType: 'json',
                 beforeSend: function () {
-                    $('#saveSubscriptionBtn').prop('disabled', true).html('<i data-lucide="loader-circle" class="lucide-spin"></i> Saving...');
+                    $('#saveSubscriptionBtn').prop('disabled', true).html('<i data-lucide="loader-circle" class="lucide-spin" aria-hidden="true"></i> Saving...');
                     if (window.lucide) window.lucide.createIcons({root: document.getElementById('saveSubscriptionBtn')});
                 },
                 success: function (response) {

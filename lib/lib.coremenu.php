@@ -70,9 +70,14 @@ SQL;
         $_menu = [];
         foreach ($menu as &$item) {
             if ((int)$item->idParent === $parent) {
-                // pages whose controllers refuse everyone else: Plugin Manager (God Admin), Privacy Policies and
+                // pages whose controllers refuse everyone else: Plugin Manager, Privacy Policies and
                 // I/O Task (base Super Administrator only, never tenant admins)
-                if ((($item->mvc_path ?? '') === 'adm/pluginmanager/show' && !isSuperAdmin())
+                // 1Gov: accounts come from 1Gov SSO, so incomplete profiles and service accounts are not managed here;
+                // learners never land on the Welcome page, and the Skills gap analytics page is not used
+                if (is1Gov() && in_array($item->mvc_path ?? '', ['adm/usermanagement/show_incompleteprofiles', 'adm/serviceaccount/show', 'adm/welcomepage/show', 'alms/analytics/skills'], true)) {
+                    continue;
+                }
+                if ((($item->mvc_path ?? '') === 'adm/pluginmanager/show' && !isBaseSuperAdmin())
                     || ((($item->mvc_path ?? '') === 'adm/privacypolicy/show' || ($item->module_name ?? '') === 'iotask') && !isBaseSuperAdmin())) {
                     continue;
                 }
@@ -136,11 +141,8 @@ SQL;
             ]
         ];
 
+        // Contests (tb_games) is no longer offered: no learner tab, no switch in User Area in LMS
         $dynamicTabs = [
-            'tb_games' => [
-                'name' => Lang::t('_CONTEST', 'middlearea'),
-                'image' => '<i data-lucide="gamepad-2"></i>'
-            ],
             'tb_kb' => [
                 'name' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
                 'image' => '<i data-lucide="library"></i>'

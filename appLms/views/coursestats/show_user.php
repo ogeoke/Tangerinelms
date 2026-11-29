@@ -9,7 +9,7 @@ $esc = function ($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
 ?>
-<?php if (use1GovBranding()) {
+<?php if (useNewUi()) {
     // 1Gov: header with the exports and the way back, the learner's course facts as tiles, the same grid below
     $og_name = trim($info->firstname . ' ' . $info->lastname) ?: $info->userid;
     echo getContentHeader('Learner progress', [], strip_tags((string) $og_name) . ' (' . strip_tags((string) $info->userid) . ') on each learning object of this course.', [

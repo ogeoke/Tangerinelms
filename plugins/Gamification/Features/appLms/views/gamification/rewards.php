@@ -29,9 +29,23 @@ $json = static fn(array $a): string => gmf_e(json_encode($a, JSON_UNESCAPED_UNIC
     <p class="gmf-rwl-summary__note">Spending points on rewards never lowers your level or leaderboard rank.<?= $summary['spent'] > 0 ? ' ' . number_format($summary['spent']) . ' ' . gmf_e($points) . ' already spent on fulfilled rewards.' : '' ?></p>
 </section>
 
-<section class="gmf-rwl-card" aria-labelledby="gmf-rwl-market">
+<?php
+// Rewards, My requests and Gifts from challenges as tabs (initTabs, gamification-core.js); the controller reopens the
+// page on My requests after a request was sent or cancelled
+$tabs = ['catalogue' => ['Rewards', count($rewards)], 'requests' => ['My requests', count($history)], 'gifts' => ['Gifts from challenges', count($gifts)]];
+$panel = static fn(string $key): string => 'role="tabpanel" id="gmf-rwl-panel-' . $key . '" aria-labelledby="gmf-rwl-tab-' . $key . '" data-gmf-tab-panel="rewards" data-gmf-panel="' . $key . '"' . ($key === $tab ? '' : ' hidden');
+?>
+<div class="gmf-filter-pills" role="tablist" aria-label="Rewards" data-gmf-tabs="rewards">
+    <?php foreach ($tabs as $key => [$label, $count]): $on = $key === $tab; ?>
+        <button type="button" role="tab" id="gmf-rwl-tab-<?= $key ?>" class="gmf-filter-pill<?= $on ? ' is-active' : '' ?>" aria-selected="<?= $on ? 'true' : 'false' ?>" aria-controls="gmf-rwl-panel-<?= $key ?>" tabindex="<?= $on ? '0' : '-1' ?>" data-gmf-tab="<?= $key ?>">
+            <?= gmf_e($label) ?> <span class="gmf-filter-pill__count"><?= (int)$count ?></span>
+        </button>
+    <?php endforeach; ?>
+</div>
+
+<section class="gmf-rwl-card" <?= $panel('catalogue') ?>>
     <div class="gmf-rwl-head">
-        <div><h2 id="gmf-rwl-market">Rewards you can redeem</h2><p>Use your points to get physical gifts, courses or other rewards.</p></div>
+        <div><p>Use your points to get physical gifts, courses or other rewards.</p></div>
         <div class="gmf-rwl-tools">
             <label class="gmf-search-field"><i data-lucide="search" aria-hidden="true"></i><input type="search" placeholder="Search rewards..." aria-label="Search rewards" autocomplete="off" data-gmf-rwl-search></label>
             <select aria-label="Filter by reward type" data-gmf-rwl-type><option value="">All types</option><?php foreach ($types as $k => $l): ?><option value="<?= gmf_e($k) ?>"><?= gmf_e($l) ?></option><?php endforeach; ?></select>
@@ -66,9 +80,9 @@ $json = static fn(array $a): string => gmf_e(json_encode($a, JSON_UNESCAPED_UNIC
     <?php endif; ?>
 </section>
 
-<section class="gmf-rwl-card" aria-labelledby="gmf-rwl-requests" data-gmf-rwl-table="requests">
+<section class="gmf-rwl-card" <?= $panel('requests') ?> data-gmf-rwl-table="requests">
     <div class="gmf-rwl-head">
-        <div><h2 id="gmf-rwl-requests">My requests</h2><p>Rewards you have redeemed with points.</p></div>
+        <div><p>Rewards you have redeemed with points.</p></div>
         <div class="gmf-rwl-tools"><select aria-label="Filter requests by status" data-gmf-rwl-status><option value="">All statuses</option><?php foreach (['pending', 'approved', 'ready_for_collection', 'fulfilled', 'rejected', 'cancelled'] as $s): ?><option value="<?= $s ?>"><?= gmf_e(\Plugin\Gamification\Services\RewardStatus::label($s)) ?></option><?php endforeach; ?></select></div>
     </div>
     <?php if (!$history): ?>
@@ -94,9 +108,9 @@ $json = static fn(array $a): string => gmf_e(json_encode($a, JSON_UNESCAPED_UNIC
     <?php endif; ?>
 </section>
 
-<section class="gmf-rwl-card" aria-labelledby="gmf-rwl-gifts" data-gmf-rwl-table="gifts">
+<section class="gmf-rwl-card" <?= $panel('gifts') ?> data-gmf-rwl-table="gifts">
     <div class="gmf-rwl-head">
-        <div><h2 id="gmf-rwl-gifts">Gifts from challenges</h2><p>Rewards you earned by completing challenges. These gifts didn't cost any points.</p></div>
+        <div><p>Rewards you earned by completing challenges. These gifts didn't cost any points.</p></div>
         <div class="gmf-rwl-tools"><select aria-label="Filter gifts by status" data-gmf-rwl-status><option value="">All statuses</option><?php foreach (['qualified', 'awaiting_stock', 'ready_for_collection', 'fulfilled', 'cancelled'] as $s): ?><option value="<?= $s ?>"><?= gmf_e(\Plugin\Gamification\Services\RewardStatus::label($s)) ?></option><?php endforeach; ?></select></div>
     </div>
     <?php if (!$gifts): ?>

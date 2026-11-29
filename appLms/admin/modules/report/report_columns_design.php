@@ -131,7 +131,8 @@ function report_columns_design($lang): string
 }
 .rc-search svg {
   position: absolute;
-  left: 12px;
+  right: 12px;
+  left: auto;
   top: 10px;
   width: 18px;
   height: 18px;
@@ -140,7 +141,7 @@ function report_columns_design($lang): string
 .rc-search input {
   width: 100%;
   height: 38px;
-  padding: 0 12px 0 38px;
+  padding: 0 38px 0 12px !important;
   border: 1px solid var(--rc-line);
   border-radius: 8px;
   background: #fff;

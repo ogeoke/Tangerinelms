@@ -7,6 +7,27 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-29 — Tenant isolation tests: two invented clients try to reach each other's data
+
+**What.** A test kit in `tests/tenant-isolation/`. It creates two invented clients (tenants) with the LMS's own code, then signs in as client A's admin and learner through the real web pages and tries to read or change client B's records by id. Each test first does the same action on A's own record (the control), so "blocked" means the client boundary held, not that the admin lacks the right. First results on the local site, with the code of today's master:
+- **Blocked (6):** listing another client's group members; a forged tenant cookie; suspending, and resetting the password of, another client's user (bulk actions); renaming and deleting another client's group. The central guard in `lib/lib.requesthandler.php` (`guardTenantIds`) refuses these. Several items of the October audit (A2, A3, A4) are therefore fixed for these actions.
+- **Unclear (5):** opening, copying and deleting another client's course, removing its learner, and a learner enrolling in it. The control failed: client A's admin could not do these on its own course either.
+- **Leak:** none found in what was tested.
+
+**Found, not fixed: limited admins cannot manage courses.** On the LMS admin pages (`appLms/index.php`, `appLms/ajax.adm_server.php`) the course screens' permission check (`CourseAlmsController` constructor, `checkPerm('add', true, 'course', 'lms')`) runs the LMS version of `checkPerm` (`appLms/lib/lib.permission.php`). It asks for the role `/lms/course/public/course/add` instead of `/lms/admin/course/add`. Only the top Super Administrator passes. A client's admin, who has the `/lms/admin/course/*` roles, gets "Permission denied" when copying or deleting a course, and is refused when removing a learner. This needs a check by the developer and a fix in its own branch; it blocks the five course tests.
+
+**Where.** `tests/tenant-isolation/` (`lib.php`, `setup.php`, `run.php`, `cleanup.php`, `README.md`, `.gitignore` for `out/`).
+
+**Database.** None in the code. Running the kit adds the two test clients and `cleanup.php` removes them. The runner clears the sign-in lock counter of 127.0.0.1 in `core_rate_limit`.
+
+**Audit log.** None added. The LMS's own events are written while the kit runs (tenant created and deleted, users suspended, passwords reset), all on the invented clients.
+
+**Texts.** None.
+
+**Go-live.** Nothing to deploy: these are tests. They run only against a local or test site, never live. While they run, the site's `.env` has `APP_INSTANCE=cloud`; the old value is put back at the end, also after a crash.
+
+**Tested.** Ran from a clean start three times (setup, run, cleanup): the same 6 blocked, 5 unclear, 0 leak. After cleanup no test client, user, group or course is left, and `.env` has its old value. **Not tested:** org chart nodes, dashboard layouts, reports, certificates, mail templates, messages, the REST API and SSO tokens, the scheduler URL, subdomain sign-in, plugins; SQL Server.
+
 ## 2026-11-29 — Announcements page opens again (learner side of a course)
 
 **What.** Announcements in a course gave a server error ("Call to a member function get() on null"). Our redesigned announcement list had lost its opening lines (session, texts, rights, page and paging). It was already broken before today's update. Found while checking the pages after the update.

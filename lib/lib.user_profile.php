@@ -446,6 +446,9 @@ class UserProfile
 
         break;
       case 'mod_password':
+        if (is1GovAccountLocked((int) $this->_id_user)) {
+          return getErrorUi('Your password is managed in Gov Workspace.');
+        }
         return $this->_up_viewer->getUserPwdModUi();
 
         break;
@@ -564,6 +567,9 @@ class UserProfile
         break;
         // save password -----------------------------------------
       case 'savepwd':
+        if (is1GovAccountLocked((int) $this->_id_user)) {
+          return getErrorUi('Your password is managed in Gov Workspace.');
+        }
         $re = $this->_up_viewer->checkUserPwd();
         if ($re !== true) {
           // some error in data filling --------------------
@@ -1614,7 +1620,8 @@ class UserProfileViewer
           </a>';
       }
   
-      if (!$this->_user_profile->godMode() && !isLdapUser($this->_user_profile->getIdUser())) {
+      if (!$this->_user_profile->godMode() && !isLdapUser($this->_user_profile->getIdUser())
+          && !is1GovAccountLocked((int) $this->_user_profile->getIdUser())) { // 1Gov accounts: password set in Gov Workspace
           $html .= '
           <a class="forma-button forma-button-v1 btn-sm"
               href="'.$this->_url_man->getUrl($this->_varname_action.'=mod_password').'">

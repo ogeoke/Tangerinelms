@@ -154,7 +154,7 @@ class OneGovProfile
         $actions = '';
         if ($d['edit']) {
             $actions .= '<a class="btn btn-primary btn-sm" href="' . self::e($this->url('mod_profile')) . '"><i data-lucide="pencil" aria-hidden="true"></i> Edit profile</a>';
-            if (!$v->_user_profile->godMode() && !isLdapUser($d['id'])) {
+            if (!$v->_user_profile->godMode() && !isLdapUser($d['id']) && !is1GovAccountLocked((int) $d['id'])) { // 1Gov accounts: password set in Gov Workspace
                 $actions .= '<a class="btn btn-default btn-sm" href="' . self::e($this->url('mod_password')) . '"><i data-lucide="key-round" aria-hidden="true"></i> Change password</a>';
             }
             if ($v->_user_profile->policyMode()) {

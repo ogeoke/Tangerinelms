@@ -28,11 +28,22 @@ class SystemAdmController extends AdmController
         $this->installModel = new InstallAdm($debug);
         $this->systemModel = new SystemAdm($lang);
 
+        // once installed, the wizard's actions (save config, run migrations, write the lock) are for upgrade admins only;
+        // this controller is reachable without a session, so the check cannot be left to each action
+        $action = strtolower((string) preg_replace('#^.*/#', '', (string) $this->request->query->get('r', '')));
+        if (\Tangerine365\lib\System\SystemManager::getInstance()->fileLockExistence()
+            && !in_array($action, ['error', 'show', 'checksystemstatus'], true) && !$this->isUpgradeAdmin()) {
+            if (defined('IS_AJAX')) {
+                http_response_code(403);
+                exit(json_encode(['success' => false, 'messages' => ['You are not allowed to perform this operation.'], 'type' => 'error']));
+            }
+            Util::jump_to('index.php?r=adm/system/error&code=403');
+        }
     }
 
     public function install()
     {
-        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn() || !isSpecialUser()) {
+        if (!$this->isUpgradeAdmin()) {
             Util::jump_to('index.php?r=adm/system/error&code=403');
         }
         $params = $this->installModel->getData($this->request);
@@ -116,9 +127,11 @@ class SystemAdmController extends AdmController
         exit;
     }
 
+    /** the platform's own admin accounts, or on 1Gov a designated Super Administrator working in Platform Administration */
     private function isUpgradeAdmin(): bool
     {
-        return \Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn() && isSpecialUser();
+        return \Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn()
+            && (isSpecialUser() || \Tangerine365\lib\OneGov\OneGovAuthService::isPlatformScope());
     }
 
     public function getErrorMessages()

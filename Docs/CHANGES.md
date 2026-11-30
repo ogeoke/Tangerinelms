@@ -7,6 +7,23 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-30 — Latest lms-prod / new-ui-qa merged: last 4 tenant leaks fixed, one scheduler cron
+
+**What.** Merged PRs 1173–1186 from `mssql/new-ui-qa` and `mssql/lms-prod`:
+- Messages: only the sender or a recipient can download an attachment or forward a message (`appCore/lib/lib.message.php`).
+- Client web addresses: a person can sign in and stay signed in only on their own client's address.
+- Scheduler: one cron runs every job in a run order set on the Scheduler page (drag to reorder); new Course Reminder and ECMS Sync tasks; the run is recorded correctly on SQL Server too.
+- API: CORS headers built from `API_CORS_ORIGINS` (any subdomain allowed), not from the request.
+- 1Gov changes (merged as they come, not checked).
+
+**Conflicts.** `scheduler/AbstractTask.php`: took lms-prod's version (same fix, written differently). `scheduler/Kernel.php`: took lms-prod's new order and kept our AI Maintenance and Talent Plan Summary tasks, placed after the reports and before the backup. Both also added to `SchedulerAdm::TASKS` (`appCore/models/SchedulerAdm.php`) so the Scheduler page shows their load and description.
+
+**Database.** Two new migrations, run locally: `Version20261130000001` (registers Course Reminder and ECMS Sync tasks), `Version20261130000002` (adds `run_order` to `core_scheduler_tasks` and fills it). Backup first: `C:\laragon\backups\tangerinelms-before-update-2026-11-30b.sql`. **Audit log.** None. **Texts.** None.
+
+**Go-live.** Run the migrations. Replace the separate crons of the Coursereminder plugin and `cron/cron.ecms_sync.php` with the one scheduler cron (developer's note in the PRs). Our two tasks have no run order yet, so they run last until someone sets the order on the Scheduler page.
+
+**Tested.** All changed PHP files pass `php -l`. The 39 tenant-separation tests, run twice: **28 blocked, 11 no access, 0 leaks** (MSG2, MSG3, SUB1, SUB2 now blocked). Test clients removed; `.env` unchanged. Signed in as administrator: the Scheduler page lists all 12 tasks with our two included. **Not tested:** a real scheduler run (it would send e-mails), the CORS change from a browser on another address. Two old rows ("Proctoring Retention Task", "Proctoring Summary Task", from the removed old Proctoring) still show on the Scheduler page locally.
+
 ## 2026-11-30 — Developer's tenant-separation fix merged (lms-prod / new-ui-qa PRs 1169, 1170)
 
 **What.** Merged the developer's fix for the leaks found by our tenant-separation tests: a client's admin can no longer make API sign-in links for another client's users, cannot rename, add or delete nodes of another client's organisation chart, and cannot open or delete another client's certificates.

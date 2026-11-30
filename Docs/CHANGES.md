@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-30 — Developer's tenant-separation fix merged (lms-prod / new-ui-qa PRs 1169, 1170)
+
+**What.** Merged the developer's fix for the leaks found by our tenant-separation tests: a client's admin can no longer make API sign-in links for another client's users, cannot rename, add or delete nodes of another client's organisation chart, and cannot open or delete another client's certificates.
+
+**Where.** `api/lib/api.user.php` (generate-sso), `lib/lib.requesthandler.php` (central guard now checks organisation-chart node ids), `appLms/admin/modules/certificate/certificate.php` (one tenant check for every certificate action). No conflicts.
+
+**Database.** None. **Audit log.** None. **Texts.** None.
+
+**Tested.** The three files pass `php -l`; the site loads. The 39 tenant-separation tests (branch `feature/multitenancy-hardening`, `tests/tenant-isolation`) were run again: 24 blocked, 11 no access, 0 unclear, **4 leaks left** (was 10). Now blocked: API1, O1, O2, O3, CERT1, CERT2. **Still leaking:** MSG2 (download another client's message attachment), MSG3 (copy another client's message text into a forward), SUB1 (sign in on another client's web address), SUB2 (one client's session works on another client's address). Test clients removed afterwards; `.env` unchanged.
+
 ## 2026-11-30 — Local copy and origin updated with the latest new-ui-qa and lms-prod
 
 **What.** Merged 4 new changes from `mssql/new-ui-qa` and `mssql/lms-prod` into master: a 1Gov API that lists staff course enrolments with progress and SLA for PMS (`api/lib/api.integration.php`, `api/routes.php`), search icons on the right of search boxes, the redesigned User area of the LMS (`appLms/admin/modules/middlearea/middlearea.php`), and full breadcrumbs on the view-rights pages.

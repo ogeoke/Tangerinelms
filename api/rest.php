@@ -163,18 +163,16 @@ if ($route !== null) {
 $allowedMethods = $route === null ? RestAPI::allowedMethods($_GET[_REST_PARAM_NAME], $routes) : [];
 
 // browser apps listed in API_CORS_ORIGINS (comma separated, e.g. the 1Gov PMS front end) may call the routes; their preflight ends here.
-// An entry ending in :* allows any port of that host (http://localhost:*)
-// The header is built from the configured entry (plus the port as a number), never echoed from the request.
+// An entry may use *. for any subdomain (https://*.example.com) and :* for any port (http://localhost:*).
+// The origin is echoed only when it matches an entry in full, so it can only hold host name characters.
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $corsOrigins = array_filter(array_map('trim', explode(',', (string) EnvUtil::getEnv('API_CORS_ORIGINS'))));
 $allowOrigin = null;
-if ($origin !== '') {
-    $exact = array_search($origin, $corsOrigins, true);
-    if ($exact !== false) {
-        $allowOrigin = $corsOrigins[$exact];
-    } elseif (preg_match('#:(\d{1,5})$#D', $origin, $port)) {
-        $anyPort = array_search(substr($origin, 0, -strlen($port[0])) . ':*', $corsOrigins, true);
-        $allowOrigin = $anyPort !== false ? substr($corsOrigins[$anyPort], 0, -1) . (int) $port[1] : null;
+foreach ($corsOrigins as $entry) {
+    $pattern = strtr(preg_quote($entry, '#'), ['\*\.' => '(?:[a-z0-9-]+\.)+', ':\*' => ':\d{1,5}']);
+    if ($origin !== '' && preg_match('#^' . $pattern . '$#Di', $origin)) {
+        $allowOrigin = $origin;
+        break;
     }
 }
 if (($route !== null || $allowedMethods) && $allowOrigin !== null) {

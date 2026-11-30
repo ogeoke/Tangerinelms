@@ -2153,6 +2153,15 @@ class User_API extends API
                 throw new \Exception('User not found');
             }
 
+            // a tenant's admin only gets links for its own tenant's users; the base site's admins for any user
+            $callerTenant = TenantContext::getTenantIdForUser((int)$id_user);
+            if ($callerTenant
+                && ((int)TenantContext::getTenantIdForUser((int)$user[ACL_INFO_IDST]) !== (int)$callerTenant
+                    || (!empty($tenant_id) && $tenant_id !== (int)$callerTenant))) {
+                http_response_code(403);
+                throw new \Exception('Forbidden: this user belongs to another organization.');
+            }
+
             $timestamp = time();
             $tokenHash = hash_hmac(
                 'sha256',

@@ -1487,3 +1487,26 @@ html[data-theme="dark"] body.og-ui .section-coourse__header-card,
 body.og-ui.dark-skin .section-coourse__header-card {
   background-color: transparent !important;
 }
+
+/* Search fields: the search icon sits at the right end of its box and the text stops before it.
+ * A "search box" is any label, div, span or form that holds a search icon directly and an input inside.
+ * Pages that place their own icon or padding with an ID or !important are fixed in their own stylesheet. */
+body.og-ui :is(label, div, span, form):has(> :is(i, svg):is([data-lucide="search"], .lucide-search)):has(input) {
+  position: relative;
+}
+body.og-ui :is(label, div, span, form):has(> :is(i, svg):is([data-lucide="search"], .lucide-search)):has(input) > :is(i, svg):is([data-lucide="search"], .lucide-search) {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  left: auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+body.og-ui :is(label, div, span, form):has(> :is(i, svg):is([data-lucide="search"], .lucide-search)):has(input) > input:is([type="search"], [type="text"], :not([type])) {
+  padding-left: 0.75rem !important;
+  padding-right: 2.25rem !important;
+}

@@ -141,11 +141,8 @@ SQL;
             ]
         ];
 
+        // Contests (tb_games) is no longer offered: no learner tab, no switch in User Area in LMS
         $dynamicTabs = [
-            'tb_games' => [
-                'name' => Lang::t('_CONTEST', 'middlearea'),
-                'image' => '<i data-lucide="gamepad-2"></i>'
-            ],
             'tb_kb' => [
                 'name' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
                 'image' => '<i data-lucide="library"></i>'

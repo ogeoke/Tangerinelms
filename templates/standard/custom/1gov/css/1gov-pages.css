@@ -6436,3 +6436,26 @@ body.og-ui .og-code-form__check code { padding: 0 .25rem; border-radius: .25rem;
 body.og-ui .og-code-form input[type="file"].form-control { height: auto; padding: .375rem; }
 /* the std_block of these pages is the page itself, not another white box around the card */
 body.og-ui .std_block.og-code { padding: 0; background: transparent; border: 0; box-shadow: none; }
+
+/* ===== User area in LMS (middlearea): menu, tab and block lists ===== */
+body.og-ui .std_block.og-middle { padding: 0; background: transparent; border: 0; box-shadow: none; }
+body.og-ui .og-middle__panel { padding: 0; overflow: hidden; }
+body.og-ui .og-middle__panel > .og-panel__head { margin: 0; padding: 1rem 1.125rem; border-bottom: 1px solid var(--og-border); }
+body.og-ui .og-middle__list { margin: 0; padding: 0; list-style: none; }
+body.og-ui .og-middle__row {
+  display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; padding: .375rem 1.125rem;
+  border-top: 1px solid var(--og-border); background: var(--og-card);
+}
+body.og-ui .og-middle__row:first-child { border-top: 0; }
+body.og-ui .og-middle__row:hover { background: var(--og-accent); }
+body.og-ui .og-middle__grip { display: inline-flex; color: var(--og-muted-foreground); cursor: grab; }
+body.og-ui .og-middle__grip svg { width: var(--og-icon); height: var(--og-icon); }
+body.og-ui .og-middle__name { flex: 1 1 auto; min-width: 0; font-size: var(--og-text-sm); font-weight: var(--og-weight-medium); color: var(--og-foreground); }
+body.og-ui .og-middle__acts { display: flex; flex: 0 0 auto; gap: .25rem; }
+body.og-ui .og-middle .og-middle__act {
+  display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+  border-radius: var(--og-radius); color: var(--og-muted-foreground) !important; text-decoration: none !important;
+}
+body.og-ui .og-middle a.og-middle__act:hover { background: var(--og-muted); color: var(--og-foreground) !important; }
+body.og-ui .og-middle .og-middle__act svg { width: var(--og-icon); height: var(--og-icon); }
+body.og-ui .og-middle .og-middle__act.is-set { color: var(--og-primary) !important; }

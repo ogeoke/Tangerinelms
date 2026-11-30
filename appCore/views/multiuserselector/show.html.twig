@@ -19,53 +19,267 @@
 .mus-info { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 14px 16px; border-radius: 8px; background: var(--mus-soft); font-size: 15px; }
 .mus-info .mus-i { flex: none; width: 24px; height: 24px; border: 2px solid var(--color-primary); border-radius: 50%; color: var(--color-primary); text-align: center; font: 700 14px/20px sans-serif; }
 
-.mus-pick { padding: 0; overflow: hidden; }
-.mus.is-everyone .mus-pick-body { opacity: .5; pointer-events: none; }
-.mus .tabs-wrapper { margin: 0 !important; }
-.mus .nav-pills { display: flex; gap: 6px; margin: 0; padding: 0 20px; list-style: none; border-bottom: 1px solid var(--mus-line); }
-.mus .nav-pills > li { margin: 0; float: none; }
-.mus .nav-pills > li > a { display: block; padding: 14px 16px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--mus-muted); font-size: 17px; text-decoration: none; }
-.mus .nav-pills > li > a em { font-style: normal; }
-.mus .nav-pills > li.active > a, .mus .nav-pills > li > a.active, .mus .nav-pills > li.active > a:focus, .mus .nav-pills > li > a.nav-link.active { border-bottom-color: var(--color-primary) !important; background: transparent !important; color: var(--color-primary) !important; font-weight: 600; }
-.mus .nav-pills > li > a:hover { background: var(--mus-soft); color: #1f2a24; }
-.mus .tab-content { padding: 4px 20px 6px; box-shadow: none; background: transparent; }
-.mus .tab-content.app-card_shadow { box-shadow: none; }
-.mus-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
-.mus-bar-end { flex-wrap: wrap; justify-content: space-between; margin: 0 0 8px; }
-.mus-search { position: relative; flex: 1 1 auto; margin: 0; }
-.mus-search i, .mus-search svg { position: absolute; left: 14px; top: 11px; width: 20px; height: 20px; color: var(--mus-muted); }
-.mus-search input { width: 100%; height: 42px; padding: 0 14px 0 44px; border: 1px solid var(--mus-line); border-radius: 8px; background: #fff; font-size: 16px; color: #1f2a24; }
-.mus .mus-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border: 1px solid var(--mus-line); border-radius: 8px; background: #fff; color: #1f2a24; font-size: 15px; cursor: pointer; }
-.mus .mus-btn:hover { background: var(--mus-soft); }
-.mus .mus-btn:disabled, .mus .mus-btn.disabled { background: var(--mus-soft); color: var(--mus-muted); cursor: default; opacity: .8; }
-.mus .mus-btn-sm { height: 38px; }
-.mus .mus-select-btns { display: flex; gap: 10px; }
-.mus .mus-length { display: inline-flex; align-items: center; gap: 10px; color: var(--mus-muted); font-size: 15px; }
-.mus .mus-length select { height: 38px; padding: 0 12px; border: 1px solid var(--mus-line); border-radius: 8px; background: #fff; color: #1f2a24; font-size: 15px; }
-.mus .dataTables_wrapper .top { display: none; }
-.mus .dataTables_wrapper .dataTables_length label { display: inline-flex; align-items: center; gap: 10px; margin: 0; }
-.mus .dataTables_wrapper .bottom { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; color: var(--mus-muted); font-size: 15px; }
-.mus .dataTables_wrapper .dataTables_info { padding: 0; color: var(--mus-muted); }
-.mus table.multiuserselector { border-collapse: collapse !important; border: 1px solid var(--mus-line); border-radius: 8px; overflow: hidden; }
-.mus table.multiuserselector thead th { padding: 12px 14px; border: 0; border-bottom: 1px solid var(--mus-line); background: var(--mus-soft); color: #1f2a24; font-size: 15px; font-weight: 600; text-align: left; vertical-align: top; }
-.mus table.multiuserselector tbody td { padding: 10px 14px; border: 0; border-bottom: 1px solid var(--mus-line); background: #fff; color: #1f2a24; font-size: 15px; vertical-align: middle; }
-.mus table.multiuserselector tbody tr:hover td { background: color-mix(in srgb, var(--color-primary) 4%, #ffffff); }
-.mus table.multiuserselector tbody tr.selected td { background: var(--mus-soft); }
-.mus table.multiuserselector td small { display: block; color: var(--mus-muted); font-size: 13px; }
-.mus table.multiuserselector .mus-hide { display: none; }
-.mus table.multiuserselector input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--color-primary); }
-.mus table.multiuserselector thead input.searchbar { margin-top: 6px; width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--mus-line); border-radius: 6px; font-weight: 400; }
-.mus-pick .dataTables_scrollBody { border: 0 !important; }
-.mus .dataTables_scrollBody thead th, .mus .dataTables_scrollBody thead td { height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: 0 !important; line-height: 0 !important; overflow: hidden; }
-.mus .dataTables_scrollBody thead .searchbar, .mus .dataTables_scrollBody thead input { display: none !important; }
-.mus table.multiuserselector tbody tr:nth-child(odd) td, .mus table.multiuserselector tbody tr:nth-child(even) td { background: #fff; }
-.mus table.multiuserselector tbody tr:hover td { background: color-mix(in srgb, var(--color-primary) 4%, #ffffff); }
-.mus table.multiuserselector tbody tr.selected td { background: var(--mus-soft); }
-.mus table.multiuserselector thead th.select-checkbox, .mus table.multiuserselector tbody td.select-checkbox { width: 44px; text-align: center; }
-.mus table.multiuserselector thead input[type=checkbox], .mus table.multiuserselector tbody input[type=checkbox] { appearance: auto; opacity: 1; position: static; margin: 0; }
-.mus .dataTables_wrapper .paginate_button { border-radius: 6px; }
-.mus table.multiuserselector th.select-checkbox:before, .mus table.multiuserselector td.select-checkbox:before { border: 1px solid #98a2b3 !important; background: #fff !important; border-radius: 3px; }
-.mus table.multiuserselector tr.selected td.select-checkbox:after, .mus table.multiuserselector th.select-checkbox.selected:after { color: var(--color-primary) !important; }
+.mus-pick {
+  padding: 0;
+  overflow: hidden;
+}
+.mus.is-everyone .mus-pick-body {
+  opacity: .5;
+  pointer-events: none;
+}
+/* the report builder: with everyone included there is nothing to pick, so the list goes */
+.mus.mus-report.is-everyone .mus-pick {
+  display: none;
+}
+.mus .tabs-wrapper {
+  margin: 0 !important;
+}
+.mus .nav-pills {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0 20px;
+  list-style: none;
+  border-bottom: 1px solid var(--mus-line);
+}
+.mus .nav-pills > li {
+  margin: 0;
+  float: none;
+}
+.mus .nav-pills > li > a {
+  display: block;
+  padding: 14px 16px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mus-muted);
+  font-size: 17px;
+  text-decoration: none;
+}
+.mus .nav-pills > li > a em {
+  font-style: normal;
+}
+.mus .nav-pills > li.active > a, .mus .nav-pills > li > a.active, .mus .nav-pills > li.active > a:focus, .mus .nav-pills > li > a.nav-link.active {
+  border-bottom-color: var(--color-primary) !important;
+  background: transparent !important;
+  color: var(--color-primary) !important;
+  font-weight: 600;
+}
+.mus .nav-pills > li > a:hover {
+  background: var(--mus-soft);
+  color: #1f2a24;
+}
+.mus .tab-content {
+  padding: 4px 20px 6px;
+  box-shadow: none;
+  background: transparent;
+}
+.mus .tab-content.app-card_shadow {
+  box-shadow: none;
+}
+.mus-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.mus-bar-end {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0 0 8px;
+}
+.mus-search {
+  position: relative;
+  flex: 1 1 auto;
+  margin: 0;
+}
+.mus-search i, .mus-search svg {
+  position: absolute;
+  right: 14px;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  color: var(--mus-muted);
+}
+.mus-search input {
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 0 44px 0 14px !important;
+  border: 1px solid var(--mus-line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 16px;
+  color: #1f2a24;
+}
+.mus .mus-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--mus-line);
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2a24;
+  font-size: 15px;
+  cursor: pointer;
+}
+.mus .mus-btn:hover {
+  background: var(--mus-soft);
+}
+.mus .mus-btn:disabled, .mus .mus-btn.disabled {
+  background: var(--mus-soft);
+  color: var(--mus-muted);
+  cursor: default;
+  opacity: .8;
+}
+.mus .mus-btn-sm {
+  height: 38px;
+}
+.mus .mus-select-btns {
+  display: flex;
+  gap: 10px;
+}
+.mus .mus-length {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mus-muted);
+  font-size: 15px;
+}
+.mus .mus-length select {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--mus-line);
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2a24;
+  font-size: 15px;
+}
+.mus .dataTables_wrapper .top {
+  display: none;
+}
+.mus .dataTables_wrapper .dataTables_length label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.mus .dataTables_wrapper .bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0 6px;
+  color: var(--mus-muted);
+  font-size: 15px;
+}
+.mus .dataTables_wrapper .dataTables_info {
+  padding: 0;
+  color: var(--mus-muted);
+}
+.mus table.multiuserselector {
+  border-collapse: collapse !important;
+  border: 1px solid var(--mus-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.mus table.multiuserselector thead th {
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--mus-line);
+  background: var(--mus-soft);
+  color: #1f2a24;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  vertical-align: top;
+}
+.mus table.multiuserselector tbody td {
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--mus-line);
+  background: #fff;
+  color: #1f2a24;
+  font-size: 15px;
+  vertical-align: middle;
+}
+.mus table.multiuserselector tbody tr:hover td {
+  background: color-mix(in srgb, var(--color-primary) 4%, #ffffff);
+}
+.mus table.multiuserselector tbody tr.selected td {
+  background: var(--mus-soft);
+}
+.mus table.multiuserselector td small {
+  display: block;
+  color: var(--mus-muted);
+  font-size: 13px;
+}
+.mus table.multiuserselector .mus-hide {
+  display: none;
+}
+.mus table.multiuserselector input[type=checkbox] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+.mus table.multiuserselector thead input.searchbar {
+  margin-top: 6px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--mus-line);
+  border-radius: 6px;
+  font-weight: 400;
+}
+.mus-pick .dataTables_scrollBody {
+  border: 0 !important;
+}
+.mus .dataTables_scrollBody thead th, .mus .dataTables_scrollBody thead td {
+  height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border: 0 !important;
+  line-height: 0 !important;
+  overflow: hidden;
+}
+.mus .dataTables_scrollBody thead .searchbar, .mus .dataTables_scrollBody thead input {
+  display: none !important;
+}
+.mus table.multiuserselector tbody tr:nth-child(odd) td, .mus table.multiuserselector tbody tr:nth-child(even) td {
+  background: #fff;
+}
+.mus table.multiuserselector tbody tr:hover td {
+  background: color-mix(in srgb, var(--color-primary) 4%, #ffffff);
+}
+.mus table.multiuserselector tbody tr.selected td {
+  background: var(--mus-soft);
+}
+.mus table.multiuserselector thead th.select-checkbox, .mus table.multiuserselector tbody td.select-checkbox {
+  width: 44px;
+  text-align: center;
+}
+.mus table.multiuserselector thead input[type=checkbox], .mus table.multiuserselector tbody input[type=checkbox] {
+  appearance: auto;
+  opacity: 1;
+  position: static;
+  margin: 0;
+}
+.mus .dataTables_wrapper .paginate_button {
+  border-radius: 6px;
+}
+.mus table.multiuserselector th.select-checkbox:before, .mus table.multiuserselector td.select-checkbox:before {
+  border: 1px solid #98a2b3 !important;
+  background: #fff !important;
+  border-radius: 3px;
+}
+.mus table.multiuserselector tr.selected td.select-checkbox:after, .mus table.multiuserselector th.select-checkbox.selected:after {
+  color: var(--color-primary) !important;
+}
 
 .mus-footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border: 1px solid var(--mus-line); border-radius: 12px; background: #fff; }
 .mus-footer .forma-button { margin: 0; height: 42px; }

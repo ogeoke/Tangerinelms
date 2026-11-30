@@ -24,8 +24,8 @@
 .er-add:hover { background: var(--er-soft); }
 .er-pick { max-width: 720px; }
 .er-search { position: relative; }
-.er-search svg { position: absolute; left: 12px; top: 50%; margin-top: -9px; width: 18px; height: 18px; color: var(--theme-text-muted, #6b7280); pointer-events: none; }
-.er-search input[type=search] { width: 100%; box-sizing: border-box; height: 42px; padding: 6px 12px 6px 40px; font-size: 14px; border: 1px solid var(--theme-border, #d0d5dd); border-radius: 8px; background: var(--theme-surface, #fff); outline: 0; box-shadow: none; }
+.er-search svg { position: absolute; right: 12px; left: auto; top: 50%; margin-top: -9px; width: 18px; height: 18px; color: var(--theme-text-muted, #6b7280); pointer-events: none; }
+.er-search input[type=search] { width: 100%; box-sizing: border-box; height: 42px; padding: 6px 40px 6px 12px !important; font-size: 14px; border: 1px solid var(--theme-border, #d0d5dd); border-radius: 8px; background: var(--theme-surface, #fff); outline: 0; box-shadow: none; }
 .er-search input[type=search]:focus { border-color: var(--er-g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--er-g) 18%, transparent); }
 .er-list { max-height: 220px; overflow: auto; border: 1px solid var(--er-line); border-radius: 8px; margin: 8px 0; }
 .er-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--er-line); font-size: 13px; cursor: pointer; margin: 0; font-weight: 400; }

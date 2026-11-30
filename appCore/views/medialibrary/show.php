@@ -112,7 +112,8 @@ echo getContentHeader(
     #medialibrary .ml-search svg {
         color: var(--ml-muted);
         height: 16px;
-        left: 12px;
+        left: auto;
+        right: 12px;
         pointer-events: none;
         position: absolute;
         top: 50%;

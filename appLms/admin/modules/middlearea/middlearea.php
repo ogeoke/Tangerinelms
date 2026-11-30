@@ -14,6 +14,37 @@
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
+/** A row of the menu, tab or block list. $id is null for blocks, which have no sort order. $grip adds the drag handle. */
+function middleAreaRow($id, $name, $badge, $actions, $grip = false)
+{
+    return '<li' . ($id !== null ? ' id="' . $id . '"' : '') . ' class="og-middle__row">'
+        . ($grip ? '<span class="og-middle__grip" aria-hidden="true"><i data-lucide="grip-vertical"></i></span>' : '')
+        . '<span class="og-middle__name">' . $name . '</span>'
+        . $badge
+        . '<span class="og-middle__acts">' . $actions . '</span>'
+        . '</li>';
+}
+
+function middleAreaBadge($text, $tone)
+{
+    return '<span class="og-badge og-badge--' . $tone . '">' . $text . '</span>';
+}
+
+/** Icon button of a row. The label is the tooltip and the screen reader text. */
+function middleAreaAction($href, $icon, $label, $class = '')
+{
+    return '<a class="og-middle__act' . ($class ? ' ' . $class : '') . '" href="' . $href . '" title="' . $label . '">'
+        . '<i data-lucide="' . $icon . '" aria-hidden="true"></i><span class="sr-only">' . $label . '</span></a>';
+}
+
+/** Show or hide button of a menu item, tab or block. */
+function middleAreaToggle($href, $is_active)
+{
+    return $is_active
+        ? middleAreaAction($href, 'eye-off', 'Hide')
+        : middleAreaAction($href, 'eye', 'Show');
+}
+
 function view_area()
 {
     checkPerm('view');
@@ -40,27 +71,23 @@ function view_area()
     /* NEW MENU */
     $menu = CoreMenu::getList('lms', false);
 
-    $active_icon = 'subs_actv';
-    $noactive_icon = 'subs_noac';
     $vp = Lang::t('_VIEW_PERMISSION', 'standard');
-    $ea = Lang::t('_ENABLE_AREA', 'standard');
+    $active_label = Lang::t('_ACTIVE', 'standard');
+    $hidden_label = Lang::t('_HIDDEN', 'standard');
 
     $main_menu = '';
     foreach ($menu as $item) {
         // TODO: submenus handling
-        $title = Lang::t($item->name, 'menu_over');
-        $activation_icon = $item->is_active === 'true' ? $active_icon : $noactive_icon;
-        $activation_lucide = $item->is_active === 'true' ? 'circle-check' : 'circle-x';
-        if ($item->of_platform === 'lms') {
-            $main_menu .=
-                <<<HTML
-<li id="$item->idMenu">
-    <span>$title</span>
-    <a class="ico-only subs_users" href="index.php?r=adm/userselector/show&id=$item->idMenu&instance=lmsmenu&load=1&showSelectAll=true"><i data-lucide="users" aria-hidden="true"></i><span class="ico-label">$vp</span></a>
-    <a class="ico-only $activation_icon" href="index.php?modname=middlearea&op=switch_menu_active&id=$item->idMenu&of_platform=lms"><i data-lucide="$activation_lucide" aria-hidden="true"></i><span class="ico-label">$ea</span></a>
-</li>
-HTML;
+        if ($item->of_platform !== 'lms') {
+            continue;
         }
+        $title = Lang::t($item->name, 'menu_over');
+        $is_active = $item->is_active === 'true';
+        $main_menu .= middleAreaRow($item->idMenu, $title,
+            middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted'),
+            middleAreaAction('index.php?r=adm/userselector/show&id=' . $item->idMenu . '&instance=lmsmenu&load=1&showSelectAll=true', 'users', $vp)
+            . middleAreaToggle('index.php?modname=middlearea&op=switch_menu_active&id=' . $item->idMenu . '&of_platform=lms', $is_active),
+            true);
     }
     /* NEW MENU */
 
@@ -103,13 +130,16 @@ HTML;
             continue;
         }
         $name = $tab[$id];
+        $is_active = !isset($disabled_list[$id]);
 
-        $tab_list .= '<li id="' . $id . '">'
-            . '<a class="ico-only subs_location' . ($is_home ? '_green' : '') . '" href="' . $third_url . $id . '"><i data-lucide="map-pin" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
-            . ' <span>' . $name . '</span>'
-            . ' <a class="ico-only subs_users" href="' . $base_url . $id . '&instance=lmstab"><i data-lucide="users" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
-            . ' <a class="ico-only subs_' . (isset($disabled_list[$id]) ? 'noac' : 'actv') . '" href="' . ($is_home ? '' : $second_url . $id) . '"><i data-lucide="' . (isset($disabled_list[$id]) ? 'circle-x' : 'circle-check') . '" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_ENABLE_AREA', 'middlearea') . '</span></a>'
-            . '</li>';
+        $badge = $is_home
+            ? middleAreaBadge(Lang::t('_HOME', 'standard'), 'info')
+            : middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted');
+        $actions = middleAreaAction($third_url . $id, 'map-pin', 'Set as home tab', $is_home ? 'is-set' : '')
+            . middleAreaAction($base_url . $id . '&instance=lmstab', 'users', $vp)
+            . ($is_home ? '' : middleAreaToggle($second_url . $id, $is_active));
+
+        $tab_list .= middleAreaRow($id, $name, $badge, $actions, true);
     }
     // Block List
     $block_list = '';
@@ -131,36 +161,33 @@ HTML;
 
     $slider_options = array_merge($block, $menu_on_slider);
     foreach ($slider_options as $id => $name) {
-        $block_list .= '<div class="direct_block">'
-            . '<span>' . $name . '</span>'
-            . ' <a class="ico-only subs_users" href="' . $base_url . $id . '&instance=lmsblock"><i data-lucide="users" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_VIEW_PERMISSION', 'standard') . '</span></a>'
-            . ' <a class="ico-only subs_' . (isset($disabled_list[$id]) ? 'noac' : 'actv') . '" href="' . $second_url . $id . '"><i data-lucide="' . (isset($disabled_list[$id]) ? 'circle-x' : 'circle-check') . '" aria-hidden="true"></i><span class="ico-label">' . Lang::t('_ENABLE_AREA', 'middlearea') . '</span></a>'
-            . '</div><br/>';
+        $is_active = !isset($disabled_list[$id]);
+        $block_list .= middleAreaRow(null, $name,
+            middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted'),
+            middleAreaAction($base_url . $id . '&instance=lmsblock', 'users', $vp)
+            . middleAreaToggle($second_url . $id, $is_active));
     }
 
-    cout(getContentHeader($lang->def('_MIDDLE_AREA'), [['label' => 'E-learning Configuration'], ['label' => $lang->def('_MIDDLE_AREA')]])
-        . '<div class="std_block">');
+    $page_title = Lang::t('_MIDDLE_AREA', 'menu');
+    cout(getContentHeader($page_title, [['label' => 'E-learning Configuration'], ['label' => $page_title]],
+            'Choose what learners see in the LMS and who can see it.')
+        . '<div class="std_block og-middle">');
 
-    cout('<h2>' . Lang::t('_MAN_MENU', 'menu') . '</h2>'
-        . '<ul id="menu_label" class="action-list">'
-        . $main_menu
-        . '</ul>');
+    cout('<section class="og-panel og-middle__panel">'
+        . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_MAN_MENU', 'menu') . '</h2>'
+        . '<p class="og-panel__sub">Drag to change the order. Hidden items do not show in the menu.</p></div></div>'
+        . '<ul id="menu_label" class="og-middle__list">' . $main_menu . '</ul></section>');
 
-    cout('<div id="lms_main_container" class="yui-t5">'
-        . '<div class="yui-b">'
-        . '<h2>' . Lang::t('_BLOCKS', 'middlearea') . '</h2>'
-        . $block_list
-        . '</div>'
-        . '<div id="yui-main">'
-        . '<div class="yui-b" id="tablist">'
-        . '<h2>' . Lang::t('_TABS', 'middlearea') . '</h2>'
-        . '<ul id="h_label" class="action-list">'
-        . $tab_list
-        . '</ul>'
-        . '</div>'
-        . '</div>'
-        . '<div class="nofloat"></div>'
-        . '</div>');
+    cout('<section class="og-panel og-middle__panel">'
+        . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_TABS', 'middlearea') . '</h2>'
+        . '<p class="og-panel__sub">Drag to change the order. Pin a tab to make it the home tab.</p></div></div>'
+        . '<ul id="h_label" class="og-middle__list">' . $tab_list . '</ul></section>');
+
+    cout('<section class="og-panel og-middle__panel">'
+        . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_BLOCKS', 'middlearea') . '</h2>'
+        . '<p class="og-panel__sub">Choose who sees each block.</p></div></div>'
+        . '<ul class="og-middle__list">' . $block_list . '</ul></section>');
+
     cout('</div>');
     $js = "<script>
             var label_current_order = ''
@@ -354,7 +381,7 @@ function select_permission()
         Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
-    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => $lang->def('_MIDDLE_AREA'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
+    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => Lang::t('_MIDDLE_AREA', 'menu'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
         . '<div class="std_block">');
     $user_select->addFormInfo(Form::getHidden('obj_index', 'obj_index', $obj_index));
     $user_select->loadSelector('index.php?modname=middlearea&amp;op=select_permission&of_platform=lms',
@@ -425,7 +452,7 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
         Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
-    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => $lang->def('_MIDDLE_AREA'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
+    cout(getContentHeader(Lang::t('_VIEW_PERMISSION', 'standard'), [['label' => Lang::t('_MIDDLE_AREA', 'menu'), 'url' => 'index.php?modname=middlearea&amp;op=view_area&of_platform=lms'], ['label' => Lang::t('_VIEW_PERMISSION', 'standard')]])
         . '<div class="std_block">');
     $user_select->addFormInfo(Form::getHidden('id', 'id', $id));
     $user_select->addFormInfo(Form::getRadioHoriz(Lang::t('_SELECT'), 'all', 'all', [Lang::t('_ALL') => 1, Lang::t('_MANUAL') => 0], (int) $all));

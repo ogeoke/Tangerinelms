@@ -166,8 +166,19 @@ class UserselectorAdmController extends AdmController
         }
         // 1Gov: the selector's breadcrumb leads back through the pages that opened it, named as those pages name themselves
         if (useNewUi() && $ogHeader === '') {
-            $title = Lang::t('_MULTIUSERSELECTOR_TITLE', 'standard');
+            $title = rtrim(Lang::t('_MULTIUSERSELECTOR_TITLE', 'standard'), ':');
+            // User area in LMS: the Edit view rights buttons of a menu entry, tab or block open the selector
+            $middleAreaTrail = [['E-learning Configuration', null], [Lang::t('_MIDDLE_AREA', 'menu'), '../appCore/index.php?modname=middlearea&amp;op=view_area&amp;of_platform=lms']];
+            if (in_array($instanceValue, ['lmsmenu', 'lmstab', 'lmsblock'], true)) {
+                $title = Lang::t('_VIEW_PERMISSION', 'standard') . ': ' . lcfirst($title);
+            }
+            // the parent links are written as ../appCore or ../appLms, so they resolve from either app
+            $newsletterTrail = [['Contents', null], [Lang::t('_NEWSLETTER', 'admin_newsletter'), '../appCore/index.php?modname=newsletter&amp;of_platform=framework&amp;op=newsletter']];
+            $gamificationTrail = [['Gamification Configuration', '../appCore/index.php?r=alms/tiga/gamification']];
             $trail = [
+                'lmsmenu' => $middleAreaTrail,
+                'lmstab' => $middleAreaTrail,
+                'lmsblock' => $middleAreaTrail,
                 'group' => [[Lang::t('_GROUPS', 'admin_directory'), 'index.php?r=adm/groupmanagement/show']],
                 'role' => [[Lang::t('_FUNCTIONAL_ROLE', 'fncroles'), 'index.php?r=adm/functionalroles/show']],
                 'competence' => [['Skills & Competencies', 'index.php?r=adm/competences/show']],
@@ -176,6 +187,19 @@ class UserselectorAdmController extends AdmController
                 'coursepath' => [[Lang::t('_COURSEPATH', 'coursepath'), '../appCore/index.php?modname=coursepath&op=pathlist&of_platform=lms']],
                 'orgnode' => [['User Management', 'index.php?r=adm/usermanagement/show']],
                 'adminmanager' => [[Lang::t('_ADMIN_MANAGER', 'menu'), 'index.php?r=adm/adminmanager/show']],
+                'message' => [[Lang::t('_MESSAGES', 'menu_over'), '../appLms/index.php?r=message/show']],
+                'communication' => [['Contents', null], ['Manage Communications', '../appCore/index.php?r=alms/communication/show']],
+                'aggregatedcertificate' => [['E-learning', null], ['Certificates Management', null], [Lang::t('_TITLE_META_CERTIFICATE', 'certificate'), '../appCore/index.php?r=alms/aggregatedcertificate/show']],
+                'rule' => [['E-learning', null], [Lang::t('_ENROLLRULES', 'enrollrules'), '../appCore/index.php?r=alms/enrollrules/show']],
+                'advicecourse' => [[Lang::t('_ADVICE', 'advice'), '../appLms/index.php?modname=advice&amp;op=advice&amp;tab=advice']],
+                'learninggroup' => [[Lang::t('_GROUPS', 'groups'), '../appLms/index.php?modname=groups']],
+                'reportschedule' => [[Lang::t('_REPORT', 'report'), '../appLms/index.php?modname=report&amp;op=reportlist'], [Lang::t('_SCHEDULE', 'report'), '../appLms/index.php?modname=report&amp;op=report_schedule']],
+                'newsletter' => $newsletterTrail,
+                'newslettercourse' => $newsletterTrail,
+                'dashboardsetting' => [['Settings', null], ['Dashboard settings', '../appCore/index.php?r=adm/dashboardsettings/show']],
+                'jitsimeet' => [[Lang::t('_VIDEOCONFERENCE', 'conference'), '../appLms/index.php?modname=jitsimeet&amp;op=show']],
+                'tigapoll' => $gamificationTrail,
+                'tigaquiz' => $gamificationTrail,
             ];
             $crumbs = [];
             foreach ($trail[$instanceValue] ?? [] as [$label, $url]) {

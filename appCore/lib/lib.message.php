@@ -1574,7 +1574,9 @@ class MessageModule implements Accessible
             }
         }
         $id_forward = importVar('id_forward', true, 0);
-        $sql_text = "SELECT message.textof, message.title FROM %adm_message AS message WHERE message.idMessage = '" . $id_forward . "'";
+        // only a message the user sent or received is copied into a forward
+        $sql_text = "SELECT message.textof, message.title FROM %adm_message AS message WHERE message.idMessage = '" . $id_forward . "'"
+            . ' AND ' . self::viewerScope('message', (int) $id_forward);
         $title = '';
         $text_message = '';
         if ($message_forward = $this->db->fetch_row(sql_query($sql_text))) {
@@ -1843,6 +1845,15 @@ class MessageModule implements Accessible
 
     //-----------------------------------------------------------------//
 
+    /** SQL condition: the current user sent the message, or is one of its recipients. */
+    private static function viewerScope(string $alias, int $idMessage): string
+    {
+        $idUser = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+
+        return "({$alias}.sender = {$idUser} OR EXISTS (SELECT 1 FROM %adm_message_user AS mu"
+            . " WHERE mu.idMessage = {$idMessage} AND mu.idUser = {$idUser}))";
+    }
+
     public function readmessage()
     {
         //checkPerm('view');
@@ -1987,10 +1998,11 @@ class MessageModule implements Accessible
         //find selected file
         $idMessage = sanitizeInt($_GET['id_message']);
 
+        // only the attachment of a message the user sent or received
         list($filename) = $this->db->fetch_row(sql_query("
 		SELECT attach
-		FROM %adm_message
-		WHERE idMessage = $idMessage"));
+		FROM %adm_message AS message
+		WHERE idMessage = $idMessage AND " . self::viewerScope('message', (int) $idMessage)));
 
         if (!$filename) {
             $output = getErrorUi('Sorry, such file does not exist!');

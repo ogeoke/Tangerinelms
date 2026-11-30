@@ -164,6 +164,13 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             return EMAIL_NOT_VERIFIED;
         }
 
+        // on a tenant's own address only that tenant's users sign in (same answer as a bad password)
+        if (!userMayUseAddress($user)) {
+            self::_auditLoginFailure($login_data['userid'], \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED, 'Account belongs to another organization address');
+
+            return ACCESS_FAILURE;
+        }
+
         if(isCloudInstance() && $user->isTenantUser()){
             TenantContext::setTenantData($user->getTenantId());
             \Util::load_setting(

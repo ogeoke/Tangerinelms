@@ -559,6 +559,14 @@ class Boot
                 exit();
             }
         }
+        // a session signed in on one tenant's address does not carry over to another tenant's address
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        if ($currentUser->isLoggedIn() && !$currentUser->isAnonymous() && !userMayUseAddress($currentUser)) {
+            \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
+            Util::jump_to(Tangerine365\lib\Get::rel_path("base") . "/index.php");
+            exit();
+        }
+
         // Generate a session signature or regenerate it if needed
         self::log("Generating session signature");
         Util::generateSignature();

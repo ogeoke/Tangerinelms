@@ -139,7 +139,8 @@ class SchedulerAdmController extends AdmController
             }
         }
 
-        if (empty($taskId)) {
+        // a task of another instance (getTaskById() hides it) cannot be changed here
+        if (empty($taskId) || !$this->model->getTaskById($taskId)) {
             Util::jump_to('index.php?r=adm/scheduler/show&msg=invalid_data');
         }
 
@@ -181,6 +182,7 @@ class SchedulerAdmController extends AdmController
         if (empty($taskId)) {
             die(json_encode(['success' => false, 'message' => 'Invalid task ID']));
         }
+        $this->requireAjaxSignature();
 
         if ($this->model->toggleTask($taskId)) {
             $task = $this->model->getTaskById($taskId);
@@ -197,6 +199,43 @@ class SchedulerAdmController extends AdmController
             ]));
         } else {
             die(json_encode(['success' => false, 'message' => 'Failed to toggle task']));
+        }
+    }
+
+    /**
+     * Save the run order via AJAX: taskIds[] first to last
+     */
+    public function saveOrder()
+    {
+        header('Content-Type: application/json');
+        $this->requireAjaxSignature();
+        $taskIds = Tangerine365\lib\Get::req('taskIds', DOTY_MIXED, []);
+        if (!is_array($taskIds) || !$taskIds) {
+            die(json_encode(['success' => false, 'message' => 'No tasks to order']));
+        }
+
+        $before = array_column($this->model->getAllTasks(), 'task_name');
+        if (!$this->model->saveOrder($taskIds)) {
+            die(json_encode(['success' => false, 'message' => 'The order could not be saved']));
+        }
+        $after = array_column($this->model->getAllTasks(), 'task_name');
+        \Tangerine365\lib\Audit\AuditLog::record('Scheduler Task Order Update', [
+            'summary' => 'Scheduler run order changed',
+            'event_type' => 'scheduler_task.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('scheduler_task', null, 'Run order', ['label' => 'Scheduler Task']),
+            'context' => ['Before' => implode(' > ', $before), 'After' => implode(' > ', $after)],
+        ]);
+        die(json_encode(['success' => true, 'message' => 'Run order saved']));
+    }
+
+    /** AJAX writes carry the session signature (X-Signature); the bootstrap only enforces it for page requests */
+    private function requireAjaxSignature(): void
+    {
+        $sent = (string) ($_SERVER['HTTP_X_SIGNATURE'] ?? Tangerine365\lib\Get::req('authentic_request', DOTY_STRING, ''));
+        if ($sent === '' || !hash_equals((string) Util::getSignature(), $sent)) {
+            http_response_code(403);
+            die(json_encode(['success' => false, 'message' => 'Your session has expired. Reload the page and try again.']));
         }
     }
 

@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-30 — Local copy and origin updated with the latest new-ui-qa and lms-prod
+
+**What.** Merged 4 new changes from `mssql/new-ui-qa` and `mssql/lms-prod` into master: a 1Gov API that lists staff course enrolments with progress and SLA for PMS (`api/lib/api.integration.php`, `api/routes.php`), search icons on the right of search boxes, the redesigned User area of the LMS (`appLms/admin/modules/middlearea/middlearea.php`), and full breadcrumbs on the view-rights pages.
+
+**Conflict.** One: the style block of the people selector (`appCore/views/multiuserselector/show.html.twig`). Taken from new-ui-qa: the same rules, one per line, with the search icon moved to the right and the report-builder rule that hides the list when everyone is included. Our Levels tab is unchanged.
+
+**Database.** No new migrations. **Audit log.** None. **Texts.** None.
+
+**Tested.** The changed PHP files pass `php -l`; the changed Twig files parse; the sign-in page of tangerinelms.test loads with no PHP errors. **Not tested:** pages behind the sign-in (the browser session had expired), the new 1Gov API call.
+
 ## 2026-11-29 — Announcements page opens again (learner side of a course)
 
 **What.** Announcements in a course gave a server error ("Call to a member function get() on null"). Our redesigned announcement list had lost its opening lines (session, texts, rights, page and paging). It was already broken before today's update. Found while checking the pages after the update.

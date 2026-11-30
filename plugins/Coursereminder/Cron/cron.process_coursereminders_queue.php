@@ -89,6 +89,6 @@ function logSentReminder($notificationData) {
     sql_query($query);
 }
 
-if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+if (get_included_files()[0] === __FILE__) { // run directly, not loaded by the scheduler
     processCourseRemindersQueue();
 }

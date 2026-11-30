@@ -18,6 +18,6 @@ if (!defined('IN_TANGERINE365')) {
 }
 
 require_once _lms_ . '/lib/lib.ecms_task.php';
-if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+if (get_included_files()[0] === __FILE__) { // run directly, not loaded by the scheduler
     EcmsTask::sync();
 }

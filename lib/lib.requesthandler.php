@@ -76,7 +76,11 @@ class RequestHandler
      * that task. A comma separated list (the bulk user actions) is checked id by id.
      */
     private const TENANT_ID_PARAMS = [
-        'usermanagement' => ['users' => 'user', 'id_user' => 'user', 'idst' => 'user'],
+        'usermanagement' => ['users' => 'user', 'id_user' => 'user', 'idst' => 'user',
+            'node_id' => 'org', 'id_org' => 'org', 'id_parent' => 'org', 'src' => 'org', 'dest' => 'org'],
+        'usermanagement/addfolder_dialog' => ['id' => 'org'],
+        'usermanagement/assignuser' => ['id' => 'org'],
+        'usermanagement/importusers' => ['id' => 'org'],
         'groupmanagement' => ['id' => 'group', 'id_group' => 'group', 'id_user' => 'user'],
         'course' => ['node_id' => 'category'],
         'label' => ['id_common_label' => 'label'],
@@ -133,6 +137,17 @@ class RequestHandler
                 $visible = sql_query($query . \Tangerine365\lib\Tangerine365::getAclManager()->tenantGroupScope('g'));
 
                 return $visible && (bool) sql_num_rows($visible);
+            case 'org': // an org chart node belongs to the tenant whose base node (level 1) holds it
+                if (isBaseSuperAdmin()) {
+                    return true;
+                }
+                $top = TenantContext::getTenantIdFromOrgTree($id);
+                if ($top === null) {
+                    return true; // no such node
+                }
+                $nodeTenant = TenantContext::getTenantByOrgId($top) ? $top : null;
+
+                return $nodeTenant === getCurrentTenantId();
             case 'category':
                 return isTenantAccessible('%lms_category', 'idCategory', $id);
             case 'label':

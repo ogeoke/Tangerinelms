@@ -7,12 +7,17 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-define('CORE', true);
-define('IN_TANGERINE365', true);
-define('_deeppath_', '../');
-require_once dirname(__DIR__) . '/base.php';
-require_once _base_ . '/lib/lib.bootstrap.php';
-Boot::init(BOOT_HOOKS);
+// the Scheduler (ECMS Sync Task) runs it in its own process, already booted
+if (!defined('IN_TANGERINE365')) {
+    define('CORE', true);
+    define('IN_TANGERINE365', true);
+    define('_deeppath_', '../');
+    require_once dirname(__DIR__) . '/base.php';
+    require_once _base_ . '/lib/lib.bootstrap.php';
+    Boot::init(BOOT_HOOKS);
+}
 
 require_once _lms_ . '/lib/lib.ecms_task.php';
-EcmsTask::sync();
+if (get_included_files()[0] === __FILE__) { // run directly, not loaded by the scheduler
+    EcmsTask::sync();
+}

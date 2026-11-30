@@ -1370,6 +1370,18 @@ if (!function_exists('is1GovAccountLocked')) {
     }
 }
 
+if (!function_exists('canChangeUserPasswords')) {
+    /**
+     * Whether the current admin may set other users' passwords. On 1Gov passwords live in Gov Workspace: only the
+     * platform's own local Super Administrator may, not tenant admins and not a 1Gov Super Administrator working in
+     * Platform Administration (who counts as the base Super Administrator there).
+     */
+    function canChangeUserPasswords(): bool
+    {
+        return !is1Gov() || (isBaseSuperAdmin() && !\Tangerine365\lib\OneGov\OneGovAuthService::isPlatformScope());
+    }
+}
+
 if (!function_exists('is1GovSource')) {
     /**
      * Determine whether the current request was sent by the 1Gov source system.

@@ -1506,6 +1506,9 @@ function gen_zip_cert()
 
 function certificateDispatch($op)
 {
+    // every action on one certificate (edit, save, delete, reports, preview...) only works on the current tenant's
+    requireTenantAccess('%lms_certificate', 'id_certificate', Tangerine365\lib\Get::req('id_certificate', DOTY_INT, 0));
+
     if (isset($_POST['undo'])) {
         $op = 'certificate';
     }

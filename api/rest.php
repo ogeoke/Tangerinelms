@@ -162,6 +162,24 @@ if ($route !== null) {
 // a route called with another verb: 405, not the module/method handling (which looked for a module named after the path)
 $allowedMethods = $route === null ? RestAPI::allowedMethods($_GET[_REST_PARAM_NAME], $routes) : [];
 
+// browser apps listed in API_CORS_ORIGINS (comma separated, e.g. the 1Gov PMS front end) may call the routes; their preflight ends here.
+// An entry ending in :* allows any port of that host (http://localhost:*)
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$corsOrigins = array_filter(array_map('trim', explode(',', (string) EnvUtil::getEnv('API_CORS_ORIGINS'))));
+$corsAllowed = $origin !== '' && (in_array($origin, $corsOrigins, true)
+    || in_array(preg_replace('#:\d+$#', ':*', $origin), $corsOrigins, true));
+if (($route !== null || $allowedMethods) && $corsAllowed) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Vary: Origin');
+    if ($rest_method === 'OPTIONS') {
+        header('Access-Control-Allow-Methods: ' . implode(', ', $allowedMethods));
+        header('Access-Control-Allow-Headers: Authorization, Content-Type, Accept');
+        header('Access-Control-Max-Age: 600');
+        http_response_code(204);
+        exit();
+    }
+}
+
 try {
     if ($allowedMethods) {
         http_response_code(405);

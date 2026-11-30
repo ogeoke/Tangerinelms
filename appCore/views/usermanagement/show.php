@@ -151,11 +151,11 @@ $titles = [
     .um-search .simple_search_box .input-group { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; margin: 0 0 .75rem !important; }
     /* Lucide icons drawn in the markup (these were CSS masks and backgrounds) */
     .um-search .simple_search_box .input-group { position: relative; }
-    .um-search .um-search-icon { position: absolute; left: .875rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: #71717a; pointer-events: none; z-index: 3; }
+    .um-search .um-search-icon { position: absolute; right: .875rem; left: auto; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: #71717a; pointer-events: none; z-index: 3; }
     .um-search .docebo_calendar button > svg.lucide, .um-search .docebo_calendar button > i { width: 1rem; height: 1rem; }
     .um-search .yui-calendar .calnavleft > svg.lucide, .um-search .yui-calendar .calnavright > svg.lucide,
     .um-search .yui-calendar .calnavleft > i, .um-search .yui-calendar .calnavright > i { position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; }
-    .um-search #filter_text { flex: 1 1 auto; min-width: 0; height: 2.5rem; padding: .5rem .875rem .5rem 2.5rem !important; border: 1px solid var(--um-border) !important; border-radius: var(--um-radius) !important; background: var(--um-card) !important; color: var(--um-fg); font-size: .875rem; box-shadow: none; }
+    .um-search #filter_text { flex: 1 1 auto; min-width: 0; height: 2.5rem; padding: .5rem 2.5rem .5rem .875rem !important; border: 1px solid var(--um-border) !important; border-radius: var(--um-radius) !important; background: var(--um-card) !important; color: var(--um-fg); font-size: .875rem; box-shadow: none; }
     .um-search #filter_text:focus { border-color: var(--um-primary) !important; outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--um-primary) 20%, transparent); }
     .um-search .um-btn { flex: none; height: 2.5rem; margin: 0 !important; padding: 0 1.125rem !important; border: 1px solid var(--um-border) !important; border-radius: var(--um-radius) !important; background: var(--um-card) !important; color: var(--um-fg) !important; font-size: .875rem !important; font-weight: 500; line-height: 1; cursor: pointer; }
     .um-search .um-btn:hover { background: color-mix(in srgb, var(--um-fg) 5%, var(--um-card)) !important; }

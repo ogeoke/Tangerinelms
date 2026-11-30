@@ -11,5 +11,6 @@ return [
     ['POST', 'ecms/webhook', 'integration', 'ecmsWebhook'],
     ['GET', 'courses', 'integration', 'courses'],
     ['GET', 'courses/categories', 'integration', 'courseCategories'],
+    ['GET', 'courses/enrolments', 'integration', 'staffEnrolments'],
     ['POST', 'courses/{course_id}/assignments', 'integration', 'assignCourse'],
 ];

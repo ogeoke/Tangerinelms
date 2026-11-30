@@ -1022,7 +1022,7 @@ HTML;
     {
         $jump_url = ''; //show_report
 
-        checkPerm('view');
+        checkPerm('view', false, 'report', 'lms');
 
         $lang = Tangerine365Language::createInstance('report', 'framework');
 
@@ -1094,8 +1094,8 @@ HTML;
      */
     public function _get_courses_query($type = 'html', $report_data = null, $other = '')
     {
-        checkPerm('view');
-        $view_all_perm = checkPerm('view_all', true);
+        checkPerm('view', false, 'report', 'lms');
+        $view_all_perm = checkPerm('view_all', true, 'report', 'lms');
 
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
@@ -2461,7 +2461,7 @@ HTML;
     {
         $jump_url = ''; //show_report
 
-        checkPerm('view');
+        checkPerm('view', false, 'report', 'lms');
 
         $lang = Tangerine365Language::createInstance('report', 'framework');
 
@@ -2968,7 +2968,7 @@ HTML;
         //$alluser, , $org_chart_subdivision, $day_from_subscription, $day_until_course_end, $date_until_course_end, $report_type, $course_selected, $user_selected, $mail)
         $jump_url = ''; //show_report
 
-        checkPerm('view');
+        checkPerm('view', false, 'report', 'lms');
 
         $lang = Tangerine365Language::createInstance('report', 'framework');
 
@@ -3636,7 +3636,7 @@ HTML;
     {
         $jump_url = ''; //show_report
 
-        checkPerm('view');
+        checkPerm('view', false, 'report', 'lms');
 
         $lang = Tangerine365Language::createInstance('report', 'framework');
 
@@ -3718,8 +3718,8 @@ HTML;
 
     public function _get_LO_query($type = 'html', $report_data = null, $other = '')
     {
-        checkPerm('view');
-        $view_all_perm = checkPerm('view_all', true);
+        checkPerm('view', false, 'report', 'lms');
+        $view_all_perm = checkPerm('view_all', true, 'report', 'lms');
         require_once 'report_tableprinter.php';
 
         if ($report_data == null) {
@@ -4907,7 +4907,7 @@ HTML;
     public function show_report_TESTSTAT($report_data = null, $other = '')
     {
 
-        checkPerm('view');
+        checkPerm('view', false, 'report', 'lms');
 
         $lang = Tangerine365Language::createInstance('report', 'framework');
 

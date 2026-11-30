@@ -10,6 +10,8 @@ require_once __DIR__ . '/Tasks/ProctorProRetentionTask.php';
 require_once __DIR__ . '/Tasks/InactiveUserLockTask.php';
 require_once __DIR__ . '/Tasks/SubscriptionMaintenanceTask.php';
 require_once __DIR__ . '/Tasks/EnrollmentApprovalReminderTask.php';
+require_once __DIR__ . '/Tasks/CourseReminderTask.php';
+require_once __DIR__ . '/Tasks/EcmsSyncTask.php';
 
 class Kernel {
     protected array $tasks = [];
@@ -19,26 +21,40 @@ class Kernel {
     }
 
     protected function registerTasks(): void {
-        // Lightweight and frequent tasks first
+        // default order, lightest first (SchedulerAdm::TASKS); the run order set on the Scheduler page wins
+        $this->tasks[] = new EmailDispatchTask();
+        $this->tasks[] = new CourseReminderTask();
+        $this->tasks[] = new EnrollmentApprovalReminderTask();
+        $this->tasks[] = new EcmsSyncTask();
+        $this->tasks[] = new InactiveUserLockTask();
+        $this->tasks[] = new SubscriptionMaintenanceTask();
+        $this->tasks[] = new ProctorProRetentionTask();
         $this->tasks[] = new ReportGenerationTask();
         $this->tasks[] = new ScheduledReportTask();
-        $this->tasks[] = new EmailDispatchTask();
-
-        // More data-intensive / maintenance tasks next
-        $this->tasks[] = new InactiveUserLockTask();
-        $this->tasks[] = new ProctorProRetentionTask();
-        $this->tasks[] = new SubscriptionMaintenanceTask();
-        $this->tasks[] = new EnrollmentApprovalReminderTask();
-
-        // Heavy operation always last
         $this->tasks[] = new DBBackupTask();
+
+        $this->applyRunOrder();
+    }
+
+    /** core_scheduler_tasks.run_order first to last; tasks without one keep the default order, after the others */
+    protected function applyRunOrder(): void {
+        $order = [];
+        $res = sql_query('SELECT task_name, run_order FROM core_scheduler_tasks WHERE run_order IS NOT NULL');
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $order[$row['task_name']] = (int) $row['run_order'];
+        }
+        $default = array_flip(array_map(static fn($task) => $task->getName(), $this->tasks));
+        usort($this->tasks, static function ($a, $b) use ($order, $default) {
+            return [$order[$a->getName()] ?? PHP_INT_MAX, $default[$a->getName()]]
+                <=> [$order[$b->getName()] ?? PHP_INT_MAX, $default[$b->getName()]];
+        });
     }
 
     public function run(): void {
         $now = new DateTime();
 
         foreach ($this->tasks as $task) {
-            if (!$task->isEnabled()) {
+            if (!$task->isAvailable() || !$task->isEnabled()) {
                 continue;
             }
 

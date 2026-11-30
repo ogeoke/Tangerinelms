@@ -1,15 +1,17 @@
 <?php
-ini_set('display_errors', 'off');
-error_reporting(0);
+// Run by the Scheduler (Course Reminder Task), or on its own from an OS cron: only then does it boot the LMS
+if (!defined('IN_TANGERINE365')) {
+    ini_set('display_errors', 'off');
+    error_reporting(0);
 
-define('CORE', true);
-define('IN_TANGERINE365', true);
-define('_deeppath_', '../../');
-require_once dirname(__DIR__,3) . '/base.php';
-
-// initialize
-require_once _base_ . '/lib/lib.bootstrap.php';
-Boot::init(BOOT_HOOKS);
+    define('CORE', true);
+    define('IN_TANGERINE365', true);
+    define('_deeppath_', '../../');
+    require_once dirname(__DIR__,3) . '/base.php';
+    // initialize
+    require_once _base_ . '/lib/lib.bootstrap.php';
+    Boot::init(BOOT_HOOKS);
+}
 
 require_once _lms_ . '/lib/lib.subscribe.php';
 
@@ -87,4 +89,6 @@ function logSentReminder($notificationData) {
     sql_query($query);
 }
 
-processCourseRemindersQueue();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    processCourseRemindersQueue();
+}

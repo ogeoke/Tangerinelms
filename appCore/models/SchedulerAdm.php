@@ -14,7 +14,47 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class SchedulerAdm extends Model
 {
+    /**
+     * Every task of scheduler/Kernel.php, lightest first: the default run order, so a heavy task never holds up the light
+     * ones behind it. interval: the task's own default in minutes (keep in step with scheduler/Tasks). for: the only
+     * instances the task belongs on (see isAvailable()); without it, every instance.
+     */
+    public const TASKS = [
+        'Email Dispatch Task' => ['interval' => 1, 'load' => 'light', 'about' => 'Sends queued emails in small batches.'],
+        'Course Reminder Task' => ['interval' => 5, 'load' => 'light', 'about' => 'Queues the course reminders that are due and sends a batch.'],
+        'Enrollment Approval Reminder Task' => ['interval' => 1440, 'load' => 'light', 'about' => 'Reminds approvers of enrollment requests still waiting.'],
+        'ECMS Sync Task' => ['interval' => 15, 'load' => 'medium', 'for' => '1gov', 'about' => '1Gov: sends learner progress to Gov ECMS and re-reads open tasks.'],
+        'Inactive User Lock Task' => ['interval' => 1440, 'load' => 'medium', 'about' => 'Locks accounts that have been inactive too long.'],
+        'Subscription Maintenance Task' => ['interval' => 1440, 'load' => 'medium', 'for' => 'cloud', 'about' => 'Expires and renews subscriptions.'],
+        'ProctorPro Retention Task' => ['interval' => 15, 'load' => 'medium', 'about' => 'Deletes proctoring recordings past their retention period.'],
+        'Report Generation Task' => ['interval' => 1, 'load' => 'heavy', 'about' => 'Builds the files of queued reports.'],
+        'Scheduled Report Task' => ['interval' => 5, 'load' => 'heavy', 'about' => 'Generates and emails scheduled reports.'],
+        'Database Backup Task' => ['interval' => 10080, 'load' => 'heavy', 'about' => 'Backs up the database.'],
+    ];
+
     protected $db;
+
+    /**
+     * Whether a task belongs on this instance: '1gov' tasks on 1Gov only, 'cloud' tasks on the cloud instances that sell
+     * subscriptions (not 1Gov). The scheduler skips the others and the Scheduler page does not list them.
+     */
+    public static function isAvailable(string $taskName): bool
+    {
+        switch (self::TASKS[$taskName]['for'] ?? null) {
+            case '1gov':
+                return is1Gov();
+            case 'cloud':
+                return isCloudInstance() && !is1Gov();
+            default:
+                return true;
+        }
+    }
+
+    /** the task's own default interval in minutes, null for a task this list does not know */
+    public static function defaultInterval(string $taskName): ?int
+    {
+        return self::TASKS[$taskName]['interval'] ?? null;
+    }
 
     public static function formatIntervalMinutesReadable($minutes): string
     {
@@ -72,20 +112,64 @@ class SchedulerAdm extends Model
      */
     public function getAllTasks()
     {
-        $sql = "SELECT id, task_name, enabled, interval_minutes, description, created_at, updated_at 
-                FROM core_scheduler_tasks 
-                ORDER BY task_name ASC";
+        $sql = "SELECT id, task_name, enabled, interval_minutes, description, created_at, updated_at, run_order
+                FROM core_scheduler_tasks
+                ORDER BY CASE WHEN run_order IS NULL THEN 1 ELSE 0 END, run_order, task_name";
+
+        // last runs read apart: the two task_name columns differ in collation on some MySQL installs, so a join fails
+        $lastRuns = [];
+        $runs = sql_query('SELECT task_name, last_run FROM task_runs');
+        while ($runs && ($row = sql_fetch_assoc($runs))) {
+            $lastRuns[$row['task_name']] = $row['last_run'];
+        }
 
         $result = sql_query($sql);
         $tasks = [];
 
         if ($result) {
             while ($row = sql_fetch_assoc($result)) {
+                if (!self::isAvailable($row['task_name'])) {
+                    continue;
+                }
+                $row['last_run'] = $lastRuns[$row['task_name']] ?? null;
                 $tasks[] = $row;
             }
         }
 
         return $tasks;
+    }
+
+    /**
+     * The order the scheduler runs the tasks in: $taskIds first to last. Ids that are not tasks are ignored.
+     */
+    public function saveOrder(array $taskIds): bool
+    {
+        $known = array_column($this->getAllTasks(), 'id');
+        $position = 0;
+        foreach (array_unique(array_map('intval', $taskIds)) as $taskId) {
+            if (!in_array($taskId, array_map('intval', $known), true)) {
+                continue;
+            }
+            $position += 10;
+            if (!sql_query('UPDATE core_scheduler_tasks SET run_order = ' . $position . ' WHERE id = ' . $taskId)) {
+                return false;
+            }
+        }
+
+        return $position > 0;
+    }
+
+    /** the default run order of self::TASKS, lightest first; tasks it does not know go last */
+    public function resetOrder(): bool
+    {
+        $position = 0;
+        $ok = (bool) sql_query('UPDATE core_scheduler_tasks SET run_order = NULL');
+        foreach (array_keys(self::TASKS) as $taskName) {
+            $position += 10;
+            $ok = $ok && sql_query("UPDATE core_scheduler_tasks SET run_order = $position WHERE task_name = '" . $this->db->real_escape_string($taskName) . "'");
+        }
+
+        return $ok;
     }
 
     /**
@@ -124,7 +208,9 @@ class SchedulerAdm extends Model
         $result = sql_query($sql);
 
         if ($result && sql_num_rows($result) > 0) {
-            return sql_fetch_assoc($result);
+            $task = sql_fetch_assoc($result);
+
+            return self::isAvailable($task['task_name']) ? $task : null; // another instance's task is not there
         }
 
         return null;
@@ -185,7 +271,7 @@ class SchedulerAdm extends Model
         $sql = "UPDATE core_scheduler_tasks 
                 SET enabled = 1, interval_minutes = NULL, updated_at = '$now'";
 
-        return (bool)sql_query($sql);
+        return sql_query($sql) && $this->resetOrder();
     }
 
     /**
@@ -193,19 +279,10 @@ class SchedulerAdm extends Model
      */
     public function getTaskStats()
     {
-        $sql = "SELECT 
-                    COUNT(*) as total_tasks,
-                    SUM(CASE WHEN enabled = 1 THEN 1 ELSE 0 END) as enabled_tasks,
-                    SUM(CASE WHEN enabled = 0 THEN 1 ELSE 0 END) as disabled_tasks
-                FROM core_scheduler_tasks";
+        $tasks = $this->getAllTasks();
+        $enabled = count(array_filter($tasks, static fn($task) => (int) $task['enabled'] === 1));
 
-        $result = sql_query($sql);
-
-        if ($result && sql_num_rows($result) > 0) {
-            return sql_fetch_assoc($result);
-        }
-
-        return ['total_tasks' => 0, 'enabled_tasks' => 0, 'disabled_tasks' => 0];
+        return ['total_tasks' => count($tasks), 'enabled_tasks' => $enabled, 'disabled_tasks' => count($tasks) - $enabled];
     }
 }
 

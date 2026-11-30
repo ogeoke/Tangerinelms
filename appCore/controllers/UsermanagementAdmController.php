@@ -2793,7 +2793,7 @@ class UsermanagementAdmController extends AdmController
     public function changepwdTask()
     {
         //check permissions
-        if (!$this->permissions['mod_user']) {
+        if (!$this->permissions['mod_user'] || !canChangeUserPasswords()) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
             echo $this->json->encode($output);
 
@@ -2817,7 +2817,7 @@ class UsermanagementAdmController extends AdmController
     public function changepwd_actionTask()
     {
         //check permissions
-        if (!$this->permissions['mod_user']) {
+        if (!$this->permissions['mod_user'] || !canChangeUserPasswords()) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
             echo $this->json->encode($output);
 

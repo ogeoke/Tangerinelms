@@ -24,6 +24,36 @@ if (!function_exists('allowTenantCustomization')) {
     }
 }
 
+if (!function_exists('addressTenantId')) {
+    /** The tenant of the web address when tenants have their own addresses; null on the main site or in single-domain mode. */
+    function addressTenantId(): ?int
+    {
+        if (!isCloudInstance() || useSingleDomain()) {
+            return null;
+        }
+        $subdomain = TenantContext::getSubdomain();
+        $tenant = $subdomain ? TenantContext::getTenantBySubdomain($subdomain) : null;
+
+        return $tenant ? (int) $tenant['orgId'] : null;
+    }
+}
+
+if (!function_exists('userMayUseAddress')) {
+    /** A user signs in and works only on its own tenant's address; the base Super Administrator on every address. */
+    function userMayUseAddress(\Tangerine365\lib\Tangerine365User $user): bool
+    {
+        $addressTenant = addressTenantId();
+        if ($addressTenant === null) {
+            return true;
+        }
+        if (!$user->isTenantUser()) {
+            return $user->getUserLevelId() === ADMIN_GROUP_GODADMIN;
+        }
+
+        return (int) $user->getTenantId() === $addressTenant;
+    }
+}
+
 function subdomainMiddleware(): void
 {
     if (!isCloudInstance()) {

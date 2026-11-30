@@ -54,7 +54,7 @@ if ($timezoneAbbreviation !== '') {
                                                  href="ajax.adm_server.php?r=adm/usermanagement/create"><i
                         data-lucide="user-round-plus"></i><span><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></span>
                 </a><a href="index.php?r=adm/usermanagement/importusers&id=0"><i data-lucide="upload"></i><span>Import users</span></a><?php }
-            if ($permissions['mod_user']) { ?><a id="quicklinks_users_chgpwd"
+            if ($permissions['mod_user'] && canChangeUserPasswords()) { ?><a id="quicklinks_users_chgpwd"
                                                  href="ajax.adm_server.php?r=adm/usermanagement/changepwd"><i
                         data-lucide="key-round"></i><span>Change password</span></a><?php }
             if ($permissions['subscribe']) { ?><a id="quicklinks_courses_subscr"

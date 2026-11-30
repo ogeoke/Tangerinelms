@@ -162,6 +162,32 @@ if ($route !== null) {
 // a route called with another verb: 405, not the module/method handling (which looked for a module named after the path)
 $allowedMethods = $route === null ? RestAPI::allowedMethods($_GET[_REST_PARAM_NAME], $routes) : [];
 
+// browser apps listed in API_CORS_ORIGINS (comma separated, e.g. the 1Gov PMS front end) may call the routes; their preflight ends here.
+// An entry may use *. for any subdomain (https://*.example.com) and :* for any port (http://localhost:*).
+// The origin is echoed only when it matches an entry in full, so it can only hold host name characters.
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$corsOrigins = array_filter(array_map('trim', explode(',', (string) EnvUtil::getEnv('API_CORS_ORIGINS'))));
+$allowOrigin = null;
+foreach ($corsOrigins as $entry) {
+    $pattern = strtr(preg_quote($entry, '#'), ['\*\.' => '(?:[a-z0-9-]+\.)+', ':\*' => ':\d{1,5}']);
+    if ($origin !== '' && preg_match('#^' . $pattern . '$#Di', $origin)) {
+        $allowOrigin = $origin;
+        break;
+    }
+}
+if (($route !== null || $allowedMethods) && $allowOrigin !== null) {
+    header('Access-Control-Allow-Origin: ' . $allowOrigin); // guardrails-disable-line
+    header('Vary: Origin');
+    if ($rest_method === 'OPTIONS') {
+        // every route in api/routes.php is GET or POST; a route called with the wrong one still gets its 405
+        header('Access-Control-Allow-Methods: GET, POST');
+        header('Access-Control-Allow-Headers: Authorization, Content-Type, Accept');
+        header('Access-Control-Max-Age: 600');
+        http_response_code(204);
+        exit();
+    }
+}
+
 try {
     if ($allowedMethods) {
         http_response_code(405);

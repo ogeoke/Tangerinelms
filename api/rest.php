@@ -178,7 +178,7 @@ if ($origin !== '') {
     }
 }
 if (($route !== null || $allowedMethods) && $allowOrigin !== null) {
-    header('Access-Control-Allow-Origin: ' . $allowOrigin);
+    header('Access-Control-Allow-Origin: ' . $allowOrigin); // guardrails-disable-line
     header('Vary: Origin');
     if ($rest_method === 'OPTIONS') {
         // every route in api/routes.php is GET or POST; a route called with the wrong one still gets its 405

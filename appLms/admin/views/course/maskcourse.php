@@ -81,7 +81,8 @@ $htmlData = '';
 
     // Category picker data. Create starts from the category selected in the course list tree,
     // edit from the course's own category; both post the chosen id as idCategory.
-    $categories = $model->getCategoryForDropdown();
+    // an existing course lists its own tenant's categories ('0' = base), a new one the current site's
+    $categories = $model->getCategoryForDropdown($id_course === false ? null : (string) (int) ($course['tenant_id'] ?? 0));
     $sel_category = (int) ($id_course === false ? $session->get('course_category')['filter_status']['id_category'] : $course['idCategory']);
     $sel_category_name = $id_course === false ? $name_category : trim(str_replace('&nbsp;', '', $categories[$sel_category] ?? ''));
     $lbl_change = Lang::t('_CHANGE', 'course', [], false, 'Change');

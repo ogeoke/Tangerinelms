@@ -1642,6 +1642,11 @@ class CourseAlmsController extends AlmsController
             }
         }
 
+        // a tenant site only files courses under its own categories (the picker lists only those)
+        if (isCloudInstance() && isTenantInstance() && !isTenantAccessible('%lms_category', 'idCategory', $data['idCategory'] ?? 0)) {
+            return Lang::t('_CATEGORY_SELECTED', 'course') . ': this category is not available.';
+        }
+
         // the files are optional, but one that was picked must be acceptable
         $files = ['course_logo' => Lang::t('_COURSE_LOGO', 'course'), 'course_demo' => Lang::t('_COURSE_DEMO', 'course')];
         foreach ($files as $field => $label) {

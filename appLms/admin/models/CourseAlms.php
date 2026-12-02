@@ -1580,10 +1580,16 @@ class CourseAlms extends Model
         return false;
     }
 
-    public function getCategoryForDropdown()
+    /**
+     * Categories for the course form picker, scoped like the course list tree: the main site lists base categories
+     * only (not the copies carried over to tenants), a tenant site only its own. $tenantId lets the base Super
+     * Administrator open a tenant's course with that tenant's categories; a tenant site ignores it (getTenantQuery).
+     */
+    public function getCategoryForDropdown($tenantId = null)
     {
         $query = 'SELECT idCategory, path, lev'
             . ' FROM %lms_category'
+            . ' WHERE 1 = 1' . getTenantQuery('%lms_category', '', 'tenant_id', true, $tenantId)
             . ' ORDER BY iLeft';
 
         $result = sql_query($query);

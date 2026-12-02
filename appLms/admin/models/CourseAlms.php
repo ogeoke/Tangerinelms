@@ -945,6 +945,10 @@ class CourseAlms extends Model
         require_once _lms_ . '/lib/lib.course.php';
         require_once _lms_ . '/lib/lib.manmenu.php';
 
+        // taken off the default list on this save: the tenants' copies follow the choice posted with it
+        $wasDefaultRow = sql_fetch_row(sql_query('SELECT is_default_course FROM %lms_course WHERE idCourse = ' . (int) $id_course));
+        $wasDefault = $wasDefaultRow && (int) $wasDefaultRow[0] === 1;
+
         $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $array_lang[] = 'none';
 
@@ -1170,6 +1174,11 @@ class CourseAlms extends Model
         }
 
         $this->setDefaultCourseForTenants($data_params, $id_course);
+        if ($wasDefault && isBaseSuperAdmin() && empty($data_params['is_default_course'])) {
+            require_once _lms_ . '/lib/lib.tenantcourseremoval.php';
+            TenantCourseRemoval::apply((int) $id_course, (string) ($data_params['tenant_action'] ?? 'keep'),
+                (int) ($data_params['notice_days'] ?? TenantCourseRemoval::DEFAULT_NOTICE_DAYS), 'undefault');
+        }
 
         // cascade modify on all the edition of the course
         if (isset($data_params['cascade_on_ed']) && $id_course > 0) {

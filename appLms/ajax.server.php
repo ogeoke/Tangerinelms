@@ -14,6 +14,8 @@
 
 // same zone as index.php and the other entry points: timestamps written here are compared with ones written there
 date_default_timezone_set('Africa/Lagos');
+// per-user data (My Courses list etc.): never reuse a browser-cached copy, same as index.php
+header('Cache-Control: no-store, no-cache, must-revalidate');
 
 const LMS = true;
 const IN_TANGERINE365 = true;

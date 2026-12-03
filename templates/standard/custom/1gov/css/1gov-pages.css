@@ -232,6 +232,14 @@ body.og-ui .yui-dt :is(th, td) {
   border-right: 0;
 }
 
+/* Text cells are left aligned. base.css centres .img-cell and .min-cell (icon columns), but the admin lists also put
+ * text and count columns in those classes (competences: Skill, Score; groups and functional roles: counts and dates).
+ * Icon controls keep the centring: a link, button or icon-only span in a body cell, and an icon in a header. */
+body.og-ui .yui-dt td:is(.img-cell, .min-cell, .image):not(:has(a, button, input, select, img, .ico-only)),
+body.og-ui .yui-dt th:is(.img-cell, .min-cell, .image):not(:has(svg, i, img)) {
+  text-align: left !important;
+}
+
 body.og-ui .yui-dt :is(thead, tr, tr.yui-dt-odd, tr.yui-dt-even),
 body.og-ui .yui-dt tr :is(td.yui-dt-asc, td.yui-dt-desc) {
   background-color: transparent;

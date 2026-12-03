@@ -2620,6 +2620,19 @@ body.og-ui .og-catalog-toolbar__field label {
 body.og-ui .og-catalog-toolbar__field--type { flex: 0 0 13.5rem; }
 body.og-ui .og-catalog-toolbar__field--search { flex: 1 1 16rem; }
 
+/* The shared search field sits in a column here, where its 8rem flex basis would become a height.
+ * Pin it to the control height so its icon sits in the input, not above it. */
+body.og-ui .og-catalog-toolbar .filterBar__searchInput {
+  flex: 0 0 auto;
+  height: var(--og-catalog-control-h);
+}
+
+body.og-ui .og-catalog-toolbar .filterBar__searchInput .input-group-btn {
+  top: 50%;
+  height: auto;
+  transform: translateY(-50%);
+}
+
 /* the generic 1Gov control rule is (0,3,2); the IDs keep these rules ahead */
 body.og-ui .og-catalog-toolbar :is(#typeCourse, #course_search_filter_text) {
   height: var(--og-catalog-control-h);

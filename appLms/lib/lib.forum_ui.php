@@ -191,16 +191,25 @@ function ogForumMsgBtn(string $href, string $icon, string $label, string $title,
 }
 
 /** Search card. Keeps the legacy form id (search_forum) and field name (search_arg) so forumsearch() reads it. */
-function ogForumSearchPanel(string $action, string $placeholder, string $value = '', string $extra = ''): string
+function ogForumSearchPanel(string $action, string $placeholder, string $value = '', string $extra = '', string $title = 'Find Topic'): string
 {
     return Form::openForm('search_forum', $action, 'og-panel og-forum__search')
-        . '<label for="og_forum_search" class="og-panel__title">Find Topic</label>
-           <div class="og-forum__search-row">
-               <div class="og-input-icon flex-grow-1"><i data-lucide="search" aria-hidden="true"></i>
-                   <input class="form-control" type="search" id="og_forum_search" name="search_arg" value="' . ogForumE($value) . '" placeholder="' . ogForumE($placeholder) . '" required />
-               </div>
-               <button type="submit" class="btn btn-primary" id="search_button" name="search_button" value="1">' . Lang::t('_SEARCH', 'forum') . '</button>' . $extra . '
-           </div>'
+        . '<span class="og-panel__title">' . $title . '</span>
+           <div class="og-forum__search-row">'
+        . Form::getSearchBox([
+            'input_id' => 'og_forum_search',
+            'input_name' => 'search_arg',
+            'value' => ogForumE($value),
+            'placeholder' => $placeholder,
+            'label' => 'Find topic',
+            'button_type' => 'submit',
+            'button_id' => 'search_button',
+            'button_name' => 'search_button',
+            'required' => true,
+            'css' => 'flex-grow-1',
+        ])
+        . $extra
+        . '</div>'
         . Form::closeForm();
 }
 

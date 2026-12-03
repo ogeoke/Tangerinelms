@@ -101,8 +101,7 @@ echo getTitleArea([
         <div>
             <div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
                 <?php
-                echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search"');
-                echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
+                echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button']);
                 echo Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b');
             ?>
             </div>

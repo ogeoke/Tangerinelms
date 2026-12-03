@@ -53,9 +53,7 @@ $statusBadge = ['active' => 'mt-badge--success', 'pending' => 'mt-badge--warning
         <?php if (!empty($subscriptions)): ?>
             <div class="mt-toolbar">
                 <div class="mt-search">
-                    <i data-lucide="search" aria-hidden="true"></i>
-                    <label for="searchInput" class="visually-hidden">Search tenant or package</label>
-                    <input type="search" class="mt-input" id="searchInput" placeholder="Search tenant or package...">
+                    <?php echo Form::getSearchBox(['input_id' => 'searchInput', 'placeholder' => 'Search tenant or package...', 'label' => 'Search tenant or package']); ?>
                 </div>
                 <div class="mt-toolbar__filters">
                     <label for="statusFilter" class="visually-hidden">Status</label>

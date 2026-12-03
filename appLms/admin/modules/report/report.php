@@ -1034,7 +1034,6 @@ function schedulelist()
 
 function del_report(){
   require_once _lms_ . '/lib/lib.report.php';
-  $is_admin = (($level == ADMIN_GROUP_GODADMIN || $level == ADMIN_GROUP_ADMIN) ? true : false);
   $can_mod = checkPerm('mod', true);
 
   $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();

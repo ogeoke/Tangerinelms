@@ -688,8 +688,8 @@ class Report_Courses extends Report
     //Doc valutation
     public function _get_doc_val_query($type = 'html', $report_data = null, $other = '')
     {
-        checkPerm('view');
-        $view_all_perm = checkPerm('view_all', true);
+        checkPerm('view', false, 'report', 'lms');
+        $view_all_perm = checkPerm('view_all', true, 'report', 'lms');
 
         $lang = Tangerine365Language::createInstance('report', 'framework');
 
@@ -787,8 +787,8 @@ class Report_Courses extends Report
     //Course valutation
     public function _get_course_val_query($type = 'html', $report_data = null, $other = '')
     {
-        checkPerm('view');
-        $view_all_perm = checkPerm('view_all', true);
+        checkPerm('view', false, 'report', 'lms');
+        $view_all_perm = checkPerm('view_all', true, 'report', 'lms');
 
         $lang = Tangerine365Language::createInstance('report', 'framework');
 
@@ -881,8 +881,8 @@ class Report_Courses extends Report
 
     public function _get_users_query($type = 'html', $report_data = null, $other = '')
     {
-        checkPerm('view');
-        $view_all_perm = checkPerm('view_all', true);
+        checkPerm('view', false, 'report', 'lms');
+        $view_all_perm = checkPerm('view_all', true, 'report', 'lms');
 
         //$jump_url, $alluser, $org_chart_subdivision, $start_time, $end_time
         if ($report_data == null) {

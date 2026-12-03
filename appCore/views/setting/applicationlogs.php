@@ -114,7 +114,7 @@ $today = date('Y-m-d');
             </div>
             <div class="col-12 col-md-8 col-xl-4">
                 <label for="al-q">Search</label>
-                <input type="search" id="al-q" class="form-control" maxlength="200" placeholder="Search (email, user id, URL, status code, message...)">
+                <?php echo Form::getSearchBox(['input_id' => 'al-q', 'placeholder' => 'Search (email, user id, URL, status code, message...)', 'label' => 'Search', 'button_type' => 'submit']); ?>
             </div>
             <div class="col-12 col-md-4 col-xl-2">
                 <label for="al-limit">Max Results</label>

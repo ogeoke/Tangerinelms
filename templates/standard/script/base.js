@@ -1321,3 +1321,9 @@ document.addEventListener('click', function (e) {
         }
     }, 80);
 });
+
+// Shared search field (Form::getSearchBox without button_id): the icon runs the input's Enter handler.
+$(document).on('click', '.filterBar__searchInput button[data-search-for]', function (e) {
+    e.preventDefault();
+    $('#' + $(this).attr('data-search-for')).trigger($.Event('keydown', { which: 13, keyCode: 13 }));
+});

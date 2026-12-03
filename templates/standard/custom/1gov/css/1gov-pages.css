@@ -214,15 +214,6 @@ body.og-ui .table_selection {
   color: var(--og-muted-foreground);
 }
 
-/* "Advanced search" box: a neutral bordered panel, as ECMS filter panels */
-body.og-ui .quick_search_form:not(nav) {
-  min-height: 0; /* style/base.css reserves 120px even when there is one row */
-  padding: 0.75rem 1rem;
-  background-color: var(--og-card);
-  border: 1px solid var(--og-border);
-  border-radius: var(--og-radius-xl);
-}
-
 body.og-ui .quick_search_form a.advanced_search {
   font-size: var(--og-text-base);
   font-weight: var(--og-weight-medium);
@@ -752,73 +743,6 @@ body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset:hover {
   color: var(--og-foreground) !important;
   background: var(--og-accent) !important;
-}
-
-/* Search takes all the width left after the selects, so the row has no gap at its end.
- * The submit button sits inside the field as an icon. */
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput {
-  position: relative;
-  display: flex;
-  flex: 1 1 8rem;
-  align-items: center;
-  width: auto;
-  height: var(--og-control-h);
-  min-width: 0;
-  max-width: none;
-  margin: 0;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput > label {
-  position: absolute;
-  margin: 0;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control {
-  flex: 1 1 auto;
-  width: 100%;
-  height: var(--og-control-h);
-  padding: 0 2.25rem 0 0.625rem;
-  font-style: normal;
-  background-color: var(--og-background);
-  /* main.min.css: `.filterBar__searchInput input { border: 0 !important }` */
-  border: 1px solid var(--og-input) !important;
-  border-radius: var(--og-radius) !important;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control::placeholder {
-  font-style: normal;
-  color: var(--og-muted-foreground);
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn {
-  position: absolute;
-  top: 0;
-  right: 0.125rem;
-  display: flex;
-  align-items: center;
-  height: var(--og-control-h);
-  width: auto;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn .btn {
-  width: 1.75rem;
-  height: 1.75rem;
-  min-height: 0;
-  padding: 0;
-  color: var(--og-muted-foreground);
-  background: transparent;
-  border: 0;
-  border-radius: var(--og-radius-md);
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn .btn:hover {
-  color: var(--og-foreground);
-  background: var(--og-accent);
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn svg {
-  width: var(--og-icon);
-  height: var(--og-icon);
 }
 
 /* ---- Status: one segmented control ----

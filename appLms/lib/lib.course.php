@@ -172,11 +172,7 @@ class Selector_Course
                 . '&nbsp;&nbsp;&nbsp;&nbsp;'
                 . '</div>'
                 . '<div>'
-                . Form::getInputTextfield('search_t', 'c_filter_name', 'c_filter_name', Tangerine365\lib\Get::req('c_filter_name', DOTY_ALPHANUM, ''), '', 255, '')
-                . (useNewUi()
-                    // 1Gov: the Lucide search icon, same name and value so the search request is unchanged
-                    ? '<button type="submit" class="search_b" id="c_filter_set" name="c_filter_set" value="' . Lang::t('_SEARCH', 'standard') . '" title="' . Lang::t('_SEARCH', 'standard') . '" aria-label="' . Lang::t('_SEARCH', 'standard') . '"><i data-lucide="search" aria-hidden="true"></i></button>'
-                    : Form::getButton('c_filter_set', 'c_filter_set', Lang::t('_SEARCH', 'standard'), 'search_b'))
+                . Form::getSearchBox(['input_id' => 'c_filter_name', 'input_name' => 'c_filter_name', 'value' => Tangerine365\lib\Get::req('c_filter_name', DOTY_ALPHANUM, ''), 'button_id' => 'c_filter_set', 'button_name' => 'c_filter_set', 'button_type' => 'submit'])
                 . '</div>'
                 . '</div>';
         }

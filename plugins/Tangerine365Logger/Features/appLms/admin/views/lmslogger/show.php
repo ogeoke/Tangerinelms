@@ -87,15 +87,11 @@ echo getContentHeader(
             <input type="hidden" name="r" value="alms/lmslogger/show"><input type="hidden" name="active_tab"
                                                                              value="<?= $e($active_tab); ?>"><input
                     type="hidden" name="page" value="1">
-            <label class="audit-search__input"><i data-lucide="search"></i><span
-                        class="sr-only">Search audit logs</span><input name="search"
-                                                                       value="<?= $e($filters['search']); ?>"
-                                                                       placeholder="Search user, action, IP address, URL..."></label>
+            <?= Form::getSearchBox(['input_id' => 'audit_search', 'input_name' => 'search', 'value' => $e($filters['search']), 'placeholder' => 'Search user, action, IP address, URL...', 'label' => 'Search audit logs', 'button_type' => 'submit']) ?>
             <button type="button" class="audit-btn" data-filter-toggle
                     aria-expanded="<?= $activeFilters ? 'true' : 'false'; ?>" aria-controls="audit-filters"><i
                         data-lucide="sliders-horizontal"></i> Filters <?php if ($activeFilters): ?>
                     <b><?= count($activeFilters); ?></b><?php endif; ?></button>
-            <button class="audit-btn audit-btn--primary" type="submit">Search</button>
             <div id="audit-filters" class="audit-filters" <?= $activeFilters ? '' : 'hidden'; ?>>
                 <label>User<input name="userid" value="<?= $e($filters['userid']); ?>"></label>
                 <label>Action<select name="action">

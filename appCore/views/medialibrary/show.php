@@ -684,7 +684,7 @@ echo getContentHeader(
             <label class="ml-search">
                 <i data-lucide="search" aria-hidden="true"></i>
                 <span class="sr-only">Search by file name or uploader</span>
-                <input type="search" class="ml-input" id="ml-q" placeholder="Search by file name or uploader" autocomplete="off">
+                <?php echo Form::getSearchBox(['input_id' => 'ml-q', 'placeholder' => 'Search by file name or uploader']); ?>
             </label>
             <select class="ml-select" id="ml-type" aria-label="Type">
                 <option value="">All types</option>

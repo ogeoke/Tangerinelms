@@ -33,10 +33,12 @@ if (!empty($scopeOptions)) {
     <form method="get" action="index.php" class="kr-filter-bar"><input type="hidden" name="r"
                                                                        value="adm/knowledgerepo/show"/><input
                 type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><input type="hidden" name="page" value="1"/>
-        <div class="kr-search-field"><i data-lucide="search"></i><label class="visually-hidden"
-                                                                         for="filter_text"><?= $krEscape(Lang::t('_SEARCH', 'standard')) ?></label><input
-                    type="text" id="filter_text" name="filter_text" class="form-control"
-                    value="<?= $krEscape($filters['search']) ?>" placeholder="Search knowledge..."/>
+        <div class="kr-search-row">
+            <div class="kr-search-field"><?= Form::getSearchBox(['input_id' => 'filter_text', 'value' => $krEscape($filters['search']), 'placeholder' => 'Search knowledge...', 'label' => Lang::t('_SEARCH', 'standard'), 'button_type' => 'submit']) ?></div>
+            <div class="kr-action-group kr-filter-actions">
+                <button type="submit" class="forma-button kr-filter-button"><i data-lucide="search"></i> <?= $krEscape(Lang::t('_SEARCH', 'standard')) ?></button>
+                <a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1 kr-filter-button"><i data-lucide="redo-2"></i> <?= $krEscape(Lang::t('_RESET', 'standard')) ?></a>
+            </div>
         </div><?php foreach ($filterControls as $filter) :
             $key = $filter[0] === 'category' ? 'category_id' : $filter[0]; ?>
             <div class="kr-filter-field"><label for="filter_<?= $filter[0] ?>"><?= $filter[1] ?></label><select
@@ -46,11 +48,6 @@ if (!empty($scopeOptions)) {
                                         endforeach; ?>
             </select></div>
               <?php endforeach; ?>
-        <div class="kr-action-group kr-filter-actions">
-            <button type="submit" class="forma-button kr-filter-button"><i
-                        data-lucide="search"></i> <?= $krEscape(Lang::t('_SEARCH', 'standard')) ?></button>
-            <a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1 kr-filter-button"><i
-                        data-lucide="redo-2"></i> <?= $krEscape(Lang::t('_RESET', 'standard')) ?></a></div>
     </form>
     <section class="kr-items-card">
         <header class="kr-items-header">

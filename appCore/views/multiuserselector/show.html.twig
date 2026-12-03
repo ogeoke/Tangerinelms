@@ -126,8 +126,16 @@
   padding: 0 20px;
   list-style: none;
   border-bottom: 1px solid var(--mus-line);
+  overflow-x: auto;
+}
+/* the theme sets a side margin on this bar: with the card's padding it runs past the card on a phone */
+body.og-ui #multiuserselector_tab .nav-pills {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: auto !important;
 }
 .mus .nav-pills > li {
+  flex: none;
   margin: 0;
   float: none;
 }

@@ -50,8 +50,7 @@ echo //Layout::bc(array(
 	<div class="quick_search_form">
 		<div>
 			<?php
-                echo Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, '');
-                echo Form::getButton('filter_set', 'filter_set', Lang::t('_SEARCH', 'standard'), 'search_b');
+                echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button']);
             ?>
 		</div>
 	</div>

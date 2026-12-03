@@ -7,6 +7,18 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-03 — E-books open again: Ebooks plugin merged into master; latest lms-prod merged
+
+**What.** E-books gave a server error ("Class EbooksLmsController not found"). The Ebooks plugin was built on `feature/ebooks` (and its mobile-app API on `feature/ebooks-api`) and installed on 11 Nov, but never merged into master, so on master the menu entry and the database row were there and the plugin files were not. Merged both branches into master (Ebooks 1.1.11 and the Ebooks API), and updated the plugin from 1.1.10 to 1.1.11 in the Plugin Manager. Also merged lms-prod up to PR 1190: scheduler tasks of a plugin run only when the plugin is active, no inactive-user lock on 1Gov, report view permissions limited to the LMS report handlers.
+
+**Where.** `plugins/Ebooks/` (whole plugin), `api/` Ebooks routes, `appCore/models/SchedulerAdm.php`, `appLms/admin/modules/report/class.report_courses.php`, `class.report_user.php`. Conflicts only in this change log (both sides kept).
+
+**Database.** None new: the Ebooks tables (`ebk_*`) and the 2 books were already there. Plugin row updated to 1.1.11 by the Plugin Manager. **Audit log.** As in `plugins/Ebooks/AUDIT.md` (unchanged). **Texts.** Ebooks texts as on its branch (196).
+
+**Go-live.** Ebooks is still not in lms-prod / new-ui-qa: PRs Zercom-Tech-Team/tangerine-mssql 1014 (plugin) and 1015 (API) are open and do not have versions 1.1.5–1.1.11.
+
+**Tested.** `php -l` on every Ebooks file; `plugins/Ebooks/tests` api_mysql, ebooks_mysql and texts all pass (texts.php reports "out of date" when the file has Windows line endings; with LF endings it matches, nothing to change). In the browser as administrator, phone-width pane: learner library (categories, Recently read, 2 books), reader opens the PDF at the saved page (3 of 199), admin book list, Bulk upload page, Plugin Manager update. **Not tested:** uploading a book, an EPUB, the mobile-app API from the app.
+
 ## 2026-11-30 — Latest lms-prod / new-ui-qa merged: last 4 tenant leaks fixed, one scheduler cron
 
 **What.** Merged PRs 1173–1186 from `mssql/new-ui-qa` and `mssql/lms-prod`:

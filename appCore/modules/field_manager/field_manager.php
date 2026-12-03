@@ -71,7 +71,7 @@ function field_list()
     $filter_name_field = importVar('filter_name_field', false, $lang->def('_SEARCH'));
     $out->add(
         $filter->openForm('field_filter', 'index.php?modname=field_manager&amp;op=field_list')
-        . $filter->getOpenFieldset($lang->def('_SEARCH'))
+        . $filter->getOpenFieldset($lang->def('_SEARCH'), '', 'fieldset-std fieldset-filter')
         . $filter->getHidden('ord', 'ord', $ord)
         . $filter->getHidden('flip', 'flip', $flip)
         . $filter->getDropdown($lang->def('_FIELD_TYPE'), 'filter_type_field', 'filter_type_field',

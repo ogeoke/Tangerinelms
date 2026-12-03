@@ -32,12 +32,7 @@
     <div class="std_block">
       <div class="quick_search_form">
           <div class="search-bx mx-5">
-							<div class="input-group">
-							  <input type="search" id="filter_text" name="filter_text" class="form-control" placeholder="Search for a course" aria-label="Search" aria-describedby="button-addon2" value="<?php echo $filter_text ?? ''; ?>">
-							  <div class="input-group-append">
-								<button class="btn" type="button" id="filter_set" name="filter_set"><i class="ti-search"></i></button>
-							  </div>
-							</div>
+							<?php echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => htmlspecialchars($filter_text ?? '', ENT_QUOTES, 'UTF-8'), 'placeholder' => 'Search for a course', 'label' => 'Search', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button']); ?>
 					</div>
         </div>
       </div>

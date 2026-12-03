@@ -63,8 +63,7 @@ echo getContentHeader('Import Results', $crumbs, 'Review the results of the cour
           <div class="csi-results-head">
             <h2 id="csi-details" class="csi-results-title">Details of subscriptions</h2>
             <div class="csi-search">
-              <i data-lucide="search" aria-hidden="true"></i>
-              <input type="search" id="csi-search" placeholder="Search by username or name..." aria-label="Search results by username, name, status or message">
+              <?php echo Form::getSearchBox(['input_id' => 'csi-search', 'placeholder' => 'Search by username or name...', 'label' => 'Search results by username, name, status or message']); ?>
             </div>
           </div>
           <div class="csi-table-wrap csi-table-wrap--scroll">

@@ -217,7 +217,7 @@ body.og-ui :is(textarea, textarea.form-control) {
 body.og-ui :is(.form-control, .form-select, select, textarea, input):focus {
   outline: none;
   border-color: var(--og-ring);
-  box-shadow: var(--og-focus-ring);
+  /* box-shadow: var(--og-focus-ring); */
 }
 
 body.og-ui :is(.form-control, input, textarea)::placeholder {

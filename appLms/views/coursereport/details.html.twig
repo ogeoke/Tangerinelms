@@ -18,8 +18,7 @@
             <select class="filter js-editions-filter is-disabled" disabled title="Show the learners of one edition of the course only"></select>
         </label>
         <div class="gb-search">
-            <input type="text" class="form-control" placeholder="Search a learner..." id="searchInput" title="Type a name, user name or e-mail and press Enter" aria-label="Search a learner">
-            <button type="button" class="forma-button" id="searchButton" title="Show the learners that match what you typed">Search</button>
+            {{ Form_getSearchBox({'input_id': 'searchInput', 'placeholder': 'Search a learner...', 'label': 'Search a learner', 'button_id': 'searchButton'}) }}
             <button type="button" class="forma-button forma-button-v1" id="clearButton" title="Empty the search and show all the learners">Clear</button>
         </div>
         <a class="gb-export" href="index.php?r=lms/coursereport/export" title="Download the grade book (the scores of all the learners) as a CSV file that opens in Excel">

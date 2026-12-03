@@ -547,9 +547,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                 <p>View and manage all configured service accounts and their operators.</p>
             </div>
             <?php if ($accounts): ?>
-                <div class="sa-search"><i data-lucide="search" aria-hidden="true"></i>
-                    <input type="search" id="sa-search" placeholder="Search service accounts..."
-                           aria-label="Search service accounts" autocomplete="off">
+                <div class="sa-search"><?php echo Form::getSearchBox(['input_id' => 'sa-search', 'placeholder' => 'Search service accounts...', 'label' => 'Search service accounts']); ?>
                 </div>
             <?php endif; ?>
         </div>

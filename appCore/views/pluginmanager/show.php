@@ -15,9 +15,7 @@
     <?php } ?>
 
     <section class="plugin-toolbar" aria-label="Plugin filters">
-        <label class="plugin-search"><i data-lucide="search"></i><span class="sr-only">Search plugins</span><input
-                    type="search" id="plugin-search"
-                    placeholder="Search plugins by name, description or author…"></label>
+        <?php echo Form::getSearchBox(['input_id' => 'plugin-search', 'placeholder' => 'Search plugins by name, description or author…', 'label' => 'Search plugins', 'css' => 'plugin-search']); ?>
         <span class="plugin-select"><select id="plugin-status" aria-label="Filter by status">
             <option value="all">All statuses</option>
             <option value="active">Active</option>
@@ -488,6 +486,13 @@
         gap: 9px;
         padding: 0 13px;
         color: var(--plugin-muted);
+    }
+
+    /* the wrapper draws the one box, as the selects do. The 1Gov input inside must not draw a second border. */
+    body.og-ui .plugin-toolbar .plugin-search input.form-control {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
     }
 
     .plugin-search input {

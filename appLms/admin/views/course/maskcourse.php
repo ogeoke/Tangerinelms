@@ -317,7 +317,7 @@ $htmlData = '';
                 <h2 id="t365-cf-catdlg-title"><?= $lbl_select_category ?></h2>
                 <button type="submit" value="cancel" class="t365-cf-catdlg__close" aria-label="<?= Lang::t('_UNDO') ?>"><i data-lucide="x" aria-hidden="true"></i></button>
             </header>
-            <input type="search" class="form-control t365-cf-catdlg__search" id="t365-cf-catdlg-search" placeholder="<?= Lang::t('_SEARCH') ?>" aria-label="<?= Lang::t('_SEARCH') ?>">
+            <?php echo Form::getSearchBox(['input_id' => 't365-cf-catdlg-search', 'placeholder' => Lang::t('_SEARCH'), 'css' => 't365-cf-catdlg__search']); ?>
             <ul class="t365-cf-catdlg__list" role="radiogroup" aria-labelledby="t365-cf-catdlg-title">
                 <?php foreach ($categories as $cat_id => $cat_label) {
                     // getCategoryForDropdown indents each level with two &nbsp;

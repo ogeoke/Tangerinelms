@@ -263,7 +263,7 @@ function get_report_table()
   }
 
   $out .= '<div class="rl-toolbar">'
-    . '<label class="rl-search"><i data-lucide="search"></i><input type="search" id="rl-search" placeholder="Search reports by name, type or author" aria-label="Search reports"></label>'
+    . Form::getSearchBox(['input_id' => 'rl-search', 'placeholder' => 'Search reports by name, type or author', 'label' => 'Search reports', 'css' => 'rl-search'])
     . '<select id="rl-author" aria-label="Filter by author">' . $author_opts . '</select>'
     . '</div>';
 

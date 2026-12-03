@@ -312,35 +312,11 @@
   gap: 10px;
   margin: 0 0 14px;
 }
+/* the search is the shared 1Gov search field (Form::getSearchBox): it keeps the 1Gov border and focus ring */
 .rl-search {
-  display: flex;
   flex: 1 1 280px;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  margin: 0;
-  padding: 0 12px;
-  border: 1px solid #d4dad6;
-  border-radius: 8px;
-  background: #fff;
-}
-.rl-search:focus-within {
-  border-color: var(--color-primary, #4a764a);
-  outline: 3px solid color-mix(in srgb, var(--color-primary, #4a764a) 18%, transparent);
-}
-.rl-search svg.lucide {
-  flex: none;
-  color: var(--rb-muted);
-}
-.rl .rl-search input[type="search"] {
-  flex: 1 1 auto;
   min-width: 0;
-  height: 100%;
-  border: 0 !important;
-  background: transparent;
-  box-shadow: none !important;
-  outline: 0;
-  font-size: 14px;
+  margin: 0;
 }
 .rl .rl-toolbar select {
   height: 40px;

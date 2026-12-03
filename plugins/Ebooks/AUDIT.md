@@ -13,7 +13,7 @@ Every event is written to the LMS audit log (Admin > Audit log) with the categor
 | `ebooks.category_renamed` | a category is renamed | category id |
 | `ebooks.category_deleted` | a category is removed (its books stay without a category) | category id |
 | `ebooks.assignment_changed` | the people, groups, departments, roles or levels a book is assigned to were changed with the people selector (a save that changes nothing writes nothing) | book id; how many were added and removed |
-| `ebooks.book_downloaded` | a learner downloads the file of a book that allows it | book id; format |
+| `ebooks.book_downloaded` | a learner downloads the file of a book that allows it (in the LMS or through the mobile API, then the context also says `Via: API`) | book id; format |
 | `ebooks.settings_updated` | the Ebooks settings are saved | the changed settings, old and new value |
 
 An action on several ticked books (publish, unpublish, remove, category) writes one event for each book, with the extra context `Batch: yes`.

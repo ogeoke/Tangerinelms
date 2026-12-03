@@ -160,6 +160,17 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 **Go-live.** Press **Update** on Ebooks (1.1.11).
 
 **Tested.** PHP and JavaScript syntax, texts check. **Not tested:** an actual bulk upload in the browser.
+## 2026-11-11 — Ebooks API for the mobile app
+
+**What.** The Ebooks library for the mobile app (and integrations), under `/api/ebooks/`: `library` (recent, all books or a search/category, favourites, categories), `book`, `cover`, `file` (the PDF, with Range), `chapter` and `asset` (EPUB), `download` (only when the book allows it), `progress` and `favourite`. Same rules as the LMS screens: only the books visible to all users, of the person's own company; a hidden book or a book of another company is "not found"; no due date. Nothing can change a book's visibility or add books through the API.
+
+**Where.** New: `api/lib/api.ebooks.php`, `plugins/Ebooks/src/Integration/MobileApi.php`, `ApiException.php`, `plugins/Ebooks/tests/api_mysql.php`, `Docs/EBOOKS-API.md`. Changed: `plugins/Ebooks/src/Support/Audit.php` (a `Via: API` channel), `AUDIT.md`, `README.md`. Branch `feature/ebooks-api`, cut from `feature/ebooks` because the API sits on the plugin (it needs its services).
+
+**Database.** None. **Audit log.** No new event: a download through the API is `ebooks.book_downloaded` with the context `Via: API`.
+
+**Go-live.** Merge after the Ebooks plugin. The REST API must be switched on in the LMS settings, as for the other APIs.
+
+**Tested.** `plugins/Ebooks/tests/api_mysql.php` (the service behind the routes: lists, hidden and other-company books, progress, favourites, EPUB chapters and pictures, download rule and audit) and the existing plugin tests pass. **Not tested:** the routes through a real HTTP call with a token (the files being sent, Range requests), a phone app.
 
 ## 2026-11-11 — Ebooks 1.1.9: the reader's name over the pages is removed
 

@@ -13,12 +13,18 @@ final class Audit
     /** @var callable|null for tests: fn(string $action, string $summary, array $context): void */
     public static $sink = null;
 
+    /** @var string where the action came from, added to every event's context (the mobile API sets 'API'; empty on the LMS screens) */
+    public static $channel = '';
+
     /**
      * @param array $context label => text: counts, titles, codes
      * @param array $changes the output of AuditLog::diff(), for a setting that was changed
      */
     public static function record(string $action, string $summary, string $eventType, string $resourceType, ?int $resourceId, array $context = [], string $result = 'success', array $changes = []): void
     {
+        if (self::$channel !== '') {
+            $context['Via'] = self::$channel;
+        }
         try {
             if (self::$sink !== null) {
                 (self::$sink)($action, $summary, $context);

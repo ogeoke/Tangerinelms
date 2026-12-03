@@ -1243,6 +1243,9 @@ function report_modify_columns()
     // cout(Form::closeForm());
   }
   cout('</div>'); //close std_block div
+  // the new look of the columns step, as on the create path (see report_columns_filter)
+  require_once __DIR__ . '/report_columns_design.php';
+  cout(report_columns_design($lang));
   cout(report_ui_columns_script());
 }
 

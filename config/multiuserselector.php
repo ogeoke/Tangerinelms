@@ -169,6 +169,11 @@ return [
             'className' => 'ManagerTeamAccessModel',
             'returnType' => 'redirect'
             ],
+        'ebookassign' => [
+            'includes' => _plugins_ . '/Ebooks/src/Service/EbookAssignAccessModel.php',
+            'className' => 'EbookAssignAccessModel',
+            'returnType' => 'redirect'
+            ],
     ],
     "use_filter" => [
         "organization" => "course",

@@ -1,0 +1,1 @@
+-- see mysqli/activate.sql and mssql/activate.sql: the Plugin Manager runs the file of the database in use

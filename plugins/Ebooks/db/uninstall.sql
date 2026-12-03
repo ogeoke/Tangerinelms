@@ -1,0 +1,1 @@
+-- see mysqli/uninstall.sql and mssql/uninstall.sql: the Plugin Manager runs the file of the database in use

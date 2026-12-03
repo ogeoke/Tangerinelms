@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Ebooks</title>
+    <author>Zercom Systems</author>
+    <name>Ebooks</name>
+    <version>1.1.11</version>
+    <description>A library of ebooks (PDF and EPUB) for every learner of the company: browse, read in the browser on any device, pick up where you stopped, favourites, and books assigned as required reading with a due date and progress. Administrators upload and organise the books and see who reads what. Every company sees only its own books.</description>
+    <category>knowledge</category>
+    <icon>book-open</icon>
+</plugin_manifest>

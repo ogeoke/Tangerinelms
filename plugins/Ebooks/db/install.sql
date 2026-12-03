@@ -1,0 +1,1 @@
+-- see mysqli/install.sql and mssql/install.sql: the Plugin Manager runs the file of the database in use

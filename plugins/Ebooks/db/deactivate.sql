@@ -1,0 +1,1 @@
+-- see mysqli/deactivate.sql and mssql/deactivate.sql: the Plugin Manager runs the file of the database in use

@@ -151,6 +151,109 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 **Points are whole numbers.** The LMS keeps a score in a column without decimals (a half point is lost), so the upload refuses "1,5" with a clear message instead of rounding it silently; "2.0" is read as 2.
 
 **Tested.** `php tests/question_sheet_import.php` (scratch MySQL): 50 checks for the eight templates, every type's rows and answers, points/penalty, categories, order and page breaks, `.xlsx`, `;` and Windows-encoded CSV, refusals, and that a row that fails leaves no half question. The Import page template renders. **Tested in the browser (local site):** the Import screen (type choice, columns, template link), the template download (CSV, right file name), and a real upload of a multiple choice file with one good row, one bad row and the example row: the success and the warning messages show, the question appears in the test with its answers and points. **Not tested:** a real Excel-saved file (.xlsx made by Excel), SQL Server, a phone layout.
+## 2026-11-11 — Ebooks 1.1.11: Bulk upload uses the same "Visible to all users" tick
+
+**What.** In Bulk upload the Draft/Published choice of each book (and the "same for all" choice) is now a *Visible to all users* tick box, as on the book form. Unticked (the default) = hidden, ticked = every user can see it.
+
+**Where.** `plugins/Ebooks`: `bulk.php`, `assets/bulk.js`, `translations`, `manifest.xml` (1.1.11). The server side is unchanged (the tick is sent as published/draft). **Database.** No change. **Audit log.** No new event (*Ebook Published* is still written for a ticked book).
+
+**Go-live.** Press **Update** on Ebooks (1.1.11).
+
+**Tested.** PHP and JavaScript syntax, texts check. **Not tested:** an actual bulk upload in the browser.
+
+## 2026-11-11 — Ebooks 1.1.9: the reader's name over the pages is removed
+
+(1.1.10: on the Categories page the *New category* field is now above the table.)
+
+**What.** The option "Write the reader's name faintly over the pages" is gone from the book form, from Bulk upload and from the plugin Settings, and the reader never writes a name over the pages any more (books that had it on no longer show it). The database column and the old setting stay in place, unused.
+
+**Where.** `plugins/Ebooks`: `edit.php`, `bulk.php`, `settings.php`, `assets/bulk.js`, `EbooksAdmController.php`, `src/Support/Settings.php`, `README.md`, `translations`, `manifest.xml` (1.1.9). **Database / audit log.** No change.
+
+**Go-live.** Press **Update** on Ebooks (1.1.9).
+
+**Tested.** Plugin checks pass. **Not tested:** the reader in the browser after the change, the Settings and Bulk upload pages.
+
+## 2026-11-11 — Ebooks 1.1.8: free reading (no due date), one tick for visibility, a recently-read shelf for learners
+
+**What.** (1) **No due date any more**: the field is gone from the book form, the Required reading tab, the cards and the learner's book page (the database column stays, unused). Required reading now only adds a *Required* label for the people or groups added. (2) **Visibility is one tick box**, *Visible to all users*, on the book form (replaces the Draft/Published choice): ticked = every user can see and read the book, unticked = no user sees it (the list still shows Published/Draft). (3) **Learner page:** the *Assigned to you* section is removed; *Recently read* (books the person has started and not finished, newest first) is one row that scrolls sideways, and *All books* is the grid below it. (4) The *Choose people* button is *Add* (1.1.7).
+
+**Where.** `plugins/Ebooks`: `edit.php`, `assign.php`, `EbooksAdmController.php` (`save`), `Features/appLms/views/ebooks/show.php`, `_card.php`, `book.php`, `assets/ebooks.css`, `translations`, `manifest.xml` (1.1.8). **Database / audit log.** No change.
+
+**Go-live.** Press **Update** on Ebooks (1.1.8). A book that is a draft stays hidden until its box is ticked.
+
+**Tested.** Plugin checks pass; the tick box shows on the Edit tab in the browser. **Not tested:** the learner page after the change (the browser pane was signed out), saving the tick box in the browser, bulk upload's Draft/Published selects (unchanged), phone layout.
+
+## 2026-11-11 — Ebooks 1.1.4: cleaner book list, a page for each book with its actions
+
+**What.** The admin list of books now has only *Title* (cover and author), *Category*, *Status*, *Readers* and *Finished*; no row buttons. Clicking the **title** opens a page of that book (cover, author, status, category, format and size, readers, description) with the actions as icon buttons: Edit, Required reading, Readers, Publish/Unpublish, Remove (with its confirmation). Earlier in 1.1.2-1.1.3: the column is called *Title*, the batch select *More actions*, Categories on their own page, the LMS notification, the working delete confirmation. The warning note under the book form was removed.
+
+**Where.** `plugins/Ebooks`: `show.php`, new `view.php`, `edit.php`, `EbooksAdmController.php` (`view`), `assets/ebooks.css`, `translations`, `manifest.xml` (1.1.4). **Database / audit log.** None.
+
+**Go-live.** Press **Update** on Ebooks (1.1.4).
+
+**Tabs (1.1.5-1.1.6).** In 1.1.6 the tabs are joined to the content in one white box, as on the Settings pages (active tab filled with the theme colour). A book has tabs - Overview, Edit, Required reading, Readers - on all four pages; Overview keeps Publish/Unpublish and Remove. **Tested.** Plugin checks pass; in the browser: the new list, the book page and its tabs on Overview and Edit. **Not tested:** the actions from the new page (publish, remove), phone layout.
+
+## 2026-11-11 — Ebooks 1.1.2: book list without sideways scroll, Categories page, delete confirmation fixed, LMS notifications
+
+**What.** (1) The book list's buttons (Edit, Required reading, Readers, Publish, Remove) wrap onto several lines, each with a Lucide icon (as in the certificates table), so the table no longer scrolls sideways (on a phone it still can). (2) The batch select is called **More actions**. (3) **Categories** moved to their own page (button *Categories* next to Settings): a table with *Edit* (opens the name field in place, with Save and Cancel) and *Remove*; the add field is under it. (4) **Remove a book now asks "are you sure"**: the question was broken by the apostrophe in "readers' progress", so the form was sent without asking; all confirmations now use a `data-confirm` attribute. (5) Messages use the LMS's own notification (`UIFeedback`) instead of the plugin's green box. (6) Titles already stored with the broken apostrophe were repaired on the local database (one book).
+
+**Where.** `plugins/Ebooks`: `show.php`, new `categories.php`, `EbooksAdmController.php` (`categories`, `notify`), `assets/ebooks.js`, `assets/ebooks.css`, `translations`, `manifest.xml` (1.1.2). **Database.** None. **Audit log.** No change.
+
+**Go-live.** Press **Update** on Ebooks (1.1.2). Books uploaded with 1.1.0 and a typographic apostrophe in a PDF title keep the broken sign until edited.
+
+**Tested.** All plugin checks pass; in the browser: book list with no sideways scroll at 1134 px width, Categories page, the confirmation question for Remove (its text and that it blocks the form), the LMS notification appearing. **Not tested:** removing/renaming a category end to end, phone layout, the batch Remove question in a browser.
+
+## 2026-11-11 — Ebooks 1.1.1: Bulk upload list no longer stretches, new section title, odd characters in PDF titles
+
+**What.** (1) The section under the drop zone is now called **Books to upload** (was "The books"). (2) The *Result* column holds one short word (*Waiting*, *Sending...*, *Added*, *Not added*); the list no longer grows tall. Once a book is added, its **title is shown in the Book column** (always with the title; the file name and size stay in small print under it), and a refusal reason is shown in small red text under the book, not in the Result cell. The columns have fixed widths and long words wrap. (3) A PDF title kept in PDF's own encoding (typographic apostrophe, dashes, accents) was shown with a broken box; it is now read correctly (e.g. "A Student's Writing Guide"), and stray control characters are removed from titles and authors.
+
+**Where.** `plugins/Ebooks`: `Features/appCore/views/ebooks/bulk.php`, `assets/bulk.js`, `assets/ebooks.css`, `src/Service/BookService.php`, `tests/ebooks_mysql.php`, `translations/lang[english].xml` (208 texts), `manifest.xml` (1.1.1).
+
+**Database.** None (the new texts go to the Language management on update). **Audit log.** No change.
+
+**Go-live.** Press **Update** on Ebooks (1.1.1) in the Plugin Manager.
+
+**Tested.** `tests/ebooks_mysql.php` all checks pass (2 new: apostrophe/author in PDF encoding, control characters); texts check passes; plugin updated to 1.1.1 on the local site. **Not tested:** the new list layout in a browser, on a phone, and with a very long title.
+
+## 2026-11-11 — Ebooks 1.1.0: Bulk upload page rearranged and limited to 10 books, every text in the Language management
+
+**What.** (1) The screen *Add many books* is now **Bulk upload** (title, button and breadcrumb). Its layout: first the drop zone (the *Choose files* button is centred in it and says clearly that at most 10 books can be added at a time), then below it the list of the chosen books, each with its **own category and status** (draft by default; a "same for all" shortcut sets them all at once), the two options for all (download, the reader's name), and the *Add the books* button. (2) **At most 10 books at a time:** the screen lists no more than 10 (the others are left out, with a message that says how many), and the server counts the books of each bulk upload and refuses the 11th, so the limit also holds when the screen is bypassed (an administrator can start another bulk upload). A refused file does not use up a place. (3) **Language management:** every text of the plugin (207) goes through `Text::t()` and is looked up in the Language management (module `ebooks`) under a key made from the English text, the same way as the AI plugins; the screens' scripts get their texts from the page. `tests/texts.php --write` writes all the texts to `translations/lang[english].xml`, which the Plugin Manager imports on install or update.
+
+**Where.** `plugins/Ebooks`: `Features/appCore/views/ebooks/bulk.php`, `assets/bulk.js`, `assets/ebooks.css`, `Features/appCore/views/ebooks/show.php`, `Features/appCore/controllers/EbooksAdmController.php` (the count per bulk upload), `src/Service/BulkLimit.php` (new), `src/Support/Text.php` (the Language management lookup), `tests/texts.php` (new), `translations/lang[english].xml`, `manifest.xml` (1.1.0), the controllers and `EpubReader`/`Files` (the last visible English messages now go through `Text::t`), `tests/ebooks_mysql.php`, `README.md`.
+
+**Database.** None; 207 rows are added to the Language management (`core_lang_text`, module `ebooks`) when the plugin is updated. **Audit log.** No change. **Texts.** All new texts are in the generated block of the language file.
+
+**Go-live.** In the Plugin Manager press **Update** on Ebooks (1.1.0) so that the texts reach the Language management; they can then be translated under Administration > Languages (module *ebooks*). Run `php plugins/Ebooks/tests/texts.php --write` after any change to a text.
+
+**Tested.** `tests/ebooks_mysql.php` (116 checks, 10 new: the limit per bulk upload, a refused file giving its place back, keys and lookup of the texts, a translation being used, and the check that the language file is complete). In a browser on the local site: the new Bulk upload page (the drop zone first, the button centred, 12 files chosen gave a list of 10 with the message, per-book category and status), two files added with different statuses (one draft, one published) and removed again; the plugin updated to 1.1.0 through the Plugin Manager's own update code and the 207 texts found in the Language management. **Not tested:** a translation into another language in the browser, the phone layout of the new page, the server's own refusal of an 11th book in a real browser (it is covered by the unit test).
+
+## 2026-11-11 — Ebooks: add many books at once, and actions on several books
+
+**What.** (1) **Add many books** (Admin > Contents > Ebooks > *Add many books*): choose or drop many PDF and EPUB files, pick a category and a status for all of them (draft by default), and press *Add the books*. The files are sent one after the other, each with its own result (added, or the reason it was refused); one bad file does not stop the others. The title and author come from the file itself: an EPUB's own details, the title and author in the information of a PDF (a title that is only a file name, such as "Microsoft Word - x.docx", is ignored), otherwise the title is made from the file name ("Safety_Handbook-2026.pdf" becomes "Safety Handbook 2026"). The same checks as a single upload apply (kind of file, size, space of the company); the same file (same name and size) is not added twice in a company. (2) **Actions on ticked books** in the book list: publish, unpublish, put in a category (or none) and remove, with a question before removing.
+
+**Where.** `plugins/Ebooks`: `Features/appCore/views/ebooks/bulk.php` and `assets/bulk.js` (new), `show.php` (ticks and the action bar), `EbooksAdmController.php` (`bulk`, `bulkone`, `batch`), `src/Service/BookService.php` (`createFromFile`, `titleFromName`, PDF information, `batch`), `src/Repository/BookRepository.php` (`findDuplicate`, `setCategory`), `assets/ebooks.js` and `ebooks.css`, `tests/ebooks_mysql.php`, `AUDIT.md`.
+
+**Database.** None. **Audit log.** No new event types: each book added among many writes `ebooks.book_added` with `Bulk: yes`; each book changed by an action on ticked books writes the usual event (`book_published`, `book_unpublished`, `book_deleted`, or `book_updated` with `Category set: yes`) with `Batch: yes`. **Texts.** New English texts through `Text::t` (the bulk screen, the action bar and their messages).
+
+**Go-live.** Nothing. The size of one file is bounded by the setting *Biggest file* and by the server's upload limits; the number of files is not.
+
+**Tested.** `tests/ebooks_mysql.php` (106 checks, 23 new: titles from PDF information in plain and hex form, a Word-style title ignored, names turned into titles, EPUB title, author and cover, the batch options, duplicates, a broken file, another company, every batch action and its limits). In a browser on the local site: four files (two PDFs, an EPUB and a text file called .pdf) added through the real screen: three books added with the right titles, the broken one refused with its reason; the ticks and the action bar; publish on three books; remove on three books (rows and files gone). **Not tested:** hundreds of files at once, files near the size limit, the phone layout of the new screen, SQL Server.
+
+## 2026-11-11 — Ebooks plugin 1.0.0: a library of PDF and EPUB books for every learner
+
+**What.** A new plugin, **Ebooks** (`plugins/Ebooks`). Learners (learner area > Ebooks) see every **published** book of their own company (nobody needs to be granted access; drafts are hidden), search and filter by category, read in the browser on any device, mark favourites and carry on where they stopped. PDFs open in pdf.js (one page at a time, zoom, swipe on phones); EPUBs are read on the server, one cleaned chapter at a time, with a table of contents and a text size. The page or chapter is saved after each turn, the percent is worked out on the server, and reaching the last page finishes the book. **Required reading:** an administrator chooses people, groups, departments, roles or levels for a book with the LMS people selector; it makes the book appear under "Assigned to you" with the book's due date and an "Overdue" tag. Administrators (Admin > Contents > Ebooks, permissions `view` and `manage`) add, change, publish, unpublish and remove books, manage categories, see who reads what, and set: library on or off, biggest file (default 100 MB), space per company (0 = no limit), the reader's name faintly over the pages (a deterrent, not a lock). A book can allow or forbid download. Files are kept under random names in a closed folder (`files/appLms/ebooks/<tenant>/`) and given out only after the checks (signed in, plugin on, published, same company); the kind of file is checked by what it is, not by its name.
+
+**Where.** `plugins/Ebooks/**` (new; `Plugin.php`, `manifest.xml`, `db/`, `src/`, `Features/appCore` and `Features/appLms`, `assets/` incl. `vendor/pdfjs` = pdf.js 4.10.38 from jsDelivr, Apache-2.0, unmodified, renamed `.js`, `translations/`, `tests/`, `AUDIT.md`, `README.md`). Core: `config/multiuserselector.php` (entry `ebookassign`), `lib/Processors/Access/EbookassignAccessProcessor.php` (new).
+
+**Database.** Tables `ebk_category`, `ebk_book`, `ebk_progress`, `ebk_favourite`, `ebk_assignment` (each with `tenant_id`), made by the plugin's `db/mysqli/install.sql` and `db/mssql/install.sql` when it is installed; removed by `uninstall.sql` (the files of the books stay in the files folder). Settings `ebooks_enabled`, `ebooks_max_mb`, `ebooks_storage_mb`, `ebooks_watermark`. Menus: Contents > Ebooks (administrators) and Ebooks (learner area, every user).
+
+**Audit log.** `ebooks.book_added`, `book_updated`, `book_published`, `book_unpublished`, `book_deleted`, `category_added`, `category_renamed`, `category_deleted`, `assignment_changed`, `book_downloaded`, `settings_updated` (ids and counts only; nothing a person typed; reading a book is not recorded). Listed in `plugins/Ebooks/AUDIT.md`; a test fails when the list and the code differ.
+
+**Texts.** English through `Text::t` in the plugin; the menu entry, permissions and settings are in `translations/lang[english].xml`.
+
+**Go-live.** Install and activate Ebooks in the Plugin Manager. Check that the server's `upload_max_filesize` and `post_max_size` allow the files you expect (the plugin's own limit is a setting). No migration.
+
+**Tested.** `plugins/Ebooks/tests/ebooks_mysql.php` (83 checks) on a scratch MySQL database. In a browser on a copy of the local site, as an administrator: the plugin installed and activated through the Plugin Manager; two books (a 6-page PDF and a 3-chapter EPUB) added through the real upload form and published; the library; the PDF reader (pages turn, the position is saved and found again after a reload, finishing is recorded) and the EPUB reader (table of contents, next chapter, text size); the book page, the download (and a refused file request), the required reading page and the people selector page, the readers list and the settings page; a POST without the LMS signature signs the person out (the LMS's own rule). **Not tested:** the favourite button and the category screens in the browser, saving a choice in the people selector, the phone layout of the screens and the reader, SQL Server, very big files, and an EPUB from a real publisher.
 
 ## 2026-11-06 — Manager Tools: team page with one table, tables and fields like the rest of the LMS
 

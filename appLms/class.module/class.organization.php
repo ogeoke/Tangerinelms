@@ -498,6 +498,13 @@ class Module_Organization extends LmsModule
 
         $this->treeView->playOnly = ($modname == 'organization');
 
+        // Without an open course a new object is uploaded but never attached (the saved state is keyed by the course),
+        // which happens when the session expired and the sign-in lands straight on the content page: stop before the upload.
+        if (in_array($this->treeView->op, ['createLO', 'createLOSel'], true) && (int) $this->session->get('idCourse') <= 0) {
+            // the content page then shows its "No course is open" note (LomanagerLmsController::noCourseOpenText())
+            Util::jump_to('index.php?r=lms/lomanager/show');
+        }
+
         switch ($this->treeView->op) {
             case 'import':
                 import($this->treeView);

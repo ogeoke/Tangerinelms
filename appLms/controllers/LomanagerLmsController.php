@@ -121,7 +121,16 @@ class LomanagerLmsController extends LmsController
             'lo_types' => $lo_types,
             'extra_items' => $createMenu['items'] ?? [],
             'new_objects_prompt' => $this->getNewObjectsPrompt(),
+            'no_course_open' => ($this->idCourse <= 0 && checkPerm('lesson', true, 'storage')) ? self::noCourseOpenText() : '',
+            'no_course_link' => Lang::t('_LO_GO_TO_MY_COURSES', 'storage', [], false, 'Go to My courses'),
         ]);
+    }
+
+    /** Shown when the course objects tab is open with no course in the session (e.g. after signing in again from a saved link). */
+    public static function noCourseOpenText()
+    {
+        return Lang::t('_LO_NO_COURSE_OPEN', 'storage', [], false,
+            'No course is open. To add content to a course, open the course from My courses first.');
     }
 
     /**

@@ -7,6 +7,18 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-03 — Course content: no more uploads that vanish when no course is open
+
+**What.** A SCORM package (aml-nigeria-scorm.zip, 162 MB) was uploaded three times and never appeared in the course. The upload and import worked, but no course was open in the session: the site had signed the administrator out for inactivity, and signing in again landed straight on Learning Object Management (a saved `lomanager/show` link) without entering the course. The new object's saved state is keyed by the course (`'organization' . idCourse`), so the last step found nothing to attach it to and failed silently. Now:
+- Learning Object Management shows a calm note at the top when no course is open: "No course is open. To add content to a course, open the course from My courses first.", with a **Go to My courses** button.
+- Creating a new object (`createLO` / `createLOSel`) for the course with no course open goes back to that page instead of opening the upload form, so nothing is uploaded that cannot be attached.
+
+**Where.** `appLms/controllers/LomanagerLmsController.php` (`show()`, new `noCourseOpenText()`), `appLms/views/lomanager/show.html.twig` (the note, styled in the page's own block, theme colour), `appLms/class.module/class.organization.php` (guard before `createLO` / `createLOSel`).
+
+**Database.** Removed the three unattached AML packages (learning_scorm_package 3665, 3666, 3667 and their organizations, items and resources) and their extracted folders in `files/appLms/scorm/` (about 525 MB). Backup of the four SCORM tables first: `C:\laragon\backups\scorm-tables-before-aml-cleanup-2026-12-03.sql`. **Audit log.** None new. **Texts.** `_LO_NO_COURSE_OPEN`, `_LO_GO_TO_MY_COURSES` (module storage), with English defaults in the code.
+
+**Tested.** `php -l` on both PHP files; the Twig template parses. Logs confirm the cause (1 Dec uploads carry `sor=organization7008`, today's `sor=organization`). After the fix the administrator uploaded the AML package and 35 more into course 4013 (English Learning3) with the course open, and all 36 attached. All 36 were then played as a test learner (muted): they open, connect to the LMS, save progress, offer "Welcome back" and record passed/failed in the LMS; the test learner was deleted afterwards (backup `C:\laragonackups	est-learner-zzscormtester-2026-12-03.sql`). **Not tested:** the "No course is open" note and the redirect in a browser; playing quizzes, games and finals to the end; narration.
+
 ## 2026-12-03 — E-books open again: Ebooks plugin merged into master; latest lms-prod merged
 
 **What.** E-books gave a server error ("Class EbooksLmsController not found"). The Ebooks plugin was built on `feature/ebooks` (and its mobile-app API on `feature/ebooks-api`) and installed on 11 Nov, but never merged into master, so on master the menu entry and the database row were there and the plugin files were not. Merged both branches into master (Ebooks 1.1.11 and the Ebooks API), and updated the plugin from 1.1.10 to 1.1.11 in the Plugin Manager. Also merged lms-prod up to PR 1190: scheduler tasks of a plugin run only when the plugin is active, no inactive-user lock on 1Gov, report view permissions limited to the LMS report handlers.

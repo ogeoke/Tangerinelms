@@ -1,5 +1,4 @@
 <?php
-$str_search = Lang::t("_SEARCH", "standard");
 $str_elearning = Lang::t("_COURSE_TYPE_ELEARNING", "course");
 $str_classroom = Lang::t("_CLASSROOM_COURSE", "cart");
 $str_all = Lang::t("_ALL_COURSE_TYPE", "course");
@@ -65,40 +64,7 @@ $str_all = Lang::t("_ALL_COURSE_TYPE", "course");
                     </div>
 
 
-                    <div class="filterBar__searchInput input-group">
-                        <label for="course_search_filter_text">
-                            <span class="screenreader"><?php echo Lang::t(
-                                    "_SEARCH_COURSE",
-                                    "menu_course"
-                                ); ?></span>
-                        </label>
-                        <?php echo Form::getInputTextfield(
-                            "form-control",
-                            $id . "_filter_text",
-                            "filter_text",
-                            $filter_text,
-                            "",
-                            255,
-                            'equired data-bs-toggle="popover" data-content="' .
-                            Lang::t("_INSERT", "standard") .
-                            " " .
-                            strtolower(
-                                Lang::t("_COURSE_NAME", "standard")
-                            ) .
-                            '" placeholder=' .
-                            $str_search
-                        ); ?>
-                        <div class="input-group-btn">
-                            <button type="submit" class="btn btn-default course-icon-position" id="<?php echo $id .
-                                "_filter_set2"; ?>"
-                                    name="filter_set" title="<?php echo Lang::t(
-                                "_SEARCH",
-                                "standard"
-                            ); ?>">
-                                <i data-lucide="search"></i>
-                            </button>
-                        </div>
-                    </div><!-- filterBar__searchInput -->
+                        <?php echo Form::getSearchInput($id, $filter_text, Lang::t("_SEARCH_COURSE", "menu_course")); ?>
 
                 </div><!-- filterBar__mainsearch -->
             </div>

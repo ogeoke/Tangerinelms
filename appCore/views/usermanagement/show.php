@@ -148,10 +148,10 @@ $titles = [
     .um-search #usermanagement_filter_selector:hover svg, .um-search #usermanagement_filter_selector[aria-expanded="true"] svg { color: var(--um-primary); }
     .um-search #usermanagement_filter_selector:focus-visible { outline: 2px solid var(--um-primary); outline-offset: 2px; }
     .um-search #usermanagement_filter_selector svg { width: 1rem; height: 1rem; }
-    .um-search .simple_search_box .input-group { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; margin: 0 0 .75rem !important; }
+    .um-search .simple_search_box .input-group { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; margin: 0 !important; }
     /* Lucide icons drawn in the markup (these were CSS masks and backgrounds) */
     .um-search .simple_search_box .input-group { position: relative; }
-    .um-search .um-search__row { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem; }
+    .um-search .um-search__row { display: flex; align-items: center; gap: .5rem; margin: 0 0 1.5rem; }
     .um-search .docebo_calendar button > svg.lucide, .um-search .docebo_calendar button > i { width: 1rem; height: 1rem; }
     .um-search .yui-calendar .calnavleft > svg.lucide, .um-search .yui-calendar .calnavright > svg.lucide,
     .um-search .yui-calendar .calnavleft > i, .um-search .yui-calendar .calnavright > i { position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; }

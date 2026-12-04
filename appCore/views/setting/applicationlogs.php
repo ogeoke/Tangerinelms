@@ -470,7 +470,7 @@ $today = date('Y-m-d');
             showCancelButton: true,
             confirmButtonText: 'Delete permanently',
             cancelButtonText: 'Cancel',
-            customClass: {confirmButton: 'btn btn-danger me-2', cancelButton: 'forma-button forma-button-v1 btn-sm'},
+            customClass: {confirmButton: 'forma-button__action forma-delete btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm'},
             buttonsStyling: false
         }).then(function (res) {
             if (!res.isConfirmed) { return; }

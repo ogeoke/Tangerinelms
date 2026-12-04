@@ -50,7 +50,7 @@ echo //Layout::bc(array(
 	<div class="quick_search_form">
 		<div>
 			<?php
-                echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button']);
+                echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button', 'reset' => true]);
             ?>
 		</div>
 	</div>

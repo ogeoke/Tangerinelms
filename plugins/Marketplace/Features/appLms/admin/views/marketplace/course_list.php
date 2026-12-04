@@ -32,7 +32,7 @@
     <div class="std_block">
       <div class="quick_search_form">
           <div class="search-bx mx-5">
-							<?php echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => htmlspecialchars($filter_text ?? '', ENT_QUOTES, 'UTF-8'), 'placeholder' => 'Search for a course', 'label' => 'Search', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button']); ?>
+							<?php echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => htmlspecialchars($filter_text ?? '', ENT_QUOTES, 'UTF-8'), 'placeholder' => 'Search for a course', 'label' => 'Search', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button', 'reset' => true]); ?>
 					</div>
         </div>
       </div>

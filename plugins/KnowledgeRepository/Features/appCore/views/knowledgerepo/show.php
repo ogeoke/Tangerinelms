@@ -34,7 +34,7 @@ if (!empty($scopeOptions)) {
                                                                        value="adm/knowledgerepo/show"/><input
                 type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><input type="hidden" name="page" value="1"/>
         <div class="kr-search-row">
-            <div class="kr-search-field"><?= Form::getSearchBox(['input_id' => 'filter_text', 'value' => $krEscape($filters['search']), 'placeholder' => 'Search knowledge...', 'label' => Lang::t('_SEARCH', 'standard'), 'button_type' => 'submit']) ?></div>
+            <div class="kr-search-field"><?= Form::getSearchBox(['input_id' => 'filter_text', 'value' => $krEscape($filters['search']), 'placeholder' => 'Search knowledge...', 'label' => Lang::t('_SEARCH', 'standard'), 'button_type' => 'submit', 'reset' => true]) ?></div>
             <div class="kr-action-group kr-filter-actions">
                 <button type="submit" class="forma-button kr-filter-button"><i data-lucide="search"></i> <?= $krEscape(Lang::t('_SEARCH', 'standard')) ?></button>
                 <a href="index.php?r=adm/knowledgerepo/show" class="forma-button forma-button-v1 kr-filter-button"><i data-lucide="redo-2"></i> <?= $krEscape(Lang::t('_RESET', 'standard')) ?></a>

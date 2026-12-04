@@ -163,7 +163,7 @@ foreach ($priorityChartData['priorityData'] as $priorityRow) {
                         <option value="<?= $status; ?>" <?= $statusFilter === $status ? 'selected' : ''; ?>><?= $status; ?></option>
                     <?php endforeach; ?>
                 </select>
-                <?= Form::getSearchBox(['input_id' => 'searchInput', 'input_name' => 'search', 'value' => htmlspecialchars($searchFilter ?? '', ENT_QUOTES, 'UTF-8'), 'placeholder' => 'Search tickets...', 'label' => 'Search tickets', 'button_type' => 'submit']) ?>
+                <?= Form::getSearchBox(['input_id' => 'searchInput', 'input_name' => 'search', 'value' => htmlspecialchars($searchFilter ?? '', ENT_QUOTES, 'UTF-8'), 'placeholder' => 'Search tickets...', 'label' => 'Search tickets', 'button_type' => 'submit', 'reset' => true]) ?>
                 <button type="submit" class="supportdesk-filter-submit"><i data-lucide="filter" aria-hidden="true"></i> Apply Filter</button>
                 <a href="index.php?r=alms/supportdesk/show" class="supportdesk-filter-clear"><i data-lucide="refresh-cw" aria-hidden="true"></i> Clear Filter</a>
             </div>

@@ -107,7 +107,7 @@ $i18n = [
         <section class="el-card el-results">
             <header class="el-results__head">
                 <h2><i data-lucide="mail" aria-hidden="true"></i> <?= $e($t('_EL_EMAIL_LOGS')); ?> <span>(<?= number_format($total); ?>)</span></h2>
-                <?= Form::getSearchBox(['input_id' => 'el-search', 'input_name' => 'search', 'value' => $e($filters['search']), 'placeholder' => $t('_EL_SEARCH_EMAILS'), 'css' => 'el-search', 'input_attrs' => 'form="el-filter-form"', 'button_attrs' => 'form="el-filter-form"', 'button_type' => 'submit']) ?>
+                <?= Form::getSearchBox(['input_id' => 'el-search', 'input_name' => 'search', 'value' => $e($filters['search']), 'placeholder' => $t('_EL_SEARCH_EMAILS'), 'css' => 'el-search', 'input_attrs' => 'form="el-filter-form"', 'button_attrs' => 'form="el-filter-form"', 'button_type' => 'submit', 'reset' => true]) ?>
             </header>
 
             <?php if (!$records): ?>

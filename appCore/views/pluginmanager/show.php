@@ -15,7 +15,7 @@
     <?php } ?>
 
     <section class="plugin-toolbar" aria-label="Plugin filters">
-        <?php echo Form::getSearchBox(['input_id' => 'plugin-search', 'placeholder' => 'Search plugins by name, description or author…', 'label' => 'Search plugins', 'css' => 'plugin-search']); ?>
+        <?php echo Form::getSearchBox(['input_id' => 'plugin-search', 'placeholder' => 'Search plugins by name, description or author…', 'label' => 'Search plugins', 'css' => 'plugin-search', 'reset' => true]); ?>
         <span class="plugin-select"><select id="plugin-status" aria-label="Filter by status">
             <option value="all">All statuses</option>
             <option value="active">Active</option>

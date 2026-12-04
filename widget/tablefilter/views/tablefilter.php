@@ -17,7 +17,7 @@
                         <a href='#' id='<?php echo $id; ?>_filter_reset'><?php echo Lang::t('_FILTER_RESET', 'standard');?></a>
                     </div>
                     <?php } ?>
-                    <?php echo Form::getSearchInput($id, $filter_text, Lang::t('SEARCH', 'standard'), isset($fullwidth) && $fullwidth != false ? 'fullwidth' : ''); ?>
+                    <?php echo Form::getSearchInput($id, $filter_text, Lang::t('SEARCH', 'standard'), isset($fullwidth) && $fullwidth != false ? 'fullwidth' : '', !$auxiliary_filter); ?>
                 </div>
             </div>
         </div>

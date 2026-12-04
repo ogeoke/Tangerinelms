@@ -87,7 +87,7 @@ echo getContentHeader(
             <input type="hidden" name="r" value="alms/lmslogger/show"><input type="hidden" name="active_tab"
                                                                              value="<?= $e($active_tab); ?>"><input
                     type="hidden" name="page" value="1">
-            <?= Form::getSearchBox(['input_id' => 'audit_search', 'input_name' => 'search', 'value' => $e($filters['search']), 'placeholder' => 'Search user, action, IP address, URL...', 'label' => 'Search audit logs', 'button_type' => 'submit']) ?>
+            <?= Form::getSearchBox(['input_id' => 'audit_search', 'input_name' => 'search', 'value' => $e($filters['search']), 'placeholder' => 'Search user, action, IP address, URL...', 'label' => 'Search audit logs', 'button_type' => 'submit', 'reset' => true]) ?>
             <button type="button" class="audit-btn" data-filter-toggle
                     aria-expanded="<?= $activeFilters ? 'true' : 'false'; ?>" aria-controls="audit-filters"><i
                         data-lucide="sliders-horizontal"></i> Filters <?php if ($activeFilters): ?>

@@ -75,6 +75,12 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
         padding-left: 12px;
     }
 
+    /* 1Gov's form control rule (body.og-ui :is(... input[type="email"] ...):not(...), specificity 0,3,2) sets
+       padding-left to 0.625rem, which put the icon over the placeholder. */
+    .sa-page .sa-input input {
+        padding-left: 40px !important;
+    }
+
     .sa-page .sa-input input:focus, .sa-page .sa-search input:focus, .sa-page .sa-combo input:focus {
         border-color: var(--sa-green);
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--sa-green) 15%, transparent);

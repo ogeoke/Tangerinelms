@@ -1235,6 +1235,11 @@ body.og-ui .filterBar__searchInput + :is(input, button, a) {
   margin: 0;
 }
 
+/* A label beside the field (a checkbox label) sits on the row's centre line. The base theme gives a bare label a 5px bottom margin, which lifts it. */
+body.og-ui :is(.simple_search_box, .quick_search_form, .og-search-row) > label {
+  margin-bottom: 0;
+}
+
 /* explicit wrapper for a search row inside a container that holds other content */
 body.og-ui .og-search-row {
   display: flex;

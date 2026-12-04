@@ -1257,6 +1257,20 @@ body.og-ui .og-search-row > .form-select {
   min-width: 9rem;
 }
 
+/* Reset beside a search field (Form::getSearchBox 'reset' => true) is a type=button input, so it misses the
+   input[type="submit"] primary rule. Same solid primary look as the other Reset buttons. */
+body.og-ui .og-search-row > input.reset_b {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary);
+  border-color: var(--og-primary);
+}
+
+body.og-ui .og-search-row > input.reset_b:hover {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary-hover);
+  border-color: var(--og-primary-hover);
+}
+
 /* Legacy filter forms with a Search button (field manager, custom fields, directory, friends):
  * the labelled fields and the Search button share one row instead of the button sitting under them. */
 body.og-ui .fieldset-content:has(> .form_elem_button > input#search) {

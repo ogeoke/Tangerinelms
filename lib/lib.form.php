@@ -230,7 +230,7 @@ class Form
    *
    * @return string with the html code of the search field
    */
-  public static function getSearchInput($id, $value, $label, $css = '')
+  public static function getSearchInput($id, $value, $label, $css = '', $reset = false)
   {
     return self::getSearchBox([
       'input_id' => $id . '_filter_text',
@@ -240,6 +240,7 @@ class Form
       'button_name' => 'filter_set',
       'button_type' => 'submit',
       'css' => $css,
+      'reset' => $reset,
     ]);
   }
 
@@ -253,6 +254,8 @@ class Form
    *  - button_type: 'button' (default) or 'submit'. Use 'submit' only inside a form that should submit.
    *  - css: extra classes on the wrapper.
    *  - input_attrs, button_attrs: raw attributes for the input or the icon button, e.g. 'form="id"' or 'data-x="y"'.
+   *  - reset: true adds a Reset button after the field, in a .og-search-row. Reset clears the field and clicks
+   *    the icon button again, so the page's own search runs with an empty value (templates/standard/script/search-reset.js).
    */
   public static function getSearchBox(array $opts)
   {
@@ -272,13 +275,22 @@ class Form
     $inputAttrs = !empty($opts['input_attrs']) ? ' ' . $opts['input_attrs'] : '';
     $buttonAttrs = !empty($opts['button_attrs']) ? ' ' . $opts['button_attrs'] : '';
 
-    return '<div class="filterBar__searchInput input-group' . ($css !== '' ? ' ' . $css : '') . '">'
+    $searchBox = '<div class="filterBar__searchInput input-group' . ($css !== '' ? ' ' . $css : '') . '">'
       . '<label for="' . $inputId . '" class="screenreader">' . $label . '</label>'
       . self::getInputTextfield('', $inputId, $inputName, $value, '', 255, 'placeholder="' . $placeholder . '"' . $required . $inputAttrs)
       . '<div class="input-group-btn">'
       . '<button type="' . $type . '" class="btn btn-default" id="' . $buttonId . '"' . $buttonName . $dataFor . $buttonAttrs . ' title="' . $placeholder . '">'
       . '<span class="screenreader">' . $placeholder . '</span><i data-lucide="search" aria-hidden="true"></i>'
       . '</button></div></div>';
+
+    if (empty($opts['reset'])) {
+      return $searchBox;
+    }
+
+    return '<div class="og-search-row">' . $searchBox
+      . self::getButton($inputId . '_reset', $inputId . '_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0',
+        'data-search-reset="' . $inputId . '" data-search-button="' . $buttonId . '"', true, false)
+      . '</div>';
   }
 
   /**

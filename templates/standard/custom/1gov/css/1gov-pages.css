@@ -6133,13 +6133,14 @@ body.og-ui .quick_search_form:has(#c_filter_name), body.og-ui .quick_search_form
 body.og-ui .quick_search_form:has(#c_filter_name) > div, body.og-ui .quick_search_form:has(#coursepath_filter_name) > div { display: flex; align-items: center; gap: .5rem; margin: 0; }
 body.og-ui .quick_search_form:has(#c_filter_name) label { margin: 0; font-size: var(--og-text-sm); font-weight: var(--og-weight-normal, 400); color: var(--og-foreground); }
 body.og-ui .quick_search_form :is(#c_filter_name, #coursepath_filter_name) { width: 18rem; max-width: 100%; height: 2.25rem; margin: 0; padding: 0 .625rem; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--og-card); font-size: var(--og-text-sm); }
-body.og-ui .quick_search_form :is(#c_filter_set, #coursepath_filter) {
+/* scoped to the course selector: the admin course page (course/show) reuses the id c_filter_set for its shared search button */
+body.og-ui .quick_search_form:has(#c_filter_name, #coursepath_filter_name) :is(#c_filter_set, #coursepath_filter) {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 2.25rem !important; height: 2.25rem !important; min-width: 2.25rem; margin: 0 !important; padding: 0 !important; text-indent: 0 !important; overflow: visible;
   border: 1px solid var(--og-primary) !important; border-radius: var(--og-radius) !important; background: var(--og-primary) none !important;
   color: var(--color-primary-text, #fff) !important; box-shadow: none !important; cursor: pointer;
 }
-body.og-ui .quick_search_form :is(#c_filter_set, #coursepath_filter) svg { width: 1rem; height: 1rem; }
+body.og-ui .quick_search_form:has(#c_filter_name, #coursepath_filter_name) :is(#c_filter_set, #coursepath_filter) svg { width: 1rem; height: 1rem; }
 /* Company roles search (widget/userselector _fncrole_selector.php): the same square icon button, on the field's line */
 body.og-ui [id^="fncrole_filter_set_"] {
   display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle;

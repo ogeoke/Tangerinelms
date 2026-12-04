@@ -258,11 +258,45 @@ window.renderLucideIcons = function (root) {
             liner.insertAdjacentHTML('beforeend', '<i class="yui-sort-up" data-lucide="arrow-up" aria-hidden="true"></i><i class="yui-sort-down" data-lucide="arrow-down" aria-hidden="true"></i>');
         });
     };
+    // A table cell is one of three kinds: text (left aligned), icons only (centred), or a cell with form controls (keeps its own
+    // alignment). The class says which, and style_override.css centres or aligns the cell by it. Visually hidden text does not count.
+    var hasVisibleText = function (td) {
+        var walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!node.nodeValue.trim()) continue;
+            var parent = node.parentElement;
+            if (parent && parent.closest('svg, script, style, .screenreader, .sr-only, .visually-hidden')) continue;
+            return true;
+        }
+        return false;
+    };
+    var markCellContent = function (root) {
+        var cells = [];
+        var own = root.closest ? root.closest('td') : null;
+        if (own) cells.push(own);
+        if (root.querySelectorAll) cells = cells.concat(Array.prototype.slice.call(root.querySelectorAll('td')));
+        cells.forEach(function (td) { td.classList.remove('cell-text', 'cell-icon-only', 'cell-control', 'cell-keep'); });
+        // read everything first, then write: the alignment must be read without the classes above applied
+        var kinds = cells.map(function (td) {
+            if (td.closest('.yui-calendar, .fc, #calendar, #classroom_calendar, .course-calendar')) return null;
+            if (td.querySelector('button, input, select, textarea, label')) return 'cell-control';
+            // a cell aligned right on purpose (amounts, counts) keeps that alignment. Icon-only action cells are centred even when
+            // the table aligns them right; TreeView action cells keep the alignment the tree gives them.
+            var align = window.getComputedStyle(td).textAlign;
+            var visible = hasVisibleText(td);
+            var treeCell = !!td.closest('[class*="ygtv"]');
+            if ((align === 'right' || align === 'end') && (visible || treeCell)) return 'cell-keep';
+            // an editable cell holds a value, even when it is empty: its pencil sits after the text, as in every text cell
+            return td.classList.contains('yui-dt-editable') || visible ? 'cell-text' : 'cell-icon-only';
+        });
+        cells.forEach(function (td, i) { if (kinds[i]) td.classList.add(kinds[i]); });
+    };
     var draw = function () {
         timer = null;
         var roots = pending;
         pending = [];
-        roots.forEach(function (root) { if (root.isConnected) { addCalendarArrowIcons(root); addEditableCellIcons(root); addSortArrowIcons(root); } });
+        roots.forEach(function (root) { if (root.isConnected) { addCalendarArrowIcons(root); addEditableCellIcons(root); addSortArrowIcons(root); markCellContent(root); } });
         if (!window.lucide || !window.lucide.createIcons) return;
         roots.forEach(function (root) {
             if (root.isConnected) window.lucide.createIcons({root: root});
@@ -273,7 +307,7 @@ window.renderLucideIcons = function (root) {
             mutations.forEach(function (mutation) {
                 Array.prototype.forEach.call(mutation.addedNodes, function (node) {
                     if (node.nodeType !== 1) return;
-                    if ((node.matches && node.matches('i[data-lucide], .calnavleft, .calnavright, td.yui-dt-editable, th.yui-dt-sortable .yui-dt-liner')) || (node.querySelector && node.querySelector('i[data-lucide], .calnavleft, .calnavright, td.yui-dt-editable, th.yui-dt-sortable .yui-dt-liner'))) {
+                    if ((node.matches && node.matches('i[data-lucide], .calnavleft, .calnavright, td, td.yui-dt-editable, th.yui-dt-sortable .yui-dt-liner')) || (node.querySelector && node.querySelector('i[data-lucide], .calnavleft, .calnavright, td, th.yui-dt-sortable .yui-dt-liner'))) {
                         pending.push(node);
                     }
                 });
@@ -282,6 +316,9 @@ window.renderLucideIcons = function (root) {
         }).observe(document.body, {childList: true, subtree: true});
     };
     if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
+    // the tables that were in the page before the observer started
+    var markAll = function () { if (document.body) markCellContent(document.body); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markAll); else markAll();
 })();
 
 window.replaceLegacySliderIcons = function () {

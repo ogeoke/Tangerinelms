@@ -136,7 +136,7 @@ echo getContentHeader(Lang::t('_CONTENT_LIBRARY', 'kb'), [['label' => 'E-learnin
                 // the two filters, the search field and Reset share one row (the wrapper keeps Reset beside the field)
                 echo '<div class="og-search-row">'
                     . Form::getInputDropdown('dropdown', 'res_type_dd', 'res_type_dd', $res_type_dd_arr, false, '')
-                    . Form::getInputDropdown('dropdown', 'categorized_filter', 'categorized_filter', $categorized_filter_arr, false, 'style="margin-bottom: 5px;"')
+                    . Form::getInputDropdown('dropdown', 'categorized_filter', 'categorized_filter', $categorized_filter_arr, false, '')
                     . Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'placeholder' => 'Search', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'submit'])
                     . Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
                     . '</div>';

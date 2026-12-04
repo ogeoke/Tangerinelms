@@ -6141,6 +6141,8 @@ body.og-ui .quick_search_form:has(#c_filter_name, #coursepath_filter_name) :is(#
   color: var(--color-primary-text, #fff) !important; box-shadow: none !important; cursor: pointer;
 }
 body.og-ui .quick_search_form:has(#c_filter_name, #coursepath_filter_name) :is(#c_filter_set, #coursepath_filter) svg { width: 1rem; height: 1rem; }
+/* admin course page: a gap between the category tree's "New category" link and the search row */
+body.og-ui :is(.std_block, .box) .quick_search_form.og-course-search { margin-top: 1rem; }
 /* Company roles search (widget/userselector _fncrole_selector.php): the same square icon button, on the field's line */
 body.og-ui [id^="fncrole_filter_set_"] {
   display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle;

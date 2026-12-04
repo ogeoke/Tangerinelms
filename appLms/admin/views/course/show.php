@@ -208,7 +208,7 @@ if ($permissions["add_category"]) {
 
 $this->widget("tree", $_tree_params);
 
-echo '<div class="quick_search_form">' .
+echo '<div class="quick_search_form og-course-search">' .
     "<div style='width:100%'>" .
     Form::openForm(
         "course_filters",

@@ -344,8 +344,9 @@ $today = date('Y-m-d');
     }
 
     // ---- notifications / copy / download ----------------------------------------------------------------------
+    // the LMS-wide toast (templates/standard/script/lms-notifications.js)
     function toast(icon, title) {
-        Swal.fire({toast: true, position: 'top-end', icon: icon, title: title, showConfirmButton: false, timer: 3000, timerProgressBar: true});
+        LMSNotification[icon](title);
     }
     function fail(title, text) { Swal.fire({icon: 'error', title: title, text: text}); }
     function copy(text) {

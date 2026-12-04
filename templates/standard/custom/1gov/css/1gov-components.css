@@ -1188,7 +1188,7 @@ body.og-ui .filterBar__searchInput input.form-control::placeholder {
 
 body.og-ui .filterBar__searchInput .input-group-btn {
   position: absolute;
-  z-index: 3; /* the input is stacked at z-index 2 by the theme; the icon must stay clickable above it */
+  z-index: 6; /* above the focused input: bootstrap.css raises .input-group > .form-control:focus to z-index 5 and would cover the icon */
   top: 0;
   right: 0.125rem;
   display: flex;

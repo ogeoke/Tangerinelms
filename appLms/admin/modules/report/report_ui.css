@@ -312,35 +312,11 @@
   gap: 10px;
   margin: 0 0 14px;
 }
+/* the search is the shared 1Gov search field (Form::getSearchBox): it keeps the 1Gov border and focus ring */
 .rl-search {
-  display: flex;
   flex: 1 1 280px;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  margin: 0;
-  padding: 0 12px;
-  border: 1px solid #d4dad6;
-  border-radius: 8px;
-  background: #fff;
-}
-.rl-search:focus-within {
-  border-color: var(--color-primary, #4a764a);
-  outline: 3px solid color-mix(in srgb, var(--color-primary, #4a764a) 18%, transparent);
-}
-.rl-search svg.lucide {
-  flex: none;
-  color: var(--rb-muted);
-}
-.rl .rl-search input[type="search"] {
-  flex: 1 1 auto;
   min-width: 0;
-  height: 100%;
-  border: 0 !important;
-  background: transparent;
-  box-shadow: none !important;
-  outline: 0;
-  font-size: 14px;
+  margin: 0;
 }
 .rl .rl-toolbar select {
   height: 40px;
@@ -382,7 +358,7 @@
 }
 .rl-card {
   padding: 0;
-  overflow: visible;
+  overflow-x: auto;
 }
 .rl-table {
   width: 100%;
@@ -612,9 +588,52 @@
 .rl-bulk.is-on {
   display: flex;
 }
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .rl-table .rl-hide-sm {
     display: none;
+  }
+}
+/* phones: each report becomes a card, so the actions and the Public switch stay in view without a sideways scroll */
+@media (max-width: 640px) {
+  .rl-table thead {
+    display: none;
+  }
+  .rl-table,
+  .rl-table tbody {
+    display: block;
+  }
+  .rl-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 14px;
+    border-bottom: 1px solid #eef1ef;
+  }
+  .rl-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .rl-table tbody tr:hover td {
+    background: none;
+  }
+  .rl-table tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .rl-table tbody td.rl-name {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .rl-table tbody td:nth-child(8) {
+    flex: 1 0 100%;
+  }
+}
+/* the theme makes the toasts 400px wide at the top right, which runs off the left edge of a phone */
+@media (max-width: 640px) {
+  .jq-toast-wrap {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
   }
 }
 .rl-flash {

@@ -75,6 +75,12 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
         padding-left: 12px;
     }
 
+    /* 1Gov's form control rule (body.og-ui :is(... input[type="email"] ...):not(...), specificity 0,3,2) sets
+       padding-left to 0.625rem, which put the icon over the placeholder. */
+    .sa-page .sa-input input {
+        padding-left: 40px !important;
+    }
+
     .sa-page .sa-input input:focus, .sa-page .sa-search input:focus, .sa-page .sa-combo input:focus {
         border-color: var(--sa-green);
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--sa-green) 15%, transparent);
@@ -547,9 +553,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                 <p>View and manage all configured service accounts and their operators.</p>
             </div>
             <?php if ($accounts): ?>
-                <div class="sa-search"><i data-lucide="search" aria-hidden="true"></i>
-                    <input type="search" id="sa-search" placeholder="Search service accounts..."
-                           aria-label="Search service accounts" autocomplete="off">
+                <div class="sa-search"><?php echo Form::getSearchBox(['input_id' => 'sa-search', 'placeholder' => 'Search service accounts...', 'label' => 'Search service accounts']); ?>
                 </div>
             <?php endif; ?>
         </div>

@@ -14,8 +14,7 @@ if (useNewUi()) {
     } else {
         $hasImportant = (bool) array_filter($allNews, static fn ($x) => (int) $x['important'] === 1);
         echo '<div class="og-panel og-news__toolbar">'
-            . '<div class="og-input-icon og-news__search"><i data-lucide="search" aria-hidden="true"></i>'
-            . '<input class="form-control" type="search" id="og_news_search" placeholder="Search news" aria-label="Search news by title or summary"></div>'
+            . Form::getSearchBox(['input_id' => 'og_news_search', 'placeholder' => 'Search news', 'label' => 'Search news by title or summary', 'css' => 'og-news__search'])
             . ($hasImportant ? '<label class="og-news__toggle"><input type="checkbox" id="og_news_important"> <span>Important only</span></label>' : '')
             . '<span class="og-news__count" id="og_news_count" aria-live="polite">' . $n . ' ' . ($n === 1 ? 'article' : 'articles') . '</span>'
             . '</div><ul class="og-news__list" id="og_news_list">';

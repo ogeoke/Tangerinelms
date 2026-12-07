@@ -161,11 +161,8 @@ function certificate()
         . '<div class="quick_search_form" style="float: none;">
             <div>
                 <div class="simple_search_box">'
-                . Form::getInputGroup(
-                    Form::getInputTextfield('search_t', 'filter_text', 'filter_text', Tangerine365\lib\Get::req('filter_text', DOTY_MIXED, ''), '', 255, 'placeholder="Search"').
-                    Form::getButton( "filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-                    Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-                )
+                . Form::getSearchBox(['input_id' => 'filter_text', 'value' => Tangerine365\lib\Get::req('filter_text', DOTY_MIXED, ''), 'placeholder' => 'Search', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'submit'])
+                . Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
         . '</div>
             </div>
         </div>'

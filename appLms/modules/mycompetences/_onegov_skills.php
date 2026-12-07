@@ -47,11 +47,7 @@ $typologies = array_unique(array_column($skills, 'typology_label', 'typology'));
             </div>
         </header>
         <div class="og-skills__tools" role="search">
-            <label class="og-skills__search">
-                <span class="screenreader">Search skills</span>
-                <i data-lucide="search" aria-hidden="true"></i>
-                <input type="search" class="form-control" id="og-skills-q" placeholder="Search skills" autocomplete="off">
-            </label>
+            <?php echo Form::getSearchBox(['input_id' => 'og-skills-q', 'placeholder' => 'Search skills', 'css' => 'og-skills__search']); ?>
             <?php if (count($categories) > 1) { ?>
                 <label class="og-skills__select"><span class="screenreader">Category</span>
                     <select class="form-select" id="og-skills-cat">

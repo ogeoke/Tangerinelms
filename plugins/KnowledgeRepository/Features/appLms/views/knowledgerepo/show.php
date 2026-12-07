@@ -5,13 +5,7 @@ echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository
         <div class="kr-user-hero__copy"><span class="kr-user-eyebrow">Organizational knowledge</span>
             <h1>How can we help?</h1>
             <p>Search products, policies, procedures, frequently asked questions and practical guides.</p></div>
-        <form method="get" action="index.php" class="kr-user-search" role="search"><input type="hidden" name="r"
-                                                                                          value="lms/knowledgerepo/search"/><i
-                    data-lucide="search" aria-hidden="true"></i><label class="visually-hidden" for="kr_user_search">Search
-                the knowledge repository</label><input id="kr_user_search" type="search" name="q"
-                                                       placeholder="Search products, policies, SOPs, FAQs and guides..."/>
-            <button type="submit" class="forma-button">Search</button>
-        </form><?php if (!empty($popularTags)) : ?>
+        <form method="get" action="index.php" class="kr-user-search" role="search"><input type="hidden" name="r" value="lms/knowledgerepo/search"/><?= Form::getSearchBox(['input_id' => 'kr_user_search', 'input_name' => 'q', 'placeholder' => 'Search products, policies, SOPs, FAQs and guides...', 'label' => 'Search the knowledge repository', 'button_type' => 'submit']) ?></form><?php if (!empty($popularTags)) : ?>
             <div class="kr-user-popular-tags">
             <span>Popular:</span><?php foreach (array_slice($popularTags, 0, 8) as $tag) :
                 ?><a
@@ -65,10 +59,11 @@ echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository
         </div>
         <form method="get" action="index.php" class="kr-user-filter-form kr-user-filter-form--explore"><input
                     type="hidden" name="r" value="lms/knowledgerepo/search"/>
-            <div class="kr-user-filter-search"><label for="kr_explore_q">Search</label><input id="kr_explore_q"
-                                                                                              class="form-control"
-                                                                                              type="search" name="q"
-                                                                                              placeholder="Enter a keyword..."/>
+            <div class="kr-user-search-row">
+                <div class="kr-user-filter-search"><label aria-hidden="true">Search</label><?= Form::getSearchBox(['input_id' => 'kr_explore_q', 'input_name' => 'q', 'placeholder' => 'Enter a keyword...', 'label' => 'Search', 'button_type' => 'submit']) ?></div>
+                <div class="kr-action-group kr-user-filter-actions kr-user-filter-actions--inline">
+                    <button type="submit" class="forma-button"><i data-lucide="search"></i> Search</button>
+                    <a href="index.php?r=lms/knowledgerepo/show" class="forma-button forma-button-v1">Reset</a></div>
             </div>
             <div><label for="kr_explore_type">Type</label><select id="kr_explore_type" class="form-select" name="type">
                     <option value="">All types</option><?php foreach ($types as $key => $label) : ?>
@@ -88,9 +83,6 @@ echo getContentHeader('Knowledge Repository', [['label' => 'Knowledge Repository
                         value="<?= (int)$tag['id'] ?>"><?= $krEscape($tag['name']) ?></option><?php
                                                       endforeach; ?>
                 </select></div>
-            <div class="kr-action-group kr-user-filter-actions kr-user-filter-actions--inline">
-                <button type="submit" class="forma-button"><i data-lucide="search"></i> Search</button>
-                <a href="index.php?r=lms/knowledgerepo/show" class="forma-button forma-button-v1">Reset</a></div>
         </form><?php if (!empty($explore)) : ?>
             <div class="kr-user-card-grid kr-user-explore-results"><?php $items = $explore;
             include __DIR__ . '/item-cards.php'; ?></div><?php

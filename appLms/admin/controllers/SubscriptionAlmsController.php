@@ -371,6 +371,8 @@ class SubscriptionAlmsController extends AlmsController
       'date_complete' => Lang::t('_DATE_COMPLETE', 'certificate'),
       'level' => Lang::t('_LEVEL', 'standard'),
       'language' => Lang::t('_LANGUAGE', 'standard'),
+      'employee_id' => 'Employee ID',
+      'job_role' => 'Job Role',
     ];
     $f_list = $f_list + $fields;
     $f_selected = $this->json->decode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.directory.custom_columns'));

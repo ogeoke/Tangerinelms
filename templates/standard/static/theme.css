@@ -7663,6 +7663,17 @@ body.dark-skin :is(.table-container-over, .table-container-below) {
     margin-right: 0;
   }
 
+  /* --- YUI dialogs are created with a fixed pixel width (500-560px) and centred from a width
+     measured too early: on phones span the screen instead, 12px from each edge --- */
+  .yui-panel-container {
+    left: 12px !important;
+    right: 12px;
+  }
+
+  .yui-panel-container > .yui-panel {
+    width: auto !important;
+  }
+
   /* --- Bulk actions and pagination of YUI tables: wrap instead of overflowing --- */
   .table-container-over .table-actions,
   .table-container-below .table-actions {

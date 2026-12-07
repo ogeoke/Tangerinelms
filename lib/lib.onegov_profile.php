@@ -64,6 +64,8 @@ class OneGovProfile
         require_once _base_ . '/lib/lib.utils_ext.php'; // getWeeklyTimeChartData, used by overview()
         $stats = OneGovLearner::overview($id);
         $skills = (new CompetencesAdm())->getUserCompetences($id) ?: [];
+        // read from the directory at sign-in (Tangerine365User::syncLdapProfileFields); empty for the other accounts
+        $ldap = sql_fetch_assoc(sql_query('SELECT employee_id, department, job_role FROM %adm_user WHERE idst = ' . $id)) ?: [];
 
         return [
             'id' => $id,
@@ -78,7 +80,9 @@ class OneGovProfile
             'last_login' => $this->when(($u[ACL_INFO_LASTENTER] ?? null), true),
             'registered' => $this->when($u[ACL_INFO_REGISTER_DATE] ?? '', false),
             'online' => ($o = $v->_up_data_man->isOnline($id)) && $o !== 'unk',
-            'department' => $desc($pd['department'] ?? '', 'dept'),
+            'department' => trim((string) ($ldap['department'] ?? '')) ?: $desc($pd['department'] ?? '', 'dept'), // the directory's, else the one picked in the profile
+            'employee_id' => trim((string) ($ldap['employee_id'] ?? '')),
+            'job_role' => trim((string) ($ldap['job_role'] ?? '')),
             'grade' => $desc($pd['organization_grade'] ?? '', 'orggrade'),
             'years' => trim((string) ($pd['years_in_org'] ?? '')),
             'education' => $desc($pd['education_level'] ?? '', 'edulevel'),
@@ -274,6 +278,13 @@ class OneGovProfile
             ['Discipline', $this->text($d['discipline'])],
             ['Professional certification', $this->text($d['cert'])],
         ];
+        // shown only for the accounts that have them
+        if ($d['job_role'] !== '') {
+            array_unshift($professional, ['Job role', $this->text($d['job_role'])]);
+        }
+        if ($d['employee_id'] !== '') {
+            array_unshift($professional, ['Employee ID', $this->text($d['employee_id'])]);
+        }
         $learning = [
             ['Learning interests', $this->text($d['interest'])],
             ['Hobbies', $this->text($d['hobby'])],
@@ -695,7 +706,13 @@ class OneGovProfileForms
 
         $personal = self::field('Date of birth', 'date_of_birth', Form::getInputDatefield('', 'date_of_birth', 'date_of_birth', $dob, false, false, '', 'data-date-orientation="bottom" data-date-container="#profiledetform"'))
             . self::field('Marital status', 'marital_status', $select('marital_status', 'marital_status', 'Select marital status', $plain(['Single', 'Married', 'Divorced', 'Widowed'], $val('marital_status'))));
-        $work = self::field('Department', 'department', $select('department', 'department', 'Select department', HelperTool::getSysVariableWithOptions(1, '', $val('department'))))
+        // a department read from the directory at sign-in is the one shown everywhere, so it cannot be picked here; the
+        // earlier pick is posted back unchanged
+        $ldapDept = trim((string) (sql_fetch_row(sql_query('SELECT department FROM %adm_user WHERE idst = ' . (int) $v->_user_profile->getIdUser()))[0] ?? ''));
+        $department = $ldapDept !== ''
+            ? '<input type="text" class="form-control" id="department" value="' . self::e($ldapDept) . '" disabled="disabled">' . Form::getHidden('department_pick', 'department', $val('department'))
+            : $select('department', 'department', 'Select department', HelperTool::getSysVariableWithOptions(1, '', $val('department')));
+        $work = self::field('Department', 'department', $department, $ldapDept !== '' ? 'Set from your organisation\'s directory. It cannot be changed here.' : '')
             . self::field($l->def('_ORGANIZATION_GRADE'), 'org_grade', $select('org_grade', 'org_grade', 'Select organisation grade', HelperTool::getSysVariableWithOptions(5, '', $val('organization_grade'))))
             . self::field($l->def('_YEARS_IN_ORGANIZATION'), 'yearinorg', $select('yearinorg', 'yearinorg', 'Select years in organisation', $plain(['0 - 1 Year', '1 - 3 Years', '3 - 5 Years', '5 - 10 Years', '10 - 15 Years', '15 - 20 Years', '20 - Above'], $val('years_in_org'))));
         $education = self::field($l->def('_HIGHEST_LEVEL_OF_EDUCATION'), 'edulevel', $select('edulevel', 'edulevel', 'Select highest level of education', HelperTool::getSysVariableWithOptions(2, '', $val('education_level'))))

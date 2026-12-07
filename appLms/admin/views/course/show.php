@@ -12,6 +12,7 @@
             ['label' => Lang::t("_COURSE", "course"), 'url' => 'index.php?r=adm/course/show']
         ]);
 ?>
+<link href="<?= getPathTemplate() ?>style/course-mask.css" rel="stylesheet" type="text/css" />
 <div class="std_block">
     <?php
 //Categories tree
@@ -420,7 +421,8 @@ $fields = [
     "del",
     "coursereminder",
     'is_default_course',
-    'is_default_course_btn'
+    'is_default_course_btn',
+    'tenant_copies'
 ];
 
 $event = Events::trigger("core.course.columns.listing", [
@@ -601,7 +603,49 @@ var Courses = {
         // nothing to clean before a redraw: the reminder bell is a plain link now
     },
 
+    // what happens to the tenants' copies of a default course (TenantCourseRemoval::choiceHtml, {n} = number of copies)
+    tenantChoice: function (copies) {
+        return <?php require_once _lms_ . '/lib/lib.tenantcourseremoval.php'; echo json_encode(TenantCourseRemoval::choiceHtml('{n}')); ?>.replace('{n}', copies);
+    },
+
     postRenderEvent: function() {
+        // Delete of a course that tenants have copies of: the same dialog as the table's, with the choice for the copies.
+        // Bound after the table's own delete listener (setTimeout), which it replaces on these links only.
+        setTimeout(function () {
+            YAHOO.util.Selector.query('a[id^=course_table_del_]').forEach(function (link) {
+                var oRecord = DataTable_course_table.getRecord(link);
+                var copies = oRecord ? parseInt(oRecord.getData("tenant_copies"), 10) || 0 : 0;
+                if (!copies) {
+                    return;
+                }
+                YAHOO.util.Event.purgeElement(link);
+                YAHOO.util.Event.addListener(link, "click", function (e) {
+                    YAHOO.util.Event.preventDefault(e);
+                    CreateDialog("course_table_del_dialog", {
+                        width: "560px",
+                        modal: true,
+                        close: true,
+                        visible: false,
+                        fixedcenter: true,
+                        constraintoviewport: true,
+                        draggable: true,
+                        hideaftersubmit: false,
+                        isDynamic: false,
+                        header: <?php echo json_encode(Lang::t('_AREYOUSURE')); ?>,
+                        body: '<div id="course_table_del_dialog_message"></div>'
+                            + '<form method="POST" id="course_table_del_dialog_form" action="' + link.href + '">'
+                            + '<p>' + <?php echo json_encode(Lang::t('_DEL', 'standard')); ?> + ':&nbsp;<b>' + oRecord.getData("name") + '</b></p>'
+                            + Courses.tenantChoice(copies)
+                            + '</form>',
+                        callback: function () {
+                            this.destroy();
+                            DataTable_course_table.refresh();
+                        }
+                    }).call(link, e);
+                });
+            });
+        }, 0);
+
         // Attach click event to all "default course" buttons
         YAHOO.util.Event.addListener(
             YAHOO.util.Selector.query('button[id^=default_course_]'),
@@ -633,8 +677,12 @@ var Courses = {
 
                         var courseId = oRecord.getData("id");
 
-                        // only build the wrapper when action === 'set'
+                        // only build the wrapper when action === 'set'; on 'remove', the choice for the tenants' copies
                         var existingTenantsHtml = '';
+                        var copies = parseInt(oRecord.getData("tenant_copies"), 10) || 0;
+                        if (action === 'remove' && copies) {
+                            existingTenantsHtml = Courses.tenantChoice(copies);
+                        }
                         if (action === 'set') {
                             existingTenantsHtml = `
                                 <div id="existingTenantsWrapper">

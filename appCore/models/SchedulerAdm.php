@@ -23,6 +23,7 @@ class SchedulerAdm extends Model
         'Email Dispatch Task' => ['interval' => 1, 'load' => 'light', 'plugin' => 'EmailQueue', 'about' => 'Sends queued emails in small batches.'],
         'Course Reminder Task' => ['interval' => 5, 'load' => 'light', 'plugin' => 'Coursereminder', 'about' => 'Queues the course reminders that are due and sends a batch.'],
         'Enrollment Approval Reminder Task' => ['interval' => 1440, 'load' => 'light', 'about' => 'Reminds approvers of enrollment requests still waiting.'],
+        'Tenant Course Removal Task' => ['interval' => 60, 'load' => 'light', 'for' => 'tenants', 'about' => 'Deletes tenant copies of default courses once their removal notice has run out.'],
         'ECMS Sync Task' => ['interval' => 15, 'load' => 'medium', 'for' => '1gov', 'about' => '1Gov: sends learner progress to Gov ECMS and re-reads open tasks.'],
         'Inactive User Lock Task' => ['interval' => 1440, 'load' => 'medium', 'for' => 'not1gov', 'about' => 'Locks accounts that have been inactive too long.'],
         'Subscription Maintenance Task' => ['interval' => 1440, 'load' => 'medium', 'for' => 'cloud', 'about' => 'Expires and renews subscriptions.'],
@@ -36,7 +37,7 @@ class SchedulerAdm extends Model
 
     /**
      * Whether a task belongs here: its plugin (if any) is installed and active, and the instance matches: '1gov' on 1Gov
-     * only, 'not1gov' everywhere but 1Gov, 'cloud' on the cloud instances that sell subscriptions (not 1Gov). The
+     * only, 'not1gov' everywhere but 1Gov, 'cloud' on the cloud instances that sell subscriptions (not 1Gov), 'tenants' on every cloud instance with tenants (1Gov too). The
      * scheduler skips the others and the Scheduler page does not list them.
      */
     public static function isAvailable(string $taskName): bool
@@ -54,6 +55,8 @@ class SchedulerAdm extends Model
                 return !is1Gov();
             case 'cloud':
                 return isCloudInstance() && !is1Gov();
+            case 'tenants':
+                return isCloudInstance();
             default:
                 return true;
         }

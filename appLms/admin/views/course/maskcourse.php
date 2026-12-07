@@ -81,7 +81,8 @@ $htmlData = '';
 
     // Category picker data. Create starts from the category selected in the course list tree,
     // edit from the course's own category; both post the chosen id as idCategory.
-    $categories = $model->getCategoryForDropdown();
+    // an existing course lists its own tenant's categories ('0' = base), a new one the current site's
+    $categories = $model->getCategoryForDropdown($id_course === false ? null : (string) (int) ($course['tenant_id'] ?? 0));
     $sel_category = (int) ($id_course === false ? $session->get('course_category')['filter_status']['id_category'] : $course['idCategory']);
     $sel_category_name = $id_course === false ? $name_category : trim(str_replace('&nbsp;', '', $categories[$sel_category] ?? ''));
     $lbl_change = Lang::t('_CHANGE', 'course', [], false, 'Change');
@@ -127,6 +128,15 @@ $htmlData = '';
         $htmlData .= '<div id="existingTenantsWrapper" class="ms-3" ' . $displayStyle . '>';
         $htmlData .= Form::getCheckbox('Also apply to existing tenants', 'applyToExistingTenants', 'applyToExistingTenants', '1', $course['applyToExistingTenants'] == 1);
         $htmlData .= '</div>';
+
+        // taking a default course off the list: what happens to the tenants' copies (shown when the box is unticked)
+        if ($id_course !== false && $course['is_default_course'] == 1) {
+            require_once _lms_ . '/lib/lib.tenantcourseremoval.php';
+            $tenantCopies = count(TenantCourseRemoval::copies((int) $id_course));
+            if ($tenantCopies > 0) {
+                $htmlData .= '<div id="tenantCopiesWrapper" class="ms-3" style="display:none;">' . TenantCourseRemoval::choiceHtml($tenantCopies) . '</div>';
+            }
+        }
     }
 
     // hiding the "show results" option - is not used (missing functions)
@@ -466,10 +476,14 @@ $htmlData = '';
     document.addEventListener("DOMContentLoaded", function () {
         const defaultCourseCheckbox = document.getElementById("is_default_course");
         const tenantsWrapper = document.getElementById("existingTenantsWrapper");
+        const copiesWrapper = document.getElementById("tenantCopiesWrapper");
 
         if (defaultCourseCheckbox && tenantsWrapper) {
             defaultCourseCheckbox.addEventListener("change", function () {
                 tenantsWrapper.style.display = this.checked ? "block" : "none";
+                if (copiesWrapper) {
+                    copiesWrapper.style.display = this.checked ? "none" : "block";
+                }
             });
         }
     });

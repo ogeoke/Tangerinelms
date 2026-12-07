@@ -164,7 +164,7 @@ echo '<div class="quick_search_form og-course-search">' .
     .
     Form::closeForm() .
     "</div>" .
-    '<div class="common_options">' .
+    '<div class="common_options"><span class="common_options__item">' .
     Form::getInputCheckbox(
         "classroom",
         "classroom",
@@ -172,10 +172,9 @@ echo '<div class="quick_search_form og-course-search">' .
         $filter["classroom"] ? true : false,
         ""
     ) .
-    ' <label class="label_normal" for="classroom">' .
+    '<label class="label_normal" for="classroom">' .
     Lang::t("_CLASSROOM", "admin_directory") .
-    "</label>" .
-    "&nbsp;&nbsp;&nbsp;&nbsp;" .
+    '</label></span><span class="common_options__item">' .
     Form::getInputCheckbox(
         "descendants",
         "descendants",
@@ -183,10 +182,9 @@ echo '<div class="quick_search_form og-course-search">' .
         $filter["descendants"] ? true : false,
         ""
     ) .
-    ' <label class="label_normal" for="descendants">' .
+    '<label class="label_normal" for="descendants">' .
     Lang::t("_DIRECTORY_FILTER_FLATMODE", "admin_directory") .
-    "</label>" .
-    "&nbsp;&nbsp;&nbsp;&nbsp;" .
+    '</label></span><span class="common_options__item">' .
     Form::getInputCheckbox(
         "waiting",
         "waiting",
@@ -194,9 +192,9 @@ echo '<div class="quick_search_form og-course-search">' .
         $filter["waiting"] ? true : false,
         ""
     ) .
-    ' <label class="label_normal" for="waiting">' .
+    '<label class="label_normal" for="waiting">' .
     Lang::t("_WAITING_USERS", "organization_chart") .
-    "</label>" .
+    "</label></span>" .
     "</div>" .
     "</div>";
 

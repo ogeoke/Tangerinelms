@@ -39,6 +39,7 @@ class CourseDuplicator
             try {
                 $newCourseId = $this->duplicateCourse($idCourseToDuplicate, $tenantId, $overrides);
                 if ($newCourseId) {
+                    $this->linkTenantCopy($idCourseToDuplicate, (int) $newCourseId, $tenantId);
                     $newCourseIds[] = $newCourseId;
                     $successCount++;
                 } else {
@@ -65,6 +66,19 @@ class CourseDuplicator
             'count'   => $successCount,
             'failed'  => $failedCount,
         ];
+    }
+
+    /**
+     * A tenant's copy of a base default course remembers its source (learning_course.source_course_id), so taking the
+     * course off the default list or deleting it can find exactly its copies (lib.tenantcourseremoval.php).
+     */
+    private function linkTenantCopy(int $sourceId, int $newCourseId, ?int $tenantId): void
+    {
+        if ((int) $tenantId <= 0 || !sql_column_exists('%lms_course', 'source_course_id')) {
+            return;
+        }
+        sql_query('UPDATE %lms_course SET source_course_id = ' . $sourceId . ' WHERE idCourse = ' . $newCourseId
+            . ' AND EXISTS (SELECT 1 FROM (SELECT idCourse FROM %lms_course WHERE idCourse = ' . $sourceId . ' AND tenant_id IS NULL AND is_default_course = 1) src)');
     }
 
     /**

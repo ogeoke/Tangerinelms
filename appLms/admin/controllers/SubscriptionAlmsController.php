@@ -4106,13 +4106,12 @@ class SubscriptionAlmsController extends AlmsController
       _CUS_SUSPEND => $lang->def('_SUSPENDED'),
     ];
 
-    $page_title = [
-      'E-learning',
-      'index.php?r=' . $this->link_course . '/show' => Lang::t('_COURSES', 'course'),
-      Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name'],
-    ];
     $GLOBALS['page']->add(
-      getContentHeader($page_title)
+      getContentHeader(Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name'], [
+        ['label' => 'E-learning'],
+        ['label' => Lang::t('_COURSES', 'course'), 'url' => 'index.php?r=' . $this->link_course . '/show'],
+        ['label' => Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name']],
+      ])
       . '<div class="std_block">'
       . Form::openForm('approve users', 'index.php?r=' . $this->link . '/approveusers')
       . Form::getHidden('id_course', 'id_course', $id_course)

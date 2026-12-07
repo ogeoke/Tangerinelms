@@ -1,10 +1,7 @@
 <aside class="ka-sidebar">
     <a class="forma-button ka-new" href="index.php?r=lms/knowledgeassistant/show"><i data-lucide="plus" aria-hidden="true"></i><span>New Chat</span></a>
     <?php if (!empty($kaOneGov)): ?>
-        <div class="og-input-icon ka-search"><i data-lucide="search" aria-hidden="true"></i>
-            <label class="sr-only" for="ka-search">Search conversations</label>
-            <input type="search" id="ka-search" class="form-control" placeholder="Search conversations" autocomplete="off">
-        </div>
+        <?= Form::getSearchBox(['input_id' => 'ka-search', 'placeholder' => 'Search conversations', 'css' => 'ka-search']) ?>
     <?php endif; ?>
     <div class="ka-conversation-view" data-view="active"<?= $isArchived ? ' hidden' : '' ?>>
         <h3><?= !empty($kaOneGov) ? 'Recent' : 'Conversations' ?></h3>

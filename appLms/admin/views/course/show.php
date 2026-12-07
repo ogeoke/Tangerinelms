@@ -208,18 +208,17 @@ if ($permissions["add_category"]) {
 
 $this->widget("tree", $_tree_params);
 
-echo '<div class="quick_search_form">' .
+echo '<div class="quick_search_form og-course-search">' .
     "<div style='width:100%'>" .
     Form::openForm(
         "course_filters",
         "index.php?r=" . $base_link_course . "/show"
     ) .
 
-    Form::getInputGroup(
-        Form::getInputTextfield( "search_t", "text", "text", $filter["text"], "", 255, "placeholder='Search for a course'").
-        Form::getButton( "c_filter_set", "c_filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-        Form::getButton('c_filter_reset', 'c_filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-    )
+    '<div class="og-search-row">'
+    . Form::getSearchBox(['input_id' => 'text', 'input_name' => 'text', 'value' => $filter["text"], 'placeholder' => 'Search for a course', 'button_id' => 'c_filter_set', 'button_name' => 'c_filter_set', 'button_type' => 'submit'])
+    . Form::getButton('c_filter_reset', 'c_filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+    . '</div>'
     .
     Form::closeForm() .
     "</div>" .

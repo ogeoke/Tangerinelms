@@ -8896,18 +8896,37 @@ body .yui-dt table thead th.img-cell svg.lucide, body .yui-dt table thead th.img
 body table > thead > tr > th > svg.lucide, body table > thead > tr > th > i[data-lucide] {
   padding: 0;
 }
-/* an icon that is the only content of a table cell is centred on both lines, in every data table. The icon is a block with auto side margins
-   (directly in the cell, or in a link, span or YUI inner box), so the text line does not move it up or down. */
-body :is(.yui-dt table, table.table, table.table-view) :is(th, td) > :is(svg, img, i):only-of-type {
+/* Table cells: only icons are centred. The cell classes (cell-text, cell-icon-only, cell-control) are set by base.js (markCellContent).
+   A cell with text is left aligned, whatever class the table or the PHP gave it. Headers keep their own alignment. */
+body table td.cell-text:not([colspan]) {
+  text-align: left !important;
+}
+/* an icon that is the only content of a cell (or a header) is centred on both lines. The icon is a block with auto side margins,
+   so the text line does not move it up or down. */
+body table :is(th, td.cell-icon-only) > :is(svg, img, i):only-of-type {
   display: block;
   margin: 0 auto;
 }
-body :is(.yui-dt table, table.table, table.table-view) :is(th, td) :is(a, span, div, .yui-dt-liner):only-child:has(> :is(svg, img, i):only-child) {
+/* a link or button that holds only an icon, with or without a count beside it, is centred as one unit in any table */
+body table :is(th, td) a:only-child:has(> :is(svg, img, i):only-child:not(.yui-dt-edit-icon)) {
   display: flex;
   width: max-content;
   margin: 0 auto;
   align-items: center;
   justify-content: center;
+}
+/* a span, div or YUI inner box that holds only an icon is centred the same way. The YUI edit pencil does not count as the icon,
+   so a text value next to it stays left aligned. */
+body table :is(th, td.cell-icon-only) :is(span, div, .yui-dt-liner):only-child:has(> :is(svg, img, i):only-child:not(.yui-dt-edit-icon)) {
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+/* a cell with no text centres its content, so an icon inside an inline link (with an empty span beside it) is centred too */
+body table td.cell-icon-only {
+  text-align: center !important;
 }
 html body .dataTables_scrollHead table.dataTable {
   border-bottom-left-radius: 0 !important;

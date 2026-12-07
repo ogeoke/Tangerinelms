@@ -158,16 +158,17 @@ function report_ui_columns_script(): string
 <script>
 (function () {
   function start() {
-    if (document.getElementById('rc-root')) { return; } // the columns step has its own picker
     var page = document.querySelector('.rpt-page');
     if (!page) { return; }
+    // with the new columns layout (report_columns_design.php) the groups keep its grid, and its own count stands in for ours
+    var rc = !!document.getElementById('rc-root');
     var groups = Array.prototype.filter.call(page.querySelectorAll('fieldset'), function (fs) { return !fs.closest('#other_options'); });
     var all = [];
     groups.forEach(function (fs) {
       var boxes = Array.prototype.slice.call(fs.querySelectorAll('input[type=checkbox]'));
       if (!boxes.length) { if (!fs.querySelector('input, select, textarea')) { fs.hidden = true; } return; }
       all = all.concat(boxes);
-      fs.classList.add('rb-colgroup');
+      if (!fs.closest('.rc-cols')) { fs.classList.add('rb-colgroup'); }
       var legend = fs.querySelector('legend');
       if (legend && boxes.length > 1) {
         var tools = document.createElement('span');
@@ -182,10 +183,13 @@ function report_ui_columns_script(): string
     });
     var bar = page.querySelector('.form_elem_button');
     if (!all.length || !bar) { return; }
-    var count = document.createElement('span');
-    count.className = 'rb-summary';
-    bar.insertBefore(count, bar.querySelector('[name=import_filter]'));
-    function refresh() { var n = all.filter(function (b) { return b.checked; }).length; count.textContent = n + (n === 1 ? ' column selected' : ' columns selected'); return n; }
+    var count = null;
+    if (!rc) {
+      count = document.createElement('span');
+      count.className = 'rb-summary';
+      bar.insertBefore(count, bar.querySelector('[name=import_filter]'));
+    }
+    function refresh() { var n = all.filter(function (b) { return b.checked; }).length; if (count) { count.textContent = n + (n === 1 ? ' column selected' : ' columns selected'); } return n; }
     page.addEventListener('change', refresh);
     refresh();
     var save = bar.querySelector('[name=import_filter]');

@@ -14,11 +14,8 @@ echo getContentHeader($path_title, [
     <div class="quick_search_form">
         <div>
             <?php
-            echo Form::getInputGroup(
-                Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, "placeholder='Search'").
-                Form::getButton( "filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-                Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-            );
+            echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'placeholder' => 'Search', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button']) .
+                Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0');
         ?>
         </div>
         <a id="advanced_search" class="advanced_search"

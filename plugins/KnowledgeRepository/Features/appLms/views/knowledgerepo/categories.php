@@ -3,11 +3,7 @@ echo getContentHeader('All Categories', [['label' => 'Knowledge Repository', 'ur
 <div class="kr-user-page kr-user-categories">
     <form method="get" action="index.php" class="kr-user-category-search"><input type="hidden" name="r"
                                                                                  value="lms/knowledgerepo/categories"/><input
-                type="hidden" name="page" value="1"/><input type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><i
-                data-lucide="search" aria-hidden="true"></i><label class="visually-hidden" for="kr_category_search">Search
-            categories</label><input id="kr_category_search" name="q" value="<?= $krEscape($term) ?>" type="search"
-                                     class="form-control" placeholder="Search categories..." autocomplete="off"/>
-        <button type="submit" class="visually-hidden">Search categories</button>
+                type="hidden" name="page" value="1"/><input type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><?= Form::getSearchBox(['input_id' => 'kr_category_search', 'input_name' => 'q', 'value' => $krEscape($term), 'placeholder' => 'Search categories...', 'label' => 'Search categories', 'button_type' => 'submit']) ?>
     </form>
     <?php if (!empty($categories)) : ?>
         <div class="kr-user-category-toolbar"><h2>Categories</h2>

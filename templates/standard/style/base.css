@@ -1253,6 +1253,11 @@ ul.style_none li {
   padding: 0 8px;
   font-weight: bold;
 }
+/* Search panel on the Additional Fields lists: no line under the heading, a gap before the fields. */
+.fieldset-std.fieldset-filter > legend {
+  border-bottom: 0;
+  padding: 0 0 12px;
+}
 .fieldset-std .fieldset-content {
   margin: 10px;
 }

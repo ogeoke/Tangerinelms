@@ -24,10 +24,7 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
     <form method="get" action="index.php" class="kr-category-filter knr-tags-filter"><input type="hidden" name="r"
                                                                                             value="adm/knowledgerepo/tags"/><input
                 type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><input type="hidden" name="page" value="1"/>
-        <div class="kr-category-search"><i data-lucide="search" aria-hidden="true"></i><label class="visually-hidden"
-                                                                                               for="filter_text">Search
-                tags</label><input id="filter_text" type="text" name="filter_text" class="form-control"
-                                   value="<?= $krEscape($filterText) ?>" placeholder="Search tags..."/></div>
+        <div class="kr-category-search"><?= Form::getSearchBox(['input_id' => 'filter_text', 'value' => $krEscape($filterText), 'placeholder' => 'Search tags...', 'label' => 'Search tags', 'button_type' => 'submit']) ?></div>
         <span class="knr-tags-filter__spacer" aria-hidden="true"></span>
         <div class="kr-action-group kr-filter-actions">
             <button type="submit" class="forma-button kr-category-filter-button"><i data-lucide="search"></i> Search

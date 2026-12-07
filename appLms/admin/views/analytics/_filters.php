@@ -25,7 +25,7 @@ $id = 'analytics_' . preg_replace('/[^a-z]/', '', $route);
             </select>
         </div>
     <?php endif; ?>
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-3">
         <label class="form-label" for="<?php echo $id; ?>_org"><?php echo $esc(Lang::t('_COMPLIANCE_DEPARTMENT', 'report', [], false, 'Department')); ?></label>
         <select class="form-select" id="<?php echo $id; ?>_org" name="idOrg">
             <option value="0"><?php echo $esc(Lang::t('_ALL', 'standard')); ?></option>
@@ -35,7 +35,7 @@ $id = 'analytics_' . preg_replace('/[^a-z]/', '', $route);
         </select>
     </div>
     <?php if (!empty($course_options)): ?>
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-3">
             <label class="form-label" for="<?php echo $id; ?>_course"><?php echo $esc(Lang::t('_COURSE', 'standard')); ?></label>
             <select class="form-select" id="<?php echo $id; ?>_course" name="idCourse">
                 <option value="0"><?php echo $esc(Lang::t('_ALL', 'standard')); ?></option>
@@ -45,7 +45,7 @@ $id = 'analytics_' . preg_replace('/[^a-z]/', '', $route);
             </select>
         </div>
     <?php endif; ?>
-    <div class="col-12 col-md-1">
+    <div class="col-12 col-md-auto">
         <button type="submit" class="forma-button w-100"><?php echo $esc(Lang::t('_FILTER', 'standard')); ?></button>
     </div>
 </form>

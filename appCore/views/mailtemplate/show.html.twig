@@ -409,10 +409,7 @@
         {% if perPage != 25 %}
             <input type="hidden" name="per_page" value="{{ perPage }}"/>
         {% endif %}
-        <span class="mt-search-icon"><i data-lucide="search"></i></span>
-        <label for="mt-search-input" class="visually-hidden">Search mail templates</label>
-        <input type="text" id="mt-search-input" name="search" value="{{ search }}"
-               placeholder="Search by code, title or subject..."/>
+        {{ Form_getSearchBox({'input_id': 'mt-search-input', 'input_name': 'search', 'value': search|e, 'placeholder': 'Search by code, title or subject...', 'label': 'Search mail templates', 'button_type': 'submit'}) }}
         {% if search %}
             <a href="index.php?r=adm/mailtemplate/show{% if perPage != 25 %}&per_page={{ perPage }}{% endif %}"
                class="mt-search-clear" title="Clear search"><i data-lucide="x"></i></a>

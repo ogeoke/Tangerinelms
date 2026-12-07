@@ -131,7 +131,7 @@ a.kr-stat-card:hover {
 
 .kr-filter-bar {
     display: grid;
-    grid-template-columns: minmax(220px, 1.35fr) repeat(4, minmax(125px, 1fr)) auto auto;
+    grid-template-columns: repeat(4, minmax(125px, 1fr));
     align-items: end;
     gap: 14px;
     margin-bottom: 20px;
@@ -162,6 +162,27 @@ a.kr-stat-card:hover {
     height: 42px;
     padding-left: 40px;
     border-radius: 7px;
+}
+
+/* the search field and its Search and Reset buttons share the first row of the filter bar */
+.kr-search-row {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.kr-search-row .kr-search-field {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.kr-search-row .kr-filter-actions {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    width: auto;
 }
 
 .kr-filter-field label {
@@ -991,7 +1012,7 @@ a.kr-stat-card:hover {
     font-weight: 400;
 }
 
-@media (max-width: 991px) {
+@media (max-width: 1199px) {
     .kr-category-filter {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -5743,6 +5764,26 @@ mark.kr-highlight {
 .kr-user-filter-actions--inline .forma-button {
     width: auto;
     flex: 0 0 auto;
+}
+
+/* the search field and its Search and Reset buttons share one row, and the filters wrap below it */
+.kr-user-filter-form > div.kr-user-search-row {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+.kr-user-search-row > .kr-user-filter-search {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.kr-user-search-row > .kr-user-filter-actions {
+    flex: none;
+    align-self: flex-end;
 }
 
 .kr-user-results-panel {

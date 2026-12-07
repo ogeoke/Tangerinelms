@@ -107,14 +107,7 @@ echo getContentHeader(
 
                 <div class="col-lg-4 mb-3">
                     <div class="tl-search-field">
-                        <i data-lucide="search" class="tl-search-icon"></i>
-                        <input
-                                type="text"
-                                name="q"
-                                class="form-control"
-                                placeholder="Search meetings..."
-                                value="<?= isset($filters['q']) ? htmlspecialchars($filters['q']) : '' ?>"
-                        >
+                        <?= Form::getSearchBox(['input_id' => 'tl_search_q', 'input_name' => 'q', 'value' => isset($filters['q']) ? htmlspecialchars($filters['q']) : '', 'placeholder' => 'Search meetings...', 'button_type' => 'submit']) ?>
                     </div>
                 </div>
 

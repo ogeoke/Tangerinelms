@@ -487,6 +487,31 @@ if ($permissions["subscribe"]) {
             : "");
 }
 
+// bulk actions on the ticked courses (the table widget's own selection: row boxes, page box, "All pages / None"):
+// a dropdown and an Apply button, shown above and below the table while a course is ticked
+$bulk_actions = [];
+if ($permissions["del"] && !Tangerine365\lib\Get::cfg("demo_mode")) {
+    $bulk_actions["delete"] = "Delete";
+}
+if ($permissions["add"]) {
+    $bulk_actions["copy"] = "Copy";
+}
+if ($permissions["mod"] && $permissions["add"] && isBaseSuperAdmin() && isCloudInstance()) {
+    $bulk_actions["default_set"] = "Set as default";
+    $bulk_actions["default_remove"] = "Remove default";
+}
+if ($bulk_actions) {
+    $bulk_html = function ($where) use ($bulk_actions) {
+        return '<span class="course-bulk"><span class="course-bulk__count"><b>0</b> ' . Lang::t("_SELECTED", "admin_directory") . '</span>'
+            . Form::getInputDropdown('', 'course_bulk_action_' . $where, 'course_bulk_action', ['' => 'Bulk action'] + $bulk_actions, '', 'aria-label="Bulk action"')
+            . Form::getButton('course_bulk_apply_' . $where, 'course_bulk_apply', 'Apply', 'course-bulk__apply mb-0')
+            . '</span>';
+    };
+    $_table_params["stdSelection"] = true;
+    $_table_params["selectAllAdditionalFilter"] = "function () { return Courses.requestBuilder(this.getState(), this); }";
+    $_table_params["rel_actions"] = [$_table_params["rel_actions"] . $bulk_html('top'), $_table_params["rel_actions"] . $bulk_html('bottom')];
+}
+
 if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists && $permissions["mod"]) { include _base_ . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/_coursemodal.php'; } $this->widget("table", $_table_params);
 ?>
 </div>
@@ -608,7 +633,83 @@ var Courses = {
         return <?php require_once _lms_ . '/lib/lib.tenantcourseremoval.php'; echo json_encode(TenantCourseRemoval::choiceHtml('{n}')); ?>.replace('{n}', copies);
     },
 
+    // base course id => number of tenant copies (only the base Super Administrator gets any)
+    tenantCopies: <?php echo json_encode((object) (TenantCourseRemoval::allowed() ? TenantCourseRemoval::copyCounts() : [])); ?>,
+
+    // the ticked courses, across pages (the table widget's selector)
+    bulkCount: function () {
+        var n = DataTable_course_table.innerSelector.num_selected;
+        document.querySelectorAll('.course-bulk').forEach(function (el) {
+            el.classList.toggle('is-active', n > 0);
+            el.querySelector('b').textContent = n;
+        });
+    },
+
+    // one action on the ticked courses: the page's usual confirm dialog, posted to bulkcourse
+    bulk: function (e) {
+        var link = e.target.closest('.course-bulk__apply');
+        if (!link) return;
+        e.preventDefault();
+        var action = link.parentNode.querySelector('select').value;
+        if (!action) {
+            LMSNotification.error('Choose a bulk action.');
+            return;
+        }
+        var sel = DataTable_course_table.innerSelector, ids = sel.toString(), n = sel.num_selected;
+        if (!ids) {
+            LMSNotification.error('Select at least one course.');
+            return;
+        }
+        var check = function (name, label) {
+            return '<div><input class="check filled-in" type="checkbox" id="bulk_' + name + '" name="' + name + '" value="1">'
+                + '<label class="label_normal" for="bulk_' + name + '"> ' + label + '</label></div>';
+        };
+        var copies = ids.split(',').reduce(function (sum, id) { return sum + (Courses.tenantCopies[id] || 0); }, 0);
+        var tenantChoice = copies ? Courses.tenantChoice(copies).replace('of this course', 'of the selected courses') : '';
+        var body = {
+            'delete': '<p>Delete <b>' + n + '</b> selected course(s)? This cannot be undone.</p>' + tenantChoice,
+            'copy': '<p>Make a copy of <b>' + n + '</b> selected course(s)?</p>'
+                + check('image', <?php echo json_encode(Lang::t('_IMAGES', 'standard')); ?>)
+                + check('certificate', <?php echo json_encode(Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course')); ?>)
+                + check('advice', <?php echo json_encode(Lang::t('_ADVICE', 'advice')); ?>),
+            'default_set': '<p>Add <b>' + n + '</b> selected course(s) to base courses for new tenants?</p>'
+                + check('applyToExistingTenants', 'Also apply to existing tenants'),
+            'default_remove': '<p>Remove <b>' + n + '</b> selected course(s) from base courses for new tenants?</p>' + tenantChoice
+        }[action];
+
+        CreateDialog("course_bulk_dialog", {
+            width: "560px",
+            modal: true,
+            close: true,
+            visible: false,
+            fixedcenter: true,
+            constraintoviewport: true,
+            draggable: true,
+            hideaftersubmit: false,
+            isDynamic: false,
+            header: <?php echo json_encode(Lang::t('_AREYOUSURE')); ?>,
+            body: '<form method="POST" id="course_bulk_dialog_form" action="ajax.adm_server.php?r=<?php echo $base_link_course; ?>/bulkcourse">'
+                + '<input type="hidden" name="bulk_action" value="' + action + '">'
+                + '<input type="hidden" name="ids" value="' + ids + '">'
+                + body
+                + '</form>',
+            callback: function () {
+                this.destroy();
+                sel.reset();
+                document.querySelectorAll('.course-bulk select').forEach(function (el) { el.value = ''; });
+                DataTable_course_table.refresh();
+            }
+        }).call(link, e);
+    },
+
     postRenderEvent: function() {
+        var sel = DataTable_course_table.innerSelector;
+        if (sel && !Courses.bulkReady) {
+            Courses.bulkReady = true;
+            ['add', 'remove', 'reset'].forEach(function (ev) { sel.subscribe(ev, Courses.bulkCount); });
+            document.addEventListener('click', Courses.bulk);
+        }
+
         // Delete of a course that tenants have copies of: the same dialog as the table's, with the choice for the copies.
         // Bound after the table's own delete listener (setTimeout), which it replaces on these links only.
         setTimeout(function () {

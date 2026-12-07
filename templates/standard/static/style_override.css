@@ -8884,8 +8884,9 @@ body .yui-dt table tbody td svg.lucide, body .yui-dt table tbody td i[data-lucid
   vertical-align: middle;
 }
 
-/* an icon-only header cell: the icon sits on the centre line of its cell, as the icons in the body cells do */
-body .yui-dt table thead th.img-cell:has(svg.lucide, i[data-lucide]) > .yui-dt-liner {
+/* an icon-only header cell: the icon sits on the centre line of its cell, as the icons in the body cells do.
+   The select-all box of a selection column does the same, over the row boxes. */
+body .yui-dt table thead th.img-cell:has(svg.lucide, i[data-lucide], input[type="checkbox"]) > .yui-dt-liner {
   text-align: center;
 }
 body .yui-dt table thead th.img-cell svg.lucide, body .yui-dt table thead th.img-cell i[data-lucide] {

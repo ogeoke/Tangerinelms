@@ -891,3 +891,8 @@
 .t365-tenant-choice input[type="radio"] { margin: 0; }
 .t365-tenant-choice input.t365-tenant-choice__days { display: inline-block; flex: 0 0 70px; width: 70px !important; max-width: 70px; height: 30px; padding: 2px 6px; }
 .t365-tenant-choice small { display: block; color: #6b7280; }
+
+/* course list: bulk action dropdown and Apply, shown while a course is ticked */
+.course-bulk { display: none; align-items: center; gap: 8px; margin-left: 12px; vertical-align: top; } /* top: level with the links beside it, whose baseline is their icon's */
+.course-bulk.is-active { display: inline-flex; }
+.course-bulk select { width: auto; min-width: 150px; }

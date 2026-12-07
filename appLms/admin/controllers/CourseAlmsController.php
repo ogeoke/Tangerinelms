@@ -606,6 +606,18 @@ class CourseAlmsController extends AlmsController
             'courseStatus' => $courseStatus,
         ];
 
+        // the table's "Select: All pages" link: the ids of every course the current filters list
+        if (Tangerine365\lib\Get::req('op', DOTY_STRING, '') === 'selectall') {
+            $ids = [];
+            $res = $this->model->loadCourse(0, 0, 'name', 'asc', $filter);
+            while ($res && ($row = sql_fetch_assoc($res))) {
+                $ids[] = (int)$row['idCourse'];
+            }
+            echo $this->json->encode($ids);
+
+            return;
+        }
+
         $total_course = (int)$this->model->getCourseNumber($filter);
         if ($start_index >= $total_course) {
             if ($total_course < $results) {
@@ -1765,6 +1777,52 @@ class CourseAlmsController extends AlmsController
 
             echo $this->json->encode($res);
         }
+    }
+
+    /**
+     * One action (delete, copy, default_set, default_remove) on the courses ticked in the course list.
+     * Each course is first checked against what the list shows this administrator (their tenant, their assigned
+     * courses), then goes through the single-course handler, so permissions, the choice for the tenants' copies and
+     * the audit log are the same as for one course.
+     */
+    public function bulkcourse()
+    {
+        $handlers = ['delete' => 'delcourse', 'copy' => 'dupcourse', 'default_set' => 'updateDefaultCourse', 'default_remove' => 'updateDefaultCourse'];
+        $done = ['delete' => 'deleted', 'copy' => 'copied', 'default_set' => 'set as default', 'default_remove' => 'removed from the default courses'];
+        $action = Tangerine365\lib\Get::req('bulk_action', DOTY_STRING, '');
+        $ids = array_unique(array_filter(array_map('intval', explode(',', Tangerine365\lib\Get::req('ids', DOTY_STRING, '')))));
+
+        if (!isset($handlers[$action]) || !$ids || ($action === 'delete' && Tangerine365\lib\Get::cfg('demo_mode'))) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getMessage('no permission')]);
+
+            return;
+        }
+
+        // what the single-course handlers read from the request
+        $_GET['confirm'] = $_POST['confirm'] = 1;
+        $_POST['action'] = $action === 'default_set' ? 'set' : 'remove';
+        unset($_POST['id_course']);
+        $tenant_id = self::tenantFilter($this->session->get('course_filter')['tenant_id'] ?? null);
+        set_time_limit(0);
+
+        $ok = 0;
+        foreach ($ids as $id) {
+            // ponytail: one count query per course; a single IN (...) query if selections grow into the thousands
+            if (!$this->model->getCourseNumber(['idCourse' => $id, 'tenant_id' => $tenant_id])) {
+                continue;
+            }
+            $_GET['id_course'] = $_POST['courseId'] = $id;
+            ob_start();
+            $this->{$handlers[$action]}();
+            $res = json_decode((string) ob_get_clean(), true);
+            $ok += !empty($res['success']) ? 1 : 0;
+        }
+
+        $failed = count($ids) - $ok;
+        echo $this->json->encode([
+            'success' => $ok > 0,
+            'message' => $ok . ' course(s) ' . $done[$action] . ($failed ? ', ' . $failed . ' could not be ' . $done[$action] : '') . '.',
+        ]);
     }
 
     public function coursemask($id_course = false)

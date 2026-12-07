@@ -160,6 +160,9 @@ class UserDataSelector extends DataSelector{
                     'lastname' => \Layout::highlight($record['lastname'], $filter),
                     'relation' => isset($relation[0]) ? $relation[0] : '',
                     'email' => \Layout::highlight($record['email'], $filter),
+                    'employee_id' => \Layout::highlight((string) $record['employee_id'], $filter),
+                    'department' => \Layout::highlight((string) $record['department'], $filter),
+                    'job_role' => \Layout::highlight((string) $record['job_role'], $filter),
                     'register_date' => \Format::date($record['register_date'], 'datetime'),
                     'lastenter' => \Format::date($record['lastenter'], 'datetime'),
                     'unassoc' => $idOrg > 0 ? ($record['is_descendant'] ? 0 : 1) : -1,
@@ -247,7 +250,15 @@ class UserDataSelector extends DataSelector{
 
     public function getColumns(){
 
-        return [
+        // read from the directory at sign-in; empty where it has none
+        $ldapColumns = [];
+        if (\Tangerine365\lib\Get::sett('ldap_used') == 'on') {
+            foreach (['employee_id' => 'Employee ID', 'department' => \Lang::t('_DEPARTMENT', 'profile'), 'job_role' => 'Job Role'] as $key => $title) {
+                $ldapColumns[] = ['data' => $key, 'title' => $title, 'sortable' => true, 'searchable' => true, 'search_field' => 'text'];
+            }
+        }
+
+        return array_merge([
             [
                 'data' => 'userid',
                 'title' => \Lang::t('_USERNAME', 'standard'),
@@ -291,7 +302,7 @@ class UserDataSelector extends DataSelector{
                 'searchable' => false,
                 'search_field' => 'date'
             ]
-        ];
+        ], $ldapColumns);
 
 
     }

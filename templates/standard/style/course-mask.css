@@ -896,3 +896,7 @@
 .course-bulk { display: none; align-items: center; gap: 8px; margin-left: 12px; vertical-align: top; } /* top: level with the links beside it, whose baseline is their icon's */
 .course-bulk.is-active { display: inline-flex; }
 .course-bulk select { width: auto; min-width: 150px; }
+.course-bulk__count { white-space: nowrap; }
+@media (max-width: 767.98px) {
+    .course-bulk.is-active { display: flex; flex-wrap: wrap; margin: 8px 0 0; }
+}

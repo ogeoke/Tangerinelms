@@ -1284,14 +1284,21 @@ class OneGovAuthService
     /** Courses recommended or assigned through PMS before the learner's first sign-in are enrolled now; a problem here never stops the login. */
     private function claimEcmsTasks(array $userInfo, array $userData): void
     {
+        $idOrg = false;
+        // the courses a supervisor assigned through PMS before then: on their own, so an ECMS problem never leaves them pending
         try {
             $idOrg = $this->getOrgIdByTenantId((string) ($userData['tenantId'] ?? ''));
             if ($idOrg) {
-                require_once _lms_ . '/lib/lib.ecms_task.php';
-                \EcmsTask::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
-                // and the courses a supervisor assigned through PMS before then
                 require_once _lms_ . '/lib/lib.pms_assignment.php';
                 \PmsAssignment::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
+            }
+        } catch (\Throwable $e) {
+            self::logSsoError('PMS assignments could not be claimed at sign-in', ['error' => $e->getMessage()]);
+        }
+        try {
+            if ($idOrg) {
+                require_once _lms_ . '/lib/lib.ecms_task.php';
+                \EcmsTask::claimPending((int) $userInfo[ACL_INFO_IDST], (string) ($userData['email'] ?? ''), (int) $idOrg);
                 $token = self::getToken();
                 if ($token !== null) {
                     \EcmsTask::openPending((int) $userInfo[ACL_INFO_IDST], $token);

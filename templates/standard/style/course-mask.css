@@ -891,3 +891,47 @@
 .t365-tenant-choice input[type="radio"] { margin: 0; }
 .t365-tenant-choice input.t365-tenant-choice__days { display: inline-block; flex: 0 0 70px; width: 70px !important; max-width: 70px; height: 30px; padding: 2px 6px; }
 .t365-tenant-choice small { display: block; color: #6b7280; }
+
+/* course list: bulk action dropdown and Apply, shown while a course is ticked */
+.course-bulk { display: none; align-items: center; gap: 8px; margin-left: 12px; vertical-align: top; } /* top: level with the links beside it, whose baseline is their icon's */
+.course-bulk.is-active { display: inline-flex; }
+.course-bulk select { width: auto; min-width: 150px; }
+.course-bulk__count { white-space: nowrap; }
+@media (max-width: 767.98px) {
+    .course-bulk.is-active { display: flex; flex-wrap: wrap; margin: 8px 0 0; }
+}
+
+/* course list on phones: one card per course instead of an 18-column table scrolled sideways.
+   Cells are placed by their column key (yui-dt-col-<key>), so the layout does not depend on which
+   columns the administrator's permissions add. Labels come from data-label (Courses.postRenderEvent). */
+@media (max-width: 767.98px) {
+    #course_table { overflow: visible; border: 0; background: none; box-shadow: none; }
+    #course_table table, #course_table tbody.yui-dt-data { display: block; width: 100%; border: 0; }
+    #course_table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    #course_table tbody.yui-dt-data > tr {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0;
+        margin-bottom: 12px; padding: 12px;
+        border: 1px solid var(--og-border, #d9d9d9) !important; border-radius: 12px; background: var(--og-card, #fff) !important;
+    }
+    #course_table tbody.yui-dt-data > tr > td {
+        display: flex; flex: 1 1 50%; align-items: center; gap: 6px; order: 3;
+        min-width: 0; width: auto !important; height: auto; padding: 0 12px 0 0 !important; border: 0 !important; background: none !important; text-align: left;
+    }
+    #course_table tbody.yui-dt-data > tr > td > .yui-dt-liner { width: auto !important; min-width: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+    #course_table tbody.yui-dt-data > tr > td.is-empty { display: none; }
+    #course_table tbody.yui-dt-data > tr > td[data-label]::before { content: attr(data-label) ":"; flex: none; font-size: 12px; color: var(--og-muted-foreground, #6b7280); }
+
+    /* first line: tick box and course name */
+    #course_table tbody.yui-dt-data > tr > td.yui-dt-col-_select { flex: none; order: 1; }
+    #course_table tbody.yui-dt-data > tr > td.yui-dt-col-name { flex: 1 1 calc(100% - 50px); order: 2; padding-right: 0 !important; font-size: 15px; font-weight: 600; }
+    #course_table tbody.yui-dt-data > tr > td.yui-dt-col-name::before { content: none; }
+
+    /* last line: the icon actions share the card's width, each 40px tall, under a rule */
+    #course_table tbody.yui-dt-data > tr::after { content: ""; flex: 0 0 100%; order: 4; border-top: 1px solid var(--og-border, #e5e7eb); }
+    #course_table tbody.yui-dt-data > tr > td:is(.yui-dt-col-coursereminder, .yui-dt-col-certificate, .yui-dt-col-certreleased, .yui-dt-col-competences, .yui-dt-col-menu, .yui-dt-col-dup, .yui-dt-col-mod, .yui-dt-col-del) { flex: 1 0 12.5%; order: 5; justify-content: center; padding-right: 0 !important; } /* 12.5%: up to eight share one line */
+    #course_table tbody.yui-dt-data > tr > td:is(.yui-dt-col-coursereminder, .yui-dt-col-certificate, .yui-dt-col-certreleased, .yui-dt-col-competences, .yui-dt-col-menu, .yui-dt-col-dup, .yui-dt-col-mod, .yui-dt-col-del)::before { content: none; }
+    #course_table tbody.yui-dt-data > tr > td:is(.yui-dt-col-coursereminder, .yui-dt-col-certificate, .yui-dt-col-certreleased, .yui-dt-col-competences, .yui-dt-col-menu, .yui-dt-col-dup, .yui-dt-col-mod, .yui-dt-col-del) :is(.yui-dt-liner, a) {
+        display: inline-flex; align-items: center; justify-content: center; width: 100%; min-width: 32px; height: 40px;
+    }
+}

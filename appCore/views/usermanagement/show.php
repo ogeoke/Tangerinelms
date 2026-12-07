@@ -308,6 +308,11 @@ $titles = [
     $columns_arr[] = ['key' => 'lastname', 'label' => Lang::t('_LASTNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     $columns_arr[] = ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     $columns_arr[] = ['key' => 'is_ldap', 'label' => 'User Type', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
+    if (Tangerine365\lib\Get::sett('ldap_used') == 'on') { // read from the directory at sign-in; empty where it has none
+        $columns_arr[] = ['key' => 'employee_id', 'label' => 'Employee ID', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
+        $columns_arr[] = ['key' => 'department', 'label' => Lang::t('_DEPARTMENT', 'profile'), 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
+        $columns_arr[] = ['key' => 'job_role', 'label' => 'Job Role', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
+    }
     if (isCloudInstance() && isBaseSuperAdmin()) { // the data is filled for the base Super Administrator only
         $columns_arr[] = ['key' => 'tenant_name', 'label' => 'Organization', 'sortable' => true, 'formatter' => 'UserManagement.labelFormatter'];
     }
@@ -378,7 +383,7 @@ $titles = [
       . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
       . '</span>';
 
-    $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'suspend_locked', 'mod', 'del'];
+    $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'employee_id', 'department', 'job_role', 'profile', 'unassoc', 'valid', 'suspend_locked', 'mod', 'del'];
     if (isCloudInstance() && isBaseSuperAdmin()) {
         $arr_fields[] = 'tenant_name';
     }

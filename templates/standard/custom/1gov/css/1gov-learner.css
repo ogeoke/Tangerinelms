@@ -2457,6 +2457,14 @@ body.og-ui .og-lo__cta--outline:hover { background-color: var(--og-primary-soft)
   body.og-ui .fv-is-student-area .folderView__visibleActions { justify-content: flex-end; }
 }
 
+/* #lms_main_container is a Bootstrap .row, so it has a -10.5px side margin. Nothing inside it adds the
+   matching padding, which put course content 10.5px left of the 14px section gutter (3px from the sidebar).
+   table-responsive.css already zeroes this margin below the breakpoint. */
+body.og-ui #lms_main_container {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 /* course pages: the module content (#yui-main-boot, 30px side padding) lines up with the course header,
    whose .row's negative margin cancels its column padding */
 body.og-ui #course-info-boot:has(.og-course-head) + #yui-main-boot {

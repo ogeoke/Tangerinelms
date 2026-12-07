@@ -926,107 +926,120 @@ class SettingAdm extends Model
             }
             if ((int)$regroup === 9 && $groupPack === 'ldap_settings' && isSpecialUser()) {
 
+                // LDAP Diagnostics: tests the connection with the values typed above (saved or not); styled by .ldap-diag in style_override.css
                 echo '
-                    <h4>LDAP Diagnostics</h4>
-            
-                    <div class="form_line_l">
-                        <p>
-                            <label class="floating">Test Username</label>
-                        </p>
-            
-                        <input
-                            type="text"
-                            id="ldap_test_user"
-                            class="form-control"
-                            placeholder="john.doe"
-                        />
-            
-                        <button
-                            type="button"
-                            id="ldap_test_btn"
-                            class="forma-button forma-button-secondary"
-                        >
-                            Test LDAP Connection
-                        </button>
+                    <div class="ldap-diag">
+                        <div class="ldap-diag__head">
+                            <span class="ldap-diag__icon"><i data-lucide="activity" aria-hidden="true"></i></span>
+                            <div>
+                                <h4>LDAP Diagnostics</h4>
+                                <p>Tests the connection with the settings above, as typed, before you save them.</p>
+                            </div>
+                        </div>
 
-                        <small class="text-muted">
-                            Used only for testing LDAP user lookup. Not saved.
-                        </small>
+                        <label for="ldap_test_user">Test username</label>
+                        <div class="ldap-diag__row">
+                            <input type="text" id="ldap_test_user" class="form-control" placeholder="john.doe" autocomplete="off" />
+                            <button type="button" id="ldap_test_btn" class="forma-button forma-button-secondary">
+                                <i data-lucide="plug-zap" aria-hidden="true"></i><span>Test LDAP Connection</span>
+                            </button>
+                        </div>
+                        <small class="text-muted">Optional: looks this user up in the directory. Not saved.</small>
+
+                        <div id="ldap_test_result" aria-live="polite"></div>
                     </div>
-            
-                                
-                    <div id="ldap_test_result" class="mt-3"></div>
-                
+
                     <script>
                     (function () {
-                
                         var btn = document.getElementById("ldap_test_btn");
+                        var input = document.getElementById("ldap_test_user");
+                        var resultBox = document.getElementById("ldap_test_result");
                         if (!btn) return;
-                
+
+                        // directory values are shown as text, never as markup
+                        var esc = function (v) {
+                            var d = document.createElement("div");
+                            d.textContent = v == null ? "" : String(v);
+                            return d.innerHTML;
+                        };
+                        var icon = function (name) { return "<i data-lucide=\"" + name + "\" aria-hidden=\"true\"></i>"; };
+                        var show = function (html) {
+                            resultBox.innerHTML = html;
+                            if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: resultBox});
+                        };
+                        var banner = function (ok, text) {
+                            return "<div class=\"ldap-diag__banner " + (ok ? "is-ok" : "is-fail") + "\">" + icon(ok ? "circle-check" : "circle-x") + "<span>" + esc(text) + "</span></div>";
+                        };
+                        var field = function (name) {
+                            var el = document.querySelector("input[name=\"option[" + name + "]\"]");
+                            return el ? el.value : "";
+                        };
+                        var record = function (data) {
+                            var names = Object.keys(data.attributes || {});
+                            var rows = names.map(function (name) {
+                                return "<tr><th scope=\"row\">" + esc(name) + "</th><td>" + [].concat(data.attributes[name]).map(esc).join("<br>") + "</td></tr>";
+                            }).join("");
+                            return "<details class=\"ldap-diag__record\" open><summary>Directory record <span>" + names.length + " attribute(s)</span></summary>"
+                                + (data.dn ? "<p class=\"ldap-diag__dn\">" + esc(data.dn) + "</p>" : "")
+                                + "<table><tbody>" + rows + "</tbody></table></details>";
+                        };
+                        var done = function (html) {
+                            show(html);
+                            btn.disabled = false;
+                            if (typeof hideLoadingModal === "function") hideLoadingModal();
+                        };
+
+                        // Enter in the test field runs the test instead of saving the settings form
+                        input.addEventListener("keydown", function (e) {
+                            if (e.key === "Enter") { e.preventDefault(); btn.click(); }
+                        });
+
                         btn.addEventListener("click", function () {
-                
                             var payload = {
-                                ldap_host: document.querySelector(\'input[name="option[ldap_server]"]\')?.value || "",
-                                ldap_port: document.querySelector(\'input[name="option[ldap_port]"]\')?.value || "",
-                                bind_dn: document.querySelector(\'input[name="option[ldap_bind_dn]"]\')?.value || "",
-                                bind_password: document.querySelector(\'input[name="option[ldap_bind_password]"]\')?.value || "",
-                                base_dn: document.querySelector(\'input[name="option[ldap_user_string]"]\')?.value || "",
-                                ldap_uid: document.querySelector(\'input[name="option[ldap_uid]"]\')?.value || "",
-                                test_user: document.getElementById("ldap_test_user")?.value || ""
+                                ldap_host: field("ldap_server"),
+                                ldap_port: field("ldap_port"),
+                                bind_dn: field("ldap_bind_dn"),
+                                bind_password: field("ldap_bind_password"),
+                                base_dn: field("ldap_user_string"),
+                                ldap_uid: field("ldap_uid"),
+                                test_user: input.value || ""
                             };
-                
-                            var resultBox = document.getElementById("ldap_test_result");
-                            resultBox.innerHTML = "⏳ Testing LDAP connection…";
-                            showLoadingModal("⏳ Testing LDAP connection…");
-                
+
+                            btn.disabled = true;
+                            show("<div class=\"ldap-diag__banner is-busy\">" + icon("loader-circle") + "<span>Testing LDAP connection…</span></div>");
+                            if (typeof showLoadingModal === "function") showLoadingModal("Testing LDAP connection…");
+
                             var xhr = new XMLHttpRequest();
                             xhr.open("POST", "ajax.adm_server.php?r=adm/setting/ldaptest", true);
                             xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
-                
+                            xhr.onerror = function () { done(banner(false, "Request failed")); };
                             xhr.onload = function () {
                                 if (xhr.status !== 200) {
-                                    resultBox.innerHTML = "❌ Request failed (" + xhr.status + ")";
-                                    hideLoadingModal();
+                                    done(banner(false, "Request failed (" + xhr.status + ")"));
                                     return;
                                 }
-                
-                                try {
-                                    var res = JSON.parse(xhr.responseText);
-                                    var out = "";
-                
-                                    if (res.steps && res.steps.length) {
-                                        res.steps.forEach(function (s) {
-                                        out += (s.ok ? "✅ " : "❌ ") + s.label;
-            
-                                        if (s.data && s.data.attributes) {
-                                            out += "<details><summary>View User Directory Details</summary><pre>"
-                                                + JSON.stringify(s.data.attributes, null, 2)
-                                                + "</pre></details>";
-                                        }
-            
-                                        out += "<br>";
-                                        });
-                                    } else {
-                                        out = "❌ Invalid response from server";
-                                    }
-                
-                                    resultBox.innerHTML = out;
-                                    hideLoadingModal();
-                                } catch (e) {
-                                    resultBox.innerHTML = "❌ Invalid JSON response";
-                                    hideLoadingModal();
+                                var res;
+                                try { res = JSON.parse(xhr.responseText); } catch (e) { res = null; }
+                                if (!res || !res.steps || !res.steps.length) {
+                                    done(banner(false, "Invalid response from server"));
+                                    return;
                                 }
+                                var passed = res.success && res.steps.every(function (s) { return s.ok; });
+                                var out = banner(passed, passed ? "Connection test passed" : "Connection test failed") + "<ol class=\"ldap-diag__steps\">";
+                                res.steps.forEach(function (s) {
+                                    out += "<li class=\"" + (s.ok ? "is-ok" : "is-fail") + "\">" + icon(s.ok ? "check" : "x") + "<span>" + esc(s.label) + "</span></li>";
+                                });
+                                out += "</ol>";
+                                res.steps.forEach(function (s) {
+                                    if (s.data && s.data.attributes) out += record(s.data);
+                                });
+                                done(out);
                             };
-                
-                            var encoded = Object.keys(payload)
-                                .map(function (k) {
-                                    return encodeURIComponent(k) + "=" + encodeURIComponent(payload[k]);
-                                })
-                                .join("&");
-                
-                            xhr.send(encoded);
+
+                            xhr.send(Object.keys(payload).map(function (k) {
+                                return encodeURIComponent(k) + "=" + encodeURIComponent(payload[k]);
+                            }).join("&"));
                         });
-                
                     })();
                     </script>
                     ';

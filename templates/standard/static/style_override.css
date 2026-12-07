@@ -8884,8 +8884,9 @@ body .yui-dt table tbody td svg.lucide, body .yui-dt table tbody td i[data-lucid
   vertical-align: middle;
 }
 
-/* an icon-only header cell: the icon sits on the centre line of its cell, as the icons in the body cells do */
-body .yui-dt table thead th.img-cell:has(svg.lucide, i[data-lucide]) > .yui-dt-liner {
+/* an icon-only header cell: the icon sits on the centre line of its cell, as the icons in the body cells do.
+   The select-all box of a selection column does the same, over the row boxes. */
+body .yui-dt table thead th.img-cell:has(svg.lucide, i[data-lucide], input[type="checkbox"]) > .yui-dt-liner {
   text-align: center;
 }
 body .yui-dt table thead th.img-cell svg.lucide, body .yui-dt table thead th.img-cell i[data-lucide] {
@@ -9143,9 +9144,44 @@ body.dark-skin .ut-card {
 }
 .ut-fields > h4,
 .ut-fields > a.forma-button,
-.ut-fields > #ldap_test_result {
+.ut-fields > .ldap-diag {
   grid-column: 1 / -1;
 }
+/* LDAP Diagnostics (settings): a panel with the test field, the steps of the test and the record found */
+.ldap-diag { border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; padding: 16px; }
+.ldap-diag__head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.ldap-diag__head h4 { margin: 0 0 2px; }
+.ldap-diag__head p { margin: 0; color: #6b7280; font-size: 13px; }
+.ldap-diag__icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border-radius: 8px; background: #ecfdf5; color: #047857; }
+.ldap-diag__icon svg { width: 18px; height: 18px; }
+.ldap-diag > label { display: block; margin-bottom: 6px; font-weight: 600; }
+.ldap-diag__row { display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; }
+.ldap-diag__row input { flex: 1 1 220px; width: auto; }
+.ldap-diag__row button { display: inline-flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+.ldap-diag__row button svg { width: 16px; height: 16px; }
+.ldap-diag > small { display: block; margin-top: 6px; }
+#ldap_test_result:not(:empty) { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+.ldap-diag__banner { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; font-weight: 600; }
+.ldap-diag__banner svg { width: 18px; height: 18px; flex: none; }
+.ldap-diag__banner.is-ok { background: #ecfdf5; color: #047857; }
+.ldap-diag__banner.is-fail { background: #fef2f2; color: #b91c1c; }
+.ldap-diag__banner.is-busy { background: #f9fafb; color: #4b5563; }
+.ldap-diag__banner.is-busy svg { animation: ldap-diag-spin 1s linear infinite; }
+@keyframes ldap-diag-spin { to { transform: rotate(360deg); } }
+.ldap-diag__steps { list-style: none; margin: 12px 0 0; padding: 0; }
+.ldap-diag__steps li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.ldap-diag__steps li svg { width: 14px; height: 14px; padding: 3px; box-sizing: content-box; border-radius: 50%; flex: none; }
+.ldap-diag__steps li.is-ok svg { background: #d1fae5; color: #047857; }
+.ldap-diag__steps li.is-fail svg { background: #fee2e2; color: #b91c1c; }
+.ldap-diag__steps li.is-fail { color: #b91c1c; }
+.ldap-diag__record { margin-top: 12px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+.ldap-diag__record summary { padding: 10px 12px; background: #f9fafb; font-weight: 600; cursor: pointer; }
+.ldap-diag__record summary span { margin-left: 6px; color: #6b7280; font-weight: 400; font-size: 12px; }
+.ldap-diag__dn { margin: 0; padding: 8px 12px; border-top: 1px solid #e5e7eb; color: #6b7280; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
+.ldap-diag__record table { width: 100%; border-collapse: collapse; margin: 0; }
+.ldap-diag__record :is(th, td) { padding: 8px 12px; border-top: 1px solid #e5e7eb; text-align: left; vertical-align: top; font-size: 13px; }
+.ldap-diag__record th { width: 220px; color: #374151; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.ldap-diag__record td { word-break: break-word; }
 .ut-fields > a.forma-button {
   justify-self: start;
 }

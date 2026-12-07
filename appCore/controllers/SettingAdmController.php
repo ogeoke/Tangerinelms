@@ -1157,6 +1157,10 @@ class SettingAdmController extends AdmController
         $entries = ldap_get_entries($ldap_conn, $search);
         $entry = $entries[0];
 
+        // LDAP_TEST_SHOW_ALL_ATTRIBUTES=true in .env: every attribute the directory returned for the entry (to find where a
+        // value such as the staff id lives). Off by default: only the attributes in $ATTR_WHITELIST
+        $SHOW_ALL_ATTRIBUTES = filter_var(\EnvUtil::getEnv('LDAP_TEST_SHOW_ALL_ATTRIBUTES'), FILTER_VALIDATE_BOOLEAN);
+
         $ATTR_WHITELIST = [
             'dn',
             'cn',
@@ -1175,19 +1179,33 @@ class SettingAdmController extends AdmController
             'memberof',
         ];
 
+        // ldap_get_entries lists the attribute names of the entry at its numeric indexes (lower-cased)
+        $attrNames = $ATTR_WHITELIST;
+        if ($SHOW_ALL_ATTRIBUTES) {
+            $attrNames = [];
+            for ($a = 0; $a < ($entry['count'] ?? 0); $a++) {
+                $attrNames[] = $entry[$a];
+            }
+            sort($attrNames);
+        }
+
         $filteredAttrs = [];
 
-        foreach ($ATTR_WHITELIST as $attr) {
+        foreach ($attrNames as $attr) {
             $key = strtolower($attr);
 
-            if (!isset($entry[$key])) {
+            // credentials are never echoed
+            if (!isset($entry[$key]) || !is_array($entry[$key]) || in_array($key, ['userpassword', 'unicodepwd'], true)) {
                 continue;
             }
 
             $values = [];
             for ($i = 0; $i < ($entry[$key]['count'] ?? 0); $i++) {
                 if (is_string($entry[$key][$i])) {
-                    $values[] = $entry[$key][$i];
+                    // binary values (objectGUID, objectSid, thumbnailPhoto) are not valid UTF-8 and would break the JSON answer
+                    $values[] = mb_check_encoding($entry[$key][$i], 'UTF-8')
+                        ? $entry[$key][$i]
+                        : '[binary] ' . bin2hex(substr($entry[$key][$i], 0, 32));
                 }
             }
 

@@ -27,8 +27,7 @@ $failed = count(array_filter($payments, static fn ($p) => $p['status'] === 'fail
       <h2 id="mt-payments-title" class="mt-h2" style="margin:0">Payment history</h2>
       <?php if ($payments) { ?>
       <div class="mt-page__actions">
-        <label class="mt-search"><span class="visually-hidden">Search payments</span><i data-lucide="search" aria-hidden="true"></i>
-          <input type="search" class="mt-input" id="mtPaySearch" placeholder="Search<?php echo $allTenants ? ' tenant or' : ''; ?> package" autocomplete="off"></label>
+        <?php echo Form::getSearchBox(['input_id' => 'mtPaySearch', 'placeholder' => 'Search' . ($allTenants ? ' tenant or' : '') . ' package', 'label' => 'Search payments', 'css' => 'mt-search']); ?>
         <label><span class="visually-hidden">Status</span>
           <select class="mt-input" id="mtPayStatus" style="min-width:9rem">
             <option value="">All statuses</option>

@@ -133,13 +133,13 @@ echo getContentHeader(Lang::t('_CONTENT_LIBRARY', 'kb'), [['label' => 'E-learnin
 			<div class="simple_search_box" id="kb_simple_filter_options" style="display: block;">
 				<?php
                 echo Form::openForm('quick_search', 'javascript:;');
-                echo Form::getInputDropdown('dropdown', 'res_type_dd', 'res_type_dd', $res_type_dd_arr, false, '') . "&nbsp;\n";
-                echo Form::getInputDropdown('dropdown', 'categorized_filter', 'categorized_filter', $categorized_filter_arr, false, 'style="margin-bottom: 5px;"') . "&nbsp;\n";
-				echo Form::getInputGroup(
-					Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search"').
-					Form::getButton( "filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-					Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-				  );
+                // the two filters, the search field and Reset share one row (the wrapper keeps Reset beside the field)
+                echo '<div class="og-search-row">'
+                    . Form::getInputDropdown('dropdown', 'res_type_dd', 'res_type_dd', $res_type_dd_arr, false, '')
+                    . Form::getInputDropdown('dropdown', 'categorized_filter', 'categorized_filter', $categorized_filter_arr, false, '')
+                    . Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'placeholder' => 'Search', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'submit'])
+                    . Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+                    . '</div>';
                 echo Form::closeForm();
                 ?>
 			</div>

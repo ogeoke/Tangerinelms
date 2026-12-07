@@ -742,8 +742,8 @@ class Field_Dropdown extends Field
         require_once _base_ . '/lib/lib.form.php';
 
         $counter = 0;
-        $img_up = '<img class="valing-middle" src="' . getPathImage() . 'standard/up.png" alt="' . $std_lang->def('_MOVE_UP') . '" />';
-        $img_down = '<img class="valing-middle" src="' . getPathImage() . 'standard/down.png" alt="' . $std_lang->def('_MOVE_DOWN') . '" />';
+        $img_up = Tangerine365\lib\Get::icon('chevron-up', $std_lang->def('_MOVE_UP'), 'valing-middle');
+        $img_down = Tangerine365\lib\Get::icon('chevron-down', $std_lang->def('_MOVE_DOWN'), 'valing-middle');
 
         $id_son = Tangerine365\lib\Get::req('idSon', DOTY_INT, 0);
         $iop = Tangerine365\lib\Get::req('iop', DOTY_STRING, '');
@@ -790,8 +790,8 @@ class Field_Dropdown extends Field
             $lang->def('_DROPDOWN_ELEMENT'),
             $img_up,
             $img_down,
-            '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $std_lang->def('_MOD') . '" />',
-            '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $std_lang->def('_DEL') . '" />',
+            Tangerine365\lib\Get::icon('pencil', $std_lang->def('_MOD')),
+            Tangerine365\lib\Get::icon('trash-2', $std_lang->def('_DEL')),
         ];
         $type_h = ['', 'image', 'image', 'image', 'image'];
         $tb_son->addHead($content_h, $type_h);
@@ -814,10 +814,10 @@ class Field_Dropdown extends Field
             }
 
             $content[] = '<a href="' . $base_path . '&amp;iop=mod&amp;idSon=' . $idSon . '" title="' . $std_lang->def('_MOD') . ' : ' . $elem . '">'
-                    . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $std_lang->def('_MOD') . ' : ' . $elem . '" /></a>';
+                    . Tangerine365\lib\Get::icon('pencil', $std_lang->def('_MOD') . ' : ' . $elem) . '</a>';
 
             $content[] = '<a href="' . $base_path . '&amp;iop=del&amp;idSon=' . $idSon . '" title="' . $std_lang->def('_DEL') . ' : ' . $elem . '">'
-                    . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $std_lang->def('_DEL') . ' : ' . $elem . '" /></a>';
+                    . Tangerine365\lib\Get::icon('trash-2', $std_lang->def('_DEL') . ' : ' . $elem) . '</a>';
 
             $tb_son->addBody($content);
         }

@@ -148,21 +148,18 @@ $titles = [
     .um-search #usermanagement_filter_selector:hover svg, .um-search #usermanagement_filter_selector[aria-expanded="true"] svg { color: var(--um-primary); }
     .um-search #usermanagement_filter_selector:focus-visible { outline: 2px solid var(--um-primary); outline-offset: 2px; }
     .um-search #usermanagement_filter_selector svg { width: 1rem; height: 1rem; }
-    .um-search .simple_search_box .input-group { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; margin: 0 0 .75rem !important; }
+    .um-search .simple_search_box .input-group { display: flex; flex-wrap: nowrap; gap: .5rem; align-items: center; margin: 0 !important; }
     /* Lucide icons drawn in the markup (these were CSS masks and backgrounds) */
     .um-search .simple_search_box .input-group { position: relative; }
-    .um-search .um-search-icon { position: absolute; right: .875rem; left: auto; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: #71717a; pointer-events: none; z-index: 3; }
+    .um-search .um-search__row { display: flex; align-items: center; gap: .5rem; margin: 0 0 1.5rem; }
     .um-search .docebo_calendar button > svg.lucide, .um-search .docebo_calendar button > i { width: 1rem; height: 1rem; }
     .um-search .yui-calendar .calnavleft > svg.lucide, .um-search .yui-calendar .calnavright > svg.lucide,
     .um-search .yui-calendar .calnavleft > i, .um-search .yui-calendar .calnavright > i { position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; }
-    .um-search #filter_text { flex: 1 1 auto; min-width: 0; height: 2.5rem; padding: .5rem 2.5rem .5rem .875rem !important; border: 1px solid var(--um-border) !important; border-radius: var(--um-radius) !important; background: var(--um-card) !important; color: var(--um-fg); font-size: .875rem; box-shadow: none; }
-    .um-search #filter_text:focus { border-color: var(--um-primary) !important; outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--um-primary) 20%, transparent); }
     .um-search .um-btn { flex: none; height: 2.5rem; margin: 0 !important; padding: 0 1.125rem !important; border: 1px solid var(--um-border) !important; border-radius: var(--um-radius) !important; background: var(--um-card) !important; color: var(--um-fg) !important; font-size: .875rem !important; font-weight: 500; line-height: 1; cursor: pointer; }
     .um-search .um-btn:hover { background: color-mix(in srgb, var(--um-fg) 5%, var(--um-card)) !important; }
     .um-search .um-btn--primary { border-color: var(--um-primary) !important; background: var(--um-primary) !important; color: #fff !important; }
     .um-search .um-btn--primary:hover { background: color-mix(in srgb, var(--um-primary) 88%, #000) !important; }
     .um-search .um-btn:focus-visible { outline: 2px solid var(--um-primary); outline-offset: 2px; }
-    @media (max-width: 480px) { .um-search .simple_search_box .input-group { flex-wrap: wrap; } .um-search #filter_text { flex-basis: 100%; } }
     .um-search .advanced_search_box { margin: 0 0 1rem; padding: 1.25rem 1.5rem; border: 1px solid var(--um-border) !important; border-radius: 14px; background: var(--um-card) !important; box-shadow: 0 1px 2px rgb(0 0 0 / .04); color: var(--um-fg); }
     .um-search__head h2 { display: flex; gap: .5rem; align-items: center; margin: 0; font-size: 1rem; font-weight: 600; color: var(--um-fg); }
     .um-search__head h2 svg { width: 1.125rem; height: 1.125rem; color: var(--um-muted-fg); }
@@ -237,11 +234,10 @@ $titles = [
         </a>
         <div class="simple_search_box" id="usermanagement_simple_filter_options" style="display: block;">
           <?php
-          echo Form::getInputGroup(
-            '<i data-lucide="search" class="um-search-icon" aria-hidden="true"></i>' . Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, 'placeholder="Search by name, username or email" aria-label="Search users"') .
-              Form::getButton("filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "um-btn um-btn--primary"),
-            Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'um-btn')
-          );
+          echo '<div class="um-search__row">'
+            . Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'placeholder' => 'Search by name, username or email', 'label' => 'Search users', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'button'])
+            . Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'um-btn')
+            . '</div>';
           ?>
 
           <!-- <div class="w-p100 d-flex align-items-center">

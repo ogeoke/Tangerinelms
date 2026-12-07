@@ -139,11 +139,7 @@ class Selector_CoursePath
 
             $output .= '<div class="quick_search_form">'
                 . '<div>'
-                . Form::getInputTextfield('search_t', 'coursepath_filter_name', 'coursepath_filter_name', Tangerine365\lib\Get::req('coursepath_filter_name', DOTY_MIXED, ''), '', 255, '')
-                . (useNewUi()
-                    // 1Gov: the Lucide search icon, same name and value so the search request is unchanged
-                    ? '<button type="submit" class="search_b" id="coursepath_filter" name="coursepath_filter" value="' . Lang::t('_SEARCH', 'standard') . '" title="' . Lang::t('_SEARCH', 'standard') . '" aria-label="' . Lang::t('_SEARCH', 'standard') . '"><i data-lucide="search" aria-hidden="true"></i></button>'
-                    : Form::getButton('coursepath_filter', 'coursepath_filter', Lang::t('_SEARCH', 'standard'), 'search_b'))
+                . Form::getSearchBox(['input_id' => 'coursepath_filter_name', 'input_name' => 'coursepath_filter_name', 'value' => Tangerine365\lib\Get::req('coursepath_filter_name', DOTY_MIXED, ''), 'button_id' => 'coursepath_filter', 'button_name' => 'coursepath_filter', 'button_type' => 'submit'])
                 . '</div>'
                 . '</div>';
         }

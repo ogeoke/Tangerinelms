@@ -54,10 +54,7 @@ function ogLoSearch(string $form_id, string $action, array $hidden, string $valu
     }
 
     return $out
-        . '<div class="og-input-icon og-lo__search-field"><i data-lucide="search" aria-hidden="true"></i>'
-        . '<label class="visually-hidden" for="' . ogLoE($form_id) . '_search">' . ogLoE($placeholder) . '</label>'
-        . '<input class="form-control" type="search" id="' . ogLoE($form_id) . '_search" name="search" maxlength="255" value="' . ogLoE($value) . '" placeholder="' . ogLoE($placeholder) . '"></div>'
-        . '<button type="submit" class="btn btn-primary btn-sm" name="do_search" value="1">Search</button>'
+        . Form::getSearchBox(['input_id' => $form_id . '_search', 'input_name' => 'search', 'value' => ogLoE($value), 'placeholder' => $placeholder, 'css' => 'og-lo__search-field', 'button_name' => 'do_search', 'button_type' => 'submit'])
         . '<button type="submit" class="btn btn-default btn-sm" name="empty" value="1">Reset</button>'
         . Form::closeForm();
 }

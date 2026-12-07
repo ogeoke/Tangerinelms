@@ -26,8 +26,7 @@ $subscribed = count(array_filter($tenants, static fn ($t) => !empty($t['package_
   <section class="mt-card mt-card--flush" aria-labelledby="mt-tenants-title">
     <div class="mt-toolbar">
       <h2 id="mt-tenants-title" class="mt-h2" style="margin:0">All tenants</h2>
-      <label class="mt-search"><span class="visually-hidden">Search tenants</span><i data-lucide="search" aria-hidden="true"></i>
-        <input type="search" class="mt-input" id="mtTenantSearch" placeholder="Search by name, domain or code" autocomplete="off"></label>
+      <?php echo Form::getSearchBox(['input_id' => 'mtTenantSearch', 'placeholder' => 'Search by name, domain or code', 'label' => 'Search tenants', 'css' => 'mt-search']); ?>
     </div>
     <?php if (!$tenants) { ?>
     <div class="mt-card__body"><p class="mt-empty mt-empty--lg"><i data-lucide="building-2" aria-hidden="true"></i>No tenants yet.</p></div>

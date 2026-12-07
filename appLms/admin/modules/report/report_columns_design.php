@@ -147,14 +147,14 @@ function report_columns_design($lang): string
   background: #fff;
   font-size: 15px;
 }
-/* the time period: three fields in a row */
+/* the time period: the fields in a row, wrapping when there is no room for three */
 .rc #timebelt_box {
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
 }
-.rc #timebelt_box .fc_header, .rc #columns_sel_box .fc_header {
+.rc #timebelt_box .fc_header, .rc .rc-cols .fc_header {
   display: none;
 }
 .rc #timebelt_box .fc_sec_header {
@@ -162,7 +162,7 @@ function report_columns_design($lang): string
 }
 .rc #timebelt_box .fc_body_filter {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
   padding: 0;
   border: 0;
@@ -178,6 +178,10 @@ function report_columns_design($lang): string
   display: none;
 }
 .rc #timebelt_box .form_line_l {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   float: none;
@@ -185,12 +189,13 @@ function report_columns_design($lang): string
 }
 .rc #timebelt_box label {
   display: block;
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 15px;
   font-weight: 600;
 }
 .rc #timebelt_box select, .rc #timebelt_box input[type=date] {
   width: 100%;
+  margin: 0;
   height: 42px;
   padding: 0 12px;
   border: 1px solid var(--rc-line);
@@ -202,28 +207,28 @@ function report_columns_design($lang): string
   margin: 0;
 }
 /* the columns: groups with a title and a grid of boxes */
-.rc #columns_sel_box {
+.rc .rc-cols {
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
 }
-.rc #columns_sel_box .fc_body_filter {
+.rc .rc-cols .fc_body_filter {
   padding: 0;
   border: 0;
   background: transparent;
 }
-.rc #columns_sel_box fieldset {
+.rc .rc-cols fieldset {
   margin: 0 0 6px;
   padding: 0 0 12px;
   border: 0;
   border-bottom: 1px solid var(--rc-line);
   background: transparent;
 }
-.rc #columns_sel_box fieldset:last-of-type {
+.rc .rc-cols fieldset:last-of-type {
   border-bottom: 0;
 }
-.rc #columns_sel_box legend {
+.rc .rc-cols legend {
   float: none;
   width: auto;
   margin: 10px 0 8px;
@@ -233,13 +238,13 @@ function report_columns_design($lang): string
   font-weight: 700;
   color: #1f2a24;
 }
-.rc #columns_sel_box .fieldset-content {
+.rc .rc-cols .fieldset-content {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 6px 18px;
   padding: 0;
 }
-.rc #columns_sel_box .form_line_l {
+.rc .rc-cols .form_line_l {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -248,20 +253,20 @@ function report_columns_design($lang): string
   float: none;
   width: auto;
 }
-.rc #columns_sel_box .form_line_l[hidden] {
+.rc .rc-cols .form_line_l[hidden] {
   display: none;
 }
-.rc #columns_sel_box .nofloat, .rc #columns_sel_box br {
+.rc .rc-cols .nofloat, .rc .rc-cols br {
   display: none;
 }
-.rc #columns_sel_box input[type=checkbox] {
+.rc .rc-cols input[type=checkbox] {
   flex: none;
   width: 18px;
   height: 18px;
   margin: 0;
   accent-color: var(--color-primary);
 }
-.rc #columns_sel_box label {
+.rc .rc-cols label {
   margin: 0;
   font-size: 15px;
   font-weight: 400;
@@ -272,9 +277,14 @@ function report_columns_design($lang): string
   position: sticky;
   top: 12px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  min-width: 0;
 }
-.rc-side h3 {
+.rc-wide {
+  margin-top: 20px;
+}
+.rc-side h3, .rc-wide h3 {
   margin: 0;
   font-size: 22px;
   font-weight: 700;
@@ -384,9 +394,6 @@ function report_columns_design($lang): string
   .rc-side {
     position: static;
   }
-  .rc #timebelt_box .fc_body_filter {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .rc-title {
     font-size: 28px;
   }
@@ -395,10 +402,24 @@ function report_columns_design($lang): string
 <script>
 (function () {
     var T = $json;
+    // a column step without a box of its own (the course ratings, for one): its column groups are the fieldsets that hold a column checkbox
+    function groupColumns() {
+        var first = document.querySelector('input[name="cols[]"]');
+        var form = first && first.closest('form');
+        if (!form) { return null; }
+        var sets = Array.prototype.slice.call(form.querySelectorAll('fieldset')).filter(function (f) { return f.querySelector('input[name="cols[]"]'); });
+        if (!sets.length) { return null; }
+        var wrap = document.createElement('div');
+        sets[0].parentNode.insertBefore(wrap, sets[0]);
+        sets.forEach(function (f) { wrap.appendChild(f); });
+        return wrap;
+    }
     function start() {
-        var colBox = document.getElementById('columns_sel_box');
+        if (document.getElementById('rc-root')) { return; }
+        var colBox = document.getElementById('columns_sel_box') || document.getElementById('columns_selection') || groupColumns();
         var timeBox = document.getElementById('timebelt_box');
-        if (!colBox || !colBox.querySelector('input[type=checkbox]') || document.getElementById('rc-root')) { return; }
+        if (!colBox || !colBox.querySelector('input[type=checkbox]')) { return; }
+        colBox.classList.add('rc-cols');
         var form = colBox.closest('form');
         var buttons = form.querySelector('.form_elem_button');
         var inputs = Array.prototype.slice.call(colBox.querySelectorAll('input[type=checkbox]'));
@@ -435,11 +456,11 @@ function report_columns_design($lang): string
         var chosenPill = el('span', 'rc-pill'); chosenHeadLeft.appendChild(chosenPill); chosenHead.appendChild(chosenHeadLeft);
         var list = el('ul', 'rc-chosen'); var info = el('p', 'rc-info', '<span aria-hidden="true">&#9432;</span> ' + esc(T.info));
         chosenCard.appendChild(chosenHead); chosenCard.appendChild(list); chosenCard.appendChild(info);
-        var previewCard = el('section', 'rc-card'); previewCard.appendChild(el('h3', '', esc(T.preview)));
+        var previewCard = el('section', 'rc-card rc-wide'); previewCard.appendChild(el('h3', '', esc(T.preview)));
         var preview = el('div', 'rc-preview'); previewCard.appendChild(preview);
-        side.appendChild(chosenCard); side.appendChild(previewCard);
+        side.appendChild(chosenCard);
 
-        grid.appendChild(left); grid.appendChild(side); root.appendChild(grid);
+        grid.appendChild(left); grid.appendChild(side); root.appendChild(grid); root.appendChild(previewCard);
         var footer = el('div', 'rc-footer');
         if (buttons) { footer.appendChild(buttons); }
         var count = el('span', 'rc-count'); footer.appendChild(count);

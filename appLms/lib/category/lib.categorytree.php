@@ -62,7 +62,7 @@ class CourseCategoryTree extends ClientTree
             'button' => 'button-min.js', //dialog
             'treeview' => 'treeview-min.js']);
         cout(Util::get_css('base-folder-tree.css'), 'page_head');
-        cout(Util::get_js('appLms/lib/category/lib.categorytree.js'), 'page_head');
+        cout(Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/lib/category/lib.categorytree.js', true), 'page_head');
         Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
     }
 

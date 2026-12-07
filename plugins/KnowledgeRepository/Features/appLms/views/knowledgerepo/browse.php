@@ -44,11 +44,11 @@ $resetUrl = $category ? 'index.php?r=lms/knowledgerepo/category&id=' . (int)$cat
                                                                           else : ?>
                     <input type="hidden" name="r" value="lms/knowledgerepo/search"/>
                                                                           <?php endif; ?>
-                <div class="kr-user-filter-search"><label for="kr_results_q">Search</label><input id="kr_results_q"
-                                                                                                  class="form-control"
-                                                                                                  type="search" name="q"
-                                                                                                  value="<?= $krEscape($term) ?>"
-                                                                                                  placeholder="Search knowledge..."/>
+                <div class="kr-user-search-row">
+                    <div class="kr-user-filter-search"><label aria-hidden="true">Search</label><?= Form::getSearchBox(['input_id' => 'kr_results_q', 'input_name' => 'q', 'value' => $krEscape($term), 'placeholder' => 'Search knowledge...', 'label' => 'Search', 'button_type' => 'submit']) ?></div>
+                    <div class="kr-action-group kr-user-filter-actions kr-user-filter-actions--inline">
+                        <button type="submit" class="forma-button"><i data-lucide="search"></i> Search</button>
+                        <a href="<?= $krEscape($resetUrl) ?>" class="forma-button forma-button-v1">Reset</a></div>
                 </div>
                 <?php if (!$category) : ?>
                     <div><label for="kr_results_type">Type</label><select id="kr_results_type" class="form-select"
@@ -76,9 +76,6 @@ $resetUrl = $category ? 'index.php?r=lms/knowledgerepo/category&id=' . (int)$cat
                             <option value="<?= $value ?>"<?= $selectedSort === $value ? ' selected' : '' ?>><?= $label ?></option><?php
                                                                                      endforeach; ?>
                     </select></div>
-                <div class="kr-action-group kr-user-filter-actions kr-user-filter-actions--inline">
-                    <button type="submit" class="forma-button"><i data-lucide="search"></i> Search</button>
-                    <a href="<?= $krEscape($resetUrl) ?>" class="forma-button forma-button-v1">Reset</a></div>
             </form>
             <div class="kr-user-results-heading">
                 <div><h2><?= $term !== '' ? 'Results for “' . $krEscape($term) . '”' : 'Knowledge' ?></h2>

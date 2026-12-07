@@ -23,11 +23,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
     <form method="get" action="index.php" class="kr-category-filter"><input type="hidden" name="r"
                                                                             value="adm/knowledgerepo/categories"/><input
                 type="hidden" name="per_page" value="<?= (int)$perPage ?>"/><input type="hidden" name="page" value="1"/>
-        <div class="kr-category-search"><i data-lucide="search" aria-hidden="true"></i><label class="visually-hidden"
-                                                                                               for="filter_text">Search
-                categories</label><input id="filter_text" type="text" name="filter_text" class="form-control"
-                                         value="<?= $krEscape($filters['search']) ?>"
-                                         placeholder="Search categories..."/></div>
+        <div class="kr-category-search"><?= Form::getSearchBox(['input_id' => 'filter_text', 'value' => $krEscape($filters['search']), 'placeholder' => 'Search categories...', 'label' => 'Search categories', 'button_type' => 'submit']) ?></div>
         <div class="kr-category-filter-field"><label for="filter_status">Status</label><select id="filter_status"
                                                                                                name="filter_status"
                                                                                                class="form-select"><?php foreach (['' => 'All Status', 'active' => 'Active', 'inactive' => 'Inactive'] as $value => $label) : ?>

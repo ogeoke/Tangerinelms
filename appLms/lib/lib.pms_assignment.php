@@ -100,6 +100,39 @@ class PmsAssignment
         }
     }
 
+    /**
+     * The assignments for the admin page (E-learning > PMS Assignments), newest first.
+     *
+     * @param int    $idOrg  the ministry, 0 for every ministry (the main site)
+     * @param string $status self::PENDING, self::ENROLLED or '' for both
+     *
+     * @return array [rows (at most $max), total]
+     */
+    public static function adminList(int $idOrg, string $status = '', string $search = '', int $max = 500): array
+    {
+        $where = ' WHERE 1 = 1' . ($idOrg > 0 ? ' AND p.id_org = ' . $idOrg : '')
+            . (in_array($status, [self::PENDING, self::ENROLLED], true) ? " AND p.status = '" . $status . "'" : '');
+        $search = mb_substr(trim($search), 0, 100);
+        if ($search !== '') {
+            // ! escapes the wildcards (and SQL Server's [) the same way on MySQL and SQL Server
+            $like = " LIKE '%" . sql_escape_string(strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_', '[' => '!['])) . "%' ESCAPE '!'";
+            $where .= ' AND (p.learner_email' . $like . ' OR p.learner_name' . $like . ' OR p.assigned_by_email' . $like
+                . ' OR p.assigned_by_name' . $like . ' OR c.name' . $like . ' OR c.code' . $like . ')';
+        }
+        $from = ' FROM %lms_pms_assignment p JOIN %lms_course c ON c.idCourse = p.id_course';
+
+        $total = (int) (self::fetch('SELECT COUNT(*) AS total' . $from . $where)['total'] ?? 0);
+        // ponytail: no LIMIT (its syntax differs on MySQL and SQL Server), the loop stops at $max; page in SQL if a ministry outgrows that
+        $res = sql_query('SELECT p.id, p.id_org, p.id_course, p.id_user, p.learner_email, p.learner_name, p.assigned_by_email, p.assigned_by_name,'
+            . ' p.status, p.email_sent, p.created_at, p.enrolled_at, c.code, c.name' . $from . $where . ' ORDER BY p.id DESC');
+        $rows = [];
+        while ($res && count($rows) < $max && ($row = sql_fetch_assoc($res))) {
+            $rows[] = $row;
+        }
+
+        return [$rows, $total];
+    }
+
     /** @return array [subject, HTML body] (the mailer puts the body in the site's mail layout) */
     public static function email(string $firstName, string $supervisorName, array $course, string $url): array
     {

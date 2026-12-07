@@ -1812,6 +1812,14 @@ class CourseAlmsController extends AlmsController
                 continue;
             }
             $_GET['id_course'] = $_POST['courseId'] = $id;
+            if ($action === 'copy' && $this->request->get('lo')) {
+                // every learning object of the course: what the single-course dialog ticks by default
+                $lo_list = [];
+                foreach (sql_query('SELECT idOrg FROM %lms_organization WHERE idCourse = ' . $id) as $lo) {
+                    $lo_list[] = $lo['idOrg'];
+                }
+                $this->request->request->set('lo_list', $lo_list);
+            }
             ob_start();
             $this->{$handlers[$action]}();
             $res = json_decode((string) ob_get_clean(), true);

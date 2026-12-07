@@ -610,6 +610,7 @@ var Courses = {
             'copy': '<p>Make a copy of <b>' + n + '</b> selected course(s)?</p>'
                 + check('image', <?php echo json_encode(Lang::t('_IMAGES', 'standard')); ?>)
                 + check('certificate', <?php echo json_encode(Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course')); ?>)
+                + check('lo', <?php echo json_encode(Lang::t('_LEARNING_OBJECTS', 'standard')); ?>)
                 + check('advice', <?php echo json_encode(Lang::t('_ADVICE', 'advice')); ?>),
             'default_set': '<p>Add <b>' + n + '</b> selected course(s) to base courses for new tenants?</p>'
                 + check('applyToExistingTenants', 'Also apply to existing tenants'),
@@ -626,7 +627,7 @@ var Courses = {
             draggable: true,
             hideaftersubmit: false,
             isDynamic: false,
-            header: <?php echo json_encode(Lang::t('_AREYOUSURE')); ?>,
+            header: action === 'copy' ? <?php echo json_encode(Lang::t('_MAKE_A_COPY', 'standard')); ?> : <?php echo json_encode(Lang::t('_AREYOUSURE')); ?>,
             body: '<form method="POST" id="course_bulk_dialog_form" action="ajax.adm_server.php?r=<?php echo $base_link_course; ?>/bulkcourse">'
                 + '<input type="hidden" name="bulk_action" value="' + action + '">'
                 + '<input type="hidden" name="ids" value="' + ids + '">'
@@ -642,6 +643,22 @@ var Courses = {
     },
 
     postRenderEvent: function() {
+        // each cell carries its column's label (header text, or the header icon's title): on phones a row is a card
+        // and the header is hidden, so the label is shown from data-label / read from aria-label
+        var labels = Array.prototype.map.call(DataTable_course_table.getTheadEl().querySelectorAll('th'), function (th) {
+            var titled = th.querySelector('[title]');
+            return th.textContent.trim() || (titled ? titled.getAttribute('title') : '');
+        });
+        DataTable_course_table.getTbodyEl().querySelectorAll('tr').forEach(function (tr) {
+            Array.prototype.forEach.call(tr.cells, function (td, i) {
+                td.classList.toggle('is-empty', !td.textContent.trim() && !td.querySelector('a, button, input, img, svg'));
+                if (!labels[i]) return;
+                td.setAttribute('data-label', labels[i]);
+                var link = td.querySelector('a, button');
+                if (link && !link.textContent.trim()) link.setAttribute('aria-label', labels[i]);
+            });
+        });
+
         var sel = DataTable_course_table.innerSelector;
         if (sel && !Courses.bulkReady) {
             Courses.bulkReady = true;

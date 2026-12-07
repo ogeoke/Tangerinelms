@@ -286,6 +286,12 @@ body.og-ui .folder_tree {
   border-radius: var(--og-radius-xl);
 }
 
+/* The tree's action bar ("New category") sits under the rounded tree card: no box of its own */
+body.og-ui .folder_action_space {
+  padding: 0.5rem 0.25rem 0;
+  border: 0;
+}
+
 body.og-ui .folder_tree :is(.ygtvrow, .ygtvrow td) {
   font-size: var(--og-text-sm);
   background-color: transparent;

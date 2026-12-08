@@ -12,12 +12,12 @@
     var tigaUrl = app.dataset.tigaUrl || '';
     var persona = app.querySelector('.ka-tari img');
     var poseTimer = 0;
-    if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'laughing'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
-    var setPose = function (name, backTo) {
+    if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
+    var setPose = function (name, backTo, delay) {
         if (!persona || !tigaUrl) return;
         window.clearTimeout(poseTimer);
         persona.src = tigaUrl + 'face-' + name + '.webp';
-        if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, 2600);
+        if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 2600);
     };
     setPose('hello', 'smiling');
     var scrollToLatest = function () {
@@ -296,6 +296,7 @@
         data.append('question', question);
         if (app.dataset.conversationId) data.append('conversation_id', app.dataset.conversationId);
         var answered = false;
+        var failed = false;
         try {
             status.textContent = 'Generating answer…';
             var response = await fetch(app.dataset.askUrl, {method: 'POST', body: data, credentials: 'same-origin'});
@@ -306,10 +307,11 @@
             addMessage('assistant', json.data.answer, json.data.sources, json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
             answered = true;
         } catch (error) {
+            failed = true;
             addMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
         } finally {
             // a thank-you makes her laugh; an answer is explained for a moment before she goes back to smiling
-            if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(question) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
+            if (failed) setPose('sad', 'smiling', 6000); else if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(question) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
             status.textContent = '';
             send.disabled = false;
             input.focus();

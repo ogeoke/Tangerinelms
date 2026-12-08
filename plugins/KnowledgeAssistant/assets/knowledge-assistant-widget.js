@@ -85,17 +85,17 @@
         var tigaUrl = root.dataset.tigaUrl || '';
         var persona = root.querySelector('.ka-widget__persona img');
         var poseTimer = 0;
-        if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'laughing'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
+        if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
         function helloHtml() {
             return tigaUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(tigaUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
         }
         // hello (panel just opened), listening (the learner is typing), thinking (the answer is being made), explaining (the answer), smiling (rest)
-        function setPose(name, backTo) {
+        function setPose(name, backTo, delay) {
             if (!persona || !tigaUrl) return;
             window.clearTimeout(poseTimer);
             persona.src = tigaUrl + 'face-' + name + '.webp';
             persona.parentNode.setAttribute('data-pose', name);
-            if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, 2600);
+            if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 2600);
         }
 
         function emptyHtml() {
@@ -507,6 +507,7 @@
             data.append('question', question);
             if (conversationId) data.append('conversation_id', String(conversationId));
             var answered = false;
+            var failed = false;
             try {
                 var response = await fetch(root.dataset.askUrl, {
                     method: 'POST',
@@ -522,10 +523,11 @@
                 answered = true;
                 loadConversationList(true);
             } catch (error) {
+                failed = true;
                 appendMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
             } finally {
                 // a thank-you makes her laugh; an answer is explained for a moment before she goes back to smiling
-                if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(question) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
+                if (failed) setPose('sad', 'smiling', 6000); else if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(question) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
                 status.textContent = '';
                 send.disabled = false;
                 input.focus();

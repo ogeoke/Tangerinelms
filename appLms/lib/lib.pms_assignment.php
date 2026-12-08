@@ -8,8 +8,9 @@ require_once _lms_ . '/lib/lib.ecms_task.php';
  * A supervisor assigns a course to a learner of their ministry from Gov PMS (POST /api/courses/{course_id}/assignments).
  *
  * The learner is enrolled at once when they have an LMS account, otherwise at their first 1Gov sign-in (claimPending).
- * Either way they receive the enrolment email naming the supervisor, once per assignment; assigning the same course again
- * changes nothing and sends nothing. One row of learning_pms_assignment per ministry, course and learner email.
+ * Either way they receive the enrolment email naming the supervisor, once per assignment; a learner already on the course
+ * is told once that it was recommended instead. Assigning the same course again sends nothing more. One row of
+ * learning_pms_assignment per ministry, course and learner email.
  */
 class PmsAssignment
 {
@@ -36,7 +37,7 @@ class PmsAssignment
         $idCourse = (int) $course['idCourse'];
         $email = strtolower(trim((string) $learner['email']));
         $idUser = self::userId($email, $idOrg);
-        $row = self::fetch('SELECT id, id_user, status FROM %lms_pms_assignment WHERE id_org = ' . $idOrg . ' AND id_course = ' . $idCourse
+        $row = self::fetch('SELECT id, id_user, status, email_sent FROM %lms_pms_assignment WHERE id_org = ' . $idOrg . ' AND id_course = ' . $idCourse
             . " AND learner_email = '" . sql_escape_string($email) . "'");
 
         $planValues = [
@@ -55,20 +56,26 @@ class PmsAssignment
         ];
 
         $already = null;
-        if ($idUser > 0 && self::isEnrolled($idUser, $idCourse)) {
+        $enrolment = $idUser > 0 ? self::fetch('SELECT status FROM %lms_courseuser WHERE idUser = ' . $idUser . ' AND idCourse = ' . $idCourse) : false;
+        if ($enrolment) {
             $already = self::ALREADY_ENROLLED;
         } elseif ($idUser === 0 && $row && $row['status'] === self::PENDING) {
             $already = self::ALREADY_ASSIGNED;
         }
         if ($already !== null) {
             // the plan can change after the course was assigned, or name a course the learner is already on: what PMS sends now
-            // is kept (the due date counts for the SLA), with no second email
+            // is kept (the due date counts for the SLA)
             $given = array_diff($planValues, ['NULL']);
-            if ($given !== []) {
-                self::save($row, $idOrg, $idCourse, $email, $row ? $given : $assigner + ['status' => "'" . self::ENROLLED . "'"] + $given);
+            // a learner already on the course is told that it was recommended: once (not when PMS has emailed them about
+            // it before), and not when they have completed it (2 is _CUS_END)
+            $recommend = $already === self::ALREADY_ENROLLED && (int) $enrolment['status'] !== 2 && !($row && (int) $row['email_sent']);
+            $id = $row ? (int) $row['id'] : 0;
+            if ($given !== [] || (!$row && $recommend)) {
+                $id = self::save($row, $idOrg, $idCourse, $email, $row ? $given : $assigner + ['status' => "'" . self::ENROLLED . "'"] + $given);
             }
 
-            return [$already, false];
+            return [$already, $recommend && $id > 0
+                && self::notify($id, $idUser, $idOrg, $tenant, $course, $learner, $supervisor, $plan, self::RECOMMENDATION_CODE)];
         }
         if ($idUser > 0 && !static::enrol($idUser, $idCourse, $idOrg)) {
             throw new RuntimeException('Learner could not be enrolled on course ' . $idCourse);
@@ -82,6 +89,12 @@ class PmsAssignment
             return [self::ALREADY_ASSIGNED, false];
         }
 
+        return [$status, self::notify($id, $idUser, $idOrg, $tenant, $course, $learner, $supervisor, $plan, self::TEMPLATE_CODE)];
+    }
+
+    /** Emails the learner and records it on the assignment. @return bool sent */
+    private static function notify(int $id, int $idUser, int $idOrg, string $tenant, array $course, array $learner, array $supervisor, array $plan, string $code): bool
+    {
         $greeting = $idUser > 0 ? self::firstName($idUser) : '';
         $greeting = $greeting !== '' ? $greeting : trim(explode(' ', trim((string) ($learner['name'] ?? '')))[0]);
         // the API request has no session: without the ministry the email is logged with no tenant, where the ministry's
@@ -89,13 +102,14 @@ class PmsAssignment
         if (class_exists('TenantContext')) {
             \TenantContext::setTenantData($idOrg);
         }
-        [$subject, $body] = self::email($greeting, (string) ($supervisor['name'] ?: $supervisor['email']), $course, static::courseUrl($tenant, $idCourse), $plan);
-        $sent = static::send($email, $subject, $body);
+        [$subject, $body] = self::email($greeting, (string) ($supervisor['name'] ?: $supervisor['email']), $course,
+            static::courseUrl($tenant, (int) $course['idCourse']), $plan, $code);
+        $sent = static::send(strtolower(trim((string) $learner['email'])), $subject, $body);
         if ($sent) {
             sql_query('UPDATE %lms_pms_assignment SET email_sent = 1 WHERE id = ' . $id);
         }
 
-        return [$status, $sent];
+        return $sent;
     }
 
     /** At sign-in: enrols the learner on the courses assigned before they had an LMS account. */
@@ -151,47 +165,55 @@ class PmsAssignment
         return [$rows, $total, $page];
     }
 
-    /** the mail template of the email (Mail Templates on the main site): the platform's administrators reword it there, once for every ministry */
+    /** the mail templates of the emails (Mail Templates on the main site): the platform's administrators reword them there, once for every ministry */
     public const TEMPLATE_CODE = 'PMS_COURSE_ASSIGNMENT';
+    /** sent in place of the enrolment email to a learner who is already on the course */
+    public const RECOMMENDATION_CODE = 'PMS_COURSE_RECOMMENDATION';
 
     /**
      * The wording used until the mail template exists, and the one the migration stores. In square brackets, what email() fills in:
      * [greeting] "Dear Joel," (or "Hello,"), [supervisor_name], [plan] " as part of your Performance Improvement Plan (Communication)"
-     * or nothing, [course_card] the box with the course's title, description, hours, points and due date, [course_url], and for a
-     * different wording [course_name], [due_date], [source], [competency].
+     * or nothing, [deadline] " Please complete it by 06/02/2027." or nothing, [course_card] the box with the course's title,
+     * description, hours, points and due date, [course_url], and for a different wording [course_name], [due_date], [source],
+     * [competency].
      *
      * @return array title, subject, body
      */
-    public static function template(): array
+    public static function template(string $code = self::TEMPLATE_CODE): array
     {
+        $recommendation = $code === self::RECOMMENDATION_CODE;
+
         return [
-            'title' => 'PMS Course Assignment',
-            'subject' => 'You have been enrolled in a course: [course_name]',
+            'title' => $recommendation ? 'PMS Course Recommendation' : 'PMS Course Assignment',
+            'subject' => ($recommendation ? 'A course has been recommended to you: ' : 'You have been enrolled in a course: ') . '[course_name]',
             'body' => '<p style="margin:0 0 16px;">[greeting]</p>'
-                . '<p style="margin:0 0 16px;">Your supervisor, [supervisor_name], has enrolled you in the following course on GOV Knowledge[plan].</p>'
+                . '<p style="margin:0 0 16px;">Your supervisor, [supervisor_name], has ' . ($recommendation
+                    ? 'recommended the following course on GOV Knowledge[plan]. You are already enrolled in it.[deadline]</p>'
+                    : 'enrolled you in the following course on GOV Knowledge[plan].</p>')
                 . '[course_card]'
                 . '<p style="margin:0 0 20px;"><a href="[course_url]" style="display:inline-block;padding:10px 16px;border-radius:6px;background:#15803d;color:#ffffff;'
-                . 'font-weight:600;text-decoration:none;">Start course on GOV Knowledge</a></p>'
+                . 'font-weight:600;text-decoration:none;">' . ($recommendation ? 'Continue' : 'Start') . ' course on GOV Knowledge</a></p>'
                 . '<p style="margin:0;font-size:12px;color:#6b7280;">You can also find this course under My Courses when you sign in to GOV Knowledge. '
                 . 'Your progress, points and certificate will appear in your Gov PMS L&amp;D Repository.</p>',
         ];
     }
 
     /** @return array|null subject, body of the platform's mail template (a ministry has no wording of its own), null when there is none or it is switched off */
-    protected static function storedTemplate(): ?array
+    protected static function storedTemplate(string $code): ?array
     {
-        $row = self::fetch("SELECT subject, body FROM %adm_mail_templates WHERE emailCode = '" . self::TEMPLATE_CODE . "' AND status = 1 AND tenant_id IS NULL");
+        $row = self::fetch("SELECT subject, body FROM %adm_mail_templates WHERE emailCode = '" . $code . "' AND status = 1 AND tenant_id IS NULL");
 
         // the Mail Templates editor stores its text entity-encoded
         return $row ? ['subject' => html_entity_decode((string) $row['subject']), 'body' => html_entity_decode((string) $row['body'])] : null;
     }
 
     /**
-     * @param array $plan due_date, source, competency as in assign()
+     * @param array  $plan due_date, source, competency as in assign()
+     * @param string $code TEMPLATE_CODE or RECOMMENDATION_CODE
      *
      * @return array [subject, HTML body] (the mailer puts the body in the site's mail layout)
      */
-    public static function email(string $firstName, string $supervisorName, array $course, string $url, array $plan = []): array
+    public static function email(string $firstName, string $supervisorName, array $course, string $url, array $plan = [], string $code = self::TEMPLATE_CODE): array
     {
         $e = static function ($value): string {
             return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -219,6 +241,7 @@ class PmsAssignment
             '[greeting]' => $firstName !== '' ? 'Dear ' . $e($firstName) . ',' : 'Hello,',
             '[supervisor_name]' => $e($supervisorName),
             '[plan]' => $e($why),
+            '[deadline]' => $due ? ' Please complete it by ' . date('d/m/Y', $due) . '.' : '',
             '[course_card]' => '<div style="margin:0 0 20px;padding:16px;border:1px solid #e5e7eb;border-radius:8px;">'
                 . '<p style="margin:0 0 6px;font-size:16px;font-weight:600;color:#111827;">' . $e($title) . '</p>'
                 . ($description !== '' ? '<p style="margin:0 0 6px;color:#374151;">' . $e($description) . '</p>' : '')
@@ -230,7 +253,7 @@ class PmsAssignment
             '[source]' => $e($source),
             '[competency]' => $e($competency),
         ];
-        $template = static::storedTemplate() ?? self::template();
+        $template = static::storedTemplate($code) ?? self::template($code);
 
         // the subject is plain text, not HTML
         return [strtr($template['subject'], ['[course_name]' => $title] + array_map('html_entity_decode', $values)), strtr($template['body'], $values)];
@@ -292,11 +315,6 @@ class PmsAssignment
 
         return (int) (self::fetch('SELECT id FROM %lms_pms_assignment WHERE id_org = ' . $idOrg . ' AND id_course = ' . $idCourse
             . " AND learner_email = '" . sql_escape_string($email) . "'")['id'] ?? 0);
-    }
-
-    private static function isEnrolled(int $idUser, int $idCourse): bool
-    {
-        return (bool) self::fetch('SELECT idUser FROM %lms_courseuser WHERE idUser = ' . $idUser . ' AND idCourse = ' . $idCourse);
     }
 
     private static function userId(string $email, int $idOrg): int

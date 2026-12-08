@@ -93,26 +93,8 @@
             return element.innerHTML;
         }
 
-        // the face of the assistant: a few poses, one picture each; the pose follows what is happening (see setPose)
-        var tigaUrl = root.dataset.tigaUrl || '';
-        var persona = root.querySelector('.ka-widget__persona img');
-        var poseTimer = 0;
-        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'clapping', 'jubilating', 'laughing'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
-        function helloHtml() {
-            return tigaUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(tigaUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
-        }
-        // hello (panel just opened), listening (the learner is typing), thinking (the answer is being made), smiling (rest)
-        function setPose(name, backTo) {
-            if (!persona || !tigaUrl) return;
-            window.clearTimeout(poseTimer);
-            persona.src = tigaUrl + 'face-' + name + '.webp';
-            persona.parentNode.setAttribute('data-pose', name);
-            if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, 2600);
-        }
-
         function courseEmptyHtml() {
-            return '<div class="ka-widget__empty">' + helloHtml() + '<strong>Help with this course</strong><p>' + (courseReadable
+            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i data-lucide="graduation-cap"></i></span><strong>Help with this course</strong><p>' + (courseReadable
                 ? escapeHtml(tr('Ask a question, get a summary, or practise with a short quiz. Answers come from the material of {course}.', {course: course.name || tr('this course')}))
                 : escapeHtml(tr('I can see the lesson titles of this course but not the lessons themselves, so my help is limited.'))) + '</p></div>';
         }
@@ -122,7 +104,7 @@
             var shortcuts = cachedSuggestions.length ? '<span class="ka-widget__try">Try asking:</span>' + cachedSuggestions.map(function (suggestion) {
                 return '<button type="button" class="ka-starter ka-widget__suggestion" data-question="' + escapeHtml(suggestion.question) + '">' + escapeHtml(suggestion.question) + '</button>';
             }).join('') : '';
-            return '<div class="ka-widget__empty">' + helloHtml() + '<strong>' + escapeHtml(tr('Hi, I am Tari. How can I help you today?')) + '</strong><p>Ask about information in the Knowledge Repository.</p>' + shortcuts + '</div>';
+            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i data-lucide="messages"></i></span><strong>How can I help you today?</strong><p>Ask about information in the Knowledge Repository.</p>' + shortcuts + '</div>';
         }
 
         async function refreshSuggestions() {
@@ -256,7 +238,7 @@
             if (messageId) article.dataset.messageId = String(messageId);
             if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
             if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? tr('You') : tr('Tari')) + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong><span>' + sourcesHeading(sources) + '</span>' + (tigaUrl ? '<img src="' + escapeHtml(tigaUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true" loading="lazy">' : '') + '</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="' + escapeHtml(tr('Rate this answer')) + '"><span>' + escapeHtml(tr('Was this helpful?')) + '</span><button type="button" data-rating="1" title="' + escapeHtml(tr('Helpful')) + '" aria-label="' + escapeHtml(tr('Helpful')) + '">👍</button><button type="button" data-rating="-1" title="' + escapeHtml(tr('Not helpful')) + '" aria-label="' + escapeHtml(tr('Not helpful')) + '">👎</button></div>' : '');
+            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? tr('You') : tr('Assistant')) + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>' + sourcesHeading(sources) + '</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="' + escapeHtml(tr('Rate this answer')) + '"><span>' + escapeHtml(tr('Was this helpful?')) + '</span><button type="button" data-rating="1" title="' + escapeHtml(tr('Helpful')) + '" aria-label="' + escapeHtml(tr('Helpful')) + '">👍</button><button type="button" data-rating="-1" title="' + escapeHtml(tr('Not helpful')) + '" aria-label="' + escapeHtml(tr('Not helpful')) + '">👎</button></div>' : '');
             messages.appendChild(article);
             renderLucide(article);
             messages.scrollTop = messages.scrollHeight;
@@ -265,7 +247,6 @@
 
         // a practice quiz: questions to answer, each with its options; the learner sees at once which was right and why (nothing is kept)
         function appendQuiz(quiz) {
-            var quizDone = 0, quizRight = 0, quizTotal = (quiz || []).length;
             (quiz || []).forEach(function (item, index) {
                 var card = document.createElement('div');
                 card.className = 'ka-widget__quiz';
@@ -286,11 +267,6 @@
                             if (i === item.answer) other.classList.add('is-correct');
                         });
                         if (optionIndex !== item.answer) button.classList.add('is-wrong');
-                        quizDone++;
-                        if (optionIndex === item.answer) quizRight++;
-                        // clapping for a right answer, thinking for a wrong one, jubilation when the whole quiz is right
-                        if (quizDone === quizTotal && quizRight === quizTotal) setPose('jubilating', 'smiling');
-                        else setPose(optionIndex === item.answer ? 'clapping' : 'thinking', 'smiling');
                         feedback.textContent = (optionIndex === item.answer ? tr('Correct.') + ' ' : tr('Not quite.') + ' ') + (item.explanation || '');
                     });
                     buttons.push(button);
@@ -466,7 +442,6 @@
             trigger.setAttribute('aria-expanded', 'true');
             trigger.setAttribute('aria-label', tr('Close Knowledge Assistant'));
             document.body.classList.add('ka-widget-open');
-            setPose('hello', 'smiling');
             loadCourseStatus();
             loadConversation().then(function () {
                 input.focus();
@@ -570,7 +545,6 @@
                 feedbackData.append('message_id', message.dataset.messageId);
                 feedbackData.append('rating', feedback.dataset.rating);
                 feedback.disabled = true;
-                if (feedback.dataset.rating === '1') setPose('thumbsup', 'smiling');
                 try {
                     var feedbackResponse = await fetch(root.dataset.feedbackUrl, {
                         method: 'POST',
@@ -618,7 +592,6 @@
         // mode: auto (a question), summary or quiz: the last two are buttons of the course help and need no question
         async function submitQuestion(question, mode) {
             if ((!question && mode !== 'summary' && mode !== 'quiz') || send.disabled) return;
-            setPose('thinking');
             var shown = question || (mode === 'quiz' ? tr('Give me a practice quiz.') : tr('Summarise this course.'));
             var userArticle = appendMessage('user', shown, [], null, localTimestamp());
             input.value = '';
@@ -635,7 +608,6 @@
             if (mode !== 'quiz') data.append('stream', '1');
             var writing = null;
             var written = '';
-            var answered = false;
             try {
                 var response = await fetch(course ? course.askUrl : root.dataset.askUrl, {
                     method: 'POST',
@@ -644,7 +616,6 @@
                 });
                 var json = await readAnswer(response, function (text) {
                     if (!writing) {
-                        setPose('explaining');
                         writing = appendMessage('assistant', '', [], null, localTimestamp());
                         status.textContent = tr('Writing answer…');
                     }
@@ -660,14 +631,11 @@
                 renderedConversationId = conversationId;
                 appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
                 if (json.data.quiz && json.data.quiz.length) appendQuiz(json.data.quiz);
-                answered = true;
                 loadConversationList(true);
             } catch (error) {
                 if (writing) writing.remove();
                 appendMessage('assistant', error.message || tr('The assistant could not answer right now.'), [], null, localTimestamp());
             } finally {
-                // a thank-you makes her laugh; an answer is explained for a moment before she goes back to smiling
-                if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(shown) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
                 status.textContent = '';
                 send.disabled = false;
                 input.focus();
@@ -683,9 +651,6 @@
             var action = event.target.closest('.ka-course-action');
             if (action && !action.disabled && !send.disabled) submitQuestion('', action.dataset.mode);
         });
-
-        input.addEventListener('input', function () { if (!send.disabled) setPose(input.value.trim() ? 'listening' : 'smiling'); });
-        input.addEventListener('blur', function () { if (!send.disabled) setPose('smiling'); });
 
         input.addEventListener('keydown', function (event) {
             if (event.key === 'Enter' && event.shiftKey) return;

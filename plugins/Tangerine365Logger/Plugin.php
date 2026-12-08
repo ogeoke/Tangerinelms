@@ -21,17 +21,18 @@ class Plugin extends \Tangerine365Plugin
     {
         $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $permission_admins = array_merge($permission_admin,$permission_godadmin);
 
         parent::addSetting('lmslogger_enable_activitylogs', 'on_off', 10, 'on');
         parent::addSetting('lmslogger_enable_systemlogs', 'on_off', 10, 'on');
 
          // CORE MENU
         $menu = ['name' => '_LMSLOGGER','idParent'=>'4', 'ofPlatform' => 'alms'];
-        $menu_under = ['moduleName' => 'tangerine365logger', 'defaultName' => '_LMSLOGGER', 'associatedToken' => 'view', 'mvcPath' => 'alms/lmslogger/show', 'ofPlatform' => 'alms'];
-        $idMenu = self::addMenu($menu, $menu_under, $permission_admins);
+        // moduleName is the page's own name: the menu then asks for /lms/admin/lmslogger/view, the role Administrator
+        // Profiles grant (LmsloggerAlms::getPerm) and the page checks
+        $menu_under = ['moduleName' => 'lmslogger','defaultName' => '_LMSLOGGER', 'associatedToken' => 'view', 'mvcPath' => 'alms/lmslogger/show', 'ofPlatform' => 'alms'];
+        // other administrators get the page through their Administrator Profile
+        $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
 
         self::addRequest('alms', 'lmslogger', 'LmsloggerAlmsController', 'LmsloggerAlms');
 

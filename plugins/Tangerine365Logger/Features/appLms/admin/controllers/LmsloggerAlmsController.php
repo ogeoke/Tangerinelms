@@ -13,6 +13,8 @@ class LmsloggerAlmsController extends AlmsController
 
     public function init()
     {
+        // the "view" Administrator Profile permission (/lms/admin/lmslogger/view), for every action
+        parent::init();
         $this->model = new LmsloggerAlms();
         $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/';
         $this->cssPath = $base . 'lmslogger.css?v=1.2.0';

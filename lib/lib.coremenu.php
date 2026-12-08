@@ -87,6 +87,12 @@ SQL;
                 }
                 $item->submenu = self::buildMenuArray($menu, (int)$item->idMenu);
                 $item->role = self::role($item->of_platform, $item->module_name, $item->associated_token);
+                // 1Gov: Mail Settings is the Test Email form, for every Super Administrator (MailconfigAdmController::init).
+                // A role that does not exist is one only Super Administrators match (Tangerine365User::matchUserRole).
+                if (is1Gov() && ($item->mvc_path ?? '') === 'adm/mailconfig/show') {
+                    $item->name = '_TEST_EMAIL';
+                    $item->role = '/framework/admin/mailconfig/test';
+                }
                 $item->url = self::url($item->of_platform, $item->mvc_path, $item->module_name, $item->default_op);
                 $_menu[] = $item;
             }

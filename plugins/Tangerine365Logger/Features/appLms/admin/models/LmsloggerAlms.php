@@ -11,6 +11,12 @@ class LmsloggerAlms extends Model
         parent::__construct();
     }
 
+    /** Permissions listed in Administrator Profiles (see AdminrulesAdm::createPerm). */
+    public function getPerm()
+    {
+        return ['view' => ''];
+    }
+
     private function esc($value)
     {
         return sql_escape_string((string)$value);

@@ -94,7 +94,7 @@
         }
 
         // the face of the assistant: a few poses, one picture each; the pose follows what is happening (see setPose)
-        var tigaUrl = root.dataset.tigaUrl || '';
+        var tigaUrl = course ? '' : (root.dataset.tigaUrl || '');   // no Tari in the course help
         var persona = root.querySelector('.ka-widget__persona img');
         var poseTimer = 0;
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,7 +112,7 @@
         }
 
         function courseEmptyHtml() {
-            return '<div class="ka-widget__empty">' + helloHtml() + '<strong>Help with this course</strong><p>' + (courseReadable
+            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i data-lucide="graduation-cap"></i></span><strong>Help with this course</strong><p>' + (courseReadable
                 ? escapeHtml(tr('Ask a question, get a summary, or practise with a short quiz. Answers come from the material of {course}.', {course: course.name || tr('this course')}))
                 : escapeHtml(tr('I can see the lesson titles of this course but not the lessons themselves, so my help is limited.'))) + '</p></div>';
         }
@@ -256,7 +256,7 @@
             if (messageId) article.dataset.messageId = String(messageId);
             if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
             if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? tr('You') : tr('Tari')) + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong><span>' + sourcesHeading(sources) + '</span>' + (tigaUrl ? '<img src="' + escapeHtml(tigaUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true" loading="lazy">' : '') + '</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="' + escapeHtml(tr('Rate this answer')) + '"><span>' + escapeHtml(tr('Was this helpful?')) + '</span><button type="button" data-rating="1" title="' + escapeHtml(tr('Helpful')) + '" aria-label="' + escapeHtml(tr('Helpful')) + '">👍</button><button type="button" data-rating="-1" title="' + escapeHtml(tr('Not helpful')) + '" aria-label="' + escapeHtml(tr('Not helpful')) + '">👎</button></div>' : '');
+            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? tr('You') : (course ? tr('Assistant') : tr('Tari'))) + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong><span>' + sourcesHeading(sources) + '</span>' + (tigaUrl ? '<img src="' + escapeHtml(tigaUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true" loading="lazy">' : '') + '</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="' + escapeHtml(tr('Rate this answer')) + '"><span>' + escapeHtml(tr('Was this helpful?')) + '</span><button type="button" data-rating="1" title="' + escapeHtml(tr('Helpful')) + '" aria-label="' + escapeHtml(tr('Helpful')) + '">👍</button><button type="button" data-rating="-1" title="' + escapeHtml(tr('Not helpful')) + '" aria-label="' + escapeHtml(tr('Not helpful')) + '">👎</button></div>' : '');
             messages.appendChild(article);
             renderLucide(article);
             messages.scrollTop = messages.scrollHeight;

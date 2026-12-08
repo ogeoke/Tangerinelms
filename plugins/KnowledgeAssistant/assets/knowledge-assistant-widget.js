@@ -98,7 +98,7 @@
         var persona = root.querySelector('.ka-widget__persona img');
         var poseTimer = 0;
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
+        if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'clapping', 'jubilating', 'laughing'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
         function helloHtml() {
             return tigaUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(tigaUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
         }
@@ -265,6 +265,7 @@
 
         // a practice quiz: questions to answer, each with its options; the learner sees at once which was right and why (nothing is kept)
         function appendQuiz(quiz) {
+            var quizDone = 0, quizRight = 0, quizTotal = (quiz || []).length;
             (quiz || []).forEach(function (item, index) {
                 var card = document.createElement('div');
                 card.className = 'ka-widget__quiz';
@@ -285,6 +286,11 @@
                             if (i === item.answer) other.classList.add('is-correct');
                         });
                         if (optionIndex !== item.answer) button.classList.add('is-wrong');
+                        quizDone++;
+                        if (optionIndex === item.answer) quizRight++;
+                        // clapping for a right answer, thinking for a wrong one, jubilation when the whole quiz is right
+                        if (quizDone === quizTotal && quizRight === quizTotal) setPose('jubilating', 'smiling');
+                        else setPose(optionIndex === item.answer ? 'clapping' : 'thinking', 'smiling');
                         feedback.textContent = (optionIndex === item.answer ? tr('Correct.') + ' ' : tr('Not quite.') + ' ') + (item.explanation || '');
                     });
                     buttons.push(button);
@@ -564,6 +570,7 @@
                 feedbackData.append('message_id', message.dataset.messageId);
                 feedbackData.append('rating', feedback.dataset.rating);
                 feedback.disabled = true;
+                if (feedback.dataset.rating === '1') setPose('thumbsup', 'smiling');
                 try {
                     var feedbackResponse = await fetch(root.dataset.feedbackUrl, {
                         method: 'POST',
@@ -628,6 +635,7 @@
             if (mode !== 'quiz') data.append('stream', '1');
             var writing = null;
             var written = '';
+            var answered = false;
             try {
                 var response = await fetch(course ? course.askUrl : root.dataset.askUrl, {
                     method: 'POST',
@@ -636,6 +644,7 @@
                 });
                 var json = await readAnswer(response, function (text) {
                     if (!writing) {
+                        setPose('explaining');
                         writing = appendMessage('assistant', '', [], null, localTimestamp());
                         status.textContent = tr('Writing answer…');
                     }
@@ -651,12 +660,14 @@
                 renderedConversationId = conversationId;
                 appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
                 if (json.data.quiz && json.data.quiz.length) appendQuiz(json.data.quiz);
+                answered = true;
                 loadConversationList(true);
             } catch (error) {
                 if (writing) writing.remove();
                 appendMessage('assistant', error.message || tr('The assistant could not answer right now.'), [], null, localTimestamp());
             } finally {
-                setPose('smiling');
+                // a thank-you makes her laugh; an answer is explained for a moment before she goes back to smiling
+                if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(shown) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
                 status.textContent = '';
                 send.disabled = false;
                 input.focus();

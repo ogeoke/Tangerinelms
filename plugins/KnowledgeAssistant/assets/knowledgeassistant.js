@@ -12,7 +12,7 @@
     var tigaUrl = app.dataset.tigaUrl || '';
     var persona = app.querySelector('.ka-tari img');
     var poseTimer = 0;
-    if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
+    if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'clapping', 'jubilating', 'laughing'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
     var setPose = function (name, backTo) {
         if (!persona || !tigaUrl) return;
         window.clearTimeout(poseTimer);
@@ -332,11 +332,12 @@
         data.append('stream', '1');
         var writing = null;
         var written = '';
+        var answered = false;
         try {
             status.textContent = 'Generating answer…';
             var response = await fetch(app.dataset.askUrl, {method: 'POST', body: data, credentials: 'same-origin'});
             var json = await readAnswer(response, function (text) {
-                if (!writing) writing = addMessage('assistant', '', [], null, localTimestamp());
+                if (!writing) { setPose('explaining'); writing = addMessage('assistant', '', [], null, localTimestamp()); }
                 written += text;
                 writing.querySelector('.ka-bubble').innerHTML = esc(written).replace(/\n/g, '<br>');
                 scrollToLatest();
@@ -347,11 +348,13 @@
             updateMessageTimestamp(userArticle, json.data.user_message);
             syncConversation(json.data.conversation_id, json.data.conversation_title || question, isNewConversation);
             addMessage('assistant', json.data.answer, json.data.sources, json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
+            answered = true;
         } catch (error) {
             if (writing) writing.remove();
             addMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
         } finally {
-            setPose('smiling');
+            // a thank-you makes her laugh; an answer is explained for a moment before she goes back to smiling
+            if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(question) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
             status.textContent = '';
             send.disabled = false;
             input.focus();
@@ -372,6 +375,7 @@
         data.append('authentic_request', app.dataset.authenticRequest);
         data.append('message_id', article.dataset.messageId);
         data.append('rating', button.dataset.rating);
+        if (button.dataset.rating === '1') setPose('thumbsup', 'smiling');
         try {
             var response = await fetch(app.dataset.feedbackUrl, {
                 method: 'POST',

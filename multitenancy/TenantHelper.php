@@ -1385,6 +1385,7 @@ class TenantHelper
 
             sql_start_transaction();
 
+            // PMS_COURSE_ASSIGNMENT is not copied: the platform's administrators word it once for every ministry (PmsAssignment::TEMPLATE_CODE)
             $sql = "
                 INSERT INTO core_mail_templates (
                     title,
@@ -1407,6 +1408,7 @@ class TenantHelper
                     {$currentDateFunction}
                 FROM core_mail_templates mt
                 WHERE mt.tenant_id IS NULL
+                AND mt.emailCode <> 'PMS_COURSE_ASSIGNMENT'
                 AND NOT EXISTS (
                     SELECT 1
                     FROM core_mail_templates existing

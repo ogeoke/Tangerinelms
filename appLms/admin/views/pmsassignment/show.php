@@ -43,6 +43,8 @@ echo getContentHeader('PMS Assignments', [['label' => 'E-learning'], ['label' =>
                                 <?php if ($show_ministry): ?><th>Ministry</th><?php endif; ?>
                                 <th>Assigned by</th>
                                 <th>Assigned on</th>
+                                <th>Source</th>
+                                <th>Due date</th>
                                 <th><?php echo $e(Lang::t('_STATUS', 'standard')); ?></th>
                                 <th>Enrolled on</th>
                                 <th>Email sent</th>
@@ -67,6 +69,8 @@ echo getContentHeader('PMS Assignments', [['label' => 'E-learning'], ['label' =>
                                     <?php if ($show_ministry): ?><td><?php echo $e($ministries[$row['id_org']] ?? 'Unknown ministry (ID ' . (int) $row['id_org'] . ')'); ?></td><?php endif; ?>
                                     <td><?php echo $e($row['assigned_by_name'] ?: $row['assigned_by_email']); ?><br /><small class="text-muted"><?php echo $e($row['assigned_by_email']); ?></small></td>
                                     <td><?php echo $e($date($row['created_at'])); ?></td>
+                                    <td><?php echo $e($row['source'] ?: '-'); ?><?php if ($row['competency']): ?><br /><small class="text-muted"><?php echo $e($row['competency']); ?></small><?php endif; ?></td>
+                                    <td><?php echo $row['due_date'] ? $e(date('d M Y', strtotime((string) $row['due_date']))) : '-'; ?></td>
                                     <td><span class="badge bg-<?php echo $enrolled ? 'success' : 'warning'; ?>"><?php echo $enrolled ? 'Enrolled' : 'Pending'; ?></span></td>
                                     <td><?php echo $e($date($row['enrolled_at'])); ?></td>
                                     <td><?php echo (int) $row['email_sent'] ? $e(Lang::t('_YES', 'standard')) : $e(Lang::t('_NO', 'standard')); ?></td>

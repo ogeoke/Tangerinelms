@@ -8,6 +8,18 @@
     var form = app.querySelector('.ka-composer'), input = form.querySelector('textarea'),
         messages = app.querySelector('.ka-messages'), status = app.querySelector('.ka-status'),
         send = form.querySelector('button');
+    // the face of the assistant (Tari): the pose follows what is happening (hello, listening, thinking, smiling)
+    var tigaUrl = app.dataset.tigaUrl || '';
+    var persona = app.querySelector('.ka-tari img');
+    var poseTimer = 0;
+    if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
+    var setPose = function (name, backTo, delay) {
+        if (!persona || !tigaUrl) return;
+        window.clearTimeout(poseTimer);
+        persona.src = tigaUrl + 'face-' + name + '.webp';
+        if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 2600);
+    };
+    setPose('hello', 'smiling');
     var scrollToLatest = function () {
         messages.scrollTop = messages.scrollHeight;
     };
@@ -38,7 +50,7 @@
             var json = await response.json();
             if (json.success) suggestions = json.data.suggestions || [];
         } catch (ignore) {}
-        return '<div class="ka-empty"><span class="ka-empty-icon"><i data-lucide="messages" aria-hidden="true"></i></span><h2>How can I help you today?</h2><p>Ask about information in the Knowledge Repository.</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+        return '<div class="ka-empty">' + (tigaUrl ? '<img class="ka-hello" src="' + esc(tigaUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-empty-icon"><i data-lucide="messages" aria-hidden="true"></i></span>') + '<h2>Hi, I am Tari. How can I help you today?</h2><p>Ask about information in the Knowledge Repository.</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
     };
     var addActiveSidebarRow = function (id, title) {
         var nav = app.querySelector('[data-view="active"] nav');
@@ -146,7 +158,7 @@
         if (id) article.dataset.messageId = id;
         if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
         if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-        article.innerHTML = '<div class="ka-message-meta"><span class="ka-message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><i data-lucide="link" aria-hidden="true"></i> Sources</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
+        article.innerHTML = '<div class="ka-message-meta">' + (role !== 'user' && tigaUrl ? '<img class="ka-message-face" src="' + esc(tigaUrl) + 'face-smiling.webp" width="22" height="22" alt="" aria-hidden="true">' : '') + '<span class="ka-message-label">' + (role === 'user' ? 'You' : 'Tari') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><span><i data-lucide="link" aria-hidden="true"></i> Sources</span>' + (tigaUrl ? '<img class="ka-pointer" src="' + esc(tigaUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true">' : '') + '</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
         messages.appendChild(article);
         renderLucide(article);
         scrollToLatest();
@@ -277,11 +289,14 @@
         input.value = '';
         resizeInput();
         send.disabled = true;
+        setPose('thinking');
         status.textContent = 'Searching Knowledge Repository…';
         var data = new FormData();
         data.append('authentic_request', app.dataset.authenticRequest);
         data.append('question', question);
         if (app.dataset.conversationId) data.append('conversation_id', app.dataset.conversationId);
+        var answered = false;
+        var failed = false;
         try {
             status.textContent = 'Generating answer…';
             var response = await fetch(app.dataset.askUrl, {method: 'POST', body: data, credentials: 'same-origin'});
@@ -290,14 +305,20 @@
             updateMessageTimestamp(userArticle, json.data.user_message);
             syncConversation(json.data.conversation_id, json.data.conversation_title || question, isNewConversation);
             addMessage('assistant', json.data.answer, json.data.sources, json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
+            answered = true;
         } catch (error) {
+            failed = true;
             addMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
         } finally {
+            // a thank-you makes her laugh; an answer is explained for a moment before she goes back to smiling
+            if (failed) setPose('sad', 'smiling', 6000); else if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(question) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
             status.textContent = '';
             send.disabled = false;
             input.focus();
         }
     };
+    input.addEventListener('input', function () { if (!send.disabled) setPose(input.value.trim() ? 'listening' : 'smiling'); });
+    input.addEventListener('blur', function () { if (!send.disabled) setPose('smiling'); });
     form.addEventListener('submit', function (event) {
         event.preventDefault();
         submitQuestion(input.value);
@@ -311,6 +332,7 @@
         data.append('authentic_request', app.dataset.authenticRequest);
         data.append('message_id', article.dataset.messageId);
         data.append('rating', button.dataset.rating);
+        if (button.dataset.rating === '1') setPose('thumbsup', 'smiling');
         try {
             var response = await fetch(app.dataset.feedbackUrl, {
                 method: 'POST',

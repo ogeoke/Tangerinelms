@@ -1,17 +1,18 @@
 <?php
+$kaTiga = rtrim((string)$widget['basePath'], '/') . '/plugins/KnowledgeAssistant/assets/tiga/';
 $kaWidgetEscape = static function ($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 };
 ?>
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.css?v=<?= (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget.css') ?>">
 <link rel="stylesheet" href="<?= $kaWidgetEscape($widget['basePath']) ?>/plugins/KnowledgeAssistant/assets/knowledge-assistant-widget-timestamps.css?v=<?= (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget-timestamps.css') ?>">
-<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-conversations-url="<?= $kaWidgetEscape($widget['conversationsUrl']) ?>" data-archive-url="<?= $kaWidgetEscape($widget['archiveUrl']) ?>" data-restore-url="<?= $kaWidgetEscape($widget['restoreUrl']) ?>" data-rename-url="<?= $kaWidgetEscape($widget['renameUrl']) ?>" data-suggestions-url="<?= $kaWidgetEscape($widget['suggestionsUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>">
-    <button class="ka-widget__trigger" type="button" aria-label="Open Knowledge Assistant" aria-expanded="false" aria-controls="ka-widget-panel">
-        <i data-lucide="bot-message-square" aria-hidden="true"></i>
+<div class="ka-widget" data-user-id="<?= (int)$widget['userId'] ?>" data-authentic-request="<?= $kaWidgetEscape($widget['authenticRequest']) ?>" data-ask-url="<?= $kaWidgetEscape($widget['askUrl']) ?>" data-state-url="<?= $kaWidgetEscape($widget['stateUrl']) ?>" data-conversations-url="<?= $kaWidgetEscape($widget['conversationsUrl']) ?>" data-archive-url="<?= $kaWidgetEscape($widget['archiveUrl']) ?>" data-restore-url="<?= $kaWidgetEscape($widget['restoreUrl']) ?>" data-rename-url="<?= $kaWidgetEscape($widget['renameUrl']) ?>" data-suggestions-url="<?= $kaWidgetEscape($widget['suggestionsUrl']) ?>" data-feedback-url="<?= $kaWidgetEscape($widget['feedbackUrl']) ?>" data-full-url="<?= $kaWidgetEscape($widget['fullUrl']) ?>" data-tiga-url="<?= $kaWidgetEscape($kaTiga) ?>">
+    <button class="ka-widget__trigger ka-widget__trigger--face" type="button" aria-label="Open Knowledge Assistant" aria-expanded="false" aria-controls="ka-widget-panel">
+        <img class="ka-widget__face" src="<?= $kaWidgetEscape($kaTiga) ?>face-smiling.webp" width="56" height="56" alt="" aria-hidden="true" decoding="async">
     </button>
     <section class="ka-widget__panel" id="ka-widget-panel" aria-label="Knowledge Assistant" aria-hidden="true">
         <header class="ka-widget__header">
-            <div class="ka-widget__identity"><span><strong>Knowledge Assistant</strong><small>Answers from the Knowledge Repository</small></span></div>
+            <div class="ka-widget__identity"><span class="ka-widget__persona" aria-hidden="true"><img src="<?= $kaWidgetEscape($kaTiga) ?>face-smiling.webp" width="44" height="44" alt="" decoding="async"></span><span><strong>Tari</strong><small>Your Knowledge Assistant</small></span></div>
             <div class="ka-widget__actions">
                 <button type="button" class="ka-widget__sidebar-toggle" title="Conversations" aria-label="Show conversations" aria-expanded="false" aria-controls="ka-widget-sidebar"><i data-lucide="list" aria-hidden="true"></i></button>
                 <button type="button" class="ka-widget__expand" title="Open full chat" aria-label="Open full chat"><i data-lucide="expand" aria-hidden="true"></i></button>
@@ -35,8 +36,8 @@ $kaWidgetEscape = static function ($value): string {
                 </div>
                 <div class="ka-widget__messages" aria-live="polite">
                     <div class="ka-widget__empty">
-                        <span class="ka-widget__avatar"><i data-lucide="bot-message-square" aria-hidden="true"></i></span>
-                        <strong>How can I help you today?</strong>
+                        <img class="ka-widget__hello" src="<?= $kaWidgetEscape($kaTiga) ?>body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">
+                        <strong>Hi, I am Tari. How can I help you today?</strong>
                         <p>Ask about information in the Knowledge Repository.</p>
                         <?php if (!empty($widget['suggestions'])): ?>
                             <span class="ka-widget__try">Try asking:</span>

@@ -4,15 +4,15 @@
 <?php else: ?>
 <?php echo getContentHeader('Knowledge Assistant', [['label' => 'Knowledge Assistant', 'url' => 'index.php?r=lms/knowledgeassistant/show']], 'Ask questions grounded in your organization’s Knowledge Repository.', []); ?>
 <?php endif; ?>
-<div class="ka-app" data-ask-url="<?= htmlspecialchars($askUrl, ENT_QUOTES, 'UTF-8') ?>" data-archive-url="<?= htmlspecialchars($archiveUrl, ENT_QUOTES, 'UTF-8') ?>" data-restore-url="<?= htmlspecialchars($restoreUrl, ENT_QUOTES, 'UTF-8') ?>" data-rename-url="<?= htmlspecialchars($renameUrl, ENT_QUOTES, 'UTF-8') ?>" data-suggestions-url="<?= htmlspecialchars($suggestionsUrl, ENT_QUOTES, 'UTF-8') ?>" data-feedback-url="<?= htmlspecialchars($feedbackUrl, ENT_QUOTES, 'UTF-8') ?>" data-authentic-request="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>" data-conversation-id="<?= (int)$conversationId ?>" data-conversation-archived="<?= $isArchived ? 'true' : 'false' ?>">
+<div class="ka-app" data-tiga-url="<?= htmlspecialchars(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/tiga/', ENT_QUOTES, 'UTF-8') ?>" data-ask-url="<?= htmlspecialchars($askUrl, ENT_QUOTES, 'UTF-8') ?>" data-archive-url="<?= htmlspecialchars($archiveUrl, ENT_QUOTES, 'UTF-8') ?>" data-restore-url="<?= htmlspecialchars($restoreUrl, ENT_QUOTES, 'UTF-8') ?>" data-rename-url="<?= htmlspecialchars($renameUrl, ENT_QUOTES, 'UTF-8') ?>" data-suggestions-url="<?= htmlspecialchars($suggestionsUrl, ENT_QUOTES, 'UTF-8') ?>" data-feedback-url="<?= htmlspecialchars($feedbackUrl, ENT_QUOTES, 'UTF-8') ?>" data-authentic-request="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>" data-conversation-id="<?= (int)$conversationId ?>" data-conversation-archived="<?= $isArchived ? 'true' : 'false' ?>">
     <?php include __DIR__ . '/_chat_sidebar.php'; ?>
     <section class="ka-chat">
         <header>
             <div class="ka-chat-heading">
-                <span class="ka-assistant-mark" aria-hidden="true"><i data-lucide="bot"></i></span>
+                <span class="ka-assistant-mark ka-tari" aria-hidden="true"><img src="<?= htmlspecialchars(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/tiga/', ENT_QUOTES, 'UTF-8') ?>face-smiling.webp" width="44" height="44" alt="" decoding="async"></span>
                 <div>
-                    <strong>Knowledge Assistant</strong>
-                    <small>Answers from the Knowledge Repository</small>
+                    <strong>Tari</strong>
+                    <small>Your Knowledge Assistant: answers from the Knowledge Repository</small>
                 </div>
             </div>
             <?php if ($kaOneGov): ?>

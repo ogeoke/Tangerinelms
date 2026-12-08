@@ -7,6 +7,21 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-08 — Knowledge Assistant gets a face (Tiga poses)
+
+**What.** The AI assistant had a generic robot icon. It now has a face, taken from the six Tiga pose pictures (`C:\Users\ogidi\Documents\AI\Tiga Poses`). The chat button shows her face; the panel header shows a round picture whose expression follows what is happening: *hello* (when the panel opens, for about 2.6 seconds), *listening* (while the learner types), *thinking* (while the answer is made), *smiling* (the rest of the time). The empty chat shows her waving, and every answer that has sources shows her pointing at them. The pictures are decoration only (no alt text, hidden from screen readers); all texts are unchanged. They are cut out cleanly (the dark glow of the originals removed) and small: faces 160 px (about 8 KB each), the two upper bodies about 22 KB each. The pose swap is instant, with no animation.
+
+**Where.** `plugins/KnowledgeAssistant/Features/appLms/views/knowledgeassistant/_widget.php` (button, header picture, waving picture, `data-tiga-url`), `assets/knowledge-assistant-widget.js` (`setPose`, `helloHtml`, pointing picture beside the sources), `assets/knowledge-assistant-widget.css` (end of file), new folder `assets/tiga/` (4 `face-*.webp` for hello, listening, thinking, smiling; `body-hello.webp`, `body-pointing.webp`). Built on branch `feature/ai-tiga-face` from master (`feature/ai` is 1153 commits behind master, so it was not used).
+
+**Name.** She is called **Tari**. The panel header shows "Tari" with "Your Knowledge Assistant" under it, and the empty chat says "Hi, I am Tari. How can I help you today?". The course help header, the panel's screen-reader name and the menu entry ("Knowledge AI Assistant") are unchanged.
+
+**Database.** None. **Audit log.** None. **Texts.** 3 new: "Tari", "Your Knowledge Assistant" and "Hi, I am Tari. How can I help you today?", in `plugins/KnowledgeAssistant/translations/lang[english].xml`, regenerated with `texts.php --write` (that file was already out of date, so the diff also adds about 540 older lines). Other languages show these in English until translated in Language management.
+
+**Go-live.** Copy the plugin folder as usual; the `assets/tiga` folder must go with it. The widget is the one the assistant's own off switch hides, so the face goes with it.
+
+**Tested.** `php -l` on the view and `node --check` on the script. In the real LMS (My Courses page, signed in, new UI): the button shows the face; the panel header shows it; the waving picture shows in the empty chat; the pose goes listening (typing), thinking (sending), smiling (done). First look showed the theme's own robot icon next to the face in the header (`templates/standard/custom/1gov/css/1gov-pages.css`, `.ka-widget__identity::before/::after`); it is now hidden from the widget stylesheet when the face is there (the theme file is untouched). **Not tested:** an answer with sources (the pointing picture) in the real LMS, because the AI provider answered \"The AI provider returned an error\" on this computer; the pointing picture was only seen on a test page with a faked answer. Also not tested: phone, dark mode, the full-page chat (still the old icon), other browsers. The `texts.php` check has 5 failures that were already there.
+
+---
 ## 2026-12-03 — Course content: no more uploads that vanish when no course is open
 
 **What.** A SCORM package (aml-nigeria-scorm.zip, 162 MB) was uploaded three times and never appeared in the course. The upload and import worked, but no course was open in the session: the site had signed the administrator out for inactivity, and signing in again landed straight on Learning Object Management (a saved `lomanager/show` link) without entering the course. The new object's saved state is keyed by the course (`'organization' . idCourse`), so the last step found nothing to attach it to and failed silently. Now:

@@ -78,6 +78,11 @@ class PmsAssignment
         $greeting = $idUser > 0 ? self::firstName($idUser) : '';
         $greeting = $greeting !== '' ? $greeting : trim(explode(' ', trim((string) ($learner['name'] ?? '')))[0]);
         [$subject, $body] = self::email($greeting, (string) ($supervisor['name'] ?: $supervisor['email']), $course, static::courseUrl($tenant, $idCourse));
+        // the API request has no session: without the ministry the email is logged with no tenant, where the ministry's
+        // administrators never see it in Emails Logger
+        if (class_exists('TenantContext')) {
+            \TenantContext::setTenantData($idOrg);
+        }
         $sent = static::send($email, $subject, $body);
         if ($sent) {
             sql_query('UPDATE %lms_pms_assignment SET email_sent = 1 WHERE id = ' . $id);
@@ -106,9 +111,11 @@ class PmsAssignment
      * @param int    $idOrg  the ministry, 0 for every ministry (the main site)
      * @param string $status self::PENDING, self::ENROLLED or '' for both
      *
-     * @return array [rows (at most $max), total]
+     * @param int    $page   1-based, brought back into range when past the last page
+     *
+     * @return array [rows of the page, total, page]
      */
-    public static function adminList(int $idOrg, string $status = '', string $search = '', int $max = 500): array
+    public static function adminList(int $idOrg, string $status = '', string $search = '', int $page = 1, int $perPage = 25): array
     {
         $where = ' WHERE 1 = 1' . ($idOrg > 0 ? ' AND p.id_org = ' . $idOrg : '')
             . (in_array($status, [self::PENDING, self::ENROLLED], true) ? " AND p.status = '" . $status . "'" : '');
@@ -122,15 +129,19 @@ class PmsAssignment
         $from = ' FROM %lms_pms_assignment p JOIN %lms_course c ON c.idCourse = p.id_course';
 
         $total = (int) (self::fetch('SELECT COUNT(*) AS total' . $from . $where)['total'] ?? 0);
-        // ponytail: no LIMIT (its syntax differs on MySQL and SQL Server), the loop stops at $max; page in SQL if a ministry outgrows that
-        $res = sql_query('SELECT p.id, p.id_org, p.id_course, p.id_user, p.learner_email, p.learner_name, p.assigned_by_email, p.assigned_by_name,'
-            . ' p.status, p.email_sent, p.created_at, p.enrolled_at, c.code, c.name' . $from . $where . ' ORDER BY p.id DESC');
+        $perPage = max(1, $perPage);
+        $page = min(max(1, $page), max(1, (int) ceil($total / $perPage)));
         $rows = [];
-        while ($res && count($rows) < $max && ($row = sql_fetch_assoc($res))) {
-            $rows[] = $row;
+        if ($total > 0) {
+            $res = sql_query('SELECT p.id, p.id_org, p.id_course, p.id_user, p.learner_email, p.learner_name, p.assigned_by_email, p.assigned_by_name,'
+                . ' p.status, p.email_sent, p.created_at, p.enrolled_at, c.code, c.name' . $from . $where . ' ORDER BY p.id DESC'
+                . sql_get_limit($perPage, ($page - 1) * $perPage, true));
+            while ($res && ($row = sql_fetch_assoc($res))) {
+                $rows[] = $row;
+            }
         }
 
-        return [$rows, $total];
+        return [$rows, $total, $page];
     }
 
     /** @return array [subject, HTML body] (the mailer puts the body in the site's mail layout) */
@@ -178,7 +189,14 @@ class PmsAssignment
     {
         require_once _base_ . '/lib/logging/ApplicationLogger.php';
         try {
-            return (bool) \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$email], $subject, $body);
+            // true when queued (EmailQueue), otherwise [recipient => sent]: a non-empty array is truthy even when the send failed
+            $result = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$email], $subject, $body);
+            $sent = is_array($result) ? ($result[$email] ?? false) === true : (bool) $result;
+            if (!$sent) {
+                \ApplicationLogger::logError('PMS assignment email was not sent to ' . $email, ['stage' => 'pms_assignment']);
+            }
+
+            return $sent;
         } catch (\Throwable $e) {
             \ApplicationLogger::logError('PMS assignment email failed: ' . $e->getMessage(), ['stage' => 'pms_assignment']);
 

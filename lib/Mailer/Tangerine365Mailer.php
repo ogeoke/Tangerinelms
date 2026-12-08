@@ -346,6 +346,13 @@ class Tangerine365Mailer extends PHPMailer
         $mail_footer = $mailTemplateHandler->getTemplate("_EMAIL_FOOTER", 'body');
         $body = replaceButtonPlaceholders($body);
 
+        // 1Gov mail carries the 1Gov logo and colours whoever triggers it. use1GovBranding() looks for the portal's
+        // X-Source-System header, which API calls (Gov PMS) and cron jobs do not have, so they got the Tangerine logo.
+        $sourceSystem = $_SERVER['HTTP_X_SOURCE_SYSTEM'] ?? null;
+        if ($driver === 'api') {
+            $_SERVER['HTTP_X_SOURCE_SYSTEM'] = '1Gov';
+        }
+
         if (isset($params[MAIL_HTML])) {
             $eventResponse = \Events::trigger(
                 'core.mail.template.rendering',
@@ -395,6 +402,12 @@ class Tangerine365Mailer extends PHPMailer
         } else {
             $this->Body = $body;
             $this->AltBody = $this->ConvertToPlain_UTF8($body);
+        }
+
+        if ($sourceSystem === null) {
+            unset($_SERVER['HTTP_X_SOURCE_SYSTEM']);
+        } else {
+            $_SERVER['HTTP_X_SOURCE_SYSTEM'] = $sourceSystem;
         }
 
         // MAIL_RECIPIENTSCC

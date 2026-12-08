@@ -10,6 +10,8 @@ require_once _lms_ . '/lib/lib.pms_assignment.php';
  */
 class PmsassignmentAlmsController extends AlmsController
 {
+    private const PAGE_SIZE = 25;
+
     public function init()
     {
         // not parent::init(): AlmsController asks for /lms/admin/pmsassignment/view, a role that does not exist, so every
@@ -27,7 +29,7 @@ class PmsassignmentAlmsController extends AlmsController
         $idOrg = isCloudInstance() && isTenantInstance() ? (int) getCurrentTenantId() : 0;
         $status = Tangerine365\lib\Get::req('status', DOTY_STRING, '');
         $search = Tangerine365\lib\Get::req('search', DOTY_STRING, '');
-        [$rows, $total] = PmsAssignment::adminList($idOrg, $status, $search);
+        [$rows, $total, $page] = PmsAssignment::adminList($idOrg, $status, $search, Tangerine365\lib\Get::req('page', DOTY_INT, 1), self::PAGE_SIZE);
 
         $ministries = [];
         if ($idOrg === 0 && isCloudInstance()) {
@@ -37,6 +39,9 @@ class PmsassignmentAlmsController extends AlmsController
         $this->render('show', [
             'rows' => $rows,
             'total' => $total,
+            'page' => $page,
+            'pages' => max(1, (int) ceil($total / self::PAGE_SIZE)),
+            'per_page' => self::PAGE_SIZE,
             'status' => $status,
             'search' => $search,
             'ministries' => $ministries,

@@ -1,8 +1,11 @@
 <?php
 
-// E-learning > PMS Assignments. Expects $rows, $total, $status, $search, $ministries (orgId => title), $show_ministry.
+// E-learning > PMS Assignments. Expects $rows (one page), $total, $page, $pages, $per_page, $status, $search, $ministries (orgId => title), $show_ministry.
 $e = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 $date = function ($v) { return $v ? date('d M Y H:i', strtotime((string) $v)) : '-'; };
+$pageUrl = function ($n) use ($status, $search) {
+    return 'index.php?' . http_build_query(array_filter(['r' => 'alms/pmsassignment/show', 'status' => $status, 'search' => $search], 'strlen') + ['page' => $n]);
+};
 $statuses = ['' => Lang::t('_ALL', 'standard'), PmsAssignment::PENDING => 'Pending', PmsAssignment::ENROLLED => 'Enrolled'];
 
 echo getContentHeader('PMS Assignments', [['label' => 'E-learning'], ['label' => 'PMS Assignments']],
@@ -30,10 +33,6 @@ echo getContentHeader('PMS Assignments', [['label' => 'E-learning'], ['label' =>
                         <button type="submit" class="forma-button w-100"><?php echo $e(Lang::t('_FILTER', 'standard')); ?></button>
                     </div>
                 </form>
-
-                <?php if ($total > count($rows)): ?>
-                    <div class="alert alert-info">Showing the newest <?php echo count($rows); ?> of <?php echo (int) $total; ?> assignments. Use the filters to narrow the list.</div>
-                <?php endif; ?>
 
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle">
@@ -65,7 +64,7 @@ echo getContentHeader('PMS Assignments', [['label' => 'E-learning'], ['label' =>
                                         <?php endif; ?>
                                         <br /><small class="text-muted"><?php echo $e($row['code']); ?></small>
                                     </td>
-                                    <?php if ($show_ministry): ?><td><?php echo $e($ministries[$row['id_org']] ?? $row['id_org']); ?></td><?php endif; ?>
+                                    <?php if ($show_ministry): ?><td><?php echo $e($ministries[$row['id_org']] ?? 'Unknown ministry (ID ' . (int) $row['id_org'] . ')'); ?></td><?php endif; ?>
                                     <td><?php echo $e($row['assigned_by_name'] ?: $row['assigned_by_email']); ?><br /><small class="text-muted"><?php echo $e($row['assigned_by_email']); ?></small></td>
                                     <td><?php echo $e($date($row['created_at'])); ?></td>
                                     <td><span class="badge bg-<?php echo $enrolled ? 'success' : 'warning'; ?>"><?php echo $enrolled ? 'Enrolled' : 'Pending'; ?></span></td>
@@ -76,6 +75,31 @@ echo getContentHeader('PMS Assignments', [['label' => 'E-learning'], ['label' =>
                         </tbody>
                     </table>
                 </div>
+
+                <?php if ($total > 0): ?>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                        <div class="text-muted">Showing <?php echo ($page - 1) * $per_page + 1; ?> to <?php echo ($page - 1) * $per_page + count($rows); ?> of <?php echo (int) $total; ?> assignments</div>
+                        <?php if ($pages > 1): $first = max(1, $page - 2); $last = min($pages, $page + 2); ?>
+                            <nav aria-label="PMS Assignments pages">
+                                <ul class="pagination mb-0">
+                                    <li class="page-item<?php echo $page <= 1 ? ' disabled' : ''; ?>"><a class="page-link" href="<?php echo $e($pageUrl(max(1, $page - 1))); ?>">Previous</a></li>
+                                    <?php if ($first > 1): ?>
+                                        <li class="page-item"><a class="page-link" href="<?php echo $e($pageUrl(1)); ?>">1</a></li>
+                                        <?php if ($first > 2): ?><li class="page-item disabled"><span class="page-link">…</span></li><?php endif; ?>
+                                    <?php endif; ?>
+                                    <?php for ($n = $first; $n <= $last; $n++): ?>
+                                        <li class="page-item<?php echo $n === $page ? ' active' : ''; ?>"><a class="page-link" href="<?php echo $e($pageUrl($n)); ?>"<?php echo $n === $page ? ' aria-current="page"' : ''; ?>><?php echo $n; ?></a></li>
+                                    <?php endfor; ?>
+                                    <?php if ($last < $pages): ?>
+                                        <?php if ($last < $pages - 1): ?><li class="page-item disabled"><span class="page-link">…</span></li><?php endif; ?>
+                                        <li class="page-item"><a class="page-link" href="<?php echo $e($pageUrl($pages)); ?>"><?php echo $pages; ?></a></li>
+                                    <?php endif; ?>
+                                    <li class="page-item<?php echo $page >= $pages ? ' disabled' : ''; ?>"><a class="page-link" href="<?php echo $e($pageUrl(min($pages, $page + 1))); ?>">Next</a></li>
+                                </ul>
+                            </nav>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

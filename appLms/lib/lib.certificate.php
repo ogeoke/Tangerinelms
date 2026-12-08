@@ -840,12 +840,12 @@ class Certificate
         return count($ids) === 1 ? $ids[0] : 0;
     }
 
-    /** the prefix of new certificate numbers: CERT_NUMBER_PREFIX in .env (letters and digits, up to 16), TNG when it is missing or not valid */
+    /** the prefix of new certificate numbers: CERT_NUMBER_PREFIX in .env (letters and digits, hyphens between them, up to 16), TNG when it is missing or not valid */
     public static function certificateNumberPrefix(): string
     {
         $prefix = strtoupper(trim((string)\EnvUtil::getEnv('CERT_NUMBER_PREFIX')));
 
-        return preg_match('/^[A-Z0-9]{1,16}$/', $prefix) ? $prefix : 'TNG';
+        return strlen($prefix) <= 16 && preg_match('/^[A-Z0-9]+(-[A-Z0-9]+)*$/', $prefix) ? $prefix : 'TNG';
     }
 
     /** a new, unused certificate number: PREFIX-XXXX-XXXX-XXXX (12 random characters from A-Z and 0-9) */

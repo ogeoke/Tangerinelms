@@ -5,7 +5,7 @@ $kaTimestamp = \Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp::format
 <article class="ka-message ka-message--<?= $kaRole === 'user' ? 'user' : 'assistant' ?>" data-message-id="<?= (int)$message['id'] ?>" data-message-date="<?= htmlspecialchars($kaTimestamp['date_key'], ENT_QUOTES, 'UTF-8') ?>" data-message-date-label="<?= htmlspecialchars($kaTimestamp['date_label'], ENT_QUOTES, 'UTF-8') ?>">
     <div class="ka-message-meta">
         <?php if ($kaRole !== 'user'): ?><img class="ka-message-face" src="<?= htmlspecialchars(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/tiga/', ENT_QUOTES, 'UTF-8') ?>face-smiling.webp" width="22" height="22" alt="" aria-hidden="true" loading="lazy"><?php endif; ?>
-        <span class="ka-message-label"><?= $kaRole === 'user' ? 'You' : 'Assistant' ?></span>
+        <span class="ka-message-label"><?= $kaRole === 'user' ? 'You' : 'Tari' ?></span>
         <?php if ($kaTimestamp['created_at_display'] !== ''): ?>
             <span class="ka-message-separator" aria-hidden="true">•</span>
             <time class="ka-message-time" datetime="<?= htmlspecialchars($kaTimestamp['created_at_iso'], ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars($kaTimestamp['created_at_title'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($kaTimestamp['created_at_display'], ENT_QUOTES, 'UTF-8') ?></time>

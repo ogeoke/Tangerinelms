@@ -13,12 +13,22 @@ class LmsloggerAlmsController extends AlmsController
 
     public function init()
     {
-        // the "view" Administrator Profile permission (/lms/admin/lmslogger/view), for every action
-        parent::init();
+        // The logger's event handler also builds this controller to write audit entries for every user (learners
+        // included), so the admin permission is checked in request(), for the audit log screens only: checking it
+        // here sent any learner whose action was logged to "Access denied".
+        Controller::init();
         $this->model = new LmsloggerAlms();
         $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/';
         $this->cssPath = $base . 'lmslogger.css?v=1.2.0';
         $this->jsPath = $base . 'lmslogger.js?v=1.3.0';
+    }
+
+    /** the audit log screens: the "view" Administrator Profile permission (/lms/admin/lmslogger/view), for every action */
+    public function request($task = false)
+    {
+        checkPerm('view', false, $this->_mvc_name, 'lms');
+
+        return parent::request($task);
     }
 
     public function viewPath()

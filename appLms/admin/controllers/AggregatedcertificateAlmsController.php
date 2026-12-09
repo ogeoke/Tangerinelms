@@ -140,6 +140,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $aggregateCertsArrTot = $this->aggCertLib->getAllAggregatedCerts(0, true);
 
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
         foreach ($aggregateCertsArr as $aggregate_cert) {
             $title = strip_tags($aggregate_cert['name']);
 
@@ -149,7 +150,8 @@ class AggregatedcertificateAlmsController extends AlmsController
                 Util::cut($aggregate_cert['description']),
             ];
 
-            $cont[] = '<a href="javascript:void(0);"
+            // a template not yet redone in the designer: preview it as it was, and get its background (the designer preview cannot draw it)
+            $cont[] = Certificate::oldTemplateActions((int)$aggregate_cert['id_certificate']) ?: '<a href="javascript:void(0);"
                 class="certificate-preview-btn"
                 data-certificate-id="' . (int)$aggregate_cert['id_certificate'] . '"
                 data-meta="1"

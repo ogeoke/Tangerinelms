@@ -222,9 +222,12 @@ class CourseLms extends Model
 
         $parsedData['waiting'] = ($infoEnroll && array_key_exists('waiting', $infoEnroll)) ? ($infoEnroll['waiting'] || $infoEnroll['status'] === 4) : false; //4 = overbooked
         if ($parsedData['is_enrolled']) {
-            $parsedData['canEnter'] = Man_Course::canEnterCourse($parsedData)['can'];
+            $entry = Man_Course::canEnterCourse($parsedData);
+            $parsedData['canEnter'] = $entry['can'];
+            $parsedData['lockReason'] = $entry['can'] ? '' : Man_Course::lockReasonText($entry, $parsedData);
         } else {
             $parsedData['canEnter'] = false;
+            $parsedData['lockReason'] = '';
         }
         $parsedData['editions'] = false;
         $parsedData['course_full'] = false;

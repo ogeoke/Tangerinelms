@@ -260,7 +260,19 @@ function download_certificate(id_user, id_course, id_certificate, type, id_assoc
         .then(response => response.json())
         .then(data => {
             if (!data.success) {
-                throw new Error(data.message || 'Unable to load certificate data.');
+                throw new Error(data.message || data.error || 'Unable to load certificate data.');
+            }
+
+            // issued before the designer: the saved PDF, as the learner received it (there is no PNG of it)
+            if (data.legacy_url) {
+                // only ever to this site: never follow a URL to another origin
+                const legacyUrl = new URL(String(data.legacy_url), window.location.href);
+                if (legacyUrl.origin !== window.location.origin) {
+                    throw new Error('Unable to load certificate data.');
+                }
+                Swal.close();
+                window.location.assign(legacyUrl.pathname + legacyUrl.search);
+                return;
             }
 
             const templateJson = typeof data.template === 'string' ? JSON.parse(data.template) : data.template;

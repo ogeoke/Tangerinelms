@@ -26,6 +26,7 @@ function certificate()
 
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
     $mod_perm = checkPerm('mod', true);
     Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
@@ -116,7 +117,8 @@ function certificate()
 //        . '<i data-lucide="eye"></i>'
 //        . '</a>';
 
-        $cont[] = '<a href="javascript:void(0);" 
+        // a template not yet redone in the designer: preview it as it was, and get its background (the designer preview cannot draw it)
+        $cont[] = Certificate::oldTemplateActions((int)$id_certificate) ?: '<a href="javascript:void(0);" 
               class="certificate-preview-btn"
               data-certificate-id="' . (int)$id_certificate . '"
               title="' . Lang::t('_PREVIEW', 'certificate') . '">
@@ -1396,6 +1398,11 @@ function send_certificate()
 
     $certificate = new Certificate();
 
+    // only certificates issued before the designer are a file on the server; the rest are drawn in the browser from the course's certificate list
+    if (Certificate::legacyCertificateFile((int)$id_certificate, (int)$id_course, (int)$id_user) === null) {
+        Util::jump_to('index.php?r=alms/course/list_certificate&id_certificate=' . (int)$id_certificate . '&id_course=' . (int)$id_course . '&of_platform=lms', '', 'lms');
+    }
+
     $report_info = [];
     $report_info = $certificate->getInfoForCourseCertificate($id_course, $id_certificate, $id_user);
     $info_report = current($report_info);
@@ -1443,10 +1450,40 @@ function preview()
 
     require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
-    $id_certificate = importVar('id_certificate', true, 0);
+    $id_certificate = (int)importVar('id_certificate', true, 0);
 
-    $cert = new Certificate();
-    $cert->send_preview_certificate($id_certificate, []);
+    // the old HTML template with its [tags] left in, shown in the browser (it can be saved from there)
+    list($name, $structure, $orientation, $bgimage) = sql_fetch_row(sql_query(
+        'SELECT name, cert_structure, orientation, bgimage FROM %lms_certificate WHERE id_certificate = ' . $id_certificate
+    )) ?: ['', '', 'P', ''];
+    $pdf = (new Certificate())->show_certificate_preview((string)$structure, $orientation ?: 'P', $bgimage);
+
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: inline; filename="' . (preg_replace('/[^\w .-]+/u', '', (string)$name) ?: 'certificate') . ' (preview).pdf"');
+    header('Content-Length: ' . strlen($pdf));
+    echo $pdf;
+    exit;
+}
+
+// the background image of an old HTML template, to reuse in the certificate designer
+function download_background()
+{
+    checkPerm('view');
+
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
+
+    $id_certificate = (int)importVar('id_certificate', true, 0);
+
+    $file = Certificate::backgroundImageFile($id_certificate);
+    if ($file === null) {
+        Util::jump_to('index.php?modname=certificate&op=certificate&of_platform=lms&result=err');
+    }
+    // stored as bgimage_{id}_{time}_{name}: send it as {name}
+    sendFile(CERTIFICATE_PATH, $file, null, implode('_', array_slice(explode('_', $file), 3)) ?: $file);
 }
 
 function gen_zip_cert()
@@ -1557,6 +1594,9 @@ function certificateDispatch($op)
             break;
         case 'preview':
             preview();
+            break;
+        case 'download_background':
+            download_background();
             break;
         case 'save_certificate':
             savecertificateNew();

@@ -447,24 +447,38 @@ class Licmgr
         $statusBadge = $licenseInfo['licenseStatus'] == self::VALID_LICENSE ? 'success' : 'danger';
         $registeredUsers = self::getRegisteredUsers();
 
+        // the dashboard's System Information card markup (dashboard-panel header, system-info rows, status badges)
+        $e = static fn ($value) => ($value === null || trim((string) $value) === '') ? '&mdash;' : htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+        $valid = $licenseInfo['licenseStatus'] == self::VALID_LICENSE;
+        $badge = $valid ? 'active' : 'suspended';
+        $status = $e($licenseInfo['licenseStatusText']);
+        $duration = $e($licenseInfo['duration']);
+        $activation = $e($licenseInfo['licenseDate']);
+        $expiry = $e($licenseInfo['expiryDate']);
+        $maxUsers = $e($licenseInfo['max_allowed_users']);
+        $users = number_format((int) $registeredUsers) . ' registered of ' . $maxUsers . ' allowed';
+        $overLimit = self::hasExceededMaxAllowedUsers() ? '<span class="status-badge status-badge--suspended">Over limit</span>' : '';
+
         echo <<<HTML
-            <div class="quicklinks-container__block-spacer quicklinks-container__block-spacer__license-details">
-                <span class="material-symbols-outlined">
-                  dns
-                </span>
-                <div>
-                  <h3>License Details</h3>
-                  <ul class="link_list quicklinks-container__license-details-link-list">
-                    <li>License Status: <b><span class="text-{$statusBadge}">{$licenseInfo['licenseStatusText']}</span></b></li>
-                    <li>License Duration: <b>{$licenseInfo['duration']}</b></li>
-                    <li>Maximum Allowed Users: <b>{$licenseInfo['max_allowed_users']} ({$registeredUsers} currently registered)</b></li>
-                    <li>Activation Date: <b>{$licenseInfo['licenseDate']}</b></li>
-                    <li>Expiry Date: <b><span class="text-{$statusBadge}">{$licenseInfo['expiryDate']}</span></b></li>
-                  </ul>
-                  <button class="forma-button" id="updatelicense">Update Liecnse</button>
+            <div class="license-details">
+              <header class="dashboard-panel__header">
+                <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="key-round"></i></span>
+                  <div><h2>License Details</h2>
+                    <p>Plan, user allowance and validity</p></div>
+                </div>
+                <a href="#" id="updatelicense" role="button">Update license</a>
+              </header>
+              <dl class="system-info">
+                <div><dt>Status</dt><dd><span class="status-badge status-badge--{$badge}">{$status}</span></dd></div>
+                <div><dt>Duration</dt><dd><span>{$duration}</span></dd></div>
+                <div><dt>Users</dt><dd><span>{$users}</span>{$overLimit}</dd></div>
+                <div><dt>Activated</dt><dd><span>{$activation}</span></dd></div>
+                <div><dt>Expires</dt><dd><span>{$expiry}</span></dd></div>
+              </dl>
                   <script>
                       document.addEventListener("DOMContentLoaded", function () {
-                          document.getElementById("updatelicense").addEventListener("click", function () {
+                          document.getElementById("updatelicense").addEventListener("click", function (event) {
+                              event.preventDefault();
                               const licenseModal = document.getElementById("license-modal");
 
                               if (licenseModal) {
@@ -508,9 +522,7 @@ class Licmgr
                           });
                       });
                   </script>
-
-                </div>
-              </div>
+            </div>
         HTML;
     }
 

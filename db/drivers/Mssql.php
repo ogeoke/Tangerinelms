@@ -563,30 +563,24 @@ class Mssql extends DbConn
 
         return $convertedQuery;
     }
-    private function autoCorrectIsNull($query)
+    /**
+     * MySQL's one-argument ISNULL(x) is T-SQL's (x IS NULL), and NOT ISNULL(x) is (x IS NOT NULL). T-SQL's own
+     * two-argument ISNULL(x, fallback) is left as it is.
+     */
+    public static function autoCorrectIsNull($query)
     {
-        // Define the regular expression pattern
-        $pattern = "/(NOT )?ISNULL\((.*?)\)/";
+        return preg_replace_callback('/(\bNOT\s+)?\bISNULL\s*(\((?:[^()]++|(?2))*\))/i', function ($m) {
+            $inner = substr($m[2], 1, -1);
+            // a comma outside nested brackets and quotes means the two-argument T-SQL form
+            $flat = preg_replace(["/'(?:[^']|'')*'/", '/\((?:[^()]++|(?R))*\)/'], '', $inner);
+            if (strpos($flat, ',') !== false) {
+                return $m[0];
+            }
 
-        // Find all matches of the pattern in the query
-        preg_match_all($pattern, $query, $matches);
-
-        // Loop through each match and replace it with the appropriate equivalent
-        foreach ($matches[0] as $match) {
-            // Extract the column name from the match
-            $columnName = $matches[2][0];
-
-            // Replace NOT ISNULL(columnName) with columnName IS NOT NULL
-            $replacement = "$columnName IS NOT NULL";
-            $query = str_replace($match, $replacement, $query);
-
-            // Replace ISNULL(columnName) with columnName IS NULL
-            $replacement = "$columnName IS NULL";
-            $query = str_replace($match, $replacement, $query);
-        }
-
-        return $query;
+            return '(' . $inner . ($m[1] === '' ? ' IS NULL)' : ' IS NOT NULL)');
+        }, $query);
     }
+
     /**
      * Turn MySQL-style \' inside string literals into T-SQL's ''. Legacy code pastes addslashes()'d input (the boot
      * input filter does that to every $_GET/$_POST value) into quoted SQL; SQL Server has no backslash escape, so \'
@@ -628,7 +622,7 @@ class Mssql extends DbConn
         $sqlQuery = $this->replaceUnixTimestamp($sqlQuery);
         $sqlQuery = $this->replaceDateFormat($sqlQuery);
         $sqlQuery = $this->getMSSQLDateFormat($sqlQuery);
-        $sqlQuery = $this->autoCorrectIsNull($sqlQuery);
+        $sqlQuery = self::autoCorrectIsNull($sqlQuery);
         // Replace LAST_INSERT_ID() with SCOPE_IDENTITY()
         $sqlQuery = $this->replaceLastInsertId($sqlQuery);
 

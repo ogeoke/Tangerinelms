@@ -119,10 +119,6 @@ class Certificates_API extends API
 
             $assignment = $this->findAssignment($certificate, $idCertificate, $idCourse, $idUser);
             $generated = !empty($assignment);
-            $structure = $definition['cert_structure'] ?? null;
-            if (!is_array($structure) && !is_object($structure)) {
-                $structure = null;
-            }
 
             $data = [
                 'id' => $idCertificate,
@@ -138,12 +134,7 @@ class Certificates_API extends API
             ];
 
             if ($generated) {
-                $data['design'] = [
-                    'structure' => $structure,
-                    'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
-                    'backgroundImage' => $this->backgroundImageUrl($definition['bgimage'] ?? ''),
-                ];
-                $data['substitutions'] = $certificate->getSubstitutionArray($idUser, $idCourse, 0, $idCertificate);
+                $data += $this->issuedDesign($certificate, $definition, $idCertificate, $idCourse, $idUser);
             }
 
             return [
@@ -158,7 +149,7 @@ class Certificates_API extends API
     }
 
     /**
-     * Stream an already generated certificate PDF.
+     * Stream the original PDF of a certificate issued before the designer (others are drawn by the app from /render).
      * Route: GET /api/certificates/download/{certificateId}/{courseId}
      */
     public function download($params)
@@ -196,13 +187,19 @@ class Certificates_API extends API
             ];
         }
 
-        $substitutions = $certificate->getSubstitutionArray($idUser, $idCourse, 0, $idCertificate);
-        $result = $certificate->send_certificate($idCertificate, $idUser, $idCourse, $substitutions);
-        if ($result === false) {
-            http_response_code(500);
-            return ['success' => false, 'message' => 'The certificate could not be generated.'];
+        // only certificates issued before the designer have a PDF on the server; the rest are drawn by the app from /render
+        $file = Certificate::legacyCertificateFile($idCertificate, $idCourse, $idUser);
+        if ($file === null) {
+            http_response_code(409);
+            return [
+                'success' => false,
+                'message' => 'This certificate has no PDF on the server; draw it from /api/certificates/render.',
+                'data' => ['format' => 'design', 'generated' => true, 'downloadable' => true],
+            ];
         }
 
+        require_once _base_ . '/lib/lib.download.php';
+        sendFile(CERTIFICATE_PATH, $file, 'pdf', Certificate::legacyCertificateSendName($file));
         exit;
     }
 
@@ -321,10 +318,6 @@ class Certificates_API extends API
     private function generationResponse(Certificate $certificate, $idCertificate, $idCourse, $idUser, $message)
     {
         $definition = $certificate->getCertificate($idCertificate);
-        $structure = $definition['cert_structure'] ?? null;
-        if (!is_array($structure) && !is_object($structure)) {
-            $structure = null;
-        }
 
         return [
             'success' => true,
@@ -335,13 +328,37 @@ class Certificates_API extends API
                 'available' => true,
                 'generated' => true,
                 'downloadable' => true,
-                'design' => [
-                    'structure' => $structure,
-                    'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
-                    'backgroundImage' => $this->backgroundImageUrl($definition['bgimage'] ?? ''),
-                ],
-                'substitutions' => $certificate->getSubstitutionArray($idUser, $idCourse, 0, $idCertificate),
+            ] + $this->issuedDesign($certificate, $definition, $idCertificate, $idCourse, $idUser),
+        ];
+    }
+
+    /**
+     * How the app shows an issued certificate. format "design": draw design.structure, the design saved when the certificate
+     * was issued (the current template only for a row issued without one). format "pdf": a certificate issued before the
+     * designer; its original PDF comes from /api/certificates/download and design.structure is null.
+     */
+    private function issuedDesign(Certificate $certificate, $definition, $idCertificate, $idCourse, $idUser)
+    {
+        $isLegacyPdf = Certificate::legacyCertificateFile((int)$idCertificate, (int)$idCourse, (int)$idUser) !== null;
+
+        $row = sql_fetch_assoc(sql_query('SELECT cert_template FROM %lms_certificate_assign'
+            . ' WHERE id_certificate = ' . (int)$idCertificate . ' AND id_course = ' . (int)$idCourse . ' AND id_user = ' . (int)$idUser));
+        $structure = $row ? json_decode((string)($row['cert_template'] ?? ''), true) : null;
+        if (!is_array($structure)) {
+            $structure = $definition['cert_structure'] ?? null;
+            if ($isLegacyPdf || (!is_array($structure) && !is_object($structure))) {
+                $structure = null;
+            }
+        }
+
+        return [
+            'format' => $isLegacyPdf ? 'pdf' : 'design',
+            'design' => [
+                'structure' => $structure,
+                'orientation' => !empty($definition['orientation']) ? (string)$definition['orientation'] : 'P',
+                'backgroundImage' => $this->backgroundImageUrl($definition['bgimage'] ?? ''),
             ],
+            'substitutions' => $certificate->getSubstitutionArray($idUser, $idCourse, 0, $idCertificate),
         ];
     }
 

@@ -325,7 +325,19 @@ echo '</div>';
                     .then(response => response.json())
                     .then(data => {
                         if (!data.success) {
-                            throw new Error(data.message || 'Unable to load certificate data.');
+                            throw new Error(data.message || data.error || 'Unable to load certificate data.');
+                        }
+
+                        // issued before the designer: the saved PDF goes into the download as it is
+                        if (data.legacy_url) {
+                            return fetch(data.legacy_url, { credentials: 'same-origin' })
+                                .then(r => {
+                                    if (!r.ok) {
+                                        throw new Error('The certificate file was not found.');
+                                    }
+                                    return r.blob();
+                                })
+                                .then(blob => resolve({ blob, filename: (data.cert_download_name || 'certificate_' + id_certificate) + '.pdf' }));
                         }
 
                         const templateJson = typeof data.template === 'string'

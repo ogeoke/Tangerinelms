@@ -414,8 +414,8 @@ class CommunicationAlms extends Model implements Accessible
     $lang_code = ($language == false ? Lang::get() : $language);
     $query = "SELECT	t1.id_category, t2.translation, t1.level, t1.iLeft, t1.iRight "
       . " FROM %lms_communication_category AS t1 LEFT JOIN %lms_communication_category_lang AS t2 "
-      . ' ON (t1.id_category = t2.id_category AND t2.lang_code = "' . $lang_code . '" ) '
-      . ' WHERE t1.id_category = "' . (int) $id . '" ORDER BY t2.translation limit 1';
+      . " ON (t1.id_category = t2.id_category AND t2.lang_code = '" . sql_escape_string($lang_code) . "' ) "
+      . ' WHERE t1.id_category = ' . (int) $id . ' ORDER BY t2.translation limit 1';
     $res = sql_query($query);
     if (!$res) {
       return false;
@@ -429,8 +429,8 @@ class CommunicationAlms extends Model implements Accessible
     $lang_code = ($language == false ? Lang::get() : $language);
     $query = "SELECT	t1.id_category, t2.translation, t1.level, t1.iLeft, t1.iRight "
       . " FROM %lms_communication_category AS t1 LEFT JOIN %lms_communication_category_lang AS t2 "
-      . ' ON (t1.id_category = t2.id_category AND t2.lang_code = "' . $lang_code . '" ) '
-      . ' WHERE t1.id_parent = "' . (int) $id_parent . '" ORDER BY t2.translation';
+      . " ON (t1.id_category = t2.id_category AND t2.lang_code = '" . sql_escape_string($lang_code) . "' ) "
+      . ' WHERE t1.id_parent = ' . (int) $id_parent . ' ORDER BY t2.translation';
     $res = sql_query($query);
     if (!$res) {
       return false;

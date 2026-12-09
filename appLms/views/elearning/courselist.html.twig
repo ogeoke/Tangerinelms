@@ -133,7 +133,8 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 							{% if course.canEnter %}
 								<a class="btn btn-primary og-recent__btn" href="{{ courseUrl }}" rel="{{ course.rel }}"><i data-lucide="circle-play" aria-hidden="true"></i> Continue Learning <i data-lucide="arrow-right" aria-hidden="true"></i></a>
 							{% else %}
-								<span class="btn btn-primary og-recent__btn disabled" aria-disabled="true"><i data-lucide="lock" aria-hidden="true"></i> Continue Learning</span>
+								<span class="btn btn-primary og-recent__btn disabled" aria-disabled="true"{% if course.lockReason %} title="{{ course.lockReason }}"{% endif %}><i data-lucide="lock" aria-hidden="true"></i> Continue Learning</span>
+								{% if course.lockReason %}<p class="og-lock-reason">{{ course.lockReason }}</p>{% endif %}
 							{% endif %}
 						</div>
 						</div>
@@ -194,6 +195,7 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 										</span>
 										<span class="og-mtable__name">
 											{% if course.canEnter %}<a href="{{ courseUrl }}" title="{{ course.name }}">{{ course.name }}</a>{% else %}<span title="{{ course.name }}">{{ course.name }}</span>{% endif %}
+											{% if course.og_category %}<span class="og-recent__chip og-mtable__chip">{{ course.og_category }}</span>{% endif %}
 											<small>{{ summary }}</small>
 										</span>
 									</span>
@@ -220,7 +222,7 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 										{% if course.canEnter %}
 											<a class="btn btn-primary btn-sm" href="{{ courseUrl }}" rel="{{ course.rel }}">View Course <i data-lucide="arrow-right" aria-hidden="true"></i></a>
 										{% else %}
-											<span class="btn btn-primary btn-sm disabled" aria-disabled="true"><i data-lucide="lock" aria-hidden="true"></i> View Course</span>
+											<span class="btn btn-primary btn-sm disabled" aria-disabled="true"{% if course.lockReason %} title="{{ course.lockReason }}"{% endif %}><i data-lucide="lock" aria-hidden="true"></i> View Course</span>
 										{% endif %}
 										{# same actions, and same conditions, as the course card's options menu #}
 										{% if (course.userCanUnsubscribe and course.is_enrolled) or course.course_demo %}

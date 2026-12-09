@@ -2857,13 +2857,42 @@ html[data-theme="dark"] .main-header .push-btn:hover {
     cursor: not-allowed;
 }
 
-@media (max-width: 767.98px) {
-    .theme-primary .row > .vh-100 {
-        height: auto !important;
-        min-height: 100vh;
+/* Sign-in screens (home_split / home_card) */
+/* Tablet: the form fills the screen, so keep it at a readable width */
+@media (max-width: 991.98px) {
+    .auth-form-col > * {
+        width: 100%;
+        max-width: 520px !important;
+        margin-left: auto;
+        margin-right: auto;
     }
+}
 
-    .theme-primary .row > .vh-100 .flex-grow-1.justify-content-center,
+/* Footer links (Forgot Password, Create a New Instance, Contact Support…) wrap as whole links */
+div.login__footer {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    column-gap: 1rem;
+}
+
+div.login__footer a {
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    div.login__footer {
+        justify-content: center;
+    }
+}
+
+/* Card: breathing room above and below the card on short screens */
+.bg-login .login-container {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .theme-primary .auth-form-col .flex-grow-1.justify-content-center,
     .theme-primary .card-body .flex-grow-1.justify-content-center {
         height: auto !important;
         min-height: auto !important;

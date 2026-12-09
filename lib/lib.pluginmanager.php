@@ -256,6 +256,12 @@ class PluginManager
 
     private static function include_plugin_file($plugin, $file)
     {
+        // Callers spell the category differently (licmgr / Licmgr). On a case-insensitive filesystem (Windows, macOS)
+        // both paths open the same file, which include_once would load twice: "Cannot declare class". Class names are
+        // case-insensitive, so a class that is already loaded means its file is too.
+        if (class_exists('Plugin\\' . $plugin . '\\' . basename($file, '.php'), false)) {
+            return true;
+        }
         $path = _plugins_ . '/' . $plugin . '/' . $file;
         if (file_exists($path)) {
             include_once $path;

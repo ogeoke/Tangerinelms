@@ -1107,6 +1107,7 @@ class User_API extends API
             return $output;
         }
 
+        $output['profile'] = $this->recommendedCourses($params['idst'], 'profile');
         $output['enrollment'] = $this->recommendedCourses($params['idst'], 'enrollment');
         $output['completed'] = $this->recommendedCourses($params['idst'], 'completed');
 
@@ -1117,97 +1118,31 @@ class User_API extends API
         return $output;
     }
 
+    /** the learner's recommendations from the same engine as the Recommendations page (ElearningLms::recommendCourses) */
     private function recommendedCourses($idst, $basedOn)
     {
         $model = new ElearningLms();
-        $courselimit = 4;
-        $conditions = [];
-
-        if ($basedOn == 'subscribed_users') {
-            $courselimit = 8;
-            $recommended_course_ids = $model->getMostSubscribedCourses($courselimit);
-            $conditions[] = "idCourse IN (" . implode(", ", $recommended_course_ids) . ")";
-        } else {
-            $user_courses = $this->getUserCourses($idst, $basedOn);
-            if (empty($user_courses)) {
-                return [];
-            }
-
-            $selected_course = $user_courses[array_rand($user_courses)];
-            $this->constructConditions($conditions, $selected_course);
+        $found = $basedOn === 'profile'
+            ? $model->recommendByProfile((int) $idst, 4) + ['seed' => null]
+            : $model->recommendCourses((int) $idst, $basedOn, $basedOn === 'subscribed_users' ? 8 : 4);
+        if (!$found['courses']) {
+            return [];
         }
 
-        $allcourselist = $model->getCourseList($conditions, $courselimit);
-        $courselist = $this->filterAndLimitCourses($allcourselist, $courselimit);
+        $courselist = [];
+        foreach ($found['courses'] as $idCourse => $row) {
+            $course = CourseLms::getCourseParsedData($row);
+            $course['img_course'] = Tangerine365\lib\Get::site_url() . substr($course['img_course'], 3);
+            $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
+            $course['reco_reason'] = $row['reco_reason'] ?? '';
+            $courselist[$idCourse] = $course;
+        }
 
         return [
-            'recommend_by_course_name' => $selected_course['name'],
-            'recommend_by_course_id' => $selected_course['idCourse'],
-            'courselist' => $courselist
+            'recommend_by_course_name' => $found['seed']['name'] ?? '',
+            'recommend_by_course_id' => $found['seed']['idCourse'] ?? '',
+            'courselist' => $courselist,
         ];
-    }
-
-    private function getUserCourses($idst, $basedOn)
-    {
-        $model = new ElearningLms();
-        switch ($basedOn) {
-            case 'enrollment':
-                return $model->getNewlyEnrolledCourses($idst);
-            case 'completed':
-                return $model->getCompletedCourses($idst);
-            default:
-                return [];
-        }
-    }
-
-    private function constructConditions(&$conditions, $selected_course)
-    {
-        $keywords = $this->getKeywords($selected_course);
-        $keyword_conditions = $this->getKeywordConditions($keywords);
-        $category_condition = $this->getCategoryCondition($selected_course);
-        $coursetype_condition = $this->getCourseTypeCondition($selected_course);
-
-        $conditions[] = "idCourse != " . $selected_course['idCourse'];
-        $conditions = array_merge($conditions, $keyword_conditions, $category_condition, $coursetype_condition);
-    }
-
-    private function getKeywords($selected_course)
-    {
-        return array_unique(array_merge(
-            tokenizeWords($selected_course['name'], 4),
-            tokenizeWords($selected_course['description'], 4)
-        ));
-    }
-
-    private function getKeywordConditions($keywords)
-    {
-        return array_map(fn($keyword) => "name LIKE '%$keyword%'", $keywords);
-    }
-
-    private function getCategoryCondition($selected_course)
-    {
-        return ["idCategory='" . $selected_course['idCategory'] . "'"];
-    }
-
-    private function getCourseTypeCondition($selected_course)
-    {
-        return ["course_type='" . $selected_course['course_type'] . "'"];
-    }
-
-    private function filterAndLimitCourses($allcourselist, $courselimit)
-    {
-        $courselist = [];
-        $course_ids = [];
-        foreach ($allcourselist as $k => $course_array) {
-            if (!in_array($course_array['idCourse'], $course_ids)) {
-                $course = CourseLms::getCourseParsedData($course_array);
-                $course['img_course'] = Tangerine365\lib\Get::site_url() . substr($course['img_course'], 3);
-                $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
-                $courselist[$k] = $course;
-                $course_ids[] = $course['idCourse'];
-            }
-        }
-        return array_slice($courselist, 0, $courselimit);
     }
 
     /**

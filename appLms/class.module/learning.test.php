@@ -167,7 +167,7 @@ class Learning_Test extends Learning_Object
         if(count($deleteCourseReportIds)) {
             $deleteCourseReportQuery = '
 			DELETE FROM %lms_coursereport
-			WHERE id_report IN ("' . implode(',', $deleteCourseReportIds) . '") ';
+			WHERE id_report IN (' . implode(',', array_map('intval', $deleteCourseReportIds)) . ') ';
 
             if($deleteFinalVote) {
                 $deleteCourseReportQuery .= 'OR (id_course="'.$deleteFinalVote.'" AND source_of="final_vote")';

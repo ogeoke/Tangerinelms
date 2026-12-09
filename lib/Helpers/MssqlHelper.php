@@ -523,27 +523,7 @@
         }
 
         function autoCorrectIsNull($query) {
-            // Define the regular expression pattern
-            $pattern = "/(NOT )?ISNULL\((.*?)\)/";
-
-            // Find all matches of the pattern in the query
-            preg_match_all($pattern, $query, $matches);
-
-            // Loop through each match and replace it with the appropriate equivalent
-            foreach ($matches[0] as $match) {
-                // Extract the column name from the match
-                $columnName = $matches[2][0];
-
-                // Replace NOT ISNULL(columnName) with columnName IS NOT NULL
-                $replacement = "$columnName IS NOT NULL";
-                $query = str_replace($match, $replacement, $query);
-
-                // Replace ISNULL(columnName) with columnName IS NULL
-                $replacement = "$columnName IS NULL";
-                $query = str_replace($match, $replacement, $query);
-            }
-
-            return $query;
+            return \Tangerine365\db\drivers\Mssql::autoCorrectIsNull($query);
         }
 
 

@@ -82,18 +82,18 @@
         }
 
         // the face of the assistant (Tari): a few poses, one picture each; the pose follows what is happening (see setPose)
-        var tigaUrl = root.dataset.tigaUrl || '';
+        var tariUrl = root.dataset.tariUrl || '';
         var persona = root.querySelector('.ka-widget__persona img');
         var poseTimer = 0;
-        if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
+        if (tariUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tariUrl + 'face-' + name + '.webp'; });
         function helloHtml() {
-            return tigaUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(tigaUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
+            return tariUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(tariUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
         }
         // hello (panel just opened), listening (the learner is typing), thinking (the answer is being made), explaining (the answer), smiling (rest)
         function setPose(name, backTo, delay) {
-            if (!persona || !tigaUrl) return;
+            if (!persona || !tariUrl) return;
             window.clearTimeout(poseTimer);
-            persona.src = tigaUrl + 'face-' + name + '.webp';
+            persona.src = tariUrl + 'face-' + name + '.webp';
             persona.parentNode.setAttribute('data-pose', name);
             if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 2600);
         }
@@ -195,7 +195,7 @@
             if (messageId) article.dataset.messageId = String(messageId);
             if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
             if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Tari') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong><span>Sources</span>' + (tigaUrl ? '<img src="' + escapeHtml(tigaUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true" loading="lazy">' : '') + '</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
+            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Tari') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong><span>Sources</span>' + (tariUrl ? '<img src="' + escapeHtml(tariUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true" loading="lazy">' : '') + '</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
             messages.appendChild(article);
             renderLucide(article);
             messages.scrollTop = messages.scrollHeight;

@@ -704,7 +704,7 @@
     }
 }
 
-/* the face of the assistant (Tiga): round picture on the button and in the header, a greeting in the empty chat, a pointing hand by the sources */
+/* the face of the assistant (Tari): round picture on the button and in the header, a greeting in the empty chat, a pointing hand by the sources */
 .ka-widget__trigger--face { overflow: hidden; padding: 0; background: #fff; border: 3px solid var(--color-primary) }
 /* milk-coloured background and a thin outline in the client colour (the new-UI theme paints the button solid, so it is overridden here) */
 .ka-widget .ka-widget__trigger--face,
@@ -721,7 +721,7 @@ body.og-ui .ka-widget .ka-widget__trigger--face:hover { background: #fdf8ef; bor
     .ka-widget__persona img { transition: opacity .15s ease }
 }
 
-/* the new-UI theme draws its own robot icon in front of the title; with Tiga's face there it would be a second picture */
+/* the new-UI theme draws its own robot icon in front of the title; with Tari's face there it would be a second picture */
 body.og-ui .ka-widget__identity:has(.ka-widget__persona) { padding-left: 0 }
 body.og-ui .ka-widget__identity:has(.ka-widget__persona)::before,
 body.og-ui .ka-widget__identity:has(.ka-widget__persona)::after { display: none }

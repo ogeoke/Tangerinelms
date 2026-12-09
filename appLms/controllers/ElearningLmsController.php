@@ -307,7 +307,10 @@ class ElearningLmsController extends LmsController
         $activity = OneGovLearner::activityPerCourse($idUser, array_column($courselist, 'idCourse'));
         $courseAlms = new CourseAlms();
         $subscribe = new CourseSubscribe_Manager();
+        // the category chip, as on the Recently Viewed cards
+        $categories = OneGovLearner::categoryNames(array_column($courselist, 'idCategory'));
         foreach ($courselist as &$course) {
+            $course['og_category'] = $categories[(int) ($course['idCategory'] ?? 0)] ?? '';
             // ponytail: progress is a few queries per course, as in Recently Viewed; batch it if lists grow past ~100 courses
             $stats = $courseAlms->getCourseCompletedPercentage($course['idCourse'], $idUser);
             $course['og_progress'] = isset($stats['complete_percentage']) ? (float) $stats['complete_percentage'] : null;

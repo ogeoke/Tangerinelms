@@ -5,6 +5,7 @@
             {% if course.img_course %}
                 <img class="course-card__cover-img course-box__cover-img" src="{{ course.img_course }}" alt="{{ course.name }}" loading="lazy" />
             {% endif %}
+            {% if course.og_category %}<span class="og-recent__chip course-card__category">{{ course.og_category }}</span>{% endif %}
         </div>
     {% endblock %}
 

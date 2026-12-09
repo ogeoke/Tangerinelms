@@ -195,6 +195,7 @@ $(document).on('click', '.show-all-dates-popup', function (e) {
 										</span>
 										<span class="og-mtable__name">
 											{% if course.canEnter %}<a href="{{ courseUrl }}" title="{{ course.name }}">{{ course.name }}</a>{% else %}<span title="{{ course.name }}">{{ course.name }}</span>{% endif %}
+											{% if course.og_category %}<span class="og-recent__chip og-mtable__chip">{{ course.og_category }}</span>{% endif %}
 											<small>{{ summary }}</small>
 										</span>
 									</span>

@@ -81,11 +81,28 @@
             return element.innerHTML;
         }
 
+        // the face of the assistant (Tari): a few poses, one picture each; the pose follows what is happening (see setPose)
+        var tariUrl = root.dataset.tariUrl || '';
+        var persona = root.querySelector('.ka-widget__persona img');
+        var poseTimer = 0;
+        if (tariUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tariUrl + 'face-' + name + '.webp'; });
+        function helloHtml() {
+            return tariUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(tariUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
+        }
+        // hello (panel just opened), listening (the learner is typing), thinking (the answer is being made), explaining (the answer), smiling (rest)
+        function setPose(name, backTo, delay) {
+            if (!persona || !tariUrl) return;
+            window.clearTimeout(poseTimer);
+            persona.src = tariUrl + 'face-' + name + '.webp';
+            persona.parentNode.setAttribute('data-pose', name);
+            if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 2600);
+        }
+
         function emptyHtml() {
             var shortcuts = cachedSuggestions.length ? '<span class="ka-widget__try">Try asking:</span>' + cachedSuggestions.map(function (suggestion) {
                 return '<button type="button" class="ka-starter ka-widget__suggestion" data-question="' + escapeHtml(suggestion.question) + '">' + escapeHtml(suggestion.question) + '</button>';
             }).join('') : '';
-            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i data-lucide="messages"></i></span><strong>How can I help you today?</strong><p>Ask about information in the Knowledge Repository.</p>' + shortcuts + '</div>';
+            return '<div class="ka-widget__empty">' + helloHtml() + '<strong>Hi, I am Tari. How can I help you today?</strong><p>Ask about information in the Knowledge Repository.</p>' + shortcuts + '</div>';
         }
 
         async function refreshSuggestions() {
@@ -178,7 +195,7 @@
             if (messageId) article.dataset.messageId = String(messageId);
             if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
             if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>Sources</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
+            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Tari') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong><span>Sources</span>' + (tariUrl ? '<img src="' + escapeHtml(tariUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true" loading="lazy">' : '') + '</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
             messages.appendChild(article);
             renderLucide(article);
             messages.scrollTop = messages.scrollHeight;
@@ -328,6 +345,7 @@
             trigger.setAttribute('aria-expanded', 'true');
             trigger.setAttribute('aria-label', 'Close Knowledge Assistant');
             document.body.classList.add('ka-widget-open');
+            setPose('hello', 'smiling');
             loadConversation().then(function () {
                 input.focus();
             });
@@ -430,6 +448,7 @@
                 feedbackData.append('message_id', message.dataset.messageId);
                 feedbackData.append('rating', feedback.dataset.rating);
                 feedback.disabled = true;
+                if (feedback.dataset.rating === '1') setPose('thumbsup', 'smiling');
                 try {
                     var feedbackResponse = await fetch(root.dataset.feedbackUrl, {
                         method: 'POST',
@@ -481,11 +500,14 @@
             var userArticle = appendMessage('user', question, [], null, localTimestamp());
             input.value = '';
             send.disabled = true;
+            setPose('thinking');
             status.textContent = 'Searching Knowledge Repository…';
             var data = new FormData();
             data.append('authentic_request', root.dataset.authenticRequest);
             data.append('question', question);
             if (conversationId) data.append('conversation_id', String(conversationId));
+            var answered = false;
+            var failed = false;
             try {
                 var response = await fetch(root.dataset.askUrl, {
                     method: 'POST',
@@ -498,15 +520,22 @@
                 setConversation(json.data.conversation_id);
                 renderedConversationId = conversationId;
                 appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
+                answered = true;
                 loadConversationList(true);
             } catch (error) {
+                failed = true;
                 appendMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
             } finally {
+                // a thank-you makes her laugh; an answer is explained for a moment before she goes back to smiling
+                if (failed) setPose('sad', 'smiling', 6000); else if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(question) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
                 status.textContent = '';
                 send.disabled = false;
                 input.focus();
             }
         });
+
+        input.addEventListener('input', function () { if (!send.disabled) setPose(input.value.trim() ? 'listening' : 'smiling'); });
+        input.addEventListener('blur', function () { if (!send.disabled) setPose('smiling'); });
 
         input.addEventListener('keydown', function (event) {
             if (event.key === 'Enter' && event.shiftKey) return;

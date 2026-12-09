@@ -1195,6 +1195,40 @@ class Certificate
         return (bool) $saved;
     }
 
+    /**
+     * For the admin certificate lists, a template still in the old HTML format (not yet redone in the designer): a preview PDF
+     * with its [tags] left in, to see what data goes where when it is rebuilt in the designer, and its background image to
+     * reuse there. '' for a designer template (it has its own preview) or an empty one.
+     */
+    public static function oldTemplateActions(int $id_certificate): string
+    {
+        // LIKE rather than reading the template: a designer one can hold images and be large
+        $row = sql_fetch_row(sql_query('SELECT bgimage FROM %lms_certificate WHERE id_certificate = ' . $id_certificate
+            . " AND cert_structure LIKE '_%' AND cert_structure NOT LIKE '{%'"));
+        if (!$row) {
+            return '';
+        }
+        $url = 'index.php?modname=certificate&amp;id_certificate=' . $id_certificate . '&amp;of_platform=lms&amp;op=';
+        $html = '<a href="' . $url . 'preview" target="_blank" rel="noopener" class="me-2"'
+            . ' title="Preview the old certificate: its [tags] show what data to use in the certificate designer">'
+            . '<i data-lucide="file-search" aria-hidden="true"></i><span class="visually-hidden">Preview old certificate</span></a>';
+        if (self::backgroundImageFile($id_certificate) !== null) {
+            $html .= '<a href="' . $url . 'download_background" title="Download the background image to reuse in the certificate designer">'
+                . '<i data-lucide="image-down" aria-hidden="true"></i><span class="visually-hidden">Download background image</span></a>';
+        }
+
+        return $html;
+    }
+
+    /** The background image file of an old HTML template (files/appLms/certificate/), or null when it has none on disk */
+    public static function backgroundImageFile(int $id_certificate): ?string
+    {
+        list($bgimage) = sql_fetch_row(sql_query('SELECT bgimage FROM %lms_certificate WHERE id_certificate = ' . $id_certificate)) ?: [''];
+        $file = basename(trim((string) $bgimage));
+
+        return $file !== '' && is_file(_files_ . CERTIFICATE_PATH . $file) ? $file : null;
+    }
+
     private static function assignTable(int $id_association): string
     {
         if ($id_association > 0) {

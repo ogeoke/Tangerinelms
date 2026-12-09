@@ -1396,6 +1396,11 @@ function send_certificate()
 
     $certificate = new Certificate();
 
+    // only certificates issued before the designer are a file on the server; the rest are drawn in the browser from the course's certificate list
+    if (Certificate::legacyCertificateFile((int)$id_certificate, (int)$id_course, (int)$id_user) === null) {
+        Util::jump_to('index.php?r=alms/course/list_certificate&id_certificate=' . (int)$id_certificate . '&id_course=' . (int)$id_course . '&of_platform=lms', '', 'lms');
+    }
+
     $report_info = [];
     $report_info = $certificate->getInfoForCourseCertificate($id_course, $id_certificate, $id_user);
     $info_report = current($report_info);

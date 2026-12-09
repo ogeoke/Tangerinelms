@@ -260,7 +260,14 @@ function download_certificate(id_user, id_course, id_certificate, type, id_assoc
         .then(response => response.json())
         .then(data => {
             if (!data.success) {
-                throw new Error(data.message || 'Unable to load certificate data.');
+                throw new Error(data.message || data.error || 'Unable to load certificate data.');
+            }
+
+            // issued before the designer: the saved PDF, as the learner received it (there is no PNG of it)
+            if (data.legacy_url) {
+                Swal.close();
+                window.location.href = data.legacy_url;
+                return;
             }
 
             const templateJson = typeof data.template === 'string' ? JSON.parse(data.template) : data.template;

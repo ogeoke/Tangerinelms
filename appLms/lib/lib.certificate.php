@@ -1117,6 +1117,101 @@ class Certificate
         ]);
     }
 
+    /**
+     * The PDF an issued certificate was saved as before the certificate designer (files/appLms/certificate/), or null when the
+     * certificate has a design snapshot instead, was not issued, or its file is no longer on disk.
+     *
+     * Every download asks this first. A PDF certificate whose template has since been redesigned in the designer is moved to the
+     * new design here, once (see upgradeToDesign), so it answers null and is downloaded as the new version from then on.
+     */
+    public static function legacyCertificateFile(int $id_certificate, int $id_course, int $id_user, int $id_association = 0): ?string
+    {
+        $where = $id_association > 0
+            ? ' WHERE idUser = ' . $id_user . ' AND idCertificate = ' . $id_certificate . ' AND idAssociation = ' . $id_association
+            : ' WHERE id_certificate = ' . $id_certificate . ' AND id_course = ' . $id_course . ' AND id_user = ' . $id_user;
+        $row = sql_fetch_assoc(sql_query('SELECT cert_file, cert_template, on_date FROM ' . self::assignTable($id_association) . $where));
+        if (!$row || trim((string) ($row['cert_template'] ?? '')) !== '') {
+            return null;
+        }
+        $file = basename(trim((string) ($row['cert_file'] ?? '')));
+        if ($file === '') {
+            return null;
+        }
+        if (self::upgradeToDesign($id_certificate, $id_course, $id_user, $id_association, (string) ($row['on_date'] ?? ''), $where)) {
+            return null;
+        }
+
+        return is_file(_files_ . CERTIFICATE_PATH . $file) ? $file : null;
+    }
+
+    /**
+     * Give a PDF certificate the design of its template when that template is now a designer one: the learner's details go into
+     * it as they are today, but [today] and [year] are the date it was first issued, and that issue date and the PDF stay as they
+     * were. Saved as the certificate's design, so later downloads all show the same certificate. False when the template is
+     * still an old HTML one (the PDF stays the certificate).
+     */
+    private static function upgradeToDesign(int $id_certificate, int $id_course, int $id_user, int $id_association, string $on_date, string $where): bool
+    {
+        list($structure) = sql_fetch_row(sql_query('SELECT cert_structure FROM %lms_certificate WHERE id_certificate = ' . $id_certificate)) ?: [''];
+        $design = json_decode((string) $structure, true);
+        if (!is_array($design) || !isset($design['objects'])) {
+            return false;
+        }
+
+        $certificate = new Certificate();
+        $subs = $id_association > 0
+            ? $certificate->getSubstitutionArray($id_user, 0, $id_association)
+            : $certificate->getSubstitutionArray($id_user, $id_course, 0, $id_certificate);
+        $issued = strtotime($on_date) ?: time();
+        $subs['[today]'] = Format::date(date('Y-m-d H:i:s', $issued), 'date');
+        $subs['[year]'] = date('Y', $issued);
+        // the template is JSON, so each value is written as JSON string content (a quote or a line break would break it otherwise)
+        foreach ($subs as &$value) {
+            $value = substr(json_encode((string) $value, JSON_UNESCAPED_UNICODE), 1, -1);
+        }
+        unset($value);
+
+        $template = $certificate->injectQrCodeBase64IntoTemplate(fillSiteBaseUrlTag(str_replace(array_keys($subs), $subs, (string) $structure)));
+        if (!is_array(json_decode($template, true))) {
+            return false;
+        }
+
+        // only while it has no design yet, so two downloads at once cannot save two different ones
+        $saved = sql_query('UPDATE ' . self::assignTable($id_association)
+            . " SET cert_template = '" . sql_escape_string(normalize_utf8($template)) . "'"
+            . $where . " AND (cert_template IS NULL OR cert_template = '')");
+        if ($saved) {
+            \Tangerine365\lib\Audit\AuditLog::record('Certificate Upgrade', [
+                'summary' => 'PDF certificate moved to the redesigned template',
+                'event_type' => 'certificate.upgraded',
+                'category' => 'certificate',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user($id_user)],
+                'related_label' => 'User',
+                'context' => array_filter(['Course ID' => $id_association > 0 ? 0 : $id_course, 'Association ID' => $id_association]),
+            ]);
+        }
+
+        return (bool) $saved;
+    }
+
+    private static function assignTable(int $id_association): string
+    {
+        if ($id_association > 0) {
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/' . _folder_lib_ . '/lib.aggregated_certificate.php');
+
+            return (new AggregatedCertificate())->table_assign_agg_cert;
+        }
+
+        return $GLOBALS['prefix_lms'] . '_certificate_assign';
+    }
+
+    /** The name a learner gets for a saved certificate PDF: its file name without the {course}_{certificate}_{user}_{time}_ prefix */
+    public static function legacyCertificateSendName(string $file): string
+    {
+        return implode('_', array_slice(explode('_', $file), 4)) ?: $file;
+    }
+
     public function generate_certificate($id_certificate, $id_user, $id_course, $array_substituton = false, $from_multi = false, $id_association = 0)
     {
         $isAggregatedCert = Tangerine365\lib\Get::req('aggCert', DOTY_INT, 0);
@@ -1126,11 +1221,11 @@ class Certificate
         }
 
         $query_certificate = !$isAggregatedCert ?
-            'SELECT cert_template FROM ' . $GLOBALS['prefix_lms'] . "_certificate_assign
+            'SELECT cert_template, cert_file FROM ' . $GLOBALS['prefix_lms'] . "_certificate_assign
         WHERE id_certificate = '" . $id_certificate . "'
         AND id_course = '" . $id_course . "'
         AND id_user = '" . $id_user . "' " :
-            'SELECT cert_template FROM ' . $aggCertLib->table_assign_agg_cert . '
+            'SELECT cert_template, cert_file FROM ' . $aggCertLib->table_assign_agg_cert . '
         WHERE idUser = ' . $id_user . '
         AND idCertificate = ' . $id_certificate . '
         AND idAssociation = ' . $id_association;
@@ -1141,7 +1236,9 @@ class Certificate
             $row = sql_fetch_assoc($result);
             $cert_template = $row['cert_template'];
 
-            if ($cert_template) {
+            // already issued: a design snapshot, or the PDF saved before the designer. Regenerating would rebuild it from today's
+            // template and data and reset its issue date, so the learner would lose the certificate they were given.
+            if ($cert_template || trim((string) ($row['cert_file'] ?? '')) !== '') {
                 return true;
             }
         }

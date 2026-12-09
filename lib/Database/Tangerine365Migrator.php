@@ -79,20 +79,7 @@ class Tangerine365Migrator
         }
 
         try {
-            if(getDatabaseDriver() === 'mssql'){
-                $driver = 'pdo_sqlsrv';
-            }
-            elseif(getDatabaseDriver() === 'mysqli'){
-                $driver = 'mysqli';
-            }
-            $this->connection = DriverManager::getConnection([
-                'user' => $cfg['db_user'],
-                'password' => $cfg['db_pass'],
-                'dbname' => $cfg['db_name'],
-                'host' => $cfg['db_host'],
-                'driver' => $driver,
-                // 'driver' => 'pdo_sqlsrv',
-            ]);
+            $this->connection = DriverManager::getConnection(self::connectionParams($cfg));
             $this->dependencyFactory = DependencyFactory::fromConnection(
                 $this->configFile,
                 new ExistingConnection($this->connection)
@@ -106,6 +93,21 @@ class Tangerine365Migrator
         self::renameLegacyVersions($this->connection, $this->getMigrationTableSettings());
         $this->syncMetadata();
 
+    }
+
+    /**
+     * The Doctrine connection for the database in config.php: SQL Server (pdo_sqlsrv) or MySQL (mysqli), from db_type.
+     * Shared by the browser upgrade and the command line (migrations-db.php, cli-config.php).
+     */
+    public static function connectionParams(array $cfg): array
+    {
+        return [
+            'driver' => ($cfg['db_type'] ?? '') === 'mssql' ? 'pdo_sqlsrv' : 'mysqli',
+            'user' => $cfg['db_user'],
+            'password' => $cfg['db_pass'],
+            'dbname' => $cfg['db_name'],
+            'host' => $cfg['db_host'],
+        ];
     }
 
     /**

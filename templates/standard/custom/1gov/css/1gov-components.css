@@ -63,6 +63,15 @@ body.og-ui :is(.btn-primary, .btn-theme, .btn-success, .btn-info):active {
   border-color: var(--og-primary-hover);
 }
 
+/* Disabled / locked = muted, like .forma-button--disabled. Override of color_theme.css
+   `.theme-primary .btn-primary.disabled, …:disabled { background-color: #3385ff; opacity: 0.5 }` (light blue). */
+body.og-ui :is(.btn-primary, .btn-theme, .btn-success, .btn-info):is(:disabled, .disabled) {
+  color: var(--og-muted-foreground);
+  background-color: var(--og-muted);
+  border-color: transparent;
+  opacity: 1;
+}
+
 /* Hover / focus / pressed = the darker primary, never the template's blue.
    Override of shared !important rules: modern/assets/css/color_theme.css (imported by style.css)
    `.theme-primary .btn-primary:hover, …:active, …:focus, .btn-primary.active { background-color: #003e99 !important; border-color: #003e99 !important }`

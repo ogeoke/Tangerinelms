@@ -70,7 +70,7 @@ class AdviceService extends BaseService implements Accessible
             foreach ($del_reader as $idst) {
                 $query_delete = '
                     DELETE FROM %lms_adviceuser
-                    WHERE idUser="' . $idst . '" AND idAdvice="' . $resourceId . '";';
+                    WHERE idUser=' . (int) $idst . ' AND idAdvice=' . (int) $resourceId . ';';
                     $res = sql_query($query_delete);
             }
 
@@ -87,7 +87,7 @@ class AdviceService extends BaseService implements Accessible
             $query_advice = '
                 SELECT title, description, important
                 FROM %lms_advice
-                WHERE idAdvice="' . (int) $idAdvice . '"';
+                WHERE idAdvice=' . (int) $idAdvice;
             list($title, $description, $impo) = sql_fetch_row(sql_query($query_advice));
 
             $msg_composer = new \EventMessageComposer();

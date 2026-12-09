@@ -470,7 +470,22 @@ class PluginmanagerAdm extends Model
                     fclose($handle);
                     // This two regexp works fine; don't edit them! :)
                     $content = preg_replace('/--(.*)[^$]/', '', $content);
-                    $sql_arr = preg_split("/;([\s]*)[\n\r]/", $content);
+                    $sql_arr = [];
+                    $block = '';
+                    $mssql = isMssql();
+                    foreach (preg_split("/;([\s]*)[\n\r]/", $content) as $part) {
+                        // a T-SQL BEGIN ... END block (IF NOT EXISTS ... BEGIN INSERT ...; END) is one statement: keep its inner
+                        // statements together until the block closes. CASE ... END also ends with END, so it is counted too;
+                        // words inside quoted strings are not.
+                        $block .= ($block === '' ? '' : ";\n") . $part;
+                        $code = preg_replace("/'(?:[^']|'')*'/", "''", $block);
+                        $depth = $mssql ? preg_match_all('/\b(BEGIN|CASE)\b(?!\s+TRAN)/i', $code) - preg_match_all('/\bEND\b/i', $code) : 0;
+                        if ($depth <= 0) {
+                            $sql_arr[] = $block;
+                            $block = '';
+                        }
+                    }
+                    $sql_arr[] = $block;
                     foreach ($sql_arr as $sql) {
                         $qtxt = trim($sql);
                         if (!empty($qtxt)) {

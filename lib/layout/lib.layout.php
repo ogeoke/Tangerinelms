@@ -440,6 +440,7 @@ class Layout
             $layoutFile = $layout . '_' . $clientName;
         }
 
+        ob_start();
         if (file_exists($custmoLayoutPath . $layoutFile . '.html.twig') || file_exists($custmoLayoutPath . $layoutFile . '.php')) {
             if (file_exists($custmoLayoutPath . $layoutFile . '.html.twig')) {
                 $dataforview = array_merge($dataForView, self::PrepareInclude($layout));
@@ -456,6 +457,49 @@ class Layout
                 include $layoutPath . $layout . '.php';
             }
         }
+        echo self::versionAssets(ob_get_clean());
+    }
+
+    /**
+     * Points every local script and stylesheet of the page at its file's modification time (?v=<mtime>, replacing
+     * any v= already there), so browsers fetch a file again as soon as it changes instead of a cached old copy.
+     */
+    public static function versionAssets(string $html): string
+    {
+        static $mtimes = [];
+        $base = realpath(_base_);
+        $script = $_SERVER['SCRIPT_FILENAME'] ?? '';
+        $scriptDir = dirname($script);
+        // the URL path of the application root, e.g. /lms for /var/www/html/lms
+        $rootUrl = str_starts_with($script, $base) ? substr($_SERVER['SCRIPT_NAME'] ?? '', 0, -strlen(substr($script, strlen($base)))) : '';
+
+        return preg_replace_callback('/\b(src|href)=(["\'])([^"\'?#\s]+\.(?:js|css))(\?[^"\'#]*)?\2/i', function ($m) use (&$mtimes, $base, $scriptDir, $rootUrl) {
+            $url = parse_url($m[3]);
+            if ($url === false || (isset($url['host']) && $url['host'] !== ($_SERVER['HTTP_HOST'] ?? '') && $url['host'] . ':' . ($url['port'] ?? '') !== ($_SERVER['HTTP_HOST'] ?? ''))) {
+                return $m[0];
+            }
+            $path = $url['path'] ?? '';
+            if ($path === '') {
+                return $m[0];
+            }
+            $file = $path[0] === '/'
+                ? ($rootUrl !== '' && !str_starts_with($path, $rootUrl . '/') ? null : $base . substr($path, strlen($rootUrl)))
+                : $scriptDir . '/' . $path;
+            if ($file === null) {
+                return $m[0];
+            }
+            if (!array_key_exists($file, $mtimes)) {
+                $real = realpath($file);
+                $mtimes[$file] = ($real && str_starts_with($real, $base) && is_file($real)) ? filemtime($real) : null;
+            }
+            if (!$mtimes[$file]) {
+                return $m[0];
+            }
+            $query = preg_replace('/(^|&amp;|&)v=[^&]*/', '', ltrim($m[4] ?? '', '?'));
+            $query = trim(preg_replace('/^(&amp;|&)/', '', $query));
+
+            return $m[1] . '=' . $m[2] . $m[3] . '?' . ($query !== '' ? $query . '&amp;' : '') . 'v=' . $mtimes[$file] . $m[2];
+        }, $html);
     }
 
     public static function PrepareInclude($whichLayout)
@@ -696,7 +740,9 @@ class Layout
 
             $stats = [];
             if (SessionManager::getInstance()->getSession()->has('is_ghost') || SessionManager::getInstance()->getSession()->get('is_ghost') !== true) {
-                if (\Tangerine365\lib\Tangerine365::course()->getValue('show_time') == 1) {
+                // the course descriptor is not loaded when the session's course changed in another tab
+                $courseDescriptor = \Tangerine365\lib\Tangerine365::course();
+                if ($courseDescriptor && $courseDescriptor->getValue('show_time') == 1) {
                     $tot_time_sec = TrackUser::getUserPreviousSessionCourseTime(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $sessionIdCourse);
                     $partial_time_sec = TrackUser::getUserCurrentSessionCourseTime($sessionIdCourse);
                     $tot_time_sec += $partial_time_sec;
@@ -793,6 +839,9 @@ class Layout
                 'user_status' => useNewUi() ? self::courseUserStatus((int) $sessionIdCourse) : null,
             ];
         }
+
+        // no course in the session (or an anonymous user): no course menu
+        return [];
     }
 
     /** ['code' => courseuser.status, 'label' => its translated name], or null when not enrolled. */

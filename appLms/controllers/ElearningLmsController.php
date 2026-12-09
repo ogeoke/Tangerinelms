@@ -88,6 +88,11 @@ class ElearningLmsController extends LmsController
 
     public function showTask()
     {
+        // My Courses is outside every course: leave the one still in the session (opened directly, from a breadcrumb or
+        // the back button rather than the menu's sop=unregistercourse), or the layout draws that course's header here
+        logOutOfCourse();
+        unset($GLOBALS['course_descriptor']);
+
         $model = new ElearningLms();
 
         // update behavior for on_usercourse_empty: applies only after login

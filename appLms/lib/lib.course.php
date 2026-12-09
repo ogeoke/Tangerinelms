@@ -941,6 +941,56 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
      *               'course_date', 'course_valid_time', 'user_status', 'course_status'
      *               on key 'expiring_in' => report the day remaining before the course expire
      */
+    /**
+     * The learner-facing sentence for a canEnterCourse() refusal, so a locked course says why it is locked.
+     *
+     * @param array $entry  canEnterCourse()'s answer
+     * @param array $course the course row it was given (date_begin / date_end name the dates)
+     */
+    public static function lockReasonText(array $entry, array $course): string
+    {
+        $date = static function ($value) {
+            $time = strtotime((string) $value);
+
+            return $time > 0 ? date('d M Y', $time) : '';
+        };
+        $reason = (string) ($entry['reason'] ?? '');
+        switch (strtok($reason, ' ')) {
+            case 'waiting':
+                return 'Your enrolment is awaiting approval.';
+            case 'course_status':
+                $status = (int) trim(substr($reason, strlen('course_status -')));
+                if ($status === CST_PREPARATION) {
+                    return 'This course is still being prepared.';
+                }
+
+                return $status === CST_CANCELLED ? 'This course has been cancelled.' : 'This course has ended.';
+            case 'time_elapsed':
+            case 'course_valid_time':
+                return 'Your access period for this course has ended.';
+            case 'subscription_not_started':
+                return 'Your access to this course has not started yet.';
+            case 'subscription_expired':
+                return 'Your access to this course has expired.';
+            case 'prerequisites':
+                return 'Complete the required courses first.';
+            case 'course_date':
+                $begin = $date($course['date_begin'] ?? '');
+                if ($begin !== '' && strtotime((string) $course['date_begin']) > time()) {
+                    return 'This course opens on ' . $begin . '.';
+                }
+                $end = $date($course['date_end'] ?? '');
+
+                return $end !== '' ? 'This course closed on ' . $end . '.' : 'This course is not open at the moment.';
+            case 'user_status':
+                return 'Your course status does not allow access.';
+            case 'course_sub_start_date':
+                return 'Enrolment for this course has not opened yet.';
+            default:
+                return 'This course is not available at the moment.';
+        }
+    }
+
     public static function canEnterCourse($course, $id_path = 0)
     {
         $now = time();

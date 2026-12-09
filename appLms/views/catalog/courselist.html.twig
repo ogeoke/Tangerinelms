@@ -252,7 +252,7 @@
                       {% include 'catalog/partials/elearning-button.html.twig' with { 'course': course, 'endpoint' : data.endpoint } %}
                     {% endif %}
                   {% else %}
-                    <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
+                    <a class="forma-button course-card__btn{% if not course.canEnter %} forma-button--disabled{% endif %}" title="{{ not course.canEnter and course.lockReason ? course.lockReason : course.name }}" href="{% if course.canEnter %}index.php?modname=course&amp;op=aula&amp;idCourse={{ course.idCourse }}{% else %}javascript:void(0);{% endif %}" rel="{{ course.rel }}">
                       <span class="forma-button__label">{% if not course.canEnter %}<i data-lucide="lock"></i> {% endif %}View course{% if course.canEnter %} <i data-lucide="arrow-right"></i>{% endif %}</span>
                     </a>
                   {% endif %}

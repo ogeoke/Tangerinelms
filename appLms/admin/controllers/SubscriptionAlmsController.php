@@ -3527,7 +3527,7 @@ class SubscriptionAlmsController extends AlmsController
           $query = 'SELECT date_complete FROM %lms_courseuser '
             . ' WHERE idCourse=' . (int)$id_course . ' AND idUser=' . (int)$id_user . ' AND edition_id=' . (int)$id_edition;
           list($date_begin) = sql_fetch_row(sql_query($query));
-          $query = 'UPDATE %lms_courseuser SET date_complete = "' . $_new_date . '" '
+          $query = "UPDATE %lms_courseuser SET date_complete = '" . sql_escape_string($_new_date) . "' "
             . " WHERE idCourse=" . (int)$id_course . " AND idUser=" . (int)$id_user . " AND edition_id=" . (int)$id_edition;
           $res = sql_query($query);
           $this->auditInlineDateChange($res, 0, $id_course, $id_user, 'Completion Date', 'enrollment.completion_date_changed', 'date_complete', 'Completion Date', $old_value, $_new_date);

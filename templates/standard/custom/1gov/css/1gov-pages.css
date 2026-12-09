@@ -1587,12 +1587,28 @@ body.og-ui .kr-user-search #kr_user_search {
   flex: 1 1 auto;
   height: 2.5rem;
   min-height: 2.5rem;
-  padding: 0 0.25rem;
+  padding: 0 2.25rem 0 0.25rem;
   border: 0;
   border-radius: 0;
   box-shadow: none;
   background: transparent;
   font-size: var(--og-text-base);
+}
+
+/* Form::getSearchBox wraps the input in .filterBar__searchInput, which 1gov styles as a box.
+ * Make that wrapper and its input bare, so the .kr-user-search control is the only frame. */
+body.og-ui .kr-user-search .filterBar__searchInput {
+  flex: 1 1 auto;
+  height: 2.5rem;
+}
+
+body.og-ui .kr-user-search .filterBar__searchInput input.form-control {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+body.og-ui .kr-user-search .filterBar__searchInput .input-group-btn {
+  height: 2.5rem;
 }
 
 body.og-ui .kr-user-search #kr_user_search:focus {

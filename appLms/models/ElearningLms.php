@@ -346,59 +346,99 @@ class ElearningLms extends Model
         ];
     }
 
-    public function getCourseList($conditions=[], $limit= ''): array
+    /**
+     * Courses the learner can see in the catalogue and enrol on themselves, now: the catalogue's rules
+     * (CatalogLms::getCatalogCourseConditions and getCatalogCoursePage) plus the ones its enrol button checks
+     * (catalog/partials/elearning-button, classroom-button):
+     * - available (not in preparation, concluded or cancelled), not an assessment, not hidden from everyone
+     *   (show_rules 3), not in a hidden category, of this tenant, in the learner's catalogues when they have any
+     * - open for self-enrolment: always, or within the enrolment window
+     * - free enrolment or enrolment with approval (subscribe_method 1 / 2): not admin-only (0)
+     * - free: not sold through the cart
+     * - not over: no end date, or one that has not passed
+     * - a seat left, or overbooking (waiting list) allowed
+     * - classroom courses: an edition (date) open for enrolment
+     */
+    public function getCourseList($conditions=[], $limit= '', $idUser = null): array
     {
         $db = \Tangerine365\db\DbConn::getInstance();
-        $top = !empty($limit) ? " TOP $limit " : "";
+        $today = date('Y-m-d');
 
-        require_once _lms_ . '/lib/lib.catalogue.php';
-        $cat_man = new Catalogue_Manager();
-
-        //filter by user catalogue if user is assigned to a catalogue
-        $user_catalog_query = "";
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
-        if(!empty($user_catalogue)){
-            $usr_catCourse= [];
-            foreach($user_catalogue as $catalog_id){
-                $catalogueCourse = $cat_man->getCatalogueCourse($catalog_id);
-                $usr_catCourse = &$catalogueCourse;
-            }
-            if(!empty($usr_catCourse)){
-                $user_catalog_query = " AND idCourse IN (" . implode(", ", $usr_catCourse) . ") ";
-            }
+        $whereParts = array_filter($conditions);
+        $catalogueCourses = $this->userCatalogueCourseIds($idUser);
+        if ($catalogueCourses !== null) {
+            $whereParts[] = $catalogueCourses ? "idCourse IN (" . implode(", ", $catalogueCourses) . ")" : "1 = 0";
+        } elseif (isCloudInstance() && isTenantInstance()) {
+            // as in the catalogue: a tenant learner without a catalogue sees no course
+            return [];
+        }
+        require_once _lms_ . '/models/CatalogLms.php';
+        $hiddenCategories = (new CatalogLms())->getHiddenCategoryIds();
+        if ($hiddenCategories) {
+            $whereParts[] = "idCategory NOT IN (" . implode(", ", array_map('intval', $hiddenCategories)) . ")";
         }
 
-        $whereClause = '';
-        if (!empty($conditions)) {
-            $whereParts = array_filter($conditions);
-            if (!empty($whereParts)) {
-                $whereClause = " AND " . implode(" AND ", $whereParts);
-            }
-        }
-
-        $query = "SELECT $top *"
+        $query = "SELECT *"
             . " FROM %lms_course"
             . " WHERE status NOT IN (" . CST_PREPARATION . ", " . CST_CONCLUDED . ", " . CST_CANCELLED . ")"
             . " AND course_type <> 'assessment'"
-            . " AND (
-						(can_subscribe=2 AND (sub_end_date IS NULL OR sub_end_date >= '" . date('Y-m-d') . "') AND
-                         (sub_start_date IS NULL OR '" . date('Y-m-d') . "' >= sub_start_date)) OR
-                        (can_subscribe=1) AND subscribe_method=2
-					) "
-            . $user_catalog_query . $whereClause;
-        $query = preg_replace('/\s+AND\s*\(\s*\)\s*$/i', '', trim($query));
-        $query .= " ORDER BY name";
+            . " AND (show_rules IS NULL OR show_rules <> 3)"
+            . " AND (can_subscribe = 1 OR (can_subscribe = 2"
+            . " AND (sub_end_date IS NULL OR sub_end_date >= '$today') AND (sub_start_date IS NULL OR sub_start_date <= '$today')))"
+            . " AND subscribe_method IN (1, 2)"
+            . " AND (selling IS NULL OR selling = 0)"
+            . " AND (date_end IS NULL OR date_end >= '$today')"
+            . " AND (max_num_subscribe IS NULL OR max_num_subscribe = 0 OR allow_overbooking = 1"
+            . " OR (SELECT COUNT(*) FROM %lms_courseuser AS seats WHERE seats.idCourse = %lms_course.idCourse) < max_num_subscribe)"
+            . ($whereParts ? " AND " . implode(" AND ", $whereParts) : "")
+            . getTenantQuery('learning_course')
+            . " ORDER BY name";
         $res = $db->query($query);
 
+        // read every row first: on SQL Server a half-read result set breaks the next query (DateManager's)
+        $rows = [];
+        while ($res && ($row = $db->fetch_assoc($res))) {
+            $rows[] = $row;
+        }
         $courses = [];
-
-        if ($res && $db->num_rows($res) > 0) {
-            while($row = $db->fetch_assoc($res)){
-                $courses[$row['idCourse']] = $row;
+        $dates = null;
+        foreach ($rows as $row) {
+            if ($row['course_type'] === 'classroom') {
+                require_once _lms_ . '/lib/lib.date.php';
+                $dates = $dates ?? new DateManager();
+                if (!$dates->getAvailableDate((int) $row['idCourse'])) {
+                    continue;
+                }
+            }
+            $courses[$row['idCourse']] = $row;
+            if (!empty($limit) && count($courses) >= (int) $limit) {
+                break;
             }
         }
 
         return $courses;
+    }
+
+    /**
+     * The courses of every catalogue assigned to the learner, or null when none is assigned (no restriction).
+     */
+    private function userCatalogueCourseIds($idUser = null): ?array
+    {
+        require_once _lms_ . '/lib/lib.catalogue.php';
+        $cat_man = new Catalogue_Manager();
+        $idUser = (int) ($idUser ?? \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $catalogues = $cat_man->getUserAllCatalogueId($idUser);
+        if (empty($catalogues)) {
+            return null;
+        }
+        $ids = [];
+        foreach ($catalogues as $catalogueId) {
+            foreach ((array) $cat_man->getCatalogueCourse($catalogueId) as $idCourse) {
+                $ids[(int) $idCourse] = true;
+            }
+        }
+
+        return array_keys($ids);
     }
 
     public function getNewlyEnrolledCourses($userId = null)
@@ -433,7 +473,7 @@ class ElearningLms extends Model
             ':id_user' => $userId ?? (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
         ];
 
-        $orderBy = ' cu.date_inscr DESC ';
+        $orderBy = ' cu.date_complete DESC ';
         $limit = ' TOP 20 ';
 
         $courselist = $this->findAll($conditions, $params, $orderBy, $limit);
@@ -441,51 +481,230 @@ class ElearningLms extends Model
         return $courselist;
     }
 
-    public function getMostSubscribedCourses($count = 8){
-        //filter by user catalogue if user is assigned to a catalogue
-        require_once _lms_ . '/lib/lib.catalogue.php';
-        $cat_man = new Catalogue_Manager();
-
-        $user_catalog_query = "";
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
-        if(!empty($user_catalogue)){
-            $usr_catCourse= [];
-            foreach($user_catalogue as $catalog_id){
-                $catalogueCourse = $cat_man->getCatalogueCourse($catalog_id);
-                $usr_catCourse = &$catalogueCourse;
-            }
-            if(!empty($usr_catCourse)){
-                $user_catalog_query = " WHERE lc.idCourse IN (" . implode(", ", $usr_catCourse) . ") ";
-            }
-        }
-
-        //recommend based on most subscribed courses
-        $query = "SELECT TOP $count lc.idCourse, COUNT(lcu.idUser) AS total_subscribed FROM learning_courseuser lcu JOIN learning_course lc ON lcu.idCourse = lc.idCourse $user_catalog_query GROUP BY lc.idCourse ORDER BY total_subscribed DESC";
-
+    /**
+     * Course ids by number of enrolments, most enrolled first (all courses at random when nobody is enrolled yet).
+     */
+    public function getMostSubscribedCourses($count = 8, $idUser = null)
+    {
         $db = \Tangerine365\db\DbConn::getInstance();
-        $res = $db->query($query);
+        $count = max(1, (int) $count);
+        $catalogueCourses = $this->userCatalogueCourseIds($idUser);
+        $catalogue = $catalogueCourses === null ? '' : ' WHERE lc.idCourse IN (' . ($catalogueCourses ? implode(', ', $catalogueCourses) : '0') . ')';
+
         $courseids = [];
-
-        if ($res) {
-            while($row = $db->fetch_assoc($res)) {
-                $courseids[] = $row['idCourse'];
-            }
+        $res = $db->query("SELECT TOP $count lc.idCourse, COUNT(lcu.idUser) AS total_subscribed"
+            . " FROM %lms_courseuser lcu JOIN %lms_course lc ON lcu.idCourse = lc.idCourse$catalogue"
+            . " GROUP BY lc.idCourse ORDER BY total_subscribed DESC, lc.idCourse");
+        while ($res && ($row = $db->fetch_assoc($res))) {
+            $courseids[] = (int) $row['idCourse'];
         }
-
-        //recommend by random picks
-        $randomQuery = "SELECT TOP 10 idCourse FROM learning_course ORDER BY NEWID()";
         if (empty($courseids)) {
-            $res = $db->query($randomQuery);
-            if ($res) {
-                while($row = $db->fetch_assoc($res)) {
-                    $courseids[] = $row['idCourse'];
-                }
+            $res = $db->query("SELECT TOP $count idCourse FROM %lms_course lc$catalogue ORDER BY NEWID()");
+            while ($res && ($row = $db->fetch_assoc($res))) {
+                $courseids[] = (int) $row['idCourse'];
             }
         }
 
         return $courseids;
     }
 
+    /**
+     * Course recommendations for a learner: courses they could enrol on and are not enrolled on.
+     *
+     * - enrollment / completed: from the learner's latest in-progress / completed courses (up to 5 tried, newest
+     *   first, until one gives results): courses whose name shares a keyword with that course's name or description,
+     *   then courses in its category. Nothing else: "same course type" matched nearly every course, so these
+     *   sections only show related courses, and "most enrolled" fills the page.
+     * - subscribed_users: the courses with the most enrolments.
+     *
+     * @param int[] $excludeIds courses already suggested elsewhere on the page
+     * @return array{seed: ?array, courses: array} seed: the course the suggestions are based on
+     */
+    public function recommendCourses(int $idUser, string $basedOn, int $limit = 4, array $excludeIds = []): array
+    {
+        $base = ['idCourse NOT IN (SELECT idCourse FROM %lms_courseuser WHERE idUser = ' . $idUser . ')'];
+        $excludeIds = array_filter(array_map('intval', $excludeIds));
+        if ($excludeIds) {
+            $base[] = 'idCourse NOT IN (' . implode(', ', $excludeIds) . ')';
+        }
+        if (sql_column_exists('%lms_course', 'enable_recommendation')) {
+            $base[] = 'enable_recommendation = 1';
+        }
+
+        if ($basedOn === 'subscribed_users') {
+            // rank over more courses than asked for: the learner's own and excluded ones drop out
+            $ranked = array_flip($this->getMostSubscribedCourses(50, $idUser));
+            if (!$ranked) {
+                return ['seed' => null, 'courses' => []];
+            }
+            $courses = $this->getCourseList(array_merge($base, ['idCourse IN (' . implode(', ', array_keys($ranked)) . ')']), '', $idUser);
+            uksort($courses, static fn ($a, $b) => $ranked[$a] <=> $ranked[$b]);
+
+            return ['seed' => null, 'courses' => array_slice($courses, 0, $limit, true)];
+        }
+
+        $seeds = $basedOn === 'completed' ? $this->getCompletedCourses($idUser) : $this->getNewlyEnrolledCourses($idUser);
+        foreach (array_slice(array_values($seeds), 0, 5) as $seed) {
+            $conditions = array_merge($base, ['idCourse <> ' . (int) $seed['idCourse']]);
+            $keywords = self::recommendationKeywords($seed['name'] . ' ' . ($seed['description'] ?? ''));
+            $groups = [];
+            if ($keywords) {
+                $groups[] = '(' . implode(' OR ', array_map(static fn ($word) => "name LIKE '%" . sanitizeData($word) . "%'", $keywords)) . ')';
+            }
+            if ((int) $seed['idCategory'] > 0) {
+                $groups[] = 'idCategory = ' . (int) $seed['idCategory'];
+            }
+
+            $courses = [];
+            foreach ($groups as $group) {
+                $courses += $this->getCourseList(array_merge($conditions, [$group]), $limit, $idUser);
+                if (count($courses) >= $limit) {
+                    break;
+                }
+            }
+            if ($courses) {
+                return ['seed' => $seed, 'courses' => array_slice($courses, 0, $limit, true)];
+            }
+        }
+
+        return ['seed' => null, 'courses' => []];
+    }
+
+    /**
+     * Recommendations from the learner's profile, each course with the reason it is suggested ('reco_reason'):
+     * 1. skills to build: competences their job roles require (FunctionalrolesAdm::getUserRequiredCompetences) or
+     *    that are required of them, their groups or org branches (learning_competence_required), which they have not
+     *    reached yet: the courses that teach them (learning_competence_course)
+     * 2. their department: the courses most taken by colleagues in their org chart branches
+     * 3. their profile fields (e.g. job title, department): courses whose name shares a word with a value
+     * Only courses they can enrol on (getCourseList) and are not enrolled on.
+     *
+     * @param int[] $excludeIds courses already suggested elsewhere on the page
+     */
+    public function recommendByProfile(int $idUser, int $limit = 4, array $excludeIds = []): array
+    {
+        $db = \Tangerine365\db\DbConn::getInstance();
+        $base = ['idCourse NOT IN (SELECT idCourse FROM %lms_courseuser WHERE idUser = ' . $idUser . ')'];
+        $excludeIds = array_filter(array_map('intval', $excludeIds));
+        if ($excludeIds) {
+            $base[] = 'idCourse NOT IN (' . implode(', ', $excludeIds) . ')';
+        }
+        $lang = sanitizeData(Lang::get());
+        $courses = [];
+        $add = function (array $reasons) use (&$courses, $base, $idUser, $limit) {
+            // $reasons: idCourse => reason, best first
+            $reasons = array_diff_key($reasons, $courses);
+            if (!$reasons || count($courses) >= $limit) {
+                return;
+            }
+            $found = $this->getCourseList(array_merge($base, ['idCourse IN (' . implode(', ', array_keys($reasons)) . ')']), '', $idUser);
+            foreach ($reasons as $idCourse => $reason) {
+                if (isset($found[$idCourse]) && count($courses) < $limit) {
+                    $courses[$idCourse] = $found[$idCourse] + ['reco_reason' => $reason];
+                }
+            }
+        };
+        $userGroups = array_map('intval', array_merge([$idUser], (array) \Tangerine365\lib\Tangerine365::getAcl()->getUserGroupsST($idUser)));
+
+        // 1. skills to build
+        require_once _adm_ . '/models/FunctionalrolesAdm.php';
+        $required = [];
+        foreach ((array) (new FunctionalrolesAdm())->getUserRequiredCompetences($idUser) as $idCompetence => $byRole) {
+            $required[(int) $idCompetence] = max(array_map(static fn ($r) => (float) $r->score, $byRole));
+        }
+        $res = $db->query('SELECT DISTINCT id_competence FROM %lms_competence_required WHERE idst IN (' . implode(', ', $userGroups) . ')');
+        while ($res && ($row = $db->fetch_assoc($res))) {
+            $required[(int) $row['id_competence']] = $required[(int) $row['id_competence']] ?? 0;
+        }
+        if ($required) {
+            $got = [];
+            $res = $db->query('SELECT id_competence, MAX(score_got) AS score FROM %lms_competence_user WHERE id_user = ' . $idUser
+                . ' AND id_competence IN (' . implode(', ', array_keys($required)) . ') GROUP BY id_competence');
+            while ($res && ($row = $db->fetch_assoc($res))) {
+                $got[(int) $row['id_competence']] = (float) $row['score'];
+            }
+            // a flag competence (or one required without a score) is reached once it has any score
+            $gaps = array_keys(array_filter($required, static fn ($score, $id) => !isset($got[$id]) || $got[$id] < max($score, 0.01), ARRAY_FILTER_USE_BOTH));
+            if ($gaps) {
+                $names = [];
+                $res = $db->query('SELECT id_competence, name FROM %lms_competence_lang WHERE id_competence IN (' . implode(', ', $gaps) . ')'
+                    . " ORDER BY CASE WHEN lang_code = '$lang' THEN 0 ELSE 1 END");
+                while ($res && ($row = $db->fetch_assoc($res))) {
+                    $names[(int) $row['id_competence']] = $names[(int) $row['id_competence']] ?? $row['name'];
+                }
+                $reasons = [];
+                $res = $db->query('SELECT id_course, id_competence FROM %lms_competence_course WHERE id_competence IN (' . implode(', ', $gaps) . ')'
+                    . ' ORDER BY score DESC, id_course');
+                while ($res && ($row = $db->fetch_assoc($res))) {
+                    $reasons[(int) $row['id_course']] = $reasons[(int) $row['id_course']]
+                        ?? 'Builds ' . ($names[(int) $row['id_competence']] ?? 'a skill') . ', a skill your role needs';
+                }
+                $add($reasons);
+            }
+        }
+
+        // 2. the learner's department(s)
+        $res = $db->query('SELECT t.idst_oc, o.translation FROM %adm_org_chart_tree AS t'
+            . " LEFT JOIN %adm_org_chart AS o ON o.id_dir = t.idOrg AND o.lang_code = '$lang'"
+            . ' WHERE t.idst_oc IN (' . implode(', ', $userGroups) . ')');
+        $branches = [];
+        while ($res && ($row = $db->fetch_assoc($res))) {
+            $branches[(int) $row['idst_oc']] = trim((string) $row['translation']);
+        }
+        if ($branches) {
+            $reasons = [];
+            $res = $db->query('SELECT TOP 50 cu.idCourse, MIN(g.idst) AS branch, COUNT(DISTINCT cu.idUser) AS colleagues'
+                . ' FROM %adm_group_members AS g JOIN %lms_courseuser AS cu ON cu.idUser = g.idstMember'
+                . ' WHERE g.idst IN (' . implode(', ', array_keys($branches)) . ') AND g.idstMember <> ' . $idUser
+                . ' GROUP BY cu.idCourse ORDER BY colleagues DESC, cu.idCourse');
+            while ($res && ($row = $db->fetch_assoc($res))) {
+                $branch = $branches[(int) $row['branch']] ?? '';
+                $reasons[(int) $row['idCourse']] = $branch !== '' ? 'Popular in ' . $branch : 'Popular in your department';
+            }
+            $add($reasons);
+        }
+
+        // 3. profile field values: free text, or the chosen option of a list
+        $res = $db->query('SELECT f.translation AS field, COALESCE(s.translation, e.user_entry) AS value'
+            . ' FROM %adm_field_userentry AS e'
+            . " JOIN %adm_field AS f ON f.id_common = e.id_common AND f.lang_code = '$lang'"
+            . " LEFT JOIN %adm_field_son AS s ON s.id_common_son = e.id_common_son AND e.id_common_son > 0 AND s.lang_code = '$lang'"
+            . ' WHERE e.id_user = ' . $idUser);
+        $values = [];
+        while ($res && ($row = $db->fetch_assoc($res))) {
+            $values[] = $row;
+        }
+        foreach ($values as $row) {
+            $keywords = self::recommendationKeywords((string) $row['value']);
+            if (!$keywords) {
+                continue;
+            }
+            $match = '(' . implode(' OR ', array_map(static fn ($word) => "name LIKE '%" . sanitizeData($word) . "%'", $keywords)) . ')';
+            $reason = 'Matches your profile: ' . trim((string) $row['field']);
+            $add(array_fill_keys(array_keys($this->getCourseList(array_merge($base, [$match]), $limit, $idUser)), $reason));
+        }
+
+        return ['courses' => $courses];
+    }
+
+    /**
+     * Distinctive words of a course's name and description (tags stripped, lower case, 4+ letters, no stop words),
+     * name words first, at most 8.
+     */
+    public static function recommendationKeywords(string $text): array
+    {
+        static $stop = ['about', 'after', 'also', 'and', 'basic', 'basics', 'been', 'before', 'best', 'beginner', 'beginners',
+            'build', 'course', 'courses', 'each', 'essential', 'essentials', 'every', 'from', 'fundamentals', 'have', 'help',
+            'into', 'introduction', 'learn', 'learning', 'level', 'like', 'make', 'master', 'more', 'most', 'must', 'need',
+            'other', 'over', 'part', 'skills', 'some', 'such', 'than', 'that', 'their', 'them', 'then', 'there', 'these',
+            'they', 'this', 'through', 'training', 'understand', 'using', 'very', 'what', 'when', 'where', 'which', 'while',
+            'will', 'with', 'work', 'would', 'your', 'yours'];
+        $text = mb_strtolower(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $words = preg_split('/[^\p{L}\p{N}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY);
+        $words = array_filter($words, static fn ($word) => mb_strlen($word) >= 4 && !ctype_digit($word) && !in_array($word, $stop, true));
+
+        return array_slice(array_values(array_unique($words)), 0, 8);
+    }
 }
 
 

@@ -27,24 +27,45 @@ class HomeLmsController extends LmsController
 
         $elearningController = new ElearningLmsController();
         $recentlyViewedCourses = $elearningController->getRecentlyViewedCourses();
-        $recommended_based_on_enrollment = $elearningController->getRecommendedCourses();
-        $recommended_based_on_completed = $elearningController->getRecommendedCourses('completed');
-        $recommended_based_on_subscribed_users = [];
 
-        $recommended_based_on_enrollment_count = isset($recommended_based_on_enrollment['courselist']) ? count($recommended_based_on_enrollment['courselist']) : 0;
-        $recommended_based_on_completed_count = isset($recommended_based_on_completed['courselist']) ? count($recommended_based_on_completed['courselist']) : 0;
-
-        if($recommended_based_on_enrollment_count <= 0 && $recommended_based_on_completed_count <= 0){
-            $recommended_based_on_subscribed_users = $elearningController->getRecommendedCourses('subscribed_users');
-        }
-        
-        //get recommendations by supervisor
+        // supervisors' picks first; every other source skips the courses already suggested above it
         $recommended_by_supervisors = [];
         $pg = new \PluginManager('coursereco');
         if ($pg::is_plugin_active("Coursereco")) {
             $controller = $pg::get_feature('alms', 'coursereco');
             $recommended_by_supervisors = $controller->getUserRecommendations();
         }
+        $shown = array_keys($recommended_by_supervisors['courselist'] ?? []);
+        $recommended_by_profile = $elearningController->getRecommendedCourses('profile', $shown);
+        $shown = array_merge($shown, array_keys($recommended_by_profile['courselist'] ?? []));
+        $recommended_based_on_enrollment = $elearningController->getRecommendedCourses('enrollment', $shown);
+        $shown = array_merge($shown, array_keys($recommended_based_on_enrollment['courselist'] ?? []));
+        $recommended_based_on_completed = $elearningController->getRecommendedCourses('completed', $shown);
+        $shown = array_merge($shown, array_keys($recommended_based_on_completed['courselist'] ?? []));
+        // a fuller row when it is the only suggestion
+        $recommended_based_on_subscribed_users = $elearningController->getRecommendedCourses('subscribed_users', $shown, $shown ? 4 : 8);
+
+        // the category pill over the card image, as on My Courses
+        require_once _lms_ . '/lib/lib.onegov_learner.php';
+        $sections = [&$recommended_by_supervisors, &$recommended_by_profile, &$recommended_based_on_enrollment, &$recommended_based_on_completed, &$recommended_based_on_subscribed_users];
+        $categories = OneGovLearner::categoryNames(array_merge(
+            array_column((array) $recentlyViewedCourses, 'idCategory'),
+            ...array_map(static fn ($section) => array_column($section['courselist'] ?? [], 'idCategory'), $sections)
+        ));
+        $withCategory = static function (array $courses) use ($categories) {
+            foreach ($courses as $k => $course) {
+                $courses[$k]['og_category'] = $categories[(int) ($course['idCategory'] ?? 0)] ?? '';
+            }
+
+            return $courses;
+        };
+        $recentlyViewedCourses = $withCategory((array) $recentlyViewedCourses);
+        foreach ($sections as &$section) {
+            if (!empty($section['courselist'])) {
+                $section['courselist'] = $withCategory($section['courselist']);
+            }
+        }
+        unset($section, $sections);
 
         $param = [
             'activetab' => 'home'
@@ -60,7 +81,8 @@ class HomeLmsController extends LmsController
             'recommended_based_on_enrollment' => $recommended_based_on_enrollment,
             'recommended_based_on_completed' => $recommended_based_on_completed,
             'recommended_based_on_subscribed_users' => $recommended_based_on_subscribed_users,
-            'recommended_by_supervisors' => $recommended_by_supervisors
+            'recommended_by_supervisors' => $recommended_by_supervisors,
+            'recommended_by_profile' => $recommended_by_profile,
         ]);
     }
 

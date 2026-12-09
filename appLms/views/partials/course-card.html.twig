@@ -57,6 +57,9 @@
                 </div>
             {% endblock %}
 
+            {# why a recommended course is suggested (ElearningLms::recommendByProfile) #}
+            {% if course.reco_reason %}<p class="og-reco-reason"><i data-lucide="sparkles" aria-hidden="true"></i>{{ course.reco_reason }}</p>{% endif %}
+
             {# Progress and Last Viewed: shown for recently viewed or enrolled courses with progress #}
             {% block courseCardProgress %}
                 {% if card_type == 'recently_viewed' or (course.show_progress and course.stats.perc_completed is defined) %}

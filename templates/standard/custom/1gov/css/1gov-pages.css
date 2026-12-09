@@ -5292,13 +5292,8 @@ body.og-ui .cert-page .cert-note { margin-top: 1rem; font-size: var(--og-text-sm
 /* Recommendations (views/home/home-content.html.twig, 1Gov): one titled section per source, cards in a grid */
 body.og-ui .og-reco__section .og-panel__title { display: inline-flex; align-items: center; gap: .5rem; }
 body.og-ui .og-reco__section .og-panel__title svg { width: 1.125rem; height: 1.125rem; color: var(--og-primary-text); }
-body.og-ui .og-reco__grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: 1rem;
-    margin: 0;
-}
-body.og-ui .og-reco__grid > * { width: auto !important; max-width: none !important; margin: 0 !important; }
+/* the grid is My Courses' (.mycourses-list.e-learning_courselist: 4 / 3 / 2 / 1 columns); the panel already pads it */
+body.og-ui .og-reco__grid { padding: 0 !important; margin-bottom: 0 !important; background: transparent !important; }
 body.og-ui .og-reco__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 body.og-ui .og-reco__empty-actions .btn svg { width: 1rem; height: 1rem; }
 
@@ -6423,3 +6418,39 @@ body.og-ui .og-middle .og-middle__act.is-set { color: var(--og-primary) !importa
   line-height: 1.35;
   text-align: center;
 }
+
+/* Recommendations buttons. style_override.css styles every .mycourses-list CTA that is not "enter" or "subscribe"
+   as disabled grey (#A0A0A0, so a supervisor's "Accept" looked disabled) and "subscribe" in the secondary
+   colour (red): here every live CTA is the primary button, as on My Courses, and "Reject" is the outline one. */
+body.og-ui .og-reco__grid ._course-box__cta a.forma-button:not(.forma-button--disabled) {
+  color: var(--og-primary-foreground) !important;
+  background-color: var(--og-primary) !important;
+  border-color: var(--og-primary) !important;
+}
+body.og-ui .og-reco__grid ._course-box__cta a.forma-button:not(.forma-button--disabled):is(:hover, :focus-visible) {
+  background-color: var(--og-primary-hover) !important;
+  border-color: var(--og-primary-hover) !important;
+}
+body.og-ui .og-reco__grid ._course-box__cta .course-box__cta__button_reject {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-card, #ffffff) !important;
+  border: 1px solid var(--og-border) !important;
+  border-radius: var(--og-radius);
+}
+body.og-ui .og-reco__grid ._course-box__cta .course-box__cta__button_reject:is(:hover, :focus-visible) {
+  background-color: var(--og-accent) !important;
+}
+body.og-ui .og-reco__grid ._course-box__cta .course-box__cta__button_reject .forma-button__label::after { display: none; }
+
+/* why a profile recommendation is suggested (course card, under the description) */
+body.og-ui .og-reco-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+  color: var(--og-primary-text);
+  font-size: var(--og-text-xs, 0.75rem);
+  font-weight: var(--og-weight-medium, 500);
+  line-height: 1.35;
+}
+body.og-ui .og-reco-reason svg { flex: none; width: 0.875rem; height: 0.875rem; margin-top: 0.05rem; }

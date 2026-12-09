@@ -7,6 +7,19 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-09 — Tari button: milk background, outline in the client colour
+
+**What.** The round chat button (and the small round face in the panel header) had a solid green background because the new-UI theme paints the button green. It now has a milk background (`#fdf8ef`) with an outline in the client colour (`--og-primary`, falling back to `--color-primary`).
+
+**Where.** `plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.css` (CSS only, three rules before `.ka-widget__face`).
+
+**Database / Audit log / Texts.** None.
+
+**Go-live.** None (clear the browser cache if the old colour shows).
+
+**Tested.** On tangerinelms.test (My Courses page, new UI): button background `rgb(253,248,239)`, outline `rgb(65,101,47)` (the green of the theme), checked by a screenshot. Not tested: the panel-header face, dark mode, phone, other browsers, and a client with a different colour.
+
+---
 ## 2026-12-08 — Knowledge Assistant gets a face (Tiga poses)
 
 **What.** The AI assistant had a generic robot icon. It now has a face, taken from the six Tiga pose pictures (`C:\Users\ogidi\Documents\AI\Tiga Poses`). The chat button shows her face; the panel header shows a round picture whose expression follows what is happening: *hello* (when the panel opens, for about 2.6 seconds), *listening* (while the learner types), *thinking* (while the answer is made), *smiling* (the rest of the time). The empty chat shows her waving, and every answer that has sources shows her pointing at them. The pictures are decoration only (no alt text, hidden from screen readers); all texts are unchanged. They are cut out cleanly (the dark glow of the originals removed) and small: faces 160 px (about 8 KB each), the two upper bodies about 22 KB each. The pose swap is instant, with no animation.

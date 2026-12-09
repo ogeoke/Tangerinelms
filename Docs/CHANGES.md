@@ -9,7 +9,7 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 ---
 ## 2026-12-09 — Tari button: milk background, outline in the client colour
 
-**What.** The round chat button (and the small round face in the panel header) had a solid green background because the new-UI theme paints the button green. It now has a milk background (`#fdf8ef`) with an outline in the client colour (`--og-primary`, falling back to `--color-primary`).
+**What.** The round chat button (and the small round face in the panel header) had a solid green background because the new-UI theme paints the button green. It now has a milk background (`#fdf8ef`) with a thin (1.5px) outline in the client colour (`--og-primary`, falling back to `--color-primary`).
 
 **Where.** `plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.css` (CSS only, three rules before `.ka-widget__face`).
 

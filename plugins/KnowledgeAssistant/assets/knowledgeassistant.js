@@ -9,14 +9,14 @@
         messages = app.querySelector('.ka-messages'), status = app.querySelector('.ka-status'),
         send = form.querySelector('button');
     // the face of the assistant (Tari): the pose follows what is happening (hello, listening, thinking, smiling)
-    var tigaUrl = app.dataset.tigaUrl || '';
+    var tariUrl = app.dataset.tariUrl || '';
     var persona = app.querySelector('.ka-tari img');
     var poseTimer = 0;
-    if (tigaUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'clapping', 'jubilating', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tigaUrl + 'face-' + name + '.webp'; });
+    if (tariUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'clapping', 'jubilating', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tariUrl + 'face-' + name + '.webp'; });
     var setPose = function (name, backTo, delay) {
-        if (!persona || !tigaUrl) return;
+        if (!persona || !tariUrl) return;
         window.clearTimeout(poseTimer);
-        persona.src = tigaUrl + 'face-' + name + '.webp';
+        persona.src = tariUrl + 'face-' + name + '.webp';
         if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 2600);
     };
     setPose('hello', 'smiling');
@@ -50,7 +50,7 @@
             var json = await response.json();
             if (json.success) suggestions = json.data.suggestions || [];
         } catch (ignore) {}
-        return '<div class="ka-empty">' + (tigaUrl ? '<img class="ka-hello" src="' + esc(tigaUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-empty-icon"><i data-lucide="messages" aria-hidden="true"></i></span>') + '<h2>Hi, I am Tari. How can I help you today?</h2><p>Ask about information in the Knowledge Repository.</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+        return '<div class="ka-empty">' + (tariUrl ? '<img class="ka-hello" src="' + esc(tariUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-empty-icon"><i data-lucide="messages" aria-hidden="true"></i></span>') + '<h2>Hi, I am Tari. How can I help you today?</h2><p>Ask about information in the Knowledge Repository.</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
     };
     var addActiveSidebarRow = function (id, title) {
         var nav = app.querySelector('[data-view="active"] nav');
@@ -158,7 +158,7 @@
         if (id) article.dataset.messageId = id;
         if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
         if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-        article.innerHTML = '<div class="ka-message-meta">' + (role !== 'user' && tigaUrl ? '<img class="ka-message-face" src="' + esc(tigaUrl) + 'face-smiling.webp" width="22" height="22" alt="" aria-hidden="true">' : '') + '<span class="ka-message-label">' + (role === 'user' ? 'You' : 'Tari') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><span><i data-lucide="link" aria-hidden="true"></i> Sources</span>' + (tigaUrl ? '<img class="ka-pointer" src="' + esc(tigaUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true">' : '') + '</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
+        article.innerHTML = '<div class="ka-message-meta">' + (role !== 'user' && tariUrl ? '<img class="ka-message-face" src="' + esc(tariUrl) + 'face-smiling.webp" width="22" height="22" alt="" aria-hidden="true">' : '') + '<span class="ka-message-label">' + (role === 'user' ? 'You' : 'Tari') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (displayedSources.length ? '<div class="ka-sources"><h4><span><i data-lucide="link" aria-hidden="true"></i> Sources</span>' + (tariUrl ? '<img class="ka-pointer" src="' + esc(tariUrl) + 'body-pointing.webp" width="38" height="46" alt="" aria-hidden="true">' : '') + '</h4>' + displayedSources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' ? '<div class="ka-feedback" aria-label="Rate this answer"><button type="button" data-rating="1" title="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful">👎</button></div>' : '');
         messages.appendChild(article);
         renderLucide(article);
         scrollToLatest();

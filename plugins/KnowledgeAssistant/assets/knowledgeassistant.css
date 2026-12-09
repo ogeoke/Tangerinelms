@@ -1993,3 +1993,12 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
         padding: 1.25rem .5rem;
     }
 }
+
+/* the face of the assistant (Tari) on the full-page chat */
+.ka-assistant-mark.ka-tari, body.og-ui .ka-assistant-mark.ka-tari { flex: 0 0 44px; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; border: 2px solid var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, white); padding: 0 }
+.ka-tari img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); transform-origin: 50% 25% }
+.ka-hello { display: block; width: 104px; height: auto; max-height: 180px; object-fit: contain; margin: 0 auto }
+.ka-message-face { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; border: 1px solid color-mix(in srgb, var(--color-primary) 30%, white); background: color-mix(in srgb, var(--color-primary) 10%, white); flex: 0 0 auto }
+.ka-sources h4 { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 46px }
+.ka-sources h4 .ka-pointer { display: block; width: 38px; height: 46px; object-fit: contain; transform: scaleX(-1); flex: 0 0 auto }
+.ka-empty .ka-hello { width: auto; height: 130px; max-height: 130px }

@@ -62,6 +62,9 @@
                 {% if isSelfRegistrationActive != false  and not TenantUtil_isCloudInstance() %}
                     <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_register_') }}">Create an Account</a>
                 {% endif %}
+                {% if TenantUtil_canCreateInstance() %}
+                    <a href="{{ Get_relPath('base') }}/index.php?r={{ constant('_cloud_instance_') }}">Create a New Instance</a>
+                {% endif %}
                 <a href="#" id="_SUPPORT" data-bs-toggle="modal" data-bs-target="#test_modal">
                     Contact Support
                 </a>
@@ -85,7 +88,7 @@
     {{ Layout_getNewsMarque()|raw }}
 {% endif %}
 <!-- Mobile-only copyright at bottom -->
-<div class="text-center mt-4 d-md-none small text-muted">
+<div class="text-center mt-4 d-lg-none small text-muted">
     {{ Layout_getCopyright() }}
 </div>
 

@@ -27,6 +27,11 @@ class TenantUtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('TenantUtil_getPrivacyPolicyText', function () {
                 return getPrivacyPolicyText();
             }),
+            // Main cloud site only (not 1Gov or HumanManager, not a tenant's own address):
+            // the public "create an instance" sign-up, linked from the login page.
+            new TwigFunction('TenantUtil_canCreateInstance', function (): bool {
+                return strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '') === 'cloud' && !isTenantInstance();
+            }),
             new TwigFunction('TenantUtil_useSingleDomain', function () {
                 return useSingleDomain();
             }),

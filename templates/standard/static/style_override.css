@@ -105,6 +105,17 @@
 .gn-modal .gn-empty strong { display: block; font-size: 13px; font-weight: 500; color: var(--theme-heading, #171717); }
 .gn-modal .gn-empty span:not(.gn-empty__icon) { display: block; margin-top: 2px; font-size: 13px; color: var(--theme-text-muted, #737373); }
 
+/* Dropdown for the tabs, shown only at phone width. */
+.gn-modal .gn-select { display: none; width: 100%; margin-top: 14px; padding: 8px 10px; font-size: 13px; color: var(--theme-heading, #171717); background-color: var(--theme-surface, #fafafa); border: 1px solid var(--theme-border, #e5e5e5); border-radius: 8px; }
+
+/* Phone width, as in ECMS: 15px gutters, and the tabs become a dropdown. */
+@media (max-width: 575.98px) {
+    .gn-modal.modal { --bs-modal-margin: 15px; padding-right: 0 !important; /* Bootstrap adds an inline scrollbar offset here that shifts the dialog off centre */ }
+    .gn-modal .modal-dialog.modal-dialog-centered { margin: 15px; }
+    .gn-modal .gn-tabs { display: none; }
+    .gn-modal .gn-select { display: block; }
+}
+
 /* Scrim behind the notifications modal, as in ECMS: a light tint with a blur */
 body:has(.gn-modal.show) .modal-backdrop.show { opacity: 1; background-color: rgba(0, 0, 0, .1); backdrop-filter: blur(4px); }
 

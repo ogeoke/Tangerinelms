@@ -1323,12 +1323,14 @@ class Layout
     }
 
     $buttons = '';
+    $options = '';
     $panes = '';
     foreach ($tabs as $key => $tab) {
         $active = $key === $activeKey;
         $buttons .= '<li role="presentation"><button type="button" class="gn-tab' . ($active ? ' active' : '') . '" role="tab" id="gn-tab-' . $key
             . '" data-bs-toggle="tab" data-bs-target="#gn-pane-' . $key . '" aria-controls="gn-pane-' . $key
             . '" aria-selected="' . ($active ? 'true' : 'false') . '">' . $tab['label'] . '</button></li>';
+        $options .= '<option value="' . $key . '"' . ($active ? ' selected' : '') . '>' . $tab['label'] . '</option>';
         $body = $tab['count'] > 0
             ? '<ul class="gn-list">' . $tab['html'] . '</ul>'
             : self::notifyEmpty(...$tab['empty']);
@@ -1353,11 +1355,19 @@ class Layout
                 <button type="button" class="gn-panel__close" data-bs-dismiss="modal" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button>
               </div>
               <ul class="nav gn-tabs" role="tablist">{$buttons}</ul>
+              <select class="gn-select" aria-label="Notification type">{$options}</select>
               <div class="tab-content">{$panes}</div>
             </div>
           </div>
         </div>
         <script>document.body.appendChild(document.getElementById('gnModal'));</script>
+        <script>
+          (function () {
+            var m = document.getElementById('gnModal'), s = m.querySelector('.gn-select');
+            s.addEventListener('change', function () { document.getElementById('gn-tab-' + s.value).click(); });
+            m.addEventListener('shown.bs.tab', function (e) { s.value = e.target.id.replace('gn-tab-', ''); });
+          })();
+        </script>
       </li>
     HTML;
     }

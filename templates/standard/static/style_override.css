@@ -61,9 +61,52 @@
     margin-left: unset;
 }
 
-.notifications-menu ul.dropdown-menu {
-    min-width: 250px !important;
+/* Notifications modal (Layout::getUserNotifications), opened from the bell.
+   Values follow the ECMS notification modal: 480px wide, 15px radius and padding,
+   green count pill, tabs with a green underline, dashed empty states. */
+.gn-modal .modal-dialog { max-width: 480px; }
+.gn-modal .gn-panel {
+    padding: 15px;
+    background-color: var(--theme-surface, #fafafa);
+    border: 0;
+    border-radius: 15px;
+    box-shadow: 0 0 0 1px var(--theme-border, rgba(23, 23, 23, .1)), 0 16px 40px rgba(0, 0, 0, .12);
+    color: var(--theme-heading, #171717);
 }
+.gn-modal .gn-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.gn-modal .gn-panel__title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; line-height: 22px; }
+.gn-modal .gn-panel__count { min-width: 19px; height: 19px; padding: 0 7.5px; border-radius: 999px; background: #177248; color: #fafafa; font-size: 11.25px; font-weight: 500; line-height: 19px; text-align: center; }
+.gn-modal .gn-panel__sub { margin-top: 2px; font-size: 13px; color: var(--theme-text-muted, #737373); }
+.gn-modal .gn-panel__close { flex: 0 0 auto; width: 26px; height: 26px; margin: -4px -4px 0 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: none; color: var(--theme-text-muted, #737373); }
+.gn-modal .gn-panel__close:hover { background: rgba(127, 127, 127, .12); color: var(--theme-heading, #171717); }
+.gn-modal .gn-panel__close:focus-visible { outline: 2px solid #549476; outline-offset: 2px; }
+.gn-modal .gn-panel__close svg { width: 16px; height: 16px; }
+.gn-modal .gn-tabs { display: flex; gap: 18px; margin: 14px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--theme-border, #e5e5e5); }
+.gn-modal .gn-tab { position: relative; padding: 8px 0 10px; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--theme-text-muted, #737373); cursor: pointer; }
+.gn-modal .gn-tab.active { color: var(--theme-primary-text, #177248); }
+.gn-modal .gn-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: #177248; }
+.gn-modal .gn-tab:focus-visible { outline: 2px solid #549476; outline-offset: 2px; border-radius: 4px; }
+.gn-modal .tab-content { max-height: 340px; overflow-y: auto; }
+.gn-modal .gn-list { list-style: none; margin: 0; padding: 8px 0 0; }
+.gn-modal .gn-item a { display: flex; gap: 12px; padding: 10px; border-radius: 8px; color: inherit; text-decoration: none; }
+.gn-modal .gn-item a:hover { background: rgba(127, 127, 127, .12); }
+.gn-modal .gn-item__icon { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
+.gn-modal .gn-item__icon svg { width: 16px; height: 16px; }
+.gn-modal .gn-item__icon--warning { background: #fdf3e1; color: #b45309; }
+.gn-modal .gn-item__icon--primary { background: rgba(23, 114, 72, .12); color: #177248; }
+.gn-modal .gn-item__icon--danger { background: #fdecec; color: #b42318; }
+.gn-modal .gn-item__body { display: flex; flex-direction: column; min-width: 0; }
+.gn-modal .gn-item__title { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.gn-modal .gn-item__meta { font-size: 12px; color: var(--theme-text-muted, #737373); }
+.gn-modal .gn-more a { display: block; padding: 10px; text-align: center; font-size: 13px; font-weight: 600; color: var(--theme-primary-text, #177248); text-decoration: none; }
+.gn-modal .gn-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 160px; margin-top: 20px; padding: 22px 16px; border: 1px dashed var(--theme-border, #d9d9d9); border-radius: 11px; text-align: center; }
+.gn-modal .gn-empty__icon { display: inline-flex; margin-bottom: 8px; color: var(--theme-heading, #171717); }
+.gn-modal .gn-empty__icon svg { width: 24px; height: 24px; }
+.gn-modal .gn-empty strong { display: block; font-size: 13px; font-weight: 500; color: var(--theme-heading, #171717); }
+.gn-modal .gn-empty span:not(.gn-empty__icon) { display: block; margin-top: 2px; font-size: 13px; color: var(--theme-text-muted, #737373); }
+
+/* Scrim behind the notifications modal, as in ECMS: a light tint with a blur */
+body:has(.gn-modal.show) .modal-backdrop.show { opacity: 1; background-color: rgba(0, 0, 0, .1); backdrop-filter: blur(4px); }
 
 .notifications-menu .badge {
     min-width: unset !important;

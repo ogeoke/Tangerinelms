@@ -5356,13 +5356,6 @@ body.og-ui .og-news__side-item span { color: var(--og-muted-foreground); font-si
 }
 body.og-ui .og-news__date time { color: inherit; }
 
-/* Header notifications (Layout::getUserNotifications, 1Gov): empty state instead of a tall blank panel */
-body.og-ui .notifications-menu .menu:has(.og-notify-empty) { height: auto !important; max-height: none !important; }
-body.og-ui .og-notify-empty { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 1.25rem 1.25rem 1.5rem; text-align: center; font-size: var(--og-text-sm); }
-body.og-ui .og-notify-empty span:not(.og-notify-empty__icon) { color: var(--og-muted-foreground); font-size: var(--og-text-xs); }
-body.og-ui .og-notify-empty__icon { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; margin-bottom: .25rem; border-radius: 50%; background: var(--og-muted); color: var(--og-muted-foreground); }
-body.og-ui .og-notify-empty__icon svg { width: 1.125rem; height: 1.125rem; }
-body.og-ui .notifications-menu .slimScrollDiv:has(.og-notify-empty) { height: auto !important; } /* slimScroll sets an inline 250px */
 
 /* Stat Area drill-downs (Phase 3): smaller tile values for dates and labels; tree status badges */
 body.og-ui .og-cstats__tile-value--sm { font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); }

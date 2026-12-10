@@ -1224,136 +1224,140 @@ class Layout
     HTML;
     }
 
-  public static function getCourseApprovalNotifications(): string
+  /** One row of the bell panel: icon tile, title, and a meta line. $tone is warning, primary or danger. */
+  public static function notifyItem(string $icon, string $tone, string $title, string $meta, string $href): string
+  {
+      $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+
+      return '<li class="gn-item"><a href="' . $e($href) . '">'
+          . '<span class="gn-item__icon gn-item__icon--' . $tone . '"><i data-lucide="' . $icon . '" aria-hidden="true"></i></span>'
+          . '<span class="gn-item__body"><span class="gn-item__title">' . $e($title) . '</span>'
+          . '<span class="gn-item__meta">' . $e($meta) . '</span></span>'
+          . '</a></li>';
+  }
+
+  private static function notifyEmpty(string $icon, string $title, string $text): string
+  {
+      return '<div class="gn-empty"><span class="gn-empty__icon"><i data-lucide="' . $icon . '" aria-hidden="true"></i></span>'
+          . '<strong>' . $title . '</strong><span>' . $text . '</span></div>';
+  }
+
+  /** Approvals tab (admins): one row per course with learners waiting, the three with the most waiting. */
+  public static function getCourseApprovalNotifications(): array
   {
       if (!isAdmin()) {
-          return '';
+          return ['count' => 0, 'html' => ''];
       }
 
       $pendingCourses = getCoursesWithPendingApprovalRequests();
-
       if (empty($pendingCourses)) {
-          return '';
+          return ['count' => 0, 'html' => ''];
       }
 
-      $courseApprovalNotification = '';
       $adminPath = \Tangerine365\lib\Get::rel_path('adm');
-
-      $courseApprovalNotification .= '
-          <li class="px-3 py-2 bg-light text-muted"
-              style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
-              Course Approval Requests
-          </li>';
-
+      $html = '';
       foreach ($pendingCourses as $course) {
-          $courseId = (int) $course['idCourse'];
-          $courseName = htmlspecialchars($course['name'], ENT_QUOTES, 'UTF-8');
-          $waitingCount = (int) $course['waiting_count'];
-          $userText = ($waitingCount === 1) ? 'user' : 'users';
-
-          $courseApprovalNotification .= '
-              <li style="border: 0 !important;">
-                  <a href="' . $adminPath . '/index.php?r=alms/subscription/waitinguser&id_course=' . $courseId . '"
-                    class="d-flex align-items-center gap-2 px-3 py-2"
-                    style="border: 0 !important; box-shadow: none !important;">
-
-                      <div class="me-3 d-flex align-items-center justify-content-center bg-warning-subtle rounded-3"
-                          style="width: 36px; height: 36px; flex-shrink: 0;">
-                          <i data-lucide="book-open" class="text-warning" aria-hidden="true"></i>
-                      </div>
-
-                      <div class="flex-grow-1 overflow-hidden">
-                          <span class="d-block text-dark text-truncate"
-                                style="font-weight: 0.95em; font-size: 0.95em;">
-                              ' . $courseName . '
-                          </span>
-
-                          <small class="text-muted">
-                              <strong class="text-warning">' . $waitingCount . '</strong>
-                              ' . $userText . ' awaiting approval
-                          </small>
-                      </div>
-                  </a>
-              </li>';
+          $waiting = (int) $course['waiting_count'];
+          $html .= self::notifyItem(
+              'book-open',
+              'warning',
+              (string) $course['name'],
+              $waiting . ($waiting === 1 ? ' user' : ' users') . ' awaiting approval',
+              $adminPath . '/index.php?r=alms/subscription/waitinguser&id_course=' . (int) $course['idCourse']
+          );
       }
-      $courseApprovalNotification .= '
-        <li>
-            <a href="' . $adminPath . '/index.php?r=alms/course/show&view=waiting"
-              class="d-block text-end px-3 py-2 text-primary"
-              style="font-weight: 600; font-size: 0.9em;">
-                View all requests
-                <i data-lucide="arrow-right" class="ms-1" aria-hidden="true" style="width: 14px; height: 14px;"></i>
-            </a>
-        </li>';
+      $html .= '<li class="gn-more"><a href="' . $adminPath . '/index.php?r=alms/course/show&view=waiting">View all requests</a></li>';
 
-      return $courseApprovalNotification;
+      return ['count' => count($pendingCourses), 'html' => $html];
   }
 
-  public static function getUserNotifications(bool $includeCertificates = true){
-    $totalNotifications = 0;
-    $certNotification = '';
-
-    if ($includeCertificates) {
-      $userCerts = getUserAvailableCertificates();
-      $certNotification = '';
-      if($userCerts > 0){
-        $totalNotifications++;
-        $certNotification = '<li><a href="index.php?r=lms/mycertificate/show&sop=unregistercourse"><i data-lucide="badge-check" class="text-warning" aria-hidden="true"></i> Certificate download.</a></li>';
+  /** Downloads tab: one row while any certificate is ready to download. */
+  public static function getDownloadNotifications(): array
+  {
+      $available = (int) getUserAvailableCertificates();
+      if ($available <= 0) {
+          return ['count' => 0, 'html' => ''];
       }
+
+      return [
+          'count' => 1,
+          'html' => self::notifyItem(
+              'badge-check',
+              'primary',
+              'Certificates ready to download',
+              $available . ($available === 1 ? ' certificate' : ' certificates') . ' in My Certificates',
+              'index.php?r=lms/mycertificate/show&sop=unregistercourse'
+          ),
+      ];
+  }
+
+  /**
+   * The bell and its modal. Rows are grouped by what they are about, in tabs:
+   * Approvals (admins), Downloads (certificates; not in the admin area) and Proctoring (the ProctorPro plugin).
+   */
+  public static function getUserNotifications(bool $includeCertificates = true){
+    $tabs = [];
+    if (isAdmin()) {
+        $tabs['approvals'] = ['label' => 'Approvals', 'empty' => ['user-check', 'No approvals', 'You have no course approval requests waiting.']]
+            + self::getCourseApprovalNotifications();
     }
-
-    $courseApprovalNotification = self::getCourseApprovalNotifications();
-
-    if (!empty($courseApprovalNotification)) {
-        $totalNotifications++;
+    if ($includeCertificates) {
+        $tabs['downloads'] = ['label' => 'Downloads', 'empty' => ['download', 'No downloads', 'You have no certificates ready to download.']]
+            + self::getDownloadNotifications();
     }
+    // plugins add their own rows (<li> items from notifyItem) and how many of them are unread
+    $plugin = Events::trigger('core.notifications.collect', ['html' => '', 'count' => 0]);
+    $tabs['proctoring'] = ['label' => 'Proctoring', 'empty' => ['shield-check', 'No proctoring reviews', 'You have no proctored test reviews to see.'],
+        'count' => (int) ($plugin['count'] ?? 0), 'html' => (string) ($plugin['html'] ?? '')];
 
-    // plugins add their own items (<li> markup) and how many of them are unread
-    $pluginNotifications = Events::trigger('core.notifications.collect', ['html' => '', 'count' => 0]);
-    $pluginNotificationHtml = (string) ($pluginNotifications['html'] ?? '');
-    $totalNotifications += (int) ($pluginNotifications['count'] ?? 0);
+    $total = array_sum(array_column($tabs, 'count'));
+    $notifyBadge = ($total > 0) ? '<span class="badge badge-dot badge-danger position-absolute"></span>' : '';
 
-        $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute"></span>' : '';
-
-        // 1Gov: with nothing to show the menu used to open as a tall empty panel; say so instead
-        $emptyNotification = '';
-        if ($totalNotifications === 0 && useNewUi()) {
-            $emptyNotification = '<li class="og-notify-empty"><span class="og-notify-empty__icon"><i data-lucide="bell-off" aria-hidden="true"></i></span>'
-                . '<strong>You are all caught up</strong><span>Certificates ready to download and course approvals will appear here.</span></li>';
+    // open on the first tab that has rows, otherwise the first tab
+    $activeKey = array_key_first($tabs);
+    foreach ($tabs as $key => $tab) {
+        if ($tab['count'] > 0) {
+            $activeKey = $key;
+            break;
         }
+    }
 
-        return <<<HTML
-      <li class="dropdown notifications-menu">
-        <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="dropdown" title="Notifications" aria-label="Notifications">
+    $buttons = '';
+    $panes = '';
+    foreach ($tabs as $key => $tab) {
+        $active = $key === $activeKey;
+        $buttons .= '<li role="presentation"><button type="button" class="gn-tab' . ($active ? ' active' : '') . '" role="tab" id="gn-tab-' . $key
+            . '" data-bs-toggle="tab" data-bs-target="#gn-pane-' . $key . '" aria-controls="gn-pane-' . $key
+            . '" aria-selected="' . ($active ? 'true' : 'false') . '">' . $tab['label'] . '</button></li>';
+        $body = $tab['count'] > 0
+            ? '<ul class="gn-list">' . $tab['html'] . '</ul>'
+            : self::notifyEmpty(...$tab['empty']);
+        $panes .= '<div class="tab-pane' . ($active ? ' active' : '') . '" id="gn-pane-' . $key . '" role="tabpanel" aria-labelledby="gn-tab-' . $key . '">'
+            . $body . '</div>';
+    }
+
+    return <<<HTML
+      <li class="notifications-menu">
+        <a href="#" class="waves-effect waves-light bg-theme position-relative onegov-header-toggle main-header-toggle" data-bs-toggle="modal" data-bs-target="#gnModal" role="button" aria-haspopup="dialog" title="Notifications" aria-label="Notifications">
           {$notifyBadge}
           <i data-lucide="bell" class="header-icon" aria-hidden="true"></i>
         </a>
-        <ul class="dropdown-menu animated bounceIn">
-          <li class="header">
-            <div class="p-20">
-              <div class="flexbox">
+        <div class="modal fade gn-modal" id="gnModal" tabindex="-1" role="dialog" aria-labelledby="gnModalTitle" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content gn-panel">
+              <div class="gn-panel__head">
                 <div>
-                  <h4 class="mb-0 mt-0">Notifications</h4>
+                  <div class="gn-panel__title" id="gnModalTitle">Notifications <span class="gn-panel__count">{$total}</span></div>
+                  <div class="gn-panel__sub">Updates that need your attention</div>
                 </div>
-                <!-- <div>
-                  <a href="#" class="text-danger">Clear All</a>
-                </div> -->
+                <button type="button" class="gn-panel__close" data-bs-dismiss="modal" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button>
               </div>
+              <ul class="nav gn-tabs" role="tablist">{$buttons}</ul>
+              <div class="tab-content">{$panes}</div>
             </div>
-          </li>
-          <li>
-          <!-- inner menu: contains the actual data -->
-            <ul class="menu sm-scrol">
-              {$certNotification}
-              {$courseApprovalNotification}
-              {$pluginNotificationHtml}
-              {$emptyNotification}
-            </ul>
-          </li>
-          <!-- <li class="footer">
-            <a href="#">View all</a>
-          </li> -->
-        </ul>
+          </div>
+        </div>
+        <script>document.body.appendChild(document.getElementById('gnModal'));</script>
       </li>
     HTML;
     }

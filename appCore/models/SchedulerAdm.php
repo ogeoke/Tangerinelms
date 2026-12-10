@@ -28,6 +28,7 @@ class SchedulerAdm extends Model
         'Inactive User Lock Task' => ['interval' => 1440, 'load' => 'medium', 'for' => 'not1gov', 'about' => 'Locks accounts that have been inactive too long.'],
         'Subscription Maintenance Task' => ['interval' => 1440, 'load' => 'medium', 'for' => 'cloud', 'about' => 'Expires and renews subscriptions.'],
         'ProctorPro Retention Task' => ['interval' => 15, 'load' => 'medium', 'plugin' => 'ProctorPro', 'about' => 'Deletes proctoring recordings past their retention period.'],
+        'Gamification Events Task' => ['interval' => 1, 'load' => 'medium', 'plugin' => 'Gamification', 'about' => 'Turns queued learning events into XP, badges and streaks, and hands out due rewards.'],
         'Report Generation Task' => ['interval' => 1, 'load' => 'heavy', 'about' => 'Builds the files of queued reports.'],
         'Scheduled Report Task' => ['interval' => 5, 'load' => 'heavy', 'about' => 'Generates and emails scheduled reports.'],
         'Database Backup Task' => ['interval' => 10080, 'load' => 'heavy', 'about' => 'Backs up the database.'],

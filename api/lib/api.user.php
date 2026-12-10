@@ -174,7 +174,12 @@ class User_API extends API
 
         $set_idst = (isset($params['idst']) ? $params['idst'] : false);
 
-        $userdata = (!isset($userdata['username']) && isset($params)) ? $params : $userdata;
+        $userdata = (!isset($userdata['username']) && !isset($userdata['userid']) && isset($params)) ? $params : $userdata;
+
+        // the login as username, or as userid like the older API (the mobile apps built on it send userid)
+        if (!isset($userdata['username']) && isset($userdata['userid'])) {
+            $userdata['username'] = $userdata['userid'];
+        }
 
         if (!isset($userdata['username'])) {
             return false;
@@ -1129,13 +1134,14 @@ class User_API extends API
             return [];
         }
 
+        // a JSON list, as the mobile apps read it (keyed by course id it would become a JSON object)
         $courselist = [];
-        foreach ($found['courses'] as $idCourse => $row) {
+        foreach ($found['courses'] as $row) {
             $course = CourseLms::getCourseParsedData($row);
             $course['img_course'] = Tangerine365\lib\Get::site_url() . substr($course['img_course'], 3);
             $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
             $course['reco_reason'] = $row['reco_reason'] ?? '';
-            $courselist[$idCourse] = $course;
+            $courselist[] = $course;
         }
 
         return [
@@ -2402,12 +2408,17 @@ class User_API extends API
                     $output = ['success' => false, 'message' => 'User not found.'];
                 } else {
                     $profileData = $this->getFullProfileData((int)$idst);
+                    // details also keeps the two fields of the older API that the profile does not carry
+                    $user = $this->aclManager->getUser($idst, false);
                     $output = [
                         'success' => true,
                         'message' => 'User details fetched successfully',
                         'data' => $profileData,
                         // Retained for backward compatibility with existing API consumers.
-                        'details' => $profileData,
+                        'details' => $profileData + [
+                            'signature' => $user[ACL_INFO_SIGNATURE] ?? '',
+                            'pwd_expire_at' => $user[ACL_INFO_PWD_EXPIRE_AT] ?? null,
+                        ],
                     ];
                 }
                 break;

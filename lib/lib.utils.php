@@ -1628,14 +1628,14 @@ class EnvUtil
 
             list($key, $value) = explode("=", $line, 2);
             $key = trim($key);
-            $value = trim($value);
 
-            // Handle quoted values
-            if (
-                (str_starts_with($value, '"') && str_ends_with($value, '"')) ||
-                (str_starts_with($value, "'") && str_ends_with($value, "'"))
-            ) {
-                $value = substr($value, 1, -1);
+            // A quoted value is what is between its quotes, and a # after whitespace starts a comment
+            // (KEY='value' # comment, KEY=value # comment, KEY=   # comment). A # with no space before it is kept:
+            // COLOR_PRIMARY=#3E5A2B. A value that must contain " #" has to be quoted.
+            if (preg_match('/^([\'"])(.*?)\1(?:\s+#.*)?$/', trim($value), $quoted)) {
+                $value = $quoted[2];
+            } else {
+                $value = trim(preg_replace('/\s+#.*$/', '', $value));
             }
 
             // Convert values

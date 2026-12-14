@@ -4287,23 +4287,34 @@ class UsermanagementAdmController extends AdmController
         echo $this->json->encode($output);
     }
 
+    /** Clears the local passwords of LDAP users, so they can only sign in through the directory. */
     public function reset_ldap_passwords()
     {
-        $this->closedOn1Gov();
-        if (isBaseSuperAdmin()) {
-            $sql = "UPDATE core_user SET pass = 'ldap' WHERE is_ldap = 1 AND pass <> 'ldap'";
-            $query = sql_query($sql);
-            \Tangerine365\lib\Audit\AuditLog::record('LDAP Passwords Reset', [
-                'summary' => $query ? 'Local passwords of LDAP users reset' : 'LDAP password reset failed',
-                'event_type' => 'user.ldap_passwords_reset',
-                'category' => 'security',
-                'result' => $query ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
-                'context' => $query ? ['Users Affected' => (int)sql_affected_rows()] : [],
-            ]);
-            Notification::success('LDAP users password reset successfully');
-        } else {
+        $back = 'index.php?r=' . $this->link . '/show';
+        $signature = (string) $this->request->request->get('authentic_request', '');
+        if (!$this->model->canClearLdapPasswords()) {
             Notification::error('Unauthorized access');
+            Util::jump_to($back);
         }
-        Util::jump_to('index.php?r=' . $this->link . '/show');
+        if ($this->request->getMethod() !== 'POST' || !hash_equals((string) Util::getSignature(), $signature)) {
+            Notification::error('Invalid request, please try again');
+            Util::jump_to($back);
+        }
+
+        $cleared = $this->model->clearLdapLocalPasswords();
+        $ok = $cleared !== false;
+        \Tangerine365\lib\Audit\AuditLog::record('LDAP Passwords Reset', [
+            'summary' => $ok ? 'Local passwords of LDAP users cleared' : 'Clearing local passwords of LDAP users failed',
+            'event_type' => 'user.ldap_passwords_reset',
+            'category' => 'security',
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => $ok ? ['Users Affected' => $cleared] : [],
+        ]);
+        if ($ok) {
+            Notification::success('Local passwords cleared for ' . $cleared . ' LDAP user(s)');
+        } else {
+            Notification::error('The local passwords could not be cleared');
+        }
+        Util::jump_to($back);
     }
 }

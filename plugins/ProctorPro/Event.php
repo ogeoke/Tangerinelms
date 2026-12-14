@@ -106,20 +106,17 @@ Events::listen('core.notifications.collect', static function ($event): void {
         return;
     }
     // the session's own learner gets their review results; staff get flags and appeals to review
-    $groups = ['staff' => '', 'learner' => ''];
+    $html = '';
     foreach ($items as $n) {
         $mine = (int) $n['learner_id'] === (int) $user->getIdSt();
         $url = $mine
             ? ProctorPro::learnerUrl((int) $n['id_track'])
             : \Tangerine365\lib\Get::abs_path('lms') . 'index.php?r=lms/proctorpro/review&id_track=' . (int) $n['id_track'] . '&id_session=' . (int) $n['session_id'];
-        $groups[$mine ? 'learner' : 'staff'] .= '<li><a href="' . htmlspecialchars($url, ENT_QUOTES) . '"><i data-lucide="' . ($mine ? 'shield-check' : 'shield-alert') . '" class="' . ($mine ? 'text-primary' : 'text-danger') . '" aria-hidden="true"></i> '
-            . htmlspecialchars($n['title'], ENT_QUOTES) . '</a></li>';
+        $html .= \Layout::notifyItem($mine ? 'shield-check' : 'shield-alert', $mine ? 'primary' : 'danger',
+            (string) $n['title'], $mine ? 'Your review of a proctored test' : 'Proctored attempt needs your review', $url);
     }
-    $heading = static fn ($text) => '<li class="px-3 py-2 bg-light text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">' . $text . '</li>';
-    $html = ($groups['learner'] ? $heading('Your proctoring reviews') . $groups['learner'] : '')
-        . ($groups['staff'] ? $heading('Proctored attempts to review') . $groups['staff'] : '');
     $event->setArgument('html', $event->getArgument('html') . $html);
-    $event->setArgument('count', (int) $event->getArgument('count') + count($items));
+    $event->setArgument('count', (int) $event->getArgument('count') + ProctorPro::countUnreadNotifications((int) $user->getIdSt()));
 });
 
 // a reset attempt or a deleted test takes its recordings, photos, flags and decisions with it

@@ -426,12 +426,29 @@ final class ProctorPro
         return mb_strtoupper(mb_substr($test, 0, 1)) . mb_substr($test, 1);
     }
 
-    /** Where the learner sees the review: the test's introduction page (its learning object in the course). */
+    /**
+     * Where the learner sees the review: the test's introduction page (its learning object in the course). The link
+     * enters the course first, otherwise the page opens without the course header and menu.
+     */
     public static function learnerUrl(int $idTrack): string
     {
-        [$idOrg] = sql_fetch_row(sql_query('SELECT idReference FROM %lms_testtrack WHERE idTrack = ' . $idTrack)) ?: [0];
+        [$idOrg, $idCourse] = sql_fetch_row(sql_query('SELECT t.idReference, cu.idCourse FROM %lms_testtrack t
+            LEFT JOIN %lms_organization o ON o.idOrg = t.idReference
+            LEFT JOIN %lms_courseuser cu ON cu.idCourse = o.idCourse AND cu.idUser = t.idUser WHERE t.idTrack = ' . $idTrack)) ?: [0, 0];
 
-        return rtrim(Get::site_url(), '/') . '/' . trim(_folder_lms_, '/') . '/index.php?modname=organization&op=custom_playitem&id_item=' . (int) $idOrg;
+        return rtrim(Get::site_url(), '/') . '/' . trim(_folder_lms_, '/') . '/index.php?modname=organization&op=custom_playitem&id_item=' . (int) $idOrg
+            . ((int) $idCourse > 0 ? '&sop=setcourse&sop_idc=' . (int) $idCourse : '');
+    }
+
+    /** Courses of the user that contain the test of an attempt, the course of the attempt itself first. */
+    public static function reviewCourses(int $idTrack, int $idUser): array
+    {
+        $rows = self::rows("SELECT o.idCourse, MAX(CASE WHEN o.idOrg = t.idReference THEN 1 ELSE 0 END) AS own FROM %lms_testtrack t
+            JOIN %lms_organization o ON o.objectType = 'test' AND o.idResource = t.idTest
+            JOIN %lms_courseuser cu ON cu.idCourse = o.idCourse AND cu.idUser = $idUser
+            WHERE t.idTrack = $idTrack GROUP BY o.idCourse ORDER BY own DESC, o.idCourse");
+
+        return array_map('intval', array_column($rows, 'idCourse'));
     }
 
     private static function reviewUrl(array $session): string

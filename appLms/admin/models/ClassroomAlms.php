@@ -610,19 +610,30 @@ class ClassroomAlms extends Model
         return $output;
     }
 
-    public function sendCalendarToAllSubscribers()
+    /** The users of this classroom date who are also enrolled in the course: the ones who get the calendar. */
+    public function getCalendarRecipients()
     {
         $subscriptionModel = new SubscriptionAlms($this->id_course, false, $this->id_date);
 
-        $users = $subscriptionModel->loadUser();
+        return $subscriptionModel->loadUser() ?: [];
+    }
 
+    /**
+     * @return array how many invites were 'sent' (or queued) and how many 'failed'
+     */
+    public function sendCalendarToAllSubscribers()
+    {
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $calendarMailer = new \Tangerine365\lib\Calendar\CalendarMailer();
-        foreach ($users as $user) {
-            $user = \Tangerine365\lib\Tangerine365::getAclManager()->getUserMappedData(\Tangerine365\lib\Tangerine365::getAclManager()->getUser($user['id_user'], false));
+        $result = ['sent' => 0, 'failed' => 0];
+        foreach ($this->getCalendarRecipients() as $user) {
+            $user = $aclManager->getUserMappedData($aclManager->getUser($user['id_user'], false));
 
             $calendar = CalendarManager::getCalendarDataContainerForDateDays((int)$this->id_course, (int)$this->id_date, (int)$user['idst']);
 
-            $calendarMailer->sendCalendarToUser($calendar, $user);
+            ++$result[$calendarMailer->sendCalendarToUser($calendar, $user) ? 'sent' : 'failed'];
         }
+
+        return $result;
     }
 }

@@ -218,20 +218,24 @@ class DateManager
     {
         $result = true;
         foreach ($arrayDays as $dayInfo) {
-            if (empty($dayInfo['calendarId'])) {
-                $query = "UPDATE %lms_course_date_day SET calendarId = '" . CalendarManager::generateUniqueCalendarId() . "' WHERE id_date = " . $idDate . ' AND id =' . $dayInfo['id'];
-                \Tangerine365\db\DbConn::getInstance()->query($query);
-            }
+            $query = 'UPDATE %lms_course_date_day SET deleted = 1, ' . $this->keepCalendarId()
+                . ' WHERE id_date = ' . (int)$idDate . ' AND id = ' . (int)($dayInfo['id'] ?? $dayInfo['day_id']); // the API sends day_id
 
-            $query = 'UPDATE %lms_course_date_day SET deleted = 1 WHERE id_date = ' . $idDate . ' AND id =' . $dayInfo['id'];
-            $res = \Tangerine365\db\DbConn::getInstance()->query($query);
-
-            if ($res === false) {
-                $result = $res;
+            if (\Tangerine365\db\DbConn::getInstance()->query($query) === false) {
+                $result = false;
             }
         }
 
         return $result;
+    }
+
+    /**
+     * The calendar ID is the UID in the .ics invite: it must not change, or calendars add a second event
+     * instead of updating the first. Only a session without one gets a new ID.
+     */
+    private function keepCalendarId()
+    {
+        return "calendarId = CASE WHEN calendarId IS NULL OR calendarId = '' THEN '" . CalendarManager::generateUniqueCalendarId() . "' ELSE calendarId END";
     }
 
     public function generateCalendarIdForDateDay($idDate, $idDay)
@@ -250,49 +254,49 @@ class DateManager
         return $calendarId;
     }
 
+    /**
+     * Saves the sessions of a classroom date, at most one per day.
+     *
+     * @return bool false when a session could not be saved
+     */
     public function updateDateDay($idDate, $arrayDays)
     {
-        $res = true;
+        $idDate = (int)$idDate;
+        $dbTime = static fn ($value) => date('Y-m-d H:i:s', strtotime((string)$value));
 
-        usort($arrayDays, function ($a, $b) {
-            $time1 = strtotime($a['date_begin']);
-            $time2 = strtotime($b['date_begin']);
-
-            return $time1 > $time2;
-        });
+        usort($arrayDays, static fn ($a, $b) => strtotime($a['date_begin']) <=> strtotime($b['date_begin']));
 
         $walkedDates = [];
         foreach ($arrayDays as $index => $dayInfo) {
-            if (in_array($dayInfo['date'], $walkedDates)) {
+            $dateBegin = $dbTime($dayInfo['date_begin']);
+            $day = substr($dateBegin, 0, 10);
+            if (in_array($day, $walkedDates, true)) {
                 continue;
             }
+            $walkedDates[] = $day;
 
-            if ((int)$dayInfo['id'] < 0 || !array_key_exists('id', $dayInfo)) {
-                $query = "INSERT INTO %lms_course_date_day (id_day, id_date, classroom, date_begin, date_end, pause_begin, pause_end, calendarId, deleted)  VALUES
-                (" . $index . ', ' . $idDate . ', ' . $dayInfo['classroom'] . ", '" . $dayInfo['date_begin'] . "', '" . $dayInfo['date_end'] . "', '" . $dayInfo['pause_begin'] . "', '" . $dayInfo['pause_end'] . "','" . CalendarManager::generateUniqueCalendarId() . "','0')";
+            $classroom = (int)$dayInfo['classroom'];
+            $dateEnd = $dbTime($dayInfo['date_end']);
+            $pauseBegin = $dbTime($dayInfo['pause_begin']);
+            $pauseEnd = $dbTime($dayInfo['pause_end']);
+            $idDay = (int)($dayInfo['id'] ?? -1);
+
+            if ($idDay < 0) {
+                $query = "INSERT INTO %lms_course_date_day (id_day, id_date, classroom, date_begin, date_end, pause_begin, pause_end, calendarId, deleted)
+                    VALUES ($index, $idDate, $classroom, '$dateBegin', '$dateEnd', '$pauseBegin', '$pauseEnd', '" . CalendarManager::generateUniqueCalendarId() . "', '0')";
             } else {
-                $query = "UPDATE %lms_course_date_day " .
-                    " SET id_day = " . $index . "," .
-                    " classroom = '" . $dayInfo['classroom'] . "'," .
-                    " date_begin = '" . $dayInfo['date_begin'] . "'," .
-                    " date_end = '" . $dayInfo['date_end'] . "'," .
-                    " pause_begin = '" . $dayInfo['pause_begin'] . "'," .
-                    " pause_end = '" . $dayInfo['pause_end'] . "'," .
-                    " deleted = '0'";
-
-                if (empty($dayInfo['calendarId'])) {
-                    $query .= ", calendarId = '" . CalendarManager::generateUniqueCalendarId() . "'";
-                }
-                $query .= " WHERE id_date = " . $idDate . " AND id =" . $dayInfo['id'];
+                $query = "UPDATE %lms_course_date_day
+                    SET id_day = $index, classroom = $classroom, date_begin = '$dateBegin', date_end = '$dateEnd',
+                        pause_begin = '$pauseBegin', pause_end = '$pauseEnd', deleted = '0', " . $this->keepCalendarId() . "
+                    WHERE id_date = $idDate AND id = $idDay";
             }
-            $result = \Tangerine365\db\DbConn::getInstance()->query($query);
-            $walkedDates[] = $dayInfo['date'];
-            if ($result === false) {
-                return $res;
+
+            if (\Tangerine365\db\DbConn::getInstance()->query($query) === false) {
+                return false;
             }
         }
 
-        return $res;
+        return true;
     }
 
     public function getAvailableDate($id_course)

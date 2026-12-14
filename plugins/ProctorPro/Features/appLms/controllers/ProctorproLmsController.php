@@ -154,6 +154,14 @@ class ProctorproLmsController extends LmsController
 
             return;
         }
+        // opened from the bell or an email: enter the course first, so the page has the course header and menu
+        $courses = ProctorPro::reviewCourses($idTrack, $this->userId());
+        $current = (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        if ($courses && !in_array($current, $courses, true) && !isset($_GET['sop'])) {
+            Util::jump_to('index.php?r=lms/proctorpro/review&id_track=' . $idTrack . ($idSession > 0 ? '&id_session=' . $idSession : '')
+                . (\Tangerine365\lib\Get::req('from', DOTY_ALPHANUM, '') === 'gradebook' ? '&from=gradebook' : '')
+                . '&sop=setcourse&sop_idc=' . $courses[0]);
+        }
         $sessions = array_map([ProctorPro::class, 'closeIfStale'], $sessions);
 
         [$firstName, $lastName, $userid] = sql_fetch_row(sql_query('SELECT firstname, lastname, userid FROM %adm_user WHERE idst = ' . (int) $sessions[0]['id_user'])) ?: ['', '', ''];

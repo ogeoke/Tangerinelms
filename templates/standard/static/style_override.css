@@ -82,11 +82,12 @@
 .gn-modal .gn-panel__close:focus-visible { outline: 2px solid #549476; outline-offset: 2px; }
 .gn-modal .gn-panel__close svg { width: 16px; height: 16px; }
 .gn-modal .gn-tabs { display: flex; gap: 18px; margin: 14px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--theme-border, #e5e5e5); }
+.gn-modal .gn-tabs::before, .gn-modal .gn-tabs::after { content: none; } /* the theme clearfix on .nav would take a flex gap */
 .gn-modal .gn-tab { position: relative; padding: 8px 0 10px; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--theme-text-muted, #737373); cursor: pointer; }
 .gn-modal .gn-tab.active { color: var(--theme-primary-text, #177248); }
 .gn-modal .gn-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: #177248; }
 .gn-modal .gn-tab:focus-visible { outline: 2px solid #549476; outline-offset: 2px; border-radius: 4px; }
-.gn-modal .tab-content { max-height: 340px; overflow-y: auto; }
+.gn-modal .tab-content { max-height: 340px; overflow-y: auto; padding: 0; background: none; border-radius: 0; box-shadow: none; /* base.css styles every .tab-content as a card */ }
 .gn-modal .gn-list { list-style: none; margin: 0; padding: 8px 0 0; }
 .gn-modal .gn-item a { display: flex; gap: 12px; padding: 10px; border-radius: 8px; color: inherit; text-decoration: none; }
 .gn-modal .gn-item a:hover { background: rgba(127, 127, 127, .12); }

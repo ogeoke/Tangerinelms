@@ -1242,7 +1242,7 @@ class Layout
           . '<strong>' . $title . '</strong><span>' . $text . '</span></div>';
   }
 
-  /** Approvals tab (admins): one row per course with learners waiting, the three with the most waiting. */
+  /** Approvals tab (admins): the three courses with the most learners waiting; count covers every such course. */
   public static function getCourseApprovalNotifications(): array
   {
       if (!isAdmin()) {
@@ -1256,7 +1256,7 @@ class Layout
 
       $adminPath = \Tangerine365\lib\Get::rel_path('adm');
       $html = '';
-      foreach ($pendingCourses as $course) {
+      foreach (array_slice($pendingCourses, 0, 3) as $course) {
           $waiting = (int) $course['waiting_count'];
           $html .= self::notifyItem(
               'book-open',

@@ -116,7 +116,7 @@ Events::listen('core.notifications.collect', static function ($event): void {
             (string) $n['title'], $mine ? 'Your review of a proctored test' : 'Proctored attempt needs your review', $url);
     }
     $event->setArgument('html', $event->getArgument('html') . $html);
-    $event->setArgument('count', (int) $event->getArgument('count') + count($items));
+    $event->setArgument('count', (int) $event->getArgument('count') + ProctorPro::countUnreadNotifications((int) $user->getIdSt()));
 });
 
 // a reset attempt or a deleted test takes its recordings, photos, flags and decisions with it

@@ -490,6 +490,15 @@ final class ProctorPro
             WHERE n.id_user = $idUser AND n.read_at IS NULL ORDER BY n.id DESC LIMIT 10");
     }
 
+    /** How many unread notifications a user has; unreadNotifications() returns only the newest ten. */
+    public static function countUnreadNotifications(int $idUser): int
+    {
+        [$count] = sql_fetch_row(sql_query("SELECT COUNT(*) FROM proctorpro_notification n JOIN proctorpro_session s ON s.id = n.session_id
+            WHERE n.id_user = $idUser AND n.read_at IS NULL")) ?: [0];
+
+        return (int) $count;
+    }
+
     public static function markNotificationsRead(int $idUser, int $sessionId): void
     {
         sql_query("UPDATE proctorpro_notification SET read_at = '" . self::now() . "' WHERE id_user = $idUser AND session_id = $sessionId AND read_at IS NULL");

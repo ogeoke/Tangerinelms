@@ -106,7 +106,6 @@
 
 .mus-pick {
   padding: 0;
-  overflow: hidden;
 }
 .mus.is-everyone .mus-pick-body {
   opacity: .5;
@@ -257,8 +256,8 @@ body.og-ui #multiuserselector_tab .nav-pills {
 .mus .dataTables_wrapper .top {
   display: none;
 }
-/* the header is nowrap (title and search box on one line), so the table can be wider than the card: scroll the wrapper */
-.mus .dataTables_wrapper {
+/* the header is nowrap (title and search box on one line), so the table can be wider than the card: scroll only the table, so the Fields visibility menu is not cut off */
+.mus .mus-scroll {
   overflow-x: auto;
 }
 .mus .dataTables_wrapper .dataTables_length label {
@@ -573,7 +572,7 @@ body.og-ui #multiuserselector_tab .nav-pills {
         pageLength: 25,
         searchDelay: 800,
         searching: true,
-        dom: '<"top"Bl>rt<"bottom"ip><"clear">',
+        dom: '<"top"Bl>r<"mus-scroll"t><"bottom"ip><"clear">',
         // stateSave: true,
         deferRender: true,
         'columnDefs': [
@@ -634,6 +633,7 @@ body.og-ui #multiuserselector_tab .nav-pills {
                 text: '{{ Lang_translate("_CHANGEPOLICY", "profile") }}',
                 className: 'btn btn-default',
                 collectionLayout: 'dropdown-menu',
+                align: 'button-right',
                 columns: ':not(":first")'
             }
             ];

@@ -122,7 +122,9 @@ if ($next_action != false && Tangerine365\lib\Get::sett('sco_direct_play', 'off'
         // if no specific action are required we will redirect the user into the first page
         // otherwise we will continue to another option
         require_once _lms_ . '/lib/lib.course.php';
-        logIntoCourse($id_course, ($next_action == false || $next_action == 'none' ? true : false));
+        if (!logIntoCourse($id_course, ($next_action == false || $next_action == 'none' ? true : false))) {
+            Util::jump_to('index.php?r=lms/mycourses/show');
+        }
 
         // specific action required
         switch ($next_action) {
@@ -140,10 +142,7 @@ switch ($GLOBALS['op']) {
         require_once _lms_ . '/lib/lib.course.php';
         $idCourse = Tangerine365\lib\Get::req('idCourse', DOTY_ALPHANUM);
         if (!logIntoCourse($idCourse, true)) {
-            $session->set('current_main_menu', '1');
-            $session->set('sel_module_id', '1');
-            $GLOBALS['modname'] = 'middlearea';
-            $GLOBALS['op'] = 'show';
+            Util::jump_to('index.php?r=lms/mycourses/show'); // it says why
         }
         break;
     //registering menu information
@@ -211,16 +210,17 @@ if ($sop) {
         case 'setcourse':
             $id_c = Tangerine365\lib\Get::req('sop_idc', DOTY_INT, 0);
 
-            if ($session->has('idCourse') && $session->get('idCourse') != $id_c) {
-                TrackUser::closeSessionCourseTrack();
-                $session->remove('idCourse');
-                $session->remove('idEdition');
+            if ((int) $session->get('idCourse') !== $id_c) {
+                if ($session->has('idCourse')) {
+                    TrackUser::closeSessionCourseTrack();
+                    $session->remove('idCourse');
+                    $session->remove('idEdition');
+                }
 
                 require_once _lms_ . '/lib/lib.course.php';
-                logIntoCourse($id_c, false);
-            } elseif (!$session->has('idCourse') || empty($session->get('idCourse'))) {
-                require_once _lms_ . '/lib/lib.course.php';
-                logIntoCourse($id_c, false);
+                if (!logIntoCourse($id_c, false)) {
+                    Util::jump_to('index.php?r=lms/mycourses/show');
+                }
             }
             if ($session->has('cp_assessment_effect')) {
                 $session->remove('cp_assessment_effect');

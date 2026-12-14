@@ -714,6 +714,9 @@
       <module id="course">
         <key id="course&amp;_ADD_SUBSCRIBE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Enroll users in this course]]></key>
         <key id="course&amp;_ADDFILE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Add file]]></key>
+        <key id="course&amp;_COURSE_CALENDAR_ALARM_TEXT" attributes="" save_date="2026-12-14 10:00:00"><![CDATA[Reminder: [name] starts in 15 minutes]]></key>
+        <key id="course&amp;_COURSE_DATE_CALENDAR_MAILTEXT" attributes="" save_date="2026-12-14 10:00:00"><![CDATA[Hello [userid],<br /><br />The sessions of your classroom course are attached to this email. Open the attachment to add them to your calendar.<br /><br />You can see the course on <a href="[url]">[url]</a>]]></key>
+        <key id="course&amp;_COURSE_DATE_CALENDAR_MAILTEXT_TITLE" attributes="" save_date="2026-12-14 10:00:00"><![CDATA[Calendar invite for your classroom course]]></key>
         <key id="course&amp;_LEARNING_OBJECTS_NOT_FOUND" attributes="" save_date="2026-11-03 00:00:00"><![CDATA[No learning objects in this course yet]]></key>
         <key id="course&amp;_ADDFILES" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Add new file]]></key>
         <key id="course&amp;_ADVERT_ADVICE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[There is [advice] new advice]]></key>

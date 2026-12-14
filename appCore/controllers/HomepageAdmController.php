@@ -1553,7 +1553,7 @@ class HomepageAdmController extends AdmController
 
             require_once _lms_ . '/lib/lib.course.php';
 
-            logIntoCourse($id_course, ($next_action == false || $next_action == 'none'));
+            $entered = logIntoCourse($id_course, ($next_action == false || $next_action == 'none'));
 
             $url = str_replace(['act=', 'module=', 'chapter='], ['op=', 'modname=', 'start_from_chapter='], $_SERVER['REQUEST_URI']);
             $url_components = parse_url($url);
@@ -1568,6 +1568,9 @@ class HomepageAdmController extends AdmController
 
             if ($next_action === 'custom_playitem') {
                 $session->set('login_redirect', $loginRedirect . '&collapse_menu=1');
+            }
+            if (!$entered) {
+                $session->set('login_redirect', '/' . _folder_lms_ . '/index.php?r=lms/mycourses/show'); // it says why
             }
         }
 

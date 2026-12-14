@@ -476,26 +476,28 @@ class ClassroomAlmsController extends AlmsController
     $sendCalendar = (bool)Tangerine365\lib\Get::pReq('sendCalendar', DOTY_BOOL, false);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-      $this->model->removeDateDay($removedDays);
-      $result = $this->model->updateDateDays($postData);
+      $postData = is_array($postData) ? $postData : [];
+      $removedDays = is_array($removedDays) ? $removedDays : [];
+      $result = $this->model->removeDateDay($removedDays) && $this->model->updateDateDays($postData);
       $dateInfo = $this->model->getDateInfo();
       $this->auditClassroomDate('Classroom Date Schedule Edit', 'Classroom date days updated', 'classroom_date.schedule_updated', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', (bool)$result, [
-        'Days Removed' => is_array($removedDays) ? count($removedDays) : '',
-        'Days Submitted' => is_array($postData) ? count($postData) : '',
+        'Days Removed' => count($removedDays),
+        'Days Submitted' => count($postData),
       ]);
 
       $response = [
-        'success' => 'true',
-        'days' => $this->model->getDateDay(),
+        'success' => (bool)$result,
+        'days' => array_values($this->model->getDateDay()),
       ];
 
-      if ($result) {
-        $response['url'] = 'index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse() . '&result=ok_ins';
-      }
-
-      if ($sendCalendar) {
-        $this->sendCalendarToAllSubscribers();
-        $this->auditClassroomDate('Classroom Calendar Sent', 'Calendar sent to all subscribers of the classroom date', 'classroom_date.calendar_sent', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', true);
+      if ($result && $sendCalendar) {
+        $response['invites'] = $invites = $this->model->sendCalendarToAllSubscribers();
+        if ($invites['sent'] + $invites['failed'] > 0) {
+          $this->auditClassroomDate('Classroom Calendar Sent', 'Calendar sent to the subscribers of the classroom date', 'classroom_date.calendar_sent', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', $invites['failed'] === 0, [
+            'Invites Sent' => $invites['sent'],
+            'Invites Failed' => $invites['failed'],
+          ]);
+        }
       }
       echo json_encode($response);
 
@@ -516,19 +518,13 @@ class ClassroomAlmsController extends AlmsController
         'dateInfo' => $this->model->getDateInfo(),
         'courseBaseLink' => $this->baseLinkCourse,
         'classroomBaseLink' => $this->baseLinkClassroom,
-        'postData' => [
-          'days' => $this->model->getDateDay(),
-        ],
+        'days' => array_values($this->model->getDateDay()),
+        'recipientCount' => count($this->model->getCalendarRecipients()),
         'availableStatuses' => $this->model->getStatusForDropdown(),
         'availableTestTypes' => $this->model->getTestTypeForDropdown(),
         'availableClassrooms' => $this->model->getClassroomForDropdown(),
       ]
     );
-  }
-
-  private function sendCalendarToAllSubscribers()
-  {
-    $this->model->sendCalendarToAllSubscribers();
   }
 
   protected function delPopUp()

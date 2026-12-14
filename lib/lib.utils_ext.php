@@ -1422,7 +1422,7 @@ function getCoursesWithPendingApprovalRequests()
                     WHERE cu.waiting = 1 
                         $tenant_query 
                     GROUP BY cu.idCourse, c.name
-                    ORDER BY waiting_count DESC, c.name ASC LIMIT 3";
+                    ORDER BY waiting_count DESC, c.name ASC";
 
     $result = sql_query($query);
 

@@ -31,6 +31,11 @@ class MycoursesLmsController extends LmsController
 
     public function show()
     {
+        // e.g. why a course could not be entered
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors());
+        }
+
         if (!$tab = Tangerine365\lib\Get::req('mycourses_tab', DOTY_STRING, null)) {
             $tab = $this->model->getDefaultTab();
         }

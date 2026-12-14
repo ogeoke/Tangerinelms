@@ -290,11 +290,10 @@ class Module_Organization extends LmsModule
                 if($res && sql_num_rows($res)){
                     list($idCourse) = sql_fetch_row($res);
                 }
-                // the item belongs to another course than the current one: only open it for a user enrolled in that
-                // course (or a superadmin), otherwise any learner could play and complete any course's material by id
-                $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
-                if ((int) $idCourse > 0 && $user->getUserLevelId() != ADMIN_GROUP_GODADMIN
-                    && !sql_num_rows(sql_query('SELECT idUser FROM %lms_courseuser WHERE idUser = ' . (int) $user->getIdSt() . ' AND idCourse = ' . (int) $idCourse))) {
+                // the item belongs to another course than the current one: only open it for a user who may enter that
+                // course, otherwise any learner could play and complete any course's material by id
+                require_once _lms_ . '/lib/lib.course.php';
+                if ((int) $idCourse > 0 && !Man_Course::currentUserEntry((int) $idCourse)['can']) {
                     $idCourse = 0;
                 }
                 $this->repoDb = new OrgDirDb($idCourse);
@@ -449,11 +448,10 @@ class Module_Organization extends LmsModule
                 if($res && sql_num_rows($res)){
                     list($idCourse) = sql_fetch_row($res);
                 }
-                // the item belongs to another course than the current one: only open it for a user enrolled in that
-                // course (or a superadmin), otherwise any learner could play and complete any course's material by id
-                $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
-                if ((int) $idCourse > 0 && $user->getUserLevelId() != ADMIN_GROUP_GODADMIN
-                    && !sql_num_rows(sql_query('SELECT idUser FROM %lms_courseuser WHERE idUser = ' . (int) $user->getIdSt() . ' AND idCourse = ' . (int) $idCourse))) {
+                // the item belongs to another course than the current one: only open it for a user who may enter that
+                // course, otherwise any learner could play and complete any course's material by id
+                require_once _lms_ . '/lib/lib.course.php';
+                if ((int) $idCourse > 0 && !Man_Course::currentUserEntry((int) $idCourse)['can']) {
                     $idCourse = 0;
                 }
                 $this->repoDb = new OrgDirDb($idCourse);

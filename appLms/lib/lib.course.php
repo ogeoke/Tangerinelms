@@ -2913,7 +2913,7 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
                     }
                 }
             }
-        } else {
+        } elseif ($gotofirst_page) { // a link to a page inside the course (sop=setcourse) must open that page
             // direct play with a student
             // i need to play directly the course if it's not completed and is the only object of the course
             require_once _lms_ . '/lib/lib.orgchart.php';

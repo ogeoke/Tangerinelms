@@ -25,7 +25,7 @@ final class EmailLogRedactor
     private const URL_PARAM = '/^((random|reg|auth|otp|reset|verify|verification|activation|confirm|confirmation|security|login|access|invite|invitation)_?code|code|key|sig|signature|hash|nonce|ticket|jwt|auth|samlresponse|samlrequest|relaystate|x_amz_(signature|credential|security_token))$/';
 
     /** Labels whose following value is a credential, e.g. "Temporary Password: x", "Your OTP is 123456". */
-    private const LABEL = '(?:(?:temporary|new|initial|one[\s-]?time)\s+(?:password|passcode|code|pin)|password|passcode|passwd|pwd|otp|(?:verification|security|authentication|auth|access|login|reset|activation|confirmation|2fa|mfa|sms)\s+code|pin(?:\s+code)?|api[\s_-]?key|secret(?:\s+key)?|client\s+secret|(?:access|refresh|auth|bearer|api|reset|session)\s+token|token)';
+    private const LABEL = '(?:(?:temporary|new|initial|one[\s-]?time)\s+(?:password|passcode|code|pin)|password|passcode|passwd|pwd|otp|(?:verification|security|authentication|auth|access|login|reset|activation|confirmation|2fa|mfa|sms|operator|sign[\s-]?in)\s+code|pin(?:\s+code)?|api[\s_-]?key|secret(?:\s+key)?|client\s+secret|(?:access|refresh|auth|bearer|api|reset|session)\s+token|token)';
 
     /** Up to 40 characters may separate a label from its colon: "password has been changed to: x". */
     private const LABEL_GAP = '[^.:?!<\n]{0,40}?';

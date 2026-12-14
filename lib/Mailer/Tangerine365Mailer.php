@@ -49,6 +49,9 @@ define('MAIL_REPLYTO', 'replyto');
 
 define('MAIL_HEADERS', 'headers');
 
+//skip the send_cc/send_ccn_for_system_emails copies: for emails that carry a personal code
+define('MAIL_NO_SYSTEM_COPIES', 'no_system_copies');
+
 //specify if class properties should be reset after sending
 define('MAIL_RESET', 'reset');
 
@@ -433,7 +436,8 @@ class Tangerine365Mailer extends PHPMailer
         }
 
         // if(Tangerine365\lib\Get::sett('send_cc_for_system_emails', '') !== '' && filter_var(Tangerine365\lib\Get::sett('send_cc_for_system_emails'), FILTER_VALIDATE_EMAIL) !== false){
-        if (\Tangerine365\lib\Get::sett('send_cc_for_system_emails', '') !== '') {
+        $systemCopies = empty($params[MAIL_NO_SYSTEM_COPIES]);
+        if ($systemCopies && \Tangerine365\lib\Get::sett('send_cc_for_system_emails', '') !== '') {
             $arr_cc_for_system_emails = $this->getEmailListFromString(\Tangerine365\lib\Get::sett('send_cc_for_system_emails'));
             foreach ($arr_cc_for_system_emails as $user_cc_for_system_emails) {
                 try {
@@ -443,7 +447,7 @@ class Tangerine365Mailer extends PHPMailer
             }
         }
 
-        if (\Tangerine365\lib\Get::sett('send_ccn_for_system_emails', '') !== '') {
+        if ($systemCopies && \Tangerine365\lib\Get::sett('send_ccn_for_system_emails', '') !== '') {
             $arr_ccn_for_system_emails = $this->getEmailListFromString(\Tangerine365\lib\Get::sett('send_ccn_for_system_emails'));
             foreach ($arr_ccn_for_system_emails as $user_ccn_for_system_emails) {
                 try {
@@ -484,7 +488,7 @@ class Tangerine365Mailer extends PHPMailer
                         "From: " . $this->From . "<br>" .
                         "Error: " . $errorMessage . "<br>",
                     'page_url' => $_SERVER['HTTP_REFERER'] ?? '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3), // never the mailer object: it holds the body and SMTP password
                     'exception' => $e
                 ]);
             }
@@ -566,7 +570,7 @@ class Tangerine365Mailer extends PHPMailer
                             "From: " . $this->From . "<br>" .
                             "Error: " . $errorMessage . "<br>",
                         'page_url' => $_SERVER['HTTP_REFERER'] ?? '',
-                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3), // never the mailer object: it holds the body and SMTP password
                         'exception' => $e
                     ]);
                 }

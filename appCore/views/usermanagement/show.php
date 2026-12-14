@@ -48,19 +48,19 @@ $titles = [
       . '</a>';
   }
 
-  if (isSuperAdmin() && !is1Gov()) { // 1Gov: no LDAP accounts, sign-in is 1Gov SSO
-      $_other_links .= '<a class="me-20" '
-          . 'href="index.php?r=' . $this->link . '/reset_ldap_passwords" '
-          . 'title="Reset all LDAP user passwords to \'ldap\'" '
-          . 'id="reset_ldap_passwords_action" '
-          . 'onclick="return confirm(\'Are you sure you want to reset all LDAP user passwords?\');">'
-          . '<i data-lucide="key"></i>'
-          . '<span style="padding-left:5px;">Reset LDAP Passwords</span>'
-          . '</a>';
+  // LDAP users who could still sign in with an old local password
+  $num_ldap_passwords = $this->model->canClearLdapPasswords() ? $this->model->countLdapLocalPasswords() : 0;
+  if ($num_ldap_passwords > 0) {
+    $_ldap_confirm = 'Clear the local password of ' . $num_ldap_passwords . ' LDAP user(s)? They will only be able to sign in with their directory (AD) password, also while the directory is down. This cannot be undone.';
+    $_other_links .= '<form method="post" action="index.php?r=' . $this->link . '/reset_ldap_passwords" class="me-20" style="display:inline-block;margin:0;"'
+      . ' onsubmit="return confirm(\'' . $_ldap_confirm . '\');">'
+      . '<input type="hidden" name="authentic_request" value="' . Util::getSignature() . '">'
+      . '<a href="#" role="button" id="reset_ldap_passwords_action" title="Their directory (AD) passwords are not changed"'
+      . ' onclick="this.closest(\'form\').requestSubmit(); return false;">'
+      . '<i data-lucide="key"></i>'
+      . '<span style="padding-left:5px;">Clear local passwords for LDAP users (' . $num_ldap_passwords . ')</span>'
+      . '</a></form>';
   }
-
-
-
 
   $special_users_array = getSpecialUsersArray();
   $cur_userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();

@@ -3078,6 +3078,36 @@ class UsermanagementAdm extends Model implements Accessible
         return false;
     }
 
+    /**
+     * Enterprise only: LDAP is switched on per tenant on cloud instances, so clearing passwords across tenants could
+     * lock out those that have it off.
+     */
+    public function canClearLdapPasswords(): bool
+    {
+        return isBaseSuperAdmin() && !isCloudInstance() && Tangerine365\lib\Get::sett('ldap_used') == 'on';
+    }
+
+    private function ldapLocalPasswordWhere(): string
+    {
+        return " WHERE is_ldap = 1 AND pass <> '" . Tangerine365ACLManager::LDAP_NO_LOCAL_PASSWORD . "'";
+    }
+
+    /** LDAP users who still have a local password. */
+    public function countLdapLocalPasswords(): int
+    {
+        $row = sql_fetch_assoc(sql_query('SELECT COUNT(*) AS n FROM core_user' . $this->ldapLocalPasswordWhere()));
+
+        return (int) ($row['n'] ?? 0);
+    }
+
+    /** @return int|false users changed, false when the update failed */
+    public function clearLdapLocalPasswords()
+    {
+        $ok = sql_query("UPDATE core_user SET pass = '" . Tangerine365ACLManager::LDAP_NO_LOCAL_PASSWORD . "'" . $this->ldapLocalPasswordWhere());
+
+        return $ok ? (int) sql_affected_rows() : false;
+    }
+
     public function changePassword($idst, $new_password, $force_changepwd = 0)
     {
         if ($idst <= 0 || $new_password == '') {

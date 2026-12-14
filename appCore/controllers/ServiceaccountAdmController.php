@@ -177,7 +177,7 @@ class ServiceaccountAdmController extends AdmController
             'Email' => $operator['email'],
             'Operator ID' => $idOperator,
         ]);
-        $this->renderCodes($account['userid'], [['name' => $operator['name'], 'email' => $operator['email'], 'code' => $code]]);
+        $this->renderCodes($account['userid'], [['name' => $operator['name'], 'email' => $operator['email'], 'code' => $code]], true);
     }
 
     public function deleteoperator()
@@ -258,7 +258,7 @@ class ServiceaccountAdmController extends AdmController
         $emails = (array)($_POST['op_email'] ?? []);
         $rows = [];
         foreach ($names as $i => $name) {
-            $name = trim((string)$name);
+            $name = trim(stripslashes((string)$name)); // the input filter adds slashes: O\'Neil
             $email = trim((string)($emails[$i] ?? ''));
             if ($name !== '' || $email !== '') {
                 $rows[] = ['name' => mb_substr($name, 0, 255), 'email' => mb_substr($email, 0, 255)];
@@ -315,7 +315,8 @@ class ServiceaccountAdmController extends AdmController
         $this->render('show', ['accounts' => ServiceOperator::accounts(), 'errors' => $errors, 'old' => $old, 'notice' => $notice]);
     }
 
-    private function renderCodes(string $userid, array $codes): void
+    /** Emails each operator their new code, then shows the codes once. */
+    private function renderCodes(string $userid, array $codes, bool $regenerated = false): void
     {
         // the plaintext codes exist only in this response: keep browsers and proxies from storing it
         if (!headers_sent()) {
@@ -323,6 +324,10 @@ class ServiceaccountAdmController extends AdmController
             header('Pragma: no-cache');
             header('Expires: 0');
         }
-        $this->render('codes', ['userid' => \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userid), 'codes' => $codes]);
+        $username = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userid);
+        foreach ($codes as $i => $c) {
+            $codes[$i]['emailed'] = ServiceOperator::sendCode($username, $c, $regenerated);
+        }
+        $this->render('codes', ['userid' => $username, 'codes' => $codes]);
     }
 }

@@ -219,7 +219,14 @@ include __DIR__ . '/_styles.php';
                     <li>These operator verification codes are displayed only once.</li>
                     <li>Only secure hashes are stored in the system, so the original codes cannot be retrieved later.
                     </li>
-                    <li>Copy each code now and distribute it securely to the intended operator.</li>
+                    <?php $failed = array_column(array_filter($codes, static fn ($c) => empty($c['emailed'])), 'email'); ?>
+                    <?php if (count($failed) < count($codes)): ?>
+                        <li>Each operator is emailed their own code<?php echo $failed ? ', except those listed below' : ''; ?>.</li>
+                    <?php endif; ?>
+                    <?php if ($failed): ?>
+                        <li><strong>The code could not be emailed to <?php echo $h(implode(', ', $failed)); ?>.</strong>
+                            Copy it now and give it to the operator securely.</li>
+                    <?php endif; ?>
                     <li>Do not share these codes through insecure communication channels.</li>
                 </ul>
             </div>

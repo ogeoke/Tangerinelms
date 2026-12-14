@@ -257,6 +257,10 @@ body.og-ui #multiuserselector_tab .nav-pills {
 .mus .dataTables_wrapper .top {
   display: none;
 }
+/* the header is nowrap (title and search box on one line), so the table can be wider than the card: scroll the wrapper */
+.mus .dataTables_wrapper {
+  overflow-x: auto;
+}
 .mus .dataTables_wrapper .dataTables_length label {
   display: inline-flex;
   align-items: center;
@@ -328,20 +332,6 @@ body.og-ui #multiuserselector_tab .nav-pills {
   border: 1px solid var(--mus-line);
   border-radius: 6px;
   font-weight: 400;
-}
-.mus-pick .dataTables_scrollBody {
-  border: 0 !important;
-}
-.mus .dataTables_scrollBody thead th, .mus .dataTables_scrollBody thead td {
-  height: 0 !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  border: 0 !important;
-  line-height: 0 !important;
-  overflow: hidden;
-}
-.mus .dataTables_scrollBody thead .searchbar, .mus .dataTables_scrollBody thead input {
-  display: none !important;
 }
 .mus table.multiuserselector tbody tr:nth-child(odd) td, .mus table.multiuserselector tbody tr:nth-child(even) td {
   background: #fff;
@@ -577,7 +567,8 @@ body.og-ui #multiuserselector_tab .nav-pills {
 
     var options = {
         rowId: 'id',
-        scrollX: true,
+        // scrollX moves the header into its own table, which DataTables sizes before the column search boxes exist, so the header and body columns drift apart
+        scrollX: false,
         paging: true,
         pageLength: 25,
         searchDelay: 800,
@@ -666,7 +657,7 @@ body.og-ui #multiuserselector_tab .nav-pills {
                         d.learning_filter = '{{ learningFilter }}'
                         d.id_org = '{{ idOrg }}'
                         d.resource = '{{ instanceValue }}'
-                        d.active_search = $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search');
+                        d.active_search = $('#' + rel + 'Content').attr('active_search');
 
                         if (parseInt(d.active_search) === 0 && DTable[rel] !== undefined) {
 
@@ -696,7 +687,7 @@ body.og-ui #multiuserselector_tab .nav-pills {
 
                     var title = item.data;
 
-                    var cell = $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable thead tr th:nth-child(' + (i + 2) + ')')
+                    var cell = $('#' + rel + 'Content thead tr th:nth-child(' + (i + 2) + ')')
 
                     var searchInput = $('#' + rel + 'Content_filter');
 
@@ -714,14 +705,14 @@ body.og-ui #multiuserselector_tab .nav-pills {
                             if (table.column(i + 1).search() !== this.value) {
 
                                 if (this.value == '') {
-                                    $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search', 0);
+                                    $('#' + rel + 'Content').attr('active_search', 0);
                                     formatable.activeSearch = false;
                                     $('#' + rel + 'Content_length select').val(formatable.pageLength);
                                     $('#' + rel + 'Content_length').show();
 
                                 } else {
                                     formatable.activeSearch = true;
-                                    $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search', 1);
+                                    $('#' + rel + 'Content').attr('active_search', 1);
 
                                     $('#' + rel + 'Content_length').hide();
                                     if (formatable._selection.all) {

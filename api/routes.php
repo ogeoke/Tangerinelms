@@ -12,5 +12,6 @@ return [
     ['GET', 'courses', 'integration', 'courses'],
     ['GET', 'courses/categories', 'integration', 'courseCategories'],
     ['GET', 'courses/enrolments', 'integration', 'staffEnrolments'],
+    ['GET', 'courses/enrolments/{email}', 'integration', 'userEnrolments'],
     ['POST', 'courses/{course_id}/assignments', 'integration', 'assignCourse'],
 ];

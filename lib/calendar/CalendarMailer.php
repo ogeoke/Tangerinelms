@@ -18,13 +18,14 @@ use Tangerine365\lib\Domain\DomainHandler;
 
 class CalendarMailer extends Tangerine365Mailer
 {
+    /** @return bool whether the email was sent, or queued */
     public function sendCalendarToUser(CalendarDataContainer $calendar, $user)
     {
         $mail_text = \Lang::t('_COURSE_DATE_CALENDAR_MAILTEXT', 'course');
-        $mail_text = str_replace(['[url]', '[userid]'], [\Tangerine365\lib\Get::site_url(), $user['username']], $mail_text);
+        $mail_text = str_replace(['[url]', '[userid]'], [\Tangerine365\lib\Get::site_url(), ltrim($user['username'], '/')], $mail_text);
 
         $subject = \Lang::t('_COURSE_DATE_CALENDAR_MAILTEXT_TITLE', 'course');
-        $this->SendMail(
+        $result = $this->SendMail(
             [$user['email']],
             $subject,
             $mail_text,
@@ -35,5 +36,8 @@ class CalendarMailer extends Tangerine365Mailer
                 MAIL_SENDER_ACLNAME => DomainHandler::getInstance()->getMailerField('sender_name_system'),
             ]
         );
+
+        // SendMail() gives true when queued, else the result of each recipient
+        return is_array($result) ? (bool)($result[$user['email']] ?? false) : (bool)$result;
     }
 }

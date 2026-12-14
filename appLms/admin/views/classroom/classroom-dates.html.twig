@@ -1,670 +1,379 @@
+{% set courseUrl = 'index.php?r=' ~ courseBaseLink ~ '/show' %}
+{% set jsonFlags = constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') %}
+
 <style>
+    .cd-card { padding: 0; overflow: hidden; background: var(--theme-surface); border: 1px solid var(--theme-border); border-radius: 10px; }
+    .cd-head, .cd-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; }
+    .cd-head { border-bottom: 1px solid var(--theme-border); }
+    .cd-foot { border-top: 1px solid var(--theme-border); }
+    .cd-head h2, .cd-dialog h2 { font-size: 1.05rem; font-weight: 600; margin: 0; color: var(--theme-heading); }
+    .cd-muted { margin: 2px 0 0; color: var(--theme-text-muted); font-size: .875rem; }
+    .cd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .cd-card .table-responsive { border: 0; margin: 0; }
+    .cd-table { margin: 0; }
+    .cd-table td, .cd-table th { vertical-align: middle; padding: 12px 16px; }
+    .cd-table td { font-variant-numeric: tabular-nums; }
+    .cd-table tbody th { font-weight: 600; }
+    .cd-empty { padding: 40px 16px !important; text-align: center; color: var(--theme-text-muted); }
+    .cd-icon { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; margin-left: 4px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-control); color: var(--theme-control-text); }
+    .cd-icon:hover { background: var(--theme-surface-muted); }
+    .cd-icon:focus-visible { outline: 2px solid var(--theme-primary-contrast); outline-offset: 2px; }
+    .cd-icon--delete { color: #b91c1c; }
+    html[data-theme="dark"] .cd-icon--delete { color: #f87171; }
+    .cd-icon svg { width: 16px; height: 16px; }
+    .cd-card .forma-button:disabled { opacity: .45; cursor: not-allowed; }
+    .cd-send { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; }
+    .cd-send input { flex: none; margin: 3px 0 0; }
+    .cd-send b { font-weight: 600; color: var(--theme-text); }
 
-    .add-classroom-dates {
-        display: none;
+    .cd-notice { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 12px 16px; border: 1px solid; border-radius: 10px; }
+    .cd-notice[hidden] { display: none; }
+    .cd-notice svg { flex: none; width: 20px; height: 20px; }
+    .cd-notice p { flex: 1; margin: 0; }
+    .cd-notice button { display: inline-flex; padding: 2px; border: 0; background: none; color: inherit; }
+    .cd-notice--success { background: #e7f5ee; border-color: #a7dcc0; color: #166534; }
+    .cd-notice--warning { background: #fef6e4; border-color: #f2d696; color: #92400e; }
+    .cd-notice--error { background: #fdecec; border-color: #f3b6b6; color: #991b1b; }
+    html[data-theme="dark"] .cd-notice--success { background: #10281b; border-color: #1f5c39; color: #86efac; }
+    html[data-theme="dark"] .cd-notice--warning { background: #2e230c; border-color: #6b4e12; color: #fcd34d; }
+    html[data-theme="dark"] .cd-notice--error { background: #311414; border-color: #7f2a2a; color: #fca5a5; }
+
+    .cd-dialog { width: min(520px, calc(100vw - 32px)); margin: auto; padding: 0; border: 1px solid var(--theme-border); border-radius: 12px; background: var(--theme-surface-raised); color: var(--theme-text); }
+    .cd-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+    .cd-dialog form { margin: 0; }
+    .cd-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px; }
+    .cd-fields > div { min-width: 0; }
+    .cd-fields label { display: block; margin-bottom: 4px; font-weight: 500; }
+    .cd-fields .form-control { width: 100%; }
+    .cd-wide { grid-column: 1 / -1; }
+    .cd-error { margin: 0; color: #b91c1c; }
+    .cd-error:empty { display: none; }
+    html[data-theme="dark"] .cd-error { color: #fca5a5; }
+    .cd-dialog .cd-foot { justify-content: flex-end; }
+
+    @media (max-width: 640px) {
+        .cd-table thead { display: none; }
+        .cd-table, .cd-table tbody, .cd-table tr, .cd-table th, .cd-table td { display: block; width: 100%; border: 0; }
+        .cd-table tr { padding: 12px 16px; border-bottom: 1px solid var(--theme-border); }
+        .cd-table tr:last-child { border-bottom: 0; }
+        .cd-table th, .cd-table td { padding: 4px 0; text-align: left; }
+        .cd-table td[data-label]::before { content: attr(data-label) ": "; color: var(--theme-text-muted); }
+        .cd-icon { width: 44px; height: 44px; margin: 4px 4px 0 0; }
+        .cd-foot > .forma-button { width: 100%; justify-content: center; }
     }
-
-    .add-classroom-dates .col-box-end-button {
-        display: flex;
-        align-items: flex-end;
-    }
-
-    .add-classroom-dates .col-box-end-button .box-classroom {
-
-        align-items: center;
-        margin-right: 15px;
-    }
-
-    .add-classroom-dates .btn {
-        border-radius: 8px;
-    }
-
-    .add-classroom-dates .btn-save {
-        background: #2D8CFF;
-        color: white;
-    }
-
-    .add-classroom-dates .btn-delete {
-        background: transparent;
-        color: #2D8CFF;
-    }
-
-    .add-classroom-dates .select-box {
-        margin-left: 5px;
-    }
-
-    .edit-classroom-dates .edit-classroom-dates--new-date {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 10px;
-    }
-
-    .edit-classroom-dates .edit-classroom-dates--new-date span {
-        color: #2D8CFF;
-        cursor: pointer;
-    }
-
-    .edit-classroom-dates .edit-classroom-dates--update-dates {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 10px;
-    }
-
-    .edit-classroom-dates .edit-classroom-dates--update-dates span {
-        color: #2D8CFF;
-        cursor: pointer;
-    }
-
-    .input-not-valid {
-        border-color: red;
-        /* insert your own styles for valid form input */
-    }
-
-    /* need to be shared */
-    .modal-background {
-      display: none;
-      position: fixed;
-      z-index: 1;
-      padding-top: 100px;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      background-color: rgb(0,0,0);
-      background-color: rgba(0,0,0,0.4);
-    }
-
-    /* Modal Content */
-{#     .modal-content { #}
-{#       background-color: #fefefe; #}
-{#       margin: auto; #}
-{#       padding: 20px; #}
-{#       border: 3px solid #777; #}
-{#       width: 20%; #}
-{#     } #}
-
-    /* The Close Button */
-    .close {
-      color: black;
-      float: right;
-      font-size: 28px;
-      font-weight: bold;
-    }
-
-    .close:hover,
-    .close:focus {
-      color: red;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-
-
 </style>
 
+{{ Template_getContentHeader(
+    'Session dates',
+    [
+        {'label': Lang_translate('_COURSE', 'course'), 'url': courseUrl},
+        {'label': Lang_translate('_CLASSROOM', 'course'), 'url': actions.back},
+        {'label': dateInfo.name|striptags}
+    ],
+    'Set when and where each session takes place.',
+    [{'label': 'Back', 'url': actions.back, 'icon': '<i data-lucide="arrow-left" aria-hidden="true"></i>', 'class': 'forma-button forma-button-v1 btn-sm'}]
+) }}
 
-<div class="std_block">
-    <div class="container">
-        {% set courseUrl = 'index.php?r=' ~ courseBaseLink ~ '/show' %}
+<div id="cd-notice" class="cd-notice" hidden>
+    <span id="cd-notice-icon" aria-hidden="true"></span>
+    <p id="cd-notice-text" role="status"></p>
+    <button type="button" id="cd-notice-close" aria-label="Dismiss"><i data-lucide="x" aria-hidden="true"></i></button>
+</div>
 
-        {% set classUrl = 'index.php?r=' ~ classroomBaseLink ~ '/classroom&id_course=' ~ idCourse %}
-
-        {% set title = Lang_translate('_MOD_DATES', 'course') ~ ': ' ~ postData.name %}
-
-        {% if postdata.dateBegin is not empty %}
-            {% set title = title ~ ' (' ~ postData.dateBegin ~ ')' %}
-        {% endif %}
-
-        {{ Get_title(
-            {
-                (courseUrl) : Lang_translate('_COURSE', 'course'),
-                (classUrl) : Lang_translate('_CLASSROOM', 'course'),
-                '': title
-            },false) }}
-
-        {% if error %}
-            {% set errorTranslate = Lang_translate((error), 'course') %}
-            {{ UiFeedback_error(errorTranslate) }}
-        {% endif %}
-
-        <div id="alertdiv"></div>
-        <div class="edit-classroom-dates">
-
-            <div id="js-row-hidden" class="hidden">
-                <!--<tr data-id="#id#" data-date="#dataset_day_date#" data-date_begin="#dataset_day_date_begin#" data-date_end="#dataset_day_date_end#" data-pause_begin="#dataset_day_pause_begin#" data-pause_end="#dataset_day_pause_end#" data-classroom="#dataset_day_classroom#">
-                    <th scope="row">#day_date#</th>
-                    <td>#day_date_begin#</td>
-                    <td>#day_date_end#</td>
-                    <td>#day_pause_begin#</td>
-                    <td>#day_pause_end#</td>
-                    <td>#day_classroom#</td>
-                    <td><a class="js-edit" href="javascript:void(0)">{{ Lang_translate('_EDIT','course') }}</a></td>
-                    <td><a class="js-delete" href="javascript:void(0)">{{ Lang_translate('_DELETE','course') }}</a></td>
-                </tr>-->
-            </div>
-
-            <table class="table">
-                <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">{{ Lang_translate('_HOUR_BEGIN','course') }}</th>
-                    <th scope="col">{{ Lang_translate('_HOUR_END','course') }}</th>
-                    <th scope="col">{{ Lang_translate('_PAUSE_BEGIN','course') }}</th>
-                    <th scope="col">{{ Lang_translate('_PAUSE_END','course') }}</th>
-                    <th scope="col">{{ Lang_translate('_CLASSROOM','classroom') }}</th>
-                    <th scope="col">{{ Lang_translate('_EDIT','course')|title }}</th>
-                    <th scope="col">{{ Lang_translate('_DELETE','course')|title }}</th>
-                </tr>
-                </thead>
-                <tbody id="js-table-body">
-                {% for day in postData.days %}
-                    {% if day.classroom in availableClassrooms|keys %}
-                        {% set classroom = availableClassrooms[day.classroom] %}
-                    {% endif %}
-
-                    <tr data-id="{{ day.id }}" data-date="{{ day.date }}" data-date_begin="{{ day.date_begin }}"
-                        data-date_end="{{ day.date_end }}" data-pause_begin="{{ day.pause_begin }}"
-                        data-pause_end="{{ day.pause_end }}" data-classroom="{{ day.classroom }}">
-                        <th scope="row">{{ day.date }}</th>
-                        <td>{{ day.date_begin|date("H:i") }}</td>
-                        <td>{{ day.date_end|date("H:i") }}</td>
-                        <td>{{ day.pause_begin|date("H:i") }}</td>
-                        <td>{{ day.pause_end|date("H:i") }}</td>
-                        <td>{{ classroom|raw }}</td>
-                        <td><a class="js-edit" href="javascript:void(0)">{{ Lang_translate('_EDIT','course') }}</a></td>
-                        <td><a class="js-delete" href="javascript:void(0)">{{ Lang_translate('_DELETE','course') }}</a>
-                        </td>
-                    </tr>
-                {% endfor %}
-
-                </tbody>
-            </table>
-            <div class="edit-classroom-dates--new-date">
-                <div class="edit-classroom-dates--new-date-box">
-                    <span id="js-button-new-row">{{ Lang_translate('_ADD_DATE_ROW','classroom')|title }}</span>&nbsp;&nbsp;&nbsp;
-                    <span id="js-button-update-row">{{ Lang_translate('_TIMETABLE_MODIFY','classroom')|title }}</span>
-                </div>
-            </div>
+<section class="cd-card">
+    <header class="cd-head">
+        <div>
+            <h2>Sessions</h2>
+            <p class="cd-muted">One session per day. Changes apply when you save.</p>
         </div>
-
-
-        <div class="add-classroom-dates" id="js-add-classroom-dates" style="display: none">
-            <div class="row mb-4">
-                <input type="hidden" id="form-id">
-                <input type="hidden" id="form-day_value">
-                <div class="col form-data-default">
-                    <div class="form-outline">
-                        <label for="form-day_date">Date</label>
-                        <input class="form-control" id="form-day_date" type="date" required>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-outline">
-                        <label class="form-label" for="form-day_date_begin">{{ Lang_translate('_HOUR_BEGIN','course') }}</label>
-                        <input value="00:00" type="time" id="form-day_date_begin" class="form-control"/>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-outline">
-                        <label class="form-label" for="form-day_date_end">{{ Lang_translate('_HOUR_END','course') }}</label>
-                        <input type="time" value="00:00" id="form-day_date_end" class="form-control"/>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-outline">
-                        <label class="form-label" for="form-day_pause_begin">{{ Lang_translate('_PAUSE_BEGIN','course') }}</label>
-                        <input type="time" value="00:00" id="form-day_pause_begin" class="form-control"/>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-outline">
-                        <label class="form-label" for="form-day_pause_end">{{ Lang_translate('_PAUSE_END','course') }}</label>
-                        <input type="time" value="00:00" id="form-day_pause_end" class="form-control"/>
-                    </div>
-                </div>
-                <div class="col col-box-end-button">
-                    <div class="form-outline box-classroom">
-                        <label for="form-day_classroom">{{ Lang_translate('_CLASSROOM','classroom') }}</label>
-                        <select class="form-control select-box" id="form-day_classroom">
-
-                            {% for id,classroom in availableClassrooms %}
-                                <option value="{{ id }}">{{ classroom|striptags }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="form-outline">
-                        <button class="btn btn-delete"
-                                id="js-classroom-dates-delete">{{ Lang_translate('_UNDO','course') }}</button>
-                        <button class="btn btn-save form-data-default"
-                                id="js-classroom-dates-save">{{ Lang_translate('_SAVE','course') }}</button>
-                        <button class="btn btn-save hidden form-data-hours"
-                                id="js-set-hours">{{ Lang_translate('_SET','course') }}</button>
-                    </div>
-                </div>
-            </div>
+        <div class="cd-tools">
+            <button type="button" class="forma-button forma-button-v1 btn-sm" id="cd-all"><i data-lucide="clock" aria-hidden="true"></i> Set all times</button>
+            <button type="button" class="forma-button btn-sm" id="cd-add"><i data-lucide="plus" aria-hidden="true"></i> Add session</button>
         </div>
+    </header>
 
-
-        {{ Form_openButtonSpace() }}
-        <label for="sendCalendar">{{ Lang_translate('_SEND_CALENDAR', 'course') }}:</label>
-        {{ Form_getInputCheckbox("sendCalendar", "sendCalendar", "1", courseInfo.sendCalendar,'') }}
-        {{ Form_getButton('js-back', 'undo', Lang_translate('_BACK', 'standard')) }}
-        {{ Form_getButton('js-save', 'save', Lang_translate('_SAVE', 'course'),'forma-button','disabled') }}
-        {{ Form_closeElementSpace() }}
-
+    <div class="table-responsive">
+        <table class="table cd-table">
+            <thead>
+            <tr>
+                <th scope="col">{{ Lang_translate('_DATE', 'standard') }}</th>
+                <th scope="col">Time</th>
+                <th scope="col">Break</th>
+                <th scope="col">{{ Lang_translate('_CLASSROOM', 'classroom') }}</th>
+                <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody id="cd-rows"></tbody>
+        </table>
     </div>
-</div>
-<div id="myModal" class="modal-background">
-  <div class="modal-content">
-    <span class="close">&times;</span>
-    <p id="modal-text"></p>
-  </div>
 
-</div>
+    <footer class="cd-foot">
+        <label class="cd-send" for="sendCalendar">
+            <input class="form-check-input" type="checkbox" id="sendCalendar" {{ courseInfo.sendCalendar and recipientCount ? 'checked' }} {{ recipientCount ? '' : 'disabled' }}>
+            <span>
+                <b>Email the calendar invite to learners</b>
+                <span class="cd-muted d-block">
+                    {%- if recipientCount -%}
+                        {{ recipientCount }} {{ recipientCount == 1 ? 'person' : 'people' }} on this date will get an email with the sessions attached.
+                    {%- else -%}
+                        Nobody on this date is enrolled in the course yet, so there is no one to email.
+                    {%- endif -%}
+                </span>
+            </span>
+        </label>
+        <button type="button" class="forma-button" id="cd-save" disabled>Save changes</button>
+    </footer>
+</section>
 
-<script type="text/javascript">
-    /* MODAL */
+<dialog class="cd-dialog" id="cd-dialog" aria-labelledby="cd-dialog-title">
+    <form id="cd-form" novalidate>
+        <header class="cd-head"><h2 id="cd-dialog-title"></h2></header>
+        <div class="cd-fields">
+            <div class="cd-wide" id="cd-date-field">
+                <label for="cd-date">{{ Lang_translate('_DATE', 'standard') }}</label>
+                <input class="form-control" type="date" id="cd-date">
+            </div>
+            <div>
+                <label for="cd-begin">Start time</label>
+                <input class="form-control" type="time" id="cd-begin">
+            </div>
+            <div>
+                <label for="cd-end">End time</label>
+                <input class="form-control" type="time" id="cd-end">
+            </div>
+            <div>
+                <label for="cd-pause-begin">Break starts (optional)</label>
+                <input class="form-control" type="time" id="cd-pause-begin">
+            </div>
+            <div>
+                <label for="cd-pause-end">Break ends (optional)</label>
+                <input class="form-control" type="time" id="cd-pause-end">
+            </div>
+            <div class="cd-wide">
+                <label for="cd-classroom">{{ Lang_translate('_CLASSROOM', 'classroom') }}</label>
+                <select class="form-control" id="cd-classroom"></select>
+            </div>
+            <p class="cd-error cd-wide" id="cd-error" role="alert"></p>
+        </div>
+        <footer class="cd-foot">
+            <button type="button" class="forma-button forma-button-v1" id="cd-cancel">Cancel</button>
+            <button type="submit" class="forma-button" id="cd-apply"></button>
+        </footer>
+    </form>
+</dialog>
 
-    var modal = document.getElementById("myModal");
-    var span = document.getElementsByClassName("close")[0];
+<script>
+(function () {
+    const $id = (id) => document.getElementById(id);
+    const plain = (html) => new DOMParser().parseFromString(html, 'text/html').body.textContent;
+    const icons = () => window.lucide && window.lucide.createIcons();
 
-    span.onclick = function() {
-      modal.style.display = "none";
+    const classrooms = Object.entries({{ availableClassrooms|json_encode(jsonFlags)|raw }}).map(([id, name]) => [id, plain(name)]);
+    const classroomName = (id) => (classrooms.find(([key]) => key === String(id)) || classrooms[0])[1];
+    const saveUrl = {{ actions.save|json_encode(jsonFlags)|raw }};
+
+    // a break of 00:00 to 00:00 is how the database says "no break"
+    const fromServer = (days) => days.map((day) => {
+        const time = (value) => String(value || '').slice(11, 16) || '00:00';
+        const noBreak = time(day.pause_begin) === time(day.pause_end);
+        return {
+            id: day.id, date: day.format_date, begin: time(day.date_begin), end: time(day.date_end),
+            pauseBegin: noBreak ? '' : time(day.pause_begin), pauseEnd: noBreak ? '' : time(day.pause_end),
+            classroom: String(day.classroom),
+        };
+    });
+
+    let sessions = fromServer({{ days|json_encode(jsonFlags)|raw }});
+    let removed = [];
+    let dirty = false;
+    let editing = null; // the session in the dialog, null for a new one
+    let forAll = false;
+
+    function formatDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     }
 
-    window.onclick = function(event) {
-      if (event.target == modal) {
-        modal.style.display = "none";
-      }
+    function notify(kind, text) {
+        $id('cd-notice').className = 'cd-notice cd-notice--' + kind;
+        $id('cd-notice-icon').innerHTML = '<i data-lucide="' + (kind === 'success' ? 'circle-check' : 'triangle-alert') + '"></i>';
+        $id('cd-notice').hidden = false;
+        $id('cd-notice-text').textContent = text;
+        icons();
+        $id('cd-notice').scrollIntoView({ block: 'nearest' });
     }
 
+    function cell(tag, text, label) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        if (label) el.dataset.label = label;
+        return el;
+    }
 
-    /* end modal */
+    function iconButton(icon, label, onClick, extraClass) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cd-icon ' + (extraClass || '');
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.innerHTML = '<i data-lucide="' + icon + '" aria-hidden="true"></i>';
+        button.addEventListener('click', onClick);
+        return button;
+    }
 
-
-
-    var availableClassrooms = {{ availableClassrooms|json_encode|raw }}
-    var lastInsertedRowId = -1;
-    var insertedDays = [];
-    var removedDays = [];
-
-    loadInsertedDays();
-
-    function loadInsertedDays() {
-        insertedDays = [];
-        rows = getTableBody().rows
-
-        for (let row of rows) {
-            insertedDays.push(row.dataset.date);
+    function render() {
+        sessions.sort((a, b) => a.date.localeCompare(b.date));
+        $id('cd-rows').replaceChildren(...sessions.map((session) => {
+            const tr = document.createElement('tr');
+            const date = cell('th', formatDate(session.date));
+            date.scope = 'row';
+            const actions = cell('td', '');
+            actions.className = 'text-end text-nowrap';
+            actions.append(
+                iconButton('pencil', 'Edit ' + date.textContent, () => openDialog(session)),
+                iconButton('trash-2', 'Remove ' + date.textContent, () => remove(session), 'cd-icon--delete')
+            );
+            tr.append(
+                date,
+                cell('td', session.begin + ' – ' + session.end, 'Time'),
+                cell('td', session.pauseBegin ? session.pauseBegin + ' – ' + session.pauseEnd : 'None', 'Break'),
+                cell('td', classroomName(session.classroom), 'Classroom'),
+                actions
+            );
+            return tr;
+        }));
+        if (!sessions.length) {
+            const td = cell('td', 'No sessions yet. Add the first one.');
+            td.colSpan = 5;
+            td.className = 'cd-empty';
+            const tr = document.createElement('tr');
+            tr.append(td);
+            $id('cd-rows').append(tr);
         }
+        $id('cd-all').disabled = !sessions.length;
+        updateSave();
+        icons();
     }
 
-    document.getElementById('js-button-new-row').addEventListener('click', function (e) {
-        var elementsToHide = document.getElementsByClassName('form-data-hours')
-        for (let element of elementsToHide) {
-            if (!element.classList.contains('hidden')) {
-                element.classList.add('hidden');
-            }
-        }
-        var elementsToHide = document.getElementsByClassName('form-data-default')
-        for (let element of elementsToHide) {
-            if (element.classList.contains('hidden')) {
-                element.classList.remove('hidden');
-            }
-        }
-        showForm(e)
-        clearForm()
-    })
+    // removed sessions go out as cancelled, so an emptied date can still be sent
+    const wantsInvites = () => $id('sendCalendar').checked && sessions.length + removed.length > 0;
 
-    document.getElementById('js-button-update-row').addEventListener('click', function (e) {
-        var elementsToHide = document.getElementsByClassName('form-data-default')
-        for (let element of elementsToHide) {
-            if (!element.classList.contains('hidden')) {
-                element.classList.add('hidden');
-            }
-        }
-        var elementsToHide = document.getElementsByClassName('form-data-hours')
-        for (let element of elementsToHide) {
-            if (element.classList.contains('hidden')) {
-                element.classList.remove('hidden');
-            }
-        }
-        showForm(e)
-        clearForm()
-    })
-
-    for (let item of document.getElementsByClassName('js-edit')) {
-        item.addEventListener('click', editRow);
+    function updateSave() {
+        const send = wantsInvites();
+        $id('cd-save').disabled = !dirty && !send;
+        $id('cd-save').textContent = !send ? 'Save changes' : (dirty ? 'Save and send invites' : 'Send invites');
     }
 
-    for (let item of document.getElementsByClassName('js-delete')) {
-        item.addEventListener('click', deleteRow);
+    function changed() {
+        dirty = true;
+        $id('cd-notice').hidden = true;
+        render();
     }
 
-    document.getElementById('js-save').addEventListener('click', saveData);
-
-    document.getElementById('js-back').addEventListener('click', goBack)
-
-    document.getElementById('js-classroom-dates-save').addEventListener('click', saveForm);
-
-    document.getElementById('js-set-hours').addEventListener('click', updateHours);
-
-    document.getElementById('js-classroom-dates-delete').addEventListener('click', hideForm);
-
-    function saveForm(e) {
-        e.preventDefault();
-
-        var id = document.getElementById('form-id').value;
-        var date = document.getElementById('form-day_date').value;
-        var editDate = document.getElementById('form-day_value').value;
-        var dateFormatted = dateToString(new Date(date));
-        var dateBegin = document.getElementById('form-day_date_begin').value;
-        var dateEnd = document.getElementById('form-day_date_end').value;
-        var pauseBegin = document.getElementById('form-day_pause_begin').value;
-        var pauseEnd = document.getElementById('form-day_pause_end').value;
-        var classroom = document.getElementById('form-day_classroom').value;
-
-        if (date === '') {
-            document.getElementById('form-day_date').classList.add('input-not-valid');
-            return;
-        }
-
-        if (editDate === '' || editDate != '' && editDate != dateFormatted ) {
-            if (insertedDays.includes(dateFormatted)) {
-                    showError('{{ Lang_translate('_EXISTING_DATA','classroom') }}');
-                    return;
-            }
-        }
-
-
-        document.getElementById('form-day_date').classList.remove('input-not-valid');
-
-        insertOrUpdateRow(id, date, dateFormatted, dateBegin, dateEnd, pauseBegin, pauseEnd, classroom);
-        clearForm();
-        loadInsertedDays();
-        enableSaveButton();
-
+    function remove(session) {
+        if (session.id > 0) removed.push({ id: session.id });
+        sessions = sessions.filter((other) => other !== session);
+        changed();
+        $id('cd-add').focus();
     }
 
-    function updateHours(e) {
-        e.preventDefault();
-        var dateBegin = document.getElementById('form-day_date_begin').value;
-        var dateEnd = document.getElementById('form-day_date_end').value;
-        var pauseBegin = document.getElementById('form-day_pause_begin').value;
-        var pauseEnd = document.getElementById('form-day_pause_end').value;
-        var classroom = document.getElementById('form-day_classroom').value;
-
-        var tableBody = getTableBody();
-        for (let row of tableBody.rows) {
-
-            var date = stringToDate(row.dataset.date, 'DD-MM-YYYY');
-            row.dataset.date = dateToString(date, 'YYYY-MM-DD')
-            var dateFormatted = dateToString(date, 'DD-MM-YYYY');
-
-            insertOrUpdateRow(row.dataset.id, row.dataset.date, dateFormatted, dateBegin, dateEnd, pauseBegin, pauseEnd, classroom);
-        }
-
-        clearForm();
-        enableSaveButton();
+    function openDialog(session, all) {
+        editing = session || null;
+        forAll = Boolean(all);
+        const values = session || (all ? sessions[0] : { date: '', begin: '09:00', end: '17:00', pauseBegin: '', pauseEnd: '', classroom: classrooms[0][0] });
+        $id('cd-dialog-title').textContent = all ? 'Set the same times for all sessions' : (session ? 'Edit session' : 'Add session');
+        $id('cd-apply').textContent = all ? 'Apply to all' : (session ? 'Update session' : 'Add session');
+        $id('cd-date-field').hidden = forAll;
+        $id('cd-date').value = values.date;
+        $id('cd-begin').value = values.begin;
+        $id('cd-end').value = values.end;
+        $id('cd-pause-begin').value = values.pauseBegin;
+        $id('cd-pause-end').value = values.pauseEnd;
+        $id('cd-classroom').value = values.classroom;
+        $id('cd-error').textContent = '';
+        $id('cd-dialog').showModal();
     }
 
-    function insertOrUpdateRow(id, date, dateFormatted, dateBegin, dateEnd, pauseBegin, pauseEnd, classroom) {
-        var tableBody = getTableBody();
-
-        var newTableRow = document.getElementById('js-row-hidden').innerHTML;
-        newTableRow = newTableRow.replace('<!--', '').replace('-->', '');
-        newTableRow = newTableRow.replace('#day_date#', dateFormatted).replace('#dataset_day_date#', dateFormatted);
-        newTableRow = newTableRow.replace('#day_date_begin#', dateBegin).replace('#dataset_day_date_begin#', date + ' ' + dateBegin);
-        newTableRow = newTableRow.replace('#day_date_end#', dateEnd).replace('#dataset_day_date_end#', date + ' ' + dateEnd);
-        newTableRow = newTableRow.replace('#day_pause_begin#', pauseBegin).replace('#dataset_day_pause_begin#', date + ' ' + pauseBegin);
-        newTableRow = newTableRow.replace('#day_pause_end#', pauseEnd).replace('#dataset_day_pause_end#', date + ' ' + pauseEnd);
-        newTableRow = newTableRow.replace('#day_classroom#', availableClassrooms[classroom]).replace('#dataset_day_classroom#', classroom);
-
-        if (typeof id !== 'undefined' && id !== '' || insertedDays.includes(dateFormatted)) {
-
-            for (let row of tableBody.rows) {
-                var dataset = row.dataset;
-
-                if (dataset.id === id) {
-                    newTableRow = newTableRow.replace('#id#', id);
-                    row.innerHTML = newTableRow;
-                    row.dataset.id = id;
-                    row.dataset.date = dateFormatted;
-                    row.dataset.date_begin = date + ' ' + dateBegin;
-                    row.dataset.date_end = date + ' ' + dateEnd;
-                    row.dataset.pause_begin = date + ' ' + pauseBegin;
-                    row.dataset.pause_end = date + ' ' + pauseEnd;
-                    row.dataset.classroom = classroom;
-
-                    jsEdit = row.getElementsByClassName('js-edit');
-                    jsDelete = row.getElementsByClassName('js-delete');
-
-                    for (let item of jsEdit) {
-                        item.addEventListener('click', editRow);
-                    }
-
-                    for (let item of jsDelete) {
-                        item.addEventListener('click', deleteRow);
-                    }
-                }
-            }
-        } else {
-
-            newTableRow = newTableRow.replace('#id#', lastInsertedRowId);
-            lastInsertedRowId--;
-            tableBody.insertAdjacentHTML('beforeend', newTableRow);
-
-            var lastRow = tableBody.rows.item(tableBody.rows.length - 1);
-
-            var jsEdit = lastRow.getElementsByClassName('js-edit');
-            var jsDelete = lastRow.getElementsByClassName('js-delete');
-
-            for (let item of jsEdit) {
-                item.addEventListener('click', editRow)
-            }
-
-            for (let item of jsDelete) {
-                item.addEventListener('click', deleteRow)
-            }
-        }
+    function problem(date, v) {
+        if (!forAll && !date) return 'Choose a date.';
+        if (!forAll && sessions.some((other) => other !== editing && other.date === date)) return 'There is already a session on this date.';
+        if (!v.begin || !v.end) return 'Enter a start and an end time.';
+        if (v.end <= v.begin) return 'The end time must be after the start time.';
+        if (Boolean(v.pauseBegin) !== Boolean(v.pauseEnd)) return 'Enter both break times, or leave both empty.';
+        if (v.pauseBegin && (v.pauseEnd <= v.pauseBegin || v.pauseBegin < v.begin || v.pauseEnd > v.end)) return 'The break must be within the session, and end after it starts.';
+        return '';
     }
 
-    function hideForm(e) {
-        e.preventDefault();
-        var editClassroomDate = document.getElementById('js-add-classroom-dates');
-        editClassroomDate.style.display = 'none';
-    }
+    $id('cd-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const date = $id('cd-date').value;
+        const values = {
+            begin: $id('cd-begin').value, end: $id('cd-end').value,
+            pauseBegin: $id('cd-pause-begin').value, pauseEnd: $id('cd-pause-end').value,
+            classroom: $id('cd-classroom').value,
+        };
+        const error = problem(date, values);
+        $id('cd-error').textContent = error;
+        if (error) return;
 
-    function showForm(e) {
-        e.preventDefault();
-        var editClassroomDate = document.getElementById('js-add-classroom-dates');
-        editClassroomDate.style.display = 'block';
-    }
+        if (forAll) sessions.forEach((session) => Object.assign(session, values));
+        else if (editing) Object.assign(editing, values, { date });
+        else sessions.push({ id: -1, date, ...values });
+        $id('cd-dialog').close();
+        changed();
+    });
 
-    function enableSaveButton(){
-        if (document.getElementById('js-save').hasAttribute('disabled')){
-            document.getElementById('js-save').removeAttribute('disabled');
-        }
-
-    }
-
-    function disableSaveButton(){
-        if (!document.getElementById('js-save').hasAttribute('disabled')){
-            document.getElementById('js-save').setAttribute('disabled','disabled');
-        }
-    }
-
-    function clearForm() {
-        document.getElementById('form-id').value = '';
-        document.getElementById('form-day_date').value = '';
-        document.getElementById('form-day_value').value = '';
-        document.getElementById('form-day_date_begin').value = '00:00';
-        document.getElementById('form-day_date_end').value = '00:00';
-        document.getElementById('form-day_pause_begin').value = '00:00';
-        document.getElementById('form-day_pause_end').value = '00:00';
-        document.getElementById('form-day_classroom').value = Object.keys(availableClassrooms)[0];
-    }
-
-    function saveData(e) {
-        e.preventDefault();
-
-        var postData = [];
-        var rows = getTableBody().rows;
-
-        for (let row of rows) {
-
-            postData.push(JSON.parse(JSON.stringify(row.dataset)));
-        }
-
-
-        sendCalendar = document.getElementById('sendCalendar').checked ? '1' : '0';
-
+    function save() {
+        const send = wantsInvites();
+        showLoadingModal(send ? 'Saving and sending invites...' : 'Saving...');
         $.ajax({
-            type: "post",
-            url: "{{ actions.save|raw }}",
+            type: 'post',
+            url: saveUrl,
+            dataType: 'json',
             data: {
-                'sendCalendar':sendCalendar,
-                'data': postData,
-                'removedDays': removedDays
+                sendCalendar: send ? 1 : 0,
+                removedDays: removed,
+                data: sessions.map((session) => ({
+                    id: session.id,
+                    date_begin: session.date + ' ' + session.begin,
+                    date_end: session.date + ' ' + session.end,
+                    pause_begin: session.date + ' ' + (session.pauseBegin || '00:00'),
+                    pause_end: session.date + ' ' + (session.pauseEnd || '00:00'),
+                    classroom: session.classroom,
+                })),
             },
-            beforeSend: function () {
-                showLoadingModal('Processing please wait...');
-            },
-            success: function (data) {
-                data = JSON.parse(data);
-                if (data.success) {
-                    for (let key in data.days) {
-                        let day = data.days[key];
-                        date = day.date_begin.split(" ");
-                        if (date.length > 1) {
-                            day.date_begin = date[1].substring(0, 5);
-                        }
-                        date = day.date_end.split(" ");
-                        if (date.length > 1) {
-                            day.date_end = date[1].substring(0, 5);
-                        }
-                        date = day.pause_begin.split(" ");
-                        if (date.length > 1) {
-                            day.pause_begin = date[1].substring(0, 5);
-                        }
-                        date = day.pause_end.split(" ");
-                        if (date.length > 1) {
-                            day.pause_end = date[1].substring(0, 5);
-                        }
-
-
-                        insertOrUpdateRow(day.id, day.format_date, day.date, day.date_begin, day.date_end, day.pause_begin, day.pause_end, day.classroom)
-                    }
-                    hideLoadingModal();
-                    showAlert("Record saved successfully");
-                }
-                document.getElementById('sendCalendar').checked = false;
-                disableSaveButton();
-            },
-            complete: function () {
-                hideLoadingModal();
-            },
-            error: function (e) {
-                hideLoadingModal();
-                showAlert("An error occured while processing your request");
-                return false;
+        }).done((response) => {
+            if (!response.success) {
+                notify('error', 'Some sessions could not be saved. Reload the page to see what was stored, then try again.');
+                return;
             }
-        });
+            const hadChanges = dirty;
+            sessions = fromServer(response.days);
+            removed = [];
+            dirty = false;
+            $id('sendCalendar').checked = false;
+            render();
+
+            const saved = hadChanges ? 'Sessions saved. ' : '';
+            const people = (n) => n + (n === 1 ? ' person' : ' people');
+            if (!response.invites) notify('success', 'Sessions saved.');
+            else if (response.invites.failed) notify('warning', saved + 'Calendar invites: ' + response.invites.sent + ' sent, ' + response.invites.failed + ' failed. Check the email settings, then send again.');
+            else if (!response.invites.sent) notify('warning', saved + 'No invite was sent, because nobody on this date is enrolled in the course.');
+            else notify('success', saved + 'Calendar invite sent to ' + people(response.invites.sent) + '.');
+        }).fail(() => {
+            notify('error', 'Something went wrong, so the changes may not be saved. Reload the page to check before you try again.');
+        }).always(hideLoadingModal);
     }
 
-    function goBack(e) {
-        window.location = '{{ actions.back|raw }}';
-    }
+    classrooms.forEach(([id, name]) => $id('cd-classroom').add(new Option(name, id)));
+    $id('cd-add').addEventListener('click', () => openDialog());
+    $id('cd-all').addEventListener('click', () => openDialog(null, true));
+    $id('cd-cancel').addEventListener('click', () => $id('cd-dialog').close());
+    $id('cd-notice-close').addEventListener('click', () => { $id('cd-notice').hidden = true; });
+    $id('sendCalendar').addEventListener('change', updateSave);
+    $id('cd-save').addEventListener('click', save);
+    window.addEventListener('beforeunload', (event) => { if (dirty) event.preventDefault(); });
 
-    function getTableBody() {
-        return document.getElementById("js-table-body");
-    }
-
-    function editRow(e) {
-        showForm(e);
-
-        var rowData = getRowDatasetFromEvent(e);
-
-        document.getElementById('form-id').value = rowData.id;
-
-
-        /** convert date string to date object (date string format 01-07-2021) */
-        var date = stringToDate(rowData.date, 'DD-MM-YYYY');
-        date.setHours(date.getHours() + 2);
-
-        document.getElementById('form-day_date').valueAsDate = date;
-
-        document.getElementById('form-day_value').value = dateToString(new Date(date));;
-
-        /** split date_begin string to use only time */
-        date = rowData.date_begin.split(" ");
-        if (date.length > 1) {
-            document.getElementById('form-day_date_begin').value = date[1].substring(0, 5);
-        }
-        date = rowData.date_end.split(" ");
-        if (date.length > 1) {
-            document.getElementById('form-day_date_end').value = date[1].substring(0, 5);
-        }
-        date = rowData.pause_begin.split(" ");
-        if (date.length > 1) {
-            document.getElementById('form-day_pause_begin').value = date[1].substring(0, 5);
-        }
-        date = rowData.pause_end.split(" ");
-        if (date.length > 1) {
-            document.getElementById('form-day_pause_end').value = date[1].substring(0, 5);
-        }
-        document.getElementById('form-day_classroom').value = rowData.classroom;
-    }
-
-    function deleteRow(e) {
-        e.preventDefault()
-        var row = e.target.parentNode.parentNode
-        if (row.dataset.id > 0) {
-            removedDays.push(JSON.parse(JSON.stringify(row.dataset)));
-            insertedDays.pop(row.dataset.date);
-        }
-        row.remove();
-        enableSaveButton();
-    }
-
-    function getRowDatasetFromEvent(e) {
-        var row = e.target.parentNode.parentNode;
-        return row.dataset;
-    }
-
-    function dateToString(date = new Date, format = 'DD-MM-YYYY') {
-
-        return new window.frontend.modules.Moment(date).format(format);
-    }
-
-    function stringToDate(_date, _format) {
-
-        return new window.frontend.modules.Moment(_date, _format).toDate();
-    }
-
-    function showError(text) {
-        //document.getElementById("modal-text").innerText = text
-        //modal.style.display = "block";
-        showAlert(text);
-    }
-
-    function showSuccess(text) {
-        //document.getElementById("modal-text").innerText = text
-        //modal.style.display = "block";
-        showAlert(text);
-    }
-
-    function showAlert(text) {
-        var alertdiv = $("#alertdiv");
-        alertdiv.html('<div id="container-feedback" class="container-feedback"><span class="ico-only fd_info"><i data-lucide="info" aria-hidden="true"></i><span class="ico-label">Details</span></span>' + text + '</div>');
-
-        // Add onclick event to container-feedback after creation
-        $("#container-feedback").on("click", function() {
-            $(this).fadeOut(500);
-        });
-    }
-
-
-
+    render();
+})();
 </script>

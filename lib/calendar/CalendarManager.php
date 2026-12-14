@@ -107,7 +107,7 @@ class CalendarManager
             // Update the timestamp - use touch() method
             $event->touch(new Timestamp(new DateTimeImmutable()));
 
-            $calendarAlarmText = Lang::t('_COURSE_CALENDAR_ALARM_TEXT');
+            $calendarAlarmText = Lang::t('_COURSE_CALENDAR_ALARM_TEXT', 'course');
             $calendarAlarmText = str_replace('[name]', $date['name'], $calendarAlarmText);
 
             // Create alarm using ValueObject\Alarm (not Entity\Alarm)

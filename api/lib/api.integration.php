@@ -11,6 +11,7 @@ require_once _base_ . '/api/lib/lib.api.php';
  * GET  /api/courses/categories  the categories of those courses, for a category filter (same authentication)
  * GET  /api/courses/enrolments  the enrolments of the ministry's staff with progress and SLA, for the PMS L&D repository;
  *                         filters emails, search, status, sla; paginated (same authentication)
+ * GET  /api/courses/enrolments/{email}  every enrolment of one staff member of the ministry as a short list, no filters (same authentication)
  * POST /api/courses/{course_id}/assignments  a supervisor assigns that course to a learner of their ministry (same authentication;
  *                         the token's user is the supervisor: only supervisors can assign courses in PMS). Optional in the
  *                         body: due_date (YYYY-MM-DD), source (PIP, IDPF) and competency
@@ -51,6 +52,8 @@ class Integration_API extends API
                 return $this->assignCourse($params);
             case 'staffEnrolments':
                 return $this->staffEnrolments($params);
+            case 'userEnrolments':
+                return $this->userEnrolments($params);
             default:
                 return $this->failure(404, 'The requested API method is not available.');
         }
@@ -277,21 +280,24 @@ class Integration_API extends API
      * The enrolments of the staff of the caller's ministry with their progress and SLA, for the PMS L&D repository: every staff
      * member by default, or only those of `emails`. The summary (the cards and tab counts of the page) covers the `emails` and
      * `search` filters but not `status` or `sla`, so the counts stay put while the user switches tabs.
+     *
+     * @param array|null $ministry callerMinistry() when the caller already has it
+     * @param bool       $all      every match on one page
      */
-    private function staffEnrolments(array $params): array
+    private function staffEnrolments(array $params, ?array $ministry = null, bool $all = false): array
     {
         require_once _lms_ . '/lib/lib.ecms_task.php';
         require_once _lms_ . '/lib/lib.compliance.php';
         require_once _lms_ . '/lib/lib.onegov_learner.php';
 
-        $ministry = $this->callerMinistry();
+        $ministry = $ministry ?? $this->callerMinistry();
         if (isset($ministry['success'])) {
             return $ministry;
         }
         [$idOrg, $tenant] = $ministry;
 
         $page = max(1, (int) ($params['page'] ?? 1));
-        $limit = min(self::MAX_PROGRESS_LIMIT, max(1, (int) ($params['limit'] ?? self::DEFAULT_PROGRESS_LIMIT)));
+        $limit = $all ? PHP_INT_MAX : min(self::MAX_PROGRESS_LIMIT, max(1, (int) ($params['limit'] ?? self::DEFAULT_PROGRESS_LIMIT)));
         $status = (string) ($params['status'] ?? '');
         if ($status !== '' && !in_array($status, self::LEARNER_STATUS, true)) {
             return $this->failure(400, 'status must be one of ' . implode(', ', self::LEARNER_STATUS));
@@ -444,6 +450,42 @@ class Integration_API extends API
             'staff_not_found' => array_values(array_diff($emails, array_keys($found))),
             'meta' => ['page' => $page, 'limit' => $limit, 'total' => $total, 'emails' => $emails, 'search' => $q,
                 'status' => $status !== '' ? $status : null, 'sla' => $sla !== '' ? $sla : null],
+        ];
+    }
+
+    /** the enrolments of one staff member of the caller's ministry, newest first: staffEnrolments cut down to the main fields */
+    private function userEnrolments(array $params): array
+    {
+        $ministry = $this->callerMinistry();
+        if (isset($ministry['success'])) {
+            return $ministry;
+        }
+
+        // undo what happens to the path before it gets here: a + becomes a space (rewrite to rest.php?q=), a quote is slashed (input filter)
+        $email = strtolower(str_replace(' ', '+', trim(stripslashes((string) ($params['email'] ?? '')))));
+        if (strlen($email) > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->failure(400, 'Not a valid email address');
+        }
+
+        $result = $this->staffEnrolments(['emails' => $email], $ministry, true);
+        if (!$result['success']) {
+            return $result;
+        }
+        if ($result['enrolments'] === []) {
+            $res = sql_query('SELECT COUNT(*) FROM %adm_user WHERE tenant_id = ' . $ministry[0] . " AND email = '" . sql_escape_string($email) . "'");
+            if ((int) sql_fetch_row($res)[0] === 0) {
+                return $this->failure(404, 'User not found');
+            }
+        }
+
+        $fields = array_flip(['course_id', 'course_title', 'course_url', 'status', 'progress', 'enrolled_at', 'completed_at', 'due_date']);
+
+        return [
+            'success' => true,
+            'email' => $email,
+            'enrolments' => array_map(static function ($enrolment) use ($fields) {
+                return array_intersect_key($enrolment, $fields);
+            }, $result['enrolments']),
         ];
     }
 

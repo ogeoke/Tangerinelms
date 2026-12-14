@@ -1302,7 +1302,7 @@ class Layout
             + self::getCourseApprovalNotifications();
     }
     if ($includeCertificates) {
-        $tabs['downloads'] = ['label' => 'Certificates', 'empty' => ['download', 'No downloads', 'You have no certificates ready to download.']]
+        $tabs['downloads'] = ['label' => 'Certificates', 'empty' => ['download', 'No certificates', 'You have no certificates ready to download.']]
             + self::getDownloadNotifications();
     }
     // plugins add their own rows (<li> items from notifyItem) and how many of them are unread

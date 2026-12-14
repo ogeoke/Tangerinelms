@@ -66,7 +66,7 @@ class LdapuserLms extends Model
                     $userData["userid"], // $userid
                     $userData["firstname"], // $firstname
                     $userData["lastname"], // $lastname
-                    Tangerine365ACLManager::LDAP_NO_LOCAL_PASSWORD, // $pass: never taken from the form
+                    Tangerine365ACLManager::noLocalPassword(), // $pass: never taken from the form
                     $userData["email"], // $email
                     "", // $avatar
                     "", // $signature

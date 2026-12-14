@@ -3089,7 +3089,7 @@ class UsermanagementAdm extends Model implements Accessible
 
     private function ldapLocalPasswordWhere(): string
     {
-        return " WHERE is_ldap = 1 AND pass <> '" . Tangerine365ACLManager::LDAP_NO_LOCAL_PASSWORD . "'";
+        return " WHERE is_ldap = 1 AND LEFT(pass, 1) <> '!'"; // see Tangerine365ACLManager::noLocalPassword()
     }
 
     /** LDAP users who still have a local password. */
@@ -3103,7 +3103,7 @@ class UsermanagementAdm extends Model implements Accessible
     /** @return int|false users changed, false when the update failed */
     public function clearLdapLocalPasswords()
     {
-        $ok = sql_query("UPDATE core_user SET pass = '" . Tangerine365ACLManager::LDAP_NO_LOCAL_PASSWORD . "'" . $this->ldapLocalPasswordWhere());
+        $ok = sql_query("UPDATE core_user SET pass = '" . Tangerine365ACLManager::noLocalPassword() . "'" . $this->ldapLocalPasswordWhere());
 
         return $ok ? (int) sql_affected_rows() : false;
     }

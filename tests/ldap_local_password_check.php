@@ -1,7 +1,7 @@
 <?php
 
 // Run from the project root: php tests/ldap_local_password_check.php
-// The password stored for LDAP users must look like a hash and never match a typed password, 'ldap' included.
+// The password stored for LDAP users must start with '!' and never match a typed password, 'ldap' included.
 // Reads only.
 
 define('CORE', true);
@@ -20,10 +20,11 @@ function check(string $label, bool $ok): void
 }
 
 $acl = \Tangerine365\lib\Tangerine365::getAclManager();
-$hash = Tangerine365ACLManager::LDAP_NO_LOCAL_PASSWORD;
-check('it is a bcrypt hash', password_get_info($hash)['algoName'] === 'bcrypt');
-foreach (['ldap', 'LDAP', '', 'password', $hash] as $typed) {
-    check("typing '$typed' is refused", !$acl->password_verify_update($typed, $hash));
+$hash = Tangerine365ACLManager::noLocalPassword();
+check("it starts with '!'", $hash[0] === '!');
+check('it differs each time', $hash !== Tangerine365ACLManager::noLocalPassword());
+foreach (['ldap', 'LDAP', '', 'password', '!', $hash, substr($hash, 1)] as $typed) {
+    check('typing "' . substr($typed, 0, 12) . '" is refused', !$acl->password_verify_update($typed, $hash));
 }
 check('a normal password still works', $acl->password_verify_update('Abc123!x', $acl->encrypt('Abc123!x')));
 

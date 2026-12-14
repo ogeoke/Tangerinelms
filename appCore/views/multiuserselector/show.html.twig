@@ -257,6 +257,10 @@ body.og-ui #multiuserselector_tab .nav-pills {
 .mus .dataTables_wrapper .top {
   display: none;
 }
+/* the header is nowrap (title and search box on one line), so the table can be wider than the card: scroll the wrapper */
+.mus .dataTables_wrapper {
+  overflow-x: auto;
+}
 .mus .dataTables_wrapper .dataTables_length label {
   display: inline-flex;
   align-items: center;

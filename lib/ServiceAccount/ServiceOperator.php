@@ -175,12 +175,45 @@ final class ServiceOperator
             return ['success' => false, 'message' => $otp['message']];
         }
         $name = htmlspecialchars($operator['name'], ENT_QUOTES, 'UTF-8');
-        $body = "<p>Dear $name,</p><p>Use this code to finish signing in to the service account:</p>"
+        $body = "<p>Dear $name,</p><p>Use this sign-in code for the service account:</p>"
             . "<p style='font-size: 24px; letter-spacing: 2px;text-align:center;'><strong>{$otp['otp']}</strong></p>"
             . '<p>If you did not just enter your operator code, contact the account administrator immediately. Do not share this code.</p>';
-        $sent = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$operator['email']], 'Your service account sign-in code', $body, null, [], [], false);
+        $sent = self::sendPrivately($operator['email'], 'Your service account sign-in code', $body);
 
-        return ['success' => (bool)$sent, 'message' => $sent ? 'Code sent' : 'The code could not be emailed. Please try again.'];
+        return ['success' => $sent, 'message' => $sent ? 'Code sent' : 'The code could not be emailed. Please try again.'];
+    }
+
+    /**
+     * Emails an operator their access code, so it is not lost when the admin forgets to copy it. The wording
+     * "operator code is:" is what EmailLogRedactor masks in the email log.
+     */
+    public static function sendCode(string $username, array $operator, bool $regenerated = false): bool
+    {
+        $h = static fn ($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+        $url = $h(\Tangerine365\lib\Get::site_url());
+        $body = "<p>Dear {$h($operator['name'])},</p>"
+            . '<p>An administrator ' . ($regenerated ? 'gave you a new operator code for' : 'added you as an operator of') . " the service account <strong>{$h($username)}</strong>."
+            . ($regenerated ? ' Your previous code no longer works.' : '') . '</p>'
+            . '<p>Your operator code is:</p>'
+            . "<p style='font-size: 24px; letter-spacing: 2px;text-align:center;'><strong>{$h($operator['code'])}</strong></p>"
+            . "<p>Sign in to the service account at <a href=\"$url\">$url</a>, then enter this code when asked.</p>"
+            . '<p>The code is personal: what you do after entering it is recorded under your name. Do not share it. If you did not expect this email, contact the account administrator.</p>';
+
+        return self::sendPrivately($operator['email'], $regenerated ? 'Your new service account operator code' : 'You are now a service account operator', $body);
+    }
+
+    /** Sends at once (never queued, so the code is not stored) to this address only, without the system email copies. */
+    private static function sendPrivately(string $email, string $subject, string $body): bool
+    {
+        try {
+            $sent = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$email], $subject, $body, null, [], [MAIL_NO_SYSTEM_COPIES => true], false);
+        } catch (\Throwable $e) {
+            error_log('ServiceOperator: email not sent (' . get_class($e) . ')');
+
+            return false;
+        }
+
+        return ($sent[$email] ?? false) === true;
     }
 
     public static function verifyOtp(int $idst, array $operator, string $otp): bool

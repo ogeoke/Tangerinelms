@@ -1271,7 +1271,7 @@ class Layout
       return ['count' => count($pendingCourses), 'html' => $html];
   }
 
-  /** Downloads tab: one row while any certificate is ready to download. */
+  /** Certificates tab: one row while any certificate is ready to download. */
   public static function getDownloadNotifications(): array
   {
       $available = (int) getUserAvailableCertificates();
@@ -1293,7 +1293,7 @@ class Layout
 
   /**
    * The bell and its modal. Rows are grouped by what they are about, in tabs:
-   * Approvals (admins), Downloads (certificates; not in the admin area) and Proctoring (the ProctorPro plugin).
+   * Approvals (admins), Certificates (not in the admin area) and Proctoring (the ProctorPro plugin).
    */
   public static function getUserNotifications(bool $includeCertificates = true){
     $tabs = [];
@@ -1302,7 +1302,7 @@ class Layout
             + self::getCourseApprovalNotifications();
     }
     if ($includeCertificates) {
-        $tabs['downloads'] = ['label' => 'Downloads', 'empty' => ['download', 'No downloads', 'You have no certificates ready to download.']]
+        $tabs['downloads'] = ['label' => 'Certificates', 'empty' => ['download', 'No downloads', 'You have no certificates ready to download.']]
             + self::getDownloadNotifications();
     }
     // plugins add their own rows (<li> items from notifyItem) and how many of them are unread

@@ -32,7 +32,7 @@ class Mssql extends DbConn
         }
         try {
             $dsn =
-                "sqlsrv:Server=$host;TrustServerCertificate=true" .
+                "sqlsrv:Server=$host;TrustServerCertificate=true;LoginTimeout=" . self::CONNECT_TIMEOUT .
                 ($dbname ? ";Database=$dbname" : "");
             $this->conn = new \PDO($dsn, $user, $pwd);
             $this->conn->setAttribute(
@@ -50,6 +50,7 @@ class Mssql extends DbConn
             }
         } catch (\PDOException $exception) {
             // die($exception);
+            self::$connectError = $exception->getMessage();
             $this->log("MSSQL connect error: " . $exception->getMessage());
             return false;
         }

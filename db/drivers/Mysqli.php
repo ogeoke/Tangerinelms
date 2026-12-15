@@ -42,7 +42,7 @@ class Mysqli extends DbConn
         try {
 
             if ($dbname != false) {
-                if (!$this->conn = @mysqli_connect($host, $user, $pwd, $dbname)) {
+                if (!$this->conn = $this->open($host, $user, $pwd, $dbname)) {
                     $this->log('mysql connect error : ' . mysqli_connect_error());
                     //Util::fatal('Cannot connect to the database server.');
                     return false;
@@ -52,7 +52,7 @@ class Mysqli extends DbConn
                 $this->log('mysql db selected');
             } else {
 
-                if (!$this->conn = @mysqli_connect($host, $user, $pwd)) {
+                if (!$this->conn = $this->open($host, $user, $pwd)) {
                     $this->log('mysql connect error : ' . mysqli_connect_error());
                     //Util::fatal('Cannot connect to the database server.');
                     return false;
@@ -63,6 +63,7 @@ class Mysqli extends DbConn
             }
 
         } catch (\Exception $exception) {
+            self::$connectError = $exception->getMessage();
             return false;
         }
 
@@ -72,6 +73,21 @@ class Mysqli extends DbConn
         }
 
         return $this;
+    }
+
+    /**
+     * mysqli_connect with a connection timeout.
+     */
+    private function open($host, $user, $pwd, $dbname = null)
+    {
+        $link = mysqli_init();
+        mysqli_options($link, MYSQLI_OPT_CONNECT_TIMEOUT, self::CONNECT_TIMEOUT);
+        if (@mysqli_real_connect($link, $host, $user, $pwd, $dbname)) {
+            return $link;
+        }
+        self::$connectError = (string) mysqli_connect_error();
+
+        return false;
     }
 
     public function select_db($dbname)

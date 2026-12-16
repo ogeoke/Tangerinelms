@@ -11,6 +11,7 @@
         <nav class="upgrade-stepper" aria-label="Upgrade progress">
             {% set wizardSteps = [
                 ['System Check', 'Verify current environment'],
+                ['Review Changes', 'See what will be updated'],
                 ['Upgrade', 'Run database migration'],
                 ['Completion', 'Finish and review result']
             ] %}
@@ -171,7 +172,43 @@
                 </div>
             </section>
 
-            <section class="upgrade-panel" data-upgrade-step="2" aria-labelledby="database-upgrade-title" hidden>
+            <section class="upgrade-panel" data-upgrade-step="2" aria-labelledby="upgrade-review-title" hidden>
+                <div class="upgrade-panel-heading">
+                    <div><h2 id="upgrade-review-title">Review Changes</h2>
+                        <p>These database migrations will run, in this order, when you start the upgrade. Nothing has been
+                            changed yet.</p></div>
+                    <span class="upgrade-badge">{{ pendingMigrations|length }} {{ pendingMigrations|length == 1 ? 'migration' : 'migrations' }}</span>
+                </div>
+                {% if pendingMigrations %}
+                    <ol class="upgrade-migrations" tabindex="0" aria-labelledby="upgrade-review-title">
+                        {% for migration in pendingMigrations %}
+                            <li>
+                                {% if migration.description %}
+                                    <strong>{{ migration.description }}</strong>
+                                {% else %}
+                                    <em>No description provided</em>
+                                {% endif %}
+                                <small>{{ migration.name }}</small>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="upgrade-description">There are no database migrations to run. The upgrade will only update the
+                        language data and the application version.</p>
+                {% endif %}
+                <div class="upgrade-actions has-exit"><a class="upgrade-btn is-neutral"
+                                                         href="{{ Get_relPath('adm') }}/index.php">Cancel</a>
+                    <div class="upgrade-actions-group">
+                        <button type="button" class="upgrade-btn is-secondary" id="upgrade-review-back"><i
+                                    data-lucide="arrow-left" aria-hidden="true"></i> Back
+                        </button>
+                        <button type="button" class="upgrade-btn is-primary" id="upgrade-review-next">Next Step <i
+                                    data-lucide="arrow-right" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="upgrade-panel" data-upgrade-step="3" aria-labelledby="database-upgrade-title" hidden>
                 <div class="upgrade-panel-heading">
                     <div><h2 id="database-upgrade-title">Database Upgrade</h2>
                         <p>This will run the necessary database migrations to upgrade your system.</p></div>
@@ -214,7 +251,7 @@
                 </div>
             </section>
 
-            <section class="upgrade-panel" data-upgrade-step="3" aria-labelledby="upgrade-result-title" hidden>
+            <section class="upgrade-panel" data-upgrade-step="4" aria-labelledby="upgrade-result-title" hidden>
                 <div class="upgrade-panel-heading">
                     <div><h2 id="upgrade-result-title">Upgrade Completed</h2>
                         <p id="upgrade-result-subtitle">The database migration has been completed successfully.</p>

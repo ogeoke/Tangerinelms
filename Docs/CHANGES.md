@@ -7,6 +7,21 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-16 — Local copy and master brought up to date with new-ui-qa and lms-prod
+
+**What.** Merged `lms-prod` (which contains all of `new-ui-qa`) into `master`. Where both sides had changed the same code: the newer AI work of `master` is kept (Tari, course help, translated texts); the new notifications window and the new recommendation rows come from `lms-prod`; `master`'s CV-profile recommendations stay on the home page and, when they find courses, fill the API's `profile` key; the scheduler runs both sides' tasks.
+
+**Where.** `api/lib/api.user.php`, `appLms/controllers/HomeLmsController.php`, `scheduler/Kernel.php`, `templates/standard/static/style_override.css`, the Knowledge Assistant widget and page assets.
+
+**Database.** 9 migrations from `lms-prod` (`Version20261202000001` to `Version20261214000002`), run on the local copy after a backup.
+
+**Audit log / Texts.** Nothing of our own added.
+
+**Go-live.** Run the migrations; update the Gamification plugin in the Plugin Manager if it reports that its database is not up to date.
+
+**Tested.** PHP and JavaScript syntax, migrations, login page loads. **Not tested:** signed-in screens, the PHPUnit tests (PHPUnit is not installed). `tests/texts.php` of the Knowledge Assistant reports `_MUS_` texts of the user selector that are in no migration (in both branches before the merge).
+
+---
 ## 2026-12-09 — Tari button: milk background, outline in the client colour
 
 **What.** The round chat button (and the small round face in the panel header) had a solid green background because the new-UI theme paints the button green. It now has a milk background (`#fdf8ef`) with a thin (1.5px) outline in the client colour (`--og-primary`, falling back to `--color-primary`).

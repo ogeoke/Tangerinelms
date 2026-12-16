@@ -8,7 +8,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 // Web root of the LMS, whichever entry point is running: /lms/appLms/index.php -> /lms/
 $root = realpath(__DIR__);
-$script = str_replace('\\', '/', substr((string) realpath($_SERVER['SCRIPT_FILENAME'] ?? ''), strlen($root)));
+$script = str_replace('\\', '/', substr((string) realpath(get_included_files()[0]), strlen($root)));
 $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
 $base = $script !== '' && substr($scriptName, -strlen($script)) === $script ? substr($scriptName, 0, -strlen($script)) : '';
 $theme = $base . '/templates/standard/';

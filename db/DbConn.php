@@ -140,12 +140,8 @@ class DbConn
       exit(json_encode(['success' => false, 'message' => 'Service temporarily unavailable. Please try again in a few minutes.']));
     }
 
-    exit('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-      . '<title>Service temporarily unavailable</title></head>'
-      . '<body style="font-family:sans-serif;max-width:32rem;margin:15vh auto;padding:0 1rem;text-align:center">'
-      . '<h1>Service temporarily unavailable</h1>'
-      . '<p>We cannot reach the database right now. Please try again in a few minutes.</p>'
-      . '<p>If the problem continues, contact your administrator.</p></body></html>');
+    require __DIR__ . '/../503.php';
+    exit;
   }
 
   public static function getConnection($dbType, $dbHost, $dbUser, $dbPassword, $dbName, $debug = null)

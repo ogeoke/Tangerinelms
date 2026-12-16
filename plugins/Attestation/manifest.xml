@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Attestation</title>
+    <author>Zercom Systems</author>
+    <name>Attestation</name>
+    <version>1.0.0</version>
+    <description>Learner declarations at the beginning or end of a course, with versions, exemptions and an unalterable submission history. Can hold course access, completion and certificates until accepted.</description>
+    <category>course</category>
+    <icon>file-check-2</icon>
+</plugin_manifest>

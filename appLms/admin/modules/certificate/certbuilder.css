@@ -439,7 +439,7 @@ a.tangerine-back-link {
     width: 40px;
     max-width: 40px;
     height: 40px;
-    padding: 13px 20px;
+    padding: 0;
     border-radius: 4px;
     z-index: 2;
     top: 10px;

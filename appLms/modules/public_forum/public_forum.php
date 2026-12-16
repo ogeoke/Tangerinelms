@@ -373,15 +373,7 @@ function forum()
                 getContentHeader('Community Forum', [['label' => 'Community']], 'Ask questions, share knowledge and learn with colleagues.',
                     $mod_perm ? [['label' => $lang->def('_ADDFORUM'), 'url' => 'index.php?modname=public_forum&amp;op=addforum', 'icon' => '<i data-lucide="plus" aria-hidden="true"></i>']] : [])
                 . '<div class="std_block og-forum">'
-                . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search', 'og-panel og-forum__search')
-                . '<label for="og_forum_search" class="og-panel__title">Find Topic</label>
-                   <div class="og-forum__search-row">
-                       <div class="og-input-icon flex-grow-1"><i data-lucide="search" aria-hidden="true"></i>
-                           <input class="form-control" type="search" id="og_forum_search" name="search_arg" placeholder="Search forums and topics" required />
-                       </div>
-                       <button type="submit" class="btn btn-primary">' . $lang->def('_SEARCH') . '</button>
-                   </div>'
-                . Form::closeForm()
+                . ogForumSearchPanel('index.php?modname=public_forum&amp;op=search', 'Search forums and topics')
                 . '<section class="og-panel og-forum__list">
                        <header class="og-panel__head"><div><h2 class="og-panel__title">Forums</h2><p class="og-panel__sub">' . $summary . '</p></div></header>'
                 . (($shown_forums ?? 0) > 0
@@ -1900,15 +1892,7 @@ if ($og) {
         . '<div class="std_block og-forum">'
         . ($og_notice ?? '')
         . ($locked_f ? '<div class="og-forum__locked"><i data-lucide="lock" aria-hidden="true"></i> This forum is locked: new discussions are closed.</div>' : '')
-        . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search&amp;idForum=' . $id_forum, 'og-panel og-forum__search')
-        . '<label for="og_forum_search" class="og-panel__title">Find Topic</label>
-           <div class="og-forum__search-row">
-               <div class="og-input-icon flex-grow-1"><i data-lucide="search" aria-hidden="true"></i>
-                   <input class="form-control" type="search" id="og_forum_search" name="search_arg" placeholder="Search topics in this forum" required />
-               </div>
-               <button type="submit" class="btn btn-primary">' . $lang->def('_SEARCH') . '</button>
-           </div>'
-        . Form::closeForm()
+        . ogForumSearchPanel('index.php?modname=public_forum&amp;op=search&amp;idForum=' . $id_forum, 'Search topics in this forum')
         . '<section class="og-panel og-forum__list">
                <header class="og-panel__head"><div><h2 class="og-panel__title">Discussions</h2><p class="og-panel__sub">'
                . (int) $tot_thread . ' ' . ((int) $tot_thread === 1 ? 'discussion' : 'discussions') . $og_note . '</p></div>'
@@ -3130,15 +3114,7 @@ function message()
             . ($og_notice ?? '')
             . ($locked_t || $locked_f ? '<div class="og-forum__locked"><i data-lucide="lock" aria-hidden="true"></i> ' . ($locked_f ? 'This forum is locked.' : 'Replies to this discussion are locked.') . '</div>' : '')
             . ($erased_t ? '<div class="og-forum__locked"><i data-lucide="eye-off" aria-hidden="true"></i> This discussion is hidden from learners (moderated).</div>' : '')
-            . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search&amp;idThread=' . $id_thread, 'og-panel og-forum__search')
-            . '<label for="og_forum_search" class="og-panel__title">Find Topic</label>
-               <div class="og-forum__search-row">
-                   <div class="og-input-icon flex-grow-1"><i data-lucide="search" aria-hidden="true"></i>
-                       <input class="form-control" type="search" id="og_forum_search" name="search_arg" placeholder="Search forums and topics" required />
-                   </div>
-                   <button type="submit" class="btn btn-primary">' . $lang->def('_SEARCH') . '</button>
-               </div>'
-            . Form::closeForm()
+            . ogForumSearchPanel('index.php?modname=public_forum&amp;op=search&amp;idThread=' . $id_thread, 'Search forums and topics')
             . '<section class="og-forum__msgs" aria-label="Messages">' . $og_output . '</section>'
             . $tb->getNavBar($ini, $tot_message)
             . '</div>', 'content');
@@ -4302,16 +4278,7 @@ function forumsearch()
             getContentHeader('Search results', [['label' => 'Community', 'url' => 'index.php?modname=public_forum&amp;op=forum'], ['label' => 'Search']],
                 'Discussions in every forum you can open whose subject or messages mention your search.')
             . '<div class="std_block og-forum og-forum--search">'
-            . Form::openForm('search_forum', 'index.php?modname=public_forum&amp;op=search', 'og-panel og-forum__search')
-            . '<label for="og_forum_search" class="og-panel__title">Search the community</label>
-               <div class="og-forum__search-row">
-                   <div class="og-input-icon flex-grow-1"><i data-lucide="search" aria-hidden="true"></i>
-                       <input class="form-control" type="search" id="og_forum_search" name="search_arg" value="' . $og_q . '" placeholder="Search forums and topics" required />
-                   </div>
-                   <button type="submit" class="btn btn-primary" id="search_button" name="search_button" value="1">' . $lang->def('_SEARCH') . '</button>
-                   <a class="btn btn-default" href="index.php?modname=public_forum&amp;op=forum">Clear</a>
-               </div>'
-            . Form::closeForm()
+            . ogForumSearchPanel('index.php?modname=public_forum&amp;op=search', 'Search forums and topics', $og_arg, '<a class="btn btn-default" href="index.php?modname=public_forum&amp;op=forum">Clear</a>', 'Search the community')
             . '<section class="og-panel og-forum__list">'
             . '<header class="og-panel__head"><div><h2 class="og-panel__title">Results</h2><p class="og-panel__sub">'
             . (int) $tot_thread . ' ' . ((int) $tot_thread === 1 ? 'discussion matches' : 'discussions match') . ' &ldquo;' . $og_q . '&rdquo;</p></div></header>'

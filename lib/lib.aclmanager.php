@@ -72,6 +72,15 @@ define('ADMIN_GROUP_USER', '/framework/level/user');
  */
 class Tangerine365ACLManager
 {
+    /**
+     * What is stored as the password of LDAP users: '!' and the hash of random bytes nobody keeps, so no typed password
+     * matches it. No real hash starts with '!', so that is also how these accounts are told apart.
+     */
+    public static function noLocalPassword(): string
+    {
+        return '!' . password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT);
+    }
+
     /** the actual context for acl management */
     public $context = '';
     /** the connection to database */
@@ -3676,7 +3685,7 @@ class Tangerine365ACLManager
                     $userData["userid"], // $userid
                     $userData["firstname"], // $firstname
                     $userData["lastname"], // $lastname
-                    'ldap', // $pass
+                    self::noLocalPassword(), // $pass
                     $userData["email"], // $email
                     "", // $avatar
                     "", // $signature

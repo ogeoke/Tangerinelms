@@ -40,7 +40,7 @@ class PostVersion20221012000004 extends Upgrader{
         ];
 
         $query = 'SELECT DISTINCT param_name, param_value'
-                . ' FROM %adm_setting where param_name IN ("' . implode('","', array_keys($arrayConfig)) . '")';
+                . " FROM %adm_setting where param_name IN ('" . implode("','", array_keys($arrayConfig)) . "')";
         
 
         $result = sql_query($query);
@@ -66,7 +66,7 @@ class PostVersion20221012000004 extends Upgrader{
                 $result = sql_query($queryInsert);
             }
 
-            $queryDelete = 'DELETE FROM %adm_setting where param_name IN ("' . implode('","', array_keys($arrayConfig)) . '")';
+            $queryDelete = "DELETE FROM %adm_setting where param_name IN ('" . implode("','", array_keys($arrayConfig)) . "')";
             $result = sql_query($queryDelete);
             return $result;
         } else  {

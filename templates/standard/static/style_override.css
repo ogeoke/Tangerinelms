@@ -61,9 +61,64 @@
   margin-left: unset;
 }
 
-.notifications-menu ul.dropdown-menu {
-  min-width: 250px !important;
+/* Notifications modal (Layout::getUserNotifications), opened from the bell.
+   Values follow the ECMS notification modal: 480px wide, 15px radius and padding,
+   green count pill, tabs with a green underline, dashed empty states. */
+.gn-modal .modal-dialog { max-width: 480px; }
+.gn-modal .gn-panel {
+    padding: 15px;
+    background-color: var(--theme-surface, #fafafa);
+    border: 0;
+    border-radius: 15px;
+    box-shadow: 0 0 0 1px var(--theme-border, rgba(23, 23, 23, .1)), 0 16px 40px rgba(0, 0, 0, .12);
+    color: var(--theme-heading, #171717);
 }
+.gn-modal .gn-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.gn-modal .gn-panel__title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; line-height: 22px; }
+.gn-modal .gn-panel__count { min-width: 19px; height: 19px; padding: 0 7.5px; border-radius: 999px; background: #177248; color: #fafafa; font-size: 11.25px; font-weight: 500; line-height: 19px; text-align: center; }
+.gn-modal .gn-panel__sub { margin-top: 2px; font-size: 13px; color: var(--theme-text-muted, #737373); }
+.gn-modal .gn-panel__close { flex: 0 0 auto; width: 26px; height: 26px; margin: -4px -4px 0 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: none; color: var(--theme-text-muted, #737373); }
+.gn-modal .gn-panel__close:hover { background: rgba(127, 127, 127, .12); color: var(--theme-heading, #171717); }
+.gn-modal .gn-panel__close:focus-visible { outline: 2px solid #549476; outline-offset: 2px; }
+.gn-modal .gn-panel__close svg { width: 16px; height: 16px; }
+.gn-modal .gn-tabs { display: flex; gap: 18px; margin: 14px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--theme-border, #e5e5e5); }
+.gn-modal .gn-tabs::before, .gn-modal .gn-tabs::after { content: none; } /* the theme clearfix on .nav would take a flex gap */
+.gn-modal .gn-tab { position: relative; padding: 8px 0 10px; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--theme-text-muted, #737373); cursor: pointer; }
+.gn-modal .gn-tab.active { color: var(--theme-primary-text, #177248); }
+.gn-modal .gn-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: #177248; }
+.gn-modal .gn-tab:focus-visible { outline: 2px solid #549476; outline-offset: 2px; border-radius: 4px; }
+.gn-modal .tab-content { max-height: 340px; overflow-y: auto; padding: 0; background: none; border-radius: 0; box-shadow: none; /* base.css styles every .tab-content as a card */ }
+.gn-modal .gn-list { list-style: none; margin: 0; padding: 8px 0 0; }
+.gn-modal .gn-item a { display: flex; gap: 12px; padding: 10px; border-radius: 8px; color: inherit; text-decoration: none; }
+.gn-modal .gn-item a:hover { background: rgba(127, 127, 127, .12); }
+.gn-modal .gn-item__icon { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
+.gn-modal .gn-item__icon svg { width: 16px; height: 16px; }
+.gn-modal .gn-item__icon--warning { background: #fdf3e1; color: #b45309; }
+.gn-modal .gn-item__icon--primary { background: rgba(23, 114, 72, .12); color: #177248; }
+.gn-modal .gn-item__icon--danger { background: #fdecec; color: #b42318; }
+.gn-modal .gn-item__body { display: flex; flex-direction: column; min-width: 0; }
+.gn-modal .gn-item__title { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.gn-modal .gn-item__meta { font-size: 12px; color: var(--theme-text-muted, #737373); }
+.gn-modal .gn-more a { display: block; padding: 10px; text-align: center; font-size: 13px; font-weight: 600; color: var(--theme-primary-text, #177248); text-decoration: none; }
+.gn-modal .gn-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 160px; margin-top: 20px; padding: 22px 16px; border: 1px dashed var(--theme-border, #d9d9d9); border-radius: 11px; text-align: center; }
+.gn-modal .gn-empty__icon { display: inline-flex; margin-bottom: 8px; color: var(--theme-heading, #171717); }
+.gn-modal .gn-empty__icon svg { width: 24px; height: 24px; }
+.gn-modal .gn-empty strong { display: block; font-size: 13px; font-weight: 500; color: var(--theme-heading, #171717); }
+.gn-modal .gn-empty span:not(.gn-empty__icon) { display: block; margin-top: 2px; font-size: 13px; color: var(--theme-text-muted, #737373); }
+
+/* Dropdown for the tabs, shown only at phone width. */
+.gn-modal .gn-select { display: none; width: 100%; margin-top: 14px; padding: 8px 10px; font-size: 13px; color: var(--theme-heading, #171717); background-color: var(--theme-surface, #fafafa); border: 1px solid var(--theme-border, #e5e5e5); border-radius: 8px; }
+
+/* Phone width, as in ECMS: 15px gutters, and the tabs become a dropdown. */
+@media (max-width: 575.98px) {
+    .gn-modal.modal { --bs-modal-margin: 15px; padding-right: 0 !important; /* Bootstrap adds an inline scrollbar offset here that shifts the dialog off centre */ }
+    .gn-modal .modal-dialog.modal-dialog-centered { margin: 15px; }
+    .gn-modal .gn-tabs { display: none; }
+    .gn-modal .gn-select { display: block; }
+}
+
+/* Scrim behind the notifications modal, as in ECMS: a light tint with a blur */
+body:has(.gn-modal.show) .modal-backdrop.show { opacity: 1; background-color: rgba(0, 0, 0, .1); backdrop-filter: blur(4px); }
 
 .notifications-menu .badge {
   min-width: unset !important;
@@ -2945,20 +3000,49 @@ html[data-theme="dark"] .main-header .push-btn:hover {
   cursor: not-allowed;
 }
 
-@media (max-width: 767.98px) {
-  .theme-primary .row > .vh-100 {
-    height: auto !important;
-    min-height: 100vh;
-  }
+/* Sign-in screens (home_split / home_card) */
+/* Tablet: the form fills the screen, so keep it at a readable width */
+@media (max-width: 991.98px) {
+    .auth-form-col > * {
+        width: 100%;
+        max-width: 520px !important;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
 
-  .theme-primary .row > .vh-100 .flex-grow-1.justify-content-center,
-  .theme-primary .card-body .flex-grow-1.justify-content-center {
-    height: auto !important;
-    min-height: auto !important;
-    justify-content: flex-start !important;
-    padding-top: 1.5rem !important;
-    padding-bottom: 2rem !important;
-  }
+/* Footer links (Forgot Password, Create a New Instance, Contact Support…) wrap as whole links */
+div.login__footer {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    column-gap: 1rem;
+}
+
+div.login__footer a {
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    div.login__footer {
+        justify-content: center;
+    }
+}
+
+/* Card: breathing room above and below the card on short screens */
+.bg-login .login-container {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .theme-primary .auth-form-col .flex-grow-1.justify-content-center,
+    .theme-primary .card-body .flex-grow-1.justify-content-center {
+        height: auto !important;
+        min-height: auto !important;
+        justify-content: flex-start !important;
+        padding-top: 1.5rem !important;
+        padding-bottom: 2rem !important;
+    }
 }
 
 .theme-primary .form-check {
@@ -11174,8 +11258,9 @@ body .yui-dt table tbody td svg.lucide, body .yui-dt table tbody td i[data-lucid
   vertical-align: middle;
 }
 
-/* an icon-only header cell: the icon sits on the centre line of its cell, as the icons in the body cells do */
-body .yui-dt table thead th.img-cell:has(svg.lucide, i[data-lucide]) > .yui-dt-liner {
+/* an icon-only header cell: the icon sits on the centre line of its cell, as the icons in the body cells do.
+   The select-all box of a selection column does the same, over the row boxes. */
+body .yui-dt table thead th.img-cell:has(svg.lucide, i[data-lucide], input[type="checkbox"]) > .yui-dt-liner {
   text-align: center;
 }
 body .yui-dt table thead th.img-cell svg.lucide, body .yui-dt table thead th.img-cell i[data-lucide] {
@@ -11186,18 +11271,37 @@ body .yui-dt table thead th.img-cell svg.lucide, body .yui-dt table thead th.img
 body table > thead > tr > th > svg.lucide, body table > thead > tr > th > i[data-lucide] {
   padding: 0;
 }
-/* an icon that is the only content of a table cell is centred on both lines, in every data table. The icon is a block with auto side margins
-   (directly in the cell, or in a link, span or YUI inner box), so the text line does not move it up or down. */
-body :is(.yui-dt table, table.table, table.table-view) :is(th, td) > :is(svg, img, i):only-of-type {
+/* Table cells: only icons are centred. The cell classes (cell-text, cell-icon-only, cell-control) are set by base.js (markCellContent).
+   A cell with text is left aligned, whatever class the table or the PHP gave it. Headers keep their own alignment. */
+body table td.cell-text:not([colspan]) {
+  text-align: left !important;
+}
+/* an icon that is the only content of a cell (or a header) is centred on both lines. The icon is a block with auto side margins,
+   so the text line does not move it up or down. */
+body table :is(th, td.cell-icon-only) > :is(svg, img, i):only-of-type {
   display: block;
   margin: 0 auto;
 }
-body :is(.yui-dt table, table.table, table.table-view) :is(th, td) :is(a, span, div, .yui-dt-liner):only-child:has(> :is(svg, img, i):only-child) {
+/* a link or button that holds only an icon, with or without a count beside it, is centred as one unit in any table */
+body table :is(th, td) a:only-child:has(> :is(svg, img, i):only-child:not(.yui-dt-edit-icon)) {
   display: flex;
   width: max-content;
   margin: 0 auto;
   align-items: center;
   justify-content: center;
+}
+/* a span, div or YUI inner box that holds only an icon is centred the same way. The YUI edit pencil does not count as the icon,
+   so a text value next to it stays left aligned. */
+body table :is(th, td.cell-icon-only) :is(span, div, .yui-dt-liner):only-child:has(> :is(svg, img, i):only-child:not(.yui-dt-edit-icon)) {
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+/* a cell with no text centres its content, so an icon inside an inline link (with an empty span beside it) is centred too */
+body table td.cell-icon-only {
+  text-align: center !important;
 }
 html body .dataTables_scrollHead table.dataTable {
   border-bottom-left-radius: 0 !important;
@@ -11427,9 +11531,44 @@ body.dark-skin .ut-card {
 }
 .ut-fields > h4,
 .ut-fields > a.forma-button,
-.ut-fields > #ldap_test_result {
+.ut-fields > .ldap-diag {
   grid-column: 1 / -1;
 }
+/* LDAP Diagnostics (settings): a panel with the test field, the steps of the test and the record found */
+.ldap-diag { border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; padding: 16px; }
+.ldap-diag__head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.ldap-diag__head h4 { margin: 0 0 2px; }
+.ldap-diag__head p { margin: 0; color: #6b7280; font-size: 13px; }
+.ldap-diag__icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border-radius: 8px; background: #ecfdf5; color: #047857; }
+.ldap-diag__icon svg { width: 18px; height: 18px; }
+.ldap-diag > label { display: block; margin-bottom: 6px; font-weight: 600; }
+.ldap-diag__row { display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; }
+.ldap-diag__row input { flex: 1 1 220px; width: auto; }
+.ldap-diag__row button { display: inline-flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+.ldap-diag__row button svg { width: 16px; height: 16px; }
+.ldap-diag > small { display: block; margin-top: 6px; }
+#ldap_test_result:not(:empty) { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+.ldap-diag__banner { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; font-weight: 600; }
+.ldap-diag__banner svg { width: 18px; height: 18px; flex: none; }
+.ldap-diag__banner.is-ok { background: #ecfdf5; color: #047857; }
+.ldap-diag__banner.is-fail { background: #fef2f2; color: #b91c1c; }
+.ldap-diag__banner.is-busy { background: #f9fafb; color: #4b5563; }
+.ldap-diag__banner.is-busy svg { animation: ldap-diag-spin 1s linear infinite; }
+@keyframes ldap-diag-spin { to { transform: rotate(360deg); } }
+.ldap-diag__steps { list-style: none; margin: 12px 0 0; padding: 0; }
+.ldap-diag__steps li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.ldap-diag__steps li svg { width: 14px; height: 14px; padding: 3px; box-sizing: content-box; border-radius: 50%; flex: none; }
+.ldap-diag__steps li.is-ok svg { background: #d1fae5; color: #047857; }
+.ldap-diag__steps li.is-fail svg { background: #fee2e2; color: #b91c1c; }
+.ldap-diag__steps li.is-fail { color: #b91c1c; }
+.ldap-diag__record { margin-top: 12px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+.ldap-diag__record summary { padding: 10px 12px; background: #f9fafb; font-weight: 600; cursor: pointer; }
+.ldap-diag__record summary span { margin-left: 6px; color: #6b7280; font-weight: 400; font-size: 12px; }
+.ldap-diag__dn { margin: 0; padding: 8px 12px; border-top: 1px solid #e5e7eb; color: #6b7280; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
+.ldap-diag__record table { width: 100%; border-collapse: collapse; margin: 0; }
+.ldap-diag__record :is(th, td) { padding: 8px 12px; border-top: 1px solid #e5e7eb; text-align: left; vertical-align: top; font-size: 13px; }
+.ldap-diag__record th { width: 220px; color: #374151; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.ldap-diag__record td { word-break: break-word; }
 .ut-fields > a.forma-button {
   justify-self: start;
 }

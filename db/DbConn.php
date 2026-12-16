@@ -44,6 +44,16 @@ class DbConn
   public static $connected = false;
 
   /**
+   * Seconds to wait for the database server to answer.
+   */
+  protected const CONNECT_TIMEOUT = 5;
+
+  /**
+   * Why the last connection failed, for the server log.
+   */
+  protected static $connectError = '';
+
+  /**
    * This function return the current instance for the class, if it's the first
    * time that is called it will instance the class.
    *
@@ -89,12 +99,49 @@ class DbConn
     if (self::$instance == null || self::$instance->conn == null) {
       self::$instance = self::getConnection($db_type, $host, $user, $pass, $name);
 
-      if (self::$instance) {
-        self::$connected = true;
+      self::$connected = self::$instance && self::$instance->conn;
+
+      if (!self::$connected) {
+        self::stopIfUnavailable();
       }
     }
     
     return self::$instance;
+  }
+
+  /**
+   * On an installed platform, end a web request when the database cannot be reached. Without this every later query
+   * tries to connect again and waits for the timeout each time, so the page never answers.
+   * The installer and the command line go on and handle the failure themselves.
+   */
+  private static function stopIfUnavailable(): void
+  {
+    if (PHP_SAPI === 'cli' || !\Tangerine365\lib\System\SystemManager::getInstance()->fileLockExistence()) {
+      return;
+    }
+
+    error_log('Database unavailable: ' . (self::$connectError ?: 'unknown connection error'));
+
+    while (ob_get_level() && ob_end_clean()) {
+    }
+
+    $wantsJson = defined('IS_AJAX') || defined('IS_API')
+      || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest'
+      || stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false;
+
+    if (!headers_sent()) {
+      http_response_code(503);
+      header('Retry-After: 30');
+      header('Cache-Control: no-store');
+      header('Content-Type: ' . ($wantsJson ? 'application/json' : 'text/html') . '; charset=utf-8');
+    }
+
+    if ($wantsJson) {
+      exit(json_encode(['success' => false, 'message' => 'Service temporarily unavailable. Please try again in a few minutes.']));
+    }
+
+    require __DIR__ . '/../503.php';
+    exit;
   }
 
   public static function getConnection($dbType, $dbHost, $dbUser, $dbPassword, $dbName, $debug = null)

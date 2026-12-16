@@ -5,7 +5,8 @@
  * (learning_gamification_event_outbox) - the LMS events that were queued
  * inside an LMS transaction (bulk enrolments, enrolment rules, course
  * paths), beyond a request's inline limit, or that failed and wait for a
- * retry. Run from the LMS root, from cron, e.g. every minute:
+ * retry. The LMS scheduler runs it every minute ("Gamification Events Task", scheduler/Tasks/GamificationEventsTask.php)
+ * while the plugin is active, so no cron of its own is needed. It can still be run from the LMS root, e.g. from cron:
  *
  *   * * * * * cd /path/to/lms && php plugins/Gamification/tools/process-events.php run >> /var/log/gamification-events.log 2>&1
  *

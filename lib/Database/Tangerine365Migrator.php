@@ -79,20 +79,7 @@ class Tangerine365Migrator
         }
 
         try {
-            if(getDatabaseDriver() === 'mssql'){
-                $driver = 'pdo_sqlsrv';
-            }
-            elseif(getDatabaseDriver() === 'mysqli'){
-                $driver = 'mysqli';
-            }
-            $this->connection = DriverManager::getConnection([
-                'user' => $cfg['db_user'],
-                'password' => $cfg['db_pass'],
-                'dbname' => $cfg['db_name'],
-                'host' => $cfg['db_host'],
-                'driver' => $driver,
-                // 'driver' => 'pdo_sqlsrv',
-            ]);
+            $this->connection = DriverManager::getConnection(self::connectionParams($cfg));
             $this->dependencyFactory = DependencyFactory::fromConnection(
                 $this->configFile,
                 new ExistingConnection($this->connection)
@@ -106,6 +93,21 @@ class Tangerine365Migrator
         self::renameLegacyVersions($this->connection, $this->getMigrationTableSettings());
         $this->syncMetadata();
 
+    }
+
+    /**
+     * The Doctrine connection for the database in config.php: SQL Server (pdo_sqlsrv) or MySQL (mysqli), from db_type.
+     * Shared by the browser upgrade and the command line (migrations-db.php, cli-config.php).
+     */
+    public static function connectionParams(array $cfg): array
+    {
+        return [
+            'driver' => ($cfg['db_type'] ?? '') === 'mssql' ? 'pdo_sqlsrv' : 'mysqli',
+            'user' => $cfg['db_user'],
+            'password' => $cfg['db_pass'],
+            'dbname' => $cfg['db_name'],
+            'host' => $cfg['db_host'],
+        ];
     }
 
     /**
@@ -176,13 +178,8 @@ class Tangerine365Migrator
         $exitcode = $command->run($input, $output);
 
 
-        if ($exitcode > 0) {
-            $response['success'] = false;
-            $response['message'] = $output->fetch();
-            //throw new Exception($output->fetch());
-        }
-
-        $response['message'] = $output->fetch();
+        $response['success'] = $exitcode === 0;
+        $response['message'] = $output->fetch(); // fetch() empties the buffer: call it once
         if ($test) {
             $response['message'] = $writeSqlFile;
         }
@@ -286,6 +283,32 @@ class Tangerine365Migrator
 
         return $output->fetch();
 
+    }
+
+    /**
+     * The migrations the next upgrade will run, in the order it runs them.
+     *
+     * @param string[] $except versions the upgrade records as executed without running them
+     *
+     * @return array<int, array{name: string, description: string}>
+     */
+    public function getPendingMigrations(array $except = []): array
+    {
+        $this->setup();
+
+        $pending = [];
+        foreach ($this->dependencyFactory->getMigrationStatusCalculator()->getNewMigrations()->getItems() as $item) {
+            $version = (string) $item->getVersion();
+            if (in_array($version, $except, true)) {
+                continue;
+            }
+            $pending[] = [
+                'name' => substr((string) strrchr($version, '\\'), 1),
+                'description' => trim($item->getMigration()->getDescription()),
+            ];
+        }
+
+        return $pending;
     }
 
     /**

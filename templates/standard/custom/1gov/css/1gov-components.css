@@ -63,6 +63,15 @@ body.og-ui :is(.btn-primary, .btn-theme, .btn-success, .btn-info):active {
   border-color: var(--og-primary-hover);
 }
 
+/* Disabled / locked = muted, like .forma-button--disabled. Override of color_theme.css
+   `.theme-primary .btn-primary.disabled, …:disabled { background-color: #3385ff; opacity: 0.5 }` (light blue). */
+body.og-ui :is(.btn-primary, .btn-theme, .btn-success, .btn-info):is(:disabled, .disabled) {
+  color: var(--og-muted-foreground);
+  background-color: var(--og-muted);
+  border-color: transparent;
+  opacity: 1;
+}
+
 /* Hover / focus / pressed = the darker primary, never the template's blue.
    Override of shared !important rules: modern/assets/css/color_theme.css (imported by style.css)
    `.theme-primary .btn-primary:hover, …:active, …:focus, .btn-primary.active { background-color: #003e99 !important; border-color: #003e99 !important }`
@@ -217,7 +226,7 @@ body.og-ui :is(textarea, textarea.form-control) {
 body.og-ui :is(.form-control, .form-select, select, textarea, input):focus {
   outline: none;
   border-color: var(--og-ring);
-  box-shadow: var(--og-focus-ring);
+  /* box-shadow: var(--og-focus-ring); */
 }
 
 body.og-ui :is(.form-control, input, textarea)::placeholder {
@@ -1138,10 +1147,170 @@ body.og-ui .course-card :is(.forma-button, .forma-button .forma-button__label) {
   font-weight: var(--og-weight-medium) !important;
 }
 
-/* style/base.css: .quick_search_form { background-color: var(--color-primary-light) !important }
- * paints admin search panels with the primary tint. ECMS filter panels are neutral. */
+/* Search panel: a `.quick_search_form` outside the nav is a neutral bordered panel, as ECMS filter panels.
+ * style/base.css paints it with the primary tint (!important) and reserves 120px of height even with one row. */
 body.og-ui .quick_search_form:not(nav) {
+  min-height: 0;
+  padding: 0.75rem 1rem;
   background-color: var(--og-card) !important;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+}
+
+/* ---------- Search field: every search box (Form::getSearchBox, Form::getSearchInput) ---------- */
+
+/* Search takes all the width left after the selects, so the row has no gap at its end.
+ * The submit button sits inside the field as an icon. Not scoped to .quick_search_form: pages without it use this too. */
+body.og-ui .filterBar__searchInput {
+  position: relative;
+  display: flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  width: auto;
+  height: var(--og-control-h);
+  min-width: 0;
+  max-width: none !important; /* style_override.css caps this at 420px from 768px up with a :has(#id) selector, which outranks any class here */
+  margin: 0;
+}
+
+body.og-ui .filterBar__searchInput > label {
+  position: absolute;
+  margin: 0;
+}
+
+body.og-ui .filterBar__searchInput input.form-control {
+  flex: 1 1 auto;
+  width: 100%;
+  height: var(--og-control-h);
+  padding: 0 2.25rem 0 0.625rem;
+  font-style: normal;
+  background-color: var(--og-background);
+  /* main.min.css: `.filterBar__searchInput input { border: 0 !important }` */
+  border: 1px solid var(--og-input) !important;
+  border-radius: var(--og-radius) !important;
+}
+
+body.og-ui .filterBar__searchInput input.form-control::placeholder {
+  font-style: normal;
+  color: var(--og-muted-foreground);
+}
+
+body.og-ui .filterBar__searchInput .input-group-btn {
+  position: absolute;
+  z-index: 6; /* above the focused input: bootstrap.css raises .input-group > .form-control:focus to z-index 5 and would cover the icon */
+  top: 0;
+  right: 0.125rem;
+  display: flex;
+  align-items: center;
+  height: var(--og-control-h);
+  width: auto;
+}
+
+body.og-ui .filterBar__searchInput .input-group-btn .btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+  color: var(--og-muted-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: var(--og-radius-md);
+}
+
+body.og-ui .filterBar__searchInput .input-group-btn .btn:hover {
+  color: var(--og-foreground);
+  background: var(--og-accent);
+}
+
+body.og-ui .filterBar__searchInput .input-group-btn svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+}
+
+/* Search row: a search field (Form::getSearchBox) with a button after it, a Search or a Reset button.
+ * The field takes the free width and the button sits on its right, on the same line.
+ * Applies to the containers that hold only that row. A container with other content (a table, a card)
+ * needs the .og-search-row wrapper instead, or its other content would move into the row.
+ * !important: the page's .simple_search_box carries an inline style="display: block". */
+body.og-ui :is(.simple_search_box, .quick_search_form, .og-search-row):has(> .filterBar__searchInput + :is(input, button, a)) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+body.og-ui .filterBar__searchInput + :is(input, button, a) {
+  flex: none;
+  margin: 0;
+}
+
+/* A label beside the field (a checkbox label) sits on the row's centre line. The base theme gives a bare label a 5px bottom margin, which lifts it. */
+body.og-ui :is(.simple_search_box, .quick_search_form, .og-search-row) > label {
+  margin-bottom: 0;
+}
+
+/* explicit wrapper for a search row inside a container that holds other content */
+body.og-ui .og-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+body.og-ui .og-search-row > .filterBar__searchInput {
+  flex: 1 1 14rem;
+  min-width: 0;
+  width: auto;
+}
+
+/* a filter select in the row keeps its own width instead of the full width of a form control */
+body.og-ui .og-search-row > select,
+body.og-ui .og-search-row > .form-select {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 9rem;
+}
+
+/* Reset beside a search field (Form::getSearchBox 'reset' => true) is a type=button input, so it misses the
+   input[type="submit"] primary rule. Same solid primary look as the other Reset buttons. */
+body.og-ui .og-search-row > input.reset_b {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary);
+  border-color: var(--og-primary);
+}
+
+body.og-ui .og-search-row > input.reset_b:hover {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary-hover);
+  border-color: var(--og-primary-hover);
+}
+
+/* Legacy filter forms with a Search button (field manager, custom fields, directory, friends):
+ * the labelled fields and the Search button share one row instead of the button sitting under them. */
+body.og-ui .fieldset-content:has(> .form_elem_button > input#search) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+body.og-ui .fieldset-content:has(> .form_elem_button > input#search) > .form_line_l {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 !important;
+  float: none !important;
+  width: auto !important;
+}
+
+body.og-ui .fieldset-content:has(> .form_elem_button > input#search) > .form_line_l > p {
+  margin: 0;
+  float: none;
+  width: auto;
+}
+
+body.og-ui .fieldset-content:has(> .form_elem_button > input#search) > .form_elem_button {
+  margin: 0 !important;
 }
 
 /* style_override.css: h1.section-coourse__title is 22-28px in --color-primary

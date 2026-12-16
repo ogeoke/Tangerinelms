@@ -33,9 +33,6 @@
         <input class="" id="ldap_lastname" name="ldapuserdata[lastname]" value="'.($userinfo['lastname'] ?? '').'" required="" type="text" placeholder="Last name *" '.(isset($userinfo['lastname']) ? 'readonly' : '').'>
       </div>
     </div>
-    <div class="auth-page__input-container">
-        <input id="ldap_pwd" name="ldapuserdata[password]" required type="hidden" value="ldap">
-    </div>
     <div class="d-flex align-items-center justify-content-between gap-2">
       <input type="submit" class="forma-button" name="ldapreg_button" id="reg_button" value="Confirm & Save Data">
       <button type="button" class="forma-button forma-button-v1" id="supportmodal-btn">Request Support</button

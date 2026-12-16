@@ -49,6 +49,9 @@ define('MAIL_REPLYTO', 'replyto');
 
 define('MAIL_HEADERS', 'headers');
 
+//skip the send_cc/send_ccn_for_system_emails copies: for emails that carry a personal code
+define('MAIL_NO_SYSTEM_COPIES', 'no_system_copies');
+
 //specify if class properties should be reset after sending
 define('MAIL_RESET', 'reset');
 
@@ -346,6 +349,13 @@ class Tangerine365Mailer extends PHPMailer
         $mail_footer = $mailTemplateHandler->getTemplate("_EMAIL_FOOTER", 'body');
         $body = replaceButtonPlaceholders($body);
 
+        // 1Gov mail carries the 1Gov logo and colours whoever triggers it. use1GovBranding() looks for the portal's
+        // X-Source-System header, which API calls (Gov PMS) and cron jobs do not have, so they got the Tangerine logo.
+        $sourceSystem = $_SERVER['HTTP_X_SOURCE_SYSTEM'] ?? null;
+        if ($driver === 'api') {
+            $_SERVER['HTTP_X_SOURCE_SYSTEM'] = '1Gov';
+        }
+
         if (isset($params[MAIL_HTML])) {
             $eventResponse = \Events::trigger(
                 'core.mail.template.rendering',
@@ -397,6 +407,12 @@ class Tangerine365Mailer extends PHPMailer
             $this->AltBody = $this->ConvertToPlain_UTF8($body);
         }
 
+        if ($sourceSystem === null) {
+            unset($_SERVER['HTTP_X_SOURCE_SYSTEM']);
+        } else {
+            $_SERVER['HTTP_X_SOURCE_SYSTEM'] = $sourceSystem;
+        }
+
         // MAIL_RECIPIENTSCC
         if (isset($params[MAIL_RECIPIENTSCC]) && $params[MAIL_RECIPIENTSCC] != '') {
             $arr_mail_recipientscc = explode(' ', $params[MAIL_RECIPIENTSCC]);
@@ -420,7 +436,8 @@ class Tangerine365Mailer extends PHPMailer
         }
 
         // if(Tangerine365\lib\Get::sett('send_cc_for_system_emails', '') !== '' && filter_var(Tangerine365\lib\Get::sett('send_cc_for_system_emails'), FILTER_VALIDATE_EMAIL) !== false){
-        if (\Tangerine365\lib\Get::sett('send_cc_for_system_emails', '') !== '') {
+        $systemCopies = empty($params[MAIL_NO_SYSTEM_COPIES]);
+        if ($systemCopies && \Tangerine365\lib\Get::sett('send_cc_for_system_emails', '') !== '') {
             $arr_cc_for_system_emails = $this->getEmailListFromString(\Tangerine365\lib\Get::sett('send_cc_for_system_emails'));
             foreach ($arr_cc_for_system_emails as $user_cc_for_system_emails) {
                 try {
@@ -430,7 +447,7 @@ class Tangerine365Mailer extends PHPMailer
             }
         }
 
-        if (\Tangerine365\lib\Get::sett('send_ccn_for_system_emails', '') !== '') {
+        if ($systemCopies && \Tangerine365\lib\Get::sett('send_ccn_for_system_emails', '') !== '') {
             $arr_ccn_for_system_emails = $this->getEmailListFromString(\Tangerine365\lib\Get::sett('send_ccn_for_system_emails'));
             foreach ($arr_ccn_for_system_emails as $user_ccn_for_system_emails) {
                 try {
@@ -471,7 +488,7 @@ class Tangerine365Mailer extends PHPMailer
                         "From: " . $this->From . "<br>" .
                         "Error: " . $errorMessage . "<br>",
                     'page_url' => $_SERVER['HTTP_REFERER'] ?? '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3), // never the mailer object: it holds the body and SMTP password
                     'exception' => $e
                 ]);
             }
@@ -553,7 +570,7 @@ class Tangerine365Mailer extends PHPMailer
                             "From: " . $this->From . "<br>" .
                             "Error: " . $errorMessage . "<br>",
                         'page_url' => $_SERVER['HTTP_REFERER'] ?? '',
-                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3), // never the mailer object: it holds the body and SMTP password
                         'exception' => $e
                     ]);
                 }

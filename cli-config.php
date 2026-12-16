@@ -1,45 +1,33 @@
 <?php
-if (!defined('IN_TANGERINE365')){
-    define('IN_TANGERINE365',true);
+
+/*
+ * Doctrine command line, for the database in config.php (SQL Server or MySQL). Doctrine loads this file when run from
+ * the project root:
+ * - bin/doctrine-migrations takes the migrations setup it returns, with the connection from migrations-db.php
+ * - bin/doctrine (ORM console, for the Entity classes) finds $ormHelperSet in the global scope (not $helperSet: it overwrites that one with the return value)
+ */
+
+use Doctrine\Migrations\Configuration\Connection\ExistingConnection;
+use Doctrine\Migrations\Configuration\Migration\YamlFile;
+use Doctrine\Migrations\DependencyFactory;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\ORMSetup;
+use Doctrine\ORM\Tools\Console\ConsoleRunner;
+
+$connection = require __DIR__ . '/migrations-db.php';
+$dependencyFactory = DependencyFactory::fromConnection(new YamlFile(__DIR__ . '/migrations.yaml'), new ExistingConnection($connection));
+
+// as in Tangerine365Migrator::migrate(): on SQL Server one transaction around the whole run deadlocks with the
+// app's own connection, which migrations use too; each migration still runs in its own transaction
+if (($cfg['db_type'] ?? '') === 'mssql') {
+    $dependencyFactory->getConfiguration()->setAllOrNothing(false);
 }
 
-use Doctrine\ORM\Tools\Console\ConsoleRunner;
-use Doctrine\DBAL\Tools\Console\Helper\ConnectionHelper;
-use Doctrine\ORM\Tools\Console\Helper\EntityManagerHelper;
-use Doctrine\ORM\Tools\Setup;
-use Doctrine\ORM\EntityManager;
-use Doctrine\Migrations\DependencyFactory;
-use Doctrine\Migrations\Configuration\Migration\YamlFile;
-use Doctrine\Migrations\Configuration\EntityManager\ExistingEntityManager;
+// the ORM console only: the migrations one never needs the entity manager
+if (!class_exists(\Doctrine\Migrations\Tools\Console\ConsoleRunner::class, false)) {
+    $entityManager = new EntityManager($connection, ORMSetup::createAnnotationMetadataConfiguration([__DIR__ . '/Entity'], true));
+    $connection->getDatabasePlatform()->registerDoctrineTypeMapping('enum', 'string');
+    $ormHelperSet = ConsoleRunner::createHelperSet($entityManager);
+}
 
-use Symfony\Component\Console\Helper\HelperSet;
-// replace with file to your own project bootstrap
-require __DIR__ . '/vendor/autoload.php';
-
-require __DIR__ . '/config.php';
-
-$paths = [__DIR__ . "/Entity"];
-$isDevMode = true;
-$config = new YamlFile(__DIR__ . '/migrations.yaml');
-// the connection configuration
-$dbParams = [
-    'driver' => 'pdo_sqlsrv',
-    'user' => $cfg['db_user'],
-    'password' => $cfg['db_pass'],
-    'dbname' => $cfg['db_name'],
-    'host' => $cfg['db_host']
-];
-
-
-$ORMconfig = Setup::createAnnotationMetadataConfiguration($paths, $isDevMode, null, null, false);
-
-
-$entityManager = EntityManager::create($dbParams, $ORMconfig);
-
-$platform = $entityManager->getConnection()->getDatabasePlatform();
-$platform->registerDoctrineTypeMapping('enum', 'string');
-
-DependencyFactory::fromEntityManager($config, new ExistingEntityManager($entityManager));
-
-
-return ConsoleRunner::createHelperSet($entityManager);
+return $dependencyFactory;

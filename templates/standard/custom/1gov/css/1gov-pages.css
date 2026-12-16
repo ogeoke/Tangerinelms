@@ -214,15 +214,6 @@ body.og-ui .table_selection {
   color: var(--og-muted-foreground);
 }
 
-/* "Advanced search" box: a neutral bordered panel, as ECMS filter panels */
-body.og-ui .quick_search_form:not(nav) {
-  min-height: 0; /* style/base.css reserves 120px even when there is one row */
-  padding: 0.75rem 1rem;
-  background-color: var(--og-card);
-  border: 1px solid var(--og-border);
-  border-radius: var(--og-radius-xl);
-}
-
 body.og-ui .quick_search_form a.advanced_search {
   font-size: var(--og-text-base);
   font-weight: var(--og-weight-medium);
@@ -239,6 +230,14 @@ body.og-ui .yui-dt :is(th, th.yui-dt-asc, th.yui-dt-desc, th .yui-dt-liner) {
 body.og-ui .yui-dt :is(th, td) {
   border-left: 0;
   border-right: 0;
+}
+
+/* Text cells are left aligned. base.css centres .img-cell and .min-cell (icon columns), but the admin lists also put
+ * text and count columns in those classes (competences: Skill, Score; groups and functional roles: counts and dates).
+ * Icon controls keep the centring: a link, button or icon-only span in a body cell, and an icon in a header. */
+body.og-ui .yui-dt td:is(.img-cell, .min-cell, .image):not(:has(a, button, input, select, img, .ico-only)),
+body.og-ui .yui-dt th:is(.img-cell, .min-cell, .image):not(:has(svg, i, img)) {
+  text-align: left !important;
 }
 
 body.og-ui .yui-dt :is(thead, tr, tr.yui-dt-odd, tr.yui-dt-even),
@@ -285,6 +284,12 @@ body.og-ui .folder_tree {
   background-color: var(--og-card);
   border: 1px solid var(--og-border);
   border-radius: var(--og-radius-xl);
+}
+
+/* The tree's action bar ("New category") sits under the rounded tree card: no box of its own */
+body.og-ui .folder_action_space {
+  padding: 0.5rem 0.25rem 0;
+  border: 0;
 }
 
 body.og-ui .folder_tree :is(.ygtvrow, .ygtvrow td) {
@@ -752,73 +757,6 @@ body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter
 body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset:hover {
   color: var(--og-foreground) !important;
   background: var(--og-accent) !important;
-}
-
-/* Search takes all the width left after the selects, so the row has no gap at its end.
- * The submit button sits inside the field as an icon. */
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput {
-  position: relative;
-  display: flex;
-  flex: 1 1 8rem;
-  align-items: center;
-  width: auto;
-  height: var(--og-control-h);
-  min-width: 0;
-  max-width: none;
-  margin: 0;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput > label {
-  position: absolute;
-  margin: 0;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control {
-  flex: 1 1 auto;
-  width: 100%;
-  height: var(--og-control-h);
-  padding: 0 2.25rem 0 0.625rem;
-  font-style: normal;
-  background-color: var(--og-background);
-  /* main.min.css: `.filterBar__searchInput input { border: 0 !important }` */
-  border: 1px solid var(--og-input) !important;
-  border-radius: var(--og-radius) !important;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput input.form-control::placeholder {
-  font-style: normal;
-  color: var(--og-muted-foreground);
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn {
-  position: absolute;
-  top: 0;
-  right: 0.125rem;
-  display: flex;
-  align-items: center;
-  height: var(--og-control-h);
-  width: auto;
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn .btn {
-  width: 1.75rem;
-  height: 1.75rem;
-  min-height: 0;
-  padding: 0;
-  color: var(--og-muted-foreground);
-  background: transparent;
-  border: 0;
-  border-radius: var(--og-radius-md);
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn .btn:hover {
-  color: var(--og-foreground);
-  background: var(--og-accent);
-}
-
-body.og-ui .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput .input-group-btn svg {
-  width: var(--og-icon);
-  height: var(--og-icon);
 }
 
 /* ---- Status: one segmented control ----
@@ -1649,12 +1587,28 @@ body.og-ui .kr-user-search #kr_user_search {
   flex: 1 1 auto;
   height: 2.5rem;
   min-height: 2.5rem;
-  padding: 0 0.25rem;
+  padding: 0 2.25rem 0 0.25rem;
   border: 0;
   border-radius: 0;
   box-shadow: none;
   background: transparent;
   font-size: var(--og-text-base);
+}
+
+/* Form::getSearchBox wraps the input in .filterBar__searchInput, which 1gov styles as a box.
+ * Make that wrapper and its input bare, so the .kr-user-search control is the only frame. */
+body.og-ui .kr-user-search .filterBar__searchInput {
+  flex: 1 1 auto;
+  height: 2.5rem;
+}
+
+body.og-ui .kr-user-search .filterBar__searchInput input.form-control {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+body.og-ui .kr-user-search .filterBar__searchInput .input-group-btn {
+  height: 2.5rem;
 }
 
 body.og-ui .kr-user-search #kr_user_search:focus {
@@ -2687,6 +2641,19 @@ body.og-ui .og-catalog-toolbar__field label {
 
 body.og-ui .og-catalog-toolbar__field--type { flex: 0 0 13.5rem; }
 body.og-ui .og-catalog-toolbar__field--search { flex: 1 1 16rem; }
+
+/* The shared search field sits in a column here, where its 8rem flex basis would become a height.
+ * Pin it to the control height so its icon sits in the input, not above it. */
+body.og-ui .og-catalog-toolbar .filterBar__searchInput {
+  flex: 0 0 auto;
+  height: var(--og-catalog-control-h);
+}
+
+body.og-ui .og-catalog-toolbar .filterBar__searchInput .input-group-btn {
+  top: 50%;
+  height: auto;
+  transform: translateY(-50%);
+}
 
 /* the generic 1Gov control rule is (0,3,2); the IDs keep these rules ahead */
 body.og-ui .og-catalog-toolbar :is(#typeCourse, #course_search_filter_text) {
@@ -5341,13 +5308,8 @@ body.og-ui .cert-page .cert-note { margin-top: 1rem; font-size: var(--og-text-sm
 /* Recommendations (views/home/home-content.html.twig, 1Gov): one titled section per source, cards in a grid */
 body.og-ui .og-reco__section .og-panel__title { display: inline-flex; align-items: center; gap: .5rem; }
 body.og-ui .og-reco__section .og-panel__title svg { width: 1.125rem; height: 1.125rem; color: var(--og-primary-text); }
-body.og-ui .og-reco__grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: 1rem;
-    margin: 0;
-}
-body.og-ui .og-reco__grid > * { width: auto !important; max-width: none !important; margin: 0 !important; }
+/* the grid is My Courses' (.mycourses-list.e-learning_courselist: 4 / 3 / 2 / 1 columns); the panel already pads it */
+body.og-ui .og-reco__grid { padding: 0 !important; margin-bottom: 0 !important; background: transparent !important; }
 body.og-ui .og-reco__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 body.og-ui .og-reco__empty-actions .btn svg { width: 1rem; height: 1rem; }
 
@@ -5394,13 +5356,6 @@ body.og-ui .og-news__side-item span { color: var(--og-muted-foreground); font-si
 }
 body.og-ui .og-news__date time { color: inherit; }
 
-/* Header notifications (Layout::getUserNotifications, 1Gov): empty state instead of a tall blank panel */
-body.og-ui .notifications-menu .menu:has(.og-notify-empty) { height: auto !important; max-height: none !important; }
-body.og-ui .og-notify-empty { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 1.25rem 1.25rem 1.5rem; text-align: center; font-size: var(--og-text-sm); }
-body.og-ui .og-notify-empty span:not(.og-notify-empty__icon) { color: var(--og-muted-foreground); font-size: var(--og-text-xs); }
-body.og-ui .og-notify-empty__icon { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; margin-bottom: .25rem; border-radius: 50%; background: var(--og-muted); color: var(--og-muted-foreground); }
-body.og-ui .og-notify-empty__icon svg { width: 1.125rem; height: 1.125rem; }
-body.og-ui .notifications-menu .slimScrollDiv:has(.og-notify-empty) { height: auto !important; } /* slimScroll sets an inline 250px */
 
 /* Stat Area drill-downs (Phase 3): smaller tile values for dates and labels; tree status badges */
 body.og-ui .og-cstats__tile-value--sm { font-size: var(--og-text-base); font-weight: var(--og-weight-semibold); }
@@ -6188,13 +6143,16 @@ body.og-ui .quick_search_form:has(#c_filter_name), body.og-ui .quick_search_form
 body.og-ui .quick_search_form:has(#c_filter_name) > div, body.og-ui .quick_search_form:has(#coursepath_filter_name) > div { display: flex; align-items: center; gap: .5rem; margin: 0; }
 body.og-ui .quick_search_form:has(#c_filter_name) label { margin: 0; font-size: var(--og-text-sm); font-weight: var(--og-weight-normal, 400); color: var(--og-foreground); }
 body.og-ui .quick_search_form :is(#c_filter_name, #coursepath_filter_name) { width: 18rem; max-width: 100%; height: 2.25rem; margin: 0; padding: 0 .625rem; border: 1px solid var(--og-border) !important; border-radius: var(--og-radius) !important; background: var(--og-card); font-size: var(--og-text-sm); }
-body.og-ui .quick_search_form :is(#c_filter_set, #coursepath_filter) {
+/* scoped to the course selector: the admin course page (course/show) reuses the id c_filter_set for its shared search button */
+body.og-ui .quick_search_form:has(#c_filter_name, #coursepath_filter_name) :is(#c_filter_set, #coursepath_filter) {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 2.25rem !important; height: 2.25rem !important; min-width: 2.25rem; margin: 0 !important; padding: 0 !important; text-indent: 0 !important; overflow: visible;
   border: 1px solid var(--og-primary) !important; border-radius: var(--og-radius) !important; background: var(--og-primary) none !important;
   color: var(--color-primary-text, #fff) !important; box-shadow: none !important; cursor: pointer;
 }
-body.og-ui .quick_search_form :is(#c_filter_set, #coursepath_filter) svg { width: 1rem; height: 1rem; }
+body.og-ui .quick_search_form:has(#c_filter_name, #coursepath_filter_name) :is(#c_filter_set, #coursepath_filter) svg { width: 1rem; height: 1rem; }
+/* admin course page: a gap between the category tree's "New category" link and the search row */
+body.og-ui :is(.std_block, .box) .quick_search_form.og-course-search { margin-top: 1rem; }
 /* Company roles search (widget/userselector _fncrole_selector.php): the same square icon button, on the field's line */
 body.og-ui [id^="fncrole_filter_set_"] {
   display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle;
@@ -6459,3 +6417,49 @@ body.og-ui .og-middle .og-middle__act {
 body.og-ui .og-middle a.og-middle__act:hover { background: var(--og-muted); color: var(--og-foreground) !important; }
 body.og-ui .og-middle .og-middle__act svg { width: var(--og-icon); height: var(--og-icon); }
 body.og-ui .og-middle .og-middle__act.is-set { color: var(--og-primary) !important; }
+
+/* why an enrolled course is locked (Man_Course::lockReasonText), under its disabled button */
+.og-lock-reason {
+  margin: 0.375rem 0 0;
+  width: 100%;
+  color: var(--og-muted-foreground, #737373);
+  font-size: var(--og-text-xs, 0.75rem);
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* Recommendations buttons. style_override.css styles every .mycourses-list CTA that is not "enter" or "subscribe"
+   as disabled grey (#A0A0A0, so a supervisor's "Accept" looked disabled) and "subscribe" in the secondary
+   colour (red): here every live CTA is the primary button, as on My Courses, and "Reject" is the outline one. */
+body.og-ui .og-reco__grid ._course-box__cta a.forma-button:not(.forma-button--disabled) {
+  color: var(--og-primary-foreground) !important;
+  background-color: var(--og-primary) !important;
+  border-color: var(--og-primary) !important;
+}
+body.og-ui .og-reco__grid ._course-box__cta a.forma-button:not(.forma-button--disabled):is(:hover, :focus-visible) {
+  background-color: var(--og-primary-hover) !important;
+  border-color: var(--og-primary-hover) !important;
+}
+body.og-ui .og-reco__grid ._course-box__cta .course-box__cta__button_reject {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-card, #ffffff) !important;
+  border: 1px solid var(--og-border) !important;
+  border-radius: var(--og-radius);
+}
+body.og-ui .og-reco__grid ._course-box__cta .course-box__cta__button_reject:is(:hover, :focus-visible) {
+  background-color: var(--og-accent) !important;
+}
+body.og-ui .og-reco__grid ._course-box__cta .course-box__cta__button_reject .forma-button__label::after { display: none; }
+
+/* why a profile recommendation is suggested (course card, under the description) */
+body.og-ui .og-reco-reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+  color: var(--og-primary-text);
+  font-size: var(--og-text-xs, 0.75rem);
+  font-weight: var(--og-weight-medium, 500);
+  line-height: 1.35;
+}
+body.og-ui .og-reco-reason svg { flex: none; width: 0.875rem; height: 0.875rem; margin-top: 0.05rem; }

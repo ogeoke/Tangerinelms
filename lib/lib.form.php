@@ -220,6 +220,80 @@ class Form
   }
 
   /**
+   * The search field of the tablefilter and coursefilter widgets: a text input with the submit icon inside it.
+   * One markup for both; styled by the "Search field" section of custom/1gov/css/1gov-components.css.
+   *
+   * @param string $id    the widget id: the input is $id_filter_text and the button $id_filter_set2
+   * @param string $value the text already searched for
+   * @param string $label the screen reader label of the input
+   * @param string $css   extra classes for the wrapper
+   *
+   * @return string with the html code of the search field
+   */
+  public static function getSearchInput($id, $value, $label, $css = '', $reset = false)
+  {
+    return self::getSearchBox([
+      'input_id' => $id . '_filter_text',
+      'value' => $value,
+      'label' => $label,
+      'button_id' => $id . '_filter_set2',
+      'button_name' => 'filter_set',
+      'button_type' => 'submit',
+      'css' => $css,
+      'reset' => $reset,
+    ]);
+  }
+
+  /**
+   * The shared search field (1gov-components.css, "Search field"): a text input with the search icon inside it.
+   *
+   * Options:
+   *  - input_id (required), input_name (default 'filter_text'), value, placeholder, label (default: placeholder)
+   *  - button_id: the icon button's id. Pass the page's existing search button id to keep its click handler.
+   *    Without it, the icon gets `<input_id>_search` and clicking it fires the input's Enter handler (base.js).
+   *  - button_type: 'button' (default) or 'submit'. Use 'submit' only inside a form that should submit.
+   *  - css: extra classes on the wrapper.
+   *  - input_attrs, button_attrs: raw attributes for the input or the icon button, e.g. 'form="id"' or 'data-x="y"'.
+   *  - reset: true adds a Reset button after the field, in a .og-search-row. Reset clears the field and clicks
+   *    the icon button again, so the page's own search runs with an empty value (templates/standard/script/search-reset.js).
+   */
+  public static function getSearchBox(array $opts)
+  {
+    $inputId = $opts['input_id'];
+    $inputName = isset($opts['input_name']) ? $opts['input_name'] : 'filter_text';
+    $value = isset($opts['value']) ? $opts['value'] : '';
+    $placeholder = htmlspecialchars(isset($opts['placeholder']) && $opts['placeholder'] !== '' ? $opts['placeholder'] : Lang::t('_SEARCH', 'standard'), ENT_QUOTES);
+    $label = isset($opts['label']) && $opts['label'] !== '' ? htmlspecialchars($opts['label'], ENT_QUOTES) : $placeholder;
+    $css = isset($opts['css']) ? $opts['css'] : '';
+    $type = isset($opts['button_type']) && $opts['button_type'] === 'submit' ? 'submit' : 'button';
+    $buttonId = isset($opts['button_id']) && $opts['button_id'] !== '' ? $opts['button_id'] : $inputId . '_search';
+    $buttonName = isset($opts['button_name']) ? ' name="' . $opts['button_name'] . '"' : '';
+    // a submit icon submits its form; a button icon without an id runs the input's Enter handler (base.js)
+    $dataFor = $type === 'button' && !(isset($opts['button_id']) && $opts['button_id'] !== '') ? ' data-search-for="' . $inputId . '"' : '';
+    $required = !empty($opts['required']) ? ' required' : '';
+    // raw attributes for the input or the icon button, e.g. 'form="id"' or 'data-x="y"'
+    $inputAttrs = !empty($opts['input_attrs']) ? ' ' . $opts['input_attrs'] : '';
+    $buttonAttrs = !empty($opts['button_attrs']) ? ' ' . $opts['button_attrs'] : '';
+
+    $searchBox = '<div class="filterBar__searchInput input-group' . ($css !== '' ? ' ' . $css : '') . '">'
+      . '<label for="' . $inputId . '" class="screenreader">' . $label . '</label>'
+      . self::getInputTextfield('', $inputId, $inputName, $value, '', 255, 'placeholder="' . $placeholder . '"' . $required . $inputAttrs)
+      . '<div class="input-group-btn">'
+      . '<button type="' . $type . '" class="btn btn-default" id="' . $buttonId . '"' . $buttonName . $dataFor . $buttonAttrs . ' title="' . $placeholder . '">'
+      . '<span class="screenreader">' . $placeholder . '</span><i data-lucide="search" aria-hidden="true"></i>'
+      . '</button></div></div>';
+
+    if (empty($opts['reset'])) {
+      return $searchBox;
+    }
+
+    return '<div class="og-search-row">' . $searchBox
+      . self::getButton($inputId . '_reset', $inputId . '_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0',
+        'data-search-reset="' . $inputId . '" data-search-button="' . $buttonId . '"', true, false)
+      . '</div>';
+  }
+
+  /**
    * public static function getTextfield( $css_text, $id, $name, $value, $alt_name, $maxlenght, $other_param ).
    *
    * @param string $css_text    the css class for the input element

@@ -105,9 +105,9 @@ function openreport($idrep = false)
   $re_report = sql_query($query_report);
 
   if (sql_num_rows($re_report) == 0) {
-    reportlist();
-
-    return;
+    // no report in the builder (a bookmark, or a session that has expired): start again at the first step
+    ob_end_clean();
+    Util::jump_to('index.php?modname=report&op=report_category');
   }
 
   list($class_name, $file_name, $report_name) = sql_fetch_row($re_report);
@@ -263,7 +263,7 @@ function get_report_table()
   }
 
   $out .= '<div class="rl-toolbar">'
-    . '<label class="rl-search"><i data-lucide="search"></i><input type="search" id="rl-search" placeholder="Search reports by name, type or author" aria-label="Search reports"></label>'
+    . Form::getSearchBox(['input_id' => 'rl-search', 'placeholder' => 'Search reports by name, type or author', 'label' => 'Search reports', 'css' => 'rl-search', 'reset' => true])
     . '<select id="rl-author" aria-label="Filter by author">' . $author_opts . '</select>'
     . '</div>';
 
@@ -612,6 +612,12 @@ function report_columns_filter()
     $reportTempData['columns_filter_category'] = $_POST['columns_filter'];
     $session->set(_REPORT_SESSION, $reportTempData);
     $session->save();
+  }
+
+  if (!isset($reportTempData['columns_filter_category'])) {
+    // no kind of columns chosen in this builder (a bookmark, or a session that has expired): start again at the first step
+    ob_end_clean();
+    Util::jump_to('index.php?modname=report&op=report_category');
   }
 
   $lang = Tangerine365Language::createInstance('report');
@@ -1028,7 +1034,6 @@ function schedulelist()
 
 function del_report(){
   require_once _lms_ . '/lib/lib.report.php';
-  $is_admin = (($level == ADMIN_GROUP_GODADMIN || $level == ADMIN_GROUP_ADMIN) ? true : false);
   $can_mod = checkPerm('mod', true);
 
   $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
@@ -1176,6 +1181,11 @@ function report_modify_columns()
   }
 
   $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
+  if (!isset($reportTempData['columns_filter_category'])) {
+    // no kind of columns in the builder (a bookmark, or a session that has expired): load the saved report and start the edit again
+    ob_end_clean();
+    Util::jump_to('index.php?modname=report&op=report_open_filter&action=modify&idrep=' . (int) $idrep);
+  }
   require_once _lms_ . '/lib/lib.report.php';
   checkReport($idrep, true);
   $lang = Tangerine365Language::createInstance('report');
@@ -1233,6 +1243,9 @@ function report_modify_columns()
     // cout(Form::closeForm());
   }
   cout('</div>'); //close std_block div
+  // the new look of the columns step, as on the create path (see report_columns_filter)
+  require_once __DIR__ . '/report_columns_design.php';
+  cout(report_columns_design($lang));
   cout(report_ui_columns_script());
 }
 

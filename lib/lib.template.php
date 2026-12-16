@@ -785,13 +785,20 @@ function help_tip_label(string $label, string $text): string
         . '<span role="tooltip" id="' . $id . '" class="help-tip__bubble">' . $e($text) . '</span></span>';
 }
 
+/**
+ * @param string|array $title the page title, or a getTitleArea() style chain ([url => label, ..., label]) whose last
+ *                            entry is the title. A breadcrumb's 'label' may be such a chain too.
+ */
 function getContentHeader(
-    string  $title,
+    string|array $title,
     array   $breadcrumbs = [],
     ?string $subtitle = null,
     array   $actions = []
 ): string
 {
+    $lastLabel = static fn ($text): string => (string) (is_array($text) ? end($text) : $text);
+    $title = $lastLabel($title);
+
     $breadcrumbHtml = '';
     if (!empty($breadcrumbs)) {
         $breadcrumbHtml .= '
@@ -804,7 +811,7 @@ function getContentHeader(
 
         foreach ($breadcrumbs as $index => $crumb) {
             // names are stored already entity-encoded (sanitizeData), so don't encode the '&' again
-            $label = htmlspecialchars($crumb['label'], ENT_QUOTES, 'UTF-8', false);
+            $label = htmlspecialchars($lastLabel($crumb['label']), ENT_QUOTES, 'UTF-8', false);
             $url = $crumb['url'] ?? null;
 
             $isLast = ($index === array_key_last($breadcrumbs));

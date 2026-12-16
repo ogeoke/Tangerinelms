@@ -99,7 +99,7 @@
 	<div class="container-fluid">
 		<div class="row">
 			<!-- Left Side -->
-			<div class="col-md-6 col-lg-7 col-xl-8 d-none d-md-flex p-0 authbg-image {{ bgOrder }}">
+			<div class="col-lg-7 d-none d-lg-flex p-0 authbg-image {{ bgOrder }}">
 				<!--<div class="bg-overlay"></div>-->
 				<div
 					class="d-flex flex-column h-100 justify-content-between align-items-center branding px-5 py-4 w-100">
@@ -124,7 +124,7 @@
 			<!-- Left Side -->
 
 			<!-- Right Side: Login Form -->
-			<div class="col-md-6 col-lg-5 col-xl-4 d-flex flex-column bg-white py-4 px-5 vh-100 {{ formOrder }}">
+			<div class="col-12 col-lg-5 d-flex flex-column bg-white py-4 px-4 px-sm-5 min-vh-100 auth-form-col {{ formOrder }}">
 				{% block homeContent %}
 				{{ Layout_getZone('content') }}
 				{% endblock %}

@@ -174,7 +174,12 @@ class User_API extends API
 
         $set_idst = (isset($params['idst']) ? $params['idst'] : false);
 
-        $userdata = (!isset($userdata['username']) && isset($params)) ? $params : $userdata;
+        $userdata = (!isset($userdata['username']) && !isset($userdata['userid']) && isset($params)) ? $params : $userdata;
+
+        // the login as username, or as userid like the older API (the mobile apps built on it send userid)
+        if (!isset($userdata['username']) && isset($userdata['userid'])) {
+            $userdata['username'] = $userdata['userid'];
+        }
 
         if (!isset($userdata['username'])) {
             return false;
@@ -1107,6 +1112,7 @@ class User_API extends API
             return $output;
         }
 
+        $output['profile'] = $this->recommendedCourses($params['idst'], 'profile');
         $output['enrollment'] = $this->recommendedCourses($params['idst'], 'enrollment');
         $output['completed'] = $this->recommendedCourses($params['idst'], 'completed');
 
@@ -1114,8 +1120,11 @@ class User_API extends API
             $output['recommended'] = $this->recommendedCourses($params['idst'], 'subscribed_users');
         }
 
-        // new key: courses matched to the user's profile (skills to develop, interests, career goals)
-        $output['profile'] = $this->profileRecommendedCourses((int) $params['idst']);
+        // courses matched to the CV profile (skills to develop, interests, career goals) take over 'profile' when there are any
+        $fromCv = $this->profileRecommendedCourses((int) $params['idst']);
+        if ($fromCv['courselist']) {
+            $output['profile'] = $fromCv;
+        }
 
         return $output;
     }
@@ -1141,97 +1150,32 @@ class User_API extends API
         return ['courselist' => $courselist];
     }
 
+    /** the learner's recommendations from the same engine as the Recommendations page (ElearningLms::recommendCourses) */
     private function recommendedCourses($idst, $basedOn)
     {
         $model = new ElearningLms();
-        $courselimit = 4;
-        $conditions = [];
-
-        if ($basedOn == 'subscribed_users') {
-            $courselimit = 8;
-            $recommended_course_ids = $model->getMostSubscribedCourses($courselimit);
-            $conditions[] = "idCourse IN (" . implode(", ", $recommended_course_ids) . ")";
-        } else {
-            $user_courses = $this->getUserCourses($idst, $basedOn);
-            if (empty($user_courses)) {
-                return [];
-            }
-
-            $selected_course = $user_courses[array_rand($user_courses)];
-            $this->constructConditions($conditions, $selected_course);
+        $found = $basedOn === 'profile'
+            ? $model->recommendByProfile((int) $idst, 4) + ['seed' => null]
+            : $model->recommendCourses((int) $idst, $basedOn, $basedOn === 'subscribed_users' ? 8 : 4);
+        if (!$found['courses']) {
+            return [];
         }
 
-        $allcourselist = $model->getCourseList($conditions, $courselimit);
-        $courselist = $this->filterAndLimitCourses($allcourselist, $courselimit);
+        // a JSON list, as the mobile apps read it (keyed by course id it would become a JSON object)
+        $courselist = [];
+        foreach ($found['courses'] as $row) {
+            $course = CourseLms::getCourseParsedData($row);
+            $course['img_course'] = Tangerine365\lib\Get::site_url() . substr($course['img_course'], 3);
+            $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
+            $course['reco_reason'] = $row['reco_reason'] ?? '';
+            $courselist[] = $course;
+        }
 
         return [
-            'recommend_by_course_name' => $selected_course['name'],
-            'recommend_by_course_id' => $selected_course['idCourse'],
-            'courselist' => $courselist
+            'recommend_by_course_name' => $found['seed']['name'] ?? '',
+            'recommend_by_course_id' => $found['seed']['idCourse'] ?? '',
+            'courselist' => $courselist,
         ];
-    }
-
-    private function getUserCourses($idst, $basedOn)
-    {
-        $model = new ElearningLms();
-        switch ($basedOn) {
-            case 'enrollment':
-                return $model->getNewlyEnrolledCourses($idst);
-            case 'completed':
-                return $model->getCompletedCourses($idst);
-            default:
-                return [];
-        }
-    }
-
-    private function constructConditions(&$conditions, $selected_course)
-    {
-        $keywords = $this->getKeywords($selected_course);
-        $keyword_conditions = $this->getKeywordConditions($keywords);
-        $category_condition = $this->getCategoryCondition($selected_course);
-        $coursetype_condition = $this->getCourseTypeCondition($selected_course);
-
-        $conditions[] = "idCourse != " . $selected_course['idCourse'];
-        $conditions = array_merge($conditions, $keyword_conditions, $category_condition, $coursetype_condition);
-    }
-
-    private function getKeywords($selected_course)
-    {
-        return array_unique(array_merge(
-            tokenizeWords($selected_course['name'], 4),
-            tokenizeWords($selected_course['description'], 4)
-        ));
-    }
-
-    private function getKeywordConditions($keywords)
-    {
-        return array_map(fn($keyword) => "name LIKE '%$keyword%'", $keywords);
-    }
-
-    private function getCategoryCondition($selected_course)
-    {
-        return ["idCategory='" . $selected_course['idCategory'] . "'"];
-    }
-
-    private function getCourseTypeCondition($selected_course)
-    {
-        return ["course_type='" . $selected_course['course_type'] . "'"];
-    }
-
-    private function filterAndLimitCourses($allcourselist, $courselimit)
-    {
-        $courselist = [];
-        $course_ids = [];
-        foreach ($allcourselist as $k => $course_array) {
-            if (!in_array($course_array['idCourse'], $course_ids)) {
-                $course = CourseLms::getCourseParsedData($course_array);
-                $course['img_course'] = Tangerine365\lib\Get::site_url() . substr($course['img_course'], 3);
-                $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
-                $courselist[$k] = $course;
-                $course_ids[] = $course['idCourse'];
-            }
-        }
-        return array_slice($courselist, 0, $courselimit);
     }
 
     /**
@@ -2491,12 +2435,17 @@ class User_API extends API
                     $output = ['success' => false, 'message' => 'User not found.'];
                 } else {
                     $profileData = $this->getFullProfileData((int)$idst);
+                    // details also keeps the two fields of the older API that the profile does not carry
+                    $user = $this->aclManager->getUser($idst, false);
                     $output = [
                         'success' => true,
                         'message' => 'User details fetched successfully',
                         'data' => $profileData,
                         // Retained for backward compatibility with existing API consumers.
-                        'details' => $profileData,
+                        'details' => $profileData + [
+                            'signature' => $user[ACL_INFO_SIGNATURE] ?? '',
+                            'pwd_expire_at' => $user[ACL_INFO_PWD_EXPIRE_AT] ?? null,
+                        ],
                     ];
                 }
                 break;

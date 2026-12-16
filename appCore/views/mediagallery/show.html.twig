@@ -4,7 +4,7 @@
 		<label class="mg-search">
 			<i data-lucide="search" aria-hidden="true"></i>
 			<span class="sr-only">Search files</span>
-			<input type="search" class="mg-input" id="mg-search" placeholder="Search files" autocomplete="off">
+			{{ Form_getSearchBox({'input_id': 'mg-search', 'placeholder': 'Search files'}) }}
 		</label>
 		<span class="mg-count" id="mg-count" aria-live="polite"></span>
 		<button type="button" class="mg-btn mg-btn--primary" id="popup_form_toggler" aria-controls="popup_form">

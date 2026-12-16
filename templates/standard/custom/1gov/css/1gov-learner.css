@@ -2457,6 +2457,14 @@ body.og-ui .og-lo__cta--outline:hover { background-color: var(--og-primary-soft)
   body.og-ui .fv-is-student-area .folderView__visibleActions { justify-content: flex-end; }
 }
 
+/* #lms_main_container is a Bootstrap .row, so it has a -10.5px side margin. Nothing inside it adds the
+   matching padding, which put course content 10.5px left of the 14px section gutter (3px from the sidebar).
+   table-responsive.css already zeroes this margin below the breakpoint. */
+body.og-ui #lms_main_container {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 /* course pages: the module content (#yui-main-boot, 30px side padding) lines up with the course header,
    whose .row's negative margin cancels its column padding */
 body.og-ui #course-info-boot:has(.og-course-head) + #yui-main-boot {
@@ -3426,3 +3434,20 @@ body.og-ui .og-listload__retry {
 body.og-ui .og-listload__retry:hover { background: var(--og-muted); }
 body.og-ui .og-listload__retry:focus-visible { outline: 3px solid var(--og-ring, var(--og-primary)); outline-offset: 2px; }
 body.og-ui .og-listload__retry svg { width: 1rem; height: 1rem; }
+
+/* category chip on the All courses grid cards (over the image, top left; the options menu is top right) and list rows (same chip as Recently Viewed) */
+body.og-ui .course-card__cover { position: relative; }
+body.og-ui .course-card__category {
+  position: absolute;
+  top: 0.625rem;
+  left: 0.625rem;
+  z-index: 1;
+  max-width: calc(100% - 3.5rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* solid: the soft chip tint disappears over a photo */
+  background: var(--og-card, #ffffff);
+  color: var(--og-primary-text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+body.og-ui .og-mtable__chip { align-self: flex-start; margin-block: 0.125rem; }

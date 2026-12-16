@@ -54,11 +54,8 @@ function _userSelectorInitEvent() { //TO DO: move this function out of <script> 
         <div class="simple_search_box" id="userselector_simple_filter_options_<?php echo $id; ?>"
             style="display: inline;">
             <?php
-                echo Form::getInputGroup(
-                Form::getInputTextfield( "search_t", 'user_filter_text_' . $id, "filter_text", $filter_text, "", 255, 'placeholder="Search user" ').
-                Form::getButton( "user_filter_set_", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-                Form::getButton('user_filter_reset_', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-            );
+                echo Form::getSearchBox(['input_id' => 'user_filter_text_' . $id, 'value' => $filter_text, 'placeholder' => 'Search user', 'button_id' => 'user_filter_set_' . $id, 'button_name' => 'filter_set', 'button_type' => 'button']) .
+                Form::getButton('user_filter_reset_', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0');
 
             echo '<div id="user_filter_text_' . $id . '_container"></div>';
 ?>
@@ -106,6 +103,11 @@ $columns_arr = [];
 $columns_arr[] = ['key' => 'userid', 'label' => Lang::t('_USERNAME'), 'sortable' => true, 'formatter' => $_varname . '.labelFormatter'];
 $columns_arr[] = ['key' => 'lastname', 'label' => Lang::t('_LASTNAME'), 'sortable' => true, 'formatter' => $_varname . '.labelFormatter'];
 $columns_arr[] = ['key' => 'firstname', 'label' => Lang::t('_FIRSTNAME'), 'sortable' => true, 'formatter' => $_varname . '.labelFormatter'];
+if (Tangerine365\lib\Get::sett('ldap_used') == 'on') { // read from the directory at sign-in; empty where it has none
+    $columns_arr[] = ['key' => 'employee_id', 'label' => 'Employee ID', 'sortable' => true, 'formatter' => $_varname . '.labelFormatter'];
+    $columns_arr[] = ['key' => 'department', 'label' => Lang::t('_DEPARTMENT', 'profile'), 'sortable' => true, 'formatter' => $_varname . '.labelFormatter'];
+    $columns_arr[] = ['key' => 'job_role', 'label' => 'Job Role', 'sortable' => true, 'formatter' => $_varname . '.labelFormatter'];
+}
 for ($i = 0; $i < $num_var_fields; ++$i) {
     $columns_arr[] = ['key' => '_dyn_field_' . $i, 'label' => $dyn_labels[$i]];
 }
@@ -123,7 +125,7 @@ $rel_action_bottom = '<span>'
 
 //render table
 $id_org = isset($data_for_view['id_org']) ? $data_for_view['id_org'] : 0;
-$fields = ['id', 'userid', 'firstname', 'lastname', '_dyn_field_0', '_dyn_field_1', '_dyn_field_2', 'valid'];
+$fields = ['id', 'userid', 'firstname', 'lastname', 'employee_id', 'department', 'job_role', '_dyn_field_0', '_dyn_field_1', '_dyn_field_2', 'valid'];
 
 $event = compact('id_org', '_varname', 'columns_arr', 'fields');
 Events::trigger('widget.user_selector.before_render', $event);

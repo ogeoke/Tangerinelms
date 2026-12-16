@@ -21,7 +21,6 @@
 
 .mus-pick {
   padding: 0;
-  overflow: hidden;
 }
 .mus.is-everyone .mus-pick-body {
   opacity: .5;
@@ -41,8 +40,16 @@
   padding: 0 20px;
   list-style: none;
   border-bottom: 1px solid var(--mus-line);
+  overflow-x: auto;
+}
+/* the theme sets a side margin on this bar: with the card's padding it runs past the card on a phone */
+body.og-ui #multiuserselector_tab .nav-pills {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: auto !important;
 }
 .mus .nav-pills > li {
+  flex: none;
   margin: 0;
   float: none;
 }
@@ -164,6 +171,10 @@
 .mus .dataTables_wrapper .top {
   display: none;
 }
+/* the header is nowrap (title and search box on one line), so the table can be wider than the card: scroll only the table, so the Fields visibility menu is not cut off */
+.mus .mus-scroll {
+  overflow-x: auto;
+}
 .mus .dataTables_wrapper .dataTables_length label {
   display: inline-flex;
   align-items: center;
@@ -235,20 +246,6 @@
   border: 1px solid var(--mus-line);
   border-radius: 6px;
   font-weight: 400;
-}
-.mus-pick .dataTables_scrollBody {
-  border: 0 !important;
-}
-.mus .dataTables_scrollBody thead th, .mus .dataTables_scrollBody thead td {
-  height: 0 !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  border: 0 !important;
-  line-height: 0 !important;
-  overflow: hidden;
-}
-.mus .dataTables_scrollBody thead .searchbar, .mus .dataTables_scrollBody thead input {
-  display: none !important;
 }
 .mus table.multiuserselector tbody tr:nth-child(odd) td, .mus table.multiuserselector tbody tr:nth-child(even) td {
   background: #fff;
@@ -456,12 +453,13 @@
 
     var options = {
         rowId: 'id',
-        scrollX: true,
+        // scrollX moves the header into its own table, which DataTables sizes before the column search boxes exist, so the header and body columns drift apart
+        scrollX: false,
         paging: true,
         pageLength: 25,
         searchDelay: 800,
         searching: true,
-        dom: '<"top"Bl>rt<"bottom"ip><"clear">',
+        dom: '<"top"Bl>r<"mus-scroll"t><"bottom"ip><"clear">',
         // stateSave: true,
         deferRender: true,
         'columnDefs': [
@@ -522,6 +520,7 @@
                 text: '{{ Lang_translate("_CHANGEPOLICY", "profile") }}',
                 className: 'btn btn-default',
                 collectionLayout: 'dropdown-menu',
+                align: 'button-right',
                 columns: ':not(":first")'
             }
             ];
@@ -545,7 +544,7 @@
                         d.learning_filter = '{{ learningFilter }}'
                         d.id_org = '{{ idOrg }}'
                         d.resource = '{{ instanceValue }}'
-                        d.active_search = $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search');
+                        d.active_search = $('#' + rel + 'Content').attr('active_search');
 
                         if (parseInt(d.active_search) === 0 && DTable[rel] !== undefined) {
 
@@ -575,7 +574,7 @@
 
                     var title = item.data;
 
-                    var cell = $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable thead tr th:nth-child(' + (i + 2) + ')')
+                    var cell = $('#' + rel + 'Content thead tr th:nth-child(' + (i + 2) + ')')
 
                     var searchInput = $('#' + rel + 'Content_filter');
 
@@ -593,14 +592,14 @@
                             if (table.column(i + 1).search() !== this.value) {
 
                                 if (this.value == '') {
-                                    $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search', 0);
+                                    $('#' + rel + 'Content').attr('active_search', 0);
                                     formatable.activeSearch = false;
                                     $('#' + rel + 'Content_length select').val(formatable.pageLength);
                                     $('#' + rel + 'Content_length').show();
 
                                 } else {
                                     formatable.activeSearch = true;
-                                    $('#' + rel + 'Content_wrapper .dataTables_scrollHeadInner .dataTable').attr('active_search', 1);
+                                    $('#' + rel + 'Content').attr('active_search', 1);
 
                                     $('#' + rel + 'Content_length').hide();
                                     if (formatable._selection.all) {

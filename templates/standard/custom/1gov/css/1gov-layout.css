@@ -56,7 +56,7 @@ body.og-ui *:where(:not(i, .fa, [class*="fa-"], [class^="ti-"], [class*=" ti-"],
 
 .og-ui :focus-visible {
   outline: none;
-  box-shadow: var(--og-focus-ring);
+  /* box-shadow: var(--og-focus-ring); */
 }
 
 /* ---------- Shell: page surfaces ---------- */

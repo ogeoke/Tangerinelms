@@ -24,7 +24,7 @@
 <input type='hidden' id='debug' value="{{ debug }}" />
 {% block scripts %}
 {% if install %}
-  <script type="text/javascript" src="{{ Layout_getPath() }}script/install/upgrade.js?v={{ Template_getVersion() }}"></script>
+  <script type="text/javascript" src="{{ Layout_getPath() }}script/install/upgrade.js?v={{ Template_getVersion() }}-{{ fileVersion|url_encode }}"></script>
 {% else %}
   <script type="text/javascript" src="{{ Layout_getPath() }}script/jquery.steps.min.js"></script>
   <script>

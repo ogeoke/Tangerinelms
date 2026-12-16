@@ -24,7 +24,7 @@ $op = importVar('op', false, '');
 
 // who may call what: a learner only gets their own certificates, issuing and previewing are for administrators
 $me = \Tangerine365\lib\Tangerine365User::getCurrentUser();
-if (in_array($op, ['downloadcert', 'downloadmetacert'], true)) {
+if (in_array($op, ['downloadcert', 'downloadmetacert', 'downloadlegacycert'], true)) {
     $allowed = certificateAccessAllowed((int)importVar('user_id', true, 0));
 } elseif (in_array($op, ['print', 'previewcert', 'ajax_preview'], true)) {
     $allowed = $me->isLoggedIn() && $me->isAdmin();
@@ -206,6 +206,11 @@ switch ($op) {
         $data = [];
 
         try {
+            // issued before the designer: hand back the saved PDF instead of a design to draw
+            if (($legacy = legacyCertificateDownload((int)$id_certificate, (int)$id_course, (int)$id_user, 0)) !== null) {
+                aout($json->encode($legacy));
+                break;
+            }
             $report_info = $certificate->getInfoForCourseCertificate($id_course, $id_certificate, $id_user);
             $info_report = current($report_info);
 
@@ -252,6 +257,10 @@ switch ($op) {
             $output = ['success' => false];
 
             try {
+                if (($legacy = legacyCertificateDownload((int)$id_certificate, 0, (int)$id_user, (int)$id_association)) !== null) {
+                    aout($json->encode($legacy));
+                    break;
+                }
 
                 $report_info = $aggCertificate->getInfoForMetaCertificate(
                     $id_certificate,
@@ -349,6 +358,37 @@ switch ($op) {
 
             aout($json->encode($output));
             break;
+    // the PDF of a certificate issued before the designer, exactly as the learner received it
+    case 'downloadlegacycert':
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
+
+        $id_certificate = (int)importVar('certificate_id', true, 0);
+        $id_course = (int)importVar('course_id', true, 0);
+        $id_user = (int)importVar('user_id', true, 0);
+        $id_association = (int)importVar('id_association', true, 0);
+        if ($id_course > 0) {
+            requireTenantAccess('%lms_course', 'idCourse', $id_course);
+        }
+        requireTenantAccess('%adm_user', 'idst', $id_user);
+
+        $file = Certificate::legacyCertificateFile($id_certificate, $id_association > 0 ? 0 : $id_course, $id_user, $id_association);
+        if ($file === null) {
+            http_response_code(404);
+            aout($json->encode(['success' => false, 'error' => 'The certificate file was not found.']));
+            break;
+        }
+        \Tangerine365\lib\Audit\AuditLog::record('Certificate Download', [
+            'summary' => 'Issued certificate downloaded (original PDF)',
+            'event_type' => 'certificate.downloaded',
+            'category' => 'certificate',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate),
+            'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::user($id_user), $id_course > 0 ? \Tangerine365\lib\Audit\AuditLog::course($id_course) : null]),
+            'related_label' => 'User and course',
+            'context' => array_filter(['Association ID' => $id_association]),
+        ]);
+        sendFile(CERTIFICATE_PATH, $file, 'pdf', Certificate::legacyCertificateSendName($file));
+        exit;
+
     // a file the browser made of an issued certificate (certificate-store.js), kept as set in Configuration > LMS > Certificate storage
     case 'storecert':
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate_storage.php');
@@ -385,6 +425,25 @@ switch ($op) {
         aout($json->encode(['success' => $error === null, 'message' => $error]));
         break;
     default:
+}
+
+/**
+ * For a certificate issued before the designer (a saved PDF and no design snapshot): the answer that tells the download
+ * scripts to fetch that PDF from downloadlegacycert. Null for any other certificate.
+ */
+function legacyCertificateDownload(int $id_certificate, int $id_course, int $id_user, int $id_association): ?array
+{
+    $file = Certificate::legacyCertificateFile($id_certificate, $id_course, $id_user, $id_association);
+    if ($file === null) {
+        return null;
+    }
+    $url = 'ajax.adm_server.php?' . http_build_query([
+        'mn' => 'certificate', 'plf' => 'lms', 'op' => 'downloadlegacycert',
+        'certificate_id' => $id_certificate, 'course_id' => $id_course, 'user_id' => $id_user,
+        'id_association' => $id_association, 'authentic_request' => Util::getSignature(),
+    ], '', '&'); // the bootstrap sets arg_separator.output to &amp;, which a script cannot follow
+
+    return ['success' => true, 'legacy_url' => $url, 'cert_download_name' => pathinfo(Certificate::legacyCertificateSendName($file), PATHINFO_FILENAME)];
 }
 
 /** the user themselves, or an administrator */

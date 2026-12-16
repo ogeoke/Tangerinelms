@@ -77,12 +77,22 @@ SQL;
                 if (is1Gov() && in_array($item->mvc_path ?? '', ['adm/usermanagement/show_incompleteprofiles', 'adm/serviceaccount/show', 'adm/welcomepage/show', 'alms/analytics/skills'], true)) {
                     continue;
                 }
+                // PMS Assignments lists the courses assigned from Gov PMS: 1Gov only (its controller refuses the others)
+                if (!is1Gov() && ($item->mvc_path ?? '') === 'alms/pmsassignment/show') {
+                    continue;
+                }
                 if ((($item->mvc_path ?? '') === 'adm/pluginmanager/show' && !isBaseSuperAdmin())
                     || ((($item->mvc_path ?? '') === 'adm/privacypolicy/show' || ($item->module_name ?? '') === 'iotask') && !isBaseSuperAdmin())) {
                     continue;
                 }
                 $item->submenu = self::buildMenuArray($menu, (int)$item->idMenu);
                 $item->role = self::role($item->of_platform, $item->module_name, $item->associated_token);
+                // 1Gov: Mail Settings is the Test Email form, for every Super Administrator (MailconfigAdmController::init).
+                // A role that does not exist is one only Super Administrators match (Tangerine365User::matchUserRole).
+                if (is1Gov() && ($item->mvc_path ?? '') === 'adm/mailconfig/show') {
+                    $item->name = '_TEST_EMAIL';
+                    $item->role = '/framework/admin/mailconfig/test';
+                }
                 $item->url = self::url($item->of_platform, $item->mvc_path, $item->module_name, $item->default_op);
                 $_menu[] = $item;
             }

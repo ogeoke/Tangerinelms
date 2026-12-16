@@ -31,6 +31,14 @@ final class EmailLogRedactorTest extends TestCase
         $this->assertStringContainsString('Valid for 10 minutes.', $out);
     }
 
+    public function testServiceAccountOperatorEmails(): void
+    {
+        $out = EmailLogRedactor::redact("<p>Your operator code is:</p><p style='font-size: 24px'><strong>A1B2C3D4</strong></p><p>Sign in, then enter this code.</p>", true);
+        $this->assertRedacted($out, 'A1B2C3D4');
+        $this->assertStringContainsString('Sign in, then enter this code.', $out);
+        $this->assertRedacted(EmailLogRedactor::redact('<p>Use this sign-in code for the service account:</p><p><strong>839241</strong></p>', true), '839241');
+    }
+
     public function testTemporaryPassword(): void
     {
         $this->assertSame('Temporary Password: [REDACTED]', EmailLogRedactor::redact('Temporary Password: MySecret123!'));

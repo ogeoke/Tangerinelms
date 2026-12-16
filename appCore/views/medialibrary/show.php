@@ -109,18 +109,6 @@ echo getContentHeader(
         position: relative;
     }
 
-    #medialibrary .ml-search svg {
-        color: var(--ml-muted);
-        height: 16px;
-        left: auto;
-        right: 12px;
-        pointer-events: none;
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 16px;
-    }
-
     #medialibrary .ml-input,
     #medialibrary .ml-select {
         background-color: #fff;
@@ -682,9 +670,8 @@ echo getContentHeader(
     <div class="ml-card">
         <div class="ml-toolbar">
             <label class="ml-search">
-                <i data-lucide="search" aria-hidden="true"></i>
                 <span class="sr-only">Search by file name or uploader</span>
-                <input type="search" class="ml-input" id="ml-q" placeholder="Search by file name or uploader" autocomplete="off">
+                <?php echo Form::getSearchBox(['input_id' => 'ml-q', 'placeholder' => 'Search by file name or uploader', 'reset' => true]); ?>
             </label>
             <select class="ml-select" id="ml-type" aria-label="Type">
                 <option value="">All types</option>

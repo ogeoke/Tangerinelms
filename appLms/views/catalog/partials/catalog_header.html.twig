@@ -214,14 +214,9 @@
                 </select>
             </div>
             <div class="og-catalog-toolbar__field og-catalog-toolbar__field--search">
-                <label for="course_search_filter_text">Search</label>
-                <div class="og-catalog-toolbar__search">
-                    <i data-lucide="search" class="og-catalog-toolbar__search-icon" aria-hidden="true"></i>
-                    <input type="search" id="course_search_filter_text" name="filter_text" class="og-catalog-toolbar__input" placeholder="Search courses" autocomplete="off">
-                </div>
+                {{ Form_getSearchBox({'input_id': 'course_search_filter_text', 'label': 'Search courses', 'placeholder': 'Search courses', 'button_id': 'course_search_filter_set2'}) }}
             </div>
             <div class="og-catalog-toolbar__actions">
-                <button type="button" class="btn btn-primary" id="course_search_filter_set2">Apply filter</button>
                 <button type="button" class="btn btn-default" id="og_catalog_reset">Reset</button>
             </div>
         </div>

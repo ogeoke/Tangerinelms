@@ -15,6 +15,20 @@ namespace Composer;
 $GLOBALS['_composer_bin_dir'] = dirname(__DIR__, 1);
 $GLOBALS['_composer_autoload_path'] = dirname(__DIR__, 1) .'/vendor/autoload.php';
 
+// boot the app as bin/doctrine-migrations does: cli-config.php reads config.php and uses the app's connection
+define('IN_TANGERINE365', true);
+
+if (getenv('FORMA_BASE_PATH') !== false) {
+    define('_deeppath_', getenv('FORMA_BASE_PATH'));
+    require_once getenv('FORMA_BASE_PATH') . '/base.php';
+} else {
+    define('_deeppath_', dirname(__DIR__, 1));
+    require_once dirname(__DIR__, 1).'/base.php';
+}
+
+require_once _lib_ . '/lib.bootstrap.php';
+\Boot::init(BOOT_HOOKS);
+
 if (PHP_VERSION_ID < 80000) {
     if (!class_exists('Composer\BinProxyWrapper')) {
         /**

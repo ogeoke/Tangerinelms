@@ -88,6 +88,11 @@ class ElearningLmsController extends LmsController
 
     public function showTask()
     {
+        // My Courses is outside every course: leave the one still in the session (opened directly, from a breadcrumb or
+        // the back button rather than the menu's sop=unregistercourse), or the layout draws that course's header here
+        logOutOfCourse();
+        unset($GLOBALS['course_descriptor']);
+
         $model = new ElearningLms();
 
         // update behavior for on_usercourse_empty: applies only after login
@@ -302,7 +307,10 @@ class ElearningLmsController extends LmsController
         $activity = OneGovLearner::activityPerCourse($idUser, array_column($courselist, 'idCourse'));
         $courseAlms = new CourseAlms();
         $subscribe = new CourseSubscribe_Manager();
+        // the category chip, as on the Recently Viewed cards
+        $categories = OneGovLearner::categoryNames(array_column($courselist, 'idCategory'));
         foreach ($courselist as &$course) {
+            $course['og_category'] = $categories[(int) ($course['idCategory'] ?? 0)] ?? '';
             // ponytail: progress is a few queries per course, as in Recently Viewed; batch it if lists grow past ~100 courses
             $stats = $courseAlms->getCourseCompletedPercentage($course['idCourse'], $idUser);
             $course['og_progress'] = isset($stats['complete_percentage']) ? (float) $stats['complete_percentage'] : null;
@@ -496,130 +504,36 @@ class ElearningLmsController extends LmsController
         return $courselist;
     }
 
-    public function getRecommendedCourses($basedOn = 'enrollment') {
+    /**
+     * Course recommendations for the current learner (ElearningLms::recommendCourses), as course card data.
+     * Worked out on every visit, so a course the learner enrols on drops out straight away.
+     *
+     * @param int[] $excludeIds courses already suggested elsewhere on the page
+     */
+    public function getRecommendedCourses($basedOn = 'enrollment', array $excludeIds = [], int $limit = 4)
+    {
+        $idUser = (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $model = new ElearningLms();
-        $courselimit = 4;
-        $conditions = [];
-
-        $sessionKey = 'course_based_on_' . $basedOn;
-        $sessionData = [
-            'selected_course_name' => '',
-            'selected_course_id' => '',
-            'recommended_course_ids' => []
-        ];
-
-        // Check if there are recommended courses in the session
-        $recommended_course_ids = [];
-        $selected_course_name = '';
-        $selected_course_id = '';
-        if ($this->session->has($sessionKey)) {
-            $sessionData = $this->session->get($sessionKey);
-            $recommended_course_ids = $sessionData['recommended_course_ids'];
-            $selected_course_name = $sessionData['selected_course_name'];
-            $selected_course_id = $sessionData['selected_course_id'];
-        }
-
-        //if it is based on completed course the exclude courses that are already recommended by enrollment
-        if($basedOn == 'completed'){
-            if ($this->session->has('course_based_on_enrollment')) {
-                $sessionDatas = $this->session->get('course_based_on_enrollment');
-                $enrolled_course_ids = $sessionDatas['recommended_course_ids'];
-                if(!empty($enrolled_course_ids)){
-                    $conditions[] = "idCourse NOT IN (" . implode(", ", $enrolled_course_ids) . ")";
-                }
-            }
-        }
-
-        //if it is based on total subscribed users then only courses based on the number of subscribed users
-        if($basedOn == 'subscribed_users'){
-            $courselimit = 8;
-            $recommended_course_ids = $model->getMostSubscribedCourses($courselimit);
-        }
-
-        // If $recommended_course_ids is not empty then use it to fetch the recommendation
-        $allcourselist = [];
-        if (!empty($recommended_course_ids)) {
-            $conditions[] = "idCourse IN (" . implode(", ", $recommended_course_ids) . ")";
-            $allcourselist = $model->getCourseList($conditions, $courselimit);
-        } else {
-            //exclude courses that recommendation are disabled for elearning and classroom courses in elearning
-            if(sql_column_exists('%lms_course','enable_recommendation')){
-                $conditions[] = "enable_recommendation = 1";
-            }
-
-            // Select a random course from the last 5 enrolled or completed courses
-            switch( $basedOn ) {
-                case 'enrollment':
-                    $user_courses = $model->getNewlyEnrolledCourses();
-                    break;
-                case 'completed':
-                    $user_courses = $model->getCompletedCourses();
-                    break;
-                default:
-                    $user_courses = [];
-            }
-            if (empty($user_courses)) {
-                return [];
-            }
-
-            $selected_course = $user_courses[array_rand($user_courses)];
-            $selected_course_name = $selected_course['name'];
-            $selected_course_id = $selected_course['idCourse'];
-            $selected_course_description = $selected_course['description'];
-            $selected_course_category = $selected_course['idCategory'];
-            $selected_course_type = $selected_course['course_type'];
-
-            // Split the course name and description to use for recommendation
-            $keywords = array_unique(array_merge(
-                tokenizeWords($selected_course_name, 4),
-                tokenizeWords($selected_course_description, 4)
-            ));
-
-            // Construct conditions for recommendations
-            $keyword_patterns = array_map(fn($keyword) => "name LIKE '%".sanitizeData($keyword)."%'", $keywords);
-
-            $conditions[] = "idCourse != $selected_course_id";
-
-            $keyword_conditions = array_merge($conditions, ["(".implode(" OR ", $keyword_patterns).")"]);
-            $category_condition = array_merge($conditions, ["idCategory='$selected_course_category'"]);
-            $coursetype_condition = array_merge($conditions, ["course_type='$selected_course_type'"]);
-
-            // Fetch recommendations based on keywords, category, and course type
-            $allcourselist = array_merge(
-                $model->getCourseList($keyword_conditions, $courselimit),
-                $model->getCourseList($category_condition, $courselimit),
-                $model->getCourseList($coursetype_condition, $courselimit)
-            );
+        $found = $basedOn === 'profile'
+            ? $model->recommendByProfile($idUser, $limit, $excludeIds) + ['seed' => null]
+            : $model->recommendCourses($idUser, $basedOn, $limit, $excludeIds);
+        if (!$found['courses']) {
+            return [];
         }
 
         $courselist = [];
-        $course_ids = [];
-        if (!empty($allcourselist)) {
-            foreach ($allcourselist as $k => $course_array) {
-                if (!in_array($course_array['idCourse'], $course_ids)) {
-                    $course = CourseLms::getCourseParsedData($course_array);
-                    $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
-                    $courselist[$k] = $course;
-                    $course_ids[] = $course['idCourse'];
-                }
-            }
-        }
-
-        $courselist = array_slice($courselist, 0, $courselimit);
-        if (!empty($courselist)) {
-            $sessionData = [
-                'selected_course_name' => $selected_course_name,
-                'selected_course_id' => $selected_course_id,
-                'recommended_course_ids' => $course_ids
-            ];
-            $this->session->set($sessionKey, $sessionData);
-            $this->session->save();
+        foreach ($found['courses'] as $idCourse => $row) {
+            $course = CourseLms::getCourseParsedData($row);
+            $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
+            // why it is suggested (profile recommendations)
+            $course['reco_reason'] = $row['reco_reason'] ?? '';
+            $courselist[$idCourse] = $course;
         }
 
         return [
-            'recommend_by_course_name' => $selected_course_name,
-            'recommend_by_course_id' => $selected_course_id,
-            'courselist'=> $courselist
+            'recommend_by_course_name' => $found['seed']['name'] ?? '',
+            'recommend_by_course_id' => $found['seed']['idCourse'] ?? '',
+            'courselist' => $courselist,
         ];
     }
 

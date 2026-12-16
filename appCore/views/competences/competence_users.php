@@ -12,11 +12,8 @@ echo getTitleArea([
 		<!-- <div class="common_options"></div> -->
 		<div class="simple_search_box" id="competences_simple_filter_options" style="display: block;">
 			<?php
-                echo Form::getInputGroup(
-                    Form::getInputTextfield('search_t', 'filter_text', 'filter_text', $filter_text, '', 255, "placeholder='Search'").
-                    Form::getButton( "filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-                    Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-                );
+                echo Form::getSearchBox(['input_id' => 'filter_text', 'value' => $filter_text, 'placeholder' => 'Search', 'button_id' => 'filter_set', 'button_name' => 'filter_set', 'button_type' => 'submit']) .
+                    Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0');
             ?>
 		</div>
 	</div>

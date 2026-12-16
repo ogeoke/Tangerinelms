@@ -87,6 +87,8 @@ version: 2.6.0
 .folder_tree .ygtvoptions a.node_option {display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;}
 .folder_tree .ygtvoptions a.node_option > .lucide {display:block;width:16px;height:16px;stroke-width:2;}
 .folder_tree input{vertical-align:middle}
+/* YUI focuses the label anchor when a row is clicked; no focus ring. The .ygtvfocus row highlight still shows the selection. */
+.folder_tree .ygtvlabel:focus {outline:none;}
 .folder_action_space {border-color:#cccccc;border-style:solid;border-width:0 1px 1px;padding: 2px 4px;}
 .folder_status_message{height:20px; }
 .folder_status_message div{text-align:center; }

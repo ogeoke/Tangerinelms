@@ -837,7 +837,7 @@ function ogRepoFiles($url, $file_man, int $id_repo, $repo, $file_list, $of_user,
     $descr = trim(html_entity_decode(strip_tags((string) $repo[LR_DESCR]), ENT_QUOTES, 'UTF-8'));
     $actions = $staff ? [] : [['label' => $lang->def('_UPLOAD'), 'url' => $url->getUrl('op=mod_file&id_repo=' . $id_repo), 'icon' => '<i data-lucide="upload" aria-hidden="true"></i>']];
     $filter = $n > 1
-        ? '<div class="og-input-icon og-repo__filter"><i data-lucide="search" aria-hidden="true"></i><input class="form-control" type="search" id="og_repo_filter" placeholder="Filter files" aria-label="Filter files by name or description"></div>'
+        ? Form::getSearchBox(['input_id' => 'og_repo_filter', 'placeholder' => 'Filter files', 'label' => 'Filter files by name or description', 'css' => 'og-repo__filter'])
         : '';
     cout(getContentHeader($staff ? 'Files from ' . $who : $title, [], $staff ? $title : ($descr !== '' ? mb_strimwidth($descr, 0, 180, '…') : 'Your files in this repository.'), $actions)
         . '<div class="std_block og-repo">'

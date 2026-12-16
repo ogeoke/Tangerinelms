@@ -31,17 +31,12 @@
                     // same callbacks and element ids as the tablefilter widget below
                     ?>
                     <div class="og-panel og-cpath-filters" role="search">
-                        <label class="og-cpath-filters__search">
-                            <span class="screenreader">Search curricula</span>
-                            <i data-lucide="search" aria-hidden="true"></i>
-                            <input type="search" class="form-control" id="coursepath_search_filter_text" name="filter_text" placeholder="Search curricula by name" autocomplete="off">
-                        </label>
+                        <?php echo Form::getSearchBox(['input_id' => 'coursepath_search_filter_text', 'label' => 'Search curricula', 'placeholder' => 'Search curricula by name', 'button_id' => 'coursepath_search_filter_set2']); ?>
                         <div class="og-segmented og-cpath-filters__status" role="group" aria-label="Status">
                             <?php foreach ($statusFilters as $key => $value) { ?>
                                 <button type="button" class="js-label-menu-filter<?php echo $key === 'all' ? ' selected' : ''; ?>" data-value="<?php echo $key; ?>" aria-pressed="<?php echo $key === 'all' ? 'true' : 'false'; ?>"><?php echo $key === 0 ? 'Not started' : $value; ?></button>
                             <?php } ?>
                         </div>
-                        <button type="button" class="btn btn-primary" id="coursepath_search_filter_set2">Apply filter</button>
                         <button type="button" class="btn btn-default" id="coursepath_search_filter_reset">Reset</button>
                     </div>
                     <script>

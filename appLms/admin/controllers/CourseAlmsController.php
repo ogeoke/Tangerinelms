@@ -606,6 +606,18 @@ class CourseAlmsController extends AlmsController
             'courseStatus' => $courseStatus,
         ];
 
+        // the table's "Select: All pages" link: the ids of every course the current filters list
+        if (Tangerine365\lib\Get::req('op', DOTY_STRING, '') === 'selectall') {
+            $ids = [];
+            $res = $this->model->loadCourse(0, 0, 'name', 'asc', $filter);
+            while ($res && ($row = sql_fetch_assoc($res))) {
+                $ids[] = (int)$row['idCourse'];
+            }
+            echo $this->json->encode($ids);
+
+            return;
+        }
+
         $total_course = (int)$this->model->getCourseNumber($filter);
         if ($start_index >= $total_course) {
             if ($total_course < $results) {
@@ -618,6 +630,10 @@ class CourseAlmsController extends AlmsController
         $course_res = $this->model->loadCourse($start_index, $results, $sort, $dir, $filter);
         $course_with_cert = $this->model->getCourseWithCertificate();
         $course_with_competence = $this->model->getCourseWithCompetence();
+
+        // the base Super Administrator chooses what happens to the tenants' copies when a course leaves the default list or is deleted
+        require_once _lms_ . '/lib/lib.tenantcourseremoval.php';
+        $tenantCopies = TenantCourseRemoval::allowed() ? TenantCourseRemoval::copyCounts() : [];
 
         $list = [];
         // var_dump($course_res);exit;
@@ -638,6 +654,7 @@ class CourseAlmsController extends AlmsController
             $num_subscribed = (int)$row['subscriptions'] - ((int)$row['pending'] + $num_overbooking);
 
             $isDefault = !empty($row['is_default_course']) ? (int)$row['is_default_course'] : 0;
+            $copies = $tenantCopies[(int) $row['idCourse']] ?? 0;
 
             $list[$row['idCourse']] = [
                 'id' => $row['idCourse'],
@@ -657,6 +674,7 @@ class CourseAlmsController extends AlmsController
                     ? '<a href="index.php?r=' . $this->base_link_classroom . '/classroom&amp;id_course=' . $row['idCourse'] . '" title="' . Lang::t('_CLASSROOM_EDITION', 'course') . '">' . $this->model->classroom_man->getDateNumber($row['idCourse'], true) . '</a>' : ($row['course_edition'] == 1 ? '<a href="index.php?r=' . $this->base_link_edition . '/show&amp;id_course=' . $row['idCourse'] . '" title="' . Lang::t('_EDITIONS', 'course') . '">' . $this->model->edition_man->getEditionNumber($row['idCourse']) . '</a>'
                         : '')),
                 'is_default_course' => $row['is_default_course'] ?: 0,
+                'tenant_copies' => $copies,
                 'is_default_course_btn' => (
                     "<button
                     type='button'
@@ -1642,6 +1660,11 @@ class CourseAlmsController extends AlmsController
             }
         }
 
+        // a tenant site only files courses under its own categories (the picker lists only those)
+        if (isCloudInstance() && isTenantInstance() && !isTenantAccessible('%lms_category', 'idCategory', $data['idCategory'] ?? 0)) {
+            return Lang::t('_CATEGORY_SELECTED', 'course') . ': this category is not available.';
+        }
+
         // the files are optional, but one that was picked must be acceptable
         $files = ['course_logo' => Lang::t('_COURSE_LOGO', 'course'), 'course_demo' => Lang::t('_COURSE_DEMO', 'course')];
         foreach ($files as $field => $label) {
@@ -1742,6 +1765,10 @@ class CourseAlmsController extends AlmsController
             $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
             $op_res = $this->model->delCourse($id_course);
+            // a default course's tenant copies (linked by source_course_id): kept, removed after a notice, or removed now
+            if ($op_res) {
+                $this->applyTenantCopyChoice($id_course, 'deleted');
+            }
             if ($op_res && $this->session->has('idCourse') && $this->session->get('idCourse') == $id_course) {
                 $this->session->remove('idCourse');
                 $this->session->save();
@@ -1750,6 +1777,60 @@ class CourseAlmsController extends AlmsController
 
             echo $this->json->encode($res);
         }
+    }
+
+    /**
+     * One action (delete, copy, default_set, default_remove) on the courses ticked in the course list.
+     * Each course is first checked against what the list shows this administrator (their tenant, their assigned
+     * courses), then goes through the single-course handler, so permissions, the choice for the tenants' copies and
+     * the audit log are the same as for one course.
+     */
+    public function bulkcourse()
+    {
+        $handlers = ['delete' => 'delcourse', 'copy' => 'dupcourse', 'default_set' => 'updateDefaultCourse', 'default_remove' => 'updateDefaultCourse'];
+        $done = ['delete' => 'deleted', 'copy' => 'copied', 'default_set' => 'set as default', 'default_remove' => 'removed from the default courses'];
+        $action = Tangerine365\lib\Get::req('bulk_action', DOTY_STRING, '');
+        $ids = array_unique(array_filter(array_map('intval', explode(',', Tangerine365\lib\Get::req('ids', DOTY_STRING, '')))));
+
+        if (!isset($handlers[$action]) || !$ids || ($action === 'delete' && Tangerine365\lib\Get::cfg('demo_mode'))) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getMessage('no permission')]);
+
+            return;
+        }
+
+        // what the single-course handlers read from the request
+        $_GET['confirm'] = $_POST['confirm'] = 1;
+        $_POST['action'] = $action === 'default_set' ? 'set' : 'remove';
+        unset($_POST['id_course']);
+        $tenant_id = self::tenantFilter($this->session->get('course_filter')['tenant_id'] ?? null);
+        set_time_limit(0);
+
+        $ok = 0;
+        foreach ($ids as $id) {
+            // ponytail: one count query per course; a single IN (...) query if selections grow into the thousands
+            if (!$this->model->getCourseNumber(['idCourse' => $id, 'tenant_id' => $tenant_id])) {
+                continue;
+            }
+            $_GET['id_course'] = $_POST['courseId'] = $id;
+            if ($action === 'copy' && $this->request->get('lo')) {
+                // every learning object of the course: what the single-course dialog ticks by default
+                $lo_list = [];
+                foreach (sql_query('SELECT idOrg FROM %lms_organization WHERE idCourse = ' . $id) as $lo) {
+                    $lo_list[] = $lo['idOrg'];
+                }
+                $this->request->request->set('lo_list', $lo_list);
+            }
+            ob_start();
+            $this->{$handlers[$action]}();
+            $res = json_decode((string) ob_get_clean(), true);
+            $ok += !empty($res['success']) ? 1 : 0;
+        }
+
+        $failed = count($ids) - $ok;
+        echo $this->json->encode([
+            'success' => $ok > 0,
+            'message' => $ok . ' course(s) ' . $done[$action] . ($failed ? ', ' . $failed . ' could not be ' . $done[$action] : '') . '.',
+        ]);
     }
 
     public function coursemask($id_course = false)
@@ -1931,6 +2012,18 @@ class CourseAlmsController extends AlmsController
         );
     }
 
+    /** The choice posted with tenant_action (keep, notice, now) and notice_days for the tenants' copies of a base course. */
+    private function applyTenantCopyChoice(int $idCourse, string $why): void
+    {
+        require_once _lms_ . '/lib/lib.tenantcourseremoval.php';
+        TenantCourseRemoval::apply(
+            $idCourse,
+            Tangerine365\lib\Get::req('tenant_action', DOTY_STRING, 'keep'),
+            Tangerine365\lib\Get::req('notice_days', DOTY_INT, TenantCourseRemoval::DEFAULT_NOTICE_DAYS),
+            $why
+        );
+    }
+
     /** The course list's tenant filter: only the base Super Administrator picks a tenant; everyone else stays in their own. */
     private static function tenantFilter($tenantId)
     {
@@ -1951,6 +2044,9 @@ class CourseAlmsController extends AlmsController
         $applyToExistingTenants = Tangerine365\lib\Get::req('applyToExistingTenants', DOTY_INT, 0);
 
         $op_res = $this->model->updateDefaultCourse($courseId, $action, $applyToExistingTenants);
+        if ($op_res && $action !== 'set') {
+            $this->applyTenantCopyChoice($courseId, 'undefault');
+        }
         \Tangerine365\lib\Audit\AuditLog::record('Default Course Update', [
             'summary' => $action === 'set' ? 'Course set as default course' : 'Course removed from default courses',
             'event_type' => 'course.default_updated',

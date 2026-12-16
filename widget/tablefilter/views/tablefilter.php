@@ -8,7 +8,6 @@
     <nav class="navbar mb-0 d-flex align-items-center justify-content-center <?php echo isset($fullwidth) && $fullwidth != false ? ' fullwidth ' : ''; ?>">
         <div class="collapse navbar-collapse show" id="filter-container">
             <div class="simple_search_box" id="<?php echo $id; ?>_simple_filter_options" style="display: block;">
-                <?php $str_search = Lang::t('_SEARCH', 'standard'); ?>
 
                 <div class="navbar-form form-group">
                     <?php if ($auxiliary_filter) { ?>
@@ -18,17 +17,7 @@
                         <a href='#' id='<?php echo $id; ?>_filter_reset'><?php echo Lang::t('_FILTER_RESET', 'standard');?></a>
                     </div>
                     <?php } ?>
-                    <div class="input-group <?php echo isset($fullwidth) && $fullwidth != false ? ' fullwidth ' : ''; ?>">
-                        <?php echo Form::getInputTextfield('form-control', $id . '_filter_text', 'filter_text', $filter_text, '', 255, 'equired data-toggle="popover" data-content="' . Lang::t('_INSERT', 'standard') . ' ' . strtolower(Lang::t('_COURSE_NAME', 'standard')) . '" placeholder=' . $str_search); ?>
-                        <label for="<?php echo $id.'_filter_text' ?>" class="screenreader"><?php echo Lang::t('SEARCH', 'standard') ?></label>
-                        <div class="input-group-btn">
-                            <button type="submit" class="btn btn-default" id="<?php echo $id . '_filter_set2'; ?>"
-                                    name="filter_set" title="<?php echo Lang::t('_SEARCH', 'standard'); ?>">
-                                <span class="screenreader"><?php echo Lang::t('_SEARCH', 'standard'); ?></span>
-                                <i data-lucide="search"></i>
-                            </button>
-                        </div>
-                    </div>
+                    <?php echo Form::getSearchInput($id, $filter_text, Lang::t('SEARCH', 'standard'), isset($fullwidth) && $fullwidth != false ? 'fullwidth' : '', !$auxiliary_filter); ?>
                 </div>
             </div>
         </div>

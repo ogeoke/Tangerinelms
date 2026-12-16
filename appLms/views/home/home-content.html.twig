@@ -5,6 +5,7 @@
     or (recommended_based_on_completed is not empty and recommended_based_on_completed.courselist is not empty)
     or (recommended_based_on_subscribed_users is not empty and recommended_based_on_subscribed_users.courselist is not empty)
     or (recommended_by_supervisors is not empty and recommended_by_supervisors.courselist is not empty)
+    or (recommended_by_profile is not empty and recommended_by_profile.courselist is not empty)
 %}
 {% if Util_useNewUi() %}
 {#
@@ -12,10 +13,11 @@
   subscribe flow (confirmDialog below); each source is a titled section that says why the courses are suggested.
 #}
 {% set og_sections = [
+    { 'key': 'supervisor', 'data': recommended_by_supervisors, 'title': 'Recommended by your supervisors', 'icon': 'user-check', 'why': '', 'box': 'elearning/partials/supervisor-recommendation-course-box.html.twig' },
+    { 'key': 'profile', 'data': recommended_by_profile, 'title': 'Based on your profile', 'icon': 'id-card', 'why': '', 'box': 'elearning/partials/recommended-course-box.html.twig' },
     { 'key': 'enrolled', 'data': recommended_based_on_enrollment, 'title': 'Related to your courses', 'icon': 'book-open', 'why': 'enrolled in', 'box': 'elearning/partials/recommended-course-box.html.twig' },
     { 'key': 'completed', 'data': recommended_based_on_completed, 'title': 'Next steps after a completed course', 'icon': 'circle-check', 'why': 'completed', 'box': 'elearning/partials/recommended-course-box.html.twig' },
     { 'key': 'popular', 'data': recommended_based_on_subscribed_users, 'title': 'Popular with other learners', 'icon': 'users', 'why': '', 'box': 'elearning/partials/recommended-course-box.html.twig' },
-    { 'key': 'supervisor', 'data': recommended_by_supervisors, 'title': 'Recommended by your supervisors', 'icon': 'user-check', 'why': '', 'box': 'elearning/partials/supervisor-recommendation-course-box.html.twig' },
 ] %}
 <div class="std_block og-reco">
     {% if not hasRecommendations %}
@@ -36,9 +38,12 @@
                 <h2 class="og-panel__title" id="og-reco-recent"><i data-lucide="history" aria-hidden="true"></i> Pick up where you left off</h2>
                 <p class="og-panel__sub">Courses you opened recently.</p>
             </div></header>
-            <div class="mycourses-list course-box__last-visited-container">
+            {# the My Courses grid and card (category pill, lock reason, equal heights) #}
+            <div class="mycourses-list e-learning_courselist og-reco__grid">
                 {% for course in recentlyViewedCourses %}
-                    {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'recently_viewed' } %}
+                    <div class="og-mycourses__item">
+                        {% include 'partials/course-card.html.twig' with { 'course': course, 'card_type': 'recently_viewed' } %}
+                    </div>
                 {% endfor %}
             </div>
         </section>
@@ -55,15 +60,19 @@
                             <a class="og-link" href="index.php?modname=course&amp;op=aula&amp;idCourse={{ sec.data.recommend_by_course_id }}">{{ sec.data.recommend_by_course_name }}</a>.
                         {% elseif sec.key == 'popular' %}
                             Courses other learners are taking.
+                        {% elseif sec.key == 'profile' %}
+                            From your job role, department and profile.
                         {% else %}
                             Courses your supervisors suggested for you.
                         {% endif %}
                         {{ sec.data.courselist|length }} {{ sec.data.courselist|length == 1 ? 'course' : 'courses' }}.
                     </p>
                 </div></header>
-                <div class="og-reco__grid mycourses-list">
+                <div class="mycourses-list e-learning_courselist og-reco__grid">
                     {% for course in sec.data.courselist %}
-                        {% include sec.box with { 'course': course } %}
+                        <div class="og-mycourses__item">
+                            {% include sec.box with { 'course': course } %}
+                        </div>
                     {% endfor %}
                 </div>
             </section>

@@ -543,6 +543,12 @@ html[data-theme="dark"] .dashboard-welcome {
     background: #fee7e5;
 }
 
+.license-details {
+    border-top: 1px solid #edf0f4;
+    margin-top: 18px;
+    padding-top: 18px;
+}
+
 .system-info {
     margin: 0;
 }

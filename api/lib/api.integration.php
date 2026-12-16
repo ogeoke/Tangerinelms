@@ -11,8 +11,10 @@ require_once _base_ . '/api/lib/lib.api.php';
  * GET  /api/courses/categories  the categories of those courses, for a category filter (same authentication)
  * GET  /api/courses/enrolments  the enrolments of the ministry's staff with progress and SLA, for the PMS L&D repository;
  *                         filters emails, search, status, sla; paginated (same authentication)
+ * GET  /api/courses/enrolments/{email}  every enrolment of one staff member of the ministry as a short list, no filters (same authentication)
  * POST /api/courses/{course_id}/assignments  a supervisor assigns that course to a learner of their ministry (same authentication;
- *                         the token's user is the supervisor: only supervisors can assign courses in PMS)
+ *                         the token's user is the supervisor: only supervisors can assign courses in PMS). Optional in the
+ *                         body: due_date (YYYY-MM-DD), source (PIP, IDPF) and competency
  */
 class Integration_API extends API
 {
@@ -50,6 +52,8 @@ class Integration_API extends API
                 return $this->assignCourse($params);
             case 'staffEnrolments':
                 return $this->staffEnrolments($params);
+            case 'userEnrolments':
+                return $this->userEnrolments($params);
             default:
                 return $this->failure(404, 'The requested API method is not available.');
         }
@@ -191,7 +195,8 @@ class Integration_API extends API
 
     /**
      * The learner is enrolled at once (201), or at their first 1Gov sign-in when they have no LMS account yet (202), and is sent the
-     * enrolment email naming the supervisor. Assigning a course again changes nothing and sends nothing (200).
+     * enrolment email naming the supervisor. Assigning a course again sends nothing (200); a due_date, source or competency sent
+     * with it replaces the stored one.
      */
     private function assignCourse(array $params): array
     {
@@ -215,9 +220,24 @@ class Integration_API extends API
             return $this->failure(400, 'learner.email must be a valid email address');
         }
 
+        // when the learner is expected to complete the course: the SLA of GET /api/courses/enrolments uses it before the LMS due date
+        $dueDate = trim((string) ($body['due_date'] ?? ''));
+        if ($dueDate !== '' && !(preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $dueDate, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1]))) {
+            return $this->failure(400, 'due_date must be a date as YYYY-MM-DD');
+        }
+        // the PMS form the course is assigned from, and what that plan recommends the course for
+        $source = strtoupper(trim((string) ($body['source'] ?? '')));
+        if ($source !== '' && !isset(PmsAssignment::SOURCES[$source])) {
+            return $this->failure(400, 'source must be one of ' . implode(', ', array_keys(PmsAssignment::SOURCES)));
+        }
+        $competency = trim((string) ($body['competency'] ?? ''));
+        if (mb_strlen($competency) > 255) {
+            return $this->failure(400, 'competency is longer than 255 characters');
+        }
+
         $courseId = (string) ($params['course_id'] ?? '');
         $res = ctype_digit($courseId)
-            ? sql_query('SELECT c.idCourse, c.name, c.description, c.mediumTime' . self::ministryCourses($idOrg) . ' AND c.idCourse = ' . (int) $courseId)
+            ? sql_query('SELECT c.idCourse, c.name, c.description, c.mediumTime, c.credits' . self::ministryCourses($idOrg) . ' AND c.idCourse = ' . (int) $courseId)
             : false;
         $course = $res ? sql_fetch_assoc($res) : false;
         if (!$course) {
@@ -228,7 +248,8 @@ class Integration_API extends API
         try {
             [$result, $emailSent] = PmsAssignment::assign($idOrg, $tenant, $course,
                 ['email' => $learnerEmail, 'name' => (string) ($learner['name'] ?? '')],
-                ['email' => $supervisorEmail, 'name' => $supervisorName]);
+                ['email' => $supervisorEmail, 'name' => $supervisorName],
+                ['due_date' => $dueDate, 'source' => $source, 'competency' => $competency]);
         } catch (\RuntimeException $e) {
             \ApplicationLogger::logError('PMS assignment: ' . $e->getMessage(), ['stage' => 'pms_assignment', 'course' => $courseId]);
 
@@ -248,6 +269,9 @@ class Integration_API extends API
                 'assigned_by' => ['email' => $supervisorEmail, 'name' => $supervisorName !== '' ? $supervisorName : null],
                 'enrolled' => in_array($result, [PmsAssignment::ENROLLED, PmsAssignment::ALREADY_ENROLLED], true),
                 'email_sent' => $emailSent,
+                'due_date' => $dueDate !== '' ? $dueDate : null,
+                'source' => $source !== '' ? $source : null,
+                'competency' => $competency !== '' ? $competency : null,
             ],
         ];
     }
@@ -256,21 +280,24 @@ class Integration_API extends API
      * The enrolments of the staff of the caller's ministry with their progress and SLA, for the PMS L&D repository: every staff
      * member by default, or only those of `emails`. The summary (the cards and tab counts of the page) covers the `emails` and
      * `search` filters but not `status` or `sla`, so the counts stay put while the user switches tabs.
+     *
+     * @param array|null $ministry callerMinistry() when the caller already has it
+     * @param bool       $all      every match on one page
      */
-    private function staffEnrolments(array $params): array
+    private function staffEnrolments(array $params, ?array $ministry = null, bool $all = false): array
     {
         require_once _lms_ . '/lib/lib.ecms_task.php';
         require_once _lms_ . '/lib/lib.compliance.php';
         require_once _lms_ . '/lib/lib.onegov_learner.php';
 
-        $ministry = $this->callerMinistry();
+        $ministry = $ministry ?? $this->callerMinistry();
         if (isset($ministry['success'])) {
             return $ministry;
         }
         [$idOrg, $tenant] = $ministry;
 
         $page = max(1, (int) ($params['page'] ?? 1));
-        $limit = min(self::MAX_PROGRESS_LIMIT, max(1, (int) ($params['limit'] ?? self::DEFAULT_PROGRESS_LIMIT)));
+        $limit = $all ? PHP_INT_MAX : min(self::MAX_PROGRESS_LIMIT, max(1, (int) ($params['limit'] ?? self::DEFAULT_PROGRESS_LIMIT)));
         $status = (string) ($params['status'] ?? '');
         if ($status !== '' && !in_array($status, self::LEARNER_STATUS, true)) {
             return $this->failure(400, 'status must be one of ' . implode(', ', self::LEARNER_STATUS));
@@ -315,17 +342,25 @@ class Integration_API extends API
             'sla_breached' => 0, 'sla_met' => 0, 'sla_pending' => 0];
         $found = [];
         $rows = [];
+        // what PMS set when it assigned the course: "idUser-idCourse" => due date, source, competency
+        $plans = [];
+        $res = sql_query('SELECT id_user, id_course, due_date AS pms_due_date, source, competency FROM %lms_pms_assignment'
+            . ' WHERE id_org = ' . $idOrg . ' AND id_user > 0 AND (due_date IS NOT NULL OR source IS NOT NULL OR competency IS NOT NULL)');
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $plans[(int) $row['id_user'] . '-' . (int) $row['id_course']] = array_slice($row, 2);
+        }
         // two queries, not a UNION: the user and assignment tables do not share a collation
         $results = [
             sql_query('SELECT cu.idUser, cu.idCourse, cu.status, cu.date_inscr, cu.date_first_access, cu.date_complete, cu.date_expire_validity,'
                 . ' cu.score_given, c.date_end, c.valid_time, u.email, u.firstname, u.lastname'
                 . ' FROM %lms_courseuser cu JOIN %lms_course c ON c.idCourse = cu.idCourse JOIN %adm_user u ON u.idst = cu.idUser' . $where),
             sql_query('SELECT 0 AS idUser, p.id_course AS idCourse, 0 AS status, c.date_end, c.valid_time, p.learner_email AS email,'
-                . ' p.learner_name AS firstname, p.created_at AS assigned_at'
+                . ' p.learner_name AS firstname, p.created_at AS assigned_at, p.due_date AS pms_due_date, p.source, p.competency'
                 . ' FROM %lms_pms_assignment p JOIN %lms_course c ON c.idCourse = p.id_course' . $pendingWhere),
         ];
         foreach ($results as $res) {
             while ($res && ($row = sql_fetch_assoc($res))) {
+                $row += ($plans[(int) $row['idUser'] . '-' . (int) $row['idCourse']] ?? []) + ['pms_due_date' => null, 'source' => null, 'competency' => null];
                 $row += ['date_inscr' => null, 'date_first_access' => null, 'date_complete' => null, 'date_expire_validity' => null,
                     'score_given' => null, 'lastname' => '', 'assigned_at' => null];
                 $row['status'] = self::LEARNER_STATUS[(int) $row['status']];
@@ -396,6 +431,10 @@ class Integration_API extends API
                 'started_at' => self::dateTime($row['date_first_access']),
                 'completed_at' => $completed ? self::dateTime($row['date_complete']) : null,
                 'due_date' => $row['due'] !== null ? date('Y-m-d', $row['due']) : null,
+                // pms: the date set when PMS assigned the course; lms: the course's own due date
+                'due_date_source' => $row['due'] === null ? null : (ComplianceRules::timestamp($row['pms_due_date']) !== null ? 'pms' : 'lms'),
+                'source' => $row['source'] !== null && $row['source'] !== '' ? $row['source'] : null,
+                'competency' => $row['competency'] !== null && $row['competency'] !== '' ? $row['competency'] : null,
                 'sla_status' => $row['sla_status'],
                 'sla_days' => $row['sla_days'],
                 'last_activity_at' => self::dateTime($activity[$key]['last'] ?? null),
@@ -414,15 +453,53 @@ class Integration_API extends API
         ];
     }
 
+    /** the enrolments of one staff member of the caller's ministry, newest first: staffEnrolments cut down to the main fields */
+    private function userEnrolments(array $params): array
+    {
+        $ministry = $this->callerMinistry();
+        if (isset($ministry['success'])) {
+            return $ministry;
+        }
+
+        // undo what happens to the path before it gets here: a + becomes a space (rewrite to rest.php?q=), a quote is slashed (input filter)
+        $email = strtolower(str_replace(' ', '+', trim(stripslashes((string) ($params['email'] ?? '')))));
+        if (strlen($email) > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->failure(400, 'Not a valid email address');
+        }
+
+        $result = $this->staffEnrolments(['emails' => $email], $ministry, true);
+        if (!$result['success']) {
+            return $result;
+        }
+        if ($result['enrolments'] === []) {
+            $res = sql_query('SELECT COUNT(*) FROM %adm_user WHERE tenant_id = ' . $ministry[0] . " AND email = '" . sql_escape_string($email) . "'");
+            if ((int) sql_fetch_row($res)[0] === 0) {
+                return $this->failure(404, 'User not found');
+            }
+        }
+
+        $fields = array_flip(['course_id', 'course_title', 'course_url', 'status', 'progress', 'enrolled_at', 'completed_at', 'due_date']);
+
+        return [
+            'success' => true,
+            'email' => $email,
+            'enrolments' => array_map(static function ($enrolment) use ($fields) {
+                return array_intersect_key($enrolment, $fields);
+            }, $result['enrolments']),
+        ];
+    }
+
     /**
      * met: completed by the due date (sla_days: days early); breached: completed after it, or not completed and past it (days late);
-     * pending: not completed and not yet due (days left); n/a: no due date. The due date is the one of the course reports.
+     * pending: not completed and not yet due (days left); n/a: no due date. The due date is the one PMS set when it assigned the
+     * course, otherwise the one of the course reports.
      *
      * @return array [SLA status, days or null, due date timestamp or null]
      */
     private static function sla(array $row, int $today): array
     {
-        $due = ComplianceRules::dueDate($row);
+        $pmsDue = ComplianceRules::timestamp($row['pms_due_date'] ?? null);
+        $due = $pmsDue !== null ? strtotime('today', $pmsDue) : ComplianceRules::dueDate($row);
         if ($due === null) {
             return ['n/a', null, null];
         }

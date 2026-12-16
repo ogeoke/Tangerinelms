@@ -388,11 +388,8 @@ function codeList()
     cout(($og ? '<section class="og-panel og-code__card"><div class="og-code__toolbar">' : '')
             . '<div class="quick_search_form">'
             . Form::openForm('code_list_filter', 'index.php?modname=code&amp;op=code_list&amp;id_code_group=' . $id_code_group)
-            . Form::getInputGroup(
-                Form::getInputTextfield('search_t', 'code_filter', 'code_filter', (isset($_POST['code_filter']) ? $_POST['code_filter'] : ''), '', 255, $og ? 'placeholder="Search codes"' : '').
-                Form::getButton( "filter", "filter", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-                Form::getButton('undo_filter', 'undo_filter', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-            )
+            . Form::getSearchBox(['input_id' => 'code_filter', 'input_name' => 'code_filter', 'value' => (isset($_POST['code_filter']) ? $_POST['code_filter'] : ''), 'placeholder' => 'Search codes', 'button_id' => 'filter', 'button_name' => 'filter', 'button_type' => 'submit'])
+                . Form::getButton('undo_filter', 'undo_filter', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
             . Form::closeForm()
             . '</div>');
     $result = Tangerine365\lib\Get::req('result', DOTY_STRING, '');

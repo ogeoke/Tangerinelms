@@ -59,7 +59,7 @@
                 dateStyle: 'medium',
                 timeStyle: 'short'
             }).format(new Date());
-            setStep(3);
+            setStep(4);
         } else {
             title.textContent = 'Upgrade Failed';
             subtitle.textContent = 'A database migration could not be completed.';
@@ -70,7 +70,7 @@
             banner.querySelector('span').textContent = 'Review the migration output below before taking further action.';
             document.getElementById('upgrade-sql').hidden = false;
             document.getElementById('upgrade-sql-actions').hidden = false;
-            setStep(3);
+            setStep(4);
         }
         if (window.lucide) window.lucide.createIcons();
     }
@@ -78,8 +78,14 @@
     $('#upgrade-next').on('click', function () {
         if (!this.disabled && root.dataset.ready === '1') setStep(2);
     });
+    $('#upgrade-review-back').on('click', function () {
+        setStep(1);
+    });
+    $('#upgrade-review-next').on('click', function () {
+        setStep(3);
+    });
     $('#upgrade-back').on('click', function () {
-        if (!running) setStep(1);
+        if (!running) setStep(2);
     });
     $('#language').on('change', function () {
         $.post(window.frontend.config.url.base + '/appCore/ajax.adm_server.php?r=adm/system/set', {sel_lang: this.value}).always(function () {

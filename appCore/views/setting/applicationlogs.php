@@ -114,7 +114,7 @@ $today = date('Y-m-d');
             </div>
             <div class="col-12 col-md-8 col-xl-4">
                 <label for="al-q">Search</label>
-                <input type="search" id="al-q" class="form-control" maxlength="200" placeholder="Search (email, user id, URL, status code, message...)">
+                <?php echo Form::getSearchBox(['input_id' => 'al-q', 'placeholder' => 'Search (email, user id, URL, status code, message...)', 'label' => 'Search', 'button_type' => 'submit']); ?>
             </div>
             <div class="col-12 col-md-4 col-xl-2">
                 <label for="al-limit">Max Results</label>
@@ -344,8 +344,9 @@ $today = date('Y-m-d');
     }
 
     // ---- notifications / copy / download ----------------------------------------------------------------------
+    // the LMS-wide toast (templates/standard/script/lms-notifications.js)
     function toast(icon, title) {
-        Swal.fire({toast: true, position: 'top-end', icon: icon, title: title, showConfirmButton: false, timer: 3000, timerProgressBar: true});
+        LMSNotification[icon](title);
     }
     function fail(title, text) { Swal.fire({icon: 'error', title: title, text: text}); }
     function copy(text) {
@@ -469,7 +470,7 @@ $today = date('Y-m-d');
             showCancelButton: true,
             confirmButtonText: 'Delete permanently',
             cancelButtonText: 'Cancel',
-            customClass: {confirmButton: 'btn btn-danger me-2', cancelButton: 'forma-button forma-button-v1 btn-sm'},
+            customClass: {confirmButton: 'forma-button__action forma-delete btn-sm me-2', cancelButton: 'forma-button forma-button-v1 btn-sm'},
             buttonsStyling: false
         }).then(function (res) {
             if (!res.isConfirmed) { return; }

@@ -969,10 +969,15 @@ class Tangerine365User
 
                 if(!empty($ldapUserData) && !empty($ldapUserData['userid'])  && !empty($ldapUserData['email'])  && !empty($ldapUserData['firstname'])  && !empty($ldapUserData['lastname'])){
                     $resp = $user_manager->registerLdapUser($ldapUserData);
+                    $newUser = $user_manager->getUser(false, $login);
+                    if ($newUser) {
+                        self::syncLdapProfileFields($newUser[ACL_INFO_IDST], $ldapUserData);
+                    }
                 }
             }
         }else if($ldapuser && $user_info){
             sql_query("UPDATE core_user SET is_ldap=1 WHERE idst=".$user_info['idst']." AND (is_ldap <> 1 OR is_ldap IS NULL)");
+            self::syncLdapProfileFields($user_info[ACL_INFO_IDST], self::extractUserInfoFromLdap($ldapUserArr));
         }
 
         //check if 2FA is enabled
@@ -1474,6 +1479,8 @@ class Tangerine365User
             'userprincipalname' => 'email',
             'displayname' => 'display_name',
             'title' => 'job_title',
+            'employeeid' => 'employee_id',
+            'employeenumber' => 'employee_id', // wins over employeeid when the entry has both
             'department' => 'department',
             'company' => 'company',
             'telephonenumber' => 'phone',
@@ -1491,6 +1498,25 @@ class Tangerine365User
         }
 
         return $userInfo;
+    }
+
+    /**
+     * Sets the user's employee id, department and job role from the LDAP entry read at sign-in, so a change in the
+     * directory carries over. An attribute the entry does not have is left as it is on the user (empty for a directory
+     * that never has it).
+     */
+    public static function syncLdapProfileFields($idst, $ldapUserData)
+    {
+        if (empty($ldapUserData) || !sql_column_exists('core_user', 'employee_id')) {
+            return;
+        }
+        foreach (['employee_id' => 'employee_id', 'department' => 'department', 'job_role' => 'job_title'] as $column => $key) {
+            $value = trim((string) ($ldapUserData[$key] ?? ''));
+            if ($value !== '') {
+                $value = "'" . sql_escape_string(mb_substr($value, 0, 255)) . "'";
+                sql_query("UPDATE core_user SET $column = $value WHERE idst = " . (int) $idst . " AND ($column IS NULL OR $column <> $value)");
+            }
+        }
     }
 
 

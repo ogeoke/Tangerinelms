@@ -172,11 +172,7 @@ class Selector_Course
                 . '&nbsp;&nbsp;&nbsp;&nbsp;'
                 . '</div>'
                 . '<div>'
-                . Form::getInputTextfield('search_t', 'c_filter_name', 'c_filter_name', Tangerine365\lib\Get::req('c_filter_name', DOTY_ALPHANUM, ''), '', 255, '')
-                . (useNewUi()
-                    // 1Gov: the Lucide search icon, same name and value so the search request is unchanged
-                    ? '<button type="submit" class="search_b" id="c_filter_set" name="c_filter_set" value="' . Lang::t('_SEARCH', 'standard') . '" title="' . Lang::t('_SEARCH', 'standard') . '" aria-label="' . Lang::t('_SEARCH', 'standard') . '"><i data-lucide="search" aria-hidden="true"></i></button>'
-                    : Form::getButton('c_filter_set', 'c_filter_set', Lang::t('_SEARCH', 'standard'), 'search_b'))
+                . Form::getSearchBox(['input_id' => 'c_filter_name', 'input_name' => 'c_filter_name', 'value' => Tangerine365\lib\Get::req('c_filter_name', DOTY_ALPHANUM, ''), 'button_id' => 'c_filter_set', 'button_name' => 'c_filter_set', 'button_type' => 'submit'])
                 . '</div>'
                 . '</div>';
         }
@@ -945,6 +941,99 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
      *               'course_date', 'course_valid_time', 'user_status', 'course_status'
      *               on key 'expiring_in' => report the day remaining before the course expire
      */
+    /**
+     * The learner-facing sentence for a canEnterCourse() refusal, so a locked course says why it is locked.
+     *
+     * @param array $entry  canEnterCourse()'s answer
+     * @param array $course the course row it was given (date_begin / date_end name the dates)
+     */
+    public static function lockReasonText(array $entry, array $course): string
+    {
+        $date = static function ($value) {
+            $time = strtotime((string) $value);
+
+            return $time > 0 ? date('d M Y', $time) : '';
+        };
+        $reason = (string) ($entry['reason'] ?? '');
+        switch (strtok($reason, ' ')) {
+            case 'waiting':
+                return 'Your enrolment is awaiting approval.';
+            case 'course_status':
+                $status = (int) trim(substr($reason, strlen('course_status -')));
+                if ($status === CST_PREPARATION) {
+                    return 'This course is still being prepared.';
+                }
+
+                return $status === CST_CANCELLED ? 'This course has been cancelled.' : 'This course has ended.';
+            case 'time_elapsed':
+            case 'course_valid_time':
+                return 'Your access period for this course has ended.';
+            case 'subscription_not_started':
+                return 'Your access to this course has not started yet.';
+            case 'subscription_expired':
+                return 'Your access to this course has expired.';
+            case 'prerequisites':
+                return 'Complete the required courses first.';
+            case 'course_date':
+                $begin = $date($course['date_begin'] ?? '');
+                if ($begin !== '' && strtotime((string) $course['date_begin']) > time()) {
+                    return 'This course opens on ' . $begin . '.';
+                }
+                $end = $date($course['date_end'] ?? '');
+
+                return $end !== '' ? 'This course closed on ' . $end . '.' : 'This course is not open at the moment.';
+            case 'user_status':
+                return 'Your course status does not allow access.';
+            case 'course_sub_start_date':
+                return 'Enrolment for this course has not opened yet.';
+            default:
+                return 'This course is not available at the moment.';
+        }
+    }
+
+    /**
+     * Whether the current user may go into a course now: enrolled (or super admin) and not refused by canEnterCourse().
+     * canEnterCourse() alone is not enough: for a user who is not enrolled it answers for the catalogue, so "can" is true.
+     *
+     * @return array 'can', 'message' (why not, for the user) and 'course' (the course row with the user's enrolment)
+     */
+    public static function currentUserEntry(int $idCourse): array
+    {
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $idUser = (int) $user->getIdSt();
+        $course = sql_fetch_assoc(sql_query('SELECT * FROM %lms_course WHERE idCourse = ' . $idCourse));
+        if (!$course) {
+            return ['can' => false, 'message' => 'This course is not available at the moment.', 'course' => []];
+        }
+        $enrolment = sql_fetch_assoc(sql_query('SELECT level, status, waiting, date_first_access FROM %lms_courseuser WHERE idCourse = ' . $idCourse . ' AND idUser = ' . $idUser)) ?: [];
+        $course = array_merge($course, [
+            'course_status' => $course['status'],
+            'level' => $enrolment['level'] ?? null,
+            'user_status' => $enrolment['status'] ?? null,
+            'waiting' => $enrolment['waiting'] ?? null,
+            'date_first_access' => $enrolment['date_first_access'] ?? null,
+        ]);
+        if (!$enrolment) {
+            $can = $user->getUserLevelId() === ADMIN_GROUP_GODADMIN;
+
+            return ['can' => $can, 'message' => $can ? '' : 'You are not enrolled in this course.', 'course' => $course];
+        }
+
+        // the session keeps the enrolments of the login: without this, one made since then would not count
+        $user->reloadUserCourses();
+        $entry = self::canEnterCourse($course);
+        if (!$entry['can'] && $entry['reason'] === 'prerequisites') {
+            // in several learning paths: the prerequisites of one of them are enough, as on the learning path page
+            $paths = sql_query('SELECT cc.id_path FROM %lms_coursepath_courses AS cc JOIN %lms_coursepath_user AS cu ON cc.id_path = cu.id_path'
+                . ' WHERE cu.idUser = ' . $idUser . ' AND cc.id_item = ' . $idCourse);
+            while (!$entry['can'] && $paths && ([$idPath] = sql_fetch_row($paths))) {
+                $entry = self::canEnterCourse($course, (int) $idPath);
+            }
+        }
+
+        return ['can' => (bool) $entry['can'], 'message' => $entry['can'] ? '' : self::lockReasonText($entry, $course), 'course' => $course];
+    }
+
     public static function canEnterCourse($course, $id_path = 0)
     {
         $now = time();
@@ -2780,8 +2869,22 @@ function isUserCourseSubcribed($id_user, $idCourse, $edition_id = false)
     return sql_num_rows($re_course) > 0;
 }
 
+/**
+ * Enters a course. When the user may not enter it, returns false and leaves the reason in the error messages,
+ * which My Courses shows.
+ */
 function logIntoCourse($idCourse, $gotofirst_page = true)
 {
+    $idCourse = (int) $idCourse;
+    $entry = Man_Course::currentUserEntry($idCourse);
+    if (!$entry['can']) {
+        \Tangerine365\lib\Tangerine365::removeErrors();
+        \Tangerine365\lib\Tangerine365::addError($entry['message']);
+
+        return false;
+    }
+    $course_info = $entry['course'];
+
     require_once _lms_ . '/lib/lib.track_user.php';
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     // Reset previous opened track session if any
@@ -2790,23 +2893,7 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
     }
     $session->remove('direct_play');
 
-    $re_course = sql_query('
-	SELECT level, status, waiting
-	FROM %lms_courseuser
-	WHERE idCourse = ' . (int) $idCourse . ' AND idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId() . '');
-    list($level_c, $status_user, $waiting_user) = sql_fetch_row($re_course);
-
     \Tangerine365\lib\Tangerine365::setCourse($idCourse);
-    $course_info = \Tangerine365\lib\Tangerine365::course()->getAllInfo();
-    $course_info['course_status'] = $course_info['status'];
-    $course_info['user_status'] = $status_user;
-    $course_info['waiting'] = $waiting_user;
-    $course_info['level'] = $level_c;
-
-    // Can the user enter into the course ?
-    if (!Man_Course::canEnterCourse($course_info)) {
-        return false;
-    }
 
     // Disable tracking for ghost level
     $session->set('is_ghost', (($course_info['level'] == 2) ? true : false));
@@ -2867,7 +2954,7 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
                     }
                 }
             }
-        } else {
+        } elseif ($gotofirst_page) { // a link to a page inside the course (sop=setcourse) must open that page
             // direct play with a student
             // i need to play directly the course if it's not completed and is the only object of the course
             require_once _lms_ . '/lib/lib.orgchart.php';

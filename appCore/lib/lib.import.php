@@ -688,6 +688,9 @@ class Tangerine365Import
      **/
     public function doImport()
     {
+        // every row runs in this one request: a big file (thousands of users) can outlast max_execution_time and stop
+        // part-way, so the import removes the limit as the bulk course actions do (IIS/FastCGI timeouts still apply)
+        set_time_limit(0);
         $out = []; 	// error list
         $dst_cols = $this->destination->get_cols_descripor();
         $row = $this->source->get_first_row();

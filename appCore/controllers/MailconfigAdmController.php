@@ -29,6 +29,16 @@ class MailconfigAdmController extends AdmController
 
     public function init()
     {
+        if (is1Gov()) {
+            // 1Gov mail goes out through the 1Gov Email API (ApiHandler), so there is no SMTP profile to manage: the page is
+            // a delivery test for Super Administrators, a ministry's and the platform's. Not parent::init(): tenant Super
+            // Administrators do not hold its /framework/admin/mailconfig/view role.
+            $this->requireGodAdmin();
+            $this->mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
+
+            return;
+        }
+
         parent::init();
 
         $this->model = new MailconfigAdm();
@@ -42,7 +52,58 @@ class MailconfigAdmController extends AdmController
     }
 
 
-    public function show() {
+    /** 1Gov: only the test form and its submit exist, every other action of the SMTP page lands on the form. */
+    public function parseTask($task)
+    {
+        return is1Gov() && strtolower((string) $task) !== 'sendtest' ? 'show' : $task;
+    }
+
+    /** 1Gov: sends one test email now (not through the queue) and shows what the Email API answered. */
+    public function sendTest()
+    {
+        $recipient = trim((string) $this->request->request->get('recipient', ''));
+        $signature = (string) $this->request->request->get('authentic_request', '');
+        if (!is1Gov() || $this->request->getMethod() !== 'POST' || !hash_equals((string) Util::getSignature(), $signature)) {
+            $this->show();
+
+            return;
+        }
+        if (strlen($recipient) > 255 || !filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+            $this->show(['recipient' => $recipient, 'sent' => false, 'error' => 'Enter a valid email address.']);
+
+            return;
+        }
+
+        $error = '';
+        try {
+            $subject = 'GOV Knowledge test email';
+            $body = '<p style="margin:0 0 16px;">This is a test email from GOV Knowledge, sent on ' . date('d M Y H:i:s') . '.</p>'
+                . '<p style="margin:0;">If you received it, the LMS can deliver email to this address.</p>';
+            $result = $this->mailer->SendMail([$recipient], $subject, $body, null, [], [], false);
+            $sent = is_array($result) && ($result[$recipient] ?? false) === true;
+            // demo_mode makes SendMail return false without trying
+            $error = $sent ? '' : ((string) $this->mailer->ErrorInfo ?: 'The email was not sent (is demo_mode on in config.php?).');
+        } catch (\Throwable $e) {
+            $sent = false;
+            $error = $e->getMessage();
+        }
+
+        $this->show(['recipient' => $recipient, 'sent' => $sent, 'error' => $error]);
+    }
+
+    public function show(array $test = []) {
+        if (is1Gov()) {
+            $this->render('test', [
+                'test' => $test,
+                'api_url' => Tangerine365\lib\Get::cfg('mail_api_url', '') ?: Tangerine365\lib\Mailer\Handlers\ApiHandler::DEFAULT_URL,
+                'api_sender' => Tangerine365\lib\Get::cfg('mail_api_sender', '') ?: Tangerine365\lib\Mailer\Handlers\ApiHandler::DEFAULT_SENDER,
+                'queue_active' => PluginManager::is_plugin_active('EmailQueue'),
+                'logger_active' => PluginManager::is_plugin_active('Emaillogger'),
+            ]);
+
+            return;
+        }
+
         if (\Tangerine365\lib\Tangerine365::errorsExists()) {
             UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }

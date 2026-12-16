@@ -5690,50 +5690,12 @@ body.dark-skin .fc-more-popover .fc-header .fc-close:hover {
   background-color: var(--theme-primary-soft) !important;
 }
 
-/* Notifications Menu Dropdown Dark Mode */
-body.dark-skin .navbar-nav > .dropdown > .dropdown-menu > li.header,
-body.dark-skin .navbar-nav > .notifications-menu > .dropdown-menu > li.header,
-body.dark-skin .notifications-menu .dropdown-menu > li.header {
-  background-color: var(--theme-surface-raised) !important;
-  border-bottom: 1px solid var(--theme-border) !important;
-  color: var(--theme-heading) !important;
-}
-
-body.dark-skin .navbar-nav > .dropdown > .dropdown-menu > li.header h4,
-body.dark-skin .navbar-nav > .notifications-menu > .dropdown-menu > li.header h4,
-body.dark-skin .notifications-menu .dropdown-menu > li.header h4 {
-  color: var(--theme-heading) !important;
-}
-
-body.dark-skin .notifications-menu .dropdown-menu {
+body.dark-skin .gn-modal .gn-panel {
   background-color: var(--theme-surface) !important;
-  border: 1px solid var(--theme-border) !important;
-  box-shadow: 0 10px 30px var(--theme-shadow) !important;
+  box-shadow: 0 0 0 1px var(--theme-border), 0 16px 40px var(--theme-shadow) !important;
 }
 
-body.dark-skin .notifications-menu .dropdown-menu .bg-light {
-  background-color: var(--theme-surface-raised) !important;
-  color: var(--theme-text-muted) !important;
-  border-bottom: 1px solid var(--theme-border) !important;
-}
-
-body.dark-skin .notifications-menu .dropdown-menu .text-muted {
-  color: var(--theme-text-muted) !important;
-}
-
-body.dark-skin .notifications-menu .dropdown-menu .text-dark {
-  color: var(--theme-heading) !important;
-}
-
-body.dark-skin .notifications-menu .dropdown-menu .text-primary {
-  color: var(--theme-primary-text, var(--color-primary)) !important;
-}
-
-body.dark-skin .notifications-menu .dropdown-menu a:hover {
-  background-color: var(--theme-primary-soft) !important;
-}
-
-body.dark-skin .notifications-menu .dropdown-menu .bg-warning-subtle {
+body.dark-skin .gn-modal .gn-item a:hover {
   background-color: var(--theme-primary-soft) !important;
 }
 
@@ -7661,6 +7623,17 @@ body.dark-skin :is(.table-container-over, .table-container-below) {
 
   .common_options__item {
     margin-right: 0;
+  }
+
+  /* --- YUI dialogs are created with a fixed pixel width (500-560px) and centred from a width
+     measured too early: on phones span the screen instead, 12px from each edge --- */
+  .yui-panel-container {
+    left: 12px !important;
+    right: 12px;
+  }
+
+  .yui-panel-container > .yui-panel {
+    width: auto !important;
   }
 
   /* --- Bulk actions and pagination of YUI tables: wrap instead of overflowing --- */

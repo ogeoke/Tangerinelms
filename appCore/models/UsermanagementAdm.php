@@ -241,6 +241,11 @@ class UsermanagementAdm extends Model implements Accessible
                     case 'register_date':
                         $sort = 'u.register_date';
                         break;
+                    case 'employee_id':
+                    case 'department':
+                    case 'job_role':
+                        $sort = 'u.' . $pagination['sort'];
+                        break;
                     case 'is_ldap':
                         $sort = $this->userTypeSortSql('u');
                         break;
@@ -399,7 +404,7 @@ class UsermanagementAdm extends Model implements Accessible
         switch ($query_type) {
             //query with sorting on standard %adm_user field
             case 'standard':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap' . $this->userTypeColumn('u') . ' '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.employee_id, u.department, u.job_role, u.is_ldap' . $this->userTypeColumn('u') . ' '
                     . $tenantSelect 
                     . ' FROM %adm_user as u ' . $tenantJoin;
                 if ($idOrg || $is_subadmin) {
@@ -423,7 +428,7 @@ class UsermanagementAdm extends Model implements Accessible
                             u.userid LIKE '%" . $searchFilter . "%' OR
                             u.firstname LIKE '%" . $searchFilter . "%' OR
                             u.lastname LIKE '%" . $searchFilter . "%' OR
-                            u.email LIKE '%" . $searchFilter . "%'
+                            u.email LIKE '%" . $searchFilter . "%' OR u.employee_id LIKE '%" . $searchFilter . "%' OR u.department LIKE '%" . $searchFilter . "%' OR u.job_role LIKE '%" . $searchFilter . "%'
                         )";
                      }
                 }
@@ -442,7 +447,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on a custom field (like texts)
             case 'custom':
-                $query = ' u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
+                $query = ' u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.employee_id, u.department, u.job_role, u.is_ldap '
                     . ' FROM %adm_user as u LEFT JOIN %adm_field_userentry as f ON (u.idst=f.id_user AND f.id_common=' . (int)$sort . ') ';
                 if ($idOrg || $is_subadmin) {
                     $query .= ' JOIN (SELECT idstMember FROM %adm_group_members AS gm WHERE gm.idst IN ( ' . implode(',', $id_groups) . ' ))'
@@ -461,7 +466,7 @@ class UsermanagementAdm extends Model implements Accessible
                             u.userid LIKE '%" . $searchFilter . "%' OR
                             u.firstname LIKE '%" . $searchFilter . "%' OR
                             u.lastname LIKE '%" . $searchFilter . "%' OR
-                            u.email LIKE '%" . $searchFilter . "%'
+                            u.email LIKE '%" . $searchFilter . "%' OR u.employee_id LIKE '%" . $searchFilter . "%' OR u.department LIKE '%" . $searchFilter . "%' OR u.job_role LIKE '%" . $searchFilter . "%'
                         )";
                     }
                 }
@@ -481,7 +486,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on a custom field with sons (like dropdowns)
             case 'custom_sons':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap' . $this->userTypeColumn('u') . ' ';
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.employee_id, u.department, u.job_role, u.is_ldap' . $this->userTypeColumn('u') . ' ';
 
                 $query .= ' FROM %adm_user as u JOIN %adm_group_members as gm ON  u.idst = gm.idstMember  '
                     . ' LEFT JOIN %adm_field_userentry as f '
@@ -506,7 +511,7 @@ class UsermanagementAdm extends Model implements Accessible
                             u.userid LIKE '%" . $searchFilter . "%' OR
                             u.firstname LIKE '%" . $searchFilter . "%' OR
                             u.lastname LIKE '%" . $searchFilter . "%' OR
-                            u.email LIKE '%" . $searchFilter . "%'
+                            u.email LIKE '%" . $searchFilter . "%' OR u.employee_id LIKE '%" . $searchFilter . "%' OR u.department LIKE '%" . $searchFilter . "%' OR u.job_role LIKE '%" . $searchFilter . "%'
                         )";
                     }
                 }
@@ -526,7 +531,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on user level
             case 'level':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap' . $this->userTypeColumn('u') . ', gm.idst AS group_idst '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.employee_id, u.department, u.job_role, u.is_ldap' . $this->userTypeColumn('u') . ', gm.idst AS group_idst '
                     . ' FROM %adm_user as u JOIN %adm_group_members AS gm '
                     . ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')) ';
                 if ($idOrg || $is_subadmin) {
@@ -546,7 +551,7 @@ class UsermanagementAdm extends Model implements Accessible
                             u.userid LIKE '%" . $searchFilter . "%' OR
                             u.firstname LIKE '%" . $searchFilter . "%' OR
                             u.lastname LIKE '%" . $searchFilter . "%' OR
-                            u.email LIKE '%" . $searchFilter . "%'
+                            u.email LIKE '%" . $searchFilter . "%' OR u.employee_id LIKE '%" . $searchFilter . "%' OR u.department LIKE '%" . $searchFilter . "%' OR u.job_role LIKE '%" . $searchFilter . "%'
                         )";
                     }
                 }
@@ -566,7 +571,7 @@ class UsermanagementAdm extends Model implements Accessible
             //query with sorting on user language
             case 'language':
                 $levels_idst = array_values($this->aclManager->getAdminLevels());
-                $query = 'SELECT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap' . $this->userTypeColumn('u') . ' '
+                $query = 'SELECT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.employee_id, u.department, u.job_role, u.is_ldap' . $this->userTypeColumn('u') . ' '
                     . ' FROM %adm_user as u LEFT JOIN %adm_setting_user AS su '
                     . " ON (u.idst = su.id_user AND su.path_name = 'ui.language') ";
                 if ($idOrg || $is_subadmin) {
@@ -586,7 +591,7 @@ class UsermanagementAdm extends Model implements Accessible
                             u.userid LIKE '%" . $searchFilter . "%' OR
                             u.firstname LIKE '%" . $searchFilter . "%' OR
                             u.lastname LIKE '%" . $searchFilter . "%' OR
-                            u.email LIKE '%" . $searchFilter . "%'
+                            u.email LIKE '%" . $searchFilter . "%' OR u.employee_id LIKE '%" . $searchFilter . "%' OR u.department LIKE '%" . $searchFilter . "%' OR u.job_role LIKE '%" . $searchFilter . "%'
                         )";
                     }
                 }
@@ -856,7 +861,7 @@ class UsermanagementAdm extends Model implements Accessible
                     "	u.userid LIKE '%" . $searchFilter . "%' OR " .
                     "	u.firstname LIKE '%" . $searchFilter . "%' OR " .
                     "	u.lastname LIKE '%" . $searchFilter . "%' OR " .
-                    "	u.email LIKE '%" . $searchFilter . "%' " .
+                    "	u.email LIKE '%" . $searchFilter . "%' OR u.employee_id LIKE '%" . $searchFilter . "%' OR u.department LIKE '%" . $searchFilter . "%' OR u.job_role LIKE '%" . $searchFilter . "%' " .
                     ') ';
             }
         }
@@ -1019,7 +1024,7 @@ class UsermanagementAdm extends Model implements Accessible
                     u.userid LIKE '%" . $searchFilter . "%' OR
                     u.firstname LIKE '%" . $searchFilter . "%' OR
                     u.lastname LIKE '%" . $searchFilter . "%' OR
-                    u.email LIKE '%" . $searchFilter . "%'
+                    u.email LIKE '%" . $searchFilter . "%' OR u.employee_id LIKE '%" . $searchFilter . "%' OR u.department LIKE '%" . $searchFilter . "%' OR u.job_role LIKE '%" . $searchFilter . "%'
                 )";
             }
         }
@@ -3073,6 +3078,36 @@ class UsermanagementAdm extends Model implements Accessible
         return false;
     }
 
+    /**
+     * Enterprise only: LDAP is switched on per tenant on cloud instances, so clearing passwords across tenants could
+     * lock out those that have it off.
+     */
+    public function canClearLdapPasswords(): bool
+    {
+        return isBaseSuperAdmin() && !isCloudInstance() && Tangerine365\lib\Get::sett('ldap_used') == 'on';
+    }
+
+    private function ldapLocalPasswordWhere(): string
+    {
+        return " WHERE is_ldap = 1 AND LEFT(pass, 1) <> '!'"; // see Tangerine365ACLManager::noLocalPassword()
+    }
+
+    /** LDAP users who still have a local password. */
+    public function countLdapLocalPasswords(): int
+    {
+        $row = sql_fetch_assoc(sql_query('SELECT COUNT(*) AS n FROM core_user' . $this->ldapLocalPasswordWhere()));
+
+        return (int) ($row['n'] ?? 0);
+    }
+
+    /** @return int|false users changed, false when the update failed */
+    public function clearLdapLocalPasswords()
+    {
+        $ok = sql_query("UPDATE core_user SET pass = '" . Tangerine365ACLManager::noLocalPassword() . "'" . $this->ldapLocalPasswordWhere());
+
+        return $ok ? (int) sql_affected_rows() : false;
+    }
+
     public function changePassword($idst, $new_password, $force_changepwd = 0)
     {
         if ($idst <= 0 || $new_password == '') {
@@ -3752,7 +3787,7 @@ class UsermanagementAdm extends Model implements Accessible
             return [];
         }
 
-        $query_std = 'SELECT u.idst, u.email, u.register_date, u.lastenter '
+        $query_std = 'SELECT u.idst, u.email, u.register_date, u.lastenter, u.employee_id, u.department, u.job_role '
             . ' FROM %adm_user AS u '
             . ' WHERE u.idst IN (' . implode(',', $users) . ')';
         $res_std = sql_query($query_std);
@@ -3761,13 +3796,18 @@ class UsermanagementAdm extends Model implements Accessible
                 'email' => $urow->email,
                 'register_date' => Format::date($urow->register_date, 'datetime'), //formatting should be placed in the controller
                 'lastenter' => Format::date($urow->lastenter, 'datetime'), //formatting should be placed in the controller
+                'employee_id' => (string) $urow->employee_id,
+                'department' => (string) $urow->department, // from LDAP; the one picked in the profile is used below only when this is empty
+                'job_role' => (string) $urow->job_role,
             ];
         }
 
         $query_department = 'SELECT user_idst, department FROM core_user_profiledetail WHERE user_idst IN (' . implode(',', $users) . ')';
         $res_department = sql_query($query_department);
         while ($drow = $this->db->fetch_obj($res_department)) {
-            $output[$drow->user_idst]['department'] = !empty($drow->department) ? HelperTool::getItemDesc($drow->department, 'dept') : '';
+            if (!empty($drow->department) && ($output[$drow->user_idst]['department'] ?? '') === '') {
+                $output[$drow->user_idst]['department'] = HelperTool::getItemDesc($drow->department, 'dept');
+            }
         }
 
         //user levels

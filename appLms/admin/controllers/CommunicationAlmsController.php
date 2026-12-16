@@ -856,8 +856,8 @@ class CommunicationAlmsController extends AlmsController
 
         if ($sco_id > 0) {
             $qtxt = "SELECT idscorm_item, title, identifierref FROM
-				" . $GLOBALS["prefix_lms"] . '_scorm_items WHERE idscorm_item="' . (int) $sco_id . '"
-				AND idscorm_organization="' . (int) $data["id_resource"] . '"';
+				" . $GLOBALS["prefix_lms"] . '_scorm_items WHERE idscorm_item=' . (int) $sco_id . '
+				AND idscorm_organization=' . (int) $data["id_resource"];
             $q = sql_query($qtxt);
 
             $row = sql_fetch_assoc($q);

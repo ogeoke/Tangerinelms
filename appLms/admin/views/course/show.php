@@ -12,6 +12,7 @@
             ['label' => Lang::t("_COURSE", "course"), 'url' => 'index.php?r=adm/course/show']
         ]);
 ?>
+<link href="<?= getPathTemplate() ?>style/course-mask.css" rel="stylesheet" type="text/css" />
 <div class="std_block">
     <?php
 //Categories tree
@@ -35,65 +36,6 @@ $languages = [
     "_DEL" => Lang::t("_DEL", "standard"),
     "_AJAX_FAILURE" => Lang::t("_CONNECTION_ERROR", "standard"),
 ];
-
-//** CR : LR TABLE OF COURSE , RESPONSIVE **
-$modifica = $languages["_MOD"];
-$cancella = $languages["_DEL"];
-$nome = $languages["_NAME"];
-
-$info_course =
-    '<style>
-              @media
-        only screen and (max-width: 870px),
-        (min-device-width: 870px) and (max-device-width: 1024px)  {
-
-                    #yuievtautoid-0 td:nth-of-type(1):before { content: "' .
-    Lang::t("_DIRECTORY_GROUPID", "admin_directory") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(1):before { content: "' .
-    Lang::t("_CODE", "cart") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(2):before { content: "' .
-    $nome .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(3):before { content: "' .
-    Lang::t("_TYPE", "standard") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(4):before { content: "' .
-    Lang::t("_STUDENTS", "coursereport") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(5):before { content: "' .
-    Lang::t("_WAITING", "standard") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(6):before { content: "' .
-    Lang::t("_INSCR", "report") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(7):before { content: "' .
-    Lang::t("_CLASSROOM_EDITION", "course") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(8):before { content: "' .
-    Lang::t("_CERTIFICATE_ASSIGN", "certificate") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(9):before { content: "' .
-    Lang::t("_MYCOMPETENCES", "menu_over") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(10):before { content: "' .
-    Lang::t("_ASSIGN_MENU", "course") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(11):before { content: "' .
-    Lang::t("_MAKE_A_COPY", "standard") .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(12):before { content: "' .
-    $modifica .
-    '"; }
-                    #yuievtautoid-0 td:nth-of-type(13):before { content: "' .
-    $cancella .
-    '"; }
-                    }
-                    </style>
-                ';
-
-echo $info_course;
 
 // Default-course switch. Inline on purpose: style_override.css is cached under an unchanged ?v= URL.
 echo '<style>
@@ -208,22 +150,21 @@ if ($permissions["add_category"]) {
 
 $this->widget("tree", $_tree_params);
 
-echo '<div class="quick_search_form">' .
+echo '<div class="quick_search_form og-course-search">' .
     "<div style='width:100%'>" .
     Form::openForm(
         "course_filters",
         "index.php?r=" . $base_link_course . "/show"
     ) .
 
-    Form::getInputGroup(
-        Form::getInputTextfield( "search_t", "text", "text", $filter["text"], "", 255, "placeholder='Search for a course'").
-        Form::getButton( "c_filter_set", "c_filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
-        Form::getButton('c_filter_reset', 'c_filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
-    )
+    '<div class="og-search-row">'
+    . Form::getSearchBox(['input_id' => 'text', 'input_name' => 'text', 'value' => $filter["text"], 'placeholder' => 'Search for a course', 'button_id' => 'c_filter_set', 'button_name' => 'c_filter_set', 'button_type' => 'submit'])
+    . Form::getButton('c_filter_reset', 'c_filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
+    . '</div>'
     .
     Form::closeForm() .
     "</div>" .
-    '<div class="common_options">' .
+    '<div class="common_options"><span class="common_options__item">' .
     Form::getInputCheckbox(
         "classroom",
         "classroom",
@@ -231,10 +172,9 @@ echo '<div class="quick_search_form">' .
         $filter["classroom"] ? true : false,
         ""
     ) .
-    ' <label class="label_normal" for="classroom">' .
+    '<label class="label_normal" for="classroom">' .
     Lang::t("_CLASSROOM", "admin_directory") .
-    "</label>" .
-    "&nbsp;&nbsp;&nbsp;&nbsp;" .
+    '</label></span><span class="common_options__item">' .
     Form::getInputCheckbox(
         "descendants",
         "descendants",
@@ -242,10 +182,9 @@ echo '<div class="quick_search_form">' .
         $filter["descendants"] ? true : false,
         ""
     ) .
-    ' <label class="label_normal" for="descendants">' .
+    '<label class="label_normal" for="descendants">' .
     Lang::t("_DIRECTORY_FILTER_FLATMODE", "admin_directory") .
-    "</label>" .
-    "&nbsp;&nbsp;&nbsp;&nbsp;" .
+    '</label></span><span class="common_options__item">' .
     Form::getInputCheckbox(
         "waiting",
         "waiting",
@@ -253,9 +192,9 @@ echo '<div class="quick_search_form">' .
         $filter["waiting"] ? true : false,
         ""
     ) .
-    ' <label class="label_normal" for="waiting">' .
+    '<label class="label_normal" for="waiting">' .
     Lang::t("_WAITING_USERS", "organization_chart") .
-    "</label>" .
+    "</label></span>" .
     "</div>" .
     "</div>";
 
@@ -421,7 +360,8 @@ $fields = [
     "del",
     "coursereminder",
     'is_default_course',
-    'is_default_course_btn'
+    'is_default_course_btn',
+    'tenant_copies'
 ];
 
 $event = Events::trigger("core.course.columns.listing", [
@@ -484,6 +424,31 @@ if ($permissions["subscribe"]) {
                 (int) $unsubscribe_requests .
                 ")</span></a>"
             : "");
+}
+
+// bulk actions on the ticked courses (the table widget's own selection: row boxes, page box, "All pages / None"):
+// a dropdown and an Apply button, shown above and below the table while a course is ticked
+$bulk_actions = [];
+if ($permissions["del"] && !Tangerine365\lib\Get::cfg("demo_mode")) {
+    $bulk_actions["delete"] = "Delete";
+}
+if ($permissions["add"]) {
+    $bulk_actions["copy"] = "Copy";
+}
+if ($permissions["mod"] && $permissions["add"] && isBaseSuperAdmin() && isCloudInstance()) {
+    $bulk_actions["default_set"] = "Set as default";
+    $bulk_actions["default_remove"] = "Remove default";
+}
+if ($bulk_actions) {
+    $bulk_html = function ($where) use ($bulk_actions) {
+        return '<span class="course-bulk"><span class="course-bulk__count"><b>0</b> ' . Lang::t("_SELECTED", "admin_directory") . '</span>'
+            . Form::getInputDropdown('', 'course_bulk_action_' . $where, 'course_bulk_action', ['' => 'Bulk action'] + $bulk_actions, '', 'aria-label="Bulk action"')
+            . Form::getButton('course_bulk_apply_' . $where, 'course_bulk_apply', 'Apply', 'course-bulk__apply mb-0')
+            . '</span>';
+    };
+    $_table_params["stdSelection"] = true;
+    $_table_params["selectAllAdditionalFilter"] = "function () { return Courses.requestBuilder(this.getState(), this); }";
+    $_table_params["rel_actions"] = [$_table_params["rel_actions"] . $bulk_html('top'), $_table_params["rel_actions"] . $bulk_html('bottom')];
 }
 
 if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists && $permissions["mod"]) { include _base_ . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/_coursemodal.php'; } $this->widget("table", $_table_params);
@@ -602,7 +567,142 @@ var Courses = {
         // nothing to clean before a redraw: the reminder bell is a plain link now
     },
 
+    // what happens to the tenants' copies of a default course (TenantCourseRemoval::choiceHtml, {n} = number of copies)
+    tenantChoice: function (copies) {
+        return <?php require_once _lms_ . '/lib/lib.tenantcourseremoval.php'; echo json_encode(TenantCourseRemoval::choiceHtml('{n}')); ?>.replace('{n}', copies);
+    },
+
+    // base course id => number of tenant copies (only the base Super Administrator gets any)
+    tenantCopies: <?php echo json_encode((object) (TenantCourseRemoval::allowed() ? TenantCourseRemoval::copyCounts() : [])); ?>,
+
+    // the ticked courses, across pages (the table widget's selector)
+    bulkCount: function () {
+        var n = DataTable_course_table.innerSelector.num_selected;
+        document.querySelectorAll('.course-bulk').forEach(function (el) {
+            el.classList.toggle('is-active', n > 0);
+            el.querySelector('b').textContent = n;
+        });
+    },
+
+    // one action on the ticked courses: the page's usual confirm dialog, posted to bulkcourse
+    bulk: function (e) {
+        var link = e.target.closest('.course-bulk__apply');
+        if (!link) return;
+        e.preventDefault();
+        var action = link.parentNode.querySelector('select').value;
+        if (!action) {
+            LMSNotification.error('Choose a bulk action.');
+            return;
+        }
+        var sel = DataTable_course_table.innerSelector, ids = sel.toString(), n = sel.num_selected;
+        if (!ids) {
+            LMSNotification.error('Select at least one course.');
+            return;
+        }
+        var check = function (name, label) {
+            return '<div><input class="check filled-in" type="checkbox" id="bulk_' + name + '" name="' + name + '" value="1">'
+                + '<label class="label_normal" for="bulk_' + name + '"> ' + label + '</label></div>';
+        };
+        var copies = ids.split(',').reduce(function (sum, id) { return sum + (Courses.tenantCopies[id] || 0); }, 0);
+        var tenantChoice = copies ? Courses.tenantChoice(copies).replace('of this course', 'of the selected courses') : '';
+        var body = {
+            'delete': '<p>Delete <b>' + n + '</b> selected course(s)? This cannot be undone.</p>' + tenantChoice,
+            'copy': '<p>Make a copy of <b>' + n + '</b> selected course(s)?</p>'
+                + check('image', <?php echo json_encode(Lang::t('_IMAGES', 'standard')); ?>)
+                + check('certificate', <?php echo json_encode(Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course')); ?>)
+                + check('lo', <?php echo json_encode(Lang::t('_LEARNING_OBJECTS', 'standard')); ?>)
+                + check('advice', <?php echo json_encode(Lang::t('_ADVICE', 'advice')); ?>),
+            'default_set': '<p>Add <b>' + n + '</b> selected course(s) to base courses for new tenants?</p>'
+                + check('applyToExistingTenants', 'Also apply to existing tenants'),
+            'default_remove': '<p>Remove <b>' + n + '</b> selected course(s) from base courses for new tenants?</p>' + tenantChoice
+        }[action];
+
+        CreateDialog("course_bulk_dialog", {
+            width: "560px",
+            modal: true,
+            close: true,
+            visible: false,
+            fixedcenter: true,
+            constraintoviewport: true,
+            draggable: true,
+            hideaftersubmit: false,
+            isDynamic: false,
+            header: action === 'copy' ? <?php echo json_encode(Lang::t('_MAKE_A_COPY', 'standard')); ?> : <?php echo json_encode(Lang::t('_AREYOUSURE')); ?>,
+            body: '<form method="POST" id="course_bulk_dialog_form" action="ajax.adm_server.php?r=<?php echo $base_link_course; ?>/bulkcourse">'
+                + '<input type="hidden" name="bulk_action" value="' + action + '">'
+                + '<input type="hidden" name="ids" value="' + ids + '">'
+                + body
+                + '</form>',
+            callback: function () {
+                this.destroy();
+                sel.reset();
+                document.querySelectorAll('.course-bulk select').forEach(function (el) { el.value = ''; });
+                DataTable_course_table.refresh();
+            }
+        }).call(link, e);
+    },
+
     postRenderEvent: function() {
+        // each cell carries its column's label (header text, or the header icon's title): on phones a row is a card
+        // and the header is hidden, so the label is shown from data-label / read from aria-label
+        var labels = Array.prototype.map.call(DataTable_course_table.getTheadEl().querySelectorAll('th'), function (th) {
+            var titled = th.querySelector('[title]');
+            return th.textContent.trim() || (titled ? titled.getAttribute('title') : '');
+        });
+        DataTable_course_table.getTbodyEl().querySelectorAll('tr').forEach(function (tr) {
+            Array.prototype.forEach.call(tr.cells, function (td, i) {
+                td.classList.toggle('is-empty', !td.textContent.trim() && !td.querySelector('a, button, input, img, svg'));
+                if (!labels[i]) return;
+                td.setAttribute('data-label', labels[i]);
+                var link = td.querySelector('a, button');
+                if (link && !link.textContent.trim()) link.setAttribute('aria-label', labels[i]);
+            });
+        });
+
+        var sel = DataTable_course_table.innerSelector;
+        if (sel && !Courses.bulkReady) {
+            Courses.bulkReady = true;
+            ['add', 'remove', 'reset'].forEach(function (ev) { sel.subscribe(ev, Courses.bulkCount); });
+            document.addEventListener('click', Courses.bulk);
+        }
+
+        // Delete of a course that tenants have copies of: the same dialog as the table's, with the choice for the copies.
+        // Bound after the table's own delete listener (setTimeout), which it replaces on these links only.
+        setTimeout(function () {
+            YAHOO.util.Selector.query('a[id^=course_table_del_]').forEach(function (link) {
+                var oRecord = DataTable_course_table.getRecord(link);
+                var copies = oRecord ? parseInt(oRecord.getData("tenant_copies"), 10) || 0 : 0;
+                if (!copies) {
+                    return;
+                }
+                YAHOO.util.Event.purgeElement(link);
+                YAHOO.util.Event.addListener(link, "click", function (e) {
+                    YAHOO.util.Event.preventDefault(e);
+                    CreateDialog("course_table_del_dialog", {
+                        width: "560px",
+                        modal: true,
+                        close: true,
+                        visible: false,
+                        fixedcenter: true,
+                        constraintoviewport: true,
+                        draggable: true,
+                        hideaftersubmit: false,
+                        isDynamic: false,
+                        header: <?php echo json_encode(Lang::t('_AREYOUSURE')); ?>,
+                        body: '<div id="course_table_del_dialog_message"></div>'
+                            + '<form method="POST" id="course_table_del_dialog_form" action="' + link.href + '">'
+                            + '<p>' + <?php echo json_encode(Lang::t('_DEL', 'standard')); ?> + ':&nbsp;<b>' + oRecord.getData("name") + '</b></p>'
+                            + Courses.tenantChoice(copies)
+                            + '</form>',
+                        callback: function () {
+                            this.destroy();
+                            DataTable_course_table.refresh();
+                        }
+                    }).call(link, e);
+                });
+            });
+        }, 0);
+
         // Attach click event to all "default course" buttons
         YAHOO.util.Event.addListener(
             YAHOO.util.Selector.query('button[id^=default_course_]'),
@@ -634,8 +734,12 @@ var Courses = {
 
                         var courseId = oRecord.getData("id");
 
-                        // only build the wrapper when action === 'set'
+                        // only build the wrapper when action === 'set'; on 'remove', the choice for the tenants' copies
                         var existingTenantsHtml = '';
+                        var copies = parseInt(oRecord.getData("tenant_copies"), 10) || 0;
+                        if (action === 'remove' && copies) {
+                            existingTenantsHtml = Courses.tenantChoice(copies);
+                        }
                         if (action === 'set') {
                             existingTenantsHtml = `
                                 <div id="existingTenantsWrapper">

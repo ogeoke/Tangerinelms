@@ -34,6 +34,7 @@ class FormExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Form_getLineTimeSelectorField', [\Form::class, 'getLineTimeSelectorField'], ['is_safe' => ['html']]),
             new TwigFunction('Form_getInputTextfield', [\Form::class, 'getInputTextfield'], ['is_safe' => ['html']]),
             new TwigFunction('Form_getSearchInputTextfield', [\Form::class, 'getSearchInputTextfield'], ['is_safe' => ['html']]),
+            new TwigFunction('Form_getSearchBox', [\Form::class, 'getSearchBox'], ['is_safe' => ['html']]),
             new TwigFunction('Form_getLineTextfield', [\Form::class, 'getLineTextfield'], ['is_safe' => ['html']]),
             new TwigFunction('Form_getTextfield', [\Form::class, 'getTextfield'], ['is_safe' => ['html']]),
             new TwigFunction('Form_loadDatefieldScript', [\Form::class, 'loadDatefieldScript'], ['is_safe' => ['html']]),

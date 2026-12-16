@@ -371,6 +371,8 @@ class SubscriptionAlmsController extends AlmsController
       'date_complete' => Lang::t('_DATE_COMPLETE', 'certificate'),
       'level' => Lang::t('_LEVEL', 'standard'),
       'language' => Lang::t('_LANGUAGE', 'standard'),
+      'employee_id' => 'Employee ID',
+      'job_role' => 'Job Role',
     ];
     $f_list = $f_list + $fields;
     $f_selected = $this->json->decode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.directory.custom_columns'));
@@ -3525,7 +3527,7 @@ class SubscriptionAlmsController extends AlmsController
           $query = 'SELECT date_complete FROM %lms_courseuser '
             . ' WHERE idCourse=' . (int)$id_course . ' AND idUser=' . (int)$id_user . ' AND edition_id=' . (int)$id_edition;
           list($date_begin) = sql_fetch_row(sql_query($query));
-          $query = 'UPDATE %lms_courseuser SET date_complete = "' . $_new_date . '" '
+          $query = "UPDATE %lms_courseuser SET date_complete = '" . sql_escape_string($_new_date) . "' "
             . " WHERE idCourse=" . (int)$id_course . " AND idUser=" . (int)$id_user . " AND edition_id=" . (int)$id_edition;
           $res = sql_query($query);
           $this->auditInlineDateChange($res, 0, $id_course, $id_user, 'Completion Date', 'enrollment.completion_date_changed', 'date_complete', 'Completion Date', $old_value, $_new_date);
@@ -4106,13 +4108,12 @@ class SubscriptionAlmsController extends AlmsController
       _CUS_SUSPEND => $lang->def('_SUSPENDED'),
     ];
 
-    $page_title = [
-      'E-learning',
-      'index.php?r=' . $this->link_course . '/show' => Lang::t('_COURSES', 'course'),
-      Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name'],
-    ];
     $GLOBALS['page']->add(
-      getContentHeader($page_title)
+      getContentHeader(Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name'], [
+        ['label' => 'E-learning'],
+        ['label' => Lang::t('_COURSES', 'course'), 'url' => 'index.php?r=' . $this->link_course . '/show'],
+        ['label' => Lang::t('_USERWAITING', 'course') . ': ' . $course_info['name']],
+      ])
       . '<div class="std_block">'
       . Form::openForm('approve users', 'index.php?r=' . $this->link . '/approveusers')
       . Form::getHidden('id_course', 'id_course', $id_course)

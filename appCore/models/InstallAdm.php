@@ -24,7 +24,6 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  */
 
 use \Tangerine365\lib\Helpers\HelperTool;
-use Doctrine\DBAL\Driver\PDO\PDOException;
 
 class InstallAdm extends Model
 {
@@ -50,6 +49,13 @@ class InstallAdm extends Model
     public const CHECK_SMTP = '4';
     public const CHECK_FINAL = '5';
     public const CHECK_UPGRADE = '2';
+
+    /** Already part of the base schema: installMigrationsTable() records them as executed without running them */
+    private const BASE_MIGRATIONS = [
+        'Tangerine365\\Migrations\\Version20220815000001',
+        'Tangerine365\\Migrations\\Version20220815000002',
+        'Tangerine365\\Migrations\\Version20220815000003',
+    ];
 
     public const SMTP_REQUIRED = [
         'smtpHost', 'smtpPort', 'smtpUser', 'smtpPwd', 'smtpSecure', 'smtpAutoTls'
@@ -316,6 +322,9 @@ class InstallAdm extends Model
         $params['displayErrorsData'] = ini_get('display_errors') ? _ON : _OFF;
         $params['fileUploadsData'] = ini_get('file_uploads') ? _ON : _OFF;
         $params['upgradeReady'] = (bool)$params['checkRequirements'] && (bool)$params['upgradeTrigger'];
+        $params['pendingMigrations'] = $this->installFlag && $params['upgradeReady']
+            ? Tangerine365\lib\Database\Tangerine365Migrator::getInstance()->getPendingMigrations(self::BASE_MIGRATIONS)
+            : [];
 
         $dbType = (string)\Tangerine365\lib\Get::cfg('db_type');
         if ($dbType === 'mssql') {
@@ -1101,54 +1110,29 @@ class InstallAdm extends Model
                 case 2:
                     //lancio migrate
 
+                    $exception = null;
                     try {
                         $migrator = Tangerine365\lib\Database\Tangerine365Migrator::getInstance();
                         $responseMigration = $migrator->executeCommand('migrate', ['debug' => $params['debug']]);
-
-                    } catch (PDOException $e) {
-                        $messages[] = $e->getMessage();
-                        $success = false;
-                        $type = 'database';
-                        \Events::trigger('core.logger.systemlog', [
-                            'action' => 'MIGRATION',
-                            'details' => "Migration status: " . ($success ? 'Success' : 'Failure') . "<br>" .
-                                "Message: " . $messages . "<br>",
-                            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                            'exception' => isset($e) ? $e : null
-                        ]);
-                        return $this->setResponse($success, $messages, $type)->wrapResponse();
-                    } catch (Exception $ex) {
-                        $messages[] = $ex->getMessage();
-                        $success = false;
-                        $type = 'database';
-                        \Events::trigger('core.logger.systemlog', [
-                            'action' => 'MIGRATION',
-                            'details' => "Migration status: " . ($success ? 'Success' : 'Failure') . "<br>" .
-                                "Message: " . $messages . "<br>",
-                            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                            'exception' => isset($ex) ? $ex : null
-                        ]);
-                        return $this->setResponse($success, $messages, $type)->wrapResponse();
+                    } catch (\Throwable $e) {
+                        $exception = $e;
+                        $responseMigration = ['success' => false, 'message' => $e->getMessage()];
                     }
 
-
-                    if (!$responseMigration['success']) {
-                        $type = 'database';
-                        $this->setErrors($type);
-                        $messages[] = $responseMigration['message'];
-                    } else {
-                        $messages[] = _MIGRATION_COMPLETED;
-                    }
+                    $messages[] = $responseMigration['success'] ? _MIGRATION_COMPLETED : $responseMigration['message'];
                     \Events::trigger('core.logger.systemlog', [
                         'action' => 'MIGRATION',
                         'details' => "Migration status: " . ($responseMigration['success'] ? 'Success' : 'Failure') . "<br>" .
-                            "Message: " . ($responseMigration['success'] ? _MIGRATION_COMPLETED : $responseMigration['message']) . "<br>",
+                            "Message: " . $messages[0] . "<br>",
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                        'exception' => isset($e) ? $e : null
+                        'exception' => $exception
                     ]);
+
+                    // nothing below may run after a failed migration: it records the upgrade as done
+                    if (!$responseMigration['success']) {
+                        return $this->setResponse(false, $messages, 'database')->wrapResponse();
+                    }
 
                     $overWrittenLangs = $this->importLangs($this->getInstalledLanguages());
                     if (count($overWrittenLangs)) {
@@ -1774,13 +1758,7 @@ class InstallAdm extends Model
         $creationTable = sql_query($createQuery);
 
         if ($creationTable) {
-            $versions = [
-                'Tangerine365\\Migrations\\Version20220815000001',
-                'Tangerine365\\Migrations\\Version20220815000002',
-                'Tangerine365\\Migrations\\Version20220815000003'
-            ];
-
-            foreach ($versions as $version) {
+            foreach (self::BASE_MIGRATIONS as $version) {
                 $dateTime = (new DateTime())->format("Y-m-d H:i:s");
                 $executionTime = 1000;
 

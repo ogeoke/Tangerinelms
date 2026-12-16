@@ -178,13 +178,8 @@ class Tangerine365Migrator
         $exitcode = $command->run($input, $output);
 
 
-        if ($exitcode > 0) {
-            $response['success'] = false;
-            $response['message'] = $output->fetch();
-            //throw new Exception($output->fetch());
-        }
-
-        $response['message'] = $output->fetch();
+        $response['success'] = $exitcode === 0;
+        $response['message'] = $output->fetch(); // fetch() empties the buffer: call it once
         if ($test) {
             $response['message'] = $writeSqlFile;
         }
@@ -288,6 +283,32 @@ class Tangerine365Migrator
 
         return $output->fetch();
 
+    }
+
+    /**
+     * The migrations the next upgrade will run, in the order it runs them.
+     *
+     * @param string[] $except versions the upgrade records as executed without running them
+     *
+     * @return array<int, array{name: string, description: string}>
+     */
+    public function getPendingMigrations(array $except = []): array
+    {
+        $this->setup();
+
+        $pending = [];
+        foreach ($this->dependencyFactory->getMigrationStatusCalculator()->getNewMigrations()->getItems() as $item) {
+            $version = (string) $item->getVersion();
+            if (in_array($version, $except, true)) {
+                continue;
+            }
+            $pending[] = [
+                'name' => substr((string) strrchr($version, '\\'), 1),
+                'description' => trim($item->getMigration()->getDescription()),
+            ];
+        }
+
+        return $pending;
     }
 
     /**

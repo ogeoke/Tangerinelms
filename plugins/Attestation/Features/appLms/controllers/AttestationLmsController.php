@@ -41,7 +41,7 @@ class AttestationLmsController extends LmsController
         $id = (int) \Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $current = $id > 0 ? $this->attestation($idCourse, $id) : null;
         $this->form($current, $current ? $current + ['ask_completed' => (int) Attestation::asksCompleted($current)] : [
-            'type' => 'understanding', 'placement' => 'end', 'title' => '', 'statement' => '', 'response_type' => 'checkbox',
+            'type' => 'understanding', 'placement' => 'end', 'id_org' => null, 'title' => '', 'statement' => '', 'response_type' => 'checkbox',
             'accept_label' => 'Submit attestation', 'decline_label' => 'Decline', 'require_full_name' => 0, 'enabled' => 0,
             'mandatory' => 1, 'block_progress' => 0, 'block_completion' => 1, 'block_certificate' => 1, 'allow_resubmission' => 0,
             'notify_decline' => 1, 'valid_from' => null, 'valid_months' => 0, 'renew_on' => null, 'ask_completed' => 1,
@@ -66,8 +66,9 @@ class AttestationLmsController extends LmsController
             $data[$field] = Attestation::plain($_POST[$field] ?? '') ?: null;
         }
         $data['valid_months'] = $this->posted('valid_months');
+        $data['id_org'] = $this->posted('id_org') ?: null;
 
-        $errors = Attestation::validate($data);
+        $errors = Attestation::validate($data, Attestation::objects($idCourse));
         if ($current && (int) ($_POST['version'] ?? 0) !== (int) $current['version']) {
             $errors[] = 'Someone else published a new version while you were editing. Open the attestation again to change it.';
         }
@@ -106,7 +107,7 @@ class AttestationLmsController extends LmsController
         $this->page('answer', [
             'a' => $a + ['state' => 'pending', 'submission' => null, 'satisfied' => false],
             'person' => Attestation::person($this->userId()), 'course' => Attestation::course($idCourse),
-            'error' => '', 'typed' => '', 'blocking' => false, 'idCourse' => $idCourse, 'idItem' => 0, 'preview' => true,
+            'error' => '', 'typed' => '', 'blocking' => false, 'idCourse' => $idCourse, 'idItem' => 0, 'preview' => true, 'courseUrl' => '',
         ]);
     }
 
@@ -219,10 +220,11 @@ class AttestationLmsController extends LmsController
         // redirect after the post, so a reload cannot submit twice
         $next = Attestation::nextDue($mine);
         $answered = array_values(array_filter($mine, static fn ($a) => (int) $a['id'] === $id))[0] ?? null;
-        if ($decision === 'accepted' && $next === null && $answered && $answered['placement'] === 'start') {
+        // back to the learning object they were opening; if something else is needed first, they are asked on the way
+        if ($decision === 'accepted' && ($this->idItem() > 0 || ($next === null && $answered && $answered['placement'] === 'start'))) {
             Util::jump_to($this->courseUrl($idCourse));
         }
-        Util::jump_to('index.php?r=lms/attestation/show&id_course=' . $idCourse . '&res=' . $decision . ($this->idItem() ? '&id_item=' . $this->idItem() : ''));
+        Util::jump_to('index.php?r=lms/attestation/show&id_course=' . $idCourse . '&res=' . $decision . ($decision === 'declined' ? '&id=' . $id : '') . ($this->idItem() ? '&id_item=' . $this->idItem() : ''));
     }
 
     // ----------------------------------------------------------------- helpers
@@ -331,6 +333,7 @@ class AttestationLmsController extends LmsController
     private function form(?array $current, array $data, array $errors = []): void
     {
         $this->page('edit', [
+            'objects' => Attestation::objects((int) $this->session->get('idCourse')),
             'a' => $data, 'errors' => $errors, 'id' => $current ? (int) $current['id'] : 0, 'version' => $current ? (int) $current['version'] : 0,
             'answered' => $current && Attestation::hasSubmissions((int) $current['id'], (int) $current['version']),
         ]);
@@ -341,7 +344,8 @@ class AttestationLmsController extends LmsController
         if ($next !== null) {
             $this->page('answer', [
                 'a' => $next, 'person' => Attestation::person($this->userId()), 'course' => Attestation::course($idCourse), 'error' => $error,
-                'typed' => $typed, 'blocking' => Attestation::blocksProgress($next), 'idCourse' => $idCourse, 'idItem' => $this->idItem(), 'preview' => false,
+                'typed' => $typed, 'blocking' => Attestation::blocks($next), 'idCourse' => $idCourse, 'idItem' => $this->idItem(), 'preview' => false,
+                'courseUrl' => $this->courseUrl($idCourse),
             ]);
 
             return;

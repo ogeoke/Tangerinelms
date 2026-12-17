@@ -4,6 +4,7 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 use Plugin\Attestation\Attestation;
 
 /** @var array $a field values */
+/** @var array $objects the course's learning objects, id => title */
 /** @var int $id 0 for a new attestation */
 /** @var int $version */
 /** @var bool $answered learners answered the current version, so changed wording becomes a new one */
@@ -43,6 +44,10 @@ echo Form::openForm('attestation_form', 'index.php?r=lms/attestation/save', 'att
         <div class="att-grid">
             <?php $select('type', 'Type', Attestation::TYPES); $select('placement', 'Placement', Attestation::PLACEMENTS); ?>
         </div>
+        <div class="att-object-only"><?php
+            $a['id_org'] = (int) ($a['id_org'] ?? 0);
+            $select('id_org', 'Learning object or assessment', [0 => $objects ? 'Choose one' : 'This course has no learning objects yet'] + $objects,
+                'Before: asked when the learner opens it. After: asked once the learner has completed it, or passed it if it is an assessment.'); ?></div>
         <div class="att-field">
             <label for="att-statement">What the learner attests to</label>
             <?php echo loadHtmlEditor('attestation_form', 'att-statement', 'statement', (string) $a['statement'], '', false, true); ?>
@@ -71,7 +76,7 @@ echo Form::openForm('attestation_form', 'index.php?r=lms/attestation/save', 'att
         <?php $check('mandatory', 'This attestation is mandatory'); ?>
         <fieldset class="att-holds">
             <legend>Until it is accepted, hold:</legend>
-            <?php $check('block_progress', 'Access to the course', '', 'att-start-only'); ?>
+            <?php $check('block_progress', '<span class="att-progress">Access to the course</span>', '', 'att-progress-only'); ?>
             <?php $check('block_completion', 'Course completion', 'The course is completed as soon as the learner accepts.'); ?>
             <?php $check('block_certificate', 'The certificate', 'Certificates already issued stay valid.'); ?>
         </fieldset>
@@ -103,7 +108,9 @@ echo Form::openForm('attestation_form', 'index.php?r=lms/attestation/save', 'att
     const sync = () => {
         form.querySelector('.att-holds').hidden = !form.mandatory.checked;
         form.querySelector('.att-completed-only').hidden = !form.enabled.checked || !form.ask_completed.checked;
-        form.querySelector('.att-start-only').hidden = form.placement.value !== 'start';
+        form.querySelector('.att-progress-only').hidden = form.placement.value === 'end';
+        form.querySelector('.att-progress').textContent = {before_lo: 'Access to that learning object', after_lo: 'Access to the learning objects that come after it'}[form.placement.value] || 'Access to the course';
+        form.querySelector('.att-object-only').hidden = !form.placement.value.endsWith('_lo');
     };
     form.addEventListener('change', sync);
     sync();

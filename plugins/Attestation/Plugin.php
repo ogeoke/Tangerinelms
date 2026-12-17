@@ -41,6 +41,14 @@ class Plugin extends \Tangerine365Plugin
         if (is_array($tables) && empty($tables['ok'])) {
             return false;
         }
+        // added in 1.1.0, for attestations before or after a learning object
+        foreach (['attestation' => ['id_org' => 'INT'], 'attestation_submission' => ['id_org' => 'INT', 'lo_title' => (isMssql() ? 'N' : '') . 'VARCHAR(255)']] as $table => $columns) {
+            foreach ($columns as $column => $type) {
+                if (!sql_column_exists($table, $column) && !sql_query("ALTER TABLE $table ADD $column $type NULL")) {
+                    return false;
+                }
+            }
+        }
         parent::addRequest('lms', 'attestation', 'AttestationLmsController', 'AttestationLms');
 
         // Course menus used for new courses. Existing courses get the item when a teacher next opens them

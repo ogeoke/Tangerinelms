@@ -22,9 +22,11 @@ class ReportPdf
     const MAX_HTML_BYTES = 3145728;
 
     /**
+     * @param bool $summary tiles and charts worked out from the table, above it
+     *
      * @return string|false PDF content, false when the report is too large to print
      */
-    public static function fromHtml($html, $title = 'Report')
+    public static function fromHtml($html, $title = 'Report', $summary = true)
     {
         $html = (string) $html;
         if (strlen($html) > self::MAX_HTML_BYTES) {
@@ -32,7 +34,7 @@ class ReportPdf
         }
 
         require_once _lms_ . '/admin/modules/report/report_insights.php';
-        $insights = ReportInsights::fromHtml($html);
+        $insights = $summary ? ReportInsights::fromHtml($html) : null;
 
         // TCPDF understands a subset of HTML: keep the tables, drop page head, styles, scripts and images
         $html = preg_replace(['#<head\b.*?</head>#is', '#<style\b.*?</style>#is', '#<script\b.*?</script>#is', '#<img\b[^>]*>#i'], '', $html);

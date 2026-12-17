@@ -257,3 +257,13 @@ if ($session->has('idCourse') && !isset($GLOBALS['course_descriptor'])) {
     require_once _lms_ . '/lib/lib.course.php';
     $GLOBALS['course_descriptor'] = new Tangerine365Course($session->get('idCourse'));
 }
+
+// the request is final here (redirects and special operations are done) and nothing of the page has run yet:
+// plugins may send the user elsewhere first, e.g. to a declaration required before the course opens
+Events::trigger('lms.page.starting', [
+    'id_course' => (int) $session->get('idCourse'),
+    'id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
+    'route' => (string) $GLOBALS['req'],
+    'modname' => (string) $GLOBALS['modname'],
+    'op' => (string) $GLOBALS['op'],
+]);

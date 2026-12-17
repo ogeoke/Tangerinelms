@@ -416,6 +416,15 @@ class Certificate
         if ($this->heldByEcms($id_cert, $id_course, $id_user)) {
             return false;
         }
+        // plugins may hold a certificate back; one already issued stays with the learner
+        if (empty(Events::trigger('lms.certificate_user.checking', [
+            'id_certificate' => (int) $id_cert,
+            'id_course' => (int) $id_course,
+            'id_user' => (int) $id_user,
+            'available' => true,
+        ])['available']) && !$this->isReleased((int) $id_cert, (int) $id_course, (int) $id_user)) {
+            return false;
+        }
 
         $sql = 'SELECT minutes_required FROM learning_certificate_course WHERE id_course = ' . $id_course . ' AND id_certificate = ' . $id_cert;
         $re = sql_query($sql);

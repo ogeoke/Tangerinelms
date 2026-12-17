@@ -185,6 +185,19 @@ class ModuleManager
         return false;
     }
 
+    /** Adds the module to one course's menu area (e.g. 'Teacher Area'); false when the course has no such area. */
+    public function addModuleToCourseMenu($courseId, $parentModuleName)
+    {
+        $idModule = $this->getModuleId();
+        $row = sql_fetch_row(sql_query("SELECT idMain FROM learning_menucourse_main WHERE idCourse = " . (int) $courseId
+            . " AND name = '" . sql_escape_string($parentModuleName) . "' ORDER BY idMain LIMIT 1"));
+        if ($idModule <= 0 || !$row) {
+            return false;
+        }
+
+        return $this->addModuleToCourse((int) $courseId, (int) $row[0], $idModule, $this->loadModuleInfo($idModule, 'createModule'));
+    }
+
     private function addModuleToCourse($courseId, $mainMenuId, $moduleId, $moduleInfo)
     {
         $allTokens = $moduleInfo['module_obj']->getAllToken($moduleInfo['module_op']);

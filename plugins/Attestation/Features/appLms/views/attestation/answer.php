@@ -8,10 +8,12 @@ use Plugin\Attestation\Attestation;
 /** @var array $course */
 /** @var string $error */
 /** @var string $typed name already typed, after an error */
-/** @var bool $blocking the course stays closed until it is accepted */
+/** @var bool $blocking the course, or part of it, stays closed until it is accepted */
+/** @var string $courseUrl */
 /** @var int $idCourse */
 /** @var int $idItem */
 /** @var bool $preview */
+$object = Attestation::forObject($a) ? Attestation::plain($a['lo_title'] ?? '') : '';
 echo getContentHeader($h($a['title']), [], $course['name']);
 if ($preview) {
     echo '<div class="alert alert-info" role="note">This is a preview. Nothing is recorded. <a class="alert-link" href="index.php?r=lms/attestation/manage">Back to attestations</a></div>';
@@ -26,9 +28,10 @@ if ($error !== '') {
 } elseif ($a['state'] === 'expired') {
     echo '<div class="alert alert-warning" role="status">Your earlier attestation has expired. Please read the statement and respond again.</div>';
 } elseif ($blocking) {
-    echo '<div class="alert alert-info" role="status">Please respond to this statement to open the course.</div>';
+    echo '<div class="alert alert-info" role="status">Please respond to this statement to '
+        . (['before_lo' => 'open ' . $h($object), 'after_lo' => 'go on after ' . $h($object)][$a['placement']] ?? 'open the course') . '.</div>';
 }
-$details = array_filter(['Learner' => $person['full_name'], 'Employee ID' => $person['employee_id'], 'Course' => $course['name'], 'Date' => date('Y-m-d')]);
+$details = array_filter(['Learner' => $person['full_name'], 'Employee ID' => $person['employee_id'], 'Course' => $course['name'], 'Learning object' => $object, 'Date' => date('Y-m-d')]);
 ?>
 <form class="og-panel att-panel att-answer" method="post" action="index.php?r=lms/attestation/submit">
     <div class="att-statement"><?php echo $a['statement']; // purified when it was saved ?></div>
@@ -52,7 +55,7 @@ $details = array_filter(['Learner' => $person['full_name'], 'Employee ID' => $pe
         <?php endif; ?>
         <?php if ($a['response_type'] === 'checkbox'): ?>
             <label class="att-check"><input type="checkbox" name="confirm" value="1" required><span><?php
-                echo $a['placement'] === 'start' ? 'I have read and understood the declaration.' : 'I hereby attest to the above declaration.'; ?></span></label>
+                echo in_array($a['placement'], ['start', 'before_lo'], true) ? 'I have read and understood the declaration.' : 'I hereby attest to the above declaration.'; ?></span></label>
         <?php endif; ?>
         <div class="att-buttons">
             <button class="btn btn-primary" type="submit" name="accept" value="1"><?php echo $h($a['accept_label']); ?></button>
@@ -62,5 +65,9 @@ $details = array_filter(['Learner' => $person['full_name'], 'Employee ID' => $pe
     <small class="text-muted">Version <?php echo Attestation::versionLabel($a['version']); ?></small>
 </form>
 <?php if (!$preview): ?>
-    <p><a href="index.php?r=lms/mycourses/show">Back to My Courses</a></p>
+    <p>
+        <?php if (!$blocking): ?><a href="<?php echo $h($courseUrl); ?>">Continue without responding</a> · <?php
+        elseif (Attestation::forObject($a)): ?><a href="index.php?modname=course&amp;op=aula&amp;idCourse=<?php echo $idCourse; ?>">Back to the course</a> · <?php endif; ?>
+        <a href="index.php?r=lms/mycourses/show">Back to My Courses</a>
+    </p>
 <?php endif; ?>

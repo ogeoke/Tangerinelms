@@ -4,6 +4,7 @@
  * Attestation hooks. Core fires these events and never names the plugin.
  *
  *   lms.page.starting              course pages: required declarations first, reminder banner, Teacher Area item;
+ *                                  learning objects: the ones that come before or were left open by an earlier one;
  *                                  landing pages: attestations still open in courses the learner finished
  *   lms.course_user.updating       course completion: held while a mandatory attestation is open
  *   lms.course_user.deleted        unenrolled: a held completion is forgotten
@@ -40,7 +41,20 @@ Events::listen('lms.page.starting', static function ($event): void {
 
     $due = null;
     $answered = false;
-    foreach (Attestation::requestedCourses($sessionCourse) as $idCourse) {
+    $firstTime = static function (array $a) use ($session): bool {
+        $shown = (array) $session->get('attestation_shown', []);
+        $key = $a['id'] . ':' . $a['version'];
+        if (in_array($key, $shown, true)) {
+            return false;
+        }
+        $session->set('attestation_shown', array_merge($shown, [$key]));
+        $session->save();
+
+        return true;
+    };
+    // the course the user is in and the ones the requested objects belong to: neither can be used to get round the other
+    $objects = Attestation::requestedObjects((string) $event['modname']);
+    foreach (array_unique(array_filter(array_merge([$sessionCourse], array_values($objects)))) as $idCourse) {
         if (!Attestation::isCoursePage($idCourse, (string) $event['route'], (string) $event['modname'])) {
             continue;
         }
@@ -53,7 +67,21 @@ Events::listen('lms.page.starting', static function ($event): void {
             $idItem = (int) ($_GET['id_item'] ?? 0);
             Util::jump_to('index.php?r=lms/attestation/show&id_course=' . $idCourse . ($idItem > 0 ? '&id_item=' . $idItem : '')); // ends the request
         }
+        foreach (array_keys($objects, $idCourse, true) as $idItem) {
+            $before = Attestation::beforeObject($mine, $idItem);
+            if ($before === null && $event['op'] === 'custom_playitem' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+                // not blocking: shown once per visit, on the way in and never inside the player
+                $before = Attestation::beforeObject($mine, $idItem, true);
+                $before = $before !== null && $firstTime($before) ? $before : null;
+            }
+            if ($before !== null) {
+                Util::jump_to('index.php?r=lms/attestation/show&id_course=' . $idCourse . '&id=' . (int) $before['id'] . '&id_item=' . $idItem);
+            }
+        }
         if ($idCourse === $sessionCourse) {
+            if ($event['route'] === 'lms/lo/show') {
+                Attestation::release($idCourse, $idUser); // what held the completion may be gone, e.g. its learning object was removed
+            }
             $due = $next;
             $answered = $mine !== [];
         }
@@ -72,11 +100,7 @@ Events::listen('lms.page.starting', static function ($event): void {
 
         return;
     }
-    $shown = (array) $session->get('attestation_shown', []);
-    $key = $due['id'] . ':' . $due['version'];
-    if (!in_array($key, $shown, true)) {
-        $session->set('attestation_shown', array_merge($shown, [$key]));
-        $session->save();
+    if ($firstTime($due)) {
         Util::jump_to($url);
     }
     $GLOBALS['page']->add('<div class="alert alert-warning" role="status">Your attestation is needed for this course: <strong>'

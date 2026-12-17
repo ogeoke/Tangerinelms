@@ -28,7 +28,8 @@ class Attestation
         'confidentiality' => 'Confidentiality agreement',
         'custom' => 'Custom attestation',
     ];
-    public const PLACEMENTS = ['start' => 'Beginning of course', 'end' => 'End of course'];
+    public const PLACEMENTS = ['start' => 'Beginning of course', 'end' => 'End of course',
+        'before_lo' => 'Before a learning object or assessment', 'after_lo' => 'After a learning object or assessment'];
     public const RESPONSES = ['checkbox' => 'Tick a checkbox, then accept', 'decision' => 'Accept or decline buttons'];
 
     /** state => [label, badge] */
@@ -45,7 +46,7 @@ class Attestation
 
     /** Wording: a change to any of these is a new version once someone has answered the current one. */
     private const CONTENT = ['title', 'statement', 'response_type', 'accept_label', 'decline_label', 'require_full_name'];
-    private const SETTINGS = ['type', 'placement', 'enabled', 'mandatory', 'block_progress', 'block_completion', 'block_certificate',
+    private const SETTINGS = ['type', 'placement', 'id_org', 'enabled', 'mandatory', 'block_progress', 'block_completion', 'block_certificate',
         'allow_resubmission', 'notify_decline', 'valid_from', 'valid_months', 'renew_on'];
 
     private const STUDENT = 3;
@@ -104,8 +105,10 @@ class Attestation
 
     // ------------------------------------------------------------ attestations
 
-    private const SELECT = 'SELECT a.*, v.title, v.statement, v.response_type, v.accept_label, v.decline_label, v.require_full_name, v.content_hash
-        FROM attestation a JOIN attestation_version v ON v.id_attestation = a.id AND v.version = a.version';
+    private const SELECT = 'SELECT a.*, v.title, v.statement, v.response_type, v.accept_label, v.decline_label, v.require_full_name, v.content_hash,
+        o.title AS lo_title, o.path AS lo_path
+        FROM attestation a JOIN attestation_version v ON v.id_attestation = a.id AND v.version = a.version
+        LEFT JOIN %lms_organization o ON o.idOrg = a.id_org AND o.idCourse = a.id_course';
 
     /** The course's attestations with their current wording, beginning of course first. */
     public static function forCourse(int $idCourse, bool $applicableOnly = false): array
@@ -118,6 +121,31 @@ class Attestation
     public static function find(int $id, int $idCourse): ?array
     {
         return self::rows(self::SELECT . " WHERE a.id = $id AND a.id_course = $idCourse")[0] ?? null;
+    }
+
+    /** Whether it belongs to one learning object rather than to the whole course. */
+    public static function forObject(array $attestation): bool
+    {
+        return in_array($attestation['placement'], ['before_lo', 'after_lo'], true);
+    }
+
+    /** The course's learning objects in course order, id => title; folders are left out. */
+    public static function objects(int $idCourse): array
+    {
+        $objects = [];
+        foreach (self::rows("SELECT idOrg, title, objectType FROM %lms_organization WHERE idCourse = $idCourse AND objectType <> '' ORDER BY path") as $row) {
+            $objects[(int) $row['idOrg']] = self::plain($row['title']) . ($row['objectType'] === 'test' ? ' (assessment)' : '');
+        }
+
+        return $objects;
+    }
+
+    /** "End of course", "After Final test" */
+    public static function placementLabel(array $attestation): string
+    {
+        return self::forObject($attestation)
+            ? ($attestation['placement'] === 'before_lo' ? 'Before ' : 'After ') . (self::plain($attestation['lo_title'] ?? '') ?: 'an object removed from the course')
+            : (self::PLACEMENTS[$attestation['placement']] ?? '');
     }
 
     public static function applies(array $attestation, ?string $today = null): bool
@@ -155,8 +183,12 @@ class Attestation
         return trim((new \HTMLPurifier($config))->purify($html));
     }
 
-    /** @return string[] messages; empty when $data can be saved */
-    public static function validate(array $data): array
+    /**
+     * @param array $objects the course's learning objects, see objects()
+     *
+     * @return string[] messages; empty when $data can be saved
+     */
+    public static function validate(array $data, array $objects = []): array
     {
         $errors = [];
         if ($data['title'] === '' || mb_strlen($data['title']) > 255) {
@@ -172,6 +204,9 @@ class Attestation
         }
         if (!isset(self::TYPES[$data['type']]) || !isset(self::PLACEMENTS[$data['placement']]) || !isset(self::RESPONSES[$data['response_type']])) {
             $errors[] = 'Choose a type, a placement and a response type from the lists.';
+        }
+        if (self::forObject($data) && !isset($objects[$data['id_org']])) {
+            $errors[] = 'Choose the learning object or assessment this attestation belongs to.';
         }
         foreach (['valid_from' => 'effective date', 'renew_on' => 'renewal date'] as $field => $name) {
             $date = $data[$field] === null ? false : \DateTime::createFromFormat('!Y-m-d', $data[$field]);
@@ -198,8 +233,11 @@ class Attestation
         if (!$settings['mandatory']) {
             $settings['block_progress'] = $settings['block_completion'] = $settings['block_certificate'] = 0;
         }
-        if ($settings['placement'] !== 'start') {
+        if ($settings['placement'] === 'end') {
             $settings['block_progress'] = 0; // nothing is left to block at the end
+        }
+        if (!self::forObject($settings)) {
+            $settings['id_org'] = null;
         }
         $content = array_intersect_key($data, array_flip(self::CONTENT));
         $content['content_hash'] = self::contentHash($content);
@@ -341,8 +379,8 @@ class Attestation
     }
 
     /**
-     * The attestations that apply to a learner, each with 'state', 'submission' and 'due' (it can be answered now).
-     * Empty for teachers, tutors, observers and people not enrolled.
+     * The attestations that apply to a learner, each with 'state', 'submission' and 'due' (time to ask for it on the
+     * course's pages). One that belongs to a learning object the learner cannot open is left out. Empty for teachers, tutors, observers and people not enrolled.
      */
     public static function forLearner(int $idCourse, int $idUser): array
     {
@@ -350,6 +388,17 @@ class Attestation
         $enrolment = $attestations ? self::enrolment($idCourse, $idUser) : null;
         if (!$enrolment || (int) $enrolment['level'] !== self::STUDENT) {
             return [];
+        }
+        $done = [];
+        if ($objects = array_map('intval', array_column(array_filter($attestations, [self::class, 'forObject']), 'id_org'))) {
+            require_once _lms_ . '/lib/lib.coursecompletion.php';
+            $open = \CourseCompletion::getRequiredObjects($idCourse, $idUser);
+            $attestations = array_values(array_filter($attestations, static fn ($a) => !self::forObject($a) || in_array((int) $a['id_org'], $open, true)));
+            $done = array_map('intval', array_column(self::rows("SELECT DISTINCT idReference FROM %lms_commontrack WHERE idUser = $idUser AND idReference IN ("
+                . implode(',', $objects) . ') AND status IN (' . \CourseCompletion::DONE_STATUSES . ')'), 'idReference'));
+            if (!$attestations) {
+                return [];
+            }
         }
         $ids = implode(',', array_map(static fn ($a) => (int) $a['id'], $attestations));
         $latest = [];
@@ -364,10 +413,13 @@ class Attestation
             $a['state'] = self::state($a, $enrolment, $a['submission'], in_array((int) $a['id'], $exempted, true));
             $a['satisfied'] = in_array($a['state'], self::SATISFIED, true);
             $a['course_status'] = (int) $enrolment['status'];
-            if ($a['placement'] === 'end' && !$a['satisfied'] && $ended === null) {
+            if ($a['placement'] !== 'start' && !$a['satisfied'] && $ended === null) {
                 $ended = (int) $enrolment['status'] === _CUS_END || self::hold($idCourse, $idUser) !== null || self::activitiesDone($idCourse, $idUser);
             }
-            $a['due'] = $a['placement'] === 'start' || (bool) $ended;
+            // one of a learning object is also asked for at the end, or a learner who skips the object would never be
+            // told what holds their completion
+            $a['lo_done'] = self::forObject($a) && in_array((int) $a['id_org'], $done, true);
+            $a['due'] = $a['placement'] === 'start' || $a['lo_done'] || (bool) $ended;
         }
 
         return $attestations;
@@ -377,7 +429,8 @@ class Attestation
     public static function nextDue(array $learnerAttestations): ?array
     {
         $open = array_filter($learnerAttestations, static fn ($a) => $a['due'] && !$a['satisfied']);
-        usort($open, static fn ($x, $y) => [(int) $y['block_progress'], (int) $y['mandatory']] <=> [(int) $x['block_progress'], (int) $x['mandatory']]);
+        $rank = static fn ($a) => [(int) self::blocksProgress($a), (int) $a['block_progress'], (int) $a['mandatory']];
+        usort($open, static fn ($x, $y) => $rank($y) <=> $rank($x));
 
         return $open[0] ?? null;
     }
@@ -394,7 +447,7 @@ class Attestation
         foreach (self::rows('SELECT DISTINCT a.id_course, c.name FROM attestation a JOIN %lms_courseuser cu ON cu.idCourse = a.id_course JOIN %lms_course c ON c.idCourse = a.id_course'
             . " WHERE a.enabled = 1 AND cu.idUser = $idUser AND cu.waiting = 0 AND cu.level = " . self::STUDENT) as $row) {
             foreach (self::forLearner((int) $row['id_course'], $idUser) as $a) {
-                if ($a['due'] && !$a['satisfied'] && $a['state'] !== 'declined' && ($a['course_status'] === _CUS_END || $a['placement'] === 'end')) {
+                if ($a['due'] && !$a['satisfied'] && $a['state'] !== 'declined' && ($a['course_status'] === _CUS_END || $a['placement'] !== 'start')) {
                     $prompts[] = $a + ['course_name' => self::plain($row['name'])];
                 }
             }
@@ -403,10 +456,42 @@ class Attestation
         return $prompts;
     }
 
-    /** Whether this learner must answer before opening the course. A learner who already completed it may always come back. */
-    public static function blocksProgress(array $a): bool
+    /** Whether it keeps something closed for this learner. A learner who already completed the course may always come back. */
+    public static function blocks(array $a): bool
     {
         return !empty($a['mandatory']) && !empty($a['block_progress']) && !$a['satisfied'] && $a['course_status'] !== _CUS_END;
+    }
+
+    /** Whether this learner must answer before opening the course. */
+    public static function blocksProgress(array $a): bool
+    {
+        return $a['placement'] === 'start' && self::blocks($a);
+    }
+
+    /**
+     * The attestation to show instead of a learning object: one that must be accepted before it, or one left open by
+     * an object that comes earlier in the course. $optional: the first one of this object that does not block it.
+     */
+    public static function beforeObject(array $learnerAttestations, int $idOrg, bool $optional = false): ?array
+    {
+        $path = null;
+        foreach ($learnerAttestations as $a) {
+            if (!self::forObject($a) || $a['satisfied'] || self::blocks($a) === $optional) {
+                continue;
+            }
+            if ($a['placement'] === 'before_lo') {
+                if ((int) $a['id_org'] === $idOrg) {
+                    return $a;
+                }
+            } elseif (!$optional && $a['lo_done']) {
+                $path = $path ?? (string) (self::rows("SELECT path FROM %lms_organization WHERE idOrg = $idOrg")[0]['path'] ?? '');
+                if (strcmp($path, (string) $a['lo_path']) > 0) {
+                    return $a;
+                }
+            }
+        }
+
+        return null;
     }
 
     public static function blocksCompletion(int $idCourse, int $idUser): bool
@@ -524,7 +609,7 @@ class Attestation
     /** Whether the learner may answer: it is open, or it is accepted and may be submitted again. */
     public static function canAnswer(array $a): bool
     {
-        return $a['due'] && (in_array($a['state'], ['pending', 'declined', 'expired', 'renew'], true)
+        return ($a['due'] || $a['placement'] === 'before_lo') && (in_array($a['state'], ['pending', 'declined', 'expired', 'renew'], true)
             || ($a['state'] === 'accepted' && !empty($a['allow_resubmission'])));
     }
 
@@ -578,7 +663,7 @@ class Attestation
             'statement' => $a['statement'],
             'response_label' => $decision === 'accepted' ? $a['accept_label'] : $a['decline_label'],
             'content_hash' => $a['content_hash'],
-        ]);
+        ] + (self::forObject($a) ? ['id_org' => (int) $a['id_org'], 'lo_title' => mb_substr(self::plain($a['lo_title']), 0, 255)] : []));
         if (!$saved) {
             return 'Your answer could not be saved. Please try again.';
         }
@@ -722,17 +807,33 @@ class Attestation
         $exemptions = array_column(self::rows("SELECT id_user, reason FROM attestation_exemption WHERE id_attestation = $id AND revoked_at IS NULL"), 'reason', 'id_user');
         $held = array_map('intval', array_column(self::rows("SELECT id_user FROM attestation_hold WHERE id_course = $idCourse"), 'id_user'));
 
+        // an object hidden, removed or limited to some users or groups: the others have nothing to attest
+        $mayOpen = null;
+        if (self::forObject($attestation)) {
+            require_once _lms_ . '/lib/lib.coursecompletion.php';
+            $idOrg = (int) $attestation['id_org'];
+            $mayOpen = static fn (int $idUser) => in_array($idOrg, \CourseCompletion::getRequiredObjects($idCourse, $idUser), true);
+            if (!self::rows("SELECT idOrgAccess FROM %lms_organization_access WHERE idOrgAccess = $idOrg")) {
+                $everyone = $mayOpen(0);
+                $mayOpen = static fn () => $everyone;
+            }
+        }
+
         $learners = [];
         foreach (self::rows('SELECT u.idst, u.userid, u.firstname, u.lastname, cu.status, cu.date_complete FROM %lms_courseuser cu JOIN %adm_user u ON u.idst = cu.idUser'
             . " WHERE cu.idCourse = $idCourse AND cu.level = " . self::STUDENT . ' ORDER BY u.lastname, u.firstname, u.userid') as $row) {
             $idUser = (int) $row['idst'];
             $username = ltrim(self::plain($row['userid']), '/');
             $submission = $latest[$idUser] ?? null;
+            $state = self::state($attestation, $row, $submission, isset($exemptions[$idUser]));
+            if ($mayOpen && $state === 'pending' && !$mayOpen($idUser)) {
+                $state = 'not_required';
+            }
             $learners[] = [
                 'id_user' => $idUser,
                 'name' => self::plain($row['firstname'] . ' ' . $row['lastname']) ?: $username,
                 'username' => $username,
-                'state' => self::state($attestation, $row, $submission, isset($exemptions[$idUser])),
+                'state' => $state,
                 'submission' => $submission,
                 'reason' => $exemptions[$idUser] ?? '',
                 'held' => in_array($idUser, $held, true),
@@ -753,7 +854,7 @@ class Attestation
         foreach (array_count_values(array_column($learners, 'state')) as $state => $number) {
             $totals[] = self::STATES[$state][0] . ': ' . $number;
         }
-        $html = '<table><caption>' . $h($attestation['title'] . ' | ' . trim($course['code'] . ' ' . $course['name']) . ' | Version ' . self::versionLabel($attestation['version'])
+        $html = '<table><caption>' . $h($attestation['title'] . ' | ' . trim($course['code'] . ' ' . $course['name']) . ' | ' . self::placementLabel($attestation) . ' | Version ' . self::versionLabel($attestation['version'])
             . ' | Exported ' . self::now() . ' | ' . implode(', ', $totals)) . '</caption><thead><tr>';
         foreach (['Learner', 'Username', 'Status', 'Completion on hold', 'Last answer', 'Answered', 'Version answered', 'Exemption reason'] as $title) {
             $html .= "<th>$title</th>";
@@ -777,7 +878,7 @@ class Attestation
     {
         return array_filter([
             'Learner' => $s['full_name'], 'Username' => $s['username'], 'Employee ID' => $s['employee_id'], 'Job role' => $s['job_role'],
-            'Course' => trim($s['course_code'] . ' ' . $s['course_name']), 'Answered' => $s['submitted_at'], 'Button pressed' => $s['response_label'],
+            'Course' => trim($s['course_code'] . ' ' . $s['course_name']), 'Learning object' => $s['lo_title'] ?? '', 'Answered' => $s['submitted_at'], 'Button pressed' => $s['response_label'],
             'Name typed' => $s['typed_name'], 'IP address' => $s['ip_address'],
         ]);
     }
@@ -827,26 +928,27 @@ class Attestation
     // -------------------------------------------------------------- page access
 
     /**
-     * The courses a request opens: the one the user is in, and the one an item or player parameter names. Both are
-     * checked, so neither can be used to get round the other.
+     * The learning objects a request opens, by item or by player parameter (the glossary calls it idParams).
      *
-     * @return int[]
+     * @return int[] id of the object => id of its course
      */
-    public static function requestedCourses(int $sessionCourse): array
+    public static function requestedObjects(string $modname): array
     {
         $items = [(int) ($_REQUEST['id_item'] ?? 0)];
-        $idParam = (int) ($_REQUEST['id_param'] ?? 0);
-        if ($idParam > 0) {
-            $items[] = (int) (self::rows("SELECT param_value FROM %lms_lo_param WHERE idParam = $idParam AND param_name = 'idReference'")[0]['param_value'] ?? 0);
+        if ($modname === 'scorm') {
+            $items[] = (int) ($_REQUEST['idReference'] ?? 0);
+        } elseif ($modname === 'pdf') {
+            $items[] = (int) ($_REQUEST['id_ref'] ?? 0);
         }
-        $courses = [$sessionCourse];
-        if ($items = array_filter($items)) {
-            foreach (self::rows('SELECT idCourse AS id FROM %lms_organization WHERE idOrg IN (' . implode(',', $items) . ')') as $row) {
-                $courses[] = (int) $row['id'];
+        foreach (['id_param', 'idParams'] as $name) {
+            $idParam = (int) ($_REQUEST[$name] ?? 0);
+            if ($idParam > 0) {
+                $items[] = (int) (self::rows("SELECT param_value FROM %lms_lo_param WHERE idParam = $idParam AND param_name = 'idReference'")[0]['param_value'] ?? 0);
             }
         }
+        $items = array_filter($items, static fn ($id) => $id > 0);
 
-        return array_values(array_unique(array_filter($courses)));
+        return $items ? array_map('intval', array_column(self::rows('SELECT idOrg, idCourse FROM %lms_organization WHERE idOrg IN (' . implode(',', $items) . ')'), 'idCourse', 'idOrg')) : [];
     }
 
     /** Whether the request opens a page of a course: one of its menu items, its materials or a content player. */

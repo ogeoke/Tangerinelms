@@ -58,7 +58,7 @@ $u2 = 990000003;
 $cleanup = static function () use ($c, $u, $u2): void {
     $ids = implode(',', array_map('intval', array_column(A::rows("SELECT id FROM attestation WHERE id_course = $c"), 'id'))) ?: '0';
     foreach (["attestation_exemption WHERE id_attestation IN ($ids)", "attestation_version WHERE id_attestation IN ($ids)", "attestation_submission WHERE id_course = $c",
-        "attestation_hold WHERE id_course = $c", "attestation WHERE id_course = $c", "%lms_courseuser WHERE idCourse = $c", "%lms_course WHERE idCourse = $c",
+        "%lms_commontrack WHERE idUser IN ($u, $u2)", "%lms_organization WHERE idCourse = $c", "attestation_hold WHERE id_course = $c", "attestation WHERE id_course = $c", "%lms_courseuser WHERE idCourse = $c", "%lms_course WHERE idCourse = $c",
         "%lms_statuschangelog WHERE idCourse = $c", "%adm_user WHERE idst IN ($u, $u2)"] as $what) {
         sql_query("DELETE FROM $what");
     }
@@ -148,11 +148,72 @@ ok(!$prompted(), 'no longer asked after the option is cleared');
 A::save($c, A::find($idLate, $c), ['ask_completed' => 1] + $late, false, $u2);
 sql_query("UPDATE %adm_user SET email = 'att-check@example.test', valid = 1 WHERE idst = $u");
 sql_query("UPDATE %adm_user SET valid = 1 WHERE idst = $u2");
-ok(A::emailCompleted(A::find($idLate, $c)) === [1, 1], 'completed learners are emailed; one without an address is counted as not sent');
+// only through a local test mailbox: never hand a test message to a real mail server
+$mailbox = in_array((new Tangerine365\lib\Mailer\Handlers\SmtpHandler(null))->getHost(), ['mailpit', 'tangerine-mailpit', 'localhost', '127.0.0.1'], true);
+if ($mailbox) {
+    ok(A::emailCompleted(A::find($idLate, $c)) === [1, 1], 'completed learners are emailed; one without an address is counted as not sent');
+} else {
+    echo "SKIP emails: this site uses a real mail server\n";
+}
 ok(A::emailCompleted(['enabled' => 0] + A::find($idLate, $c)) === [0, 0], 'no email while it is switched off');
 $hash3 = A::find($idLate, $c)['content_hash'];
 ok(A::submit($c, $idLate, $u, 'accepted', $hash3, true, "Ada O'Koro") === '' && !$prompted(), 'the prompt goes once they accept');
-ok(A::emailCompleted(A::find($idLate, $c)) === [0, 1], 'nor are they emailed again');
+!$mailbox || ok(A::emailCompleted(A::find($idLate, $c)) === [0, 1], 'nor are they emailed again');
+
+// ---- before and after a learning object
+foreach (A::forCourse($c) as $old) { // only the new ones count from here
+    sql_query('UPDATE attestation SET enabled = 0 WHERE id = ' . (int) $old['id']);
+}
+sql_query("UPDATE %lms_courseuser SET status = 1, date_complete = NULL WHERE idCourse = $c");
+$anyObject = (int) A::rows("SELECT MIN(idOrg) AS id FROM %lms_organization WHERE objectType = 'test'")[0]['id'];
+$lo = [1 => 990000011, 990000012, 990000013];
+foreach ($lo as $n => $idOrg) {
+    $copy('learning_organization', 'idOrg', $anyObject, ['idOrg' => $idOrg, 'idCourse' => $c, 'idParent' => 0, 'path' => "/root/0000000$n", 'lev' => 1, 'title' => "Object $n",
+        'objectType' => 'test', 'visible' => 1, 'prerequisites' => '', 'isTerminator' => 0, 'publish_for' => null]);
+}
+$finish = static function (int $idOrg, int $idUser, string $status) use ($now): void {
+    sql_query("DELETE FROM %lms_commontrack WHERE idUser = $idUser AND idReference = $idOrg");
+    sql_query("INSERT INTO %lms_commontrack (idReference, idUser, idTrack, objectType, dateAttempt, status) VALUES ($idOrg, $idUser, $idOrg, 'test', '$now', '$status')") or exit(sql_error());
+};
+$gate = static fn (int $n, bool $optional = false) => (int) (A::beforeObject(A::forLearner($c, $u), $lo[$n], $optional)['id'] ?? 0);
+$answer = static fn (int $id) => A::submit($c, $id, $u, 'accepted', A::find($id, $c)['content_hash'], true, "Ada O'Koro");
+$objects = A::objects($c);
+ok(array_keys($objects) === array_values($lo) && $objects[$lo[1]] === 'Object 1 (assessment)', 'objects listed in course order');
+$before = ['title' => 'Before 2', 'placement' => 'before_lo', 'id_org' => $lo[2]] + $data;
+ok(A::validate($before, $objects) === [] && A::validate(['id_org' => null] + $before, $objects) !== [] && A::validate(['id_org' => $anyObject] + $before, $objects) !== [], 'an object of this course must be chosen');
+$idBefore = A::save($c, null, $before, false, $u2);
+ok([$gate(1), $gate(2), $gate(3)] === [0, $idBefore, 0], 'before: only its own object is locked');
+ok(A::nextDue(A::forLearner($c, $u)) === null && A::blocksCompletion($c, $u), 'before: not asked on the course pages yet, but it holds the completion');
+ok($answer($idBefore) === '' && $gate(2) === 0, 'before: opens once accepted');
+ok(A::recordDetails(A::history($idBefore, $u)[0])['Learning object'] === 'Object 2', 'the record names the learning object');
+
+$idAfter = A::save($c, null, ['title' => 'After 2', 'placement' => 'after_lo', 'id_org' => $lo[2]] + $data, false, $u2);
+ok($gate(3) === 0 && $answer($idAfter) !== '', 'after: nothing to answer before the object is done');
+$finish($lo[2], $u, 'failed');
+ok($gate(3) === 0, 'after: a failed assessment does not count');
+$finish($lo[2], $u, 'passed');
+ok([$gate(1), $gate(2), $gate(3)] === [0, 0, $idAfter], 'after: later objects are locked, earlier ones and its own stay open');
+ok((int) A::nextDue(A::forLearner($c, $u))['id'] === $idAfter && !A::blocksProgress(A::nextDue(A::forLearner($c, $u))), 'after: asked on the course pages, which stay open');
+$idStart = A::save($c, null, ['title' => 'Start'] + $data, false, $u2);
+ok((int) A::nextDue(A::forLearner($c, $u))['id'] === $idStart, 'one that closes the whole course always comes first');
+sql_query("UPDATE attestation SET enabled = 0 WHERE id = $idStart");
+$finish($lo[1], $u, 'passed');
+$finish($lo[3], $u, 'completed');
+ok(!CourseCompletion::completeCourse($u, $c) && status($c, $u) === 1, 'after: completion held');
+ok($answer($idAfter) === '' && status($c, $u) === _CUS_END, 'after: accepting completes the held course');
+
+sql_query("UPDATE attestation SET mandatory = 0, block_progress = 0 WHERE id = $idBefore");
+sql_query("DELETE FROM attestation_submission WHERE id_attestation = $idBefore");
+ok($gate(2) === 0 && $gate(2, true) === $idBefore, 'before: one that is not mandatory is shown but does not lock');
+$stateOf = static fn (int $id) => array_column(A::learners(A::find($id, $c)), 'state', 'id_user')[$u2];
+ok($stateOf($idAfter) === 'pending', 'the other learner still has to answer');
+sql_query("UPDATE %lms_organization SET visible = 0 WHERE idOrg = {$lo[2]}");
+ok($stateOf($idAfter) === 'not_required' && A::forLearner($c, $u2) === [], 'an object the learner cannot open asks nothing of them');
+sql_query("DELETE FROM %lms_organization WHERE idOrg = {$lo[2]}");
+ok(A::forLearner($c, $u2) === [] && strpos(A::placementLabel(A::find($idAfter, $c)), 'removed') !== false, 'a removed object holds nobody, and the teacher is told');
+$_REQUEST = ['id_item' => $lo[1], 'id_ref' => $lo[3]];
+ok(array_keys(A::requestedObjects('organization')) === [$lo[1]] && count(A::requestedObjects('pdf')) === 2, 'the requested objects are recognised');
+$_REQUEST = [];
 
 // ---- downloads
 require_once _lms_ . '/lib/lib.xlsx.php';

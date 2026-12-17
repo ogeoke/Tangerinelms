@@ -27,6 +27,7 @@ $yes = ['decision' => 'accepted', 'version' => 1, 'submitted_at' => '2026-01-31 
 $at = strtotime('2026-03-05');
 ok(A::state($a, $open, null, false, $at) === 'pending', 'no answer: pending');
 ok(A::state($a, ['status' => _CUS_END, 'date_complete' => '2026-01-09 00:00:00'], null, false, $at) === 'not_required', 'completed before it was switched on: not required');
+ok(A::state(['active_since' => null] + $a, ['status' => _CUS_END, 'date_complete' => '2026-01-09 00:00:00'], null, false, $at) === 'pending', 'completed before, but completed learners are asked too: pending');
 ok(A::state($a, ['status' => _CUS_END, 'date_complete' => '2026-01-11 00:00:00'], null, false, $at) === 'pending', 'completed afterwards: pending');
 ok(A::state($a, $open, $yes, false, $at) === 'accepted', 'accepted');
 ok(A::state(['min_version' => 2] + $a, $open, $yes, false, $at) === 'renew', 'new version that asks again');
@@ -131,6 +132,27 @@ ok(!A::delete($two), 'an answered attestation cannot be deleted');
 $idEnd = A::save($c, null, ['placement' => 'end'] + $data, false, $u2);
 ok(A::find($idEnd, $c)['block_progress'] == 0, 'an end attestation never blocks access');
 ok(A::delete(A::find($idEnd, $c)) && A::find($idEnd, $c) === null, 'an unanswered one can');
+
+// ---- learners who completed the course before the attestation was switched on
+sql_query("UPDATE %lms_courseuser SET date_complete = '2020-01-01 00:00:00' WHERE idCourse = $c");
+$late = ['title' => 'Late', 'placement' => 'end', 'block_progress' => 0] + $data;
+$idLate = A::save($c, null, $late, false, $u2);
+$prompted = static fn () => in_array($idLate, array_map('intval', array_column(A::toPrompt($u), 'id')), true);
+ok(!$prompted(), 'not asked when the option is off');
+A::save($c, A::find($idLate, $c), ['ask_completed' => 1] + $late, false, $u2);
+ok($prompted() && status($c, $u) === _CUS_END, 'asked after the option is ticked on a live attestation; completion kept');
+A::save($c, A::find($idLate, $c), ['ask_completed' => 1, 'valid_from' => date('Y-m-d', strtotime('+2 days'))] + $late, false, $u2);
+ok(!$prompted(), 'not before the effective date');
+A::save($c, A::find($idLate, $c), $late, false, $u2);
+ok(!$prompted(), 'no longer asked after the option is cleared');
+A::save($c, A::find($idLate, $c), ['ask_completed' => 1] + $late, false, $u2);
+sql_query("UPDATE %adm_user SET email = 'att-check@example.test', valid = 1 WHERE idst = $u");
+sql_query("UPDATE %adm_user SET valid = 1 WHERE idst = $u2");
+ok(A::emailCompleted(A::find($idLate, $c)) === [1, 1], 'completed learners are emailed; one without an address is counted as not sent');
+ok(A::emailCompleted(['enabled' => 0] + A::find($idLate, $c)) === [0, 0], 'no email while it is switched off');
+$hash3 = A::find($idLate, $c)['content_hash'];
+ok(A::submit($c, $idLate, $u, 'accepted', $hash3, true, "Ada O'Koro") === '' && !$prompted(), 'the prompt goes once they accept');
+ok(A::emailCompleted(A::find($idLate, $c)) === [0, 1], 'nor are they emailed again');
 
 // ---- downloads
 require_once _lms_ . '/lib/lib.xlsx.php';

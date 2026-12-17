@@ -3,7 +3,8 @@
 /*
  * Attestation hooks. Core fires these events and never names the plugin.
  *
- *   lms.page.starting              course pages: required declarations first, reminder banner, Teacher Area item
+ *   lms.page.starting              course pages: required declarations first, reminder banner, Teacher Area item;
+ *                                  landing pages: attestations still open in courses the learner finished
  *   lms.course_user.updating       course completion: held while a mandatory attestation is open
  *   lms.course_user.deleted        unenrolled: a held completion is forgotten
  *   lms.certificate_user.checking  certificate: held while a mandatory attestation is open
@@ -20,6 +21,20 @@ Events::listen('lms.page.starting', static function ($event): void {
     $sessionCourse = (int) $event['id_course'];
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if ($idUser <= 0) {
+        return;
+    }
+
+    $h = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && in_array(trim((string) $event['route'], '/'), ['lms/mycourses/show', 'lms/mycourses/home', 'lms/dashboard/show', 'lms/home/show'], true)) {
+        $items = '';
+        foreach (Attestation::toPrompt($idUser) as $a) {
+            $items .= '<li><strong>' . $h($a['title']) . '</strong> for ' . $h($a['course_name']) . '. <a class="alert-link" href="index.php?r=lms/attestation/show&amp;id_course='
+                . (int) $a['id_course'] . '&amp;id=' . (int) $a['id'] . '">Read and respond</a></li>';
+        }
+        if ($items !== '') {
+            $GLOBALS['page']->add('<div class="alert alert-warning" role="status">Your attestation is needed for courses you have finished:<ul style="margin:0.5rem 0 0">' . $items . '</ul></div>', 'content');
+        }
+
         return;
     }
 

@@ -31,7 +31,8 @@ class AttestationLmsController extends LmsController
             $a['can_delete'] = !Attestation::hasSubmissions((int) $a['id']);
         }
         unset($a);
-        $this->page('manage', ['attestations' => $attestations]);
+        $this->page('manage', ['attestations' => $attestations,
+            'sent' => (int) \Tangerine365\lib\Get::req('sent', DOTY_INT, 0), 'failed' => (int) \Tangerine365\lib\Get::req('failed', DOTY_INT, 0)]);
     }
 
     public function edit()
@@ -39,11 +40,11 @@ class AttestationLmsController extends LmsController
         $idCourse = $this->staffCourse();
         $id = (int) \Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $current = $id > 0 ? $this->attestation($idCourse, $id) : null;
-        $this->form($current, $current ?? [
+        $this->form($current, $current ? $current + ['ask_completed' => (int) Attestation::asksCompleted($current)] : [
             'type' => 'understanding', 'placement' => 'end', 'title' => '', 'statement' => '', 'response_type' => 'checkbox',
             'accept_label' => 'Submit attestation', 'decline_label' => 'Decline', 'require_full_name' => 0, 'enabled' => 0,
             'mandatory' => 1, 'block_progress' => 0, 'block_completion' => 1, 'block_certificate' => 1, 'allow_resubmission' => 0,
-            'notify_decline' => 1, 'valid_from' => null, 'valid_months' => 0, 'renew_on' => null,
+            'notify_decline' => 1, 'valid_from' => null, 'valid_months' => 0, 'renew_on' => null, 'ask_completed' => 1,
         ]);
     }
 
@@ -58,7 +59,7 @@ class AttestationLmsController extends LmsController
         foreach (['title', 'type', 'placement', 'response_type', 'accept_label', 'decline_label'] as $field) {
             $data[$field] = Attestation::plain($_POST[$field] ?? '');
         }
-        foreach (['require_full_name', 'enabled', 'mandatory', 'block_progress', 'block_completion', 'block_certificate', 'allow_resubmission', 'notify_decline'] as $field) {
+        foreach (['require_full_name', 'enabled', 'ask_completed', 'email_completed', 'mandatory', 'block_progress', 'block_completion', 'block_certificate', 'allow_resubmission', 'notify_decline'] as $field) {
             $data[$field] = empty($_POST[$field]) ? 0 : 1;
         }
         foreach (['valid_from', 'renew_on'] as $field) {
@@ -70,13 +71,22 @@ class AttestationLmsController extends LmsController
         if ($current && (int) ($_POST['version'] ?? 0) !== (int) $current['version']) {
             $errors[] = 'Someone else published a new version while you were editing. Open the attestation again to change it.';
         }
-        if (!$errors && !Attestation::save($idCourse, $current, $data, !empty($_POST['reattest']), $this->userId())) {
+        $saved = $errors ? 0 : Attestation::save($idCourse, $current, $data, !empty($_POST['reattest']), $this->userId());
+        if (!$errors && !$saved) {
             $errors[] = 'The attestation could not be saved. Please try again.';
         }
         if ($errors) {
             $this->form($current, $data + ['id' => $id], $errors);
 
             return;
+        }
+        if ($data['email_completed'] && $data['ask_completed'] && $data['enabled']) {
+            $a = Attestation::find($saved, $idCourse);
+            if (!Attestation::applies($a)) {
+                $this->back('manage', 'emaillater');
+            }
+            [$sent, $failed] = Attestation::emailCompleted($a);
+            $this->back('manage', "emailed&sent=$sent&failed=$failed");
         }
         $this->back('manage', 'saved');
     }

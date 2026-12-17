@@ -3,15 +3,20 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\Attestation\Attestation;
 
+/** @var int $sent */
+/** @var int $failed */
 /** @var array $attestations each with 'states' (state => number of learners) and 'can_delete' */
 $messages = [
     'saved' => 'Attestation saved.', 'deleted' => 'Attestation deleted.', 'missing' => 'That attestation no longer exists.',
     'in_use' => 'This attestation has answers or exemptions, so it cannot be deleted. Switch it off instead.',
+    'emailed' => $sent + $failed === 0 ? 'Attestation saved. No learner who completed the course still has to answer, so no email was sent.'
+        : "Attestation saved. Emails sent: $sent." . ($failed ? " Not sent: $failed (no valid email address, or the mail server refused them)." : ''),
+    'emaillater' => 'Attestation saved, but no email was sent because its effective date has not come yet. Edit it on or after that date to send the email.',
 ];
 echo getContentHeader('Attestations', [], 'Statements learners confirm at the beginning or end of this course.',
     $attestations ? [['label' => 'New attestation', 'class' => 'btn btn-primary', 'url' => 'index.php?r=lms/attestation/edit', 'icon' => '<i data-lucide="plus" aria-hidden="true"></i>']] : []);
 if (isset($messages[$res])) {
-    echo in_array($res, ['saved', 'deleted'], true) ? getResultUi($messages[$res]) : getErrorUi($messages[$res]);
+    echo in_array($res, ['saved', 'deleted', 'emailed'], true) ? getResultUi($messages[$res]) : getErrorUi($messages[$res]);
 }
 ?>
 <?php if (!$attestations): ?>

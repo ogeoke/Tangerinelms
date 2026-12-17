@@ -87,7 +87,9 @@ echo Form::openForm('attestation_form', 'index.php?r=lms/attestation/save', 'att
     </section>
 
     <section class="og-panel att-panel">
-        <?php $check('enabled', 'Switched on', 'Learners who completed the course before you switch it on are not asked.'); ?>
+        <?php $check('enabled', 'Switched on'); ?>
+        <?php $check('ask_completed', 'Also ask learners who already completed the course', 'They get a prompt when they sign in. They keep their completion and any certificate already issued.'); ?>
+        <div class="att-holds att-completed-only"><?php $check('email_completed', 'Email them when I save', 'Goes once to each learner who completed the course and still has to answer. Tick it again later to send a reminder.'); ?></div>
     </section>
 
     <div class="att-buttons">
@@ -100,6 +102,7 @@ echo Form::openForm('attestation_form', 'index.php?r=lms/attestation/save', 'att
     const form = document.getElementById('attestation_form');
     const sync = () => {
         form.querySelector('.att-holds').hidden = !form.mandatory.checked;
+        form.querySelector('.att-completed-only').hidden = !form.enabled.checked || !form.ask_completed.checked;
         form.querySelector('.att-start-only').hidden = form.placement.value !== 'start';
     };
     form.addEventListener('change', sync);

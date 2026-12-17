@@ -127,6 +127,12 @@ class Attestation
         return (int) $attestation['enabled'] === 1 && ($from === '' || $from <= ($today ?? date('Y-m-d')));
     }
 
+    /** Whether learners who completed the course before it was switched on are asked too: then no switch-on time is kept. */
+    public static function asksCompleted(array $attestation): bool
+    {
+        return (string) $attestation['active_since'] === '';
+    }
+
     public static function versionLabel($version): string
     {
         return (int) $version . '.0';
@@ -199,7 +205,10 @@ class Attestation
         $content['content_hash'] = self::contentHash($content);
         $now = self::now();
         $settings['updated_at'] = $now;
-        if ($settings['enabled'] && (!$current || !(int) $current['enabled'])) {
+        $asksCompleted = $current !== null && self::asksCompleted($current);
+        if (!empty($data['ask_completed'])) {
+            $settings['active_since'] = null;
+        } elseif (!$current || $asksCompleted || ($settings['enabled'] && !(int) $current['enabled'])) {
             // learners who completed the course before this are not asked. Compared with date_complete, which is
             // written with the database's clock; PHP's may be in another time zone
             $settings['active_since'] = substr((string) self::rows('SELECT NOW() AS t')[0]['t'], 0, 19);
@@ -236,11 +245,12 @@ class Attestation
         }
         sql_commit();
 
-        $labels = ['version' => $version] + $settings + $content;
+        $labels = ['version' => $version, 'ask_completed' => empty($data['ask_completed']) ? 0 : 1] + $settings + $content;
+        $before = $current ? $current + ['ask_completed' => (int) $asksCompleted] : [];
         unset($labels['updated_at'], $labels['content_hash'], $labels['statement'], $labels['active_since']);
         self::audit($current ? 'Attestation Update' : 'Attestation Creation', $current ? 'attestation.updated' : 'attestation.created', $idCourse,
             ($current ? 'Attestation updated: ' : 'Attestation created: ') . $content['title'],
-            ['context' => ['Version' => self::versionLabel($version)]] + ($current ? ['changes' => AuditLog::diff(array_intersect_key($current, $labels), $labels)] : []));
+            ['context' => ['Version' => self::versionLabel($version)]] + ($current ? ['changes' => AuditLog::diff(array_intersect_key($before, $labels), $labels)] : []));
 
         // a relaxed or disabled attestation may have been the last thing holding some learners
         foreach (self::rows("SELECT id_user FROM attestation_hold WHERE id_course = $idCourse") as $hold) {
@@ -287,6 +297,9 @@ class Attestation
             return 'exempted';
         }
         if (!$submission) {
+            if (self::asksCompleted($attestation)) {
+                return 'pending';
+            }
             $since = max((string) $attestation['active_since'], substr((string) $attestation['valid_from'], 0, 10));
 
             return (int) $enrolment['status'] === _CUS_END && !empty($enrolment['date_complete'])
@@ -367,6 +380,27 @@ class Attestation
         usort($open, static fn ($x, $y) => [(int) $y['block_progress'], (int) $y['mandatory']] <=> [(int) $x['block_progress'], (int) $x['mandatory']]);
 
         return $open[0] ?? null;
+    }
+
+    /**
+     * What to remind a learner of outside their courses: attestations left to answer in courses they finished, where
+     * nothing else would bring them back. One they declined is not repeated.
+     *
+     * @return array[] attestations with 'course_name'
+     */
+    public static function toPrompt(int $idUser): array
+    {
+        $prompts = [];
+        foreach (self::rows('SELECT DISTINCT a.id_course, c.name FROM attestation a JOIN %lms_courseuser cu ON cu.idCourse = a.id_course JOIN %lms_course c ON c.idCourse = a.id_course'
+            . " WHERE a.enabled = 1 AND cu.idUser = $idUser AND cu.waiting = 0 AND cu.level = " . self::STUDENT) as $row) {
+            foreach (self::forLearner((int) $row['id_course'], $idUser) as $a) {
+                if ($a['due'] && !$a['satisfied'] && $a['state'] !== 'declined' && ($a['course_status'] === _CUS_END || $a['placement'] === 'end')) {
+                    $prompts[] = $a + ['course_name' => self::plain($row['name'])];
+                }
+            }
+        }
+
+        return $prompts;
     }
 
     /** Whether this learner must answer before opening the course. A learner who already completed it may always come back. */
@@ -569,14 +603,60 @@ class Attestation
             . ' (version ' . self::versionLabel($a['version']) . ')<br><strong>Date:</strong> ' . $e(self::now()) . '</p>'
             . '<p>Open the course and go to Teacher Area &gt; Attestations to see the record.</p>';
         foreach (self::rows('SELECT DISTINCT u.email FROM %lms_courseuser cu JOIN %adm_user u ON u.idst = cu.idUser WHERE cu.idCourse = ' . (int) $a['id_course'] . ' AND cu.level >= 6') as $row) {
-            if (filter_var($row['email'], FILTER_VALIDATE_EMAIL)) {
-                try {
-                    \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$row['email']], 'Attestation declined: ' . $a['title'], $body);
-                } catch (\Throwable $error) {
-                    error_log('Attestation: decline email failed: ' . $error->getMessage());
-                }
-            }
+            self::email((string) $row['email'], 'Attestation declined: ' . $a['title'], $body);
         }
+    }
+
+    /** @return bool whether it was sent, or queued when the EmailQueue plugin is on */
+    private static function email(string $to, string $subject, string $body): bool
+    {
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+        try {
+            $sent = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance()->SendMail([$to], $subject, $body);
+
+            return $sent === true || (is_array($sent) && !empty($sent[$to]));
+        } catch (\Throwable $error) {
+            error_log('Attestation: email failed: ' . $error->getMessage());
+
+            return false;
+        }
+    }
+
+    /**
+     * Emails the learners who completed the course and still have to answer; one who declined is left alone.
+     * ponytail: sent within the request unless the EmailQueue plugin is on; a scheduled task if courses outgrow that.
+     *
+     * @return int[] [sent, not sent]
+     */
+    public static function emailCompleted(array $a): array
+    {
+        $count = [0, 0];
+        if (!self::applies($a)) {
+            return $count;
+        }
+        $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $idCourse = (int) $a['id_course'];
+        $url = Get::site_url() . 'appLms/index.php?r=lms/attestation/show&id_course=' . $idCourse . '&id=' . (int) $a['id'];
+        $course = self::course($idCourse)['name'];
+        $contacts = array_column(self::rows('SELECT u.idst, u.email FROM %lms_courseuser cu JOIN %adm_user u ON u.idst = cu.idUser'
+            . " WHERE cu.idCourse = $idCourse AND cu.waiting = 0 AND cu.status = " . _CUS_END . ' AND u.valid = 1'), 'email', 'idst');
+        ignore_user_abort(true);
+        foreach (self::learners($a) as $learner) {
+            if (!isset($contacts[$learner['id_user']]) || !in_array($learner['state'], ['pending', 'renew', 'expired'], true)) {
+                continue;
+            }
+            set_time_limit(60);
+            $sent = self::email((string) $contacts[$learner['id_user']], 'Your attestation is needed: ' . $a['title'],
+                '<p>Hello ' . $e($learner['name']) . ',</p><p>You completed <strong>' . $e($course) . '</strong>. Please read and respond to this attestation for the course: <strong>'
+                . $e($a['title']) . '</strong>.</p><p><a href="' . $e($url) . '">Read and respond</a></p><p>Your course completion is not affected.</p>');
+            ++$count[$sent ? 0 : 1];
+        }
+        self::audit('Attestation Email', 'attestation.emailed', $idCourse, 'Attestation emailed to learners who completed the course: ' . $a['title'],
+            ['context' => ['Sent' => $count[0], 'Not sent' => $count[1]]]);
+
+        return $count;
     }
 
     /** Submissions of one learner for one attestation, newest first. */

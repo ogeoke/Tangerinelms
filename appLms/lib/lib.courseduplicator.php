@@ -645,6 +645,8 @@ class CourseDuplicator
             }
         }
 
+        Events::trigger('lms.course.duplicated', ['id_source' => $idCourseToDuplicate, 'id_course' => (int) $newCourseId, 'objects' => $learningObjectsIdOrgs]);
+
         // At the end, return the new ID
         return $newCourseId ?? null;
     }

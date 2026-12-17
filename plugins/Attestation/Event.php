@@ -9,6 +9,7 @@
  *   lms.course_user.updating       course completion: held while a mandatory attestation is open
  *   lms.course_user.deleted        unenrolled: a held completion is forgotten
  *   lms.certificate_user.checking  certificate: held while a mandatory attestation is open
+ *   lms.course.duplicated          the copy gets the attestations of the original
  */
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
@@ -133,4 +134,8 @@ Events::listen('lms.certificate_user.checking', static function ($event): void {
     if ($event['available'] && Attestation::blocksCertificate((int) $event['id_course'], (int) $event['id_user'])) {
         $event->setArgument('available', false);
     }
+});
+
+Events::listen('lms.course.duplicated', static function ($event): void {
+    Attestation::copyCourse((int) $event['id_source'], (int) $event['id_course'], (array) $event['objects'], (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 });

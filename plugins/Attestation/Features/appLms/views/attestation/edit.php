@@ -67,6 +67,7 @@ echo Form::openForm('attestation_form', 'index.php?r=lms/attestation/save', 'att
             <?php $input('accept_label', 'Acceptance button'); $input('decline_label', 'Decline button'); ?>
         </div>
         <?php $check('require_full_name', 'Learners must type their full name', 'It is compared with the name on their profile.'); ?>
+        <?php $check('require_signature', 'Learners must sign', 'They draw their signature on the screen, or type it if they cannot draw. It is kept with the record and printed on its PDF.'); ?>
         <?php $check('allow_resubmission', 'Learners may submit again after accepting', 'A learner who declined can always respond again.'); ?>
         <?php $check('notify_decline', 'Email the course teachers when a learner declines'); ?>
     </section>
@@ -88,6 +89,7 @@ echo Form::openForm('attestation_form', 'index.php?r=lms/attestation/save', 'att
             <?php $input('valid_from', 'Effective date', 'type="date"', 'Empty: as soon as it is switched on.'); ?>
             <?php $input('valid_months', 'Valid for (months)', 'type="number" min="0" max="120" required', '0: an acceptance does not expire.'); ?>
             <?php $input('renew_on', 'Everyone renews on', 'type="date"', 'Acceptances given before this date expire on it.'); ?>
+            <?php $input('remind_days', 'Remind learners (days before)', 'type="number" min="0" max="180" required', 'Emails each learner that many days before their acceptance expires, and once more when it has. 0: no emails.'); ?>
         </div>
     </section>
 

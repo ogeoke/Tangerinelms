@@ -44,7 +44,7 @@ class AttestationLmsController extends LmsController
             'type' => 'understanding', 'placement' => 'end', 'id_org' => null, 'title' => '', 'statement' => '', 'response_type' => 'checkbox',
             'accept_label' => 'Submit attestation', 'decline_label' => 'Decline', 'require_full_name' => 0, 'enabled' => 0,
             'mandatory' => 1, 'block_progress' => 0, 'block_completion' => 1, 'block_certificate' => 1, 'allow_resubmission' => 0,
-            'notify_decline' => 1, 'valid_from' => null, 'valid_months' => 0, 'renew_on' => null, 'ask_completed' => 1,
+            'notify_decline' => 1, 'valid_from' => null, 'valid_months' => 0, 'renew_on' => null, 'remind_days' => 14, 'require_signature' => 0, 'ask_completed' => 1,
         ]);
     }
 
@@ -59,13 +59,14 @@ class AttestationLmsController extends LmsController
         foreach (['title', 'type', 'placement', 'response_type', 'accept_label', 'decline_label'] as $field) {
             $data[$field] = Attestation::plain($_POST[$field] ?? '');
         }
-        foreach (['require_full_name', 'enabled', 'ask_completed', 'email_completed', 'mandatory', 'block_progress', 'block_completion', 'block_certificate', 'allow_resubmission', 'notify_decline'] as $field) {
+        foreach (['require_full_name', 'require_signature', 'enabled', 'ask_completed', 'email_completed', 'mandatory', 'block_progress', 'block_completion', 'block_certificate', 'allow_resubmission', 'notify_decline'] as $field) {
             $data[$field] = empty($_POST[$field]) ? 0 : 1;
         }
         foreach (['valid_from', 'renew_on'] as $field) {
             $data[$field] = Attestation::plain($_POST[$field] ?? '') ?: null;
         }
         $data['valid_months'] = $this->posted('valid_months');
+        $data['remind_days'] = $this->posted('remind_days');
         $data['id_org'] = $this->posted('id_org') ?: null;
 
         $errors = Attestation::validate($data, Attestation::objects($idCourse));
@@ -140,30 +141,14 @@ class AttestationLmsController extends LmsController
             if (!$history) {
                 Util::jump_to('index.php?r=lms/attestation/record&id=' . (int) $a['id'] . '&id_user=' . $idUser);
             }
-            sendStrAsFile(Attestation::recordPdf($history), $this->fileName($a['title'] . ' ' . $history[0]['username'], 'pdf'));
+            sendStrAsFile(Attestation::recordPdf($history), Attestation::fileName($a['title'] . ' ' . $history[0]['username'], 'pdf'));
         }
 
-        $table = Attestation::learnersTable($a, Attestation::learners($a));
-        switch (\Tangerine365\lib\Get::req('format', DOTY_ALPHANUM, '')) {
-            case 'xlsx':
-                require_once _lms_ . '/lib/lib.xlsx.php';
-                sendStrAsFile(report_html_to_xlsx($table, $a['title']), $this->fileName($a['title'], 'xlsx'));
-                break;
-            case 'pdf':
-                require_once _lms_ . '/admin/modules/report/report_pdf.php';
-                // nobr: TCPDF would cut a row in two at the end of a page
-                $pdf = ReportPdf::fromHtml(str_replace('<tr>', '<tr nobr="true">', $table), $a['title'], false);
-                if ($pdf === false) {
-                    $this->learnersPage($a, 'This course has too many learners for a PDF. Download the Excel file instead.');
+        $format = \Tangerine365\lib\Get::req('format', DOTY_ALPHANUM, '');
+        if (!Attestation::download(Attestation::learnersTable($a, Attestation::learners($a)), $a['title'], $format) && $format === 'pdf') {
+            $this->learnersPage($a, 'This course has too many learners for a PDF. Download the Excel file instead.');
 
-                    return;
-                }
-                sendStrAsFile($pdf, $this->fileName($a['title'], 'pdf'));
-                break;
-            case 'html':
-                sendStrAsFile('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' . htmlspecialchars($a['title'], ENT_QUOTES, 'UTF-8') . '</title><style>'
-                    . 'body{font:14px/1.5 system-ui,sans-serif;margin:2rem}table{border-collapse:collapse;width:100%}caption{text-align:left;font-weight:600;margin-bottom:1rem}'
-                    . 'th,td{border:1px solid #cbd5e1;padding:.5rem;text-align:left}th{background:#f1f5f9}</style></head><body>' . $table . '</body></html>', $this->fileName($a['title'], 'html'));
+            return;
         }
         Util::jump_to('index.php?r=lms/attestation/learners&id=' . (int) $a['id']);
     }
@@ -208,7 +193,7 @@ class AttestationLmsController extends LmsController
         $id = $this->posted('id');
         $decision = isset($_POST['accept']) ? 'accepted' : (isset($_POST['decline']) ? 'declined' : '');
         $typed = Attestation::plain($_POST['typed_name'] ?? '');
-        $error = Attestation::submit($idCourse, $id, $this->userId(), $decision, (string) ($_POST['hash'] ?? ''), !empty($_POST['confirm']), $typed);
+        $error = Attestation::submit($idCourse, $id, $this->userId(), $decision, (string) ($_POST['hash'] ?? ''), !empty($_POST['confirm']), $typed, (string) ($_POST['signature'] ?? ''));
 
         $mine = Attestation::forLearner($idCourse, $this->userId());
         if ($error !== '') {
@@ -293,11 +278,6 @@ class AttestationLmsController extends LmsController
     private function back(string $task, string $result): void
     {
         Util::jump_to('index.php?r=lms/attestation/' . $task . '&res=' . $result);
-    }
-
-    private function fileName(string $name, string $extension): string
-    {
-        return (trim(preg_replace('/[^A-Za-z0-9]+/', '-', $name), '-') ?: 'attestation') . '-' . date('Y-m-d') . '.' . $extension;
     }
 
     private function courseUrl(int $idCourse): string

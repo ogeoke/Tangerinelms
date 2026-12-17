@@ -45,9 +45,9 @@ class Attestation
     private const SATISFIED = ['accepted', 'exempted', 'not_required'];
 
     /** Wording: a change to any of these is a new version once someone has answered the current one. */
-    private const CONTENT = ['title', 'statement', 'response_type', 'accept_label', 'decline_label', 'require_full_name'];
+    private const CONTENT = ['title', 'statement', 'response_type', 'accept_label', 'decline_label', 'require_full_name', 'require_signature'];
     private const SETTINGS = ['type', 'placement', 'id_org', 'enabled', 'mandatory', 'block_progress', 'block_completion', 'block_certificate',
-        'allow_resubmission', 'notify_decline', 'valid_from', 'valid_months', 'renew_on'];
+        'allow_resubmission', 'notify_decline', 'valid_from', 'valid_months', 'renew_on', 'remind_days'];
 
     private const STUDENT = 3;
 
@@ -105,7 +105,7 @@ class Attestation
 
     // ------------------------------------------------------------ attestations
 
-    private const SELECT = 'SELECT a.*, v.title, v.statement, v.response_type, v.accept_label, v.decline_label, v.require_full_name, v.content_hash,
+    private const SELECT = 'SELECT a.*, v.title, v.statement, v.response_type, v.accept_label, v.decline_label, v.require_full_name, v.require_signature, v.content_hash,
         o.title AS lo_title, o.path AS lo_path
         FROM attestation a JOIN attestation_version v ON v.id_attestation = a.id AND v.version = a.version
         LEFT JOIN %lms_organization o ON o.idOrg = a.id_org AND o.idCourse = a.id_course';
@@ -168,7 +168,10 @@ class Attestation
 
     public static function contentHash(array $content): string
     {
-        return hash('sha256', json_encode(array_map(static fn ($key) => (string) $content[$key], self::CONTENT), JSON_UNESCAPED_UNICODE));
+        // the signature came later: left out when it is not asked for, so that wording saved before keeps its hash
+        $keys = array_filter(self::CONTENT, static fn ($key) => $key !== 'require_signature' || !empty($content[$key]));
+
+        return hash('sha256', json_encode(array_map(static fn ($key) => (string) $content[$key], $keys), JSON_UNESCAPED_UNICODE));
     }
 
     /** The statement keeps text formatting only. */
@@ -216,6 +219,12 @@ class Attestation
         }
         if ($data['valid_months'] < 0 || $data['valid_months'] > 120) {
             $errors[] = 'The validity must be between 0 and 120 months.';
+        }
+        if ($data['remind_days'] < 0 || $data['remind_days'] > 180 || ($data['valid_months'] > 0 && $data['remind_days'] >= $data['valid_months'] * 28)) {
+            $errors[] = 'The reminder must be at most 180 days before the expiry, and shorter than the validity.';
+        }
+        if ($data['require_signature'] && !function_exists('imagecreatefromstring')) {
+            $errors[] = 'Signatures are not available on this server: the PHP extension gd is missing.';
         }
 
         return $errors;
@@ -402,7 +411,7 @@ class Attestation
         }
         $ids = implode(',', array_map(static fn ($a) => (int) $a['id'], $attestations));
         $latest = [];
-        foreach (self::rows("SELECT * FROM attestation_submission WHERE id_user = $idUser AND id_attestation IN ($ids) ORDER BY id") as $row) {
+        foreach (self::rows("SELECT id, id_attestation, version, decision, submitted_at FROM attestation_submission WHERE id_user = $idUser AND id_attestation IN ($ids) ORDER BY id") as $row) {
             $latest[(int) $row['id_attestation']] = $row;
         }
         $exempted = array_map('intval', array_column(self::rows("SELECT id_attestation FROM attestation_exemption WHERE id_user = $idUser AND id_attestation IN ($ids) AND revoked_at IS NULL"), 'id_attestation'));
@@ -606,21 +615,34 @@ class Attestation
         return ['code' => self::plain($row['code'] ?? ''), 'name' => self::plain($row['name'] ?? '')];
     }
 
+    /** Whether an acceptance about to expire can be renewed already: inside the reminder period, when answering now makes it last longer. */
+    public static function renewable(array $a): bool
+    {
+        $until = $a['state'] === 'accepted' ? self::validUntil($a, (string) $a['submission']['submitted_at']) : null;
+        if ($until === null || time() < $until - (int) $a['remind_days'] * 86400) {
+            return false;
+        }
+        $renewed = self::validUntil($a, self::now());
+
+        return $renewed === null || $renewed > $until;
+    }
+
     /** Whether the learner may answer: it is open, or it is accepted and may be submitted again. */
     public static function canAnswer(array $a): bool
     {
         return ($a['due'] || $a['placement'] === 'before_lo') && (in_array($a['state'], ['pending', 'declined', 'expired', 'renew'], true)
-            || ($a['state'] === 'accepted' && !empty($a['allow_resubmission'])));
+            || ($a['state'] === 'accepted' && (!empty($a['allow_resubmission']) || self::renewable($a))));
     }
 
     /**
      * Records a learner's answer.
      *
      * @param string $hash content hash of the wording the learner had on screen
+     * @param string $signature base64 of the PNG the learner drew
      *
      * @return string error message, '' when recorded
      */
-    public static function submit(int $idCourse, int $idAttestation, int $idUser, string $decision, string $hash, bool $ticked, string $typedName): string
+    public static function submit(int $idCourse, int $idAttestation, int $idUser, string $decision, string $hash, bool $ticked, string $typedName, string $signature = ''): string
     {
         $a = null;
         foreach (self::forLearner($idCourse, $idUser) as $candidate) {
@@ -639,6 +661,9 @@ class Attestation
             }
             if (!empty($a['require_full_name']) && !self::nameMatches($typedName, $person['full_name'])) {
                 return 'Type your full name as it appears on your profile: ' . $person['full_name'] . '.';
+            }
+            if (!empty($a['require_signature']) && ($signature = self::cleanSignature($signature)) === '') {
+                return 'Sign in the box before you accept.';
             }
         }
         $course = self::course($idCourse);
@@ -663,7 +688,8 @@ class Attestation
             'statement' => $a['statement'],
             'response_label' => $decision === 'accepted' ? $a['accept_label'] : $a['decline_label'],
             'content_hash' => $a['content_hash'],
-        ] + (self::forObject($a) ? ['id_org' => (int) $a['id_org'], 'lo_title' => mb_substr(self::plain($a['lo_title']), 0, 255)] : []));
+        ] + ($decision === 'accepted' && !empty($a['require_signature']) ? ['signature' => $signature] : [])
+            + (self::forObject($a) ? ['id_org' => (int) $a['id_org'], 'lo_title' => mb_substr(self::plain($a['lo_title']), 0, 255)] : []));
         if (!$saved) {
             return 'Your answer could not be saved. Please try again.';
         }
@@ -677,6 +703,33 @@ class Attestation
         }
 
         return '';
+    }
+
+    /** The drawn signature redrawn on white, so nothing but its pixels is kept; '' when it is not a PNG or nothing was drawn. */
+    public static function cleanSignature(string $base64): string
+    {
+        $png = strlen($base64) <= 400000 ? (string) base64_decode($base64, true) : '';
+        $size = $png !== '' ? @getimagesizefromstring($png) : false;
+        if (!$size || $size[2] !== IMAGETYPE_PNG || $size[0] > 1200 || $size[1] > 600 || !($drawn = @imagecreatefromstring($png))) {
+            return '';
+        }
+        $clean = imagecreatetruecolor($size[0], $size[1]);
+        imagefill($clean, 0, 0, 0xFFFFFF);
+        imagecopy($clean, $drawn, 0, 0, 0, 0, $size[0], $size[1]);
+        $ink = 0;
+        for ($y = 0; $y < $size[1]; ++$y) {
+            for ($x = 0; $x < $size[0]; ++$x) {
+                $ink += (imagecolorat($clean, $x, $y) & 0xFF) < 0x80 ? 1 : 0;
+            }
+        }
+        if ($ink < 50) { // blank, or a dot made by accident
+            return '';
+        }
+        $file = fopen('php://memory', 'w+b');
+        imagepng($clean, $file);
+        rewind($file);
+
+        return base64_encode((string) stream_get_contents($file));
     }
 
     /** One email per course teacher, so they do not see each other's addresses. A mail failure never undoes the answer. */
@@ -723,7 +776,7 @@ class Attestation
         }
         $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         $idCourse = (int) $a['id_course'];
-        $url = Get::site_url() . 'appLms/index.php?r=lms/attestation/show&id_course=' . $idCourse . '&id=' . (int) $a['id'];
+        $url = self::answerUrl($a);
         $course = self::course($idCourse)['name'];
         $contacts = array_column(self::rows('SELECT u.idst, u.email FROM %lms_courseuser cu JOIN %adm_user u ON u.idst = cu.idUser'
             . " WHERE cu.idCourse = $idCourse AND cu.waiting = 0 AND cu.status = " . _CUS_END . ' AND u.valid = 1'), 'email', 'idst');
@@ -742,6 +795,98 @@ class Attestation
             ['context' => ['Sent' => $count[0], 'Not sent' => $count[1]]]);
 
         return $count;
+    }
+
+    private static function answerUrl(array $a): string
+    {
+        $tenant = sql_column_exists('learning_course', 'tenant_id') ? self::rows('SELECT tenant_id FROM %lms_course WHERE idCourse = ' . (int) $a['id_course'])[0]['tenant_id'] ?? null : null;
+
+        return rtrim(getCurrentSiteUrl((int) $tenant ?: null), '/') . '/appLms/index.php?r=lms/attestation/show&id_course=' . (int) $a['id_course'] . '&id=' . (int) $a['id'];
+    }
+
+    /**
+     * Emails learners whose acceptance is about to expire, then once more when it has. Run by the scheduler task
+     * "Attestation Reminder Task"; each answer is reminded of once per kind.
+     *
+     * @param int $limit emails per run; the next run goes on from there
+     *
+     * @return int[] [sent, not sent]
+     */
+    public static function sendReminders(int $limit = 100): array
+    {
+        $total = [0, 0];
+        $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        foreach (self::rows('SELECT id, id_course FROM attestation WHERE enabled = 1 AND remind_days > 0 AND (valid_months > 0 OR renew_on IS NOT NULL) ORDER BY id') as $row) {
+            $id = (int) $row['id'];
+            $idCourse = (int) $row['id_course'];
+            $a = self::find($id, $idCourse);
+            if (!$a || !self::applies($a)) {
+                continue;
+            }
+            $reminded = array_flip(array_map(static fn ($r) => $r['id_submission'] . $r['kind'],
+                self::rows("SELECT r.id_submission, r.kind FROM attestation_reminder r JOIN attestation_submission s ON s.id = r.id_submission WHERE s.id_attestation = $id")));
+            $contacts = array_column(self::rows('SELECT u.idst, u.email FROM %lms_courseuser cu JOIN %adm_user u ON u.idst = cu.idUser'
+                . " WHERE cu.idCourse = $idCourse AND cu.waiting = 0 AND cu.status IN (" . _CUS_SUBSCRIBED . ',' . _CUS_BEGIN . ',' . _CUS_END . ') AND u.valid = 1'), 'email', 'idst');
+            $count = [0, 0];
+            foreach (self::learners($a) as $learner) {
+                $s = $learner['submission'];
+                $kind = ['accepted' => 'soon', 'expired' => 'expired'][$learner['state']] ?? '';
+                if ($kind === '' || $learner['until'] === null || !isset($contacts[$learner['id_user']]) || isset($reminded[$s['id'] . $kind])) {
+                    continue;
+                }
+                $from = $learner['until'] - (int) $a['remind_days'] * 86400;
+                if ($kind === 'soon' && (time() < $from || strtotime((string) $s['submitted_at']) >= $from)) {
+                    continue; // too early, or only just accepted
+                }
+                $mine = array_values(array_filter(self::forLearner($idCourse, $learner['id_user']), static fn ($m) => (int) $m['id'] === $id))[0] ?? null;
+                $open = $mine !== null && self::canAnswer($mine);
+                if ($mine === null || ($kind === 'expired' && !$open)) {
+                    continue; // nothing they could do about it, e.g. its learning object is hidden
+                }
+                if (array_sum($total) >= $limit) {
+                    break 2;
+                }
+                // noted before it is sent: two runs at once cannot both email the learner
+                if (!self::insert('attestation_reminder', ['id_submission' => (int) $s['id'], 'kind' => $kind, 'sent_at' => self::now()])) {
+                    continue;
+                }
+                $day = date('Y-m-d', $learner['until']);
+                $sent = self::email((string) $contacts[$learner['id_user']], ($kind === 'soon' ? "Your attestation expires on $day: " : 'Your attestation has expired: ') . $a['title'],
+                    '<p>Hello ' . $e($learner['name']) . ',</p><p>Your attestation <strong>' . $e($a['title']) . '</strong> for the course <strong>' . $e(self::course($idCourse)['name']) . '</strong> '
+                    . ($kind === 'soon' ? 'expires' : 'expired') . " on $day.</p>"
+                    . ($open ? '<p><a href="' . $e(self::answerUrl($a)) . '">' . ($kind === 'soon' ? 'Renew it now' : 'Read and respond') . '</a></p>' : '<p>You will be asked to respond again from that day.</p>'));
+                if (!$sent) {
+                    sql_query('DELETE FROM attestation_reminder WHERE id_submission = ' . (int) $s['id'] . " AND kind = '$kind'"); // tried again on the next run
+                }
+                ++$count[$sent ? 0 : 1];
+                ++$total[$sent ? 0 : 1];
+            }
+            if ($count[0]) {
+                self::audit('Attestation Email', 'attestation.reminded', $idCourse, 'Expiry reminders sent for attestation: ' . $a['title'], ['context' => ['Sent' => $count[0], 'Not sent' => $count[1]]]);
+            }
+        }
+
+        return $total;
+    }
+
+    /**
+     * Gives a copied course the attestations of the original, without its learners' answers. One that belongs to a
+     * learning object goes along only when that object was copied.
+     *
+     * @param int[] $objects id of each copied learning object => id of its copy
+     */
+    public static function copyCourse(int $from, int $to, array $objects, int $idUser): int
+    {
+        $copied = 0;
+        foreach (self::rows(self::SELECT . " WHERE a.id_course = $from ORDER BY a.id") as $a) {
+            if (self::forObject($a) && empty($objects[(int) $a['id_org']])) {
+                continue;
+            }
+            $a['id_org'] = self::forObject($a) ? (int) $objects[(int) $a['id_org']] : null;
+            $copied += self::save($to, null, ['ask_completed' => self::asksCompleted($a)] + $a, false, $idUser) > 0 ? 1 : 0;
+        }
+
+        return $copied;
     }
 
     /** Submissions of one learner for one attestation, newest first. */
@@ -801,7 +946,7 @@ class Attestation
         $id = (int) $attestation['id'];
         $idCourse = (int) $attestation['id_course'];
         $latest = [];
-        foreach (self::rows("SELECT id_user, decision, version, submitted_at FROM attestation_submission WHERE id_attestation = $id ORDER BY id") as $row) {
+        foreach (self::rows("SELECT id, id_user, decision, version, submitted_at FROM attestation_submission WHERE id_attestation = $id ORDER BY id") as $row) {
             $latest[(int) $row['id_user']] = $row;
         }
         $exemptions = array_column(self::rows("SELECT id_user, reason FROM attestation_exemption WHERE id_attestation = $id AND revoked_at IS NULL"), 'reason', 'id_user');
@@ -835,6 +980,7 @@ class Attestation
                 'username' => $username,
                 'state' => $state,
                 'submission' => $submission,
+                'until' => $submission && $submission['decision'] === 'accepted' ? self::validUntil($attestation, (string) $submission['submitted_at']) : null,
                 'reason' => $exemptions[$idUser] ?? '',
                 'held' => in_array($idUser, $held, true),
             ];
@@ -845,32 +991,128 @@ class Attestation
 
     // --------------------------------------------------------------- downloads
 
-    /** The learners table as HTML: the source of the Excel, PDF and HTML downloads alike. */
-    public static function learnersTable(array $attestation, array $learners): string
+    private static function table(string $caption, array $titles, iterable $rows): string
     {
-        $h = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-        $course = self::course((int) $attestation['id_course']);
+        $cells = static function (string $tag, array $values): string {
+            $html = '<tr>';
+            foreach ($values as $value) {
+                $html .= "<$tag>" . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . "</$tag>";
+            }
+
+            return $html . '</tr>';
+        };
+        $html = '<table><caption>' . htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') . '</caption><thead>' . $cells('th', $titles) . '</thead><tbody>';
+        foreach ($rows as $row) {
+            $html .= $cells('td', $row);
+        }
+
+        return $html . '</tbody></table>';
+    }
+
+    /** "Pending: 3, Accepted: 12" */
+    private static function totals(array $learners): string
+    {
         $totals = [];
         foreach (array_count_values(array_column($learners, 'state')) as $state => $number) {
             $totals[] = self::STATES[$state][0] . ': ' . $number;
         }
-        $html = '<table><caption>' . $h($attestation['title'] . ' | ' . trim($course['code'] . ' ' . $course['name']) . ' | ' . self::placementLabel($attestation) . ' | Version ' . self::versionLabel($attestation['version'])
-            . ' | Exported ' . self::now() . ' | ' . implode(', ', $totals)) . '</caption><thead><tr>';
-        foreach (['Learner', 'Username', 'Status', 'Completion on hold', 'Last answer', 'Answered', 'Version answered', 'Exemption reason'] as $title) {
-            $html .= "<th>$title</th>";
-        }
-        $html .= '</tr></thead><tbody>';
-        foreach ($learners as $l) {
-            $s = $l['submission'];
-            $html .= '<tr>';
-            foreach ([$l['name'], $l['username'], self::STATES[$l['state']][0], $l['held'] ? 'Yes' : 'No', $s ? ucfirst($s['decision']) : '',
-                $s['submitted_at'] ?? '', $s ? 'v' . self::versionLabel($s['version']) : '', $l['reason']] as $value) {
-                $html .= '<td>' . $h($value) . '</td>';
+
+        return implode(', ', $totals);
+    }
+
+    /** The last columns of both tables, the same for one attestation and for the report. */
+    private const ANSWER_COLUMNS = ['Status', 'Completion on hold', 'Last answer', 'Answered', 'Version answered', 'Valid until', 'Exemption reason'];
+
+    private static function answerCells(array $l): array
+    {
+        $s = $l['submission'];
+
+        return [self::STATES[$l['state']][0], $l['held'] ? 'Yes' : 'No', $s ? ucfirst($s['decision']) : '', $s['submitted_at'] ?? '',
+            $s ? 'v' . self::versionLabel($s['version']) : '', $l['until'] ? date('Y-m-d', $l['until']) : '', $l['reason']];
+    }
+
+    /** The learners table as HTML: the source of the Excel, PDF and HTML downloads alike. */
+    public static function learnersTable(array $attestation, array $learners): string
+    {
+        $course = self::course((int) $attestation['id_course']);
+
+        return self::table($attestation['title'] . ' | ' . trim($course['code'] . ' ' . $course['name']) . ' | ' . self::placementLabel($attestation) . ' | Version ' . self::versionLabel($attestation['version'])
+            . ' | Exported ' . self::now() . ' | ' . self::totals($learners),
+            array_merge(['Learner', 'Username'], self::ANSWER_COLUMNS), array_map(static fn ($l) => array_merge([$l['name'], $l['username']], self::answerCells($l)), $learners));
+    }
+
+    /** The report across courses, same use as learnersTable(). */
+    public static function reportTable(array $rows): string
+    {
+        return self::table('Attestations | Exported ' . self::now() . ' | ' . self::totals($rows), array_merge(['Learner', 'Username', 'Course', 'Attestation', 'Type', 'Placement'], self::ANSWER_COLUMNS),
+            array_map(static fn ($l) => array_merge([$l['name'], $l['username'], $l['course_name'], $l['title'], self::TYPES[$l['type']] ?? '', $l['placement']], self::answerCells($l)), $rows));
+    }
+
+    /** Status filter of the report: everything a learner still has to do. */
+    public const OPEN = 'open';
+
+    /**
+     * Learners and their status across courses, one row per learner and attestation.
+     * ponytail: statuses are worked out per attestation on each call; store them if a site has hundreds of thousands of rows.
+     *
+     * @param array      $courses id => name, the courses this administrator manages
+     * @param array|null $users   ids as keys, the users this administrator manages; null for all
+     * @param array      $filter  id_course, type, state, text (learner), from and to (day of the last answer)
+     */
+    public static function report(array $courses, ?array $users, array $filter): array
+    {
+        $rows = [];
+        foreach (self::rows(self::SELECT . ' ORDER BY a.id_course, a.id') as $a) {
+            $idCourse = (int) $a['id_course'];
+            if (!isset($courses[$idCourse]) || ($filter['id_course'] && $filter['id_course'] !== $idCourse) || ($filter['type'] !== '' && $filter['type'] !== $a['type'])) {
+                continue;
             }
-            $html .= '</tr>';
+            $applies = self::applies($a);
+            foreach (self::learners($a) as $l) {
+                $day = substr((string) ($l['submission']['submitted_at'] ?? ''), 0, 10);
+                if ((!$applies && !$l['submission']) // switched off: only what was answered
+                    || ($users !== null && !isset($users[$l['id_user']]))
+                    || ($filter['state'] === self::OPEN ? !$applies || in_array($l['state'], self::SATISFIED, true) : $filter['state'] !== '' && $filter['state'] !== $l['state'])
+                    || ($filter['text'] !== '' && mb_stripos($l['name'] . ' ' . $l['username'], $filter['text']) === false)
+                    || ($filter['from'] !== '' && ($day === '' || $day < $filter['from'])) || ($filter['to'] !== '' && ($day === '' || $day > $filter['to']))) {
+                    continue;
+                }
+                $rows[] = $l + ['id' => (int) $a['id'], 'id_course' => $idCourse, 'course_name' => $courses[$idCourse], 'title' => $a['title'], 'type' => $a['type'], 'placement' => self::placementLabel($a), 'active' => $applies];
+            }
         }
 
-        return $html . '</tbody></table>';
+        return $rows;
+    }
+
+    /** Sends a table as a file and ends the request; returns false when there are too many rows for a PDF, or the format is unknown. */
+    public static function download(string $table, string $title, string $format): bool
+    {
+        require_once _base_ . '/lib/lib.download.php';
+        if ($format === 'xlsx') {
+            require_once _lms_ . '/lib/lib.xlsx.php';
+            $file = report_html_to_xlsx($table, $title);
+        } elseif ($format === 'pdf') {
+            require_once _lms_ . '/admin/modules/report/report_pdf.php';
+            // nobr: TCPDF would cut a row in two at the end of a page
+            $file = \ReportPdf::fromHtml(str_replace('<tr>', '<tr nobr="true">', $table), $title, false);
+        } elseif ($format === 'html') {
+            $file = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</title><style>'
+                . 'body{font:14px/1.5 system-ui,sans-serif;margin:2rem}table{border-collapse:collapse;width:100%}caption{text-align:left;font-weight:600;margin-bottom:1rem}'
+                . 'th,td{border:1px solid #cbd5e1;padding:.5rem;text-align:left}th{background:#f1f5f9}</style></head><body>' . $table . '</body></html>';
+        } else {
+            return false;
+        }
+        if ($file === false) {
+            return false;
+        }
+        sendStrAsFile($file, self::fileName($title, $format));
+
+        return true;
+    }
+
+    public static function fileName(string $name, string $extension): string
+    {
+        return (trim(preg_replace('/[^A-Za-z0-9]+/', '-', $name), '-') ?: 'attestation') . '-' . date('Y-m-d') . '.' . $extension;
     }
 
     /** @return array label => value, of one submission as it was recorded */
@@ -898,6 +1140,9 @@ class Attestation
             $rows = '';
             foreach (['Decision' => ucfirst($s['decision'])] + self::recordDetails($s) as $label => $value) {
                 $rows .= '<tr><td width="30%" style="color:#64748b">' . $label . '</td><td width="70%"><b>' . $h($value) . '</b></td></tr>';
+            }
+            if (!empty($s['signature'])) {
+                $rows .= '<tr><td width="30%" style="color:#64748b">Signature</td><td width="70%"><img src="@' . $h($s['signature']) . '" width="180"></td></tr>';
             }
             $pdf->AddPage();
             $pdf->writeHTML('<h2>' . $h($s['title']) . '</h2><p style="color:#64748b">Attestation record, version ' . self::versionLabel($s['version']) . '</p>'

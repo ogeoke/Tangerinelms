@@ -56,9 +56,9 @@ $c = 990000001;
 $u = 990000002;
 $u2 = 990000003;
 $cleanup = static function () use ($c, $u, $u2): void {
-    $ids = implode(',', array_map('intval', array_column(A::rows("SELECT id FROM attestation WHERE id_course = $c"), 'id'))) ?: '0';
-    foreach (["attestation_exemption WHERE id_attestation IN ($ids)", "attestation_version WHERE id_attestation IN ($ids)", "attestation_submission WHERE id_course = $c",
-        "%lms_commontrack WHERE idUser IN ($u, $u2)", "%lms_organization WHERE idCourse = $c", "attestation_hold WHERE id_course = $c", "attestation WHERE id_course = $c", "%lms_courseuser WHERE idCourse = $c", "%lms_course WHERE idCourse = $c",
+    $ids = implode(',', array_map('intval', array_column(A::rows("SELECT id FROM attestation WHERE id_course IN ($c, 990000004)"), 'id'))) ?: '0';
+    foreach (["attestation_reminder WHERE id_submission IN (SELECT id FROM attestation_submission WHERE id_course = $c)", "attestation_exemption WHERE id_attestation IN ($ids)", "attestation_version WHERE id_attestation IN ($ids)", "attestation_submission WHERE id_course = $c",
+        "%lms_commontrack WHERE idUser IN ($u, $u2)", "%lms_organization WHERE idCourse = $c", "attestation_hold WHERE id_course = $c", "attestation WHERE id IN ($ids)", "%lms_courseuser WHERE idCourse = $c", "%lms_course WHERE idCourse = $c",
         "%lms_statuschangelog WHERE idCourse = $c", "%adm_user WHERE idst IN ($u, $u2)"] as $what) {
         sql_query("DELETE FROM $what");
     }
@@ -68,7 +68,18 @@ $cleanup = static function () use ($c, $u, $u2): void {
     }
 };
 $cleanup();
-register_shutdown_function($cleanup);
+// our ids are far above the real ones: put the automatic numbering back, or the site's next course would follow ours
+$numbering = [];
+foreach (['learning_course', 'learning_organization'] as $table) {
+    preg_match('/AUTO_INCREMENT=(\d+)/', isMssql() ? '' : implode(' ', A::rows("SHOW CREATE TABLE $table")[0]), $next);
+    $numbering[$table] = isMssql() ? (int) A::rows("SELECT IDENT_CURRENT('$table') AS i")[0]['i'] : (int) ($next[1] ?? 1);
+}
+register_shutdown_function(static function () use ($cleanup, $numbering): void {
+    $cleanup();
+    foreach ($numbering as $table => $next) {
+        sql_query(isMssql() ? "DBCC CHECKIDENT('$table', RESEED, $next)" : "ALTER TABLE $table AUTO_INCREMENT = $next");
+    }
+});
 $copy('learning_course', 'idCourse', (int) $template['idCourse'], ['idCourse' => $c, 'code' => 'ATT-CHECK', 'name' => 'Attestation check']);
 $anyUser = (int) A::rows('SELECT MIN(idst) AS id FROM %adm_user')[0]['id'];
 foreach ([$u, $u2] as $id) {
@@ -78,7 +89,7 @@ foreach ([$u, $u2] as $id) {
 
 $data = ['type' => 'policy', 'placement' => 'start', 'title' => "Data policy – l'accord", 'statement' => '<p>I agree é ₦.</p>', 'response_type' => 'checkbox',
     'accept_label' => 'Accept', 'decline_label' => 'Decline', 'require_full_name' => 1, 'enabled' => 1, 'mandatory' => 1, 'block_progress' => 1,
-    'block_completion' => 1, 'block_certificate' => 1, 'allow_resubmission' => 0, 'notify_decline' => 0, 'valid_from' => null, 'valid_months' => 0, 'renew_on' => null];
+    'block_completion' => 1, 'block_certificate' => 1, 'allow_resubmission' => 0, 'notify_decline' => 0, 'valid_from' => null, 'valid_months' => 0, 'renew_on' => null, 'remind_days' => 0, 'require_signature' => 0];
 ok(A::validate($data) === [] && count(A::validate(['title' => '', 'statement' => '<p>&nbsp;</p>', 'renew_on' => '2026-02-31'] + $data)) === 3, 'validation');
 $id = A::save($c, null, $data, false, $u2);
 $one = A::find($id, $c);
@@ -214,6 +225,73 @@ ok(A::forLearner($c, $u2) === [] && strpos(A::placementLabel(A::find($idAfter, $
 $_REQUEST = ['id_item' => $lo[1], 'id_ref' => $lo[3]];
 ok(array_keys(A::requestedObjects('organization')) === [$lo[1]] && count(A::requestedObjects('pdf')) === 2, 'the requested objects are recognised');
 $_REQUEST = [];
+
+// ---- signature
+$png = static function (bool $ink): string {
+    $im = imagecreatetruecolor(600, 180);
+    imagefill($im, 0, 0, 0xFFFFFF);
+    $ink && imageline($im, 10, 10, 500, 150, 0);
+    imagepng($im, $f = tempnam(sys_get_temp_dir(), 'att'));
+    $data = base64_encode(file_get_contents($f));
+    unlink($f);
+
+    return $data;
+};
+ok(A::cleanSignature($png(true)) !== '' && A::cleanSignature($png(false)) === '' && A::cleanSignature('') === '' && A::cleanSignature(base64_encode('<svg onload="x">')) === '', 'signature: a drawing is kept; blank, missing or not an image is refused');
+ok(A::contentHash($data) === A::contentHash(['require_signature' => 0] + $data) && A::contentHash($data) !== A::contentHash(['require_signature' => 1] + $data), 'wording saved before signatures keeps its hash');
+$idSign = A::save($c, null, ['title' => 'Signed', 'require_signature' => 1, 'ask_completed' => 1] + $data, false, $u2);
+$sign = static fn (string $signature) => A::submit($c, $idSign, $u, 'accepted', A::find($idSign, $c)['content_hash'], true, "Ada O'Koro", $signature);
+ok($sign('') !== '' && $sign($png(false)) !== '' && $sign($png(true)) === '' && (string) A::history($idSign, $u)[0]['signature'] !== '', 'signature: needed to accept, kept with the answer');
+ok(strpos(A::recordPdf(A::history($idSign, $u)), '/Subtype /Image') !== false, 'signature printed on the record PDF');
+
+// ---- expiry reminders
+$idDue = A::save($c, null, ['title' => 'Yearly', 'valid_months' => 12, 'remind_days' => 14, 'ask_completed' => 1] + $data, false, $u2);
+ok(A::validate(['valid_months' => 1, 'remind_days' => 60] + $data, []) !== [], 'a reminder longer than the validity is refused');
+ok($answer($idDue) === '', 'yearly attestation accepted');
+$mineDue = static fn () => array_values(array_filter(A::forLearner($c, $u), static fn ($m) => (int) $m['id'] === $idDue))[0];
+$answered = static function (string $when) use ($idDue): void {
+    sql_query("UPDATE attestation_submission SET submitted_at = '" . date('Y-m-d H:i:s', strtotime($when)) . "' WHERE id_attestation = $idDue");
+};
+ok(!A::renewable($mineDue()) && !A::canAnswer($mineDue()), 'just accepted: nothing to renew');
+$answered('-1 year +7 days');
+ok(A::renewable($mineDue()) && A::canAnswer($mineDue()) && $mineDue()['satisfied'], 'a week before it expires: still valid, can be renewed');
+ok(!A::renewable(['valid_months' => 0, 'renew_on' => date('Y-m-d', strtotime('+3 days'))] + $mineDue()), 'a fixed renewal date cannot be renewed before it');
+// other attestations must not email anybody from a check: only ours has reminders while it runs
+$others = array_column(A::rows("SELECT id FROM attestation WHERE remind_days > 0 AND id_course <> $c"), 'id');
+if ($mailbox && !$others) {
+    sql_query("UPDATE %adm_user SET email = 'att-check@example.test', valid = 1 WHERE idst = $u");
+    ok(A::sendReminders() === [1, 0] && A::sendReminders() === [0, 0], 'expiring soon: emailed once');
+    $answered('-2 years');
+    ok($mineDue()['state'] === 'expired' && A::sendReminders() === [1, 0] && A::sendReminders() === [0, 0], 'expired: emailed once more');
+    sql_query("DELETE FROM attestation_reminder WHERE kind = 'expired' AND id_submission IN (SELECT id FROM attestation_submission WHERE id_attestation = $idDue)");
+    sql_query("UPDATE %adm_user SET email = 'not an address' WHERE idst = $u");
+    ok(A::sendReminders() === [0, 1] && A::sendReminders() === [0, 1], 'not sent: tried again on the next run');
+} else {
+    echo "SKIP reminder emails: a real mail server, or other attestations with reminders\n";
+    $answered('-2 years');
+}
+
+// ---- report across courses
+$filter = ['id_course' => 0, 'type' => '', 'state' => '', 'text' => '', 'from' => '', 'to' => ''];
+$report = static fn (array $f, ?array $users = null, array $courses = [990000001 => 'Check']) => A::report($courses, $users, $f + $filter);
+$everything = $report([]);
+ok($everything && !array_diff(array_column($everything, 'id_course'), [$c]) && $report([], null, []) === [] && A::report([$c => 'Check'], [], $filter) === [], 'report: only the courses and users given');
+ok(array_unique(array_column($report([], [$u2 => 1]), 'id_user')) === [$u2], 'report: an administrator sees their users only');
+ok(array_unique(array_column($report(['state' => 'expired']), 'title')) === ['Yearly'] && count($report(['state' => A::OPEN])) < count($everything), 'report: filter by status');
+ok($report(['text' => 'nobody']) === [] && count($report(['text' => "o'koro"])) === count($everything) && $report(['from' => date('Y-m-d', strtotime('+2 days'))]) === [], 'report: filter by learner and date');
+ok(substr_count(A::reportTable($everything), '<tr>') === count($everything) + 1, 'report table has every row');
+
+// ---- course copy
+$copyTo = 990000004;
+$copied = A::copyCourse($c, $copyTo, [$lo[1] => 555], $u2);
+$copies = A::forCourse($copyTo);
+$atObject = A::rows("SELECT id FROM attestation WHERE id_course = $c AND id_org IS NOT NULL");
+ok($copied === count($copies) && $copied === count(A::forCourse($c)) - count($atObject), 'copy: every attestation except those of objects that were not copied');
+$signed = array_values(array_filter($copies, static fn ($a) => $a['title'] === 'Signed'))[0];
+ok((int) $signed['require_signature'] === 1 && (int) $signed['version'] === 1 && $signed['statement'] === A::find($idSign, $c)['statement'] && !A::hasSubmissions((int) $signed['id']), 'copy: same wording and settings, no answers');
+$idAt = A::save($c, null, ['title' => 'At 1', 'placement' => 'before_lo', 'id_org' => $lo[1]] + $data, false, $u2);
+A::copyCourse($c, $copyTo, [$lo[1] => 555], $u2);
+ok(in_array('555', array_map('strval', array_column(A::forCourse($copyTo), 'id_org')), true), 'copy: follows the copied learning object');
 
 // ---- downloads
 require_once _lms_ . '/lib/lib.xlsx.php';

@@ -3,8 +3,8 @@
     <title>Attestation</title>
     <author>Zercom Systems</author>
     <name>Attestation</name>
-    <version>1.1.0</version>
-    <description>Learner declarations at the beginning or end of a course, or before or after one of its learning objects, with versions, exemptions and an unalterable submission history. Can hold course access, completion and certificates until accepted.</description>
+    <version>1.2.0</version>
+    <description>Learner declarations at the beginning or end of a course, or before or after one of its learning objects, with versions, exemptions and an unalterable submission history. Can hold course access, completion and certificates until accepted, ask for a signature, remind learners before an acceptance expires, and report across courses.</description>
     <category>course</category>
     <icon>file-check-2</icon>
 </plugin_manifest>

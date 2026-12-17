@@ -7,6 +7,21 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-17 — Course attestation plugin brought into master
+
+**What.** Merged `feat/course-attestation` (the developer's Attestation plugin) into `master`. Teachers write a declaration for a course (at the beginning or end); learners accept or decline it; every answer is kept as a record with a fingerprint of the text; it can hold course access, completion and the certificate until accepted; exemptions; Excel, PDF and HTML downloads.
+
+**Where.** `plugins/Attestation/` (new), small hooks in `appLms/lib/` (certificate, course completion, subscribe, stats, date, preoperation), `lib/lib.modulemanager.php`, `appLms/admin/modules/report/report_pdf.php`.
+
+**Database.** Five tables (`attestation`, `attestation_version`, `attestation_submission`, `attestation_exemption`, `attestation_hold`), created when the plugin is installed. Nothing is created until then.
+
+**Audit log / Texts.** Nothing added by this merge; the plugin keeps its own submission history.
+
+**Go-live.** Install and activate Attestation in the Plugin Manager.
+
+**Tested (local, MySQL).** Install, create, validation, hold at course start, decline then accept, learners page, three downloads, phone layout. **Not tested:** completion and certificate holds, expiry and renewal, exemptions, the decline email, a real student account, SQL Server. The plugin is not installed on the local copy.
+
+---
 ## 2026-12-16 — Local copy and master brought up to date with new-ui-qa and lms-prod
 
 **What.** Merged `lms-prod` (which contains all of `new-ui-qa`) into `master`. Where both sides had changed the same code: the newer AI work of `master` is kept (Tari, course help, translated texts); the new notifications window and the new recommendation rows come from `lms-prod`; `master`'s CV-profile recommendations stay on the home page and, when they find courses, fill the API's `profile` key; the scheduler runs both sides' tasks.

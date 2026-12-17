@@ -239,6 +239,7 @@ function saveTrackStatusChange($idUser, $idCourse, $status)
     ]);
 
     $status = $data['new_data']['status'];
+    $new_data['status'] = $status; // a listener may have changed it: 'updated' below announces what was saved
 
     require_once _lms_ . '/lib/lib.course.php';
 

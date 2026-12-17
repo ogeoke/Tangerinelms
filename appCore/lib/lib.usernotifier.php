@@ -45,6 +45,7 @@ class Tangerine365UserNotifier extends Tangerine365EventConsumer
 
         $arr_mail_recipients = [];
         $arr_sms_recipients = [];
+        $arr_notified = [];
 
         // recover event information
         $arr_recipients = explode(',', $event->getProperty('recipientid'));
@@ -85,6 +86,7 @@ class Tangerine365UserNotifier extends Tangerine365EventConsumer
                     : Lang::getDefault());
 
                 if (in_array('email', $media) || $force_email_send == 'true') {
+                    $arr_notified[$lang][] = (int) $idst_user;
                     if ($user_dett[ACL_INFO_EMAIL] != '') {
                         $arr_mail_recipients[$lang][$idst_user] = $user_dett[ACL_INFO_EMAIL];
                     }
@@ -96,6 +98,15 @@ class Tangerine365UserNotifier extends Tangerine365EventConsumer
                     }
                 }
             }
+        }
+
+        // plugins may bring the same notification to the users another way, e.g. to their phone
+        foreach ($arr_notified as $lang_code => $notified) {
+            Events::trigger('core.user.notified', [
+                'users' => $notified,
+                'class' => $event->getClassName(),
+                'subject' => $msg_composer->getSubject('email', $lang_code),
+            ]);
         }
 
         if (!empty($arr_mail_recipients)) {

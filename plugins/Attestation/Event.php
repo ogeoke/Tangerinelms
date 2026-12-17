@@ -1,0 +1,97 @@
+<?php
+
+/*
+ * Attestation hooks. Core fires these events and never names the plugin.
+ *
+ *   lms.page.starting              course pages: required declarations first, reminder banner, Teacher Area item
+ *   lms.course_user.updating       course completion: held while a mandatory attestation is open
+ *   lms.course_user.deleted        unenrolled: a held completion is forgotten
+ *   lms.certificate_user.checking  certificate: held while a mandatory attestation is open
+ */
+
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
+
+require_once __DIR__ . '/Features/lib/lib.attestation.php';
+
+use Plugin\Attestation\Attestation;
+
+Events::listen('lms.page.starting', static function ($event): void {
+    $idUser = (int) $event['id_user'];
+    $sessionCourse = (int) $event['id_course'];
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    if ($idUser <= 0) {
+        return;
+    }
+
+    $due = null;
+    $answered = false;
+    foreach (Attestation::requestedCourses($sessionCourse) as $idCourse) {
+        if (!Attestation::isCoursePage($idCourse, (string) $event['route'], (string) $event['modname'])) {
+            continue;
+        }
+        if ($idCourse === $sessionCourse && (int) $session->get('levelCourse') >= 6) {
+            Attestation::ensureCourseMenu($idCourse);
+        }
+        $mine = Attestation::forLearner($idCourse, $idUser);
+        $next = Attestation::nextDue($mine);
+        if ($next !== null && Attestation::blocksProgress($next)) {
+            $idItem = (int) ($_GET['id_item'] ?? 0);
+            Util::jump_to('index.php?r=lms/attestation/show&id_course=' . $idCourse . ($idItem > 0 ? '&id_item=' . $idItem : '')); // ends the request
+        }
+        if ($idCourse === $sessionCourse) {
+            $due = $next;
+            $answered = $mine !== [];
+        }
+    }
+
+    // not blocking: shown once per visit when the learner opens a page of the course, then a reminder on its pages.
+    // Never inside a player (those are modname requests), where a redirect or a banner would break the content.
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || $event['route'] === '' || isset($_GET['no_redirect'])) {
+        return;
+    }
+    $url = 'index.php?r=lms/attestation/show&id_course=' . $sessionCourse;
+    if ($due === null) {
+        if ($answered && $event['route'] === 'lms/lo/show') { // the way back to what they answered, and to answer again
+            $GLOBALS['page']->add('<p><a href="' . htmlspecialchars($url, ENT_QUOTES) . '">My attestations in this course</a></p>', 'content');
+        }
+
+        return;
+    }
+    $shown = (array) $session->get('attestation_shown', []);
+    $key = $due['id'] . ':' . $due['version'];
+    if (!in_array($key, $shown, true)) {
+        $session->set('attestation_shown', array_merge($shown, [$key]));
+        $session->save();
+        Util::jump_to($url);
+    }
+    $GLOBALS['page']->add('<div class="alert alert-warning" role="status">Your attestation is needed for this course: <strong>'
+        . htmlspecialchars((string) $due['title'], ENT_QUOTES, 'UTF-8') . '</strong>. <a class="alert-link" href="' . htmlspecialchars($url, ENT_QUOTES) . '">Read and respond</a></div>', 'content');
+});
+
+Events::listen('lms.course_user.updating', static function ($event): void {
+    $data = $event['new_data'];
+    if (!isset($data['status']) || (int) $data['status'] !== _CUS_END) {
+        return;
+    }
+    $idCourse = (int) $event['id_course'];
+    if (is_array($event['id_user'])) {
+        $event->setArgument('id_user', array_values(array_filter($event['id_user'],
+            static fn ($idUser) => !Attestation::holdCompletion($idCourse, (int) $idUser))));
+
+        return;
+    }
+    if (Attestation::holdCompletion($idCourse, (int) $event['id_user'])) {
+        $data['status'] = Attestation::enrolment($idCourse, (int) $event['id_user'])['status'];
+        $event->setArgument('new_data', $data);
+    }
+});
+
+Events::listen('lms.course_user.deleted', static function ($event): void {
+    Attestation::forgetHold((int) $event['id_course'], (int) $event['id_user']);
+});
+
+Events::listen('lms.certificate_user.checking', static function ($event): void {
+    if ($event['available'] && Attestation::blocksCertificate((int) $event['id_course'], (int) $event['id_user'])) {
+        $event->setArgument('available', false);
+    }
+});

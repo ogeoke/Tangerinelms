@@ -463,7 +463,7 @@ class CourseCompletion
                 if (self::completeCourse($idUser, $idCourse, $completedOn)) {
                     $out['completed'][] = $idUser;
                 } else {
-                    $out['failed'][$idUser] = 'Could not save the Completed status (database update failed, see the SQL system log)';
+                    $out['failed'][$idUser] = 'Not marked as completed: something still holds it (e.g. a mandatory attestation), or the database update failed (see the SQL system log)';
                 }
             } catch (\Throwable $e) {
                 error_log('Course completion recheck, course ' . $idCourse . ', user ' . $idUser . ': ' . $e);
@@ -515,6 +515,10 @@ class CourseCompletion
         require_once _lms_ . '/lib/lib.stats.php';
 
         if (!saveTrackStatusChange((int) $idUser, (int) $idCourse, _CUS_END)) {
+            return false;
+        }
+        // a listener may hold the completion (e.g. a mandatory attestation is still open): it is not announced yet
+        if (!self::isCourseCompleted($idCourse, $idUser)) {
             return false;
         }
 

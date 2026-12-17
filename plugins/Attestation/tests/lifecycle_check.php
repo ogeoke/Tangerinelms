@@ -132,5 +132,19 @@ $idEnd = A::save($c, null, ['placement' => 'end'] + $data, false, $u2);
 ok(A::find($idEnd, $c)['block_progress'] == 0, 'an end attestation never blocks access');
 ok(A::delete(A::find($idEnd, $c)) && A::find($idEnd, $c) === null, 'an unanswered one can');
 
+// ---- downloads
+require_once _lms_ . '/lib/lib.xlsx.php';
+require_once _lms_ . '/admin/modules/report/report_pdf.php';
+$now2 = A::find($id, $c);
+$table = A::learnersTable($now2, [['name' => '<b>=1+1</b>'] + A::learners($now2)[0]] + A::learners($now2));
+ok(substr_count($table, '<tr>') === 3 && strpos($table, '&lt;b&gt;=1+1') !== false && strpos($table, 'On long-term leave') !== false, 'learners table: every learner, escaped, with the exemption reason');
+$zip = new ZipArchive();
+file_put_contents($tmp = tempnam(sys_get_temp_dir(), 'att'), report_html_to_xlsx($table, $now2['title']));
+$sheet = $zip->open($tmp) === true ? (string) $zip->getFromName('xl/worksheets/sheet1.xml') : '';
+unlink($tmp);
+ok(strpos($sheet, 'On long-term leave') !== false && strpos($sheet, '<f>') === false, 'Excel file has the rows and no formula');
+ok(strncmp((string) ReportPdf::fromHtml($table, $now2['title'], false), '%PDF', 4) === 0, 'learners PDF');
+ok(strncmp(A::recordPdf(A::history($id, $u)), '%PDF', 4) === 0, 'record PDF');
+
 echo $fail ? "\nFAILED\n" : "\nAll checks passed\n";
 exit($fail);

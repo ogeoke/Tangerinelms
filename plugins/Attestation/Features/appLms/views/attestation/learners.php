@@ -7,7 +7,12 @@ use Plugin\Attestation\Attestation;
 /** @var array $learners */
 /** @var bool $canExempt */
 /** @var string $error */
-echo getContentHeader($h($a['title']), [['label' => 'Attestations', 'url' => 'index.php?r=lms/attestation/manage'], ['label' => 'Learners']], 'Learners and their current status');
+$downloads = [];
+foreach ($learners ? ['xlsx' => ['Excel', 'file-spreadsheet'], 'pdf' => ['PDF', 'file-type'], 'html' => ['HTML', 'file-code']] : [] as $format => [$name, $icon]) {
+    $downloads[] = ['label' => $name, 'class' => "btn btn-default att-download att-download--$format", 'url' => 'index.php?r=lms/attestation/export&amp;id=' . (int) $a['id'] . '&amp;format=' . $format,
+        'icon' => '<i data-lucide="' . $icon . '" aria-hidden="true"></i>', 'attributes' => ['title' => "Download learners as $name", 'aria-label' => "Download learners as $name"]];
+}
+echo getContentHeader($h($a['title']), [['label' => 'Attestations', 'url' => 'index.php?r=lms/attestation/manage'], ['label' => 'Learners']], 'Learners and their current status', $downloads);
 if ($error !== '') {
     echo getErrorUi($h($error));
 } elseif ($res === 'saved') {

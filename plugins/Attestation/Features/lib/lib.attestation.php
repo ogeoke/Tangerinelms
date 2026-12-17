@@ -662,6 +662,70 @@ class Attestation
         return $learners;
     }
 
+    // --------------------------------------------------------------- downloads
+
+    /** The learners table as HTML: the source of the Excel, PDF and HTML downloads alike. */
+    public static function learnersTable(array $attestation, array $learners): string
+    {
+        $h = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $course = self::course((int) $attestation['id_course']);
+        $totals = [];
+        foreach (array_count_values(array_column($learners, 'state')) as $state => $number) {
+            $totals[] = self::STATES[$state][0] . ': ' . $number;
+        }
+        $html = '<table><caption>' . $h($attestation['title'] . ' | ' . trim($course['code'] . ' ' . $course['name']) . ' | Version ' . self::versionLabel($attestation['version'])
+            . ' | Exported ' . self::now() . ' | ' . implode(', ', $totals)) . '</caption><thead><tr>';
+        foreach (['Learner', 'Username', 'Status', 'Completion on hold', 'Last answer', 'Answered', 'Version answered', 'Exemption reason'] as $title) {
+            $html .= "<th>$title</th>";
+        }
+        $html .= '</tr></thead><tbody>';
+        foreach ($learners as $l) {
+            $s = $l['submission'];
+            $html .= '<tr>';
+            foreach ([$l['name'], $l['username'], self::STATES[$l['state']][0], $l['held'] ? 'Yes' : 'No', $s ? ucfirst($s['decision']) : '',
+                $s['submitted_at'] ?? '', $s ? 'v' . self::versionLabel($s['version']) : '', $l['reason']] as $value) {
+                $html .= '<td>' . $h($value) . '</td>';
+            }
+            $html .= '</tr>';
+        }
+
+        return $html . '</tbody></table>';
+    }
+
+    /** @return array label => value, of one submission as it was recorded */
+    public static function recordDetails(array $s): array
+    {
+        return array_filter([
+            'Learner' => $s['full_name'], 'Username' => $s['username'], 'Employee ID' => $s['employee_id'], 'Job role' => $s['job_role'],
+            'Course' => trim($s['course_code'] . ' ' . $s['course_name']), 'Answered' => $s['submitted_at'], 'Button pressed' => $s['response_label'],
+            'Name typed' => $s['typed_name'], 'IP address' => $s['ip_address'],
+        ]);
+    }
+
+    /** One learner's answers as a PDF, newest first, with the wording they were shown. */
+    public static function recordPdf(array $history): string
+    {
+        $h = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
+        $pdf->SetCreator('Tangerine365');
+        $pdf->SetTitle('Attestation record');
+        $pdf->setPrintHeader(false);
+        $pdf->SetMargins(18, 18, 18);
+        $pdf->SetAutoPageBreak(true, 18);
+        $pdf->SetFont('dejavusans', '', 10);
+        foreach ($history as $s) {
+            $rows = '';
+            foreach (['Decision' => ucfirst($s['decision'])] + self::recordDetails($s) as $label => $value) {
+                $rows .= '<tr><td width="30%" style="color:#64748b">' . $label . '</td><td width="70%"><b>' . $h($value) . '</b></td></tr>';
+            }
+            $pdf->AddPage();
+            $pdf->writeHTML('<h2>' . $h($s['title']) . '</h2><p style="color:#64748b">Attestation record, version ' . self::versionLabel($s['version']) . '</p>'
+                . $s['statement'] . '<br><table border="0" cellpadding="4">' . $rows . '</table>');
+        }
+
+        return $pdf->Output('', 'S');
+    }
+
     /**
      * Adds the Teacher Area item to a course that does not have it, once. A course whose role exists was set up
      * already: if the item is missing there, somebody removed it.

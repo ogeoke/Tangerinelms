@@ -3,7 +3,7 @@
 /*
  * Attestation pages.
  *   Teacher Area (permission attestation/mod in the current course): manage, edit, save, delete, preview,
- *   learners, record, exempt, revoke
+ *   learners, record, export, exempt, revoke
  *   Learner: show, submit
  */
 
@@ -114,6 +114,47 @@ class AttestationLmsController extends LmsController
         $idUser = (int) \Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
         $history = Attestation::history((int) $a['id'], $idUser);
         $this->page('record', ['a' => $a, 'history' => $history, 'back' => 'index.php?r=lms/attestation/learners&id=' . (int) $a['id']]);
+    }
+
+    /** Downloads the learners (format xlsx, pdf or html) or, with id_user, that learner's record as a PDF. */
+    public function export()
+    {
+        $idCourse = $this->staffCourse();
+        $a = $this->attestation($idCourse, (int) \Tangerine365\lib\Get::req('id', DOTY_INT, 0));
+        require_once _base_ . '/lib/lib.download.php';
+
+        $idUser = (int) \Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+        if ($idUser > 0) {
+            $history = Attestation::history((int) $a['id'], $idUser);
+            if (!$history) {
+                Util::jump_to('index.php?r=lms/attestation/record&id=' . (int) $a['id'] . '&id_user=' . $idUser);
+            }
+            sendStrAsFile(Attestation::recordPdf($history), $this->fileName($a['title'] . ' ' . $history[0]['username'], 'pdf'));
+        }
+
+        $table = Attestation::learnersTable($a, Attestation::learners($a));
+        switch (\Tangerine365\lib\Get::req('format', DOTY_ALPHANUM, '')) {
+            case 'xlsx':
+                require_once _lms_ . '/lib/lib.xlsx.php';
+                sendStrAsFile(report_html_to_xlsx($table, $a['title']), $this->fileName($a['title'], 'xlsx'));
+                break;
+            case 'pdf':
+                require_once _lms_ . '/admin/modules/report/report_pdf.php';
+                // nobr: TCPDF would cut a row in two at the end of a page
+                $pdf = ReportPdf::fromHtml(str_replace('<tr>', '<tr nobr="true">', $table), $a['title'], false);
+                if ($pdf === false) {
+                    $this->learnersPage($a, 'This course has too many learners for a PDF. Download the Excel file instead.');
+
+                    return;
+                }
+                sendStrAsFile($pdf, $this->fileName($a['title'], 'pdf'));
+                break;
+            case 'html':
+                sendStrAsFile('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' . htmlspecialchars($a['title'], ENT_QUOTES, 'UTF-8') . '</title><style>'
+                    . 'body{font:14px/1.5 system-ui,sans-serif;margin:2rem}table{border-collapse:collapse;width:100%}caption{text-align:left;font-weight:600;margin-bottom:1rem}'
+                    . 'th,td{border:1px solid #cbd5e1;padding:.5rem;text-align:left}th{background:#f1f5f9}</style></head><body>' . $table . '</body></html>', $this->fileName($a['title'], 'html'));
+        }
+        Util::jump_to('index.php?r=lms/attestation/learners&id=' . (int) $a['id']);
     }
 
     public function exempt()
@@ -240,6 +281,11 @@ class AttestationLmsController extends LmsController
     private function back(string $task, string $result): void
     {
         Util::jump_to('index.php?r=lms/attestation/' . $task . '&res=' . $result);
+    }
+
+    private function fileName(string $name, string $extension): string
+    {
+        return (trim(preg_replace('/[^A-Za-z0-9]+/', '-', $name), '-') ?: 'attestation') . '-' . date('Y-m-d') . '.' . $extension;
     }
 
     private function courseUrl(int $idCourse): string

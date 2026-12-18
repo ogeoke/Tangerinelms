@@ -668,6 +668,11 @@ class CourseSubscribe_Manager
         ]);
 
         $new_status = $data['new_data']['status'];
+        // a bulk change (several users) can be refused for some of them: a listener takes those out of the list
+        $id_user = $data['id_user'];
+        if ($id_user === []) {
+            return true;
+        }
 
         $query = 'UPDATE ' . $this->subscribe_table
             . ' SET status = ' . (int)$new_status

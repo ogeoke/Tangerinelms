@@ -1221,7 +1221,10 @@ class DateManager
                     saveTrackStatusChange($id_user, $id_course, _CUS_END);
 
                     //$cman->AssignCourseCompetencesToUser($id_course, $id_user);
-                    $cmodel->assignCourseCompetencesToUser($id_course, $id_user);
+                    require_once _lms_ . '/lib/lib.coursecompletion.php';
+                    if (CourseCompletion::isCourseCompleted($id_course, $id_user)) { // not while the completion is held
+                        $cmodel->assignCourseCompetencesToUser($id_course, $id_user);
+                    }
 
                     $this->setDateFinished($id_date, $id_user);
                 } elseif ($test_type == _DATE_TEST_TYPE_NONE || $test_type == _DATE_TEST_TYPE_PAPER) {

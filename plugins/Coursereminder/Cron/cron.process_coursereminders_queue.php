@@ -60,6 +60,7 @@ function processCourseRemindersQueue() {
             if ($isSent) {
                 deleteCourseReminderQueue($queueId);
                 logSentReminder($mailDataJson);
+                Events::trigger('core.user.notified', ['users' => [(int) $mailDataJson['idUser']], 'class' => 'CourseReminder', 'subject' => $subject]);
             } else {
                 updateCourseReminderQueue($queueId);
             }

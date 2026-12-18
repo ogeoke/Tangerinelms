@@ -7,6 +7,19 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-18 — Gamification: three pages no longer cut off on a phone
+
+**What.** The learner page "How it works" and the admin pages Rewards and Redemptions were wider than a phone screen (text, search box, filters and reward details cut off on the right). The page containers were grids whose single column grew to their widest content. Now the column is `minmax(0, 1fr)` so it fits the screen, and a cell of the stacked phone table shrinks to its card. Desktop looks the same.
+
+**Where.** `plugins/Gamification/assets/css/gamification.css` (`.gmf-gd`, `.gmf-rw`, and the `.gmf-rw-table--stack` rules in the phone media query). Branch `fix/gamification-mobile-layout`.
+
+**Database / Audit log / Texts.** None.
+
+**Go-live.** Nothing; the page loads the new style file by its change time.
+
+**Tested.** At 375 px wide: all 26 Gamification pages (learner and admin) fit the screen; the level ladder and the admin tables scroll sideways inside their box on purpose. Desktop view of Rewards and How it works unchanged. **Not tested:** a real phone, other plugin pages, Redemption detail page.
+
+---
 ## 2026-12-18 — Attestation plugin updated to 1.2.0 (learning objects, reports, reminders, signatures)
 
 **What.** Pulled the developer's update of `feat/course-attestation` into `master`: attest before or after a learning object or assessment, ask learners who already completed the course, a cross-course report (Reports > Attestations, with Excel/PDF/HTML), expiry reminders by email, drawn or typed signatures, and attestations follow a copied course.

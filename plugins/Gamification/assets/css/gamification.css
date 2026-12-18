@@ -12345,6 +12345,7 @@ a.gmf-badge-share__stop:hover, .gmf-badge-share__stop:hover { color: var(--gmf-d
    ========================================================================== */
 .gmf-rw {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* one column that may shrink to the screen, not grow to its widest child */
     gap: 20px;
 }
 
@@ -13262,6 +13263,23 @@ a.gmf-badge-share__stop:hover, .gmf-badge-share__stop:hover { color: var(--gmf-d
     .gmf-rw-table--stack .gmf-rw-actions-cell {
         justify-content: flex-end;
     }
+
+    /* a cell's content shrinks to the card instead of pushing it wider than the screen */
+    .gmf-rw-table--stack td > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .gmf-rw-table--stack .gmf-rw-reward {
+        flex: 1 1 0;
+        text-align: left;
+    }
+
+    .gmf-rw-table--stack .gmf-rw-reward .gmf-rw-sub {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
 .gmf-rw-facts .gmf-rw-sub,
@@ -13768,7 +13786,7 @@ a.gmf-badge-share__stop:hover, .gmf-badge-share__stop:hover { color: var(--gmf-d
 /* ==========================================================================
    Learner "How it works" dashboard (lms/gamification/guide). Scoped to .gmf-gd.
    ========================================================================== */
-.gmf-gd { display: grid; gap: 20px; }
+.gmf-gd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .gmf-gd h2 { margin: 0; font-size: 19px; font-weight: 700; color: var(--gmf-ink); }
 .gmf-gd h3 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--gmf-ink); }
 .gmf-gd p { margin: 0; }

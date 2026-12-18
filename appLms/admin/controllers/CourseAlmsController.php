@@ -1308,6 +1308,8 @@ class CourseAlmsController extends AlmsController
                 }
             }
 
+            Events::trigger('lms.course.duplicated', ['id_source' => $idCourseToDulicate, 'id_course' => (int) $newCourseId, 'objects' => $learningObjectsIdOrgs]);
+
             require_once _lms_ . '/lib/lib.course.php';
             $newCourse = new Tangerine365Course($newCourseId);
             $copied = array_keys(array_filter([

@@ -3,15 +3,20 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\Attestation\Attestation;
 
+/** @var int $sent */
+/** @var int $failed */
 /** @var array $attestations each with 'states' (state => number of learners) and 'can_delete' */
 $messages = [
     'saved' => 'Attestation saved.', 'deleted' => 'Attestation deleted.', 'missing' => 'That attestation no longer exists.',
     'in_use' => 'This attestation has answers or exemptions, so it cannot be deleted. Switch it off instead.',
+    'emailed' => $sent + $failed === 0 ? 'Attestation saved. No learner who completed the course still has to answer, so no email was sent.'
+        : "Attestation saved. Emails sent: $sent." . ($failed ? " Not sent: $failed (no valid email address, or the mail server refused them)." : ''),
+    'emaillater' => 'Attestation saved, but no email was sent because its effective date has not come yet. Edit it on or after that date to send the email.',
 ];
-echo getContentHeader('Attestations', [], 'Statements learners confirm at the beginning or end of this course.',
+echo getContentHeader('Attestations', [], 'Statements learners confirm in this course.',
     $attestations ? [['label' => 'New attestation', 'class' => 'btn btn-primary', 'url' => 'index.php?r=lms/attestation/edit', 'icon' => '<i data-lucide="plus" aria-hidden="true"></i>']] : []);
 if (isset($messages[$res])) {
-    echo in_array($res, ['saved', 'deleted'], true) ? getResultUi($messages[$res]) : getErrorUi($messages[$res]);
+    echo in_array($res, ['saved', 'deleted', 'emailed'], true) ? getResultUi($messages[$res]) : getErrorUi($messages[$res]);
 }
 ?>
 <?php if (!$attestations): ?>
@@ -31,12 +36,12 @@ if (isset($messages[$res])) {
             <tbody>
             <?php foreach ($attestations as $a):
                 $id = (int) $a['id'];
-                $holds = array_keys(array_filter(['Course access' => $a['block_progress'], 'Completion' => $a['block_completion'], 'Certificate' => $a['block_certificate']]));
+                $holds = array_keys(array_filter([(['before_lo' => 'That object', 'after_lo' => 'Objects after it'][$a['placement']] ?? 'Course access') => $a['block_progress'], 'Completion' => $a['block_completion'], 'Certificate' => $a['block_certificate']]));
                 $applies = Attestation::applies($a); ?>
                 <tr>
                     <td><a href="index.php?r=lms/attestation/edit&amp;id=<?php echo $id; ?>"><strong><?php echo $h($a['title']); ?></strong></a>
                         <div class="text-muted small"><?php echo $h(Attestation::TYPES[$a['type']] ?? ''); ?> · Version <?php echo Attestation::versionLabel($a['version']); ?></div></td>
-                    <td><?php echo $h(Attestation::PLACEMENTS[$a['placement']] ?? ''); ?></td>
+                    <td><?php echo $h(Attestation::placementLabel($a)); ?></td>
                     <td><?php echo $holds ? $h(implode(', ', $holds)) : '<span class="text-muted">Nothing</span>'; ?></td>
                     <td>
                         <?php foreach (Attestation::STATES as $state => [$label, $tone]) {

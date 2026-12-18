@@ -17,6 +17,7 @@ foreach ($history as $s): ?>
         <div class="att-statement"><?php echo $s['statement']; // the purified wording shown to the learner ?></div>
         <dl class="att-details">
             <?php foreach (Attestation::recordDetails($s) as $label => $value): ?><div><dt><?php echo $label; ?></dt><dd><?php echo $h($value); ?></dd></div><?php endforeach; ?>
+            <?php if (!empty($s['signature'])): ?><div><dt>Signature</dt><dd><img class="att-signature-image" alt="Signature of <?php echo $h($s['full_name']); ?>" src="data:image/png;base64,<?php echo $h($s['signature']); ?>"></dd></div><?php endif; ?>
         </dl>
     </section>
 <?php endforeach; ?>

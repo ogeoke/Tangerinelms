@@ -24,7 +24,9 @@ if ($error !== '') {
             <div><strong><?php echo $h($a['title']); ?></strong>
                 <div class="text-muted small"><?php
                     echo $a['submission'] ? ucfirst($a['submission']['decision']) . ' on ' . $h($a['submission']['submitted_at']) . ' · Version ' . Attestation::versionLabel($a['submission']['version'])
-                        : (!$a['due'] && !$a['satisfied'] ? 'Opens when you finish the course activities' : ''); ?></div></div>
+                            . ($a['state'] === 'accepted' && ($until = Attestation::validUntil($a, $a['submission']['submitted_at'])) ? ' · Valid until ' . date('Y-m-d', $until) : '')
+                        : ($a['due'] || $a['satisfied'] ? '' : (['before_lo' => 'Needed before ' . $h(Attestation::plain($a['lo_title'])), 'after_lo' => 'Opens when you finish ' . $h(Attestation::plain($a['lo_title']))][$a['placement']]
+                            ?? 'Opens when you finish the course activities')); ?></div></div>
             <span class="og-badge og-badge--<?php echo $tone; ?>"><?php echo $label; ?></span>
             <?php if (Attestation::canAnswer($a)): ?>
                 <a class="btn btn-default btn-sm" href="index.php?r=lms/attestation/show&amp;id_course=<?php echo $idCourse; ?>&amp;id=<?php echo (int) $a['id']; ?>"><?php echo $a['satisfied'] ? 'Submit again' : 'Respond'; ?></a>

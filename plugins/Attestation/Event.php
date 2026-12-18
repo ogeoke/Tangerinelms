@@ -3,10 +3,13 @@
 /*
  * Attestation hooks. Core fires these events and never names the plugin.
  *
- *   lms.page.starting              course pages: required declarations first, reminder banner, Teacher Area item
+ *   lms.page.starting              course pages: required declarations first, reminder banner, Teacher Area item;
+ *                                  learning objects: the ones that come before or were left open by an earlier one;
+ *                                  landing pages: attestations still open in courses the learner finished
  *   lms.course_user.updating       course completion: held while a mandatory attestation is open
  *   lms.course_user.deleted        unenrolled: a held completion is forgotten
  *   lms.certificate_user.checking  certificate: held while a mandatory attestation is open
+ *   lms.course.duplicated          the copy gets the attestations of the original
  */
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
@@ -23,9 +26,36 @@ Events::listen('lms.page.starting', static function ($event): void {
         return;
     }
 
+    $h = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && in_array(trim((string) $event['route'], '/'), ['lms/mycourses/show', 'lms/mycourses/home', 'lms/dashboard/show', 'lms/home/show'], true)) {
+        $items = '';
+        foreach (Attestation::toPrompt($idUser) as $a) {
+            $items .= '<li><strong>' . $h($a['title']) . '</strong> for ' . $h($a['course_name']) . '. <a class="alert-link" href="index.php?r=lms/attestation/show&amp;id_course='
+                . (int) $a['id_course'] . '&amp;id=' . (int) $a['id'] . '">Read and respond</a></li>';
+        }
+        if ($items !== '') {
+            $GLOBALS['page']->add('<div class="alert alert-warning" role="status">Your attestation is needed for courses you have finished:<ul style="margin:0.5rem 0 0">' . $items . '</ul></div>', 'content');
+        }
+
+        return;
+    }
+
     $due = null;
     $answered = false;
-    foreach (Attestation::requestedCourses($sessionCourse) as $idCourse) {
+    $firstTime = static function (array $a) use ($session): bool {
+        $shown = (array) $session->get('attestation_shown', []);
+        $key = $a['id'] . ':' . $a['version'];
+        if (in_array($key, $shown, true)) {
+            return false;
+        }
+        $session->set('attestation_shown', array_merge($shown, [$key]));
+        $session->save();
+
+        return true;
+    };
+    // the course the user is in and the ones the requested objects belong to: neither can be used to get round the other
+    $objects = Attestation::requestedObjects((string) $event['modname']);
+    foreach (array_unique(array_filter(array_merge([$sessionCourse], array_values($objects)))) as $idCourse) {
         if (!Attestation::isCoursePage($idCourse, (string) $event['route'], (string) $event['modname'])) {
             continue;
         }
@@ -38,7 +68,21 @@ Events::listen('lms.page.starting', static function ($event): void {
             $idItem = (int) ($_GET['id_item'] ?? 0);
             Util::jump_to('index.php?r=lms/attestation/show&id_course=' . $idCourse . ($idItem > 0 ? '&id_item=' . $idItem : '')); // ends the request
         }
+        foreach (array_keys($objects, $idCourse, true) as $idItem) {
+            $before = Attestation::beforeObject($mine, $idItem);
+            if ($before === null && $event['op'] === 'custom_playitem' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+                // not blocking: shown once per visit, on the way in and never inside the player
+                $before = Attestation::beforeObject($mine, $idItem, true);
+                $before = $before !== null && $firstTime($before) ? $before : null;
+            }
+            if ($before !== null) {
+                Util::jump_to('index.php?r=lms/attestation/show&id_course=' . $idCourse . '&id=' . (int) $before['id'] . '&id_item=' . $idItem);
+            }
+        }
         if ($idCourse === $sessionCourse) {
+            if ($event['route'] === 'lms/lo/show') {
+                Attestation::release($idCourse, $idUser); // what held the completion may be gone, e.g. its learning object was removed
+            }
             $due = $next;
             $answered = $mine !== [];
         }
@@ -57,11 +101,7 @@ Events::listen('lms.page.starting', static function ($event): void {
 
         return;
     }
-    $shown = (array) $session->get('attestation_shown', []);
-    $key = $due['id'] . ':' . $due['version'];
-    if (!in_array($key, $shown, true)) {
-        $session->set('attestation_shown', array_merge($shown, [$key]));
-        $session->save();
+    if ($firstTime($due)) {
         Util::jump_to($url);
     }
     $GLOBALS['page']->add('<div class="alert alert-warning" role="status">Your attestation is needed for this course: <strong>'
@@ -94,4 +134,8 @@ Events::listen('lms.certificate_user.checking', static function ($event): void {
     if ($event['available'] && Attestation::blocksCertificate((int) $event['id_course'], (int) $event['id_user'])) {
         $event->setArgument('available', false);
     }
+});
+
+Events::listen('lms.course.duplicated', static function ($event): void {
+    Attestation::copyCourse((int) $event['id_source'], (int) $event['id_course'], (array) $event['objects'], (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 });

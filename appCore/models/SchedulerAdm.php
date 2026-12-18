@@ -23,6 +23,7 @@ class SchedulerAdm extends Model
         'Email Dispatch Task' => ['interval' => 1, 'load' => 'light', 'plugin' => 'EmailQueue', 'about' => 'Sends queued emails in small batches.'],
         'Course Reminder Task' => ['interval' => 5, 'load' => 'light', 'plugin' => 'Coursereminder', 'about' => 'Queues the course reminders that are due and sends a batch.'],
         'Enrollment Approval Reminder Task' => ['interval' => 1440, 'load' => 'light', 'about' => 'Reminds approvers of enrollment requests still waiting.'],
+        'Attestation Reminder Task' => ['interval' => 60, 'load' => 'light', 'plugin' => 'Attestation', 'about' => 'Emails learners whose attestation is about to expire or has expired.'],
         'Tenant Course Removal Task' => ['interval' => 60, 'load' => 'light', 'for' => 'tenants', 'about' => 'Deletes tenant copies of default courses once their removal notice has run out.'],
         'ECMS Sync Task' => ['interval' => 15, 'load' => 'medium', 'for' => '1gov', 'about' => '1Gov: sends learner progress to Gov ECMS and re-reads open tasks.'],
         'Inactive User Lock Task' => ['interval' => 1440, 'load' => 'medium', 'for' => 'not1gov', 'about' => 'Locks accounts that have been inactive too long.'],

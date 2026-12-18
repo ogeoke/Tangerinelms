@@ -111,7 +111,8 @@
         primarySoft = getThemeToken('--theme-primary-soft', 'rgba(255, 255, 255, 0.08)');
 
         return [
-            'html { background-color: ' + background + ' !important; }',
+            // --theme-control can be transparent (new UI); without a matching color-scheme the browser paints the iframe white.
+            'html { color-scheme: dark; background-color: ' + background + ' !important; }',
             'body { background-color: ' + background + ' !important; color: ' + text + ' !important; }',
             'a { color: ' + primary + ' !important; }',
             'hr { border-color: ' + border + ' !important; }',

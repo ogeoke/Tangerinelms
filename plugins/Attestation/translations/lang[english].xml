@@ -11,6 +11,12 @@
             <module id="menu_course">
                 <key id="menu_course&amp;_ATTESTATIONS" attributes="" save_date="2026-12-16 00:00:00"><![CDATA[Attestations]]></key>
             </module>
+            <module id="menu">
+                <key id="menu&amp;_ATTESTATIONS" attributes="" save_date="2026-12-17 00:00:00"><![CDATA[Attestations]]></key>
+            </module>
+            <module id="standard">
+                <key id="standard&amp;_ATTESTATIONS" attributes="" save_date="2026-12-17 00:00:00"><![CDATA[Attestations]]></key>
+            </module>
             <module id="configuration">
                 <key id="configuration&amp;_ATTESTATION" attributes="" save_date="2026-12-16 00:00:00"><![CDATA[Attestation]]></key>
                 <key id="configuration&amp;_ATTESTATION_CAPTURE_IP" attributes="" save_date="2026-12-16 00:00:00"><![CDATA[Record the learner's IP address with each attestation]]></key>

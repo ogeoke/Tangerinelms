@@ -84,3 +84,11 @@ CREATE TABLE IF NOT EXISTS attestation_hold (
     held_at DATETIME NOT NULL,
     UNIQUE INDEX idx_attestation_hold_learner (id_course, id_user)
 ) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS attestation_reminder (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_submission INT NOT NULL,
+    kind VARCHAR(10) NOT NULL,
+    sent_at DATETIME NOT NULL,
+    UNIQUE INDEX idx_attestation_reminder_once (id_submission, kind)
+) DEFAULT CHARSET=utf8mb4;

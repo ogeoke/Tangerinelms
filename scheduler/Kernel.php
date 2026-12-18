@@ -12,6 +12,7 @@ require_once __DIR__ . '/Tasks/InactiveUserLockTask.php';
 require_once __DIR__ . '/Tasks/SubscriptionMaintenanceTask.php';
 require_once __DIR__ . '/Tasks/EnrollmentApprovalReminderTask.php';
 require_once __DIR__ . '/Tasks/CourseReminderTask.php';
+require_once __DIR__ . '/Tasks/AttestationReminderTask.php';
 require_once __DIR__ . '/Tasks/EcmsSyncTask.php';
 require_once __DIR__ . '/Tasks/TenantCourseRemovalTask.php';
 
@@ -27,6 +28,7 @@ class Kernel {
         $this->tasks[] = new EmailDispatchTask();
         $this->tasks[] = new CourseReminderTask();
         $this->tasks[] = new EnrollmentApprovalReminderTask();
+        $this->tasks[] = new AttestationReminderTask();
         $this->tasks[] = new TenantCourseRemovalTask();
         $this->tasks[] = new EcmsSyncTask();
         $this->tasks[] = new InactiveUserLockTask();

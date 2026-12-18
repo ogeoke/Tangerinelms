@@ -99,3 +99,14 @@ BEGIN
     )
     CREATE UNIQUE INDEX idx_attestation_hold_learner ON attestation_hold (id_course, id_user)
 END;
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'attestation_reminder')
+BEGIN
+    CREATE TABLE attestation_reminder (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        id_submission INT NOT NULL,
+        kind VARCHAR(10) NOT NULL,
+        sent_at DATETIME2 NOT NULL
+    )
+    CREATE UNIQUE INDEX idx_attestation_reminder_once ON attestation_reminder (id_submission, kind)
+END;

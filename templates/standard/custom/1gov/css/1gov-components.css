@@ -722,6 +722,222 @@ body.og-ui .swal2-container.swal2-backdrop-show {
 }
 
 /* ======================================================================
+   Dialogs on the course list: "Make a copy", delete, default course and the
+   bulk actions. The YUI panel takes the dialog recipe above: plain header,
+   1px ring, footer on the muted surface, checkboxes in a list. Matched by
+   .og-copy-form or by the form ids in the selector.
+   ====================================================================== */
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) {
+  max-width: calc(100vw - 2rem);
+  border: 0;
+  border-radius: var(--og-radius-dialog);
+  background-color: var(--og-background);
+  color: var(--og-foreground);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--og-foreground) 10%, transparent), var(--og-shadow-popover);
+  overflow: hidden;
+}
+
+/* YUI draws its own offset shadow (.underlay) behind each panel. The ring and shadow on the panel replace it. */
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) + .underlay {
+  display: none;
+}
+
+
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) > .hd {
+  padding: 1rem 1.25rem 0.25rem;
+  background: transparent;
+  color: var(--og-foreground);
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-medium);
+}
+
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) > .bd {
+  padding: 0.5rem 1.25rem 1rem;
+  background: transparent;
+  color: var(--og-foreground);
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+}
+
+body.og-ui .og-copy-form > p {
+  margin: 0 0 0.75rem;
+  color: var(--og-muted-foreground);
+}
+
+body.og-ui .og-copy-form__options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+body.og-ui .og-copy-form__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.25rem;
+}
+
+body.og-ui .og-copy-form__option input[type="checkbox"] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--og-primary);
+}
+
+body.og-ui .og-copy-form__option label {
+  margin: 0;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-normal);
+  color: var(--og-foreground);
+  cursor: pointer;
+}
+
+/* learning objects of the course, returned by alms/course/getLoList */
+body.og-ui .og-copy-form #lo_list:empty {
+  display: none;
+}
+
+body.og-ui .og-copy-form #lo_list {
+  max-height: 14rem;
+  overflow: auto;
+  padding-left: 1.5rem;
+}
+
+body.og-ui .og-copy-form #lo_list ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: none;
+}
+
+body.og-ui .og-copy-form #lo_list > #treeDiv > ul {
+  padding-left: 0;
+}
+
+body.og-ui .og-copy-form #lo_list li {
+  margin-top: 0.25rem;
+}
+
+body.og-ui .og-copy-form #lo_list input[type="checkbox"] {
+  margin: 0 0.375rem 0 0;
+  vertical-align: middle;
+  accent-color: var(--og-primary);
+}
+
+body.og-ui .og-copy-form #lo_list label {
+  margin: 0;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-normal);
+}
+
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) > .ft {
+  padding: 0.75rem 1.25rem;
+  background-color: color-mix(in srgb, var(--og-muted) 50%, transparent);
+  border-top: 1px solid var(--og-border);
+  border-radius: 0 0 var(--og-radius-dialog) var(--og-radius-dialog);
+}
+
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) > .ft .button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) > .ft button {
+  height: var(--og-control-h);
+  min-width: 4.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+  background-color: var(--og-background);
+  color: var(--og-foreground);
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+}
+
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) > .ft .yui-button.default button {
+  border-color: var(--og-primary);
+  background-color: var(--og-primary);
+  color: var(--og-primary-foreground);
+}
+
+/* Default course and bulk confirm: the existing-tenants checkbox, in the same row style as the copy options. */
+body.og-ui #existingTenantsWrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+body.og-ui #existingTenantsWrapper input[type="checkbox"] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--og-primary);
+}
+
+body.og-ui #existingTenantsWrapper label {
+  margin: 0;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-normal);
+  color: var(--og-foreground);
+  cursor: pointer;
+}
+
+/* Tenant copies choice (TenantCourseRemoval::choiceHtml). course-mask.css draws a boxed fieldset in fixed light colours. The box goes, and the tokens set the text. */
+body.og-ui :has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) .t365-tenant-choice {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--og-foreground);
+}
+
+body.og-ui :has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) .t365-tenant-choice legend {
+  float: none;
+  width: auto;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: 0;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+  color: var(--og-foreground);
+}
+
+body.og-ui :has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) .t365-tenant-choice label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0 0 0.375rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-normal);
+  color: var(--og-foreground);
+}
+
+body.og-ui :has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) .t365-tenant-choice input[type="radio"] {
+  margin: 0;
+  accent-color: var(--og-primary);
+}
+
+body.og-ui :has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) .t365-tenant-choice input.t365-tenant-choice__days {
+  height: var(--og-control-h);
+  padding: 0 0.5rem;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+  background: var(--og-background);
+  color: var(--og-foreground);
+}
+
+body.og-ui :has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) .t365-tenant-choice small {
+  display: block;
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+/* ======================================================================
    Tabs: ECMS "line" tabs (muted 13.125px/500, primary active underline).
    ====================================================================== */
 body.og-ui :is(.nav-tabs, .nav-underline) {
@@ -1083,6 +1299,18 @@ body.og-ui :is(.border-top, .border-bottom, .border-start, .border-end, .b-1) {
    itself. The shared rule is quoted so the exception can be removed once
    that rule is scoped.
    ====================================================================== */
+
+/* main.min.css: .yui-skin-sam .yui-panel .hd { border-bottom: solid 3px var(--color-primary) !important } */
+body.og-ui .yui-panel:has(> .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) > .hd {
+  border-bottom: 0 !important;
+}
+
+/* theme.css (dark): body.dark-skin .yui-dialog { background-color: var(--theme-surface) !important } and the
+   container shadow from YUI. The container of a course-list panel draws only the panel's own box, so it goes clear. */
+body.og-ui .yui-panel-container:has(> .yui-panel > .bd > :is(.og-copy-form, #course_table_del_dialog_form, #default_course_dialog_form, #course_bulk_dialog_form)) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
 
 /* style_override.css: .theme-primary .jq-icon-info { background-color: var(--color-primary) !important;
    border-color: var(--color-primary) !important } */

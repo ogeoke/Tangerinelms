@@ -7,6 +7,19 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-18 — Attestation plugin updated to 1.2.0 (learning objects, reports, reminders, signatures)
+
+**What.** Pulled the developer's update of `feat/course-attestation` into `master`: attest before or after a learning object or assessment, ask learners who already completed the course, a cross-course report (Reports > Attestations, with Excel/PDF/HTML), expiry reminders by email, drawn or typed signatures, and attestations follow a copied course.
+
+**Where.** `plugins/Attestation/` (update), `scheduler/Tasks/AttestationReminderTask.php` and `scheduler/Kernel.php`, `appCore/models/SchedulerAdm.php`, `appLms/lib/lib.courseduplicator.php`, `appLms/admin/controllers/CourseAlmsController.php`.
+
+**Database.** Updating the plugin adds columns to three tables (`id_org`, `remind_days`, `require_signature`, `lo_title`, `signature`) and a table `attestation_reminder`; it adds a scheduler task "Attestation Reminder Task" and the Reports menu entry.
+
+**Go-live.** After the code is on the server, press **Update** for Attestation in the Plugin Manager.
+
+**Tested (local, MySQL).** Update from 1.0.0 to 1.2.0 through the Plugin Manager (existing records kept), the cross-course report and its three downloads, an attestation before a learning object with a signature (wrong name refused, missing signature refused, accepted), and the developer's own `lifecycle_check.php`: 85 of 85 pass when the local mail catcher is running (3 email checks fail without it). **Not tested:** SQL Server, a real student login, a reminder email read in a mail client.
+
+---
 ## 2026-12-17 — Course attestation plugin brought into master
 
 **What.** Merged `feat/course-attestation` (the developer's Attestation plugin) into `master`. Teachers write a declaration for a course (at the beginning or end); learners accept or decline it; every answer is kept as a record with a fingerprint of the text; it can hold course access, completion and the certificate until accepted; exemptions; Excel, PDF and HTML downloads.

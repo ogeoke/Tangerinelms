@@ -49,3 +49,7 @@ tests/*
 /plugins/Gamification/tests/vendor/
 /bin/config-secret-check.php
 .opencode/
+
+# QR code cache, rebuilt when a QR code is drawn
+lib/phpqrcode/cache/*
+!lib/phpqrcode/cache/.gitkeep

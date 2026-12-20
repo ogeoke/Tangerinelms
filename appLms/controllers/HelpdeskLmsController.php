@@ -22,14 +22,24 @@ class HelpdeskLmsController extends LmsController
 {
     public function show()
     {
+        refuseSupportFormOn1Gov();
+
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        if (!$user->isLoggedIn()) {
+            http_response_code(403);
+            echo 'Please log in to contact the help desk';
+            exit();
+        }
+
         $sender = DomainHandler::getInstance()->getMailerField('helper_desk_mail') ?? DomainHandler::getInstance()->getMailerField('sender_mail_system');
         $sender_name = DomainHandler::getInstance()->getMailerField('helper_desk_name') ?? DomainHandler::getInstance()->getMailerField('sender_name_system');
         $prefix_subj = DomainHandler::getInstance()->getMailerField('helper_desk_subject');
         $ccn = Tangerine365\lib\Get::sett('send_ccn_for_system_emails');
 
-        $sendto   = filter_input(INPUT_POST, 'sendto', FILTER_VALIDATE_EMAIL);
-        $usermail = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
-        $username = trim(strip_tags($_POST['username'] ?? ''));
+        // never from the request: the form could otherwise be used to email anyone from this domain
+        $sendto   = filter_var(trim((string) DomainHandler::getInstance()->getMailerField('helper_desk_mail')), FILTER_VALIDATE_EMAIL);
+        $usermail = filter_var(trim((string) $user->getEmail()), FILTER_VALIDATE_EMAIL);
+        $username = htmlspecialchars(\Tangerine365\lib\Tangerine365::getAclManager()->relativeId($user->getUserId()), ENT_QUOTES, 'UTF-8');
         $telefono = trim(strip_tags($_POST['telefono'] ?? ''));
         $oggetto  = trim(str_replace(["\r", "\n"], '', $_POST['oggetto'] ?? ''));
         $content  = nl2br(htmlspecialchars($_POST['msg'] ?? '', ENT_QUOTES, 'UTF-8'));
@@ -45,6 +55,16 @@ class HelpdeskLmsController extends LmsController
             }
         }
 
+        $error = Validator::supportRequestError(['Subject' => $oggetto, 'Message' => $_POST['msg'] ?? '']);
+        if ($error !== null) {
+            echo $error;
+            exit();
+        }
+        if (!$sendto) {
+            echo Lang::t('_NO_HELP_DESK', 'customer_help');
+            exit();
+        }
+
 
         $subject = $prefix_subj ? '[' . $prefix_subj . '] ' . $oggetto : $oggetto;
 
@@ -52,7 +72,7 @@ class HelpdeskLmsController extends LmsController
 
         $headers .= "MIME-Version: 1.0\r\n";
         $headers .= "Content-Type: text/html;charset=utf-8 \r\n";
-        if ($copia) {
+        if ($copia && $usermail) {
             $headers .= 'Cc: ' . $usermail . "\r\n";
         }
         $headers .= 'Ccn: ' . $ccn . "\r\n";
@@ -121,9 +141,12 @@ class HelpdeskLmsController extends LmsController
         }
 
         $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
-        $mailer->addReplyTo(strip_tags($usermail));
+        if ($usermail) {
+            $mailer->addReplyTo($usermail);
+        }
 
-        $mail_success = $mailer->SendMail([$sendto], $subject, $msg, $sender, $attachments, [MAIL_HEADERS => $headers]);
+        // SendMail returns [recipient => sent], so a failed send is still a non-empty array
+        $mail_success = (bool) array_filter((array) $mailer->SendMail([$sendto], $subject, $msg, $sender, $attachments, [MAIL_HEADERS => $headers]));
 
         // Clean up temporary files
         foreach ($temp_files as $file) {
@@ -154,7 +177,9 @@ class HelpdeskLmsController extends LmsController
             $auto_reply_headers .= "MIME-Version: 1.0\r\n";
             $auto_reply_headers .= "Content-Type: text/html;charset=utf-8 \r\n";
 
-            $mailer->SendMail([$usermail], $auto_reply_subject, $auto_reply_message, $sender, [], [MAIL_HEADERS => $auto_reply_headers]);
+            if ($usermail) {
+                $mailer->SendMail([$usermail], $auto_reply_subject, $auto_reply_message, $sender, [], [MAIL_HEADERS => $auto_reply_headers]);
+            }
 
             echo 'true';
         } else {

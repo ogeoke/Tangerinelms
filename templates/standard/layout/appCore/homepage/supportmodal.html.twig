@@ -1,3 +1,19 @@
+{% if Util_is1Gov() %}
+{# 1Gov: the support form is closed (refuseSupportFormOn1Gov); Contact Support links open this pointer instead #}
+<div class="modal center-modal fade" id="test_modal" tabindex="-1" role="dialog" aria-labelledby="supportClosedLabel" aria-hidden="true">
+<div class="modal-dialog" role="document">
+	<div class="modal-content">
+		<div class="modal-header primary-bg">
+			<h4 class="modal-title text-white" id="supportClosedLabel">Do you require support?</h4>
+			<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+		</div>
+		<div class="modal-body text-center">
+			<p>Please visit <a href="https://support.1gov.ng" target="_blank" rel="noopener noreferrer">support.1gov.ng</a> for help.</p>
+		</div>
+	</div>
+</div>
+</div>
+{% else %}
 {# Contact Support Modal #}
 <div class="modal center-modal fade" id="test_modal" tabindex="-1" role="dialog" aria-labelledby="test_modal" aria-hidden="false" data-bs-backdrop="static" data-bs-keyboard="false">
 <div class="modal-dialog modal-lg" role="document">
@@ -152,3 +168,4 @@ function validateEmail(email) {
     return reg.test(email);
 }
 </script>
+{% endif %}

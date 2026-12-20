@@ -132,6 +132,8 @@ class LdapuserLmsController extends LmsController
     }
 
     public function sendsupport(){
+        refuseSupportFormOn1Gov();
+
         $result = [
             'success' => false,
             'message' => 'Sorry there was an error sending your message! please try again',
@@ -143,6 +145,12 @@ class LdapuserLmsController extends LmsController
         $firstname = Tangerine365\lib\Get::req('firstname', DOTY_MIXED, '');
         $lastname = Tangerine365\lib\Get::req('lastname', DOTY_MIXED, '');
         $content = nl2br(Tangerine365\lib\Get::req('msg', DOTY_MIXED, ''));
+
+        $error = \Validator::supportRequestError(['Username' => $username, 'Message' => $content], (string) $usermail);
+        if ($error !== null) {
+            echo $this->json->encode(['success' => false, 'message' => $error]);
+            exit;
+        }
 
         $subject = "SUPPORT REQUEST";
 
@@ -159,7 +167,7 @@ class LdapuserLmsController extends LmsController
         $msg .= '<p><strong>Message Content:</strong> ' . $content . "</p>\r\n";
 
         $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
-        $sendto = 'info@zeercomsystems.com';
+        $sendto = 'info@zercomsystems.com';
         $mailer->addReplyTo(strip_tags($usermail));
         try{
             if ($mailer->SendMail([$sendto], $subject, $msg, $sender, [], [MAIL_HEADERS => $headers])) {

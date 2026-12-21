@@ -117,8 +117,14 @@ class Tangerine365ACL
             $user_idst = $this->getUserST($userid);
         }
         $arrST = ($user_idst === false) ? [] : [$user_idst];
+        // /oc_0 is the group of every registered user, whether or not the account was added to it (tenant sign-ups
+        // and imports leave it out): what is granted to Everyone must reach them. Never the anonymous user.
+        $registered = $this->aclManager->getGroupRegisteredId();
+        if ($user_idst !== false && $registered && (int) $user_idst !== (int) $this->getUserST('/Anonymous')) {
+            $arrST[] = $registered;
+        }
         $arrRoles = [];
-        $new_st = ($user_idst === false) ? [] : [$user_idst];
+        $new_st = $arrST;
         $loop_check = 0;
         do {
             ++$loop_check;

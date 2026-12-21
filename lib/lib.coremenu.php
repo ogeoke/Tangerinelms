@@ -173,7 +173,7 @@ SQL;
                 'mvc_path' => "lms/{$module}/show",
                 'url' => $url . "lms/{$module}/show",
                 'module_name' => $module,
-                'image' => $tabData['icon']
+                'image' => $tabData['image']
             ];
         }
 

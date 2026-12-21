@@ -390,7 +390,7 @@ class DashboardAdm extends Model
     public function getRecentUsers($limit = 5, bool $byAccess = false)
     {
         $query = "SELECT u.idst, u.userid, u.firstname, u.lastname, u.email, u.register_date, u.lastenter, u.valid
-            FROM %adm_user u WHERE u.userid <> 'Anonymous'" . ($byAccess ? ' AND u.lastenter IS NOT NULL' : '');
+            FROM %adm_user u WHERE u.userid <> '/Anonymous'" . ($byAccess ? ' AND u.lastenter IS NOT NULL' : '');
         $query .= getTenantQuery('%adm_user', 'u');
         $query = $this->appendDashboardScope($query, 'u.idst');
         $query .= $byAccess ? ' ORDER BY u.lastenter DESC' : ' ORDER BY u.register_date DESC';

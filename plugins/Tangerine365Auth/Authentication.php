@@ -28,7 +28,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
     public static function getLoginGUI($redirect = '')
     {
         $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
-        $excludedInstances = ['humanmanager', '1gov'];
+        $excludedInstances = ['1gov'];
         $isSingleDomain = isCloudInstance() && useSingleDomain() && !in_array($instance, $excludedInstances, true);
 
         $orgCodeField = '';

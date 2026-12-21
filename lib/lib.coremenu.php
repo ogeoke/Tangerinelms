@@ -173,7 +173,7 @@ SQL;
                 'mvc_path' => "lms/{$module}/show",
                 'url' => $url . "lms/{$module}/show",
                 'module_name' => $module,
-                'image' => $tabData['icon']
+                'image' => $tabData['image']
             ];
         }
 
@@ -638,7 +638,8 @@ SQL;
 
         $intersect = array_intersect($user_Idsts, $menuMembers);
 
-        if (count($menuMembers) == 1 && $menuMembers[0] == 1) {
+        // idst 1 (/oc_0) is "Everyone" on the permission page, even beside older entries saved with it
+        if (in_array(1, $menuMembers)) {
             return true;
         } elseif ($group_exist) {
             return !empty($user_group_intersect);

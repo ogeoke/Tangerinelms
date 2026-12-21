@@ -447,12 +447,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const inputs = document.querySelectorAll('.otp-input');
     const totalInputs = inputs.length;
+    // Put a run of digits into the boxes one each: a whole code from the first box, a partial one from where it landed
+    const fillOtp = (idx, digits) => {
+        const start = digits.length >= totalInputs ? 0 : idx;
+        for (let i = start; i < totalInputs; i++) {
+            inputs[i].value = digits[i - start] || '';
+        }
+        const nextEmpty = [...inputs].find(input => input.value === '');
+        (nextEmpty || inputs[totalInputs - 1]).focus();
+    };
     if (inputs.length > 0) {
         inputs.forEach((input, idx) => {
-            // Allow only digits
+            // Allow only digits. Several at once (autofill, keyboard code suggestions, a paste that skipped the paste event) are spread over the boxes
             input.addEventListener('input', () => {
-                input.value = input.value.replace(/\D/g, '');
-                if (input.value.length === 1 && idx < totalInputs - 1) {
+                const digits = input.value.replace(/\D/g, '');
+                if (digits.length > 1) {
+                    fillOtp(idx, digits);
+                    return;
+                }
+                input.value = digits;
+                if (digits && idx < totalInputs - 1) {
                     inputs[idx + 1].focus();
                 }
             });
@@ -470,51 +484,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            // Manual paste handling
+            // Paste: the box's maxlength would keep only the first digit, so spread the clipboard ourselves
             input.addEventListener('paste', (e) => {
+                const digits = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                if (!digits) {
+                    return;
+                }
                 e.preventDefault();
-                let pasted = e.clipboardData.getData('text').replace(/\D/g, '');
-                for (let i = 0; i < totalInputs; i++) {
-                    inputs[i].value = pasted[i] || '';
-                }
-                const nextEmpty = [...inputs].find(input => input.value === '');
-                (nextEmpty || inputs[totalInputs - 1]).focus();
+                fillOtp(idx, digits);
             });
         });
 
-        // Autofill/extension fix: Detect multi-digit value in first input
-        window.addEventListener('DOMContentLoaded', () => {
-            inputs[0].focus();
-
-            const observer = new MutationObserver(() => {
-                const value = inputs[0].value;
-                if (value.length > 1) {
-                    const digits = value.replace(/\D/g, '');
-                    for (let i = 0; i < totalInputs; i++) {
-                        inputs[i].value = digits[i] || '';
-                    }
-                    const nextEmpty = [...inputs].find(input => input.value === '');
-                    (nextEmpty || inputs[totalInputs - 1]).focus();
-                }
-            });
-
-            observer.observe(inputs[0], {attributes: true, childList: true, subtree: true});
-
-            // Also check value changes via polling as fallback
-            let lastVal = '';
-            setInterval(() => {
-                const val = inputs[0].value;
-                if (val !== lastVal && val.length > 1) {
-                    const digits = val.replace(/\D/g, '');
-                    for (let i = 0; i < totalInputs; i++) {
-                        inputs[i].value = digits[i] || '';
-                    }
-                    const nextEmpty = [...inputs].find(input => input.value === '');
-                    (nextEmpty || inputs[totalInputs - 1]).focus();
-                }
-                lastVal = val;
-            }, 200); // poll every 200ms
-        });
+        // Already inside DOMContentLoaded: a nested DOMContentLoaded listener never fires
+        inputs[0].focus();
     }
 
     const otpValidationFrm = document.getElementById('otp_validation');

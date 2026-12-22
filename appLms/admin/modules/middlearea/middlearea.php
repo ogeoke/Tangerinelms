@@ -61,7 +61,6 @@ function view_area()
 
     $base_url = 'index.php?r=adm/userselector/show&id=';
     $second_url = 'index.php?modname=middlearea&amp;op=switch_active&amp;obj_index=';
-    $third_url = 'index.php?modname=middlearea&amp;op=set_home&amp;obj_index=';
 
     $ma = new Man_MiddleArea();
     $disabled_list = $ma->getDisabledList();
@@ -93,37 +92,24 @@ function view_area()
 
     // Tab list
     $tab_list = '';
+    // Only the tabs something still reads: Home, E-learning and Dashboard let users land on that page (Get::home_page_req),
+    // Content library shows its menu entry (CoreMenu::getTabsMenu). Curricula, Communications, Video conference, Labels and
+    // plugin tabs always show, so their switch did nothing; where learners land is set in System Configuration
     $tab = [
         'tb_home' => Lang::t('_HOME', 'middlearea'),
         'tb_elearning' => Lang::t('_ELEARNING', 'middlearea'),
         'tb_dashboard' => Lang::t('_DASHBOARD', 'middlearea'),
-        'tb_label' => Lang::t('_LABELS', 'label'),
-        'tb_coursepath' => Lang::t('_COURSEPATH', 'coursepath'),
-        'tb_communication' => Lang::t('_COMMUNICATIONS', 'middlearea'),
-        'tb_videoconference' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
         'tb_kb' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
     ];
-
-
-    $pl = new PluginManager('');
-    $list_pl = $pl->get_all_plugins();
-
-    foreach ($list_pl as $key) {
-        if(!array_key_exists('name', $key)) {
-            continue;
-        }
-        $plugin_name = strtolower($key['name']);
-        $tab['tb_' . $plugin_name] = Lang::t('_' . strtoupper($key['name']), 'middlearea');
-    }
-    // 1Gov: no switch for a tab whose module is off there (Contests, Communications); the loop below skips unknown ids
+    // 1Gov: no switch for a tab whose module is off there; the loop below skips unknown ids
     $tab = array_filter($tab, static function ($id) {
         return !is1GovDisabledModule(substr($id, 3));
     }, ARRAY_FILTER_USE_KEY);
 
-    $query_menu = "SELECT obj_index, is_home from %lms_middlearea where obj_index like 'tb_%' ORDER BY sequence";
+    $query_menu = "SELECT obj_index from %lms_middlearea where obj_index like 'tb_%' ORDER BY sequence";
     $re_tablist = sql_query($query_menu);
 
-    while (list($obj_index, $is_home) = sql_fetch_row($re_tablist)) {
+    while (list($obj_index) = sql_fetch_row($re_tablist)) {
         $id = $obj_index;
 
         if(!array_key_exists($id, $tab)) {
@@ -132,21 +118,16 @@ function view_area()
         $name = $tab[$id];
         $is_active = !isset($disabled_list[$id]);
 
-        $badge = $is_home
-            ? middleAreaBadge(Lang::t('_HOME', 'standard'), 'info')
-            : middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted');
-        $actions = middleAreaAction($third_url . $id, 'map-pin', 'Set as home tab', $is_home ? 'is-set' : '')
-            . middleAreaAction($base_url . $id . '&instance=lmstab', 'users', $vp)
-            . ($is_home ? '' : middleAreaToggle($second_url . $id, $is_active));
+        $badge = middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted');
+        $actions = middleAreaAction($base_url . $id . '&instance=lmstab', 'users', $vp)
+            . middleAreaToggle($second_url . $id, $is_active);
 
         $tab_list .= middleAreaRow($id, $name, $badge, $actions, true);
     }
     // Block List
     $block_list = '';
     $block = [
-        //'user_details_short' => Lang::t('_SIMPLE_USER_PROFILE', 'middlearea'),
-        'user_details_full' => Lang::t('_PROFILE', 'profile'),
-        'credits' => Lang::t('_CREDITS', 'middlearea'),
+        // User profile and Credits are not listed: they only fed the old profile panel, which the LMS no longer shows
         //aggiunto box carriera
         'career' => Lang::t('_CAREER', 'middlearea'),
         //aggiunto box iscrizione corso
@@ -180,7 +161,7 @@ function view_area()
 
     cout('<section class="og-panel og-middle__panel">'
         . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_TABS', 'middlearea') . '</h2>'
-        . '<p class="og-panel__sub">Drag to change the order. Pin a tab to make it the home tab.</p></div></div>'
+        . '<p class="og-panel__sub">Drag to change the order. Where learners land after login is set in System Configuration.</p></div></div>'
         . '<ul id="h_label" class="og-middle__list">' . $tab_list . '</ul></section>');
 
     cout('<section class="og-panel og-middle__panel">'
@@ -330,17 +311,6 @@ function switch_menu_active()
     }
 
     Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($res ? 'ok' : 'err'));
-}
-
-function set_home_page()
-{
-    require_once _lms_ . '/lib/lib.middlearea.php';
-
-    $man_ma = new Man_MiddleArea();
-    $obj_index = importVar('obj_index', false, '');
-    $selected = $man_ma->setHomePageTab($obj_index);
-    middleAreaAudit('Middle Area Home Page Change', 'Home page tab changed', 'middle_area.home_changed', $obj_index);
-    Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=ok');
 }
 
 function select_permission()
@@ -528,10 +498,6 @@ function MiddleAreaDispatch($op)
                 switch_menu_active();
 
             break;
-        case 'set_home':
-            set_home_page();
-
-            // no break
         case 'view_area':
         default:
                 //view_area();

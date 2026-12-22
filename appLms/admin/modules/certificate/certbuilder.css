@@ -785,7 +785,9 @@ body.dark-skin .control-sidebar.tangerine-certificate-controls-sidebar {
 body.dark-skin .tangerine-certificate-controls__header {
     background: var(--theme-surface);
 }
-body.dark-skin .certificate-sidebar-tabs li.nav-item a.active {
+body.dark-skin .certificate-sidebar-tabs li.nav-item a.active,
+body.dark-skin .certificate-sidebar-tabs li.nav-item a.active:hover,
+body.dark-skin .certificate-sidebar-tabs li.nav-item a.active:focus {
     color: var(--theme-primary-text) !important;
     background-color: var(--theme-surface-raised) !important;
 }

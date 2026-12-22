@@ -3464,7 +3464,6 @@ if (!function_exists('isMainAreaPage')) {
                 }
             };
             $walk(CoreMenu::getList('lms'));
-            $walk(CoreMenu::getTabsMenu());
 
             // pages a course menu actually opens stay inside the course
             $inCourse = [];

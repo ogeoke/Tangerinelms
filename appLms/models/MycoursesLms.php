@@ -23,7 +23,7 @@ class MycoursesLms extends Model
 
     public function getDefaultTab()
     {
-        // My Courses always lists courses. is_home marks the learner home page, so it does not apply here.
+        // My Courses always lists courses: where learners land after login is set in System Configuration
         return 'tb_elearning';
     }
 

@@ -108,44 +108,6 @@ class Man_MiddleArea implements \Tangerine365\lib\Interfaces\Accessible
         }
     }
 
-    public function setHomePageTab($obj_index)
-    {
-        $array_tab['tb_classroom'] = 'classroom/show';
-        $array_tab['tb_communication'] = 'communication/show';
-        $array_tab['tb_coursepath'] = 'coursepath/show';
-        $array_tab['tb_elearning'] = 'elearning/show';
-        $array_tab['tb_games'] = 'games/show';
-        $array_tab['tb_home'] = 'home/show';
-        $array_tab['tb_dashboard'] = 'dashboard/show';
-        $array_tab['tb_kb'] = 'kb/show';
-        $array_tab['tb_label'] = 'label/show';
-        // $array_tab['tb_videoconference'] = 'videoconference/show';
-        $plmgr = new PluginManager('Jitsimeet');
-        $plmgr::is_plugin_active("Jitsimeet") ? $array_tab['tb_videoconference'] = 'jitsimeet/show' : $array_tab['tb_videoconference'] = 'videoconference/show';
-        //  plugin added tab cannot be home
-        if (array_key_exists($obj_index, $array_tab)) {
-            $query = 'UPDATE ' . $this->_tableMA() . "
-            SET is_home = 0
-            WHERE obj_index like 'tb%'";
-            $this->_query($query);
-
-            $query = 'UPDATE ' . $this->_tableMA() . "
-            SET is_home = 1
-            WHERE obj_index = '$obj_index'";
-            $this->_query($query);
-
-            if ($this->isDisabled($obj_index)) {
-                $query = 'UPDATE ' . $this->_tableMA() . "
-                SET disabled = 0
-                WHERE obj_index = '" . $obj_index . "' ";
-                $re_query = $this->_query($query);
-            }
-
-            $query = 'update ' . $GLOBALS['prefix_lms'] . "_module set mvc_path ='" . $array_tab[$obj_index] . "' where idModule=1";
-            $this->_query($query);
-        }
-    }
-
     public function setObjIdstList($obj_index, $idst_list)
     {
         $idst_list = serialize($idst_list);
@@ -186,6 +148,22 @@ class Man_MiddleArea implements \Tangerine365\lib\Interfaces\Accessible
 
     public function currentCanAccessObj($obj_index)
     {
+        // these blocks follow the learner menu entry of their page (User area in LMS > Manage menu)
+        $menuEntry = [
+            'mo_7' => 'lms/mycertificate/show',
+            'mo_34' => 'mycompetences',
+            'mo_message' => 'message/show',
+            'course' => 'course_autoregistration',
+        ][$obj_index] ?? null;
+        if ($menuEntry !== null) {
+            require_once _lib_ . '/lib.coremenu.php';
+
+            return \CoreMenu::currentUserSees($menuEntry);
+        }
+        // News: the dashboard block is set up on Dashboard Settings, and each news item has its own audience
+        if ($obj_index === 'news') {
+            return true;
+        }
         if ($this->_cache === null) {
             $query = 'SELECT obj_index, disabled, idst_list
             FROM ' . $this->_tableMA() . ' ';

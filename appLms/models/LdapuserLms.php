@@ -232,44 +232,9 @@ class LdapuserLms extends Model
         return $res ? true : false;
     }
 
+    /** Where to go once this step is done: the landing page every login uses (System Configuration) */
     public function getHomeUrl()
     {
-        $array_tab["tb_classroom"] = "classroom/show";
-        $array_tab["tb_communication"] = "communication/show";
-        $array_tab["tb_coursepath"] = "coursepath/show";
-        $array_tab["tb_elearning"] = "elearning/show";
-        $array_tab["tb_games"] = "games/show";
-        $array_tab["tb_home"] = "home/show";
-        $array_tab['tb_welcome'] = 'home/welcome';
-        $array_tab["tb_kb"] = "kb/show";
-        $array_tab["tb_label"] = "label/show";
-
-        $plmgr = new PluginManager('Jitsimeet');
-        $plmgr::is_plugin_active("Jitsimeet") ? $array_tab['tb_videoconference'] = 'jitsimeet/show' : $array_tab['tb_videoconference'] = 'videoconference/show';
-
-        $query = " SELECT obj_index from %lms_middlearea where is_home=1";
-        list($tb_home) = sql_fetch_row(sql_query($query));
-        if (Tangerine365\lib\Get::sett("home_page_option") == "catalogue") {
-            $url = "lms/catalog/show";
-        } else {
-            if (Tangerine365\lib\Get::sett("on_usercourse_empty") == "off") {
-                $url = $array_tab[$tb_home];
-            } else {
-                $n = 0;
-                $a = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
-               if(!empty($a)){ $q =
-                    'SELECT count(*) from learning_courseuser where idUser =' .
-                    $a;
-                list($n) = sql_fetch_row(sql_query($q));}
-                if ($n == 0) {
-                    //showing catalogue if no enrollment
-                    $url = "lms/catalog/show";
-                } else {
-                    $url = $array_tab[$tb_home];
-                }
-            }
-        }
-
-        return $url;
+        return Tangerine365\lib\Get::home_page_req();
     }
 }

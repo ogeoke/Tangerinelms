@@ -611,11 +611,10 @@ class Get
         if (!$home_page) {
             $home_page_option = self::sett('home_page_option');
 
-            require_once _lms_ . '/lib/lib.middlearea.php';
-            $ma = new \Man_MiddleArea();
-            $tab_name = ($home_page_option === 'my_courses' ? 'tb_elearning' : "tb_$home_page_option");
-            $userCanAccessMenu = $ma->currentCanAccessObj($tab_name);
-            if (!$userCanAccessMenu || ($home_page_option === 'welcome' && function_exists('is1Gov') && is1Gov())) {
+            // users land on the chosen page only while they see its learner menu entry (User area in LMS > Manage menu)
+            require_once _lib_ . '/lib.coremenu.php';
+            $menuPage = ['catalogue' => 'lms/catalog/show', 'dashboard' => 'lms/dashboard/show', 'home' => 'lms/home/show'][$home_page_option] ?? null;
+            if (($menuPage && !\CoreMenu::currentUserSees($menuPage)) || ($home_page_option === 'welcome' && function_exists('is1Gov') && is1Gov())) {
                 $home_page_option = 'my_courses';
             }
             switch ($home_page_option) {

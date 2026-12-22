@@ -880,7 +880,7 @@ body.dark-skin .csi-table code {
     background: var(--theme-surface-raised);
 }
 
-body.dark-skin .csi-btn:not(.csi-btn--primary):not(.csi-btn--ghost) {
+body.dark-skin .csi-btn:where(:not(.csi-btn--primary):not(.csi-btn--ghost)) {
     background: var(--theme-surface-raised);
 }
 

@@ -55,12 +55,6 @@ class LMSTemplateModel
         return $menu;
     }
 
-    public function getOtherMenu(){
-        $menu = CoreMenu::getTabsMenu();
-
-        return $menu;
-    }
-
     public function getUser()
     {
         return $this->user;

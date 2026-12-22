@@ -1135,13 +1135,16 @@ class SettingAdm extends Model
                     $new_value = $_POST['home_page_option'];
                     switch ($new_value) {
                         case 'my_courses':
-                            CoreMenu::set(CoreMenu::getByMVC('elearning/show')->idMenu, ['is_active' => true]);
+                            CoreMenu::set(CoreMenu::getByMVC('lms/mycourses/show')->idMenu, ['is_active' => true]);
                             break;
                         case 'catalogue':
                             CoreMenu::set(CoreMenu::getByMVC('lms/catalog/show')->idMenu, ['is_active' => true]);
                             break;
+                        case 'dashboard':
+                            CoreMenu::set(CoreMenu::getByMVC('lms/dashboard/show')->idMenu, ['is_active' => true]);
+                            break;
                         case 'home':
-                            CoreMenu::set(CoreMenu::getByMVC('home/show')->idMenu, ['is_active' => true]);
+                            CoreMenu::set(CoreMenu::getByMVC('lms/home/show')->idMenu, ['is_active' => true]);
                             break;
                         case 'welcome':
                             CoreMenu::set(CoreMenu::getByMVC('home/welcome')->idMenu, ['is_active' => true]);

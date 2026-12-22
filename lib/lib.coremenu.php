@@ -85,6 +85,20 @@ SQL;
                     || ((($item->mvc_path ?? '') === 'adm/privacypolicy/show' || ($item->module_name ?? '') === 'iotask') && !isBaseSuperAdmin())) {
                     continue;
                 }
+                // 1Gov: no learner entry for a module that is off there (Messages, Communications)
+                if ($item->of_platform === 'lms' && is1GovDisabledModule($item->module_name ?? '')) {
+                    continue;
+                }
+                // Video conference opens the active video plugin's page, and is not offered without one
+                if (($item->mvc_path ?? '') === 'lms/videoconference/show') {
+                    if (PluginManager::is_plugin_active('Tangerinelive')) {
+                        $item->mvc_path = 'lms/tangerinelive/show';
+                    } elseif (PluginManager::is_plugin_active('Jitsimeet')) {
+                        $item->mvc_path = 'lms/jitsimeet/show';
+                    } else {
+                        continue;
+                    }
+                }
                 $item->submenu = self::buildMenuArray($menu, (int)$item->idMenu);
                 $item->role = self::role($item->of_platform, $item->module_name, $item->associated_token);
                 // 1Gov: Mail Settings is the Test Email form, for every Super Administrator (MailconfigAdmController::init).
@@ -100,86 +114,6 @@ SQL;
 
         return $_menu;
     }
-
-    public static function getTabsMenu()
-    {
-
-        $url = Tangerine365\lib\Get::abs_path('lms') . "index.php?r=";
-
-        $conferenceMenu = [];
-
-        if (PluginManager::is_plugin_active("Jitsimeet")) {
-            $conferenceMenu[] = (object)[
-                'id' => 'tb_videoconference',
-                'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
-                'mvc_path' => 'lms/jitsimeet/show',
-                'url' => $url . 'lms/jitsimeet/show',
-                'module_name' => 'jitsimeet',
-                'image' => '<i data-lucide="video"></i>'
-            ];
-        } elseif (PluginManager::is_plugin_active("Tangerinelive")) {
-            $conferenceMenu[] = (object)[
-                'id' => 'tb_videoconference',
-                'name' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
-                'mvc_path' => 'lms/tangerinelive/show',
-                'url' => $url . 'lms/tangerinelive/show',
-                'module_name' => 'tangerinelive',
-                'image' => '<i data-lucide="video"></i>'
-            ];
-        }
-
-        // Static tabs always shown
-        $menu_items = [
-            (object)[
-                'id' => 'tb_coursepath',
-                'name' => Lang::t('_COURSEPATH', 'coursepath'),
-                'mvc_path' => 'lms/coursepath/show',
-                'url' => $url . 'lms/coursepath/show',
-                'module_name' => 'coursepath',
-                'image' => '<i data-lucide="book-open"></i>'
-            ],
-
-            ...$conferenceMenu,
-
-            (object)[
-                'id' => 'tb_communication',
-                'name' => Lang::t('_COMMUNICATIONS', 'middlearea'),
-                'mvc_path' => 'lms/communication/show',
-                'url' => $url . 'lms/communication/show',
-                'module_name' => 'communication',
-                'image' => '<i data-lucide="messages-square"></i>'
-            ]
-        ];
-
-        // Contests (tb_games) is no longer offered: no learner tab, no switch in User Area in LMS
-        $dynamicTabs = [
-            'tb_kb' => [
-                'name' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
-                'image' => '<i data-lucide="library"></i>'
-            ]
-        ];
-
-        $query_menu = "SELECT obj_index FROM %lms_middlearea WHERE obj_index IN ('" . implode("','", array_keys($dynamicTabs)) . "') AND disabled !='1' ORDER BY sequence";
-        $re_tablist = sql_query($query_menu);
-
-        while ($row = sql_fetch_row($re_tablist)) {
-            $obj_index = $row[0];
-            $module = substr($obj_index, 3); // strip 'tb_'
-            $tabData = $dynamicTabs[$obj_index];
-
-            $menu_items[] = (object)[
-                'id' => $obj_index,
-                'name' => $tabData['name'],
-                'mvc_path' => "lms/{$module}/show",
-                'url' => $url . "lms/{$module}/show",
-                'module_name' => $module,
-                'image' => $tabData['image']
-            ];
-        }
-
-        return array_values(array_filter($menu_items, fn($item) => !is1GovDisabledModule($item->module_name)));
-    }
-
 
     private static function role($of_platform, $module_name, $associated_token)
     {
@@ -611,6 +545,15 @@ SQL;
         }
     }
 
+
+    /** Whether the current user sees the learner menu entry for this page: it is on, and they have its role and access */
+    public static function currentUserSees(string $mvcPath): bool
+    {
+        $menu = self::getByMVC($mvcPath);
+
+        return !empty($menu->idMenu) && $menu->is_active === 'true'
+            && checkRole($menu->role, true) && self::userHasMenuAccess((int)$menu->idMenu);
+    }
 
     public static function userHasMenuAccess(int $idMenu): bool
     {

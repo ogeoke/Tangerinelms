@@ -90,40 +90,6 @@ function view_area()
     }
     /* NEW MENU */
 
-    // Tab list
-    $tab_list = '';
-    // Only the tabs something still reads: Home, E-learning and Dashboard let users land on that page (Get::home_page_req),
-    // Content library shows its menu entry (CoreMenu::getTabsMenu). Curricula, Communications, Video conference, Labels and
-    // plugin tabs always show, so their switch did nothing; where learners land is set in System Configuration
-    $tab = [
-        'tb_home' => Lang::t('_HOME', 'middlearea'),
-        'tb_elearning' => Lang::t('_ELEARNING', 'middlearea'),
-        'tb_dashboard' => Lang::t('_DASHBOARD', 'middlearea'),
-        'tb_kb' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
-    ];
-    // 1Gov: no switch for a tab whose module is off there; the loop below skips unknown ids
-    $tab = array_filter($tab, static function ($id) {
-        return !is1GovDisabledModule(substr($id, 3));
-    }, ARRAY_FILTER_USE_KEY);
-
-    $query_menu = "SELECT obj_index from %lms_middlearea where obj_index like 'tb_%' ORDER BY sequence";
-    $re_tablist = sql_query($query_menu);
-
-    while (list($obj_index) = sql_fetch_row($re_tablist)) {
-        $id = $obj_index;
-
-        if(!array_key_exists($id, $tab)) {
-            continue;
-        }
-        $name = $tab[$id];
-        $is_active = !isset($disabled_list[$id]);
-
-        $badge = middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted');
-        $actions = middleAreaAction($base_url . $id . '&instance=lmstab', 'users', $vp)
-            . middleAreaToggle($second_url . $id, $is_active);
-
-        $tab_list .= middleAreaRow($id, $name, $badge, $actions, true);
-    }
     // Block List
     $block_list = '';
     $block = [
@@ -160,59 +126,18 @@ function view_area()
         . '<ul id="menu_label" class="og-middle__list">' . $main_menu . '</ul></section>');
 
     cout('<section class="og-panel og-middle__panel">'
-        . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_TABS', 'middlearea') . '</h2>'
-        . '<p class="og-panel__sub">Drag to change the order. Where learners land after login is set in System Configuration.</p></div></div>'
-        . '<ul id="h_label" class="og-middle__list">' . $tab_list . '</ul></section>');
-
-    cout('<section class="og-panel og-middle__panel">'
         . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_BLOCKS', 'middlearea') . '</h2>'
         . '<p class="og-panel__sub">Choose who sees each block.</p></div></div>'
         . '<ul class="og-middle__list">' . $block_list . '</ul></section>');
 
     cout('</div>');
     $js = "<script>
-            var label_current_order = ''
-            $('#h_label li').each(function(){
-                label_current_order +=  String($(this).attr('id')) + ','
-            });
-
-
             var menu_current_order = '';
             $('#menu_label li').each(function(){
                 menu_current_order +=  String($(this).attr('id')) + ','
             });
 
             $( function(){
-                $('#h_label').sortable({
-                    deactivate: function(e, ui){
-                        var label_new_order = ''
-                        $('#h_label li').each(function(){
-                            label_new_order += ',' + String($(this).attr('id'))
-                        })
-                        if (label_new_order != label_current_order) {
-                            label_new_order = label_new_order.substr(1);
-                            var posting = $.get(
-                                'ajax.adm_server.php',
-                                {
-                                    r: 'middlearea/order',
-                                    list: label_new_order
-                                }
-                            )
-                            posting.done(function(r){
-                                label_current_order = label_new_order
-                            })
-                            posting.fail(function(r){
-                                console.log('error=' + r)
-                            })
-                        }
-                    },
-                    cursor: 'crosshair',
-                    cursorAt: {left:5},
-                    revert: true
-                });
-                $('#h_label').disableSelection();
-
-
                 $('#menu_label').sortable({
                     deactivate: function(e, ui){
                         var menu_new_order = ''
@@ -285,30 +210,9 @@ function switch_menu_active()
     $id = Tangerine365\lib\Get::req('id', DOTY_INT);
 
     $menu = CoreMenu::get($id);
-    switch (Tangerine365\lib\Get::sett('home_page_option')) {
-        case 'my_courses':
-            $is_homepage = $menu->mvc_path == 'elearning/show';
-            break;
-        case 'catalogue':
-            $is_homepage = $menu->mvc_path == 'lms/catalog/show';
-            break;
-        case 'home':
-            $is_homepage = $menu->mvc_path == 'home/show';
-            break;
-        case 'welcome':
-            $is_homepage = $menu->mvc_path == 'home/welcome';
-            break;
-        default:
-            $is_homepage = false;
-            break;
-    }
-
-    if (!$is_homepage) {
-        $res = CoreMenu::set($id, ['is_active' => $menu->is_active === 'true' ? 'false' : 'true']);
-        middleAreaAudit('Middle Area Menu Status Change', $menu->is_active === 'true' ? 'Menu entry disabled' : 'Menu entry enabled', 'middle_area.menu_status_changed', $menu->name ?? $menu->mvc_path ?? $id, (bool) $res, ['Menu ID' => $id]);
-    } else {
-        $res = false;
-    }
+    // a hidden landing page is fine: users then land on My Courses (Get::home_page_req)
+    $res = CoreMenu::set($id, ['is_active' => $menu->is_active === 'true' ? 'false' : 'true']);
+    middleAreaAudit('Middle Area Menu Status Change', $menu->is_active === 'true' ? 'Menu entry disabled' : 'Menu entry enabled', 'middle_area.menu_status_changed', $menu->name ?? $menu->mvc_path ?? $id, (bool) $res, ['Menu ID' => $id]);
 
     Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($res ? 'ok' : 'err'));
 }

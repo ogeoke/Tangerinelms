@@ -4547,6 +4547,41 @@ body.dark-skin input[type="file"]:hover::-webkit-file-upload-button {
   background-color: var(--theme-primary-soft) !important;
 }
 
+/* Guided tour popover (Driver.js). The new UI paints the card with its own surface, and style_override.css forces
+   black text, so the title and step text went black on the dark card. Use the theme tokens instead. */
+body.dark-skin .driver-popover {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .driver-popover .driver-popover-title,
+body.dark-skin .driver-popover .driver-popover-description,
+body.dark-skin .driver-popover .driver-popover-close-btn {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .driver-popover .driver-popover-progress-text,
+body.dark-skin .driver-popover .driver-popover-skip-btn {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .driver-popover .driver-popover-skip-btn:hover,
+body.dark-skin .driver-popover .driver-popover-close-btn:hover {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .driver-popover .driver-popover-prev-btn {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* The pointer triangle is a border. Driver makes the other three sides transparent, so only the visible side needs the colour. */
+body.dark-skin .driver-popover-arrow-side-top { border-top-color: var(--theme-surface) !important; }
+body.dark-skin .driver-popover-arrow-side-bottom { border-bottom-color: var(--theme-surface) !important; }
+body.dark-skin .driver-popover-arrow-side-left { border-left-color: var(--theme-surface) !important; }
+body.dark-skin .driver-popover-arrow-side-right { border-right-color: var(--theme-surface) !important; }
+
 /* Select2 replaces native selects with its own light surface. */
 body.dark-skin .select2-container .select2-selection,
 body.dark-skin .select2-container--default .select2-selection,

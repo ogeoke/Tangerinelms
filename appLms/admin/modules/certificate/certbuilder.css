@@ -806,7 +806,7 @@ body.dark-skin .tangerine-certificate-controls__item-title {
 body.dark-skin .tc-btn.active {
     background: var(--theme-primary-soft);
 }
-body.dark-skin .layout-selector {
+body.dark-skin .card.layout-selector {
     background: var(--theme-surface-raised) !important;
     border-color: var(--theme-border) !important;
 }

@@ -4536,13 +4536,20 @@ body.dark-skin .sd-dropzone.is-dragover {
 }
 
 /* Native "Choose file" button: Bootstrap paints it light, its label is light text. */
-body.dark-skin input[type="file"]::file-selector-button,
+/* Separate rules: a browser that rejects one pseudo-element would otherwise drop both. */
+body.dark-skin input[type="file"]::file-selector-button {
+  background-color: var(--theme-surface-raised) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
 body.dark-skin input[type="file"]::-webkit-file-upload-button {
   background-color: var(--theme-surface-raised) !important;
   border: 1px solid var(--theme-border) !important;
   color: var(--theme-text) !important;
 }
-body.dark-skin input[type="file"]:hover::file-selector-button,
+body.dark-skin input[type="file"]:hover::file-selector-button {
+  background-color: var(--theme-primary-soft) !important;
+}
 body.dark-skin input[type="file"]:hover::-webkit-file-upload-button {
   background-color: var(--theme-primary-soft) !important;
 }

@@ -1057,7 +1057,9 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
 if (isset($GLOBALS['op'])) {
     switch ($GLOBALS['op']) {
         case 'additem' :
-                additem();
+                // additem() needs the learning object that Learning_ScormOrg::create() passes in.
+                // A direct request has none (no back_url), so redirect instead of fataling.
+                Util::jump_to('index.php');
 
             break;
         case 'insitem' :

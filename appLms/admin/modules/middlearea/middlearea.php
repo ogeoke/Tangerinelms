@@ -53,21 +53,6 @@ function view_area()
 
     $lang = Tangerine365Language::createInstance('middlearea', 'lms');
 
-    $query_menu = "SELECT mo.idModule, mo.default_name, module_name
-    FROM %lms_module as mo WHERE mo.module_info IN ('all','user')
-    ORDER BY mo.idModule";
-
-    $re_menu_voice = sql_query($query_menu);
-
-    $base_url = 'index.php?r=adm/userselector/show&id=';
-    $second_url = 'index.php?modname=middlearea&amp;op=switch_active&amp;obj_index=';
-    $third_url = 'index.php?modname=middlearea&amp;op=set_home&amp;obj_index=';
-
-    $ma = new Man_MiddleArea();
-    $disabled_list = $ma->getDisabledList();
-    $menu_on_slider = ['mo_7' => Lang::t('_MY_CERTIFICATE', 'menu_over'),
-        'mo_34' => Lang::t('_MYCOMPETENCES', 'menu_over'), ];
-
     /* NEW MENU */
     $menu = CoreMenu::getList('lms', false);
 
@@ -91,83 +76,6 @@ function view_area()
     }
     /* NEW MENU */
 
-    // Tab list
-    $tab_list = '';
-    $tab = [
-        'tb_home' => Lang::t('_HOME', 'middlearea'),
-        'tb_elearning' => Lang::t('_ELEARNING', 'middlearea'),
-        'tb_dashboard' => Lang::t('_DASHBOARD', 'middlearea'),
-        'tb_label' => Lang::t('_LABELS', 'label'),
-        'tb_coursepath' => Lang::t('_COURSEPATH', 'coursepath'),
-        'tb_communication' => Lang::t('_COMMUNICATIONS', 'middlearea'),
-        'tb_videoconference' => Lang::t('_VIDEOCONFERENCE', 'middlearea'),
-        'tb_kb' => Lang::t('_CONTENT_LIBRARY', 'middlearea'),
-    ];
-
-
-    $pl = new PluginManager('');
-    $list_pl = $pl->get_all_plugins();
-
-    foreach ($list_pl as $key) {
-        if(!array_key_exists('name', $key)) {
-            continue;
-        }
-        $plugin_name = strtolower($key['name']);
-        $tab['tb_' . $plugin_name] = Lang::t('_' . strtoupper($key['name']), 'middlearea');
-    }
-    // 1Gov: no switch for a tab whose module is off there (Contests, Communications); the loop below skips unknown ids
-    $tab = array_filter($tab, static function ($id) {
-        return !is1GovDisabledModule(substr($id, 3));
-    }, ARRAY_FILTER_USE_KEY);
-
-    $query_menu = "SELECT obj_index, is_home from %lms_middlearea where obj_index like 'tb_%' ORDER BY sequence";
-    $re_tablist = sql_query($query_menu);
-
-    while (list($obj_index, $is_home) = sql_fetch_row($re_tablist)) {
-        $id = $obj_index;
-
-        if(!array_key_exists($id, $tab)) {
-            continue;
-        }
-        $name = $tab[$id];
-        $is_active = !isset($disabled_list[$id]);
-
-        $badge = $is_home
-            ? middleAreaBadge(Lang::t('_HOME', 'standard'), 'info')
-            : middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted');
-        $actions = middleAreaAction($third_url . $id, 'map-pin', 'Set as home tab', $is_home ? 'is-set' : '')
-            . middleAreaAction($base_url . $id . '&instance=lmstab', 'users', $vp)
-            . ($is_home ? '' : middleAreaToggle($second_url . $id, $is_active));
-
-        $tab_list .= middleAreaRow($id, $name, $badge, $actions, true);
-    }
-    // Block List
-    $block_list = '';
-    $block = [
-        //'user_details_short' => Lang::t('_SIMPLE_USER_PROFILE', 'middlearea'),
-        'user_details_full' => Lang::t('_PROFILE', 'profile'),
-        'credits' => Lang::t('_CREDITS', 'middlearea'),
-        //aggiunto box carriera
-        'career' => Lang::t('_CAREER', 'middlearea'),
-        //aggiunto box iscrizione corso
-        'course' => Lang::t('_SUBSCRIBE_COURSE', 'middlearea'),
-        'news' => Lang::t('_NEWS', 'middlearea'),
-        'mo_message' => Lang::t('_MESSAGES', 'menu_over'),
-    ];
-
-    $eventBlocks = Events::trigger('core.arealms.read', ['blocks' => $block]);
-
-    $block = $eventBlocks['blocks'];
-
-    $slider_options = array_merge($block, $menu_on_slider);
-    foreach ($slider_options as $id => $name) {
-        $is_active = !isset($disabled_list[$id]);
-        $block_list .= middleAreaRow(null, $name,
-            middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted'),
-            middleAreaAction($base_url . $id . '&instance=lmsblock', 'users', $vp)
-            . middleAreaToggle($second_url . $id, $is_active));
-    }
-
     $page_title = Lang::t('_MIDDLE_AREA', 'menu');
     cout(getContentHeader($page_title, [['label' => 'E-learning Configuration'], ['label' => $page_title]],
             'Choose what learners see in the LMS and who can see it.')
@@ -175,63 +83,17 @@ function view_area()
 
     cout('<section class="og-panel og-middle__panel">'
         . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_MAN_MENU', 'menu') . '</h2>'
-        . '<p class="og-panel__sub">Drag to change the order. Hidden items do not show in the menu.</p></div></div>'
+        . '<p class="og-panel__sub">Drag to change the order. Hidden items do not show in the menu, and their dashboard blocks (Certificates, Messages) follow them. The News block is set up on Dashboard Settings.</p></div></div>'
         . '<ul id="menu_label" class="og-middle__list">' . $main_menu . '</ul></section>');
-
-    cout('<section class="og-panel og-middle__panel">'
-        . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_TABS', 'middlearea') . '</h2>'
-        . '<p class="og-panel__sub">Drag to change the order. Pin a tab to make it the home tab.</p></div></div>'
-        . '<ul id="h_label" class="og-middle__list">' . $tab_list . '</ul></section>');
-
-    cout('<section class="og-panel og-middle__panel">'
-        . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_BLOCKS', 'middlearea') . '</h2>'
-        . '<p class="og-panel__sub">Choose who sees each block.</p></div></div>'
-        . '<ul class="og-middle__list">' . $block_list . '</ul></section>');
 
     cout('</div>');
     $js = "<script>
-            var label_current_order = ''
-            $('#h_label li').each(function(){
-                label_current_order +=  String($(this).attr('id')) + ','
-            });
-
-
             var menu_current_order = '';
             $('#menu_label li').each(function(){
                 menu_current_order +=  String($(this).attr('id')) + ','
             });
 
             $( function(){
-                $('#h_label').sortable({
-                    deactivate: function(e, ui){
-                        var label_new_order = ''
-                        $('#h_label li').each(function(){
-                            label_new_order += ',' + String($(this).attr('id'))
-                        })
-                        if (label_new_order != label_current_order) {
-                            label_new_order = label_new_order.substr(1);
-                            var posting = $.get(
-                                'ajax.adm_server.php',
-                                {
-                                    r: 'middlearea/order',
-                                    list: label_new_order
-                                }
-                            )
-                            posting.done(function(r){
-                                label_current_order = label_new_order
-                            })
-                            posting.fail(function(r){
-                                console.log('error=' + r)
-                            })
-                        }
-                    },
-                    cursor: 'crosshair',
-                    cursorAt: {left:5},
-                    revert: true
-                });
-                $('#h_label').disableSelection();
-
-
                 $('#menu_label').sortable({
                     deactivate: function(e, ui){
                         var menu_new_order = ''
@@ -304,43 +166,11 @@ function switch_menu_active()
     $id = Tangerine365\lib\Get::req('id', DOTY_INT);
 
     $menu = CoreMenu::get($id);
-    switch (Tangerine365\lib\Get::sett('home_page_option')) {
-        case 'my_courses':
-            $is_homepage = $menu->mvc_path == 'elearning/show';
-            break;
-        case 'catalogue':
-            $is_homepage = $menu->mvc_path == 'lms/catalog/show';
-            break;
-        case 'home':
-            $is_homepage = $menu->mvc_path == 'home/show';
-            break;
-        case 'welcome':
-            $is_homepage = $menu->mvc_path == 'home/welcome';
-            break;
-        default:
-            $is_homepage = false;
-            break;
-    }
-
-    if (!$is_homepage) {
-        $res = CoreMenu::set($id, ['is_active' => $menu->is_active === 'true' ? 'false' : 'true']);
-        middleAreaAudit('Middle Area Menu Status Change', $menu->is_active === 'true' ? 'Menu entry disabled' : 'Menu entry enabled', 'middle_area.menu_status_changed', $menu->name ?? $menu->mvc_path ?? $id, (bool) $res, ['Menu ID' => $id]);
-    } else {
-        $res = false;
-    }
+    // a hidden landing page is fine: users then land on My Courses (Get::home_page_req)
+    $res = CoreMenu::set($id, ['is_active' => $menu->is_active === 'true' ? 'false' : 'true']);
+    middleAreaAudit('Middle Area Menu Status Change', $menu->is_active === 'true' ? 'Menu entry disabled' : 'Menu entry enabled', 'middle_area.menu_status_changed', $menu->name ?? $menu->mvc_path ?? $id, (bool) $res, ['Menu ID' => $id]);
 
     Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($res ? 'ok' : 'err'));
-}
-
-function set_home_page()
-{
-    require_once _lms_ . '/lib/lib.middlearea.php';
-
-    $man_ma = new Man_MiddleArea();
-    $obj_index = importVar('obj_index', false, '');
-    $selected = $man_ma->setHomePageTab($obj_index);
-    middleAreaAudit('Middle Area Home Page Change', 'Home page tab changed', 'middle_area.home_changed', $obj_index);
-    Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=ok');
 }
 
 function select_permission()
@@ -528,10 +358,6 @@ function MiddleAreaDispatch($op)
                 switch_menu_active();
 
             break;
-        case 'set_home':
-            set_home_page();
-
-            // no break
         case 'view_area':
         default:
                 //view_area();

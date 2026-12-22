@@ -12,6 +12,8 @@ require_once _base_ . '/api/lib/lib.api.php';
  * GET  /api/courses/enrolments  the enrolments of the ministry's staff with progress and SLA, for the PMS L&D repository;
  *                         filters emails, search, status, sla; paginated (same authentication)
  * GET  /api/courses/enrolments/{email}  every enrolment of one staff member of the ministry as a short list, no filters (same authentication)
+ * GET  /api/courses/my-enrolments  the enrolments of the token's own user, same fields and filters as /courses/enrolments
+ *                         except emails (same authentication)
  * POST /api/courses/{course_id}/assignments  a supervisor assigns that course to a learner of their ministry (same authentication;
  *                         the token's user is the supervisor: only supervisors can assign courses in PMS). Optional in the
  *                         body: due_date (YYYY-MM-DD), source (PIP, IDPF) and competency
@@ -54,6 +56,8 @@ class Integration_API extends API
                 return $this->staffEnrolments($params);
             case 'userEnrolments':
                 return $this->userEnrolments($params);
+            case 'myEnrolments':
+                return $this->myEnrolments($params);
             default:
                 return $this->failure(404, 'The requested API method is not available.');
         }
@@ -451,6 +455,20 @@ class Integration_API extends API
             'meta' => ['page' => $page, 'limit' => $limit, 'total' => $total, 'emails' => $emails, 'search' => $q,
                 'status' => $status !== '' ? $status : null, 'sla' => $sla !== '' ? $sla : null],
         ];
+    }
+
+    /** the enrolments of the token's own user: staffEnrolments with emails fixed to the token's email, so no one else's show */
+    private function myEnrolments(array $params): array
+    {
+        $ministry = $this->callerMinistry();
+        if (isset($ministry['success'])) {
+            return $ministry;
+        }
+
+        $result = $this->staffEnrolments(['emails' => strtolower(trim((string) $ministry[2]['email']))] + $params, $ministry);
+        unset($result['staff_not_found']);
+
+        return $result;
     }
 
     /** the enrolments of one staff member of the caller's ministry, newest first: staffEnrolments cut down to the main fields */

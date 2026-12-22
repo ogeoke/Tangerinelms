@@ -16,19 +16,22 @@
         <div class="multinav">
             <div class="multinav-scroll" style="height: 100%;">
                 <ul class="sidebar-menu" data-widget="tree">
-{% if Util_useNewUi() %}
                     {#
-                      Grouped learner sidebar (first built for 1Gov, now on every instance). The same items and checks
-                      as the flat menu below (Util_checkRole, Util_userHasMenuAccess), grouped as the design shows
-                      them; items it does not name (other plugins, Others tabs) are kept under the known ones.
+                      Grouped learner sidebar (first built for 1Gov, now on every instance). Every entry is a learner
+                      menu row (User area in LMS > Manage menu) the user may see (Util_checkRole, Util_userHasMenuAccess),
+                      grouped as the design shows them; rows it does not name (other plugins) are kept under the known ones.
                       og1: 1Gov's own labels, support site and the items it switches off.
                     #}
                     {% set og1 = Util_use1GovBranding() %}
                     {% set visible = menu|filter(i => Util_checkRole(i.role) and Util_userHasMenuAccess(i.idMenu) and i.submenu is empty) %}
                     {% set byPath = {} %}
                     {% for i in visible %}{% set byPath = byPath|merge({(i.mvc_path ?: i.module_name): i}) %}{% endfor %}
-                    {% set curricula = otherMenu|filter(i => i.module_name == 'coursepath')|first %}
-                    {% set named = ['lms/dashboard/show', 'lms/mycourses/show', 'lms/catalog/show', 'public_forum', 'lms/knowledgerepo/show', 'lms/knowledgeassistant/show', 'lms/gamification/hub', 'helpdesk'] %}
+                    {% set curricula = byPath['lms/coursepath/show'] ?? null %}
+                    {% set certificates = byPath['lms/mycertificate/show'] ?? null %}
+                    {% set competences = byPath['mycompetences'] ?? null %}
+                    {% set gamification = byPath['lms/gamification/hub'] ?? null %}
+                    {% set videoconference = byPath['lms/tangerinelive/show'] ?? byPath['lms/jitsimeet/show'] ?? null %}
+                    {% set named = ['lms/dashboard/show', 'lms/mycourses/show', 'lms/catalog/show', 'lms/coursepath/show', 'public_forum', 'lms/knowledgerepo/show', 'lms/knowledgeassistant/show', 'lms/home/show', 'lms/mycertificate/show', 'mycompetences', 'lms/gamification/hub', 'lms/tangerinelive/show', 'lms/jitsimeet/show', 'lms/communication/show', 'lms/kb/show', 'message/show', 'helpdesk', 'course_autoregistration'] %}{# Enrol with a code is the profile menu's code box #}
                     {% macro og_item(url, label, icon, active, attrs) %}
                         <li{% if active %} class="active"{% endif %} title="{{ label }}">
                             <a href="{{ url }}"{{ attrs|default('')|raw }}{% if active %} aria-current="page"{% endif %}><i data-lucide="{{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
@@ -61,18 +64,20 @@
                     {% if byPath['public_forum'] is defined %}{{ og.og_item(byPath['public_forum'].url, 'Community', 'users', mod == 'public_forum') }}{% endif %}
                     {% if byPath['lms/knowledgerepo/show'] is defined %}{{ og.og_item(byPath['lms/knowledgerepo/show'].url, 'Knowledge Repository', 'database', mvc starts with 'knowledgerepo') }}{% endif %}
                     {% if byPath['lms/knowledgeassistant/show'] is defined %}{{ og.og_item(byPath['lms/knowledgeassistant/show'].url, 'Knowledge AI Assistant', 'bot', mvc starts with 'knowledgeassistant') }}{% endif %}
-                    {{ og.og_item('index.php?r=lms/home/show', 'Recommendations', 'sparkles', mvc == 'home/show') }}
+                    {% if byPath['lms/home/show'] is defined %}{{ og.og_item(byPath['lms/home/show'].url, 'Recommendations', 'sparkles', mvc == 'home/show') }}{% endif %}
 
-                    {% set achievementsOpen = mvc in ['mycertificate/show'] or mod == 'mycompetences' or mvc starts with 'gamification' %}
-                    <li class="treeview{% if achievementsOpen %} active menu-open{% endif %}" title="Achievements">
-                        <a href="#"><i data-lucide="award" aria-hidden="true"></i><span>Achievements</span>
-                            <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right" aria-hidden="true"></i></span></a>
-                        <ul class="treeview-menu">
-                            {{ og.og_item('index.php?r=lms/mycertificate/show&sop=unregistercourse', 'Certificates', 'award', mvc == 'mycertificate/show') }}
-                            {{ og.og_item('index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse', Util_is1Gov() ? 'My Skills' : 'Competences', 'badge-check', mod == 'mycompetences') }}
-                            {% if byPath['lms/gamification/hub'] is defined %}{{ og.og_item(byPath['lms/gamification/hub'].url, 'Gamification', 'trophy', mvc starts with 'gamification') }}{% endif %}
-                        </ul>
-                    </li>
+                    {% if certificates or competences or gamification %}
+                        {% set achievementsOpen = mvc in ['mycertificate/show'] or mod == 'mycompetences' or mvc starts with 'gamification' %}
+                        <li class="treeview{% if achievementsOpen %} active menu-open{% endif %}" title="Achievements">
+                            <a href="#"><i data-lucide="award" aria-hidden="true"></i><span>Achievements</span>
+                                <span class="pull-right-container"><i data-lucide="chevron-right" class="pull-right" aria-hidden="true"></i></span></a>
+                            <ul class="treeview-menu">
+                                {% if certificates %}{{ og.og_item(certificates.url, 'Certificates', 'award', mvc == 'mycertificate/show') }}{% endif %}
+                                {% if competences %}{{ og.og_item(competences.url, Util_is1Gov() ? 'My Skills' : 'Competences', 'badge-check', mod == 'mycompetences') }}{% endif %}
+                                {% if gamification %}{{ og.og_item(gamification.url, 'Gamification', 'trophy', mvc starts with 'gamification') }}{% endif %}
+                            </ul>
+                        </li>
+                    {% endif %}
 
                     {# everything the design does not name: other plugins' menu items and the remaining Others tabs #}
                     {% for i in visible|filter(i => (i.mvc_path ?: i.module_name) not in named) %}
@@ -101,14 +106,11 @@
                             </li>
                         {% endfor %}
                     {% endif %}
-                    {% for i in otherMenu|filter(i => i.module_name != 'coursepath') %}
-                        <li class="{% if currentPage.isMVC and i.mvc_path == currentPage.MVC %}active{% endif %}" title="{{ i.name|title }}">
-                            <a href="{{ i.url }}">{{ i.image|raw }}<span>{{ i.name|title }}</span></a>
-                        </li>
-                    {% endfor %}
-                    {% if not Util_is1Gov() %}{# 1Gov uses Gov email instead #}
-                        {{ og.og_item('index.php?r=message/show&sop=unregistercourse', 'Messages', 'message-circle', mvc == 'message/show' or mod == 'message') }}
-                    {% endif %}
+                    {% if videoconference %}{{ og.og_item(videoconference.url, 'Video Conference', 'video', mvc starts with 'tangerinelive' or mvc starts with 'jitsimeet') }}{% endif %}
+                    {% if byPath['lms/communication/show'] is defined %}{{ og.og_item(byPath['lms/communication/show'].url, 'Communications', 'messages-square', mvc == 'communication/show') }}{% endif %}
+                    {% if byPath['lms/kb/show'] is defined %}{{ og.og_item(byPath['lms/kb/show'].url, 'Content Library', 'library', mvc == 'kb/show') }}{% endif %}
+                    {# 1Gov has no Messages row: it uses Gov email instead (CoreMenu::buildMenuArray) #}
+                    {% if byPath['message/show'] is defined %}{{ og.og_item(byPath['message/show'].url, 'Messages', 'message-circle', mvc == 'message/show' or mod == 'message') }}{% endif %}
 
                     <li class="header">Help &amp; Support</li>
                     {% if Util_is1Gov() %}
@@ -133,110 +135,6 @@
                     <li title="Log out" class="onegov-logout-item text-danger">
                         <a class="text-danger" href="{{ Get_relPath('base') }}/index.php?r={{ Util_getConstant('_logout_') }}"><i data-lucide="log-out" aria-hidden="true"></i><span>Log out</span></a>
                     </li>
-{% else %}
-
-                    <li class="header">Main Menu</li>
-                        {% if Get_getSetting('home_page_option') == 'welcome' %}
-                            <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/welcome' or currentPage.MVC == 'lms/home/welcome') %}active {% endif %}"><a href="index.php?r=lms/home/welcome"><i class="icon-Home"><span class="path1"></span><span class="path2"></span></i><span>Welcome</span></a></li>
-                        {% endif %}
-
-                        {% for item in menu %}
-                            {% if Util_checkRole(item.role) and Util_userHasMenuAccess(item.idMenu) %}
-
-                                {% if item.submenu is not empty %}
-                                    <!-- Dropdown Layout for Items with Submenus -->
-                                    <li class="treeview {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}" title="{{ Lang_translate(item.name, 'menu_over')|title }}">
-                                        <a href="#">
-                                            {{ item.image }}
-                                            <span>{{ Lang_translate(item.name, 'menu_over')|title }}</span>
-                                            <span class="pull-right-container">
-                                                <i data-lucide="chevron-right" class="pull-right"></i>
-                                            </span>
-                                        </a>
-                                        <ul class="treeview-menu">
-                                            {% for subitem in item.submenu %}
-                                                <li {% if subitem.active %} class="active" {% endif %}  title="{{ Lang_translate(subitem.name, 'menu_over')|title }}">
-                                                    <a href="{{ subitem.url }}">
-                                                        {% if subitem.image %}
-                                                            {{ subitem.image|raw }}
-                                                        {% endif %}
-                                                        <span>{{ Lang_translate(subitem.name, 'menu_over')|title }}</span>
-                                                    </a>
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
-                                    </li>
-
-                                {% else %}
-                                    <!-- Regular Menu Item -->
-                                    <li {% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} class="active" {% endif %}  title="{{ Lang_translate(item.name, 'menu_over')|title }}">
-                                        <a href="{{ item.url }}" title="{{ Lang_translate(item.name, 'menu_over') }}" id="{{ item.name }}" name="{{ item.name }}" {% if item.image %} role="button" aria-label="{{ Lang_translate(item.name, 'menu_over')}}" {% endif %}>
-                                            {% if item.image %}
-                                                {{ item.image|raw }}
-                                            {% endif %}
-                                            <span>{{ Lang_translate(item.name, 'menu_over')|title }}</span>
-                                        </a>
-                                    </li>
-                                {% endif %}
-                            {% endif %}
-                        {% endfor %}
-                        <li class="{% if currentPage.isMVC and (currentPage.MVC == 'home/show' or currentPage.MVC == 'lms/home/show') %}active {% endif %}" title="Recommendations">
-                            <a href="index.php?r=lms/home/show">
-                                <i data-lucide="sparkles"></i>
-                                <span>Recommendations</span>
-                            </a>
-                        </li>
-
-{#                        {% if not Util_is1Gov() and not Util_use1GovBranding() %}#}
-                        <li class="header">Achievements</li>
-                        <li class="{% if currentPage.isMVC and currentPage.MVC == 'lms/mycertificate/show' %} active {% endif %}" title="Certificates">
-                            <a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">
-                                <i data-lucide="award"></i>
-                                <span>Certificates</span>
-                            </a>
-                        </li>
-                        <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}" title="{{ Util_is1Gov() ? 'My Skills' : 'Competences' }}">
-                            <a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">
-                                <i data-lucide="badge-check"></i>
-                                <span>{{ Util_is1Gov() ? 'My Skills' : 'Competences' }}</span>
-                            </a>
-                        </li>
-
-                        <li class="header">Others</li>
-                        {% for item in otherMenu %}
-                            <li class="{% if ((currentPage.isMVC == true and item.mvc_path == currentPage.MVC) or (currentPage.isMVC == false and item.module_name == currentPage.modname and item.default_op == currentPage.op)) %} active {% endif %}" title="{{ item.name|title }}">
-                                <a href="{{ item.url }}">
-                                    {% if item.image %}
-                                        {{ item.image|raw }}
-                                    {% endif %}
-                                    <span>{{ item.name|title }}</span>
-                                </a>
-                            </li>
-                        {% endfor %}
-                        {% if not Util_is1Gov() %}
-                        <li class="{% if ((currentPage.isMVC == true and currentPage.MVC == 'message/show') or (currentPage.isMVC == false and currentPage.modname == 'message')) %} active {% endif %}" title="Messages">
-                            <a href="index.php?r=message/show&sop=unregistercourse">
-                                <i data-lucide="message-circle"></i>
-                                <span>Messages</span></a>
-                        </li>
-                        {% endif %}
-{#                        {% endif %}#}
-
-                        <li class="header">Help & Support</li>
-                        <li title="Start Tour" class="sidebar-start-tour-item">
-                            <a href="javascript:void(0);" onclick="if (window.LmsTour) { window.LmsTour.replay(); } return false;">
-                                <i data-lucide="globe"></i>
-                                <span>Start Tour</span>
-                            </a>
-                        </li>
-
-                        <li title="Log out" class="onegov-logout-item text-danger">
-                            <a class="text-danger" href="{{ Get_relPath('base') }}/index.php?r={{ Util_getConstant('_logout_') }}" style="color: #ef4444 !important;">
-                                <i data-lucide="log-out" class="text-danger" style="color: #ef4444 !important; stroke: #ef4444 !important;"></i>
-                                <span class="text-danger" style="color: #ef4444 !important;">Log out</span>
-                            </a>
-                        </li>
-{% endif %}
                 </ul>
             </div>
         </div>

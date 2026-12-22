@@ -807,8 +807,8 @@ body.dark-skin .tc-btn.active {
     background: var(--theme-primary-soft);
 }
 body.dark-skin .layout-selector {
-    background: var(--theme-surface-raised);
-    border-color: var(--theme-border);
+    background: var(--theme-surface-raised) !important;
+    border-color: var(--theme-border) !important;
 }
 /* theme.css paints every card with !important, which hid the chosen layout's primary fill. */
 body.dark-skin .card.layout-selector.selected {
@@ -816,7 +816,7 @@ body.dark-skin .card.layout-selector.selected {
     border-color: var(--color-primary) !important;
 }
 body.dark-skin .layout-selector:hover {
-    border-color: var(--theme-text-muted);
+    border-color: var(--theme-text-muted) !important;
 }
 body.dark-skin .layout-selector.selected span,
 body.dark-skin .layout-selector.selected .certificate-icon {

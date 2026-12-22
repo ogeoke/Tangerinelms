@@ -148,6 +148,22 @@ class Man_MiddleArea implements \Tangerine365\lib\Interfaces\Accessible
 
     public function currentCanAccessObj($obj_index)
     {
+        // these blocks follow the learner menu entry of their page (User area in LMS > Manage menu)
+        $menuEntry = [
+            'mo_7' => 'lms/mycertificate/show',
+            'mo_34' => 'mycompetences',
+            'mo_message' => 'message/show',
+            'course' => 'course_autoregistration',
+        ][$obj_index] ?? null;
+        if ($menuEntry !== null) {
+            require_once _lib_ . '/lib.coremenu.php';
+
+            return \CoreMenu::currentUserSees($menuEntry);
+        }
+        // News: the dashboard block is set up on Dashboard Settings, and each news item has its own audience
+        if ($obj_index === 'news') {
+            return true;
+        }
         if ($this->_cache === null) {
             $query = 'SELECT obj_index, disabled, idst_list
             FROM ' . $this->_tableMA() . ' ';

@@ -31,7 +31,7 @@
                     {% set competences = byPath['mycompetences'] ?? null %}
                     {% set gamification = byPath['lms/gamification/hub'] ?? null %}
                     {% set videoconference = byPath['lms/tangerinelive/show'] ?? byPath['lms/jitsimeet/show'] ?? null %}
-                    {% set named = ['lms/dashboard/show', 'lms/mycourses/show', 'lms/catalog/show', 'lms/coursepath/show', 'public_forum', 'lms/knowledgerepo/show', 'lms/knowledgeassistant/show', 'lms/home/show', 'lms/mycertificate/show', 'mycompetences', 'lms/gamification/hub', 'lms/tangerinelive/show', 'lms/jitsimeet/show', 'lms/communication/show', 'lms/kb/show', 'message/show', 'helpdesk'] %}
+                    {% set named = ['lms/dashboard/show', 'lms/mycourses/show', 'lms/catalog/show', 'lms/coursepath/show', 'public_forum', 'lms/knowledgerepo/show', 'lms/knowledgeassistant/show', 'lms/home/show', 'lms/mycertificate/show', 'mycompetences', 'lms/gamification/hub', 'lms/tangerinelive/show', 'lms/jitsimeet/show', 'lms/communication/show', 'lms/kb/show', 'message/show', 'helpdesk', 'course_autoregistration'] %}{# Enrol with a code is the profile menu's code box #}
                     {% macro og_item(url, label, icon, active, attrs) %}
                         <li{% if active %} class="active"{% endif %} title="{{ label }}">
                             <a href="{{ url }}"{{ attrs|default('')|raw }}{% if active %} aria-current="page"{% endif %}><i data-lucide="{{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>

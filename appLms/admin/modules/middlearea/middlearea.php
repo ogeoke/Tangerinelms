@@ -53,20 +53,6 @@ function view_area()
 
     $lang = Tangerine365Language::createInstance('middlearea', 'lms');
 
-    $query_menu = "SELECT mo.idModule, mo.default_name, module_name
-    FROM %lms_module as mo WHERE mo.module_info IN ('all','user')
-    ORDER BY mo.idModule";
-
-    $re_menu_voice = sql_query($query_menu);
-
-    $base_url = 'index.php?r=adm/userselector/show&id=';
-    $second_url = 'index.php?modname=middlearea&amp;op=switch_active&amp;obj_index=';
-
-    $ma = new Man_MiddleArea();
-    $disabled_list = $ma->getDisabledList();
-    $menu_on_slider = ['mo_7' => Lang::t('_MY_CERTIFICATE', 'menu_over'),
-        'mo_34' => Lang::t('_MYCOMPETENCES', 'menu_over'), ];
-
     /* NEW MENU */
     $menu = CoreMenu::getList('lms', false);
 
@@ -90,31 +76,6 @@ function view_area()
     }
     /* NEW MENU */
 
-    // Block List
-    $block_list = '';
-    $block = [
-        // User profile and Credits are not listed: they only fed the old profile panel, which the LMS no longer shows
-        //aggiunto box carriera
-        'career' => Lang::t('_CAREER', 'middlearea'),
-        //aggiunto box iscrizione corso
-        'course' => Lang::t('_SUBSCRIBE_COURSE', 'middlearea'),
-        'news' => Lang::t('_NEWS', 'middlearea'),
-        'mo_message' => Lang::t('_MESSAGES', 'menu_over'),
-    ];
-
-    $eventBlocks = Events::trigger('core.arealms.read', ['blocks' => $block]);
-
-    $block = $eventBlocks['blocks'];
-
-    $slider_options = array_merge($block, $menu_on_slider);
-    foreach ($slider_options as $id => $name) {
-        $is_active = !isset($disabled_list[$id]);
-        $block_list .= middleAreaRow(null, $name,
-            middleAreaBadge($is_active ? $active_label : $hidden_label, $is_active ? 'success' : 'muted'),
-            middleAreaAction($base_url . $id . '&instance=lmsblock', 'users', $vp)
-            . middleAreaToggle($second_url . $id, $is_active));
-    }
-
     $page_title = Lang::t('_MIDDLE_AREA', 'menu');
     cout(getContentHeader($page_title, [['label' => 'E-learning Configuration'], ['label' => $page_title]],
             'Choose what learners see in the LMS and who can see it.')
@@ -122,13 +83,8 @@ function view_area()
 
     cout('<section class="og-panel og-middle__panel">'
         . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_MAN_MENU', 'menu') . '</h2>'
-        . '<p class="og-panel__sub">Drag to change the order. Hidden items do not show in the menu.</p></div></div>'
+        . '<p class="og-panel__sub">Drag to change the order. Hidden items do not show in the menu, and their dashboard blocks (Certificates, Messages) follow them. The News block is set up on Dashboard Settings.</p></div></div>'
         . '<ul id="menu_label" class="og-middle__list">' . $main_menu . '</ul></section>');
-
-    cout('<section class="og-panel og-middle__panel">'
-        . '<div class="og-panel__head"><div><h2 class="og-panel__title">' . Lang::t('_BLOCKS', 'middlearea') . '</h2>'
-        . '<p class="og-panel__sub">Choose who sees each block.</p></div></div>'
-        . '<ul class="og-middle__list">' . $block_list . '</ul></section>');
 
     cout('</div>');
     $js = "<script>

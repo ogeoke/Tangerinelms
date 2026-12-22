@@ -546,13 +546,23 @@ SQL;
     }
 
 
-    /** Whether the current user sees the learner menu entry for this page: it is on, and they have its role and access */
-    public static function currentUserSees(string $mvcPath): bool
+    /**
+     * Whether the current user sees a learner menu entry (User area in LMS > Manage menu): it is on, and they have its
+     * role and access. $page is the entry's mvc path, or its module name for an entry without one (mycompetences).
+     */
+    public static function currentUserSees(string $page): bool
     {
-        $menu = self::getByMVC($mvcPath);
+        static $seen = [];
+        if (!isset($seen[$page])) {
+            $page_sql = addslashes($page);
+            $id = sql_fetch_row(sql_query("SELECT mu.idMenu FROM %adm_menu_under AS mu WHERE mu.of_platform = 'lms'"
+                . " AND (mu.mvc_path = '$page_sql' OR (mu.mvc_path IS NULL AND mu.module_name = '$page_sql'))"))[0] ?? null;
+            $menu = $id ? self::get((int)$id) : null;
+            $seen[$page] = $menu && $menu->is_active === 'true'
+                && checkRole($menu->role, true) && self::userHasMenuAccess((int)$menu->idMenu);
+        }
 
-        return !empty($menu->idMenu) && $menu->is_active === 'true'
-            && checkRole($menu->role, true) && self::userHasMenuAccess((int)$menu->idMenu);
+        return $seen[$page];
     }
 
     public static function userHasMenuAccess(int $idMenu): bool

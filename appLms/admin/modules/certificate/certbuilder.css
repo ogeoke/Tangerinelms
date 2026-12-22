@@ -760,3 +760,67 @@ a.tangerine-back-link {
     width: 22px !important;
     height: 22px !important;
 }
+
+/* ---- Dark theme (body.dark-skin). The light theme above is unchanged. ---- */
+body.dark-skin .tangerine-certificate-header {
+    background: var(--theme-surface);
+    border-bottom: 1px solid var(--theme-border);
+}
+body.dark-skin .tangerine-certificate-header__back {
+    border-right-color: var(--theme-border);
+}
+body.dark-skin .tangerine-certificate-header__title {
+    color: var(--theme-text);
+}
+body.dark-skin .tangerine-certificate__axis-horizontal-wrapper,
+body.dark-skin .tangerine-certificate__axis-vertical-wrapper {
+    border-color: var(--theme-border);
+}
+body.dark-skin .tangerine-certificate__actions-title.tangerine-certificate__actions-title_active {
+    background: var(--theme-surface-raised);
+}
+body.dark-skin .control-sidebar.tangerine-certificate-controls-sidebar {
+    background-color: var(--theme-surface) !important;
+}
+body.dark-skin .tangerine-certificate-controls__header {
+    background: var(--theme-surface);
+}
+body.dark-skin .certificate-sidebar-tabs li.nav-item a.active {
+    color: var(--theme-primary-text) !important;
+    background-color: var(--theme-surface-raised) !important;
+}
+body.dark-skin .tangerine-certificate-section_title,
+body.dark-skin .tc-label {
+    color: var(--theme-text-muted);
+}
+body.dark-skin .tangerine-certificate-controls__item:hover,
+body.dark-skin .tc-shape-gallery,
+body.dark-skin .layout-radio {
+    background: var(--theme-surface-raised);
+}
+body.dark-skin .tangerine-certificate-controls__item-title {
+    color: var(--theme-text);
+}
+body.dark-skin .tc-btn.active {
+    background: var(--theme-primary-soft);
+}
+body.dark-skin .layout-selector {
+    background: var(--theme-surface-raised);
+    border-color: var(--theme-border);
+}
+/* theme.css paints every card with !important, which hid the chosen layout's primary fill. */
+body.dark-skin .card.layout-selector.selected {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+}
+body.dark-skin .layout-selector:hover {
+    border-color: var(--theme-text-muted);
+}
+body.dark-skin .layout-selector.selected span,
+body.dark-skin .layout-selector.selected .certificate-icon {
+    color: #fff;
+}
+body.dark-skin .layout-selector span,
+body.dark-skin .certificate-icon {
+    color: var(--theme-text);
+}

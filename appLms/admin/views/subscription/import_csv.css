@@ -888,6 +888,11 @@ body.dark-skin .csi-btn--ghost {
     background: transparent;
 }
 
+body.dark-skin .csi-pager-nav button:not([aria-current="page"]) {
+    background: var(--theme-surface-raised);
+    border-color: var(--theme-border);
+}
+
 body.dark-skin .csi-btn--outline:hover {
     background: color-mix(in srgb, var(--color-primary) 16%, var(--theme-surface-raised));
 }

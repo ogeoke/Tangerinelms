@@ -12,8 +12,8 @@ require_once _base_ . '/api/lib/lib.api.php';
  * GET  /api/courses/enrolments  the enrolments of the ministry's staff with progress and SLA, for the PMS L&D repository;
  *                         filters emails, search, status, sla; paginated (same authentication)
  * GET  /api/courses/enrolments/{email}  every enrolment of one staff member of the ministry as a short list, no filters (same authentication)
- * GET  /api/courses/my-enrolments  the enrolments of the token's own user, same fields and filters as /courses/enrolments
- *                         except emails (same authentication)
+ * GET  /api/courses/my-enrolments  every enrolment of the token's own user, in the short format of /courses/enrolments/{email};
+ *                         optional status filter (same authentication)
  * POST /api/courses/{course_id}/assignments  a supervisor assigns that course to a learner of their ministry (same authentication;
  *                         the token's user is the supervisor: only supervisors can assign courses in PMS). Optional in the
  *                         body: due_date (YYYY-MM-DD), source (PIP, IDPF) and competency
@@ -457,7 +457,7 @@ class Integration_API extends API
         ];
     }
 
-    /** the enrolments of the token's own user: staffEnrolments with emails fixed to the token's email, so no one else's show */
+    /** every enrolment of the token's own user, newest first, as userEnrolments lists them; status filters them */
     private function myEnrolments(array $params): array
     {
         $ministry = $this->callerMinistry();
@@ -465,10 +465,13 @@ class Integration_API extends API
             return $ministry;
         }
 
-        $result = $this->staffEnrolments(['emails' => strtolower(trim((string) $ministry[2]['email']))] + $params, $ministry);
-        unset($result['staff_not_found']);
+        $email = strtolower(trim((string) $ministry[2]['email']));
+        $result = $this->staffEnrolments(['emails' => $email, 'status' => $params['status'] ?? ''], $ministry, true);
+        if (!$result['success']) {
+            return $result;
+        }
 
-        return $result;
+        return ['success' => true, 'email' => $email, 'enrolments' => self::shortEnrolments($result['enrolments'])];
     }
 
     /** the enrolments of one staff member of the caller's ministry, newest first: staffEnrolments cut down to the main fields */
@@ -496,15 +499,17 @@ class Integration_API extends API
             }
         }
 
+        return ['success' => true, 'email' => $email, 'enrolments' => self::shortEnrolments($result['enrolments'])];
+    }
+
+    /** staffEnrolments rows cut down to the main fields */
+    private static function shortEnrolments(array $enrolments): array
+    {
         $fields = array_flip(['course_id', 'course_title', 'course_url', 'status', 'progress', 'enrolled_at', 'completed_at', 'due_date']);
 
-        return [
-            'success' => true,
-            'email' => $email,
-            'enrolments' => array_map(static function ($enrolment) use ($fields) {
-                return array_intersect_key($enrolment, $fields);
-            }, $result['enrolments']),
-        ];
+        return array_map(static function ($enrolment) use ($fields) {
+            return array_intersect_key($enrolment, $fields);
+        }, $enrolments);
     }
 
     /**

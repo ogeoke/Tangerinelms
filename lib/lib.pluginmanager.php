@@ -21,6 +21,9 @@ class PluginManager
         'SupportDesk'
     ];
 
+    /** Days a tenant keeps its package after the end date, as in SubscriptionMaintenanceTask. */
+    private const SUBSCRIPTION_GRACE_DAYS = 30;
+
     protected static $plugin_list = [];
     public $category;
 
@@ -219,23 +222,32 @@ class PluginManager
             return $cache[$tenantId];
         }
 
-        $currentDate = date('Y-m-d H:i:s');
-        $query = "SELECT p.plugins
+        $res = sql_query('SELECT s.status, s.end_date, p.plugins
             FROM core_tenant_subscriptions s
-            INNER JOIN core_subscription_packages p ON s.package_id = p.id
-            WHERE s.tenant_id = " . $tenantId . "
-            AND s.status = 'active'
-            AND (s.end_date IS NULL OR s.end_date > '" . $currentDate . "')";
+            LEFT JOIN core_subscription_packages p ON s.package_id = p.id
+            WHERE s.tenant_id = ' . $tenantId . '
+            ORDER BY s.id DESC');
+        $subscriptions = [];
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $subscriptions[] = $row;
+        }
 
-        $res = sql_query($query);
-        if (!$res || sql_num_rows($res) <= 0) {
+        // never subscribed (tenants made through the API): no package, so no limit
+        if (!$subscriptions) {
             $cache[$tenantId] = null;
 
             return $cache[$tenantId];
         }
 
-        $row = sql_fetch_assoc($res);
-        $plugins = json_decode((string)($row['plugins'] ?? ''), true);
+        // the package counts until its grace period is over; after that only the plugins granted to the tenant are left
+        $graceEnd = date('Y-m-d H:i:s', strtotime('-' . self::SUBSCRIPTION_GRACE_DAYS . ' days'));
+        $plugins = [];
+        foreach ($subscriptions as $row) {
+            if ($row['status'] === 'active' && (empty($row['end_date']) || $row['end_date'] > $graceEnd)) {
+                $plugins = json_decode((string)($row['plugins'] ?? ''), true);
+                break;
+            }
+        }
 
         if (!is_array($plugins)) {
             $plugins = [];

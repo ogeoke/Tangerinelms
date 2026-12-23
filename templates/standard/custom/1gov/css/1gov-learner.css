@@ -1864,11 +1864,17 @@ body.og-ui .cert-card-title {
 }
 
 body.og-ui :is(#cert-count, #meta-count):not(:empty) {
-  padding: 0 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
   border-radius: 999px;
   background: var(--og-success-soft);
   color: var(--og-primary-text);
   font-size: var(--og-text-xs);
+  line-height: 1;
 }
 
 body.og-ui .cert-table td.dataTables_empty {

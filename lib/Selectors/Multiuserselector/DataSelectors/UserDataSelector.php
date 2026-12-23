@@ -104,7 +104,8 @@ class UserDataSelector extends DataSelector{
             $idOrg = 0;
         }
 
-        $list = $this->builder->getUsersList($idOrg, $descendants, $pagination, $searchFilter, true, $learning_filter, $columnsFilter);
+        $includeTenantName = isCloudInstance() && isBaseSuperAdmin();
+        $list = $this->builder->getUsersList($idOrg, $descendants, $pagination, $searchFilter, true, $learning_filter, $columnsFilter, 'all', $includeTenantName);
 
      
         $records = $this->mapData($list, $searchValue);
@@ -170,6 +171,19 @@ class UserDataSelector extends DataSelector{
                     'mod' => 'ajax.adm_server.php?r=adm/usermanagement/moduser&id=' . (int) $idst,
                     'del' => 'ajax.adm_server.php?r=adm/usermanagement/deluser&id=' . (int) $idst,
                 ];
+
+                if (isCloudInstance() && isBaseSuperAdmin()) {
+                    $tenantName = ($record['tenant_name'] ?? '') ?: \Tangerine365\lib\Get::sett(
+                        'title_organigram_chart',
+                        \Lang::t('_ORG_CHART', 'organization_chart')
+                    );
+
+                    $record_row['tenant_name'] = htmlspecialchars(
+                        \UsermanagementAdm::displayName($tenantName),
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+                }
 
                 foreach ($var_fields as $i => $value) {
                     if (is_numeric($value)) {
@@ -250,6 +264,16 @@ class UserDataSelector extends DataSelector{
 
     public function getColumns(){
 
+        $tenantColumns = [];
+        if (isCloudInstance() && isBaseSuperAdmin()) {
+            $tenantColumns[] = [
+                'data' => 'tenant_name',
+                'title' => 'Organization',
+                'sortable' => true,
+                'searchable' => false,
+            ];
+        }
+
         // read from the directory at sign-in; empty where it has none
         $ldapColumns = [];
         if (\Tangerine365\lib\Get::sett('ldap_used') == 'on') {
@@ -302,7 +326,7 @@ class UserDataSelector extends DataSelector{
                 'searchable' => false,
                 'search_field' => 'date'
             ]
-        ], $ldapColumns);
+        ], $tenantColumns, $ldapColumns);
 
 
     }

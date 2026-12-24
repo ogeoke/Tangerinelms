@@ -353,7 +353,8 @@ $status = $activePackage['status'] ?? 'active';
 
             var id = $('input[name="frequency_' + packageId + '"]:checked').attr('id');
             var frequency = id.split('_')[0];
-            var amount = $('input[name="frequency_' + packageId + '"]:checked').data('price');
+            // attr, not data: jQuery keeps the first value data() read, so a price changed after a cancelled payment was missed
+            var amount = $('input[name="frequency_' + packageId + '"]:checked').attr('data-price');
 
             initiatePayment(packageId, paymentMethod, frequency, amount);
         });
@@ -395,7 +396,7 @@ $status = $activePackage['status'] ?? 'active';
             let originalAmount = discountedAmount;
 
             if (frequency === 'yearly') {
-                let monthly = parseFloat(frequencyInput.data('monthly'));
+                let monthly = parseFloat(frequencyInput.attr('data-monthly'));
                 originalAmount = monthly * 12;
             }
 
@@ -479,7 +480,7 @@ $status = $activePackage['status'] ?? 'active';
             let originalAmount = discountedAmount;
 
             if (frequency === 'yearly') {
-                let monthly = parseFloat(frequencyInput.data('monthly'));
+                let monthly = parseFloat(frequencyInput.attr('data-monthly'));
                 originalAmount = monthly * 12;
             }
             let userRangeId = $('.user-range-select[data-package-id="' + packageId + '"] option:selected').val() || '';

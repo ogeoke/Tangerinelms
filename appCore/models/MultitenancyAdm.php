@@ -1040,9 +1040,7 @@ class MultitenancyAdm extends Model
         $startDate = $startDate ? date('Y-m-d H:i:s', strtotime($startDate)) : date('Y-m-d H:i:s');
         $renewalDate = $this->calculateRenewalDate($startDate, $billingCycle);
 
-        $annualDiscount = $subscription['annual_discount'] ?? 0;
-
-        $price = $subscription['monthly_price'];
+        $userRange = null;
         if ($userRangeId) {
             $userRange = $this->getUserRangeById($userRangeId);
             if (empty($userRange)) {
@@ -1052,8 +1050,8 @@ class MultitenancyAdm extends Model
             if ((int)$userRange['package_id'] !== $packageId) {
                 throw new \RuntimeException( "Selected user range does not belong to this package");
             }
-            $price = $userRange['monthly_price'];
         }
+        $courseLibraryPrice = 0.0;
         if ($courseLibraryEnabled) {
             $courseLibrary = $this->getCourseLibrary();
 
@@ -1065,9 +1063,9 @@ class MultitenancyAdm extends Model
                 throw new \RuntimeException("Course Library is not currently available");
             }
 
-            $price += (float)$courseLibrary['price'];
+            $courseLibraryPrice = (float)$courseLibrary['price'];
         }
-        $price = ($billingCycle === 'yearly') ? $price * 12 * (1 - ($annualDiscount / 100)) : $price;
+        $price = $this->cyclePrice($subscription, $billingCycle, $userRange, $courseLibraryPrice);
 
         $subscriptionData = [
             'tenant_id' => $tenantId,
@@ -1095,6 +1093,82 @@ class MultitenancyAdm extends Model
         } catch (\Exception $e) {
             throw new \RuntimeException("Failed to apply subscription: " . $e->getMessage());
         }
+    }
+
+    /** What one billing cycle costs, the same sum the checkout page shows (views/multitenancy/packages.php). */
+    private function cyclePrice(array $package, string $billingCycle, ?array $userRange, float $courseLibraryPrice): float
+    {
+        $monthly = (float)($userRange ? $userRange['monthly_price'] : $package['monthly_price']) + $courseLibraryPrice;
+        if ($this->validateBillingCycle($billingCycle) === 'annual') {
+            return round($monthly * 12 * (1 - (float)($package['annual_discount'] ?? 0) / 100), 2);
+        }
+
+        return round($monthly, 2);
+    }
+
+    /**
+     * Applies the subscription a tenant paid for and records the payment, both or neither. The order comes from the
+     * browser through the payment provider, so the price is worked out again here and compared with what was paid.
+     *
+     * @param array $order tenant_id, package_id, billing_cycle, start_date, user_range_id, course_library_enabled
+     * @param array $paid  trx_ref, amount, currency, payment_date, payment_method, discount_amount (from the provider)
+     *
+     * @throws \RuntimeException when the payment does not cover the order or was used before
+     */
+    public function applyPayment(array $order, array $paid): int
+    {
+        $package = $this->getPackageById((int)$order['package_id']);
+        if (!$package || !empty($package['is_trial']) || !empty($package['hide_price'])) {
+            throw new \RuntimeException('This package cannot be bought online');
+        }
+        if (empty($order['user_range_id']) && !empty($package['user_ranges'])) {
+            throw new \RuntimeException('No user range was selected for this package');
+        }
+
+        $currency = (string)($this->getPaymentSettings()['currency_code'] ?? '');
+        if ($currency !== '' && strcasecmp($currency, (string)$paid['currency']) !== 0) {
+            throw new \RuntimeException('The payment currency does not match');
+        }
+
+        sql_start_transaction();
+        try {
+            $used = sql_query("SELECT id FROM core_subscription_payments WHERE trx_ref = '" . sanitizeData($paid['trx_ref']) . "'");
+            if ($used && sql_fetch_assoc($used)) {
+                throw new \RuntimeException('This payment was already used');
+            }
+
+            // applySubscription checks the user range and the course library, and stores the price of the cycle
+            $subscriptionId = (int)$this->applySubscription($order['tenant_id'], $order['package_id'], $order['billing_cycle'],
+                $order['start_date'], $order['user_range_id'], $order['course_library_enabled']);
+            // the browser rounds the price itself: allow a difference of 0.01
+            if (round((float)$paid['amount'] + 0.01, 2) < $this->getSubscriptionPrice($subscriptionId)) {
+                throw new \RuntimeException('The amount paid is less than the price of the subscription');
+            }
+
+            // trx_ref is unique in the database, so of two requests with the same reference only one gets past this
+            $this->createSubscriptionPayment($paid + [
+                'subscription_id' => $subscriptionId,
+                'billing_period_start' => $order['start_date'],
+                'billing_period_end' => $this->calculateRenewalDate($order['start_date'], $order['billing_cycle']),
+                'status' => 'successful',
+            ]);
+            sql_commit();
+        } catch (\Throwable $e) {
+            sql_rollback();
+            throw $e;
+        }
+
+        return $subscriptionId;
+    }
+
+    private function getSubscriptionPrice(int $subscriptionId): float
+    {
+        $row = sql_fetch_assoc(sql_query('SELECT price_per_cycle FROM core_tenant_subscriptions WHERE id = ' . $subscriptionId));
+        if (!$row) {
+            throw new \RuntimeException('The subscription was not saved');
+        }
+
+        return (float)$row['price_per_cycle'];
     }
 
     public function calculateRenewalDate($startDate, $billingCycle)
@@ -1253,14 +1327,14 @@ class MultitenancyAdm extends Model
     {
         $query = "INSERT INTO core_subscription_payments (subscription_id,trx_ref,amount,currency,payment_date,billing_period_start,billing_period_end,status,discount_amount,payment_method,created_at) VALUES (
             '" . $paymentData['subscription_id'] . "',
-            '" . $paymentData['trx_ref'] . "',
+            '" . sanitizeData($paymentData['trx_ref']) . "',
             '" . $paymentData['amount'] . "',
-            '" . $paymentData['currency'] . "',
+            '" . sanitizeData($paymentData['currency']) . "',
             '" . $paymentData['payment_date'] . "',
             '" . $paymentData['billing_period_start'] . "',
             '" . $paymentData['billing_period_end'] . "',
             '" . $paymentData['status'] . "',
-            '" . $paymentData['discount_amount'] . "',
+            '" . (float)$paymentData['discount_amount'] . "',
             '" . $paymentData['payment_method'] . "',
             '" . date('Y-m-d H:i:s') . "')";
 

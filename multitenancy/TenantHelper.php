@@ -1206,7 +1206,9 @@ class TenantHelper
                 }
                 // 1Gov: every tenant has its own address; emails sent without a 1Gov sign-in (scheduler, API) link to this one
                 if (($setting['param_name'] ?? '') === 'url' && $domain !== '' && is1Gov()) {
-                    $setting['param_value'] = TenantContext::getTenantDomainUrl($domain) . '/';
+                    // not getTenantDomainUrl(): with USE_SINGLE_DOMAIN on, as on 1Gov, that one gives the general address
+                    $tenantUrl = \Tangerine365\lib\OneGov\OneGovAuthService::getOneGovSiteUrl('lms', $domain);
+                    $setting['param_value'] = $tenantUrl !== null ? $tenantUrl . '/' : $setting['param_value'];
                 }
                 try {
                     $columns = array_keys($setting);

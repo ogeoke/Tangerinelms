@@ -137,7 +137,7 @@ class DbConn
     }
 
     if ($wantsJson) {
-      exit(json_encode(['success' => false, 'message' => 'Service temporarily unavailable. Please try again in a few minutes.']));
+      exit(json_encode(['success' => false, 'status' => 'error', 'database' => 'unavailable', 'message' => 'Service temporarily unavailable. Please try again in a few minutes.']));
     }
 
     require __DIR__ . '/../503.php';

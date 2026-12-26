@@ -6,6 +6,7 @@ require_once _base_ . '/api/lib/lib.api.php';
 
 /**
  * Endpoints other 1Gov applications call on the LMS (see api/routes.php):
+ * GET  /api/health        for monitoring, no authentication: 200 when the API and the database answer, 503 otherwise
  * POST /api/ecms/webhook  events from Gov ECMS, authenticated by their signature
  * GET  /api/courses       the course list of a ministry for Gov PMS, authenticated by a 1Gov SSO token (the user's ministry only)
  * GET  /api/courses/categories  the categories of those courses, for a category filter (same authentication)
@@ -44,6 +45,8 @@ class Integration_API extends API
     public function call($name, $params)
     {
         switch ($name) {
+            case 'health':
+                return $this->health();
             case 'ecmsWebhook':
                 return $this->ecmsWebhook();
             case 'courses':
@@ -61,6 +64,17 @@ class Integration_API extends API
             default:
                 return $this->failure(404, 'The requested API method is not available.');
         }
+    }
+
+    /** With the database down the request ends earlier, in DbConn::stopIfUnavailable(), with the same 503 and "database" key */
+    private function health(): array
+    {
+        header('Cache-Control: no-store');
+        if (!sql_query('SELECT 1')) {
+            return ['database' => 'unavailable'] + $this->failure(503, 'The database is not answering.');
+        }
+
+        return ['success' => true, 'status' => 'ok', 'database' => 'ok', 'time' => date('c')];
     }
 
     /** ECMS treats a 2xx as delivered, retries a 5xx, and gives up at once on any other 4xx */

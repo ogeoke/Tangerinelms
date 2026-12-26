@@ -146,6 +146,7 @@ class TenantHelper
             // Add rollback for node creation
             TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 if ($orgId) {
+                    sql_query("DELETE FROM core_admin_tree WHERE idst IN (SELECT idst FROM core_group WHERE groupid IN ('/oc_" . (int)$orgId . "', '/ocd_" . (int)$orgId . "'))");
                     require_once _adm_ . '/models/UsermanagementAdm.php';
                     $adm = new UsermanagementAdm();
                     $adm->deleteFolder((int)$orgId);
@@ -350,7 +351,7 @@ class TenantHelper
                 'orgId' => $orgId,
                 'domain' => $domain
             ];
-        } catch (Exception $e) {
+        } catch (\Throwable $e) { // a PHP Error too, or it leaves a half-made tenant
             // Roll back all operations for this transaction
             TransactionManager::rollback($txnId);
             throw $e;
@@ -928,6 +929,7 @@ class TenantHelper
 
         try {
             require_once _lms_ . '/lib/lib.manmenu.php';
+            require_once _lms_ . '/lib/lib.levels.php'; // CourseLevel: the API does not load it
 
             // Clone only the default base custom menu.
             $sourceMenus = sql_query("SELECT idCustom, title, description FROM learning_menucustom WHERE tenant_id IS NULL AND idCustom = 1");

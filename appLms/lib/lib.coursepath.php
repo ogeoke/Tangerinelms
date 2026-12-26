@@ -1061,15 +1061,12 @@ class CoursePath_Manager
         }
 
         if (!empty($arr_coursepath)) {
-            $db->start_transaction();
-
+            // no transaction of its own: starting one would commit the caller's (deleting a tenant or a course)
             //delete coursepaths course references
             $query = 'DELETE FROM %lms_coursepath_courses WHERE id_item = ' . (int) $id_course;
             $res = $db->query($query);
 
             if (!$res) {
-                $db->rollback();
-
                 return false;
             }
 
@@ -1092,8 +1089,6 @@ class CoursePath_Manager
 							WHERE id_path = " . $obj->id_path . ' AND id_item = ' . $obj->id_item;
                         $res = $db->query($query);
                         if (!$res) {
-                            $db->rollback();
-
                             return false;
                         }
                     }
@@ -1104,14 +1099,11 @@ class CoursePath_Manager
 						WHERE id_path = ' . $obj->id_path . ' AND sequence > ' . $arr_sequence[$obj->id_path];
                     $res = $db->query($query);
                     if (!$res) {
-                        $db->rollback();
-
                         return false;
                     }
                 }
             }
 
-            $db->commit();
         }
 
         return true;

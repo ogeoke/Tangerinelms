@@ -37,3 +37,5 @@
 !/vendor/roave/
 !/vendor/phpstan/
 
+# Old user import files with real email addresses
+!/files/appCore/*.csv

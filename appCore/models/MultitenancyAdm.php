@@ -1627,86 +1627,56 @@ class MultitenancyAdm extends Model
         ];
     }
 
+    /**
+     * Deletes a tenant and everything it owns: users, courses, catalogues, settings, templates, menus, subscriptions, tickets,
+     * logs and uploads. All of it or nothing: any error undoes the database changes.
+     */
     public function deleteTenant($orgId)
     {
-        if (!$orgId) {
-            throw new Exception("Invalid tenant ID");
-        }
+        $orgId = (int)$orgId;
+        $cleanup = new TenantCleanup($orgId); // refuses an invalid id
+
+        // a large tenant takes a while, and it must not stop halfway because the browser stopped waiting
+        ignore_user_abort(true);
+        set_time_limit(0);
 
         sql_start_transaction();
 
         try {
-            $tenantData = TenantContext::getTenantByOrgId($orgId);
+            $cleanup->collect();
+            $cleanup->delete(true);
 
-            $this->deleteTenantCourses($orgId);
-
-            $this->deleteTenantUsers($orgId);
-
-            sql_query("DELETE FROM core_setting WHERE tenant_id = " . (int)$orgId);
-
-            sql_query("UPDATE core_tenant_subscriptions SET status='expired' WHERE tenant_id = " . (int)$orgId . " AND status IN('active','pending')");
-
-            sql_query("DELETE FROM core_domain_configs WHERE orgId = " . (int)$orgId);
+            // the course deletion also removes the files of its learning objects
+            require_once _lms_ . '/admin/models/CourseAlms.php';
+            foreach ($cleanup->courses as $courseId) {
+                if (!(new CourseAlms())->delCourse($courseId)) {
+                    throw new Exception('Course ' . $courseId . ' could not be deleted');
+                }
+            }
 
             require_once _adm_ . '/models/UsermanagementAdm.php';
-            $adm = new UsermanagementAdm();
-            $adm->deleteFolder((int)$orgId);
+            (new UsermanagementAdm())->deleteFolder($orgId);
+            sql_query("DELETE FROM core_org_chart_tree WHERE idOrg = " . $orgId);
+            sql_query("DELETE FROM %adm_org_chart WHERE id_dir = " . $orgId);
 
-            sql_query("DELETE FROM core_org_chart_tree WHERE idOrg = " . (int)$orgId);
-            sql_query("DELETE FROM %adm_org_chart WHERE id_dir = " . (int)$orgId);
+            $cleanup->delete(false);
+
+            if ($left = $cleanup->leftovers()) {
+                throw new Exception('Data of the tenant is left in ' . implode(', ', $left));
+            }
 
             sql_commit();
-
-            return true;
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             sql_rollback();
-            throw $e;
-        }
-    }
-
-    private function deleteTenantCourses($orgId)
-    {
-        $catalogues = [];
-        $res = sql_query("SELECT idCatalogue FROM learning_catalogue WHERE tenant_id = " . (int)$orgId);
-        while ($row = sql_fetch_assoc($res)) {
-            $catalogues[] = $row['idCatalogue'];
+            throw $e instanceof Exception ? $e : new Exception($e->getMessage(), 0, $e); // callers catch Exception
         }
 
-        if (!empty($catalogues)) {
-            sql_query("DELETE FROM learning_catalogue_entry WHERE idCatalogue IN (" . implode(',', $catalogues) . ")");
-            sql_query("DELETE FROM learning_catalogue_member WHERE idCatalogue IN (" . implode(',', $catalogues) . ")");
-            sql_query("DELETE FROM learning_catalogue WHERE idCatalogue IN (" . implode(',', $catalogues) . ")");
+        foreach ($cleanup->users as $userId) {
+            Events::trigger('core.user.deleted', ['idst' => $userId, 'userdata' => null]);
         }
+        $cleanup->deleteFiles();
 
-        $courses = [];
-        $res = sql_query("SELECT idCourse FROM learning_course WHERE tenant_id = " . (int)$orgId);
-        while ($row = sql_fetch_assoc($res)) {
-            $courses[] = $row['idCourse'];
-        }
-
-        if (!empty($courses)) {
-            require_once _lms_ . '/lib/lib.course.php';
-            foreach ($courses as $courseId) {
-                $course = new CourseAlms($courseId);
-                $course->delCourse($courseId);
-            }
-        }
-    }
-
-    private function deleteTenantUsers($orgId)
-    {
-        $users = [];
-        $res = sql_query("SELECT idst FROM core_user WHERE tenant_id = " . (int)$orgId);
-        while ($row = sql_fetch_assoc($res)) {
-            $users[] = $row['idst'];
-        }
-
-        if (!empty($users)) {
-            $aclManager = new \Tangerine365ACLManager();
-            foreach ($users as $userId) {
-                $aclManager->deleteUser($userId);
-            }
-        }
+        return true;
     }
 
     private function activeUserRangeSubscriptionCondition(string $rangeReference): string

@@ -188,7 +188,7 @@ class TenantHelper
             }
 
             // 4. Replicate settings
-            $settRes = self::replicateSettingsForNewTenant($orgId, $company_name);
+            $settRes = self::replicateSettingsForNewTenant($orgId, $company_name, $domain);
             if (!$settRes['success']) {
                 $errorMessage = "Error replicating settings: " . implode("\n", $settRes['errors']);
                 throw new Exception($errorMessage);
@@ -1171,7 +1171,7 @@ class TenantHelper
         return $mailer->SendMail([$adminUser['email']], $subject, $message);
     }
 
-    public static function replicateSettingsForNewTenant(int $tenantId, string $company_name)
+    public static function replicateSettingsForNewTenant(int $tenantId, string $company_name, string $domain = '')
     {
         $result = [
             'success' => true,
@@ -1203,6 +1203,10 @@ class TenantHelper
                 unset($setting['id'], $setting['created_at'], $setting['updated_at'], $setting['tenant_id']);
                 if (in_array(($setting['param_name'] ?? ''), ['page_title', 'title_organigram_chart'])) {
                     $setting['param_value'] = $company_name;
+                }
+                // 1Gov: every tenant has its own address; emails sent without a 1Gov sign-in (scheduler, API) link to this one
+                if (($setting['param_name'] ?? '') === 'url' && $domain !== '' && is1Gov()) {
+                    $setting['param_value'] = TenantContext::getTenantDomainUrl($domain) . '/';
                 }
                 try {
                     $columns = array_keys($setting);

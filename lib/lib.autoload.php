@@ -76,6 +76,7 @@ function forma_autoload($classname)
 
         //multitenancy helper
         'TenantHelper' => _base_ . "/multitenancy/TenantHelper.php",
+        'TenantCleanup' => _base_ . "/multitenancy/TenantCleanup.php",
         'TenantContext' => _base_ . "/multitenancy/TenantContext.php",
 
         //Tiga classes

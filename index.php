@@ -156,7 +156,7 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 exit;
             }
 
-            // Otherwise, continue to the normal Tangerine365 login page.
+            // Otherwise parkVisitor() below shows the parking page, or the login page when ENABLE_LOCAL_LOGIN=true.
         }
     }
 }
@@ -182,6 +182,12 @@ $req = Tangerine365\lib\Get::req(
 );
 
 $req = preg_replace("/[^a-zA-Z0-9\-\_\/]+/", "", $req);
+
+// 1Gov: visitors who are not signed in get the parking page, not the LMS's own login
+if (class_exists('\Tangerine365\lib\OneGov\OneGovAuthService')) {
+    \Tangerine365\lib\OneGov\OneGovAuthService::parkVisitor((string) $req);
+}
+
 $explodedRequest = (array) explode("/", $req);
 
 if (count($explodedRequest) < 3) {

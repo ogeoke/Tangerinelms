@@ -209,7 +209,7 @@ class OneGovAuthService
 
         self::renderPortalPage(
             'Authentication Error',
-            'Direct access to the LMS via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.',
+            'Direct access to Gov Knowledge via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.',
             $message
         );
     }
@@ -270,7 +270,7 @@ class OneGovAuthService
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title><?= $escapedTitle ?> - 1Gov LMS</title>
+    <title>Gov Knowledge | <?= $escapedTitle ?></title>
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css?v=<?= (int) @filemtime(_templates_ . '/standard/static/style_override.css') ?>">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">
@@ -284,7 +284,7 @@ class OneGovAuthService
                 <i data-lucide="circle-alert"></i>
             </div>
             <?php } else { ?>
-            <img src="<?= $basePath ?>/templates/standard/images/onegov_logo.png" alt="1Gov" style="max-width: 160px; margin: 0 auto 24px;">
+            <img src="<?= $basePath ?>/templates/standard/images/onegov_logo.png" alt="Gov Knowledge" style="max-width: 160px; margin: 0 auto 24px;">
             <?php } ?>
             <h3 class="onegov-error-title"><?= $escapedTitle ?></h3>
             <p class="onegov-error-text"><?= $escapedText ?></p>
@@ -804,7 +804,7 @@ class OneGovAuthService
         // leave behind an unassigned user account.
         $orgId = !empty($tenantId) ? $this->getOrgIdByTenantId($tenantId) : false;
         if ($orgId === false) {
-            $this->lastAuthenticationError = 'Your organization is not configured in the LMS. Please contact your administrator.';
+            $this->lastAuthenticationError = 'Your organization is not configured in Gov Knowledge. Please contact your administrator.';
             self::logSsoError('Cannot import 1Gov user: organization not found', [
                 'tenantId' => $tenantId,
                 'email' => $email,

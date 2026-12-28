@@ -207,7 +207,60 @@ class OneGovAuthService
             \Util::jump_to($redirectUrl, '', false, true);
         }
 
-        $escapedMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+        self::renderPortalPage(
+            'Authentication Error',
+            'Direct access to Gov Knowledge via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.',
+            $message
+        );
+    }
+
+    /**
+     * Whether the LMS's own login page may be used. Outside 1Gov always; on 1Gov, where people sign in through the
+     * portal, only while ENABLE_LOCAL_LOGIN=true in .env (to sign in with the base admin account).
+     */
+    public static function isLocalLoginEnabled(): bool
+    {
+        return !self::is1Gov() || filter_var(\EnvUtil::getEnv('ENABLE_LOCAL_LOGIN') ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Show the parking page and stop, unless the visitor is signed in, the local login is enabled, or the route is
+     * one that must work without a session.
+     */
+    public static function parkVisitor(string $route): void
+    {
+        $open = [
+            _verifycert_, // public certificate check
+            _sso_,        // signed sign-in links created through the API
+            // background calls of a page left open after its session ended: they expect JSON
+            _homepage_base_ . '/check_inactivity',
+            _homepage_base_ . '/keep_alive',
+            _homepage_base_ . '/track_time',
+        ];
+
+        if (self::isLocalLoginEnabled()
+            || \Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn()
+            || in_array($route, $open, true)) {
+            return;
+        }
+
+        self::renderPortalPage(
+            'Sign in through 1Gov',
+            'The learning platform is available from the 1Gov portal. Please sign in there to access your courses.'
+        );
+    }
+
+    /**
+     * Render a full 1Gov page with a button to the portal, and stop.
+     *
+     * @param string $details Error details to show; without them the page carries the 1Gov logo instead of the alert icon
+     */
+    private static function renderPortalPage(string $title, string $text, string $details = ''): void
+    {
+        $redirectUrl = self::getRedirectUrl();
+        $escapedTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+        $escapedText = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+        $escapedMessage = htmlspecialchars($details, ENT_QUOTES, 'UTF-8');
         $escapedRedirect = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
         $basePath = \Tangerine365\lib\Get::rel_path('base');
     ?>
@@ -216,7 +269,8 @@ class OneGovAuthService
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Authentication Error - 1Gov LMS</title>
+    <meta name="robots" content="noindex">
+    <title>Gov Knowledge | <?= $escapedTitle ?></title>
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css?v=<?= (int) @filemtime(_templates_ . '/standard/static/style_override.css') ?>">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">
@@ -225,16 +279,22 @@ class OneGovAuthService
 <body>
     <div class="onegov-error-container">
         <div class="onegov-error-card">
+            <?php if ($escapedMessage !== '') { ?>
             <div class="onegov-error-icon-box">
                 <i data-lucide="circle-alert"></i>
             </div>
-            <h3 class="onegov-error-title">Authentication Error</h3>
-            <p class="onegov-error-text">Direct access to the LMS via URL is not permitted. Please sign in through the official 1Gov portal to access your courses.</p>
+            <?php } else { ?>
+            <img src="<?= $basePath ?>/templates/standard/images/onegov_logo.png" alt="Gov Knowledge" style="max-width: 160px; margin: 0 auto 24px;">
+            <?php } ?>
+            <h3 class="onegov-error-title"><?= $escapedTitle ?></h3>
+            <p class="onegov-error-text"><?= $escapedText ?></p>
 
+            <?php if ($escapedMessage !== '') { ?>
             <div class="onegov-error-details">
                 <div class="onegov-error-details-label">Error Details</div>
                 <p class="onegov-error-details-msg"><?= $escapedMessage ?></p>
             </div>
+            <?php } ?>
 
             <a href="<?= $escapedRedirect ?: '#' ?>" class="onegov-error-btn">
                 Go to 1Gov Portal
@@ -744,7 +804,7 @@ class OneGovAuthService
         // leave behind an unassigned user account.
         $orgId = !empty($tenantId) ? $this->getOrgIdByTenantId($tenantId) : false;
         if ($orgId === false) {
-            $this->lastAuthenticationError = 'Your organization is not configured in the LMS. Please contact your administrator.';
+            $this->lastAuthenticationError = 'Your organization is not configured in Gov Knowledge. Please contact your administrator.';
             self::logSsoError('Cannot import 1Gov user: organization not found', [
                 'tenantId' => $tenantId,
                 'email' => $email,

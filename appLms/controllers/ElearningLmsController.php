@@ -447,9 +447,9 @@ class ElearningLmsController extends LmsController
 
     /**
      * Returns the in-progress courses for Recently Viewed (up to 4, most recent first) as raw rows, plus the query
-     * params. getRecentlyViewedCourses adds the per-course stats on top of these.
+     * params. getRecentlyViewedCourses adds the per-course stats on top of these. $details: see ElearningLms::findAll.
      */
-    private function findRecentlyViewedRows($userId = null)
+    private function findRecentlyViewedRows($userId = null, bool $details = true)
     {
         $model = new ElearningLms();
         $courselimit = 4;
@@ -472,7 +472,7 @@ class ElearningLmsController extends LmsController
         $orderBy = ' cu.date_first_access DESC, cu.date_inscr DESC ';
         $limit = sql_get_limit($courselimit);
 
-        $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
+        $courselist = $model->findAll($conditions, $params, $orderBy, $limit, $details);
 
         return [$courselist, $params];
     }
@@ -519,11 +519,12 @@ class ElearningLmsController extends LmsController
     }
 
     /**
-     * Number of Recently Viewed cards the My Courses list will show, for its loading state. One query, no per-course stats.
+     * Number of Recently Viewed cards the My Courses list will show, for its loading state. Same course query as the
+     * list, without the per-course lookups and stats.
      */
     public function countRecentlyViewed(): int
     {
-        [$rows] = $this->findRecentlyViewedRows();
+        [$rows] = $this->findRecentlyViewedRows(null, false);
 
         return count($rows);
     }

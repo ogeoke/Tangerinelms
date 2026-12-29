@@ -1061,17 +1061,6 @@
         });
     }
 
-    // Card skeletons (1gov-pages.css .og-skeleton): 'cards' (catalogue) and 'courses' (wider, My Courses) have an image,
-    // 'panels' do not, 'list' is one panel per row.
-    function skeleton(kind, count, label) {
-        var media = kind === 'cards' || kind === 'courses';
-        var card = '<div class="og-skeleton-card">' + (media ? '<div class="og-skeleton-card__media"></div>' : '')
-            + '<div class="og-skeleton-card__line og-skeleton-card__line--title"></div><div class="og-skeleton-card__line"></div>'
-            + '<div class="og-skeleton-card__line og-skeleton-card__line--short"></div></div>';
-        return '<div class="og-skeleton og-skeleton--' + kind + '" role="status" aria-label="' + label + '">'
-            + new Array(count + 1).join(card) + '</div>';
-    }
-
     // Curricula (lms/coursepath/show). The count line and cards use the real .og-cpath* classes from 1gov-learner.css, so
     // the list keeps the same frame and spacing, with grey .og-bone shapes in place of text. Cards are drawn collapsed. The
     // first real card is open, so it is taller by its steps.
@@ -1200,7 +1189,6 @@
         initLists: pageLists,
         loType: loType,
         listLoading: listLoading,
-        skeleton: skeleton,
         curriculaSkeleton: curriculaSkeleton,
         catalogSkeleton: catalogSkeleton,
         certSkeleton: certSkeleton,

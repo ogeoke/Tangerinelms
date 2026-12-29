@@ -1342,24 +1342,6 @@ body.og-ui #div_course.og-catalog-is-loading #cbp-vm {
   transition: opacity 0.15s ease;
 }
 
-/* Card skeletons (OneGovTheme.skeleton): course lists, curricula and certificates while they load */
-body.og-ui .og-skeleton {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 1rem;
-  margin-top: 2.25rem;
-}
-
-/* columns follow the My Courses grid (style_override.css .mycourses-list.e-learning_courselist) */
-body.og-ui .og-skeleton--courses { grid-template-columns: 1fr; gap: 24px; }
-@media (min-width: 576px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 992px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1600px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(4, 1fr); } }
-body.og-ui .og-skeleton--panels { grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); margin-top: 0; }
-body.og-ui .og-skeleton--list { grid-template-columns: 1fr; margin-top: 1rem; }
-body.og-ui :is(.og-skeleton--panels, .og-skeleton--list) .og-skeleton-card { padding-top: 1rem; }
-body.og-ui .og-skeleton--list .og-skeleton-card { min-height: 12rem; }
-
 /* My Courses loading state, built by courseSkeleton() in 1gov-theme.js. It has the Recently Viewed and All Courses panels,
    using the list's own panel, grid and card classes, and grey .og-bone shapes in place of text and images. Sizes follow
    the real layout. An All Courses card is a 175px cover, 20px body, two-line title (43px) and description (38px), a 20px
@@ -1524,43 +1506,9 @@ body.og-ui .yui-dt-message td.yui-dt-loading .yui-dt-liner {
 /* the old loadbar.gif shows until 1gov-theme.js swaps it for the skeleton */
 body.og-ui #div_course img[src*="loadbar.gif"] { visibility: hidden; }
 
-body.og-ui .og-skeleton-card {
-  padding-bottom: 1rem;
-  overflow: hidden;
-  background: var(--og-card);
-  border: 1px solid var(--og-border);
-  border-radius: var(--og-radius-xl);
-}
-
-body.og-ui .og-skeleton-card__media {
-  aspect-ratio: 16 / 9;
-  margin-bottom: 1rem;
-}
-
-body.og-ui .og-skeleton-card__line {
-  height: 0.625rem;
-  margin: 0 1rem 0.625rem;
-  border-radius: 9999px;
-}
-
-body.og-ui .og-skeleton-card__line--title { width: 70%; height: 0.875rem; }
-body.og-ui .og-skeleton-card__line--short { width: 40%; }
-
-body.og-ui :is(.og-skeleton-card__media, .og-skeleton-card__line) {
-  background: linear-gradient(90deg, var(--og-muted) 0%, var(--og-accent) 50%, var(--og-muted) 100%);
-  background-size: 200% 100%;
-  animation: og-skeleton 1.2s ease-in-out infinite;
-}
-
 @keyframes og-skeleton {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.og-ui :is(.og-skeleton-card__media, .og-skeleton-card__line) {
-    animation: none;
-  }
 }
 
 body.og-ui :is(.og-catalog-empty, .og-catalog-error) {

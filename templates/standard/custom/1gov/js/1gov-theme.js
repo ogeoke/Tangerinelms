@@ -1061,30 +1061,33 @@
         });
     }
 
-    // Curricula (lms/coursepath/show). The count line and cards use the real .og-cpath* classes from 1gov-learner.css, so
-    // the list keeps the same frame and spacing, with grey .og-bone shapes in place of text. Cards are drawn collapsed. The
-    // first real card is open, so it is taller by its steps.
+    // Curricula (lms/coursepath/show). The cards are the markup of _onegov_coursepath.php with grey lines in place of text,
+    // so they keep the real sizes at every width. The first card is open, like the real one, and shows three steps (the
+    // number of courses is not known yet). inert keeps the placeholders out of the tab order and away from screen readers.
     function curriculaSkeleton(count) {
-        var card = '<div class="og-cpath"><header class="og-cpath__head">'
-            + '<span class="og-cpath__icon og-bone"></span>'
-            + '<div class="og-cpath__titles"><span class="og-bone og-skeleton-cpath__name"></span>'
-            + '<span class="og-bone og-skeleton-cpath__desc"></span></div>'
-            + '<span class="og-badge og-skeleton-cpath__badge"><span class="og-bone"></span></span></header>'
-            + '<div class="og-cpath__summary"><div class="og-cpath__progress">'
-            + '<div class="og-cpath__progress-top"><span class="og-bone og-skeleton-cpath__pct"></span>'
-            + '<span class="og-bone og-skeleton-cpath__pct-label"></span></div>'
-            + '<span class="og-cpath__bar og-bone"></span>'
-            + '<dl class="og-cpath__stats">'
-            + new Array(4).join('<div><span class="og-bone og-skeleton-cpath__stat-label"></span><span class="og-bone og-skeleton-cpath__stat-value"></span></div>')
-            + '</dl></div>'
-            + '<div class="og-cpath__now"><span class="og-bone og-skeleton-cpath__now-label"></span>'
-            + '<span class="og-bone og-skeleton-cpath__now-name"></span><span class="og-bone og-skeleton-cpath__btn"></span></div></div>'
-            + '<div class="og-cpath__courses"><div class="og-skeleton-cpath__courses-row">'
-            + '<span class="og-bone og-skeleton-cpath__courses-label"></span><span class="og-bone og-skeleton-cpath__chevron"></span>'
-            + '</div></div></div>';
-        return '<p class="og-cpaths__count og-skeleton"><span class="og-bone og-skeleton-cpath__count"></span></p>'
+        var line = function (width) { return '<span class="og-bone og-skeleton-cpath__line" style="width:' + width + '">&nbsp;</span>'; };
+        var step = '<li class="og-step"><span class="og-step__marker"></span>'
+            + '<div class="og-step__body"><p class="og-step__title">' + line('60%') + '</p>'
+            + '<p class="og-step__meta"><span class="og-badge">' + line('4.5rem') + '</span>' + line('4rem') + '</p></div>'
+            + '<div class="og-step__action"><span class="btn btn-sm og-bone og-skeleton-cpath__btn">&nbsp;</span></div></li>';
+        var card = function (open) {
+            return '<article class="og-cpath" inert><header class="og-cpath__head"><span class="og-cpath__icon og-bone"></span>'
+                + '<div class="og-cpath__titles"><div class="og-cpath__name">' + line('11rem') + '</div>'
+                + '<p class="og-cpath__desc">' + line('16rem') + '</p></div>'
+                + '<span class="og-badge">' + line('4.5rem') + '</span></header>'
+                + '<div class="og-cpath__summary"><div class="og-cpath__progress">'
+                + '<div class="og-cpath__progress-top"><strong>' + line('3rem') + '</strong>' + line('9rem') + '</div>'
+                + '<span class="og-cpath__bar og-bone"></span><dl class="og-cpath__stats">'
+                + new Array(4).join('<div><dt>' + line('3.25rem') + '</dt><dd>' + line('1rem') + '</dd></div>') + '</dl></div>'
+                + '<div class="og-cpath__now"><span class="og-cpath__now-label">' + line('7rem') + '</span>'
+                + '<p class="og-cpath__now-name og-skeleton-cpath__now-name">' + line('85%') + '</p>'
+                + '<span class="btn og-cpath__now-btn og-bone og-skeleton-cpath__btn">&nbsp;</span></div></div>'
+                + '<details class="og-cpath__courses"' + (open ? ' open' : '') + '><summary>' + line('8.5rem') + '</summary>'
+                + '<ol class="og-cpath__steps">' + new Array(4).join(step) + '</ol></details></article>';
+        };
+        return '<p class="og-cpaths__count og-skeleton" aria-hidden="true">' + line('5.5rem') + '</p>'
             + '<div class="og-skeleton og-cpaths" role="status" aria-label="Loading curricula">'
-            + new Array(count + 1).join(card) + '</div>';
+            + card(true) + new Array(count).join(card(false)) + '</div>';
     }
 
     // My Courses (courselist.html.twig). The Recently Viewed panel shows `recent` cards, counted by the page, and the All

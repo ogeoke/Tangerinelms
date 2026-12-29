@@ -1402,26 +1402,20 @@ body.og-ui .og-skeleton-recent__line { display: block; height: 18px; padding: 3p
 body.og-ui .og-skeleton-recent__line:first-child { width: 4rem; }
 body.og-ui .og-skeleton-recent__line + .og-skeleton-recent__line { width: 1.5rem; }
 body.og-ui .og-skeleton-recent__btn { height: 28px; border-radius: 8px; }
-/* Curricula loading state, built by curriculaSkeleton in 1gov-theme.js. It uses the real .og-cpath* classes from
-   1gov-learner.css, with grey .og-bone shapes in place of text. The bone sizes are estimates, since no curriculum data
-   was available to measure. */
-body.og-ui .og-skeleton-cpath__count { display: block; width: 5.5rem; height: 0.625rem; margin: 0.1875rem 0; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__name { display: block; width: 55%; height: 0.875rem; margin: 0.25rem 0; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__desc { display: block; width: 75%; height: 0.625rem; margin: 0.4375rem 0 0.1875rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__badge .og-bone { display: block; width: 4.5rem; height: 0.75rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__pct { display: block; width: 3rem; height: 1.125rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__pct-label { display: block; width: 9rem; height: 0.625rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__stat-label { display: block; width: 3.25rem; height: 0.5rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__stat-value { display: block; width: 1rem; height: 0.625rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__now-label { display: block; width: 7rem; height: 0.5rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__now-name { display: block; width: 85%; height: 0.75rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__btn { display: block; flex: none; width: 7rem; height: 2rem; margin-top: auto; border-radius: 8px; }
-body.og-ui .og-skeleton-cpath__courses-row { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1.125rem; }
-body.og-ui .og-skeleton-cpath__courses-label { display: block; width: 8.5rem; height: 0.625rem; border-radius: 9999px; }
-body.og-ui .og-skeleton-cpath__chevron { display: block; width: 1rem; height: 1rem; border-radius: 4px; }
-@container og-cpath (max-width: 26rem) {
-  body.og-ui .og-skeleton-cpath__courses-row { padding-inline: 0.875rem; }
+/* Curricula loading state, built by curriculaSkeleton in 1gov-theme.js from the real .og-cpath* and .og-step* markup
+   (1gov-learner.css). A placeholder line holds a space, so it has the height and baseline of the text line it stands for
+   (1lh); the padding thins the grey part. */
+body.og-ui .og-skeleton-cpath__line {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.2em 0;
+  border-radius: 9999px;
+  background-clip: content-box;
+  line-height: calc(1lh - 0.4em);
 }
+body.og-ui .og-skeleton-cpath__now-name { width: 100%; }
+body.og-ui .og-skeleton-cpath__btn { min-width: 6.5rem; }
 
 /* Course Catalogue: the panel and 16 cards of the real grid (catalogSkeleton in 1gov-theme.js). The cover is 16:9 at the
    card's width, as in the real card. The body is a 43px title, a 38px description, a 39px dates row and a 42px button,

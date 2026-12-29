@@ -1148,6 +1148,18 @@
             + '<div class="og-skeleton-cat__pager"></div></section></div>';
     }
 
+    // Certificates (mycertificate/show.php): cards in the shape of the table rows that replace them. Each card is 165px
+    // tall (211px at 575.98px and below), with a title, a certificate name, three label and value cells and the download button.
+    function certSkeleton(count) {
+        var card = '<div class="og-skeleton-cert"><span class="og-bone og-skeleton-cert__title"></span>'
+            + '<span class="og-bone og-skeleton-cert__name"></span>'
+            + '<div class="og-skeleton-cert__cells">'
+            + new Array(4).join('<div class="og-skeleton-cert__cell"><span class="og-bone"></span><span class="og-bone"></span></div>')
+            + '</div><span class="og-bone og-skeleton-cert__btn"></span></div>';
+        return '<div class="og-skeleton og-skeleton--certs" role="status" aria-label="Loading certificates">'
+            + '<div class="og-skeleton-certs__grid">' + new Array(count + 1).join(card) + '</div></div>';
+    }
+
     // My Courses and Curricula put the old loadbar.gif into #div_course while their list loads (first load and every
     // filter change); swap it for skeletons shaped like the list. 12 cards is the page size of My Courses.
     function initCourseListSkeleton() {
@@ -1191,6 +1203,7 @@
         skeleton: skeleton,
         curriculaSkeleton: curriculaSkeleton,
         catalogSkeleton: catalogSkeleton,
+        certSkeleton: certSkeleton,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

@@ -1472,6 +1472,39 @@ body.og-ui .og-skeleton-cat__dates { display: block; width: 55%; height: 12px; m
 body.og-ui .og-skeleton-cat__cta { display: block; height: 42px; margin-top: 12px; border-radius: 8px; }
 body.og-ui .og-skeleton-cat__pager { height: 50px; margin-top: 24px; }
 
+/* Certificates (certSkeleton in 1gov-theme.js): the card grid of the table rows that replace it. A card is 165px tall, with
+   the rows' padding, title, certificate name, three cells and the download button. */
+body.og-ui .og-skeleton--certs { display: block; margin: 0; padding-top: 10px; } /* on desktop the first real row starts 10px below the table wrapper */
+body.og-ui .og-skeleton-certs__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 1rem; }
+body.og-ui .og-skeleton-cert {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 165px;
+  padding: 16px 1.25rem 14px;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+  background: var(--og-card);
+}
+body.og-ui .og-skeleton-cert__title { display: block; flex: none; width: 60%; height: 12px; margin: 2px 0 3px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cert__name { display: block; flex: none; width: 35%; height: 8px; margin: 4.5px 0 3.5px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cert__cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; height: 34px; margin-top: 12px; }
+body.og-ui .og-skeleton-cert__cell { display: flex; flex-direction: column; justify-content: space-between; }
+body.og-ui .og-skeleton-cert__cell > span { display: block; height: 8px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cert__cell > span:first-child { width: 40%; }
+body.og-ui .og-skeleton-cert__cell > span + span { width: 70%; height: 12px; }
+body.og-ui .og-skeleton-cert__btn { display: block; flex: none; margin-top: auto; height: 41px; border-radius: 8px; }
+/* At 767px and below DataTables stops floating the empty button row above the table, so it takes a line box that pushes
+   the first real row 18px below the wrapper top. Above 767px the offset is 10px. */
+@media (max-width: 767px) {
+  body.og-ui .og-skeleton--certs { padding-top: 18px; }
+}
+/* At 575.98px and below the real rows use two columns, so the three cells take two lines and the card is 211px. */
+@media (max-width: 575.98px) {
+  body.og-ui .og-skeleton-cert { height: 211px; }
+  body.og-ui .og-skeleton-cert__cells { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 1rem; height: 80px; }
+}
+
 /* YUI tables (the "table" widget, e.g. Communications): skeleton rows instead of "Loading...". The text is only
    hidden visually (font-size), so screen readers still announce it; the mask cuts the shimmer into rows. */
 body.og-ui .yui-dt-message td.yui-dt-loading .yui-dt-liner {

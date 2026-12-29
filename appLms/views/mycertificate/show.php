@@ -165,7 +165,7 @@ $(function() {
 
 
   // New UI: certificate card skeletons until the first page arrives
-  var certSkeleton = <?php echo $onegov ? "$(OneGovTheme.skeleton('panels', 3, 'Loading certificates')).insertAfter(tableId)" : '$()'; ?>;
+  var certSkeleton = <?php echo $onegov ? "$(OneGovTheme.certSkeleton(6)).insertBefore(tableId)" : '$()'; ?>;
 
   $(tableId).FormaTable({
     processing: true,
@@ -181,6 +181,7 @@ $(function() {
     drawCallback: function () { certSkeleton.remove(); try { var n = $('#mycertificates').DataTable().page.info().recordsTotal; $('#cert-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} ogCertCards('#mycertificates', 3); if (window.lucide) { lucide.createIcons(); } },
     language:languageObj
   });
+  ogCertCards('#mycertificates', 3); // title and search move into their row now, so the header does not shift when rows arrive
 
 
 

@@ -148,14 +148,17 @@ class ElearningLmsController extends LmsController
             $this->render('_ecms_recommendations', ['recommendations' => $recommendations]);
         }
 
+        // Recently Viewed cards that the My Courses list shows, so its loading state can reserve the same space.
+        $recentCount = useNewUi() ? $this->countRecentlyViewed() : 0;
+
         if ($tb_label) {
             require_once _lms_ . '/admin/models/LabelAlms.php';
             $label_model = new LabelAlms();
             $user_label = $label_model->getLabelForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
-            $this->render('_tabs_block', ['block_list' => $block_list, 'use_label' => $tb_label, 'label' => $user_label, 'current_label' => $id_common_label]);
+            $this->render('_tabs_block', ['block_list' => $block_list, 'use_label' => $tb_label, 'label' => $user_label, 'current_label' => $id_common_label, 'recent_count' => $recentCount]);
         } else {
             $this->render('_tabs_block', ['block_list' => $block_list, 'use_label' => $tb_label, 'statusFilters' => $statusFilters,
-                                                    '_select_category' => $_select_category, '_select_course_type' => $_select_course_type, '_select_year' => $_select_year]);
+                                                    '_select_category' => $_select_category, '_select_course_type' => $_select_course_type, '_select_year' => $_select_year, 'recent_count' => $recentCount]);
         }
 
         // add feedback:
@@ -442,7 +445,12 @@ class ElearningLmsController extends LmsController
         Util::jump_to($jump_url);
     }
 
-    public function getRecentlyViewedCourses($userId = null){
+    /**
+     * Returns the in-progress courses for Recently Viewed (up to 4, most recent first) as raw rows, plus the query
+     * params. getRecentlyViewedCourses adds the per-course stats on top of these.
+     */
+    private function findRecentlyViewedRows($userId = null)
+    {
         $model = new ElearningLms();
         $courselimit = 4;
         $conditions = [
@@ -465,6 +473,12 @@ class ElearningLmsController extends LmsController
         $limit = sql_get_limit($courselimit);
 
         $courselist = $model->findAll($conditions, $params, $orderBy, $limit);
+
+        return [$courselist, $params];
+    }
+
+    public function getRecentlyViewedCourses($userId = null){
+        [$courselist, $params] = $this->findRecentlyViewedRows($userId);
         foreach ($courselist as $k => $course_array) {
             $course = CourseLms::getCourseParsedData($course_array);
             $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
@@ -502,6 +516,16 @@ class ElearningLmsController extends LmsController
         }
 
         return $courselist;
+    }
+
+    /**
+     * Number of Recently Viewed cards the My Courses list will show, for its loading state. One query, no per-course stats.
+     */
+    public function countRecentlyViewed(): int
+    {
+        [$rows] = $this->findRecentlyViewedRows();
+
+        return count($rows);
     }
 
     /**

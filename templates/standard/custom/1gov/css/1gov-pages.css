@@ -1360,6 +1360,66 @@ body.og-ui .og-skeleton--list { grid-template-columns: 1fr; margin-top: 1rem; }
 body.og-ui :is(.og-skeleton--panels, .og-skeleton--list) .og-skeleton-card { padding-top: 1rem; }
 body.og-ui .og-skeleton--list .og-skeleton-card { min-height: 12rem; }
 
+/* My Courses loading state, built by courseSkeleton() in 1gov-theme.js. It has the Recently Viewed and All Courses panels,
+   using the list's own panel, grid and card classes, and grey .og-bone shapes in place of text and images. Sizes follow
+   the real layout. An All Courses card is a 175px cover, 20px body, two-line title (43px) and description (38px), a 20px
+   dates row and a 42px button, with 16px corners. Recently Viewed cards use the .og-recent__* layout. */
+body.og-ui .og-skeleton--courses { display: block; margin: 0; padding: 10px; }
+body.og-ui .og-skeleton .og-bone {
+  background-image: linear-gradient(90deg, var(--og-muted) 0%, var(--og-accent) 50%, var(--og-muted) 100%);
+  background-size: 200% 100%;
+  animation: og-skeleton 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.og-ui .og-skeleton .og-bone { animation: none; }
+}
+
+/* All Courses: header and cards */
+body.og-ui .og-skeleton-course__heading { display: block; width: 74px; height: 18px; border-radius: 9999px; }
+body.og-ui .og-skeleton-course__toggle { display: inline-flex; padding: 3px; border-radius: 8.75px; background: var(--og-muted); }
+body.og-ui .og-skeleton-course__toggle .og-bone { display: block; width: 60px; height: 24px; border-radius: 6.75px; }
+body.og-ui .og-skeleton-course {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--og-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="dark"] body.og-ui .og-skeleton-course { background: var(--og-card); }
+body.og-ui .og-skeleton-course__cover { display: block; flex: 0 0 auto; height: 175px; }
+body.og-ui .og-skeleton-course__body { display: flex; flex: 1 1 auto; flex-direction: column; padding: 20px; }
+body.og-ui .og-skeleton-course__title,
+body.og-ui .og-skeleton-course__desc { display: grid; grid-template-rows: repeat(2, 1fr); }
+body.og-ui .og-skeleton-course__title { height: 43px; margin-bottom: 10px; }
+body.og-ui .og-skeleton-course__desc { height: 38px; margin-bottom: 16px; }
+body.og-ui .og-skeleton-course__title > span,
+body.og-ui .og-skeleton-course__desc > span { align-self: center; height: 12px; border-radius: 9999px; }
+body.og-ui .og-skeleton-course__desc > span { height: 10px; }
+body.og-ui .og-skeleton-course__title > span + span,
+body.og-ui .og-skeleton-course__desc > span + span { width: 65%; }
+body.og-ui .og-skeleton-course__dates { display: flex; align-items: center; height: 20px; margin-bottom: 12px; }
+body.og-ui .og-skeleton-course__dates > span { width: 55%; height: 10px; border-radius: 9999px; }
+body.og-ui .og-skeleton-course__cta { display: block; flex: 0 0 auto; height: 42px; margin-top: auto; border-radius: 8px; }
+
+/* Recently Viewed: header and cards (the card's grid, side column and button come from .og-recent__*) */
+body.og-ui .og-skeleton-recent__heading { display: block; width: 110px; height: 18px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__sub { display: block; width: 172px; height: 12px; margin: 2px 0 4px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__link { display: inline-block; width: 67px; height: 18px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__title { display: grid; grid-template-rows: repeat(2, 1fr); height: 36px; }
+body.og-ui .og-skeleton-recent__title > span { align-self: center; height: 12px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__title > span + span { width: 60%; }
+body.og-ui .og-skeleton-recent__desc { display: grid; grid-template-rows: repeat(2, 1fr); height: 36px; }
+body.og-ui .og-skeleton-recent__desc > span { align-self: center; height: 10px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__desc > span + span { width: 70%; }
+body.og-ui .og-skeleton-recent__chip { display: block; width: 72px; height: 20px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__chip + .og-skeleton-recent__chip { width: 56px; }
+body.og-ui .og-skeleton-recent__line { display: block; height: 18px; padding: 3px 0; background-clip: content-box; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__line:first-child { width: 4rem; }
+body.og-ui .og-skeleton-recent__line + .og-skeleton-recent__line { width: 1.5rem; }
+body.og-ui .og-skeleton-recent__btn { height: 28px; border-radius: 8px; }
 /* YUI tables (the "table" widget, e.g. Communications): skeleton rows instead of "Loading...". The text is only
    hidden visually (font-size), so screen readers still announce it; the mask cuts the shimmer into rows. */
 body.og-ui .yui-dt-message td.yui-dt-loading .yui-dt-liner {

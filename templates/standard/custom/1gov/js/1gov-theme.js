@@ -1072,8 +1072,40 @@
             + new Array(count + 1).join(card) + '</div>';
     }
 
+    // My Courses (courselist.html.twig). The Recently Viewed panel shows `recent` cards, counted by the page, and the All
+    // Courses panel follows it. Both use the list's own panel, grid and card classes, with grey .og-bone shapes in place
+    // of text and images, so the list does not jump when it arrives. Cards get the tallest real layout (dates row,
+    // two-line title and description), because a grid row stretches to its tallest card.
+    function courseSkeleton(count, recent) {
+        var recentCard = '<article class="og-recent__card"><div class="og-recent__inner">'
+            + '<div class="og-recent__thumb og-bone"></div>'
+            + '<div class="og-recent__info"><div class="og-skeleton-recent__title"><span class="og-bone"></span><span class="og-bone"></span></div>'
+            + '<div class="og-skeleton-recent__desc"><span class="og-bone"></span><span class="og-bone"></span></div></div>'
+            + '<div class="og-recent__side"><div class="og-recent__chips">'
+            + '<span class="og-bone og-skeleton-recent__chip"></span><span class="og-bone og-skeleton-recent__chip"></span></div>'
+            + '<div class="og-recent__progress"><span class="og-bone og-skeleton-recent__line"></span>'
+            + '<span class="og-bone og-skeleton-recent__line"></span><span class="og-recent__bar og-bone"></span></div>'
+            + '<span class="og-recent__btn og-bone og-skeleton-recent__btn"></span></div></div></article>';
+        var recentPanel = recent ? '<section class="og-panel og-recent" aria-hidden="true"><header class="og-panel__head"><div>'
+            + '<span class="og-bone og-skeleton-recent__heading"></span><span class="og-bone og-skeleton-recent__sub"></span></div>'
+            + '<span class="og-bone og-skeleton-recent__link"></span></header>'
+            + '<div class="og-recent__grid">' + new Array(recent + 1).join(recentCard) + '</div></section>' : '';
+        var card = '<div class="og-skeleton-course"><span class="og-bone og-skeleton-course__cover"></span>'
+            + '<div class="og-skeleton-course__body">'
+            + '<div class="og-skeleton-course__title"><span class="og-bone"></span><span class="og-bone"></span></div>'
+            + '<div class="og-skeleton-course__desc"><span class="og-bone"></span><span class="og-bone"></span></div>'
+            + '<div class="og-skeleton-course__dates"><span class="og-bone"></span></div>'
+            + '<span class="og-bone og-skeleton-course__cta"></span></div></div>';
+        return '<div class="og-skeleton og-skeleton--courses" role="status" aria-label="Loading courses">' + recentPanel
+            + '<section class="og-panel og-mycourses__all" aria-hidden="true"><header class="og-panel__head">'
+            + '<span class="og-bone og-skeleton-course__heading"></span>'
+            + '<span class="og-skeleton-course__toggle"><span class="og-bone"></span><span class="og-bone"></span></span></header>'
+            + '<div class="mycourses-list e-learning_courselist">' + new Array(count + 1).join(card) + '</div>'
+            + '</section></div>';
+    }
+
     // My Courses and Curricula put the old loadbar.gif into #div_course while their list loads (first load and every
-    // filter change); swap it for card skeletons shaped like the list.
+    // filter change); swap it for skeletons shaped like the list. 12 cards is the page size of My Courses.
     function initCourseListSkeleton() {
         var box = document.getElementById('div_course');
         if (!box || !window.MutationObserver) {
@@ -1082,7 +1114,8 @@
         var list = /[?&]r=lms\/coursepath\//.test(window.location.search);
         var swap = function () {
             if (box.querySelector('img[src*="loadbar.gif"]')) {
-                box.innerHTML = list ? skeleton('list', 2, 'Loading curricula') : skeleton('courses', 8, 'Loading courses');
+                box.innerHTML = list ? skeleton('list', 2, 'Loading curricula')
+                    : courseSkeleton(12, parseInt(box.getAttribute('data-og-recent'), 10) || 0);
             }
         };
         swap();

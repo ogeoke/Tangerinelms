@@ -165,7 +165,7 @@ $(function() {
 
 
   // New UI: certificate card skeletons until the first page arrives
-  var certSkeleton = <?php echo $onegov ? "$(OneGovTheme.skeleton('panels', 3, 'Loading certificates')).insertAfter(tableId)" : '$()'; ?>;
+  var certSkeleton = <?php echo $onegov ? "$(OneGovTheme.certSkeleton(6)).insertBefore(tableId)" : '$()'; ?>;
 
   $(tableId).FormaTable({
     processing: true,
@@ -176,11 +176,25 @@ $(function() {
     ajax: {
       url: 'ajax.server.php?r=mycertificate/getMyCertificates',
       type: "POST",
-      complete: function(json) {},
+      complete: function (xhr, status) {
+        // New UI: the first page failed (FormaTable hides DataTables errors), so say so in place of the skeleton
+        if (status === 'success' || status === 'abort' || !certSkeleton.closest('body').length) { return; }
+        var failed = $('<div class="og-catalog-error" role="alert"><p class="og-catalog-error__title">Certificates could not be loaded</p>'
+          + '<p class="og-catalog-error__text">Check your connection and try again.</p><button type="button" class="btn btn-default">Retry</button></div>');
+        failed.find('button').on('click', function () {
+          var loading = $(OneGovTheme.certSkeleton(6));
+          certSkeleton.replaceWith(loading);
+          certSkeleton = loading;
+          $(tableId).DataTable().ajax.reload();
+        });
+        certSkeleton.replaceWith(failed);
+        certSkeleton = failed;
+      },
     },
     drawCallback: function () { certSkeleton.remove(); try { var n = $('#mycertificates').DataTable().page.info().recordsTotal; $('#cert-count').text(<?php echo $onegov ? 'String(n)' : "'(' + n + ')'"; ?>); } catch (e) {} ogCertCards('#mycertificates', 3); if (window.lucide) { lucide.createIcons(); } },
     language:languageObj
   });
+  ogCertCards('#mycertificates', 3); // title and search move into their row now, so the header does not shift when rows arrive
 
 
 

@@ -247,7 +247,11 @@ class Learning_Pdf extends Learning_Object
                 . '<button type="button" class="btn btn-default btn-sm" data-pdf="zoom-in" aria-label="Zoom in"><i data-lucide="zoom-in" aria-hidden="true"></i></button>'
                 . ((int) $row['allow_download'] ? '<a class="btn btn-default btn-sm" href="' . $e(self::fileUrl($row['path'])) . '" download="' . $e(self::displayName($row['path'])) . '"><i data-lucide="download" aria-hidden="true"></i> Download</a>' : '')
                 . '</div>'
-                . '<div class="og-pdf__pages" data-pdf="pages" tabindex="0" aria-label="' . $e($title) . '"><p class="og-pdf__loading">Loading the PDF…</p></div>'
+                . '<div class="og-pdf__pages" data-pdf="pages" tabindex="0" aria-label="' . $e($title) . '">'
+                . '<div class="og-pdf__sheet og-pdf__skeleton" role="status"><span class="sr-only">Loading the PDF…</span>'
+                . '<span class="og-pdf__skeleton-bone og-pdf__skeleton-heading"></span>'
+                . str_repeat('<div class="og-pdf__skeleton-para"><span class="og-pdf__skeleton-bone"></span><span class="og-pdf__skeleton-bone"></span><span class="og-pdf__skeleton-bone"></span><span class="og-pdf__skeleton-bone og-pdf__skeleton-bone--short"></span></div>', 3)
+                . '</div></div>'
                 . (trim(strip_tags((string) $row['description'])) !== '' ? '<div class="og-pdf__desc textof">' . $row['description'] . '</div>' : '') // rich text, purified on save
                 . '<p class="og-pdf__status" data-pdf="status" data-rule="' . $e($rule) . '" role="status" aria-live="polite">'
                 . ($completed ? '<i data-lucide="circle-check" aria-hidden="true"></i> Completed' : $e($rule))
@@ -266,7 +270,12 @@ class Learning_Pdf extends Learning_Object
             . '.og-pdf__page input{width:4rem;text-align:center}.og-pdf__zoom{min-width:3.5rem;text-align:center}'
             . '.og-pdf__pages{position:relative;height:75vh;overflow:auto;padding:1rem;background:var(--og-muted,#f2f2f2);border:1px solid var(--og-border,#e5e5e5);border-top:0;border-radius:0 0 8px 8px}'
             . '.og-pdf__sheet{position:relative;margin:0 auto 1rem;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}.og-pdf__sheet canvas{display:block;width:100%;height:100%}'
-            . '.og-pdf__loading{text-align:center;padding:2rem}.og-pdf__desc{margin-top:1rem}.og-pdf__status{margin-top:1rem;display:flex;gap:.4rem;align-items:center}'
+            . '.og-pdf__desc{margin-top:1rem}.og-pdf__status{margin-top:1rem;display:flex;gap:.4rem;align-items:center}'
+            // The loading placeholder is one page the width of the viewer (fitWidth in pdf.js) at the A4 ratio. pdf.js clears it once the document opens.
+            . '.og-pdf__skeleton{width:100%;aspect-ratio:1/1.414;margin:0;padding:9% 10%;overflow:hidden}'
+            . '.og-pdf__skeleton-bone{display:block;height:.6rem;margin:.55rem 0;border-radius:999px;background:linear-gradient(90deg,#eaecf0 0%,#f2f4f7 50%,#eaecf0 100%);background-size:200% 100%;animation:og-pdf-shimmer 1.2s ease-in-out infinite}'
+            . '.og-pdf__skeleton-heading{width:45%;height:1rem;margin:0 0 1.4rem}.og-pdf__skeleton-para{margin-bottom:1.6rem}.og-pdf__skeleton-bone--short{width:62%}'
+            . '@keyframes og-pdf-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}@media (prefers-reduced-motion:reduce){.og-pdf__skeleton-bone{animation:none}}'
             . '</style>';
         $GLOBALS['page']->add($out, 'content');
         if ($exists) {

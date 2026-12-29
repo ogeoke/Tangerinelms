@@ -1072,6 +1072,32 @@
             + new Array(count + 1).join(card) + '</div>';
     }
 
+    // Curricula (lms/coursepath/show). The count line and cards use the real .og-cpath* classes from 1gov-learner.css, so
+    // the list keeps the same frame and spacing, with grey .og-bone shapes in place of text. Cards are drawn collapsed. The
+    // first real card is open, so it is taller by its steps.
+    function curriculaSkeleton(count) {
+        var card = '<div class="og-cpath"><header class="og-cpath__head">'
+            + '<span class="og-cpath__icon og-bone"></span>'
+            + '<div class="og-cpath__titles"><span class="og-bone og-skeleton-cpath__name"></span>'
+            + '<span class="og-bone og-skeleton-cpath__desc"></span></div>'
+            + '<span class="og-badge og-skeleton-cpath__badge"><span class="og-bone"></span></span></header>'
+            + '<div class="og-cpath__summary"><div class="og-cpath__progress">'
+            + '<div class="og-cpath__progress-top"><span class="og-bone og-skeleton-cpath__pct"></span>'
+            + '<span class="og-bone og-skeleton-cpath__pct-label"></span></div>'
+            + '<span class="og-cpath__bar og-bone"></span>'
+            + '<dl class="og-cpath__stats">'
+            + new Array(4).join('<div><span class="og-bone og-skeleton-cpath__stat-label"></span><span class="og-bone og-skeleton-cpath__stat-value"></span></div>')
+            + '</dl></div>'
+            + '<div class="og-cpath__now"><span class="og-bone og-skeleton-cpath__now-label"></span>'
+            + '<span class="og-bone og-skeleton-cpath__now-name"></span><span class="og-bone og-skeleton-cpath__btn"></span></div></div>'
+            + '<div class="og-cpath__courses"><div class="og-skeleton-cpath__courses-row">'
+            + '<span class="og-bone og-skeleton-cpath__courses-label"></span><span class="og-bone og-skeleton-cpath__chevron"></span>'
+            + '</div></div></div>';
+        return '<p class="og-cpaths__count og-skeleton"><span class="og-bone og-skeleton-cpath__count"></span></p>'
+            + '<div class="og-skeleton og-cpaths" role="status" aria-label="Loading curricula">'
+            + new Array(count + 1).join(card) + '</div>';
+    }
+
     // My Courses (courselist.html.twig). The Recently Viewed panel shows `recent` cards, counted by the page, and the All
     // Courses panel follows it. Both use the list's own panel, grid and card classes, with grey .og-bone shapes in place
     // of text and images, so the list does not jump when it arrives. Cards get the tallest real layout (dates row,
@@ -1114,7 +1140,7 @@
         var list = /[?&]r=lms\/coursepath\//.test(window.location.search);
         var swap = function () {
             if (box.querySelector('img[src*="loadbar.gif"]')) {
-                box.innerHTML = list ? skeleton('list', 2, 'Loading curricula')
+                box.innerHTML = list ? curriculaSkeleton(2)
                     : courseSkeleton(12, parseInt(box.getAttribute('data-og-recent'), 10) || 0);
             }
         };
@@ -1145,6 +1171,7 @@
         loType: loType,
         listLoading: listLoading,
         skeleton: skeleton,
+        curriculaSkeleton: curriculaSkeleton,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

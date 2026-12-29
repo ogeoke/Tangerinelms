@@ -61,7 +61,7 @@
     }
 
     function skeleton() {
-        return window.OneGovTheme.skeleton('cards', 8, 'Loading courses');
+        return window.OneGovTheme.catalogSkeleton(16);
     }
 
     function showLoading() {

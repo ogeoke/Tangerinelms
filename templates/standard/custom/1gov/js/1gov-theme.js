@@ -1130,6 +1130,24 @@
             + '</section></div>';
     }
 
+    // Course Catalogue (1gov-catalog.js). The panel with its title, result count, Grid/List switch, cards and pager, in
+    // the shapes of the real list. A card has a 16:9 cover and a 239px body (the tallest real card). 16 is the catalogue page size.
+    function catalogSkeleton(count) {
+        var card = '<div class="og-skeleton-cat"><span class="og-bone og-skeleton-cat__cover"></span>'
+            + '<div class="og-skeleton-cat__body"><div class="og-skeleton-cat__main">'
+            + '<div class="og-skeleton-cat__title"><span class="og-bone"></span><span class="og-bone"></span></div>'
+            + '<div class="og-skeleton-cat__desc"><span class="og-bone"></span><span class="og-bone"></span></div></div>'
+            + '<div class="og-skeleton-cat__footer"><span class="og-bone og-skeleton-cat__dates"></span>'
+            + '<span class="og-bone og-skeleton-cat__cta"></span></div></div></div>';
+        return '<div class="og-skeleton og-skeleton--catalog" role="status" aria-label="Loading courses">'
+            + '<section class="og-panel og-catalog-panel"><header class="og-panel__head"><div>'
+            + '<span class="og-bone og-skeleton-cat__heading"></span><span class="og-bone og-skeleton-cat__sub"></span></div>'
+            + '<span class="og-skeleton-course__toggle og-skeleton-cat__toggle"><span class="og-bone"></span><span class="og-bone"></span></span></header>'
+            + '<div class="og-catalog-view og-catalog-view--grid"><div class="mycourses-list catalog_courselist">'
+            + new Array(count + 1).join(card) + '</div></div>'
+            + '<div class="og-skeleton-cat__pager"></div></section></div>';
+    }
+
     // My Courses and Curricula put the old loadbar.gif into #div_course while their list loads (first load and every
     // filter change); swap it for skeletons shaped like the list. 12 cards is the page size of My Courses.
     function initCourseListSkeleton() {
@@ -1172,6 +1190,7 @@
         listLoading: listLoading,
         skeleton: skeleton,
         curriculaSkeleton: curriculaSkeleton,
+        catalogSkeleton: catalogSkeleton,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

@@ -1441,6 +1441,37 @@ body.og-ui .og-skeleton-cpath__chevron { display: block; width: 1rem; height: 1r
   body.og-ui .og-skeleton-cpath__courses-row { padding-inline: 0.875rem; }
 }
 
+/* Course Catalogue: the panel and 16 cards of the real grid (catalogSkeleton in 1gov-theme.js). The cover is 16:9 at the
+   card's width, as in the real card. The body is a 43px title, a 38px description, a 39px dates row and a 42px button,
+   inside a 0.8px border. That is the tallest real card (363px at 218px wide). */
+body.og-ui .og-skeleton--catalog { display: block; margin: 0; }
+body.og-ui .og-skeleton-cat__heading { display: block; width: 138px; height: 18px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__sub { display: block; width: 138px; height: 16px; margin-top: 2px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__toggle .og-bone { width: 41px; }
+body.og-ui .og-skeleton-cat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+  border: 0.8px solid var(--og-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="dark"] body.og-ui .og-skeleton-cat { background: var(--og-card); }
+body.og-ui .og-skeleton-cat__cover { display: block; flex: 0 0 auto; height: auto; aspect-ratio: 16 / 9; }
+body.og-ui .og-skeleton-cat__body { display: flex; flex: 1 1 auto; flex-direction: column; padding: 20px; }
+body.og-ui .og-skeleton-cat__main { flex: 1 1 auto; }
+body.og-ui .og-skeleton-cat__title { display: grid; grid-template-rows: repeat(2, 1fr); height: 43px; margin-bottom: 10px; }
+body.og-ui .og-skeleton-cat__title > span { align-self: center; height: 12px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__title > span + span { width: 65%; }
+body.og-ui .og-skeleton-cat__desc { display: grid; grid-template-rows: repeat(2, 1fr); height: 38px; margin-bottom: 15px; }
+body.og-ui .og-skeleton-cat__desc > span { align-self: center; height: 10px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__desc > span + span { width: 70%; }
+body.og-ui .og-skeleton-cat__footer { display: flex; flex: 0 0 auto; flex-direction: column; margin-top: auto; }
+body.og-ui .og-skeleton-cat__dates { display: block; width: 55%; height: 12px; margin: 13.5px 0; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__cta { display: block; height: 42px; margin-top: 12px; border-radius: 8px; }
+body.og-ui .og-skeleton-cat__pager { height: 50px; margin-top: 24px; }
+
 /* YUI tables (the "table" widget, e.g. Communications): skeleton rows instead of "Loading...". The text is only
    hidden visually (font-size), so screen readers still announce it; the mask cuts the shimmer into rows. */
 body.og-ui .yui-dt-message td.yui-dt-loading .yui-dt-liner {

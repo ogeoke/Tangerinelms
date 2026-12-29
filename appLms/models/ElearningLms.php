@@ -86,9 +86,12 @@ class ElearningLms extends Model
     }
 
     /**
+     * @param bool $details false returns the course rows only, without the category, custom field, enrolment count and
+     *                      first learning object lookups (for callers that only need to know which courses match)
+     *
      * @throws Exception
      */
-    public function findAll($conditions, $params, $orderBy='', $limit='')
+    public function findAll($conditions, $params, $orderBy='', $limit='', $details = true)
     {
         $db = \Tangerine365\db\DbConn::getInstance();
 
@@ -143,6 +146,17 @@ class ElearningLms extends Model
         $query = getQuery('ElearningLms','findAll', ['limit'=>$limit]) . $whereClause;
 
         $rs = $db->query($query);
+        if (!$details) {
+            $result = [];
+            foreach ($rs as $data) {
+                if ((int) $data["show_rules"] !== 3) {
+                    $result[$data["idCourse"]] = $data;
+                }
+            }
+
+            return $result;
+        }
+
         require_once _adm_ . "/lib/lib.customfield.php";
         $cf = new CustomFieldList();
         $cf->setFieldArea("COURSE");

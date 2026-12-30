@@ -1860,6 +1860,23 @@ class Validator
         return $input;
     }
 
+    /**
+     * Why a support request must not be emailed, or null when it may be. The forms check this in the browser only, so
+     * every handler calls it before sending. $required is label => value; markup, entities and invisible characters
+     * alone count as blank. Pass $email only where the form asks for one.
+     */
+    public static function supportRequestError(array $required, $email = null): ?string
+    {
+        foreach ($required as $label => $value) {
+            $text = is_string($value) ? strip_tags(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
+            if ((string) preg_replace('/[\s\p{Z}\p{C}]+/u', '', $text) === '') {
+                return $label . ' is required';
+            }
+        }
+
+        return $email === null || self::validateEmail($email) ? null : 'Please enter a valid email';
+    }
+
     public static function validateEmail($email): bool
     {
         return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
@@ -3447,7 +3464,6 @@ if (!function_exists('isMainAreaPage')) {
                 }
             };
             $walk(CoreMenu::getList('lms'));
-            $walk(CoreMenu::getTabsMenu());
 
             // pages a course menu actually opens stay inside the course
             $inCourse = [];

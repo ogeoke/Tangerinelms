@@ -378,10 +378,19 @@
             return '<div role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '" data-conversation-title="' + escapeHtml(conversation.title) + '"><button type="button" class="ka-widget__conversation-open"' + (archived ? ' disabled' : '') + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || tr('New Chat')) + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button><button type="button" class="ka-widget__conversation-menu" title="' + escapeHtml(tr('Conversation actions')) + '" aria-label="' + escapeHtml(tr('Actions for {title}', {title: conversation.title})) + '"><i data-lucide="ellipsis-vertical"></i></button><div class="ka-widget__conversation-popover" hidden><button type="button" class="ka-widget__conversation-rename"><i data-lucide="pencil"></i> ' + escapeHtml(tr('Rename chat')) + '</button>' + (archived ? '<button type="button" class="ka-widget__conversation-restore"><i data-lucide="undo-2"></i> ' + escapeHtml(tr('Restore chat')) + '</button>' : '<button type="button" class="ka-widget__conversation-archive"><i data-lucide="archive"></i> ' + escapeHtml(tr('Archive chat')) + '</button>') + '</div></div>';
         }
 
+        // The list's loading state. Rows follow .ka-widget__conversation (a title, a time and a menu slot), drawn as grey bones.
+        function conversationSkeletonHtml(count) {
+            var row = '<div class="ka-widget__conversation" aria-hidden="true"><button type="button" class="ka-widget__conversation-open" disabled>'
+                + '<span class="ka-widget__conversation-title"><span class="ka-skeleton-bone ka-skeleton-conv__title"></span></span>'
+                + '<span class="ka-widget__conversation-time"><span class="ka-skeleton-bone ka-skeleton-conv__time"></span></span>'
+                + '</button><span class="ka-widget__conversation-menu ka-skeleton-bone"></span></div>';
+            return '<div class="ka-skeleton-conv" role="status" aria-label="Loading conversations">' + new Array(count + 1).join(row) + '</div>';
+        }
+
         async function loadConversationList(force) {
             if (!conversationList || !root.dataset.conversationsUrl || loadingConversations || (conversationsLoaded && !force)) return;
             loadingConversations = true;
-            if (!conversationsLoaded) conversationList.innerHTML = '<div class="ka-widget__conversation-empty">Loading conversations…</div>';
+            if (!conversationsLoaded) conversationList.innerHTML = conversationSkeletonHtml(4);
             try {
                 var separator = root.dataset.conversationsUrl.indexOf('?') === -1 ? '?' : '&';
                 var response = await fetch(root.dataset.conversationsUrl + separator + 'status=' + encodeURIComponent(conversationMode) + (course ? '&course_id=' + encodeURIComponent(course.id) : '') + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});

@@ -32,7 +32,7 @@ $kaWidgetEscape = static function ($value): string {
                     <button type="button" class="ka-widget__sidebar-close" aria-label="<?= $ta('Close conversations') ?>"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
                 </div>
                 <div class="ka-widget__sidebar-label"><?= $tr('Recent Chats') ?></div>
-                <div class="ka-widget__conversation-list" role="list"><div class="ka-widget__conversation-empty"><?= $tr('Loading conversations…') ?></div></div>
+                <div class="ka-widget__conversation-list" role="list"></div>
                 <button type="button" class="ka-widget__archive-view" data-status="archived"><i data-lucide="archive" aria-hidden="true"></i><span><?= $tr('Archived Chats') ?></span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
             </aside>
             <div class="ka-widget__sidebar-scrim" aria-hidden="true"></div>

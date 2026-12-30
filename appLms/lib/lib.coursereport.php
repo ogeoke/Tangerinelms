@@ -539,8 +539,7 @@ class CourseReportManager
 
         $db = \Tangerine365\db\DbConn::getInstance();
 
-        $db->start_transaction();
-
+        // no transaction of its own: starting one would commit the caller's (deleting a tenant or a course)
         //get all existing report for the course
         $arr_id_report = [];
         $query = 'SELECT id_report FROM %lms_coursereport WHERE id_course = ' . (int) $id_course;
@@ -554,8 +553,6 @@ class CourseReportManager
             $query = 'DELETE FROM %lms_coursereport_score WHERE id_report IN (' . implode(',', $arr_id_report) . ')';
             $res = $db->query($query);
             if (!$res) {
-                $db->rollback();
-
                 return false;
             }
         }
@@ -564,12 +561,8 @@ class CourseReportManager
         $query = "DELETE FROM %lms_coursereport WHERE id_course = '" . (int) $id_course . "'";
         $res = $db->query($query);
         if (!$res) {
-            $db->rollback();
-
             return false;
         }
-
-        $db->commit();
 
         return true;
     }

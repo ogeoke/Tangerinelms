@@ -438,6 +438,8 @@ var initDataTable = function(oConfig) {
 			var elList = YAHOO.util.Selector.query('a[id^=<?php echo $id; ?>_dup_]');
 			YAHOO.util.Event.addListener(elList, "click", function(e) {
 				var oRecord = oDt.getRecord(this);
+				var courseName = document.createElement("b");
+				courseName.textContent = oRecord ? (oRecord.getData("name") || "") : "";
 				CreateDialog("<?php echo $id; ?>_confirm", {
 					width: "500px",
 					modal: true,
@@ -450,26 +452,19 @@ var initDataTable = function(oConfig) {
 					isDynamic: false,
 					header: "<?php echo Lang::t('_MAKE_A_COPY', 'standard'); ?>",
 					body: '<div id="<?php echo $id; ?>_dup_message"></div>'
-						+'<form method="POST" id="<?php echo $id; ?>_dup_form" action="'+this.href+'">'
-						+<?php echo '"<p>' . Lang::t('_MAKE_A_COPY', 'standard') . '</p>"'; ?>
-
-						+'<br/>'
-						+'<input class="check" type="checkbox" id="image" name="image" value="1">'
-						+'<label class="label_normal" for="image"> <?php echo addslashes(Lang::t('_IMAGES', 'standard')); ?></label>'
-
-						+'<br/>'
-						+'<input class="check" type="checkbox" id="certificate" name="certificate" value="1">'
-						+'<label class="label_normal" for="certificate"> <?php echo addslashes(Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course')); ?></label>'
-
-						+'<br/>'
-						+'<input class="check" onclick="getLoList(\''+this.href.split("=")[2]+'\')" type="checkbox" id="lo" name="lo" value="1">'
-						+'<label class="label_normal" for="lo"> <?php echo addslashes(Lang::t('_LEARNING_OBJECTS', 'standard')); ?></label>'
-
-						+'<br/>'
+						+'<form method="POST" class="og-copy-form" id="<?php echo $id; ?>_dup_form" action="'+this.href+'">'
+						+(courseName.textContent ? '<p>' + courseName.outerHTML + '</p>' : '')
+						+'<div class="og-copy-form__options">'
+						+'<div class="og-copy-form__option"><input class="check" type="checkbox" id="image" name="image" value="1">'
+						+'<label class="label_normal" for="image"><?php echo addslashes(Lang::t('_IMAGES', 'standard')); ?></label></div>'
+						+'<div class="og-copy-form__option"><input class="check" type="checkbox" id="certificate" name="certificate" value="1">'
+						+'<label class="label_normal" for="certificate"><?php echo addslashes(Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course')); ?></label></div>'
+						+'<div class="og-copy-form__option"><input class="check" onclick="getLoList(\''+this.href.split("=")[2]+'\')" type="checkbox" id="lo" name="lo" value="1">'
+						+'<label class="label_normal" for="lo"><?php echo addslashes(Lang::t('_LEARNING_OBJECTS', 'standard')); ?></label></div>'
 						+'<div id="lo_list"></div>'
-						+'<input class="check" type="checkbox" id="advice" name="advice" value="1">'
-						+'<label class="label_normal" for="advice"> <?php echo addslashes(Lang::t('_ADVICE', 'advice')); ?></label>'
-
+						+'<div class="og-copy-form__option"><input class="check" type="checkbox" id="advice" name="advice" value="1">'
+						+'<label class="label_normal" for="advice"><?php echo addslashes(Lang::t('_ADVICE', 'advice')); ?></label></div>'
+						+'</div>'
 						+'<input type="hidden" id="confirm" name="confirm" value="1" />'
 						+'</form>',
 					callback: function() {

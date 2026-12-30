@@ -35,7 +35,9 @@
     </div>
     <div class="d-flex align-items-center justify-content-between gap-2">
       <input type="submit" class="forma-button" name="ldapreg_button" id="reg_button" value="Confirm & Save Data">
-      <button type="button" class="forma-button forma-button-v1" id="supportmodal-btn">Request Support</button
+      ' . (is1Gov()
+        ? '<a class="forma-button forma-button-v1" href="https://support.1gov.ng" target="_blank" rel="noopener noreferrer">Request Support</a>'
+        : '<button type="button" class="forma-button forma-button-v1" id="supportmodal-btn">Request Support</button>') . '
     </div>';
     echo Form::closeForm();
     echo '</div>
@@ -44,6 +46,7 @@
 
 
 
+    <?php if (!is1Gov()) { // 1Gov: the support form is closed (refuseSupportFormOn1Gov) ?>
     <!-- Modal -->
     <div class="modal fade" id="support_modal" tabindex="-1" role="dialog" aria-labelledby="support_modal" aria-hidden="true" style="border-radius: 0">
       <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
@@ -97,6 +100,7 @@
         ?>
       </div>
     </div>
+    <?php } ?>
 
   </div>
 

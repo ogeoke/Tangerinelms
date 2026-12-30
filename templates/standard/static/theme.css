@@ -2224,6 +2224,7 @@ body.dark-skin .tox.tox-tinymce,
 body.dark-skin .tox.tox-tinymce-inline,
 body.dark-skin .tox .tox-editor-header,
 body.dark-skin .tox .tox-menubar,
+body.dark-skin .tox .tox-promotion,
 body.dark-skin .tox .tox-toolbar-overlord,
 body.dark-skin .tox .tox-toolbar,
 body.dark-skin .tox .tox-toolbar__primary,
@@ -2234,6 +2235,21 @@ body.dark-skin .tox .tox-edit-area__iframe {
   background-color: var(--theme-surface-raised) !important;
   border-color: var(--theme-border) !important;
   color: var(--theme-text) !important;
+}
+
+/* The light skin draws its row separators as a light-grey background image. */
+body.dark-skin .tox .tox-menubar,
+body.dark-skin .tox .tox-promotion,
+body.dark-skin .tox .tox-toolbar,
+body.dark-skin .tox .tox-toolbar__primary,
+body.dark-skin .tox .tox-toolbar__overflow {
+  background-image: repeating-linear-gradient(var(--theme-border) 0 1px, transparent 1px 39px) !important;
+}
+
+/* ...and gives every toolbar and menubar button a white background. */
+body.dark-skin .tox .tox-tbtn,
+body.dark-skin .tox .tox-mbtn {
+  background-color: transparent !important;
 }
 
 body.dark-skin .tox .tox-edit-area,
@@ -2248,6 +2264,7 @@ body.dark-skin .tox .tox-mbtn,
 body.dark-skin .tox .tox-mbtn__select-label,
 body.dark-skin .tox .tox-statusbar__text-container,
 body.dark-skin .tox .tox-statusbar__wordcount,
+body.dark-skin .tox .tox-statusbar__path-item,
 body.dark-skin .tox .tox-statusbar a {
   color: var(--theme-text) !important;
 }
@@ -2255,10 +2272,19 @@ body.dark-skin .tox .tox-statusbar a {
 body.dark-skin .tox .tox-tbtn:hover,
 body.dark-skin .tox .tox-tbtn:focus,
 body.dark-skin .tox .tox-tbtn--enabled,
+body.dark-skin .tox .tox-tbtn--active,
+body.dark-skin .tox .tox-mbtn--active,
 body.dark-skin .tox .tox-mbtn:hover,
 body.dark-skin .tox .tox-mbtn:focus {
   background-color: var(--theme-primary-soft) !important;
   color: var(--theme-heading) !important;
+}
+
+body.dark-skin .tox .tox-tbtn.tox-tbtn--disabled,
+body.dark-skin .tox .tox-tbtn:disabled {
+  background-color: transparent !important;
+  color: var(--theme-text-muted) !important;
+  opacity: 0.5;
 }
 
 body.dark-skin .tox .tox-tbtn svg,
@@ -2296,8 +2322,13 @@ body.dark-skin .tox .tox-dialog__title {
   color: var(--theme-text) !important;
 }
 
+body.dark-skin .tox .tox-collection__group {
+  border-color: var(--theme-border) !important;
+}
+
 body.dark-skin .tox .tox-collection__item:hover,
 body.dark-skin .tox .tox-collection__item--active,
+body.dark-skin .tox .tox-collection__item--enabled,
 body.dark-skin .tox .tox-collection__item:focus {
   background-color: var(--theme-primary-soft) !important;
   color: var(--theme-heading) !important;
@@ -4472,6 +4503,91 @@ body.dark-skin .sd-create-page .sd-tips__list li:not(:last-child),
 body.dark-skin .sd-create-page .sd-description .tox-tinymce {
   border-color: var(--theme-border) !important;
 }
+
+/* Drop zones outside the create page (ticket reply modal and others). */
+body.dark-skin .sd-dropzone {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .sd-dropzone__icon,
+body.dark-skin .sd-dropzone:hover .sd-dropzone__icon {
+  background-color: var(--theme-primary-soft) !important;
+  color: var(--theme-primary-text) !important;
+}
+
+body.dark-skin .sd-dropzone__title {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .sd-dropzone__meta {
+  color: var(--theme-text-muted) !important;
+}
+
+/* Drop zone hover, keyboard focus and drag-over (the light rules set a green tint, which is light on the dark card). */
+body.dark-skin .sd-dropzone:hover,
+body.dark-skin .sd-dropzone:focus-visible,
+body.dark-skin .sd-dropzone.is-dragover {
+  background-color: var(--theme-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 4px var(--theme-primary-soft) !important;
+  outline: none;
+}
+
+/* Native "Choose file" button: Bootstrap paints it light, its label is light text. */
+/* Separate rules: a browser that rejects one pseudo-element would otherwise drop both. */
+body.dark-skin input[type="file"]::file-selector-button {
+  background-color: var(--theme-surface-raised) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+body.dark-skin input[type="file"]::-webkit-file-upload-button {
+  background-color: var(--theme-surface-raised) !important;
+  border: 1px solid var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+body.dark-skin input[type="file"]:hover::file-selector-button {
+  background-color: var(--theme-primary-soft) !important;
+}
+body.dark-skin input[type="file"]:hover::-webkit-file-upload-button {
+  background-color: var(--theme-primary-soft) !important;
+}
+
+/* Guided tour popover (Driver.js). The new UI paints the card with its own surface, and style_override.css forces
+   black text, so the title and step text went black on the dark card. Use the theme tokens instead. */
+body.dark-skin .driver-popover {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .driver-popover .driver-popover-title,
+body.dark-skin .driver-popover .driver-popover-description,
+body.dark-skin .driver-popover .driver-popover-close-btn {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .driver-popover .driver-popover-progress-text,
+body.dark-skin .driver-popover .driver-popover-skip-btn {
+  color: var(--theme-text-muted) !important;
+}
+
+body.dark-skin .driver-popover .driver-popover-skip-btn:hover,
+body.dark-skin .driver-popover .driver-popover-close-btn:hover {
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .driver-popover .driver-popover-prev-btn {
+  background-color: var(--theme-surface-raised) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-text) !important;
+}
+
+/* The pointer triangle is a border. Driver makes the other three sides transparent, so only the visible side needs the colour. */
+body.dark-skin .driver-popover-arrow-side-top { border-top-color: var(--theme-surface) !important; }
+body.dark-skin .driver-popover-arrow-side-bottom { border-bottom-color: var(--theme-surface) !important; }
+body.dark-skin .driver-popover-arrow-side-left { border-left-color: var(--theme-surface) !important; }
+body.dark-skin .driver-popover-arrow-side-right { border-right-color: var(--theme-surface) !important; }
 
 /* Select2 replaces native selects with its own light surface. */
 body.dark-skin .select2-container .select2-selection,

@@ -49,3 +49,10 @@ tests/*
 /plugins/Gamification/tests/vendor/
 /bin/config-secret-check.php
 .opencode/
+
+# QR code cache, rebuilt when a QR code is drawn
+lib/phpqrcode/cache/*
+!lib/phpqrcode/cache/.gitkeep
+
+# server scripts: copied to the servers by hand, never committed (.deploy/sparse-checkout stays in Git, lms-update reads it)
+/.deploy/server/

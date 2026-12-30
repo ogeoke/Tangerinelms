@@ -129,10 +129,12 @@ class UserselectorAdmController extends AdmController
             }
         }
 
+        // Everyone only when it is saved, or nothing is (an empty list is open to all): a saved selection of
+        // users, groups or nodes must show as such, not as Everyone
         if ($showSelectAll) {
-            if (in_array($this->multiUserSelector->getSelectedAllValue(), (array)($accessSelection['org'] ?? []))) {
-                $selectAllValue = $this->multiUserSelector->getSelectedAllValue();
-            }
+            $allValue = $this->multiUserSelector->getSelectedAllValue();
+            $saved = array_filter((array) ($accessSelection ?? []));
+            $selectAllValue = (empty($saved) || in_array($allValue, $saved['org'] ?? [])) ? $allValue : 0;
         }
 
         if(\Util::config('multiuserselector.use_filter.' . $instanceValue)) {

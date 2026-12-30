@@ -1342,23 +1342,144 @@ body.og-ui #div_course.og-catalog-is-loading #cbp-vm {
   transition: opacity 0.15s ease;
 }
 
-/* Card skeletons (OneGovTheme.skeleton): course lists, curricula and certificates while they load */
-body.og-ui .og-skeleton {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 1rem;
-  margin-top: 2.25rem;
+/* My Courses loading state, built by courseSkeleton() in 1gov-theme.js. It has the Recently Viewed and All Courses panels,
+   using the list's own panel, grid and card classes, and grey .og-bone shapes in place of text and images. Sizes follow
+   the real layout. An All Courses card is a 175px cover, 20px body, two-line title (43px) and description (38px), a 20px
+   dates row and a 42px button, with 16px corners. Recently Viewed cards use the .og-recent__* layout. */
+body.og-ui .og-skeleton--courses { display: block; margin: 0; padding: 10px; }
+body.og-ui .og-skeleton .og-bone {
+  background-image: linear-gradient(90deg, var(--og-muted) 0%, var(--og-accent) 50%, var(--og-muted) 100%);
+  background-size: 200% 100%;
+  animation: og-skeleton 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.og-ui .og-skeleton .og-bone { animation: none; }
 }
 
-/* columns follow the My Courses grid (style_override.css .mycourses-list.e-learning_courselist) */
-body.og-ui .og-skeleton--courses { grid-template-columns: 1fr; gap: 24px; }
-@media (min-width: 576px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 992px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1600px) { body.og-ui .og-skeleton--courses { grid-template-columns: repeat(4, 1fr); } }
-body.og-ui .og-skeleton--panels { grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); margin-top: 0; }
-body.og-ui .og-skeleton--list { grid-template-columns: 1fr; margin-top: 1rem; }
-body.og-ui :is(.og-skeleton--panels, .og-skeleton--list) .og-skeleton-card { padding-top: 1rem; }
-body.og-ui .og-skeleton--list .og-skeleton-card { min-height: 12rem; }
+/* All Courses: header and cards */
+body.og-ui .og-skeleton-course__heading { display: block; width: 74px; height: 18px; border-radius: 9999px; }
+body.og-ui .og-skeleton-course__toggle { display: inline-flex; padding: 3px; border-radius: 8.75px; background: var(--og-muted); }
+body.og-ui .og-skeleton-course__toggle .og-bone { display: block; width: 60px; height: 24px; border-radius: 6.75px; }
+body.og-ui .og-skeleton-course {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--og-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="dark"] body.og-ui .og-skeleton-course { background: var(--og-card); }
+body.og-ui .og-skeleton-course__cover { display: block; flex: 0 0 auto; height: 175px; }
+body.og-ui .og-skeleton-course__body { display: flex; flex: 1 1 auto; flex-direction: column; padding: 20px; }
+body.og-ui .og-skeleton-course__title,
+body.og-ui .og-skeleton-course__desc { display: grid; grid-template-rows: repeat(2, 1fr); }
+body.og-ui .og-skeleton-course__title { height: 43px; margin-bottom: 10px; }
+body.og-ui .og-skeleton-course__desc { height: 38px; margin-bottom: 16px; }
+body.og-ui .og-skeleton-course__title > span,
+body.og-ui .og-skeleton-course__desc > span { align-self: center; height: 12px; border-radius: 9999px; }
+body.og-ui .og-skeleton-course__desc > span { height: 10px; }
+body.og-ui .og-skeleton-course__title > span + span,
+body.og-ui .og-skeleton-course__desc > span + span { width: 65%; }
+body.og-ui .og-skeleton-course__dates { display: flex; align-items: center; height: 20px; margin-bottom: 12px; }
+body.og-ui .og-skeleton-course__dates > span { width: 55%; height: 10px; border-radius: 9999px; }
+body.og-ui .og-skeleton-course__cta { display: block; flex: 0 0 auto; height: 42px; margin-top: auto; border-radius: 8px; }
+
+/* Recently Viewed: header and cards (the card's grid, side column and button come from .og-recent__*) */
+body.og-ui .og-skeleton-recent__heading { display: block; width: 110px; height: 18px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__sub { display: block; width: 172px; height: 12px; margin: 2px 0 4px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__link { display: inline-block; width: 67px; height: 18px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__title { display: grid; grid-template-rows: repeat(2, 1fr); height: 36px; }
+body.og-ui .og-skeleton-recent__title > span { align-self: center; height: 12px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__title > span + span { width: 60%; }
+body.og-ui .og-skeleton-recent__desc { display: grid; grid-template-rows: repeat(2, 1fr); height: 36px; }
+body.og-ui .og-skeleton-recent__desc > span { align-self: center; height: 10px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__desc > span + span { width: 70%; }
+body.og-ui .og-skeleton-recent__chip { display: block; width: 72px; height: 20px; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__chip + .og-skeleton-recent__chip { width: 56px; }
+body.og-ui .og-skeleton-recent__line { display: block; height: 18px; padding: 3px 0; background-clip: content-box; border-radius: 9999px; }
+body.og-ui .og-skeleton-recent__line:first-child { width: 4rem; }
+body.og-ui .og-skeleton-recent__line + .og-skeleton-recent__line { width: 1.5rem; }
+body.og-ui .og-skeleton-recent__btn { height: 28px; border-radius: 8px; }
+/* Curricula loading state, built by curriculaSkeleton in 1gov-theme.js from the real .og-cpath* and .og-step* markup
+   (1gov-learner.css). A placeholder line holds a space, so it has the height and baseline of the text line it stands for
+   (1lh); the padding thins the grey part. */
+body.og-ui .og-skeleton-cpath__line {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.2em 0;
+  border-radius: 9999px;
+  background-clip: content-box;
+  line-height: calc(1lh - 0.4em);
+}
+body.og-ui .og-skeleton-cpath__now-name { width: 100%; }
+body.og-ui .og-skeleton-cpath__btn { min-width: 6.5rem; }
+
+/* Course Catalogue: the panel and 16 cards of the real grid (catalogSkeleton in 1gov-theme.js). The cover is 16:9 at the
+   card's width, as in the real card. The body is a 43px title, a 38px description, a 39px dates row and a 42px button,
+   inside a 0.8px border. That is the tallest real card (363px at 218px wide). */
+body.og-ui .og-skeleton--catalog { display: block; margin: 0; }
+body.og-ui .og-skeleton-cat__heading { display: block; width: 138px; height: 18px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__sub { display: block; width: 138px; height: 16px; margin-top: 2px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__toggle .og-bone { width: 41px; }
+body.og-ui .og-skeleton-cat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+  border: 0.8px solid var(--og-border);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+html[data-theme="dark"] body.og-ui .og-skeleton-cat { background: var(--og-card); }
+body.og-ui .og-skeleton-cat__cover { display: block; flex: 0 0 auto; height: auto; aspect-ratio: 16 / 9; }
+body.og-ui .og-skeleton-cat__body { display: flex; flex: 1 1 auto; flex-direction: column; padding: 20px; }
+body.og-ui .og-skeleton-cat__main { flex: 1 1 auto; }
+body.og-ui .og-skeleton-cat__title { display: grid; grid-template-rows: repeat(2, 1fr); height: 43px; margin-bottom: 10px; }
+body.og-ui .og-skeleton-cat__title > span { align-self: center; height: 12px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__title > span + span { width: 65%; }
+body.og-ui .og-skeleton-cat__desc { display: grid; grid-template-rows: repeat(2, 1fr); height: 38px; margin-bottom: 15px; }
+body.og-ui .og-skeleton-cat__desc > span { align-self: center; height: 10px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__desc > span + span { width: 70%; }
+body.og-ui .og-skeleton-cat__footer { display: flex; flex: 0 0 auto; flex-direction: column; margin-top: auto; }
+body.og-ui .og-skeleton-cat__dates { display: block; width: 55%; height: 12px; margin: 13.5px 0; border-radius: 9999px; }
+body.og-ui .og-skeleton-cat__cta { display: block; height: 42px; margin-top: 12px; border-radius: 8px; }
+body.og-ui .og-skeleton-cat__pager { height: 50px; margin-top: 24px; }
+
+/* Certificates (certSkeleton in 1gov-theme.js): the card grid of the table rows that replace it. A card is 165px tall, with
+   the rows' padding, title, certificate name, three cells and the download button. */
+body.og-ui .og-skeleton--certs { display: block; margin: 0; padding-top: 10px; } /* on desktop the first real row starts 10px below the table wrapper */
+body.og-ui .og-skeleton-certs__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 1rem; }
+body.og-ui .og-skeleton-cert {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 165px;
+  padding: 16px 1.25rem 14px;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+  background: var(--og-card);
+}
+body.og-ui .og-skeleton-cert__title { display: block; flex: none; width: 60%; height: 12px; margin: 2px 0 3px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cert__name { display: block; flex: none; width: 35%; height: 8px; margin: 4.5px 0 3.5px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cert__cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; height: 34px; margin-top: 12px; }
+body.og-ui .og-skeleton-cert__cell { display: flex; flex-direction: column; justify-content: space-between; }
+body.og-ui .og-skeleton-cert__cell > span { display: block; height: 8px; border-radius: 9999px; }
+body.og-ui .og-skeleton-cert__cell > span:first-child { width: 40%; }
+body.og-ui .og-skeleton-cert__cell > span + span { width: 70%; height: 12px; }
+body.og-ui .og-skeleton-cert__btn { display: block; flex: none; margin-top: auto; height: 41px; border-radius: 8px; }
+/* At 767px and below DataTables stops floating the empty button row above the table, so it takes a line box that pushes
+   the first real row 18px below the wrapper top. Above 767px the offset is 10px. */
+@media (max-width: 767px) {
+  body.og-ui .og-skeleton--certs { padding-top: 18px; }
+}
+/* At 575.98px and below the real rows use two columns, so the three cells take two lines and the card is 211px. */
+@media (max-width: 575.98px) {
+  body.og-ui .og-skeleton-cert { height: 211px; }
+  body.og-ui .og-skeleton-cert__cells { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 1rem; height: 80px; }
+}
 
 /* YUI tables (the "table" widget, e.g. Communications): skeleton rows instead of "Loading...". The text is only
    hidden visually (font-size), so screen readers still announce it; the mask cuts the shimmer into rows. */
@@ -1379,43 +1500,9 @@ body.og-ui .yui-dt-message td.yui-dt-loading .yui-dt-liner {
 /* the old loadbar.gif shows until 1gov-theme.js swaps it for the skeleton */
 body.og-ui #div_course img[src*="loadbar.gif"] { visibility: hidden; }
 
-body.og-ui .og-skeleton-card {
-  padding-bottom: 1rem;
-  overflow: hidden;
-  background: var(--og-card);
-  border: 1px solid var(--og-border);
-  border-radius: var(--og-radius-xl);
-}
-
-body.og-ui .og-skeleton-card__media {
-  aspect-ratio: 16 / 9;
-  margin-bottom: 1rem;
-}
-
-body.og-ui .og-skeleton-card__line {
-  height: 0.625rem;
-  margin: 0 1rem 0.625rem;
-  border-radius: 9999px;
-}
-
-body.og-ui .og-skeleton-card__line--title { width: 70%; height: 0.875rem; }
-body.og-ui .og-skeleton-card__line--short { width: 40%; }
-
-body.og-ui :is(.og-skeleton-card__media, .og-skeleton-card__line) {
-  background: linear-gradient(90deg, var(--og-muted) 0%, var(--og-accent) 50%, var(--og-muted) 100%);
-  background-size: 200% 100%;
-  animation: og-skeleton 1.2s ease-in-out infinite;
-}
-
 @keyframes og-skeleton {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.og-ui :is(.og-skeleton-card__media, .og-skeleton-card__line) {
-    animation: none;
-  }
 }
 
 body.og-ui :is(.og-catalog-empty, .og-catalog-error) {

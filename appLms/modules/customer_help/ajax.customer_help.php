@@ -17,6 +17,8 @@ use Tangerine365\lib\Domain\DomainHandler;
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
+refuseSupportFormOn1Gov();
+
 require_once _base_ . '/lib/lib.json.php';
 
 $msg_find = '';
@@ -73,6 +75,13 @@ switch ($op) {
         break;
 
     case 'send':
+
+            $error = Validator::supportRequestError(['Message' => Tangerine365\lib\Get::req('help_req_text', DOTY_STRING, '')]);
+            if ($error !== null) {
+                $json = new Services_JSON();
+                aout($json->encode(['success' => false, 'message' => $error]));
+                break;
+            }
 
             $help_email = DomainHandler::getInstance()->getMailerField('helper_desk_mail') ?? DomainHandler::getInstance()->getMailerField('sender_mail_system');
             $help_name_from = DomainHandler::getInstance()->getMailerField('helper_desk_name') ?? DomainHandler::getInstance()->getMailerField('sender_name_system');

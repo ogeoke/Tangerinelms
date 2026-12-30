@@ -73,11 +73,9 @@ final class LMSTemplateController extends TemplateController
     $ma = new Man_MiddleArea();
 
     $menu = $this->model->getMenu();
-    $otherMenu = $this->model->getOtherMenu();
-    $fullMenu = array_merge($menu, $otherMenu);
 
     $this->render('menu', 'main-menu', [
-      'user' => $this->model->getUser(), 'menu' => $menu, 'otherMenu' => $otherMenu, 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], 'profileModifyUrl' => getProfileModifyUrl(),
+      'user' => $this->model->getUser(), 'menu' => $menu, 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], 'profileModifyUrl' => getProfileModifyUrl(),
     ]);
   }
 
@@ -99,7 +97,7 @@ final class LMSTemplateController extends TemplateController
   private function showHelpDesk()
   {
     // Temporary solution before helpdesk refactoring.
-    if (use1GovBranding()) {
+    if (is1Gov()) {
         return; // 1Gov: Request Help opens support.1gov.ng in a new tab (menu.html.twig, onegov_main-header.html.twig)
     }
     $user = $this->model->getUser();
@@ -107,7 +105,7 @@ final class LMSTemplateController extends TemplateController
     $username = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userDetails[ACL_INFO_USERID]);
 
     $this->render('helpdesk_modal', 'helpdesk', [
-      'user' => $user, 'username' => $username, 'userDetails' => $userDetails, 'helpDeskEmail' => $this->model->getHelpDeskEmail(), 'currentPage' => $this->model->getCurrentPage(), 'email' => $userDetails[ACL_INFO_EMAIL],
+      'user' => $user, 'username' => $username, 'userDetails' => $userDetails, 'helpDeskEmail' => $this->model->getHelpDeskEmail(), 'currentPage' => $this->model->getCurrentPage(),
     ]);
   }
 

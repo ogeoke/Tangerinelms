@@ -65,8 +65,7 @@ class Man_Advice
 
         $db = \Tangerine365\db\DbConn::getInstance();
 
-        $db->start_transaction();
-
+        // no transaction of its own: starting one would commit the caller's (deleting a tenant or a course)
         //get all existing advices for the course
         $arr_id_advice = [];
         $query = 'SELECT idAdvice FROM %lms_advice WHERE idCourse = ' . (int) $id_course;
@@ -80,8 +79,6 @@ class Man_Advice
             $query = 'DELETE FROM %lms_adviceuser WHERE idAdvice IN (' . implode(',', $arr_id_advice) . ')';
             $res = $db->query($query);
             if (!$res) {
-                $db->rollback();
-
                 return false;
             }
         }
@@ -90,12 +87,8 @@ class Man_Advice
         $query = "DELETE FROM %lms_advice WHERE idCourse = '" . (int) $id_course . "'";
         $res = $db->query($query);
         if (!$res) {
-            $db->rollback();
-
             return false;
         }
-
-        $db->commit();
 
         return true;
     }

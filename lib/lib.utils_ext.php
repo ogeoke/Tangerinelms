@@ -1309,6 +1309,23 @@ if (!function_exists('ogLoEditContext')) {
     }
 }
 
+if (!function_exists('refuseSupportFormOn1Gov')) {
+    /**
+     * 1Gov: the built-in support forms are closed (they were abused to send bulk empty emails); support is
+     * support.1gov.ng. Called first by every handler that emails a support request: ends the request, nothing is sent.
+     */
+    function refuseSupportFormOn1Gov(): void
+    {
+        if (!is1Gov()) {
+            return;
+        }
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'message' => 'This support form is closed. Please visit https://support.1gov.ng'], JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+}
+
 if (!function_exists('is1GovDisabledModule')) {
     /**
      * Modules switched off on 1Gov: Inbox (message) and Calendar are covered by Gov email / Gov Calendar,

@@ -1061,19 +1061,99 @@
         });
     }
 
-    // Card skeletons (1gov-pages.css .og-skeleton): 'cards' (catalogue) and 'courses' (wider, My Courses) have an image,
-    // 'panels' do not, 'list' is one panel per row.
-    function skeleton(kind, count, label) {
-        var media = kind === 'cards' || kind === 'courses';
-        var card = '<div class="og-skeleton-card">' + (media ? '<div class="og-skeleton-card__media"></div>' : '')
-            + '<div class="og-skeleton-card__line og-skeleton-card__line--title"></div><div class="og-skeleton-card__line"></div>'
-            + '<div class="og-skeleton-card__line og-skeleton-card__line--short"></div></div>';
-        return '<div class="og-skeleton og-skeleton--' + kind + '" role="status" aria-label="' + label + '">'
-            + new Array(count + 1).join(card) + '</div>';
+    // Curricula (lms/coursepath/show). The cards are the markup of _onegov_coursepath.php with grey lines in place of text,
+    // so they keep the real sizes at every width. The first card is open, like the real one, and shows three steps (the
+    // number of courses is not known yet). inert keeps the placeholders out of the tab order and away from screen readers.
+    function curriculaSkeleton(count) {
+        var line = function (width) { return '<span class="og-bone og-skeleton-cpath__line" style="width:' + width + '">&nbsp;</span>'; };
+        var step = '<li class="og-step"><span class="og-step__marker"></span>'
+            + '<div class="og-step__body"><p class="og-step__title">' + line('60%') + '</p>'
+            + '<p class="og-step__meta"><span class="og-badge">' + line('4.5rem') + '</span>' + line('4rem') + '</p></div>'
+            + '<div class="og-step__action"><span class="btn btn-sm og-bone og-skeleton-cpath__btn">&nbsp;</span></div></li>';
+        var card = function (open) {
+            return '<article class="og-cpath" inert><header class="og-cpath__head"><span class="og-cpath__icon og-bone"></span>'
+                + '<div class="og-cpath__titles"><div class="og-cpath__name">' + line('11rem') + '</div>'
+                + '<p class="og-cpath__desc">' + line('16rem') + '</p></div>'
+                + '<span class="og-badge">' + line('4.5rem') + '</span></header>'
+                + '<div class="og-cpath__summary"><div class="og-cpath__progress">'
+                + '<div class="og-cpath__progress-top"><strong>' + line('3rem') + '</strong>' + line('9rem') + '</div>'
+                + '<span class="og-cpath__bar og-bone"></span><dl class="og-cpath__stats">'
+                + new Array(4).join('<div><dt>' + line('3.25rem') + '</dt><dd>' + line('1rem') + '</dd></div>') + '</dl></div>'
+                + '<div class="og-cpath__now"><span class="og-cpath__now-label">' + line('7rem') + '</span>'
+                + '<p class="og-cpath__now-name og-skeleton-cpath__now-name">' + line('85%') + '</p>'
+                + '<span class="btn og-cpath__now-btn og-bone og-skeleton-cpath__btn">&nbsp;</span></div></div>'
+                + '<details class="og-cpath__courses"' + (open ? ' open' : '') + '><summary>' + line('8.5rem') + '</summary>'
+                + '<ol class="og-cpath__steps">' + new Array(4).join(step) + '</ol></details></article>';
+        };
+        return '<p class="og-cpaths__count og-skeleton" aria-hidden="true">' + line('5.5rem') + '</p>'
+            + '<div class="og-skeleton og-cpaths" role="status" aria-label="Loading curricula">'
+            + card(true) + new Array(count).join(card(false)) + '</div>';
+    }
+
+    // My Courses (courselist.html.twig). The Recently Viewed panel shows `recent` cards, counted by the page, and the All
+    // Courses panel follows it. Both use the list's own panel, grid and card classes, with grey .og-bone shapes in place
+    // of text and images, so the list does not jump when it arrives. Cards get the tallest real layout (dates row,
+    // two-line title and description), because a grid row stretches to its tallest card.
+    function courseSkeleton(count, recent) {
+        var recentCard = '<article class="og-recent__card"><div class="og-recent__inner">'
+            + '<div class="og-recent__thumb og-bone"></div>'
+            + '<div class="og-recent__info"><div class="og-skeleton-recent__title"><span class="og-bone"></span><span class="og-bone"></span></div>'
+            + '<div class="og-skeleton-recent__desc"><span class="og-bone"></span><span class="og-bone"></span></div></div>'
+            + '<div class="og-recent__side"><div class="og-recent__chips">'
+            + '<span class="og-bone og-skeleton-recent__chip"></span><span class="og-bone og-skeleton-recent__chip"></span></div>'
+            + '<div class="og-recent__progress"><span class="og-bone og-skeleton-recent__line"></span>'
+            + '<span class="og-bone og-skeleton-recent__line"></span><span class="og-recent__bar og-bone"></span></div>'
+            + '<span class="og-recent__btn og-bone og-skeleton-recent__btn"></span></div></div></article>';
+        var recentPanel = recent ? '<section class="og-panel og-recent" aria-hidden="true"><header class="og-panel__head"><div>'
+            + '<span class="og-bone og-skeleton-recent__heading"></span><span class="og-bone og-skeleton-recent__sub"></span></div>'
+            + '<span class="og-bone og-skeleton-recent__link"></span></header>'
+            + '<div class="og-recent__grid">' + new Array(recent + 1).join(recentCard) + '</div></section>' : '';
+        var card = '<div class="og-skeleton-course"><span class="og-bone og-skeleton-course__cover"></span>'
+            + '<div class="og-skeleton-course__body">'
+            + '<div class="og-skeleton-course__title"><span class="og-bone"></span><span class="og-bone"></span></div>'
+            + '<div class="og-skeleton-course__desc"><span class="og-bone"></span><span class="og-bone"></span></div>'
+            + '<div class="og-skeleton-course__dates"><span class="og-bone"></span></div>'
+            + '<span class="og-bone og-skeleton-course__cta"></span></div></div>';
+        return '<div class="og-skeleton og-skeleton--courses" role="status" aria-label="Loading courses">' + recentPanel
+            + '<section class="og-panel og-mycourses__all" aria-hidden="true"><header class="og-panel__head">'
+            + '<span class="og-bone og-skeleton-course__heading"></span>'
+            + '<span class="og-skeleton-course__toggle"><span class="og-bone"></span><span class="og-bone"></span></span></header>'
+            + '<div class="mycourses-list e-learning_courselist">' + new Array(count + 1).join(card) + '</div>'
+            + '</section></div>';
+    }
+
+    // Course Catalogue (1gov-catalog.js). The panel with its title, result count, Grid/List switch, cards and pager, in
+    // the shapes of the real list. A card has a 16:9 cover and a 239px body (the tallest real card). 16 is the catalogue page size.
+    function catalogSkeleton(count) {
+        var card = '<div class="og-skeleton-cat"><span class="og-bone og-skeleton-cat__cover"></span>'
+            + '<div class="og-skeleton-cat__body"><div class="og-skeleton-cat__main">'
+            + '<div class="og-skeleton-cat__title"><span class="og-bone"></span><span class="og-bone"></span></div>'
+            + '<div class="og-skeleton-cat__desc"><span class="og-bone"></span><span class="og-bone"></span></div></div>'
+            + '<div class="og-skeleton-cat__footer"><span class="og-bone og-skeleton-cat__dates"></span>'
+            + '<span class="og-bone og-skeleton-cat__cta"></span></div></div></div>';
+        return '<div class="og-skeleton og-skeleton--catalog" role="status" aria-label="Loading courses">'
+            + '<section class="og-panel og-catalog-panel"><header class="og-panel__head"><div>'
+            + '<span class="og-bone og-skeleton-cat__heading"></span><span class="og-bone og-skeleton-cat__sub"></span></div>'
+            + '<span class="og-skeleton-course__toggle og-skeleton-cat__toggle"><span class="og-bone"></span><span class="og-bone"></span></span></header>'
+            + '<div class="og-catalog-view og-catalog-view--grid"><div class="mycourses-list catalog_courselist">'
+            + new Array(count + 1).join(card) + '</div></div>'
+            + '<div class="og-skeleton-cat__pager"></div></section></div>';
+    }
+
+    // Certificates (mycertificate/show.php): cards in the shape of the table rows that replace them. Each card is 165px
+    // tall (211px at 575.98px and below), with a title, a certificate name, three label and value cells and the download button.
+    function certSkeleton(count) {
+        var card = '<div class="og-skeleton-cert"><span class="og-bone og-skeleton-cert__title"></span>'
+            + '<span class="og-bone og-skeleton-cert__name"></span>'
+            + '<div class="og-skeleton-cert__cells">'
+            + new Array(4).join('<div class="og-skeleton-cert__cell"><span class="og-bone"></span><span class="og-bone"></span></div>')
+            + '</div><span class="og-bone og-skeleton-cert__btn"></span></div>';
+        return '<div class="og-skeleton og-skeleton--certs" role="status" aria-label="Loading certificates">'
+            + '<div class="og-skeleton-certs__grid">' + new Array(count + 1).join(card) + '</div></div>';
     }
 
     // My Courses and Curricula put the old loadbar.gif into #div_course while their list loads (first load and every
-    // filter change); swap it for card skeletons shaped like the list.
+    // filter change); swap it for skeletons shaped like the list. 12 cards is the page size of My Courses.
     function initCourseListSkeleton() {
         var box = document.getElementById('div_course');
         if (!box || !window.MutationObserver) {
@@ -1082,7 +1162,8 @@
         var list = /[?&]r=lms\/coursepath\//.test(window.location.search);
         var swap = function () {
             if (box.querySelector('img[src*="loadbar.gif"]')) {
-                box.innerHTML = list ? skeleton('list', 2, 'Loading curricula') : skeleton('courses', 8, 'Loading courses');
+                box.innerHTML = list ? curriculaSkeleton(2)
+                    : courseSkeleton(12, parseInt(box.getAttribute('data-og-recent'), 10) || 0);
             }
         };
         swap();
@@ -1111,7 +1192,9 @@
         initLists: pageLists,
         loType: loType,
         listLoading: listLoading,
-        skeleton: skeleton,
+        curriculaSkeleton: curriculaSkeleton,
+        catalogSkeleton: catalogSkeleton,
+        certSkeleton: certSkeleton,
         font: FONT,
         palette: PALETTE,
         isDark: function () {

@@ -1295,6 +1295,8 @@ class HomepageAdmController extends AdmController
 
     public function sendsupport($username = "", $usermail = "", $content = "")
     {
+        refuseSupportFormOn1Gov();
+
         $result = [
             'success' => false,
             'message' => 'Sorry there was an error sending your message! please try again',
@@ -1309,6 +1311,12 @@ class HomepageAdmController extends AdmController
         }
         if (empty($content)) {
             $content = nl2br(Tangerine365\lib\Get::req('msg', DOTY_MIXED, null));
+        }
+
+        $error = \Validator::supportRequestError(['Username' => $username, 'Message' => $content], (string) $usermail);
+        if ($error !== null) {
+            echo $this->json->encode(['success' => false, 'message' => $error]);
+            exit;
         }
 
         $subject = "SUPPORT REQUEST";

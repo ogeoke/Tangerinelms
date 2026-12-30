@@ -6,12 +6,15 @@ require_once _base_ . '/api/lib/lib.api.php';
 
 /**
  * Endpoints other 1Gov applications call on the LMS (see api/routes.php):
+ * GET  /api/health        for monitoring, no authentication: 200 when the API and the database answer, 503 otherwise
  * POST /api/ecms/webhook  events from Gov ECMS, authenticated by their signature
  * GET  /api/courses       the course list of a ministry for Gov PMS, authenticated by a 1Gov SSO token (the user's ministry only)
  * GET  /api/courses/categories  the categories of those courses, for a category filter (same authentication)
  * GET  /api/courses/enrolments  the enrolments of the ministry's staff with progress and SLA, for the PMS L&D repository;
  *                         filters emails, search, status, sla; paginated (same authentication)
- * GET  /api/courses/enrolments/{email}  every enrolment of one staff member of the ministry as a short list, no filters (same authentication)
+ * GET  /api/courses/enrolments/{email}  the enrolments of one staff member of the ministry as a short list with the summary;
+ *                         filter status; paginated (same authentication)
+ * GET  /api/courses/my-enrolments  the same for the token's own user (same authentication)
  * POST /api/courses/{course_id}/assignments  a supervisor assigns that course to a learner of their ministry (same authentication;
  *                         the token's user is the supervisor: only supervisors can assign courses in PMS). Optional in the
  *                         body: due_date (YYYY-MM-DD), source (PIP, IDPF) and competency
@@ -42,6 +45,8 @@ class Integration_API extends API
     public function call($name, $params)
     {
         switch ($name) {
+            case 'health':
+                return $this->health();
             case 'ecmsWebhook':
                 return $this->ecmsWebhook();
             case 'courses':
@@ -54,9 +59,22 @@ class Integration_API extends API
                 return $this->staffEnrolments($params);
             case 'userEnrolments':
                 return $this->userEnrolments($params);
+            case 'myEnrolments':
+                return $this->myEnrolments($params);
             default:
                 return $this->failure(404, 'The requested API method is not available.');
         }
+    }
+
+    /** With the database down the request ends earlier, in DbConn::stopIfUnavailable(), with the same 503 and "database" key */
+    private function health(): array
+    {
+        header('Cache-Control: no-store');
+        if (!sql_query('SELECT 1')) {
+            return ['database' => 'unavailable'] + $this->failure(503, 'The database is not answering.');
+        }
+
+        return ['success' => true, 'status' => 'ok', 'database' => 'ok', 'time' => date('c')];
     }
 
     /** ECMS treats a 2xx as delivered, retries a 5xx, and gives up at once on any other 4xx */
@@ -282,9 +300,8 @@ class Integration_API extends API
      * `search` filters but not `status` or `sla`, so the counts stay put while the user switches tabs.
      *
      * @param array|null $ministry callerMinistry() when the caller already has it
-     * @param bool       $all      every match on one page
      */
-    private function staffEnrolments(array $params, ?array $ministry = null, bool $all = false): array
+    private function staffEnrolments(array $params, ?array $ministry = null): array
     {
         require_once _lms_ . '/lib/lib.ecms_task.php';
         require_once _lms_ . '/lib/lib.compliance.php';
@@ -297,7 +314,7 @@ class Integration_API extends API
         [$idOrg, $tenant] = $ministry;
 
         $page = max(1, (int) ($params['page'] ?? 1));
-        $limit = $all ? PHP_INT_MAX : min(self::MAX_PROGRESS_LIMIT, max(1, (int) ($params['limit'] ?? self::DEFAULT_PROGRESS_LIMIT)));
+        $limit = min(self::MAX_PROGRESS_LIMIT, max(1, (int) ($params['limit'] ?? self::DEFAULT_PROGRESS_LIMIT)));
         $status = (string) ($params['status'] ?? '');
         if ($status !== '' && !in_array($status, self::LEARNER_STATUS, true)) {
             return $this->failure(400, 'status must be one of ' . implode(', ', self::LEARNER_STATUS));
@@ -453,6 +470,20 @@ class Integration_API extends API
         ];
     }
 
+    /** every enrolment of the token's own user, newest first, as userEnrolments lists them; status filters them */
+    private function myEnrolments(array $params): array
+    {
+        $ministry = $this->callerMinistry();
+        if (isset($ministry['success'])) {
+            return $ministry;
+        }
+
+        $email = strtolower(trim((string) $ministry[2]['email']));
+        $result = $this->staffEnrolments(self::shortParams($email, $params), $ministry);
+
+        return $result['success'] ? self::shortList($email, $result) : $result;
+    }
+
     /** the enrolments of one staff member of the caller's ministry, newest first: staffEnrolments cut down to the main fields */
     private function userEnrolments(array $params): array
     {
@@ -467,25 +498,39 @@ class Integration_API extends API
             return $this->failure(400, 'Not a valid email address');
         }
 
-        $result = $this->staffEnrolments(['emails' => $email], $ministry, true);
+        $result = $this->staffEnrolments(self::shortParams($email, $params), $ministry);
         if (!$result['success']) {
             return $result;
         }
-        if ($result['enrolments'] === []) {
+        if ($result['summary']['assigned'] === 0) {
             $res = sql_query('SELECT COUNT(*) FROM %adm_user WHERE tenant_id = ' . $ministry[0] . " AND email = '" . sql_escape_string($email) . "'");
             if ((int) sql_fetch_row($res)[0] === 0) {
                 return $this->failure(404, 'User not found');
             }
         }
 
+        return self::shortList($email, $result);
+    }
+
+    /** the staffEnrolments filters the one-person lists take: one email, status and the page */
+    private static function shortParams(string $email, array $params): array
+    {
+        return ['emails' => $email] + array_intersect_key($params, array_flip(['status', 'page', 'limit']));
+    }
+
+    /** a staffEnrolments result for one person: the summary, the rows cut down to the main fields, and the page */
+    private static function shortList(string $email, array $result): array
+    {
         $fields = array_flip(['course_id', 'course_title', 'course_url', 'status', 'progress', 'enrolled_at', 'completed_at', 'due_date']);
 
         return [
             'success' => true,
             'email' => $email,
+            'summary' => $result['summary'],
             'enrolments' => array_map(static function ($enrolment) use ($fields) {
                 return array_intersect_key($enrolment, $fields);
             }, $result['enrolments']),
+            'meta' => array_intersect_key($result['meta'], array_flip(['page', 'limit', 'total', 'status'])),
         ];
     }
 

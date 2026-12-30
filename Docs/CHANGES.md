@@ -7,6 +7,10 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-30 — Local copy and master updated from lms-prod (includes new-ui-qa)
+
+**What.** Merged `mssql/lms-prod` into master. Three conflicts: user selector (took lms-prod), Knowledge Assistant chat list (kept translated labels, took lms-prod's loading rows), help desk form (kept master's design with lms-prod's security fix: the recipient address is no longer in the page).
+
 ## 2026-12-18 — Attestation plugin updated to 1.2.0 (learning objects, reports, reminders, signatures)
 
 **What.** Pulled the developer's update of `feat/course-attestation` into `master`: attest before or after a learning object or assessment, ask learners who already completed the course, a cross-course report (Reports > Attestations, with Excel/PDF/HTML), expiry reminders by email, drawn or typed signatures, and attestations follow a copied course.

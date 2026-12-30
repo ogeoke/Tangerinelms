@@ -19,8 +19,7 @@
 					<span id="msgAlert"></span>
 					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 				</div>
-				{% if email %}
-					<input type="hidden" id="sendto" name="sendto" value="{{ email }}" readonly>
+				{% if helpDeskEmail %}
 					<input type="hidden" id="authentic_request_helpdesk" name="authentic_request" value="{{ Util_getSignature() }}"/>
 					<input type="hidden" id="username_2" name="username" value="{{ user.getIdst() }}">
 					<input type="hidden" id="help_req_resolution" name="help_req_resolution">
@@ -90,7 +89,7 @@
 			<div class="modal-footer">
 				<div id="loading_div" class="dialog_loading_msg hidden me-auto" role="status">Sending, please wait&hellip;</div>
 				<button type="button" class="btn btn-default" id="close_request" data-bs-dismiss="modal">Cancel</button>
-				{% if email %}
+				{% if helpDeskEmail %}
 					<button type="submit" class="btn btn-primary" id="send_request">Submit request <i data-lucide="send" aria-hidden="true"></i></button>
 				{% endif %}
 			</div>
@@ -121,8 +120,7 @@
 							<span id="msgAlert"></span>
 							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 						</div>
-						{% if email %}
-							<input type="hidden" id="sendto" name="sendto" value="{{ email }}" readonly>
+						{% if helpDeskEmail %}
 							<input type="hidden" id="authentic_request_helpdesk" name="authentic_request" value="{{ Util_getSignature() }}"/>
 							<input type="hidden" id="username_2" name="username" value="{{ user.getIdst() }}">
 							<input type="hidden" id="help_req_resolution" name="help_req_resolution">

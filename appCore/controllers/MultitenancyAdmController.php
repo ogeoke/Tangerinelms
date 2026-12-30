@@ -594,24 +594,26 @@ class MultitenancyAdmController extends AdmController
             }
 
             try {
-                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate, $userRangeId, $courseLibraryEnabled);
-
                 $paidAt = new \DateTime($responseData['data']['paid_at']);
 
                 $transactionData = [
-                    'subscription_id' => $subscriptionId,
-                    'trx_ref' => $txRef,
+                    // the provider's own reference, not the one in the address: a variant of it must not count as new
+                    'trx_ref' => $responseData['data']['reference'] ?? $txRef,
                     'amount' => intval($responseData['data']['amount']) / 100,
                     'currency' => $responseData['data']['currency'],
                     'payment_date' => $paidAt->format('Y-m-d H:i:s'),
-                    'billing_period_start' => $startDate,
-                    'billing_period_end' => $this->model->calculateRenewalDate($startDate, $billingCycle),
-                    'status' => 'successful',
-                    'discount_amount' => ($original_amount - $discounted_amount),
+                    'discount_amount' => ((float)$original_amount - (float)$discounted_amount),
                     'payment_method' => 'paystack',
                 ];
 
-                $this->model->createSubscriptionPayment($transactionData);
+                $this->model->applyPayment([
+                    'tenant_id' => (int)$tenantId,
+                    'package_id' => (int)$packageId,
+                    'billing_cycle' => $billingCycle,
+                    'start_date' => $startDate,
+                    'user_range_id' => $userRangeId,
+                    'course_library_enabled' => $courseLibraryEnabled,
+                ], $transactionData);
                 $this->auditTenant('Tenant Subscription Payment', 'Subscription payment received and subscription applied', 'tenant.subscription_applied', true,
                     $this->auditTenantResource($tenantId, (array) $this->model->getTenantDetails($tenantId)), [
                         'Payment Method' => 'paystack',
@@ -620,7 +622,14 @@ class MultitenancyAdmController extends AdmController
                         'Billing Cycle' => (string) $billingCycle,
                     ]);
             } catch (\Exception $e) {
-                Notification::error('Payment recorded failed. Please contact support.'. $e->getMessage());
+                $this->auditTenant('Tenant Subscription Payment', 'Subscription payment received but not applied', 'tenant.subscription_applied', false,
+                    $this->auditTenantResource($tenantId), [
+                        'Payment Method' => 'paystack',
+                        'Amount' => (string) $responseData['data']['amount'] . ' ' . (string) $responseData['data']['currency'],
+                        'Transaction Reference' => (string) $txRef,
+                        'Reason' => $e->getMessage(),
+                    ]);
+                Notification::error('Your payment could not be applied: ' . $e->getMessage() . '. Please contact support with the reference ' . htmlspecialchars((string) $txRef, ENT_QUOTES, 'UTF-8') . '.');
                 Util::jump_to('index.php?r=adm/multitenancy/packages');
             }
 
@@ -693,24 +702,26 @@ class MultitenancyAdmController extends AdmController
             }
 
             try {
-                $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate, $userRangeId, $courseLibraryEnabled);
-
                 $paidAt = new \DateTime($responseData['data']['created_at']);
 
                 $transactionData = [
-                    'subscription_id' => $subscriptionId,
-                    'trx_ref' => $txRef,
+                    // the provider's own reference, not the one in the address: a variant of it must not count as new
+                    'trx_ref' => $responseData['data']['tx_ref'] ?? $txRef,
                     'amount' => $responseData['data']['amount'],
                     'currency' => $responseData['data']['currency'],
                     'payment_date' => $paidAt->format('Y-m-d H:i:s'),
-                    'billing_period_start' => $startDate,
-                    'billing_period_end' => $this->model->calculateRenewalDate($startDate, $billingCycle),
-                    'status' => 'successful',
-                    'discount_amount' => ($original_amount - $discounted_amount),
+                    'discount_amount' => ((float)$original_amount - (float)$discounted_amount),
                     'payment_method' => 'flutterwave',
                 ];
 
-                $this->model->createSubscriptionPayment($transactionData);
+                $this->model->applyPayment([
+                    'tenant_id' => (int)$tenantId,
+                    'package_id' => (int)$packageId,
+                    'billing_cycle' => $billingCycle,
+                    'start_date' => $startDate,
+                    'user_range_id' => $userRangeId,
+                    'course_library_enabled' => $courseLibraryEnabled,
+                ], $transactionData);
                 $this->auditTenant('Tenant Subscription Payment', 'Subscription payment received and subscription applied', 'tenant.subscription_applied', true,
                     $this->auditTenantResource($tenantId, (array) $this->model->getTenantDetails($tenantId)), [
                         'Payment Method' => 'flutterwave',
@@ -719,7 +730,14 @@ class MultitenancyAdmController extends AdmController
                         'Billing Cycle' => (string) $billingCycle,
                     ]);
             } catch (\Exception $e) {
-                Notification::error("Payment record failed. Please contact support. " . $e->getMessage());
+                $this->auditTenant('Tenant Subscription Payment', 'Subscription payment received but not applied', 'tenant.subscription_applied', false,
+                    $this->auditTenantResource($tenantId), [
+                        'Payment Method' => 'flutterwave',
+                        'Amount' => (string) $responseData['data']['amount'] . ' ' . (string) $responseData['data']['currency'],
+                        'Transaction Reference' => (string) $txRef,
+                        'Reason' => $e->getMessage(),
+                    ]);
+                Notification::error('Your payment could not be applied: ' . $e->getMessage() . '. Please contact support with the reference ' . htmlspecialchars((string) $txRef, ENT_QUOTES, 'UTF-8') . '.');
                 Util::jump_to('index.php?r=adm/multitenancy/packages');
             }
 

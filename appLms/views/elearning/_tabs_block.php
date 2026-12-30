@@ -46,7 +46,7 @@
   </div>
   <div class="nofloat"></div>
   <!-- DIV CONTENT COURSE-LIST  -->
-  <div class="col-md-12" id="div_course">
+  <div class="col-md-12" id="div_course" data-og-recent="<?php echo (int) ($recent_count ?? 0); ?>">
     <br />
     <p style="text-align: center"><img src='<?php echo Layout::path(); ?>images/standard/loadbar.gif' /></p>
   </div>

@@ -146,6 +146,7 @@ class TenantHelper
             // Add rollback for node creation
             TransactionManager::addRollbackCallback($txnId, function () use ($orgId) {
                 if ($orgId) {
+                    sql_query("DELETE FROM core_admin_tree WHERE idst IN (SELECT idst FROM core_group WHERE groupid IN ('/oc_" . (int)$orgId . "', '/ocd_" . (int)$orgId . "'))");
                     require_once _adm_ . '/models/UsermanagementAdm.php';
                     $adm = new UsermanagementAdm();
                     $adm->deleteFolder((int)$orgId);
@@ -188,7 +189,7 @@ class TenantHelper
             }
 
             // 4. Replicate settings
-            $settRes = self::replicateSettingsForNewTenant($orgId, $company_name);
+            $settRes = self::replicateSettingsForNewTenant($orgId, $company_name, $domain);
             if (!$settRes['success']) {
                 $errorMessage = "Error replicating settings: " . implode("\n", $settRes['errors']);
                 throw new Exception($errorMessage);
@@ -350,7 +351,7 @@ class TenantHelper
                 'orgId' => $orgId,
                 'domain' => $domain
             ];
-        } catch (Exception $e) {
+        } catch (\Throwable $e) { // a PHP Error too, or it leaves a half-made tenant
             // Roll back all operations for this transaction
             TransactionManager::rollback($txnId);
             throw $e;
@@ -928,6 +929,7 @@ class TenantHelper
 
         try {
             require_once _lms_ . '/lib/lib.manmenu.php';
+            require_once _lms_ . '/lib/lib.levels.php'; // CourseLevel: the API does not load it
 
             // Clone only the default base custom menu.
             $sourceMenus = sql_query("SELECT idCustom, title, description FROM learning_menucustom WHERE tenant_id IS NULL AND idCustom = 1");
@@ -1171,7 +1173,7 @@ class TenantHelper
         return $mailer->SendMail([$adminUser['email']], $subject, $message);
     }
 
-    public static function replicateSettingsForNewTenant(int $tenantId, string $company_name)
+    public static function replicateSettingsForNewTenant(int $tenantId, string $company_name, string $domain = '')
     {
         $result = [
             'success' => true,
@@ -1203,6 +1205,12 @@ class TenantHelper
                 unset($setting['id'], $setting['created_at'], $setting['updated_at'], $setting['tenant_id']);
                 if (in_array(($setting['param_name'] ?? ''), ['page_title', 'title_organigram_chart'])) {
                     $setting['param_value'] = $company_name;
+                }
+                // 1Gov: every tenant has its own address; emails sent without a 1Gov sign-in (scheduler, API) link to this one
+                if (($setting['param_name'] ?? '') === 'url' && $domain !== '' && is1Gov()) {
+                    // not getTenantDomainUrl(): with USE_SINGLE_DOMAIN on, as on 1Gov, that one gives the general address
+                    $tenantUrl = \Tangerine365\lib\OneGov\OneGovAuthService::getOneGovSiteUrl('lms', $domain);
+                    $setting['param_value'] = $tenantUrl !== null ? $tenantUrl . '/' : $setting['param_value'];
                 }
                 try {
                     $columns = array_keys($setting);

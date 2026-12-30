@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Web App</title>
+    <author>Zercom Systems</author>
+    <name>Webapp</name>
+    <version>1.0.0</version>
+    <description>Lets learners install the LMS on their phone or computer and receive its notifications there, even when the LMS is closed.</description>
+    <category>webapp</category>
+    <icon>smartphone</icon>
+</plugin_manifest>

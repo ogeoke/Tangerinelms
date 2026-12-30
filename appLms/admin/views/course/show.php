@@ -600,7 +600,7 @@ var Courses = {
             return;
         }
         var check = function (name, label) {
-            return '<div><input class="check filled-in" type="checkbox" id="bulk_' + name + '" name="' + name + '" value="1">'
+            return '<div class="og-copy-form__option"><input class="check filled-in" type="checkbox" id="bulk_' + name + '" name="' + name + '" value="1">'
                 + '<label class="label_normal" for="bulk_' + name + '"> ' + label + '</label></div>';
         };
         var copies = ids.split(',').reduce(function (sum, id) { return sum + (Courses.tenantCopies[id] || 0); }, 0);
@@ -608,10 +608,12 @@ var Courses = {
         var body = {
             'delete': '<p>Delete <b>' + n + '</b> selected course(s)? This cannot be undone.</p>' + tenantChoice,
             'copy': '<p>Make a copy of <b>' + n + '</b> selected course(s)?</p>'
+                + '<div class="og-copy-form__options">'
                 + check('image', <?php echo json_encode(Lang::t('_IMAGES', 'standard')); ?>)
                 + check('certificate', <?php echo json_encode(Lang::t('_CERTIFICATE_ASSIGN_STATUS', 'course')); ?>)
                 + check('lo', <?php echo json_encode(Lang::t('_LEARNING_OBJECTS', 'standard')); ?>)
-                + check('advice', <?php echo json_encode(Lang::t('_ADVICE', 'advice')); ?>),
+                + check('advice', <?php echo json_encode(Lang::t('_ADVICE', 'advice')); ?>)
+                + '</div>',
             'default_set': '<p>Add <b>' + n + '</b> selected course(s) to base courses for new tenants?</p>'
                 + check('applyToExistingTenants', 'Also apply to existing tenants'),
             'default_remove': '<p>Remove <b>' + n + '</b> selected course(s) from base courses for new tenants?</p>' + tenantChoice
@@ -628,7 +630,7 @@ var Courses = {
             hideaftersubmit: false,
             isDynamic: false,
             header: action === 'copy' ? <?php echo json_encode(Lang::t('_MAKE_A_COPY', 'standard')); ?> : <?php echo json_encode(Lang::t('_AREYOUSURE')); ?>,
-            body: '<form method="POST" id="course_bulk_dialog_form" action="ajax.adm_server.php?r=<?php echo $base_link_course; ?>/bulkcourse">'
+            body: '<form method="POST" id="course_bulk_dialog_form"' + (action === 'copy' ? ' class="og-copy-form"' : '') + ' action="ajax.adm_server.php?r=<?php echo $base_link_course; ?>/bulkcourse">'
                 + '<input type="hidden" name="bulk_action" value="' + action + '">'
                 + '<input type="hidden" name="ids" value="' + ids + '">'
                 + body

@@ -57,6 +57,16 @@ The first column is checked by a test: an event type in the code that is not lis
 | `admin_insights.request_failed` | ai | failed or denied | a question to Admin Insights failed, or the AI or the hourly limit refused it | feature, reason code |
 | `admin_insights.access_denied` | security | denied | someone without the permission asked for Admin Insights | which feature |
 
+## At-risk Nudges
+
+| Event type | Category | Result | When | Kept |
+| --- | --- | --- | --- | --- |
+| `at_risk.nudge_sent` | course | success | a deadline reminder was approved and sent | learner and course ids, e-mail on or off |
+| `at_risk.nudge_skipped` | course | success | a suggested reminder was skipped | learner and course ids |
+| `at_risk.checked` | course | success | the list was brought up to date by hand | counts |
+| `at_risk.reworded` | course | success | the AI reworded a suggested reminder | learner and course ids, never the words |
+| `at_risk.wording_failed` | ai | failed or denied | the AI could not reword a reminder | feature, reason code |
+
 ## Covered by the LMS itself
 
 - **Settings of the AI plugins.** Every way to change one is recorded, as old and new value, and a key is shown as `[redacted]` (only the fact that it was replaced):

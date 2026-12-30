@@ -21,6 +21,7 @@ class UsageReport extends SqlRepository
         'courseassistant' => 'Course help',
         'coursecreator' => 'SCORM Builder',
         'admininsights' => 'Admin Insights',
+        'atrisknudges' => 'At-risk reminders',
         'coursereco' => 'Course recommendations',
         'talentmarketplace' => 'Talent Marketplace',
         'cvimport' => 'CV import',

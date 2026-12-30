@@ -22,7 +22,7 @@ final class SettingsSchema
      */
     public static function groups(): array
     {
-        return [
+        return self::pluginGroups() + [
             Text::t('Where the AI runs') => [
                 'help' => Text::t('Only needed for some providers. Leave empty to use the usual address of the provider chosen above.'),
                 'fields' => [
@@ -61,6 +61,29 @@ final class SettingsSchema
                 'help' => Text::t('Shown to learners next to the course help.'),
                 'fields' => [
                     'privacy_url' => ['type' => 'url', 'label' => Text::t('Link to your privacy page')],
+                ],
+            ],
+        ];
+    }
+
+    /** settings of AI plugins that have no screen of their own, shown while the plugin is active */
+    private static function pluginGroups(): array
+    {
+        if (!class_exists('PluginManager', false) || !\PluginManager::is_plugin_active('AtRiskNudges')) {
+            return [];
+        }
+
+        return [
+            Text::t('At-risk reminders') => [
+                'help' => Text::t('Learners likely to miss a course deadline are listed with a drafted reminder. Nothing is sent until it is approved.'),
+                'fields' => [
+                    'atrisk_enabled' => ['type' => 'onoff', 'label' => Text::t('At-risk reminders')],
+                    'atrisk_ai_wording' => ['type' => 'onoff', 'label' => Text::t('Offer "Improve wording with AI"')],
+                    'atrisk_high_days' => ['type' => 'int', 'label' => Text::t('High: not started, days left'), 'min' => 0, 'max' => 365],
+                    'atrisk_medium_days' => ['type' => 'int', 'label' => Text::t('Medium: not started, days left'), 'min' => 0, 'max' => 365],
+                    'atrisk_watch_days' => ['type' => 'int', 'label' => Text::t('Watch: not started, days left'), 'min' => 0, 'max' => 365],
+                    'atrisk_repeat_days' => ['type' => 'int', 'label' => Text::t('Days before the same reminder is suggested again'), 'min' => 1, 'max' => 365],
+                    'atrisk_overdue_limit_days' => ['type' => 'int', 'label' => Text::t('Leave out courses overdue by more than (days)'), 'min' => 0, 'max' => 999],
                 ],
             ],
         ];

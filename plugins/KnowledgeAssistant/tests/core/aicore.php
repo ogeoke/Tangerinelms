@@ -1242,14 +1242,14 @@ preg_match_all('/^\| `([a-z_]+\.[a-z_]+)` \|/m', $doc, $m);
 $documented = array_unique($m[1]);
 $inCode = [];
 $noAudit = [];
-foreach (['KnowledgeAssistant', 'CourseCreator', 'AdminInsights'] as $plugin) {
+foreach (['KnowledgeAssistant', 'CourseCreator', 'AdminInsights', 'AtRiskNudges'] as $plugin) {
     $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(realpath(__DIR__ . '/../../../' . $plugin), FilesystemIterator::SKIP_DOTS));
     foreach ($it as $file) {
         $path = str_replace('\\', '/', (string)$file);   // whichever way the system writes a path
         if (substr($path, -4) !== '.php' || strpos($path, '/tests/') !== false || strpos($path, '/vendor/') !== false) { continue; }
         $text = (string)file_get_contents($path);
         if (strpos($path, '/src/Course/') !== false && stripos($text, 'AuditLog') !== false) { $noAudit[] = basename($path); }
-        preg_match_all("/'((?:aicore|course_creator|admin_insights|course_help|knowledge_assistant)\.[a-z_]+)'/", $text, $found);
+        preg_match_all("/'((?:aicore|course_creator|admin_insights|course_help|knowledge_assistant|at_risk)\.[a-z_]+)'/", $text, $found);
         $inCode = array_merge($inCode, $found[1]);
     }
 }

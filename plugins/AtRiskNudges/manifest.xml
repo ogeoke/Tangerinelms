@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>At-risk Nudges</title>
+    <author>Zercom Systems</author>
+    <name>AtRiskNudges</name>
+    <version>1.0.0</version>
+    <description>Finds learners likely to miss a course deadline and drafts a reminder. An administrator or the learner's manager approves it before it is sent by e-mail and shown under the notification bell.</description>
+    <category>coursereminder</category>
+    <icon>bell-ring</icon>
+    <dependencies>
+        <dependency>
+            <name>KnowledgeAssistant</name>
+            <version>2.0.0</version>
+            <required>true</required>
+        </dependency>
+        <dependency>
+            <name>AdminInsights</name>
+            <version>1.1.0</version>
+            <required>true</required>
+        </dependency>
+    </dependencies>
+</plugin_manifest>

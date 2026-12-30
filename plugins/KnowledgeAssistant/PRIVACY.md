@@ -18,6 +18,8 @@ This page is for the person at your organisation who answers the question "what 
 | **Admin Insights** (administrators) | the question the administrator typed | any report, any learner or course data, the list of courses: the report is chosen by the AI and run inside the LMS |
 | **Knowledge Assistant** | the question, the recent conversation, extracts of the knowledge items of your organisation (see that plugin's README: it is a separate plugin) | |
 
+**At-risk reminders** (only when an approver presses "Improve wording with AI"): the course name, its due date, the progress and the drafted text, with a placeholder instead of the learner's name. The LMS keeps the list of suggested, sent and skipped reminders.
+
 ## What the LMS keeps about them
 
 | What | Where | Who can see it | For how long | How to stop or delete it |

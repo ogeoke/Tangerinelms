@@ -7,6 +7,22 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-30 — At-risk Nudges plugin 1.0.0 (phase 1), on the shared AI
+
+**What.** Learners likely to miss a course deadline are listed with a drafted reminder. An administrator (Admin Insights, tab "At-risk learners") or the learner's manager (My team, tab "Team reminders", needs Manager Tools) approves it. No new menu entries. It goes by e-mail and into a "Deadlines" tab under the bell. Levels: overdue (up to 90 days), not started with 3, 7 or 14 days left. "Improve wording with AI" is optional; the standard message works without AI. Course Reminder keeps running; the list shows when it last wrote and does not send on the same day.
+
+**Uses what exists.** Depends on the Knowledge AI Assistant: its Settings tab ("At-risk reminders", no new settings screen), provider and key, usage count and allowance, rate limiter, texts, AI audit. The learner's name is not sent to the AI.
+
+**Where.** `plugins/AtRiskNudges/` (new); `plugins/KnowledgeAssistant/` (SettingsSchema, SettingsHints, Text, UsageReport, AUDIT.md, PRIVACY.md, tests, texts); `scheduler/Tasks/AtRiskNudgesTask.php`, `scheduler/Kernel.php`, `appCore/models/SchedulerAdm.php`, `lib/layout/lib.layout.php` (bell tab), `plugins/AdminInsights/` (the tab), `plugins/ManagerTools/` (the My team tab).
+
+**Database.** New table `arn_nudge` (MySQL and SQL Server). Settings `knowledgeassistant_atrisk_*`. Scheduler task "At-risk Nudges Task" (daily).
+
+**Audit log.** `at_risk.nudge_sent`, `at_risk.nudge_skipped`, `at_risk.checked`, `at_risk.reworded`, `at_risk.wording_failed`; settings changes are the Knowledge Assistant's own event.
+
+**Go-live.** Plugin Manager: install and activate At-risk Nudges (Knowledge AI Assistant and Admin Insights must be active). Scheduler running. Manager Tools for manager approval.
+
+**Tested (local, MySQL).** Install, uninstall, reinstall, activate; check, list, send to the bell, saving a setting, phone width; rule tests, Admin Insights tests (198), AI core tests (only the older `_MUS_*` text failure remains). **Not tested:** a real e-mail, a real AI rewording (local key rejected), Skip, Send all, a manager with a team, the scheduler run, SQL Server.
+
 ## 2026-12-30 — Local copy and master updated from lms-prod (includes new-ui-qa)
 
 **What.** Merged `mssql/lms-prod` into master. Three conflicts: user selector (took lms-prod), Knowledge Assistant chat list (kept translated labels, took lms-prod's loading rows), help desk form (kept master's design with lms-prod's security fix: the recipient address is no longer in the page).

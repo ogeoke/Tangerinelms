@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20261230</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <module id="menu">
+                <key id="atrisknudges&amp;_ATRISKNUDGES_ENABLED" attributes="" save_date="2026-12-30 00:00:00"><![CDATA[At-risk Nudges is on]]></key>
+                <key id="atrisknudges&amp;_ATRISKNUDGES_HIGH_DAYS" attributes="" save_date="2026-12-30 00:00:00"><![CDATA[High risk: days left]]></key>
+                <key id="atrisknudges&amp;_ATRISKNUDGES_MEDIUM_DAYS" attributes="" save_date="2026-12-30 00:00:00"><![CDATA[Medium risk: days left]]></key>
+                <key id="atrisknudges&amp;_ATRISKNUDGES_WATCH_DAYS" attributes="" save_date="2026-12-30 00:00:00"><![CDATA[Watch: days left]]></key>
+                <key id="atrisknudges&amp;_ATRISKNUDGES_REPEAT_DAYS" attributes="" save_date="2026-12-30 00:00:00"><![CDATA[Days before the same reminder is suggested again]]></key>
+                <key id="atrisknudges&amp;_ATRISKNUDGES_OVERDUE_LIMIT_DAYS" attributes="" save_date="2026-12-30 00:00:00"><![CDATA[Leave out courses overdue by more than (days)]]></key>
+            </module>
+            <!-- BEGIN GENERATED TEXTS: made by plugins/KnowledgeAssistant/tests/texts.php, do not edit by hand -->
+            <module id="atrisknudges">
+                <key id="atrisknudges&amp;_AR_ADMIN_INSIGHTS_C1A264" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Admin Insights]]></key>
+                <key id="atrisknudges&amp;_AR_APPROVE_AND_SEND_4DFB6F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Approve and send]]></key>
+                <key id="atrisknudges&amp;_AR_ASK_YOUR_REPORTS_03B993" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Ask your reports]]></key>
+                <key id="atrisknudges&amp;_AR_AT_RISK_NUDGES_IS_SWITCHED_OFF_O_276E6C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[At-risk Nudges is switched off, or only the super administrator may do that.]]></key>
+                <key id="atrisknudges&amp;_AR_AT_RISK_LEARNERS_260FC4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[At-risk learners]]></key>
+                <key id="atrisknudges&amp;_AR_CHECK_NOW_2C872E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Check now]]></key>
+                <key id="atrisknudges&amp;_AR_COURSE_REMINDER_ALREADY_E_MAILED_8DD650" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Course Reminder already e-mailed this learner about this course today. Try again tomorrow.]]></key>
+                <key id="atrisknudges&amp;_AR_COURSE_REMINDER_LAST_E_MAILED_DA_3EB39F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Course Reminder last e-mailed: {date}]]></key>
+                <key id="atrisknudges&amp;_AR_DAYS_LEFT_N_0E622E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Days left: {n}]]></key>
+                <key id="atrisknudges&amp;_AR_DAYS_OVERDUE_N_874B4F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Days overdue: {n}]]></key>
+                <key id="atrisknudges&amp;_AR_DUE_SOON_COURSE_608AB4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Due soon: {course}]]></key>
+                <key id="atrisknudges&amp;_AR_DUE_DATE_EC8A63" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Due {date}]]></key>
+                <key id="atrisknudges&amp;_AR_HELLO_NAME_COURSE_IS_DUE_WHEN_ON_849492" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Hello {name}, "{course}" is due {when}, on {due}, and you have not started it yet. Please make time for it.]]></key>
+                <key id="atrisknudges&amp;_AR_HELLO_NAME_COURSE_WAS_DUE_ON_DUE_7C78EF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Hello {name}, "{course}" was due on {due} and is not yet complete. Please finish it as soon as you can.]]></key>
+                <key id="atrisknudges&amp;_AR_HIGH_655D20" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[High]]></key>
+                <key id="atrisknudges&amp;_AR_IMPROVE_WORDING_WITH_AI_F58DF9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Improve wording with AI]]></key>
+                <key id="atrisknudges&amp;_AR_IN_PROGRESS_B6E0B0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[In progress]]></key>
+                <key id="atrisknudges&amp;_AR_LEARNERS_LIKELY_TO_MISS_A_COURSE_588622" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Learners likely to miss a course deadline. Nothing is sent until you approve it.]]></key>
+                <key id="atrisknudges&amp;_AR_MEDIUM_87F8A6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Medium]]></key>
+                <key id="atrisknudges&amp;_AR_MESSAGE_4C2A8F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Message]]></key>
+                <key id="atrisknudges&amp;_AR_NOT_STARTED_ACE1D1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Not started]]></key>
+                <key id="atrisknudges&amp;_AR_NOTHING_HERE_8A9AA0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Nothing here.]]></key>
+                <key id="atrisknudges&amp;_AR_OVERDUE_3F165A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Overdue]]></key>
+                <key id="atrisknudges&amp;_AR_OVERDUE_COURSE_4C3D9F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Overdue: {course}]]></key>
+                <key id="atrisknudges&amp;_AR_READ_OR_CHANGE_THE_MESSAGE_48AEC1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Read or change the message]]></key>
+                <key id="atrisknudges&amp;_AR_REMINDERS_SENT_N_68FFBB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Reminders sent: {n}.]]></key>
+                <key id="atrisknudges&amp;_AR_SEND_ALL_SHOWN_N_336EFF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Send all shown ({n})]]></key>
+                <key id="atrisknudges&amp;_AR_SEND_ALL_N_REMINDERS_SHOWN_ON_TH_9560D4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Send all {n} reminders shown on this page?]]></key>
+                <key id="atrisknudges&amp;_AR_SENT_7F8C02" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Sent]]></key>
+                <key id="atrisknudges&amp;_AR_SENT_DATE_5C70A5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Sent {date}]]></key>
+                <key id="atrisknudges&amp;_AR_SKIP_72EF2B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Skip]]></key>
+                <key id="atrisknudges&amp;_AR_SKIPPED_D9C8F1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Skipped]]></key>
+                <key id="atrisknudges&amp;_AR_SKIPPED_DATE_FFA410" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Skipped {date}]]></key>
+                <key id="atrisknudges&amp;_AR_SKIPPED_B36752" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Skipped.]]></key>
+                <key id="atrisknudges&amp;_AR_SUBJECT_C7892E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Subject]]></key>
+                <key id="atrisknudges&amp;_AR_TEAM_REMINDERS_12A649" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Team reminders]]></key>
+                <key id="atrisknudges&amp;_AR_TEAM_REMINDERS_TO_APPROVE_82B259" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Team reminders to approve]]></key>
+                <key id="atrisknudges&amp;_AR_THAT_REMINDER_IS_NO_LONGER_WAITI_F5E897" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That reminder is no longer waiting.]]></key>
+                <key id="atrisknudges&amp;_AR_THE_AI_IS_NOT_AVAILABLE_THE_STAN_6689F4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI is not available. The standard message is kept.]]></key>
+                <key id="atrisknudges&amp;_AR_THE_LIST_IS_UP_TO_DATE_NEW_N_F56338" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The list is up to date. New: {n}.]]></key>
+                <key id="atrisknudges&amp;_AR_THE_MESSAGE_WAS_REWORDED_READ_IT_E078AC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The message was reworded. Read it before sending.]]></key>
+                <key id="atrisknudges&amp;_AR_THE_REMINDER_COULD_NOT_BE_SENT_CD90EE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The reminder could not be sent.]]></key>
+                <key id="atrisknudges&amp;_AR_THE_REMINDER_IS_UNDER_THE_LEARNE_3FFB4C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The reminder is under the learner's bell. E-mail is switched off for it in the Event Manager.]]></key>
+                <key id="atrisknudges&amp;_AR_THE_REMINDER_WAS_SENT_647868" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The reminder was sent.]]></key>
+                <key id="atrisknudges&amp;_AR_THIS_PAGE_IS_FOR_MANAGERS_AN_ADM_BF2085" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This page is for managers. An administrator sets who is a manager under Users > Manager tools.]]></key>
+                <key id="atrisknudges&amp;_AR_TOO_MANY_MESSAGES_WERE_REWORDED_9388DB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Too many messages were reworded. Please try again later.]]></key>
+                <key id="atrisknudges&amp;_AR_WAITING_5706DE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Waiting]]></key>
+                <key id="atrisknudges&amp;_AR_WATCH_F20658" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Watch]]></key>
+                <key id="atrisknudges&amp;_AR_IN_N_DAYS_A901C2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[in {n} days]]></key>
+                <key id="atrisknudges&amp;_AR_THERE_D850F0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[there]]></key>
+                <key id="atrisknudges&amp;_AR_TODAY_C5E7DF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[today]]></key>
+                <key id="atrisknudges&amp;_AR_TOMORROW_C23946" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[tomorrow]]></key>
+                <key id="atrisknudges&amp;_AR_N_WAITING_5DAF8A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} waiting]]></key>
+            </module>
+            <module id="configuration">
+                <key id="atrisknudges&amp;_ATRISKNUDGES" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[At-risk Nudges]]></key>
+            </module>
+            <!-- END GENERATED TEXTS -->
+        </platform>
+    </LANG>
+</LANGUAGES>

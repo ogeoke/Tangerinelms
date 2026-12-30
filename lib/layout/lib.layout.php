@@ -1310,6 +1310,12 @@ class Layout
     $tabs['proctoring'] = ['label' => 'Proctoring', 'empty' => ['shield-check', 'No proctoring reviews', 'You have no proctored test reviews to see.'],
         'count' => (int) ($plugin['count'] ?? 0), 'html' => (string) ($plugin['html'] ?? '')];
 
+    // At-risk Nudges: deadline reminders, in a tab of their own while there is one
+    $deadlines = Events::trigger('core.notifications.deadlines', ['html' => '', 'count' => 0]);
+    if (!empty($deadlines['count'])) {
+        $tabs['deadlines'] = ['label' => 'Deadlines', 'empty' => ['clock', 'No deadlines', 'You have no deadline reminders.'],
+            'count' => (int) $deadlines['count'], 'html' => (string) $deadlines['html']];
+    }
     $total = array_sum(array_column($tabs, 'count'));
     $notifyBadge = ($total > 0) ? '<span class="badge badge-dot badge-danger position-absolute"></span>' : '';
 

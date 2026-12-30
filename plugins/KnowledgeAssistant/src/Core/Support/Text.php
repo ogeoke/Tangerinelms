@@ -18,7 +18,7 @@ namespace Plugin\KnowledgeAssistant\Core\Support;
 final class Text
 {
     /** the plugin that owns a language module, and the prefix of its keys */
-    public const MODULES = ['knowledgeassistant' => 'KA', 'coursecreator' => 'CC', 'admininsights' => 'AI'];
+    public const MODULES = ['knowledgeassistant' => 'KA', 'coursecreator' => 'CC', 'admininsights' => 'AI', 'atrisknudges' => 'AR'];
 
     /** messages with a changing part: pattern => the English text with {1}, {2} for what the pattern captured */
     public const PATTERNS = [
@@ -58,6 +58,7 @@ final class Text
             '/^The file could not be converted\. It may be damaged or use a format ffmpeg cannot read\.$/' => 'The file could not be converted. It may be damaged or use a format ffmpeg cannot read.',
         ],
         'admininsights' => [],
+        'atrisknudges' => [],
     ];
 
     /** for tests: fn(string $key, string $module, string $english): ?string; null = no translation */

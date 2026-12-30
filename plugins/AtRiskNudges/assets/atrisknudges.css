@@ -1,0 +1,18 @@
+.arn { max-width: 900px; }
+.arn-note, .arn-meta { opacity: .75; }
+.arn-meta { font-size: 13px; }
+.arn-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.arn-bar form { margin: 0; }
+.arn-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
+.arn-tabs a { padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(127,127,127,.3); }
+.arn-tabs a.is-active { border-color: currentColor; font-weight: 600; }
+.arn-card { display: block; border: 1px solid rgba(127,127,127,.25); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.arn-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
+.arn-level { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(127,127,127,.15); }
+.arn-level--overdue, .arn-level--high { background: #fde8e8; color: #9b1c1c; }
+.arn-level--medium { background: #fdf0d5; color: #7a4d00; }
+.arn-card label { display: block; margin: 8px 0; }
+.arn-card summary { cursor: pointer; padding: 6px 0; }
+.arn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.arn .arn-card textarea.form-control { height: auto; min-height: 120px; }
+.arn-tabs--page { margin: 0 0 14px; }

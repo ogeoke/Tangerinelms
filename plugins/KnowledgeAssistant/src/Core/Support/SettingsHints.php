@@ -25,6 +25,14 @@ final class SettingsHints
         $s = self::SOMETIMES;
 
         return [
+            // At-risk reminders
+            'atrisk_enabled' => [$o, Text::t('Lists learners likely to miss a course deadline. Choose Off to stop the daily check and the reminders.')],
+            'atrisk_ai_wording' => [$o, Text::t('Lets an approver ask the AI to reword a reminder. The AI is not given the learner\'s name.')],
+            'atrisk_high_days' => [$o, Text::t('Not started and this many days or fewer to the due date: high risk. Usually 3.')],
+            'atrisk_medium_days' => [$o, Text::t('Not started and this many days or fewer to the due date: medium risk. Usually 7.')],
+            'atrisk_watch_days' => [$o, Text::t('Not started and this many days or fewer to the due date: watch. Usually 14.')],
+            'atrisk_repeat_days' => [$o, Text::t('How long after a reminder was sent or skipped it may be suggested again. Usually 7.')],
+            'atrisk_overdue_limit_days' => [$o, Text::t('Very old overdue courses are left out of the list. Usually 90.')],
             // the switches, the provider and the key
             'ai_enabled' => [$o, Text::t('The main switch of every AI feature: the knowledge chat, the course help, the SCORM Builder and Admin Insights. It must be On for any of them to work. Choose Off to stop all of them at once.')],
             'enabled' => [$o, Text::t('Switches the chat over the Knowledge Repository and the courses on or off. The other AI features keep working when it is Off. Choose On or Off.')],

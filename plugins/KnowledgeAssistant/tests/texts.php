@@ -17,7 +17,7 @@ require_once __DIR__ . '/../src/Core/Support/Text.php';
 use Plugin\KnowledgeAssistant\Core\Support\Text;
 
 $root = dirname(__DIR__, 2);
-$plugins = ['knowledgeassistant' => 'KnowledgeAssistant', 'coursecreator' => 'CourseCreator', 'admininsights' => 'AdminInsights'];
+$plugins = ['knowledgeassistant' => 'KnowledgeAssistant', 'coursecreator' => 'CourseCreator', 'admininsights' => 'AdminInsights', 'atrisknudges' => 'AtRiskNudges'];
 
 /** a PHP or JavaScript single-quoted literal, as the text it holds */
 $unquote = static function (string $s): string {
@@ -25,7 +25,7 @@ $unquote = static function (string $s): string {
 };
 
 /** The label of every setting on the LMS's settings screens, and the title of each plugin's group */
-$groupTitles = ['knowledgeassistant' => 'Knowledge AI Assistant', 'coursecreator' => 'SCORM Builder', 'admininsights' => 'Admin Insights'];
+$groupTitles = ['knowledgeassistant' => 'Knowledge AI Assistant', 'coursecreator' => 'SCORM Builder', 'admininsights' => 'Admin Insights', 'atrisknudges' => 'At-risk Nudges'];
 $settingLabels = [
     // Knowledge AI Assistant: the AI settings
     'knowledgeassistant_ai_enabled' => 'All AI features', 'knowledgeassistant_provider' => 'AI provider', 'knowledgeassistant_api_key' => 'AI provider API key', 'knowledgeassistant_model' => 'AI model',

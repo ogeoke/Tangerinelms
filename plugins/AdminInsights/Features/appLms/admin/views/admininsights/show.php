@@ -28,6 +28,11 @@ echo getContentHeader($tr('Admin Insights'), [
     ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
     ['label' => $tr('Admin Insights'), 'url' => '#'],
 ], $tr('Find answers about your learners and courses.'));
+// the At-risk Nudges plugin adds its screen here as a second tab
+if (class_exists('PluginManager', false) && \PluginManager::is_plugin_active('AtRiskNudges')) {
+    $arnTab = 'insights';
+    require _plugins_ . '/AtRiskNudges/Features/shared/admin_tabs.php';
+}
 
 // the report library: groups, icons, the short line of each report and the label of its number of days
 $groups = [

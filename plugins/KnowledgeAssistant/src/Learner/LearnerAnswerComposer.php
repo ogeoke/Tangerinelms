@@ -40,6 +40,10 @@ final class LearnerAnswerComposer
                 return self::next($snapshot);
             case LearnerQuestionMatcher::COMPLETED:
                 return self::completed($snapshot);
+            case LearnerQuestionMatcher::OPEN:
+                return self::open($snapshot);
+            case LearnerQuestionMatcher::SCORES:
+                return self::scores($snapshot);
             default:
                 return self::overview($snapshot);
         }
@@ -73,6 +77,13 @@ final class LearnerAnswerComposer
             $lines[] = 'Certificates: none.';
         }
 
+        if (!empty($snapshot['tests'])) {
+            $lines[] = 'Finished tests (results only):';
+            foreach (array_slice($snapshot['tests'], 0, 10) as $test) {
+                $lines[] = self::testLine($test);
+            }
+        }
+
         return implode("\n", $lines);
     }
 
@@ -82,6 +93,8 @@ final class LearnerAnswerComposer
             . 'Do not invent courses, dates, scores, progress or certificates, and do not guess what is not in the data. '
             . 'Refer to courses by their exact titles. Do not write links or URLs: the interface shows links separately. '
             . 'Put the most urgent things first, be brief, friendly and practical, and use short plain lines. '
+            . 'Answer only about this person\'s learning and about using this platform; politely decline anything else. '
+            . 'Never help with a test, quiz or exam question, never give or hint at an answer, and do not teach the answer to a question the learner quotes. '
             . "If the data does not answer the question, say so.\n\nLEARNER DATA:\n" . $dataBlock;
     }
 
@@ -193,6 +206,33 @@ final class LearnerAnswerComposer
         }
 
         return ['text' => $text, 'sources' => [self::source($first)], 'has_data' => true];
+    }
+
+    private static function open(array $snapshot): array
+    {
+        $rows = self::pick($snapshot, [LearnerSnapshot::STATE_OVERDUE, LearnerSnapshot::STATE_DUE_SOON, LearnerSnapshot::STATE_IN_PROGRESS, LearnerSnapshot::STATE_NOT_STARTED]);
+        if (!$rows) {
+            return ['text' => 'You have completed all your courses.', 'sources' => [], 'has_data' => true];
+        }
+        $n = count($rows);
+
+        return self::withList($n === 1 ? 'You have 1 course not yet completed:' : 'You have ' . $n . ' courses not yet completed:', $rows);
+    }
+
+    private static function scores(array $snapshot): array
+    {
+        $tests = $snapshot['tests'] ?? [];
+        if (!$tests) {
+            return ['text' => 'I cannot find a finished test result for you yet.', 'sources' => [], 'has_data' => true];
+        }
+        $lines = array_map([self::class, 'testLine'], array_slice($tests, 0, self::MAX_LISTED));
+
+        return ['text' => "Your latest test results:\n" . implode("\n", $lines), 'sources' => [], 'has_data' => true];
+    }
+
+    private static function testLine(array $test): string
+    {
+        return '- ' . $test['title'] . ' (' . $test['course'] . '): ' . ($test['passed'] ? 'passed' : 'not passed') . ', score ' . $test['score'];
     }
 
     private static function completed(array $snapshot): array

@@ -19,6 +19,8 @@ final class LearnerQuestionMatcher
     public const CERTIFICATES = 'certificates';
     public const NEXT = 'next';
     public const COMPLETED = 'completed';
+    public const OPEN = 'open';
+    public const SCORES = 'scores';
 
     /** @var array topic => patterns, first match wins; the order matters */
     private const PATTERNS = [
@@ -31,6 +33,16 @@ final class LearnerQuestionMatcher
             '/\b(due|deadlines?)\b.*\b(this|next|today|tomorrow|soon|week|month)\b/u',
             '/^when (is|are|does|do) my\b.*\b(due|end|expire|finish)\b/u',
             '/\bwhat do i (need|have) to (finish|complete|do)\b/u',
+        ],
+        self::OPEN => [
+            '/\b(courses?|trainings?|classes|modules)\b.*\b(not (yet )?(been )?(completed|complete|finished|done|started)|haven\'t (completed|finished|done|started)|incomplete|uncompleted|unfinished|outstanding|pending|remaining|left|yet to|still)\b/u',
+            '/\b(incomplete|uncompleted|unfinished|outstanding|pending|remaining)\b.*\b(courses?|trainings?|classes|modules)\b/u',
+            '/\bwhat (have i|do i) (not (completed|finished|done)|still (need|have) to (do|finish|complete))\b/u',
+        ],
+        self::SCORES => [
+            '/\bmy (test |quiz |exam )?(scores?|marks|grades?|results?)\b/u',
+            '/\b(what|which|how much) did i (score|get)\b/u',
+            '/\bdid i pass\b/u',
         ],
         self::CERTIFICATES => [
             '/\b(what|which|show|list|how many|do i have|have i (earned|got|received)|any)\b.*\b(my )?(certificates?|certifications?)\b/u',

@@ -1,10 +1,10 @@
 <?php $kaOneGov = function_exists('useNewUi') && useNewUi(); ?>
 <?php if ($kaOneGov): // 1Gov (Gov Knowledge learner design, page 6) ?>
-<?php echo getContentHeader('Knowledge AI Assistant', [['label' => 'Knowledge AI Assistant']], 'Ask questions grounded in your organization’s Knowledge Repository.', [['label' => 'Browse Knowledge', 'url' => 'index.php?r=lms/knowledgerepo/show', 'class' => 'btn btn-default', 'icon' => '<i data-lucide="database" aria-hidden="true"></i>']]); ?>
+<?php echo getContentHeader('Knowledge AI Assistant', [['label' => 'Knowledge AI Assistant']], \Plugin\KnowledgeAssistant\Core\Support\Text::t('Ask about your courses, deadlines and results, problems using the platform, or your organization’s Knowledge Repository.', [], 'knowledgeassistant'), [['label' => 'Browse Knowledge', 'url' => 'index.php?r=lms/knowledgerepo/show', 'class' => 'btn btn-default', 'icon' => '<i data-lucide="database" aria-hidden="true"></i>']]); ?>
 <?php else: ?>
-<?php echo getContentHeader('Knowledge Assistant', [['label' => 'Knowledge Assistant', 'url' => 'index.php?r=lms/knowledgeassistant/show']], 'Ask questions grounded in your organization’s Knowledge Repository.', []); ?>
+<?php echo getContentHeader('Knowledge Assistant', [['label' => 'Knowledge Assistant', 'url' => 'index.php?r=lms/knowledgeassistant/show']], \Plugin\KnowledgeAssistant\Core\Support\Text::t('Ask about your courses, deadlines and results, problems using the platform, or your organization’s Knowledge Repository.', [], 'knowledgeassistant'), []); ?>
 <?php endif; ?>
-<div class="ka-app" data-tari-url="<?= htmlspecialchars(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/tari/', ENT_QUOTES, 'UTF-8') ?>" data-ask-url="<?= htmlspecialchars($askUrl, ENT_QUOTES, 'UTF-8') ?>" data-archive-url="<?= htmlspecialchars($archiveUrl, ENT_QUOTES, 'UTF-8') ?>" data-restore-url="<?= htmlspecialchars($restoreUrl, ENT_QUOTES, 'UTF-8') ?>" data-rename-url="<?= htmlspecialchars($renameUrl, ENT_QUOTES, 'UTF-8') ?>" data-suggestions-url="<?= htmlspecialchars($suggestionsUrl, ENT_QUOTES, 'UTF-8') ?>" data-feedback-url="<?= htmlspecialchars($feedbackUrl, ENT_QUOTES, 'UTF-8') ?>" data-authentic-request="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>" data-conversation-id="<?= (int)$conversationId ?>" data-conversation-archived="<?= $isArchived ? 'true' : 'false' ?>">
+<div class="ka-app" data-empty-text="<?= htmlspecialchars(\Plugin\KnowledgeAssistant\Core\Support\Text::t('Ask about your courses, deadlines and results, problems using the platform, or information in the Knowledge Repository.', [], 'knowledgeassistant'), ENT_QUOTES, 'UTF-8') ?>" data-tari-url="<?= htmlspecialchars(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/tari/', ENT_QUOTES, 'UTF-8') ?>" data-ask-url="<?= htmlspecialchars($askUrl, ENT_QUOTES, 'UTF-8') ?>" data-archive-url="<?= htmlspecialchars($archiveUrl, ENT_QUOTES, 'UTF-8') ?>" data-restore-url="<?= htmlspecialchars($restoreUrl, ENT_QUOTES, 'UTF-8') ?>" data-rename-url="<?= htmlspecialchars($renameUrl, ENT_QUOTES, 'UTF-8') ?>" data-suggestions-url="<?= htmlspecialchars($suggestionsUrl, ENT_QUOTES, 'UTF-8') ?>" data-feedback-url="<?= htmlspecialchars($feedbackUrl, ENT_QUOTES, 'UTF-8') ?>" data-authentic-request="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>" data-conversation-id="<?= (int)$conversationId ?>" data-conversation-archived="<?= $isArchived ? 'true' : 'false' ?>">
     <?php include __DIR__ . '/_chat_sidebar.php'; ?>
     <section class="ka-chat">
         <header>
@@ -12,7 +12,7 @@
                 <span class="ka-assistant-mark ka-tari" aria-hidden="true"><img src="<?= htmlspecialchars(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/tari/', ENT_QUOTES, 'UTF-8') ?>face-smiling.webp" width="44" height="44" alt="" decoding="async"></span>
                 <div>
                     <strong>Tari</strong>
-                    <small>Your Knowledge Assistant: answers from the Knowledge Repository</small>
+                    <small><?= htmlspecialchars(\Plugin\KnowledgeAssistant\Core\Support\Text::t('Your assistant for your learning and the Knowledge Repository', [], 'knowledgeassistant'), ENT_QUOTES, 'UTF-8') ?></small>
                 </div>
             </div>
             <?php if ($kaOneGov): ?>
@@ -53,7 +53,7 @@
             <button type="submit" aria-label="Send question"><i data-lucide="send"></i></button>
         </form>
         <?php if ($kaOneGov && !$isArchived): ?>
-            <p class="ka-disclaimer">Answers are generated from your organization’s Knowledge Repository. Check important details.</p>
+            <p class="ka-disclaimer"><?= htmlspecialchars(\Plugin\KnowledgeAssistant\Core\Support\Text::t('Answers come from your learning record and your organization’s Knowledge Repository. Check important details.', [], 'knowledgeassistant'), ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
     </section>
     <div class="ka-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ka-confirm-title" aria-describedby="ka-confirm-copy">

@@ -122,7 +122,7 @@
             var shortcuts = cachedSuggestions.length ? '<span class="ka-widget__try">Try asking:</span>' + cachedSuggestions.map(function (suggestion) {
                 return '<button type="button" class="ka-starter ka-widget__suggestion" data-question="' + escapeHtml(suggestion.question) + '">' + escapeHtml(suggestion.question) + '</button>';
             }).join('') : '';
-            return '<div class="ka-widget__empty">' + helloHtml() + '<strong>' + escapeHtml(tr('Hi, I am Tari. How can I help you today?')) + '</strong><p>Ask about information in the Knowledge Repository.</p>' + shortcuts + '</div>';
+            return '<div class="ka-widget__empty">' + helloHtml() + '<strong>' + escapeHtml(tr('Hi, I am Tari. How can I help you today?')) + '</strong><p>' + escapeHtml(tr('Ask about your courses, deadlines and results, problems using the platform, or information in the Knowledge Repository.')) + '</p>' + shortcuts + '</div>';
         }
 
         async function refreshSuggestions() {

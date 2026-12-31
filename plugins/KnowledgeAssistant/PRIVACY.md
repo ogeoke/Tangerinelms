@@ -48,6 +48,8 @@ The AI engine sends nothing to any address you did not set: the provider's addre
 
 ## A notice for learners (adapt it)
 
+> **What Tari knows about you.** Tari reads only your own courses, deadlines, progress, certificates and finished test results (title, score, passed or not) to answer you. It never reads or shows test questions or answers to you, and does not help with tests. When an AI service words the answer, those facts and your question are sent to it, without your name or e-mail address.
+
 > **How the course help uses what you type.** When you ask the course help a question, the question, the parts of this course needed to answer it and your last few questions in this course are sent to **[name of the AI company]** to write the answer. Your name and e-mail address are not sent. Please do not type personal details (yours or anyone else's). We keep your conversation for **[30] days** so that you can ask follow-up questions; only you can see it, and **New conversation** deletes it. We do not use it to assess you, and the course help never answers questions of tests. **[Optional: When the course help cannot answer, the question may be kept without your name, so that the course author can write an answer.]** Questions: **[contact]**.
 
 The platform can show a link to your privacy page next to the course help (Knowledge AI Assistant setting `knowledgeassistant_privacy_url`, an `http` or `https` address); the mobile app is given it as `privacy_url`.

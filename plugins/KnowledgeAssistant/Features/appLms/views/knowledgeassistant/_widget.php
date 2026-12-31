@@ -48,7 +48,7 @@ $kaWidgetEscape = static function ($value): string {
                             <p><?= $tr('Ask a question, get a summary, or practise with a short quiz. Answers come from the material of') ?> <?= $kaWidgetEscape($widget['course']['name']) ?>.</p>
                         <?php else: ?>
                             <strong><?= $tr('Hi, I am Tari. How can I help you today?') ?></strong>
-                            <p><?= $tr('Ask about information in the Knowledge Repository.') ?></p>
+                            <p><?= $tr('Ask about your courses, deadlines and results, problems using the platform, or information in the Knowledge Repository.') ?></p>
                         <?php endif; ?>
                         <?php if (!empty($widget['suggestions'])): ?>
                             <span class="ka-widget__try"><?= $tr('Try asking:') ?></span>

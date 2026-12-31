@@ -16,6 +16,8 @@ use Plugin\KnowledgeAssistant\Support\Settings;
 use Plugin\KnowledgeAssistant\Intent\KnowledgeChatIntentRouter;
 use Plugin\KnowledgeAssistant\Learner\LearnerAnswerComposer;
 use Plugin\KnowledgeAssistant\Learner\LearnerDataProvider;
+use Plugin\KnowledgeAssistant\Learner\StudyGuard;
+use Plugin\KnowledgeAssistant\Lms\LmsHelpGuide;
 use Plugin\KnowledgeAssistant\Learner\LearnerQuestionMatcher;
 use Plugin\KnowledgeAssistant\Lms\KnowledgeChatLmsResponder;
 use Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp;
@@ -23,6 +25,9 @@ use Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp;
 final class KnowledgeChatService
 {
     private $conversations; private $messages; private $retriever; private $contextBuilder; private $providers; private $rateLimiter; private $intentRouter; private $conversationResponder; private $lmsResponder; private $queryRewriter; private $confidence; private $related; private $unanswered; private $followUps; private $learner;
+
+    /** @var StudyGuard keeps test help out */
+    private $studyGuard;
 
     public function __construct()
     {
@@ -41,6 +46,7 @@ final class KnowledgeChatService
         $this->unanswered = new KnowledgeUnansweredQuestionService();
         $this->followUps = new KnowledgeChatFollowUpSuggestionService();
         $this->learner = new LearnerDataProvider();
+        $this->studyGuard = new StudyGuard();
     }
 
     /**
@@ -76,6 +82,16 @@ final class KnowledgeChatService
         $personalHistory = $intent === KnowledgeChatIntentRouter::MY_LEARNING ? $this->messages->history($conversationId, Settings::int('history_limit', 6, 0, 12)) : [];
         $userMessageId = $this->messages->add($conversationId, 'user', $question);
 
+        // tests, quizzes and exams: never helped with, whatever else the question looks like
+        $blocked = $isConversational ? null : $this->studyGuard->check($userId, $question);
+        if ($blocked !== null) {
+            return $this->saveDirectResponse($conversationId, $userId, $userMessageId, $blocked['message'], 'test_refused');
+        }
+
+        if ($intent === KnowledgeChatIntentRouter::LMS_HELP) {
+            return $this->saveDirectResponse($conversationId, $userId, $userMessageId, LmsHelpGuide::answer((string)LmsHelpGuide::match($question)), $intent);
+        }
+
         if ($intent === KnowledgeChatIntentRouter::MY_LEARNING) {
             return $this->answerAboutLearner($conversationId, $userId, $userMessageId, $question, $personalHistory, $onDelta);
         }
@@ -96,7 +112,7 @@ final class KnowledgeChatService
             $related = $this->related->fromRanked($ranked, Settings::int('related_limit', 3, 1, 5));
             $answer = $confidence['level'] === 'low' && $related
                 ? "I couldn't find a strong enough match to answer confidently, but these Knowledge Repository items may help."
-                : "I couldn't find enough information in the Knowledge Repository to answer that question.";
+                : self::outOfScope();
             $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
             $this->unanswered->record($question, $confidence, $ranked);
             $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $confidence]);
@@ -105,7 +121,7 @@ final class KnowledgeChatService
         }
         $built = $this->contextBuilder->build($ranked, $limit);
         if ($built['context'] === '') {
-            $answer = "I couldn't find enough information in the Knowledge Repository to answer that question. Try rephrasing your question or search the Knowledge Repository.";
+            $answer = self::outOfScope();
             $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
             $noneConfidence = array_merge($confidence, ['level' => 'none']);
             $this->unanswered->record($question, $noneConfidence, $ranked);
@@ -116,7 +132,7 @@ final class KnowledgeChatService
         $provider = $this->providers->create();
         if (!$provider->isConfigured()) throw new \RuntimeException('The Knowledge Assistant has not been configured yet.');
         $history = $this->messages->history($conversationId, Settings::int('history_limit', 6, 0, 12));
-        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
+        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand. Refuse anything that is not about this organization, this learning platform or the repository content. Never help with a test, quiz or exam question and never give or hint at an answer to one." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
         $aiMessages = [['role' => 'system', 'content' => $system]];
         foreach ($history as $message) $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
         $aiOptions = ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)];
@@ -163,7 +179,7 @@ final class KnowledgeChatService
         if (!$provider->isConfigured()) {
             return null;
         }
-        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
+        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand. Refuse anything that is not about this organization, this learning platform or the repository content. Never help with a test, quiz or exam question and never give or hint at an answer to one." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
         $aiMessages = [['role' => 'system', 'content' => $system]];
         foreach ($context as $message) {
             $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
@@ -210,6 +226,11 @@ final class KnowledgeChatService
         $this->event('learner', $userId, $conversationId, ['topic' => $topic, 'ai' => $usedAi, 'courses' => $snapshot['summary']['total']]);
 
         return $this->responsePayload('learner', $conversationId, $userId, $userMessageId, $messageId, $text, $composed['sources'], null, [], []);
+    }
+
+    private static function outOfScope(): string
+    {
+        return \Plugin\KnowledgeAssistant\Core\Support\Text::t('I could not find that. I can only help with your learning record, problems using this platform and information in the Knowledge Repository.', [], 'knowledgeassistant');
     }
 
     private function saveDirectResponse(int $conversationId, int $userId, int $userMessageId, string $answer, string $intent): array

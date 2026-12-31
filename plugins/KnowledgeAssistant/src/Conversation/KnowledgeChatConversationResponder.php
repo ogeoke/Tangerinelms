@@ -34,9 +34,9 @@ final class KnowledgeChatConversationResponder
         }
 
         if ($intent === KnowledgeChatIntentRouter::OUT_OF_SCOPE) {
-            return "I'm primarily designed to help with this LMS and information available in the Knowledge Repository. Try asking about guides, policies, procedures, FAQs, or other organizational knowledge.";
+            return "I can only help with your learning, this platform and the Knowledge Repository. Try asking which courses you have not completed, or what is due.";
         }
 
-        return "I'm the Knowledge Assistant for this learning platform. I can help you find and understand guides, procedures, FAQs, products, policies, files, and other published information available to you in the Knowledge Repository. I can also guide you to common LMS features.";
+        return "I'm the Knowledge Assistant for this learning platform. I can help you find and understand guides, procedures, FAQs, products, policies, files, and other published information available to you in the Knowledge Repository. I can also tell you about your own courses, deadlines, progress, results and certificates, and help with problems using the platform. I cannot help with tests or quizzes.";
     }
 }

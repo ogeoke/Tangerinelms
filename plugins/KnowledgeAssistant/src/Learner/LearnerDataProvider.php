@@ -33,7 +33,10 @@ final class LearnerDataProvider extends SqlRepository
             return $c['state'] !== LearnerSnapshot::STATE_COMPLETED;
         }), 'id'), 0, self::MAX_PROGRESS_COURSES));
 
-        return $progress ? LearnerSnapshot::build($rows, $certificates, $progress, $today) : $first;
+        $snapshot = $progress ? LearnerSnapshot::build($rows, $certificates, $progress, $today) : $first;
+        $snapshot['tests'] = $userId > 0 ? $this->tests($userId) : [];
+
+        return $snapshot;
     }
 
     private function enrolments(int $userId): array
@@ -46,6 +49,20 @@ final class LearnerDataProvider extends SqlRepository
             . ' AND cu.status IN (0, ' . LearnerSnapshot::STATUS_BEGIN . ', ' . LearnerSnapshot::STATUS_END . ')'
             . ' AND c.status IN (' . implode(', ', self::COURSE_STATUS) . ')' . $tenant
             . ' ORDER BY c.name ' . sql_get_limit(self::MAX_COURSES, 0, true));
+    }
+
+    /** the learner's own finished tests: the title, the score and whether it is a pass. Never questions or answers */
+    private function tests(int $userId): array
+    {
+        $tenant = function_exists('getTenantQuery') ? getTenantQuery('%lms_course', 'c') : '';
+        $rows = $this->rows('SELECT o.title, c.name AS course, tt.score, tt.score_status FROM %lms_testtrack tt'
+            . ' JOIN %lms_organization o ON o.idOrg = tt.idReference JOIN %lms_course c ON c.idCourse = o.idCourse'
+            . ' WHERE tt.idUser = ' . $userId . " AND tt.score_status IN ('completed', 'passed', 'not_passed')" . $tenant
+            . ' ORDER BY tt.date_attempt DESC ' . sql_get_limit(20, 0, true));
+
+        return array_map(static function (array $r): array {
+            return ['title' => trim((string)$r['title']), 'course' => trim((string)$r['course']), 'score' => rtrim(rtrim(number_format((float)$r['score'], 2, '.', ''), '0'), '.'), 'passed' => $r['score_status'] !== 'not_passed'];
+        }, $rows);
     }
 
     private function certificates(int $userId): array

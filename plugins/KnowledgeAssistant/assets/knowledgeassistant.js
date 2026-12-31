@@ -50,7 +50,7 @@
             var json = await response.json();
             if (json.success) suggestions = json.data.suggestions || [];
         } catch (ignore) {}
-        return '<div class="ka-empty">' + (tariUrl ? '<img class="ka-hello" src="' + esc(tariUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-empty-icon"><i data-lucide="messages" aria-hidden="true"></i></span>') + '<h2>Hi, I am Tari. How can I help you today?</h2><p>Ask about information in the Knowledge Repository.</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+        return '<div class="ka-empty">' + (tariUrl ? '<img class="ka-hello" src="' + esc(tariUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-empty-icon"><i data-lucide="messages" aria-hidden="true"></i></span>') + '<h2>Hi, I am Tari. How can I help you today?</h2><p>' + esc(app.dataset.emptyText || 'Ask about information in the Knowledge Repository.') + '</p>' + (suggestions.length ? '<div class="ka-starters">' + suggestions.map(function (item) { return '<button type="button" class="ka-starter" data-question="' + esc(item.question) + '">' + esc(item.question) + '</button>'; }).join('') + '</div>' : '') + '</div>';
     };
     var addActiveSidebarRow = function (id, title) {
         var nav = app.querySelector('[data-view="active"] nav');

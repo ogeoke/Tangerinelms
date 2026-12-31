@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-12-31 — Tari answers about your own learning and LMS problems; no test help
+
+**What.** The general assistant (popup and full page) now also answers: courses not yet completed, your own finished test results, and common problems (password, certificate download, course or video not opening, progress not updating, test not starting, enrolling, profile, support). It refuses help with tests, quizzes and exams (requests, pasted questions, real questions of your courses) and pauses while a test attempt is open. Anything else still comes only from the Knowledge Repository; otherwise it says it cannot help.
+
+**Where.** Chat page and popup wording now says she also answers about your courses and platform problems (`Features/appLms/views/knowledgeassistant/`, both chat scripts). `plugins/KnowledgeAssistant/src/`: `Learner/StudyGuard.php` (new), `Lms/LmsHelpGuide.php` (new), `Learner/` (matcher, composer, data), `Intent/`, `Conversation/`, `Course/Assessment/AssessmentRepository.php`; PRIVACY.md; texts.
+
+**Database / settings.** No change. Uses the existing "test pause hours" setting. **Audit log:** none (no administrator action).
+
+**Tested.** Sample questions, lookups on local data, existing assistant and course help tests. **Not tested:** in the browser, real AI wording (local key rejected), a test actually in progress, SQL Server.
+
 ## 2026-12-30 — At-risk Nudges plugin 1.0.0 (phase 1), on the shared AI
 
 **What.** Learners likely to miss a course deadline are listed with a drafted reminder. An administrator (Admin Insights, tab "At-risk learners") or the learner's manager (My team, tab "Team reminders", needs Manager Tools) approves it. No new menu entries. It goes by e-mail and into a "Deadlines" tab under the bell. Levels: overdue (up to 90 days), not started with 3, 7 or 14 days left. "Improve wording with AI" is optional; the standard message works without AI. Course Reminder keeps running; the list shows when it last wrote and does not send on the same day.

@@ -11,6 +11,7 @@ final class KnowledgeChatIntentRouter
     public const OUT_OF_SCOPE = 'out_of_scope';
     public const MY_LEARNING = 'my_learning';
     public const KNOWLEDGE_QUERY = 'knowledge_query';
+    public const LMS_HELP = 'lms_help';
 
     public function classify(string $message): string
     {
@@ -46,6 +47,11 @@ final class KnowledgeChatIntentRouter
         // the learner's own courses, deadlines, progress and certificates
         if (\Plugin\KnowledgeAssistant\Learner\LearnerQuestionMatcher::match($message) !== null) {
             return self::MY_LEARNING;
+        }
+
+        // a problem using the platform, answered from the built-in guide
+        if (\Plugin\KnowledgeAssistant\Lms\LmsHelpGuide::match($message) !== null) {
+            return self::LMS_HELP;
         }
 
         if (preg_match('/^(who is the president of .+|who won the world cup|what is the weather|what is the weather .+|write me a poem|solve (this )?(calculus|math) problem)$/u', $text)) {

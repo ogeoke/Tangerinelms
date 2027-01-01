@@ -99,41 +99,44 @@
         var poseTimer = 0;
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (tariUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'clapping', 'jubilating', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tariUrl + 'face-' + name + '.webp'; });
-        function waving() { return tariUrl + (reduceMotion ? 'body-hello.webp' : 'body-wave.webp?v=2'); }   // she waves, unless the device asks for stillness
         function helloHtml() {
-            return tariUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(waving()) + '" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
+            return tariUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(clip('hello')) + '" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
         }
-        // Tari full length, standing under the last message; she moves with what is happening (classes in the .css)
+        // Tari full length, standing under the last message: one moving picture for each reason (all the same size)
+        function clip(name) { return tariUrl + (reduceMotion ? 'body-hello.webp' : 'anim-' + name + '.webp?v=2'); }   // still, when the device asks for it
+        var clips = {hello: 'hello', smiling: 'idle', listening: 'idle', thinking: 'think', explaining: 'explain', thumbsup: 'thumbsup', laughing: 'thumbsup', clapping: 'clap', jubilating: 'clap', sad: 'sorry', no: 'no'};
+        var currentClip = 'hello';
         var stage = null;
         if (tariUrl) {
             stage = document.createElement('div');
             stage.className = 'ka-widget__stage';
             stage.setAttribute('aria-hidden', 'true');
-            stage.innerHTML = '<img src="' + escapeHtml(waving()) + '" width="76" height="132" alt="" decoding="async">';
-            (new Image()).src = tariUrl + 'body-pointing.webp';
-            // always last while there is a conversation; not there on the empty screen, which has her own picture
+            stage.innerHTML = '<img width="89" height="160" alt="" decoding="async">';
+            // always last while there is a conversation; not there on the empty screen, which has her own picture.
+            // A picture is only fetched once she is on the screen.
             new MutationObserver(function () {
                 if (!messages.querySelector('.ka-widget__message')) { if (stage.parentNode) stage.remove(); return; }
-                if (messages.lastElementChild !== stage) { messages.appendChild(stage); messages.scrollTop = messages.scrollHeight; }
+                if (messages.lastElementChild !== stage) {
+                    if (!stage.firstChild.getAttribute('src')) stage.firstChild.setAttribute('src', clip(currentClip));
+                    messages.appendChild(stage);
+                    messages.scrollTop = messages.scrollHeight;
+                }
             }).observe(messages, {childList: true});
         }
-        var moves = {hello: 'wave', listening: 'listen', thinking: 'think', explaining: 'talk', thumbsup: 'happy', clapping: 'happy', jubilating: 'happy', laughing: 'happy', sad: 'sad'};
         function moveTari(name) {
-            if (!stage) return;
-            var image = stage.firstChild;
-            var picture = name === 'explaining' ? tariUrl + 'body-pointing.webp' : (name === 'thinking' || name === 'sad' ? tariUrl + 'body-hello.webp' : waving());
-            if (image.getAttribute('src') !== picture) image.setAttribute('src', picture);
-            stage.setAttribute('data-move', moves[name] || 'idle');
+            currentClip = clips[name] || 'idle';
+            if (!stage || !stage.parentNode) { if (stage) stage.firstChild.removeAttribute('src'); return; }
+            if (stage.firstChild.getAttribute('src') !== clip(currentClip)) stage.firstChild.setAttribute('src', clip(currentClip));
         }
 
         // hello (panel just opened), listening (the learner is typing), thinking (the answer is being made), smiling (rest)
         function setPose(name, backTo, delay) {
             if (!persona || !tariUrl) return;
             window.clearTimeout(poseTimer);
-            persona.src = tariUrl + 'face-' + name + '.webp';
+            persona.src = tariUrl + 'face-' + (name === 'no' ? 'sad' : name) + '.webp';
             persona.parentNode.setAttribute('data-pose', name);
             moveTari(name);
-            if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 2600);
+            if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 4200);
         }
 
         function courseEmptyHtml() {
@@ -670,6 +673,7 @@
             var writing = null;
             var written = '';
             var answered = false;
+            var mood = '';
             var failed = false;
             try {
                 var response = await fetch(course ? course.askUrl : root.dataset.askUrl, {
@@ -695,6 +699,7 @@
                 renderedConversationId = conversationId;
                 appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
                 if (json.data.quiz && json.data.quiz.length) appendQuiz(json.data.quiz);
+                mood = json.data.mood || '';
                 answered = true;
                 loadConversationList(true);
             } catch (error) {
@@ -702,8 +707,9 @@
                 failed = true;
                 appendMessage('assistant', error.message || tr('The assistant could not answer right now.'), [], null, localTimestamp());
             } finally {
-                // a thank-you makes her laugh; an answer is explained for a moment before she goes back to smiling
-                if (failed) setPose('sad', 'smiling', 6000); else if (answered) setPose(/\b(thanks|thank you|thx)\b/i.test(shown) ? 'laughing' : 'explaining', 'smiling'); else setPose('smiling');
+                // the gesture follows the reason: sorry, no, hello, thumbs up for thanks, otherwise she explains; then she rests
+                var pose = failed ? 'sad' : !answered ? 'smiling' : mood === 'sorry' ? 'sad' : mood || (/\b(thanks|thank you|thx)\b/i.test(shown) ? 'thumbsup' : 'explaining');
+                if (pose === 'smiling') setPose('smiling'); else setPose(pose, 'smiling', pose === 'sad' ? 6000 : 4200);
                 status.textContent = '';
                 send.disabled = false;
                 input.focus();

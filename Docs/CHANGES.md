@@ -7,6 +7,26 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2027-01-01 — Tari tells learners and administrators apart
+
+**What.** Learners are not told how to run the platform (creating tests or courses, managing users, reports): Tari politely declines, the AI is told who is asking, and admin-type suggested questions are hidden from them. Admins and super admins get full answers; instructors and course managers also get course, lesson and test building help, but not platform administration.
+
+**Where.** `plugins/KnowledgeAssistant/src/Learner/Audience.php` (new), `Conversation/KnowledgeChatService.php`, `Intent/`, `Suggestion/`; texts.
+
+**Database / settings / audit log.** None.
+
+**Tested.** Sample questions and assistant tests; admin chat on the local site. **Not tested:** a real learner account, real AI wording for a learner.
+
+## 2027-01-01 — Tari has a gesture for each reason
+
+**What.** In the popup chat she waves on opening or a greeting, rests, thinks while answering, explains, gives a thumbs up for thanks or a helpful rating, claps for right quiz answers, looks sorry when there is no answer or an error, and politely says no to test help and off-topic questions.
+
+**Where.** `plugins/KnowledgeAssistant/`: `assets/tari/anim-*.webp` (new, made in Google Flow from the pose pictures; `body-wave.webp` removed), `assets/knowledge-assistant-widget.js` and `.css`, `src/Conversation/KnowledgeChatService.php` (answers carry a `mood`).
+
+**Database / settings / audit log / texts.** None.
+
+**Tested.** Script and assistant tests; on the local popup the resting, "no" and thumbs-up pictures. The other gestures were judged from video frames only; phone size not rechecked. All eight gestures are moving pictures.
+
 ## 2027-01-01 — Tari appears full length and moves in the popup chat
 
 **What.** Tari stands under the last message and moves with what is happening (waves, breathes, sways while thinking, points when answering, hops when thanked, droops on an error). Still for people who ask their device for reduced motion. Not in course help or the full-page chat.

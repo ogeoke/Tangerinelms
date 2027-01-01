@@ -49,7 +49,7 @@ final class KnowledgeChatSuggestionService
             while ($row = sql_fetch_assoc($result)) {
                 $question = $this->normalizeQuestion((string)$row['question']);
                 $itemId = (int)$row['knowledge_item_id'];
-                if ($question === '' || !$this->isVisible($itemId, $visible) || !$this->claim($question, $seen)) {
+                if ($question === '' || !\Plugin\KnowledgeAssistant\Learner\Audience::suits($question) || !$this->isVisible($itemId, $visible) || !$this->claim($question, $seen)) {
                     continue;
                 }
                 $faqs[] = [
@@ -78,7 +78,7 @@ final class KnowledgeChatSuggestionService
                     continue;
                 }
                 $question = $this->questionFromTitle((string)$row['title']);
-                if ($question === '' || !$this->claim($question, $seen)) {
+                if ($question === '' || !\Plugin\KnowledgeAssistant\Learner\Audience::suits($question) || !$this->claim($question, $seen)) {
                     continue;
                 }
                 $titles[] = [

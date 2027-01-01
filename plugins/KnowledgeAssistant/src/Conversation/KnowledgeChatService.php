@@ -16,6 +16,7 @@ use Plugin\KnowledgeAssistant\Support\Settings;
 use Plugin\KnowledgeAssistant\Intent\KnowledgeChatIntentRouter;
 use Plugin\KnowledgeAssistant\Learner\LearnerAnswerComposer;
 use Plugin\KnowledgeAssistant\Learner\LearnerDataProvider;
+use Plugin\KnowledgeAssistant\Learner\Audience;
 use Plugin\KnowledgeAssistant\Learner\StudyGuard;
 use Plugin\KnowledgeAssistant\Lms\LmsHelpGuide;
 use Plugin\KnowledgeAssistant\Learner\LearnerQuestionMatcher;
@@ -88,6 +89,11 @@ final class KnowledgeChatService
             return $this->saveDirectResponse($conversationId, $userId, $userMessageId, $blocked['message'], 'test_refused');
         }
 
+        // running the platform is explained to administrators only
+        if (!$isConversational && !Audience::allows($question)) {
+            return $this->saveDirectResponse($conversationId, $userId, $userMessageId, Audience::refusal(), 'admin_only');
+        }
+
         if ($intent === KnowledgeChatIntentRouter::LMS_HELP) {
             return $this->saveDirectResponse($conversationId, $userId, $userMessageId, LmsHelpGuide::answer((string)LmsHelpGuide::match($question)), $intent);
         }
@@ -117,7 +123,7 @@ final class KnowledgeChatService
             $this->unanswered->record($question, $confidence, $ranked);
             $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $confidence]);
             $this->conversations->touch($conversationId);
-            return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], $confidence['level'], $related, []);
+            return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], $confidence['level'], $related, []) + ['mood' => 'sorry'];
         }
         $built = $this->contextBuilder->build($ranked, $limit);
         if ($built['context'] === '') {
@@ -127,12 +133,12 @@ final class KnowledgeChatService
             $this->unanswered->record($question, $noneConfidence, $ranked);
             $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $noneConfidence]);
             $this->conversations->touch($conversationId);
-            return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], 'none', [], []);
+            return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], 'none', [], []) + ['mood' => 'sorry'];
         }
         $provider = $this->providers->create();
         if (!$provider->isConfigured()) throw new \RuntimeException('The Knowledge Assistant has not been configured yet.');
         $history = $this->messages->history($conversationId, Settings::int('history_limit', 6, 0, 12));
-        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand. Refuse anything that is not about this organization, this learning platform or the repository content. Never help with a test, quiz or exam question and never give or hint at an answer to one." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
+        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand. Refuse anything that is not about this organization, this learning platform or the repository content. Never help with a test, quiz or exam question and never give or hint at an answer to one." . Audience::instruction() . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
         $aiMessages = [['role' => 'system', 'content' => $system]];
         foreach ($history as $message) $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
         $aiOptions = ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)];
@@ -179,7 +185,7 @@ final class KnowledgeChatService
         if (!$provider->isConfigured()) {
             return null;
         }
-        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand. Refuse anything that is not about this organization, this learning platform or the repository content. Never help with a test, quiz or exam question and never give or hint at an answer to one." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
+        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand. Refuse anything that is not about this organization, this learning platform or the repository content. Never help with a test, quiz or exam question and never give or hint at an answer to one." . Audience::instruction() . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
         $aiMessages = [['role' => 'system', 'content' => $system]];
         foreach ($context as $message) {
             $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
@@ -238,7 +244,10 @@ final class KnowledgeChatService
         $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, $intent);
         $this->conversations->touch($conversationId);
         $this->event($intent, $userId, $conversationId, []);
-        return $this->responsePayload($intent === KnowledgeChatIntentRouter::LMS_INFO ? 'lms_info' : 'conversation', $conversationId, $userId, $userMessageId, $messageId, $answer, []);
+        // how Tari should act while saying it (the popup chat shows her gesture)
+        $moods = ['test_refused' => 'no', 'admin_only' => 'no', KnowledgeChatIntentRouter::OUT_OF_SCOPE => 'no', KnowledgeChatIntentRouter::GREETING => 'hello', KnowledgeChatIntentRouter::SMALL_TALK => 'thumbsup'];
+        $payload = $this->responsePayload($intent === KnowledgeChatIntentRouter::LMS_INFO ? 'lms_info' : 'conversation', $conversationId, $userId, $userMessageId, $messageId, $answer, []);
+        return isset($moods[$intent]) ? $payload + ['mood' => $moods[$intent]] : $payload;
     }
 
     private function responsePayload(string $type, int $conversationId, int $userId, int $userMessageId, int $assistantMessageId, string $answer, array $sources, ?string $confidence = null, array $related = [], array $followUps = []): array

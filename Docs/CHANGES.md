@@ -7,6 +7,16 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2027-01-01 — Tari appears full length and moves in the popup chat
+
+**What.** Tari stands under the last message and moves with what is happening (waves, breathes, sways while thinking, points when answering, hops when thanked, droops on an error). Still for people who ask their device for reduced motion. Not in course help or the full-page chat.
+
+**Where.** `plugins/KnowledgeAssistant/assets/knowledge-assistant-widget.js` and `.css`. Uses the two existing full-length pictures and `assets/tari/body-wave.webp` (new: a 4-second waving loop made from body-hello with Google Flow, green removed).
+
+**Database / settings / audit log / texts.** None.
+
+**Tested.** Script check; popup on the local site (waving, pointing). Movement itself judged only from still frames.
+
 ## 2026-12-31 — Tari answers about your own learning and LMS problems; no test help
 
 **What.** The general assistant (popup and full page) now also answers: courses not yet completed, your own finished test results, and common problems (password, certificate download, course or video not opening, progress not updating, test not starting, enrolling, profile, support). It refuses help with tests, quizzes and exams (requests, pasted questions, real questions of your courses) and pauses while a test attempt is open. Anything else still comes only from the Knowledge Repository; otherwise it says it cannot help.

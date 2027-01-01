@@ -99,15 +99,40 @@
         var poseTimer = 0;
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (tariUrl) ['hello', 'listening', 'thinking', 'smiling', 'explaining', 'thumbsup', 'clapping', 'jubilating', 'laughing', 'sad'].forEach(function (name) { (new Image()).src = tariUrl + 'face-' + name + '.webp'; });
+        function waving() { return tariUrl + (reduceMotion ? 'body-hello.webp' : 'body-wave.webp?v=2'); }   // she waves, unless the device asks for stillness
         function helloHtml() {
-            return tariUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(tariUrl) + 'body-hello.webp" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
+            return tariUrl ? '<img class="ka-widget__hello" src="' + escapeHtml(waving()) + '" width="104" height="180" alt="" aria-hidden="true" decoding="async">' : '<span class="ka-widget__avatar"><i data-lucide="messages"></i></span>';
         }
+        // Tari full length, standing under the last message; she moves with what is happening (classes in the .css)
+        var stage = null;
+        if (tariUrl) {
+            stage = document.createElement('div');
+            stage.className = 'ka-widget__stage';
+            stage.setAttribute('aria-hidden', 'true');
+            stage.innerHTML = '<img src="' + escapeHtml(waving()) + '" width="76" height="132" alt="" decoding="async">';
+            (new Image()).src = tariUrl + 'body-pointing.webp';
+            // always last while there is a conversation; not there on the empty screen, which has her own picture
+            new MutationObserver(function () {
+                if (!messages.querySelector('.ka-widget__message')) { if (stage.parentNode) stage.remove(); return; }
+                if (messages.lastElementChild !== stage) { messages.appendChild(stage); messages.scrollTop = messages.scrollHeight; }
+            }).observe(messages, {childList: true});
+        }
+        var moves = {hello: 'wave', listening: 'listen', thinking: 'think', explaining: 'talk', thumbsup: 'happy', clapping: 'happy', jubilating: 'happy', laughing: 'happy', sad: 'sad'};
+        function moveTari(name) {
+            if (!stage) return;
+            var image = stage.firstChild;
+            var picture = name === 'explaining' ? tariUrl + 'body-pointing.webp' : (name === 'thinking' || name === 'sad' ? tariUrl + 'body-hello.webp' : waving());
+            if (image.getAttribute('src') !== picture) image.setAttribute('src', picture);
+            stage.setAttribute('data-move', moves[name] || 'idle');
+        }
+
         // hello (panel just opened), listening (the learner is typing), thinking (the answer is being made), smiling (rest)
         function setPose(name, backTo, delay) {
             if (!persona || !tariUrl) return;
             window.clearTimeout(poseTimer);
             persona.src = tariUrl + 'face-' + name + '.webp';
             persona.parentNode.setAttribute('data-pose', name);
+            moveTari(name);
             if (backTo) poseTimer = window.setTimeout(function () { setPose(backTo); }, delay || 2600);
         }
 

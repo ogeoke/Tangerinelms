@@ -29,7 +29,7 @@ final class KnowledgeChatIntentRouter
         $capability = [
             'who are you', 'what are you', 'what can you do', 'what do you do',
             'how can you help', 'how can you help me', 'what can i ask',
-            'what can i ask you', 'what should i ask', 'what should i ask you',
+            'what can i ask you', 'what questions can i ask', 'what questions can i ask you', 'what should i ask', 'what should i ask you',
             'what information can you provide', 'how do you work',
             'what is knowledge assistant', 'what is the knowledge assistant',
             'tell me about yourself', 'what is this',

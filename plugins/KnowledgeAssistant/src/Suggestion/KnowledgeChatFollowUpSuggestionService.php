@@ -14,7 +14,7 @@ final class KnowledgeChatFollowUpSuggestionService
         $current = $this->normalize($question); $queryTerms = $this->terms($question); $seen = []; $scored = [];
         foreach ((new KnowledgeChatChunkRepository())->followUpCandidatesForItem($sourceItemId, 40) as $row) {
             $candidate = trim((string)$row['title']); $normalized = $this->normalize($candidate);
-            if ($candidate === '' || $normalized === $current || isset($seen[$normalized])) continue;
+            if ($candidate === '' || $normalized === $current || isset($seen[$normalized]) || !\Plugin\KnowledgeAssistant\Learner\Audience::suits($candidate)) continue;
             $seen[$normalized] = true;
             $overlap = count(array_intersect($queryTerms, $this->terms($candidate)));
             $score = $overlap * 4 + ($row['chunk_type'] === 'faq' ? 2 : 1);
